@@ -19,11 +19,11 @@ struct KwlnTask
     u32 flags;                 /* 0x1C */
     u32 priority;              /* 0x20: ascending scheduler order */
     u32 unk24;                 /* 0x24 */
-    u32 unk28;                 /* 0x28 */
-    u16 unk2C;                 /* 0x2C */
-    u16 unk2E;                 /* 0x2E */
-    SdkTaskUpdate unk30;               /* 0x30 */
-    SdkTaskDestroy unk34; /* 0x34 */
+    u32 timer;                 /* 0x28 */
+    u16 startDelay;             /* 0x2C */
+    u16 destroyDelay;           /* 0x2E */
+    SdkTaskUpdate update;       /* 0x30 */
+    SdkTaskDestroy destroy;     /* 0x34 */
     u8 *work;
     struct KwlnTask* listNext; /* 0x3C */
     struct KwlnTask* listPrev; /* 0x40 */
@@ -347,13 +347,13 @@ s32 kwlnTaskRunUpdate(KwlnTask* task)
     {
         memcpy(D_008C0240, D_008C02E0, 0x94);
     }
-    fn = task->unk30;
+    fn = task->update;
     if (fn != 0 && fn != (SdkTaskUpdate)-1)
     {
         result = fn((u8 *)task);
         if (result != 0)
         {
-            task->unk30 = (SdkTaskUpdate)result;
+            task->update = (SdkTaskUpdate)result;
         }
         if (result == -1 && (task->flags & 0xF) == 2)
         {
@@ -363,7 +363,7 @@ s32 kwlnTaskRunUpdate(KwlnTask* task)
             return 0;
         }
     }
-    task->unk28++;
+    task->timer++;
     iGpffffba10 = 0;
     return 1;
 }
@@ -432,9 +432,9 @@ void kwlnTaskFinalize(KwlnTask* task)
         node = next;
     }
     kwlnTaskUnlinkFromList(task);
-    if (task->unk34 != 0)
+    if (task->destroy != 0)
     {
-        task->unk34((u8 *)task);
+        task->destroy((u8 *)task);
     }
     task->flags &= ~0xF;
     kwlnTaskRemoveFromParent(task);
@@ -476,7 +476,7 @@ body:
     kwlnTaskUnlinkFromList(task);
     task->flags = (task->flags & ~0xF) | 3;
     kwlnTaskLinkToList(task);
-    if (task->unk2E == 0)
+    if (task->destroyDelay == 0)
     {
         node = task->childList;
         while (node != 0)
@@ -486,9 +486,9 @@ body:
             node = next;
         }
         kwlnTaskUnlinkFromList(task);
-        if (task->unk34 != 0)
+        if (task->destroy != 0)
         {
-            task->unk34((u8 *)task);
+            task->destroy((u8 *)task);
         }
         task->flags &= ~0xF;
         kwlnTaskRemoveFromParent(task);
@@ -534,7 +534,7 @@ err:
             kwlnTaskUnlinkFromList(node);
             node->flags = (node->flags & ~0xF) | 3;
             kwlnTaskLinkToList(node);
-            if (node->unk2E == 0)
+            if (node->destroyDelay == 0)
             {
                 kwlnTaskFinalize(node);
             }
@@ -653,34 +653,34 @@ s32 kwlnTaskRunFrame(void)
     node1 = iGpffffb9ec;
     while (node1 != 0)
     {
-        timer = node1->unk2C;
+        timer = node1->startDelay;
         if (timer > 0)
         {
-            node1->unk2C = timer - 1;
+            node1->startDelay = timer - 1;
         }
         cur1 = node1;
         node1 = node1->listNext;
-        if (cur1->unk2C == 0)
+        if (cur1->startDelay == 0)
         {
             kwlnTaskUnlinkFromList(cur1);
             cur1->flags = (cur1->flags & ~0xF) | 2;
             kwlnTaskLinkToList(cur1);
             cur1->unk24 = 0;
-            cur1->unk28 = 0;
+            cur1->timer = 0;
         }
     }
     kwlnTaskRunList();
     node2 = iGpffffb9f8;
     while (node2 != 0)
     {
-        timer = node2->unk2E;
+        timer = node2->destroyDelay;
         if (timer > 0)
         {
-            node2->unk2E = timer - 1;
+            node2->destroyDelay = timer - 1;
         }
         cur2 = node2;
         node2 = node2->listNext;
-        if (cur2->unk2E == 0)
+        if (cur2->destroyDelay == 0)
         {
             kwlnTaskFinalize(cur2);
         }
@@ -723,11 +723,11 @@ void* kwlnTaskCreate(const void* taskName, s32 priority, s32 startDelay, s32 des
     task->flags |= 1;
     task->priority = priority;
     task->unk24 = 0;
-    task->unk28 = 0;
-    task->unk2C = (u16)startDelay;
-    task->unk2E = (u16)destroyDelay;
-    task->unk30 = update;
-    task->unk34 = destroy;
+    task->timer = 0;
+    task->startDelay = (u16)startDelay;
+    task->destroyDelay = (u16)destroyDelay;
+    task->update = update;
+    task->destroy = destroy;
     task->work = work;
     task->listNext = 0;
     task->listPrev = 0;
@@ -735,18 +735,18 @@ void* kwlnTaskCreate(const void* taskName, s32 priority, s32 startDelay, s32 des
     task->parent = 0;
     task->childList = 0;
     task->next = 0;
-    if (task->unk2E < 2)
+    if (task->destroyDelay < 2)
     {
-        task->unk2E = 2;
+        task->destroyDelay = 2;
     }
     kwlnTaskLinkToList(task);
-    if (task->unk2C == 0)
+    if (task->startDelay == 0)
     {
         kwlnTaskUnlinkFromList(task);
         task->flags = (task->flags & ~0xF) | 2;
         kwlnTaskLinkToList(task);
         task->unk24 = 0;
-        task->unk28 = 0;
+        task->timer = 0;
     }
     return task;
 }
@@ -809,7 +809,7 @@ inner_err:
             kwlnTaskUnlinkFromList(task);
             task->flags = (task->flags & ~0xF) | 3;
             kwlnTaskLinkToList(task);
-            if (task->unk2E == 0)
+            if (task->destroyDelay == 0)
             {
                 kwlnTaskFinalize(task);
             }
@@ -831,7 +831,7 @@ inner_err:
         }
         break;
     case 3:
-        if (task->unk2E == 0)
+        if (task->destroyDelay == 0)
         {
             node = task->childList;
             while (node != 0)
@@ -841,9 +841,9 @@ inner_err:
                 node = child;
             }
             kwlnTaskUnlinkFromList(task);
-            if (task->unk34 != 0)
+            if (task->destroy != 0)
             {
-                task->unk34((u8 *)task);
+                task->destroy((u8 *)task);
             }
             task->flags &= ~0xF;
             kwlnTaskRemoveFromParent(task);
@@ -979,7 +979,7 @@ s32 kwlnTaskIsLinked(void* target)
 // FUN_00452540
 u32 kwlnTaskGetTimer(void* task)
 {
-    return ((KwlnTask*)task)->unk28;
+    return ((KwlnTask*)task)->timer;
 }
 
 /* Stores `value` in the task's work field. */

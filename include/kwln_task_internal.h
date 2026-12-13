@@ -15,11 +15,11 @@ struct KwlnTask
         s32 unk20Value; /* 0x20: status-window setup reads this word before starting its procedure. */
     };
     u32 unk24;
-    u32 unk28;
-    u16 unk2C;
-    u16 unk2E;
-    SdkTaskUpdate unk30;
-    SdkTaskDestroy unk34;
+    u32 timer;
+    u16 startDelay;
+    u16 destroyDelay;
+    SdkTaskUpdate update;
+    SdkTaskDestroy destroy;
     u8 *work;
     struct KwlnTask *listNext;
     struct KwlnTask *listPrev;

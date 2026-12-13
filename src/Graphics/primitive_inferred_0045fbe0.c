@@ -220,12 +220,12 @@ extern s32 kwlnGetCamera(void);
 #pragma pop
 #pragma push
 #pragma pop
-/* measured: propagation off keeps retail's global-load destination, and scalarize off keeps the
- * prop triple in stack slots accessed directly. */
+
+
 #pragma push
 #pragma pop
-/* measured: loop-invariant hoisting puts the array base in a register ahead of the loop, as retail
- * does; this scope ends after func_0045b430. */
+/* primCircleLine3D projects a 20-point ring in the XZ plane and repeats
+ * the first vertex to close the line strip. */
 #pragma push
 #pragma pop
 // FUN_0045FBE0

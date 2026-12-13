@@ -222,8 +222,8 @@ extern u8 *H_Cdvd_CreateFileDevice(s32 slotCount, u8 *buffer, s32 bufferSize, s3
 #pragma pop
 #pragma push
 #pragma pop
-/* measured: opt_propagation off keeps allocator-table values live in func_00456c60. Returns a
- * pointer to the R, G, B bytes of the kwln colour record. */
+/* Return the start of the RGBA record written by
+ * kwlnSetColorRgba. */
 // FUN_00457130
 s8 *kwlnGetColorRgb(void)
 {
