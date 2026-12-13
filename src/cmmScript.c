@@ -1055,7 +1055,7 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     extern s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask* task);
     extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot);
     extern s32 cmmScriptTaskGetWorkValue(s32 task);
-    s64 pos;
+    s64 pos[2];
     f32 originZ;
     s32 resourceSize;
     s32 task;
@@ -1075,7 +1075,7 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     task = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
     posXY = *(s64*)D_00635A88;
     posZ = ((CmmFishingOrigin *)D_00635A88)->value.value[2];
-    pos = posXY;
+    pos[0] = posXY;
     originZ = posZ;
     ((CmmFishingPosition *)&pos)->value[2] = originZ; /* Z is stored separately from the XY pair rather than copied as one three-coordinate aggregate, as retail does. */
     loadTask = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
