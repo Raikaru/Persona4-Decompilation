@@ -77,6 +77,20 @@ class CuratedNameTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "evidence"):
             self.load()
 
+    def test_evidence_field_must_have_content(self) -> None:
+        for note in ("evidence:  ", "evidence: p3:", "not_evidence: stray"):
+            with self.subTest(note=note):
+                self.write(f"Unjustified = 0x{self.address:08X}; // type:func  {note}\n")
+                with self.assertRaisesRegex(RuntimeError, "evidence"):
+                    self.load()
+
+    def test_start_is_reserved_for_the_configured_elf_entry(self) -> None:
+        self.write("_start = 0x00100010; // type:func  evidence: fixture\n")
+        with self.assertRaisesRegex(RuntimeError, "_start is reserved"):
+            reconcile.curated_names(self.canonical, entry=self.address)
+        self.assertEqual(reconcile.curated_names(self.canonical, entry=0x00100010),
+                         {0x00100010: "_start"})
+
     def test_rejects_malformed_line(self) -> None:
         self.write("Name -> 0x00100008\n")
         with self.assertRaisesRegex(RuntimeError, "expected"):

@@ -407,21 +407,28 @@ NAME_LINE = re.compile(
     r"\s*//\s*type:func\b(?P<rest>.*)$"
 )
 PLACEHOLDER = re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]+$")
+# A placeholder hidden between non-ASCII word characters would still be
+# rewritten by the ASCII-token scanner in apply_symbol_names.py.
+EMBEDDED_PLACEHOLDER = re.compile(
+    r"(?<![A-Za-z0-9_])(?:FUN|func)_[0-9A-Fa-f]{8}(?![A-Za-z0-9_])"
+)
 
 
-def curated_names(canonical: set[int]) -> dict[int, str]:
-    """Read evidence-backed function names, rejecting anything unverifiable.
+def curated_names(canonical: set[int], *, entry: int | None = None) -> dict[int, str]:
+    """Merge the hand-curated names and each recovery tool's own producer file."""
+    return load_names(list(CURATED_NAMES.parent.glob("symbol_names*.txt")), canonical, entry=entry)
 
-    Every entry must name a canonical boundary and carry an ``evidence:`` note.
-    Duplicate names or addresses are hard errors: two functions sharing a symbol
-    would silently break the link, and a duplicated address hides one of them.
+
+def load_names(files: list[Path], canonical: set[int], *, entry: int | None = None) -> dict[int, str]:
+    """Validate the same curated inputs for reconciliation and C name migration.
+
+    Every entry must name a canonical boundary and carry a nonempty evidence
+    note. Duplicate names or addresses are hard errors: two functions sharing
+    a symbol would silently break the link, and a duplicated address hides one.
     """
     names: dict[int, str] = {}
     seen: dict[str, int] = {}
-    # config/symbol_names.txt is the hand-curated set; symbol_names.<source>.txt
-    # files are written by individual recovery tools so they can be regenerated
-    # independently without one producer clobbering another's provenance.
-    for path in sorted(CURATED_NAMES.parent.glob("symbol_names*.txt")):
+    for path in sorted(files):
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             stripped = line.strip()
             if not stripped or stripped.startswith("//"):
@@ -431,12 +438,16 @@ def curated_names(canonical: set[int]) -> dict[int, str]:
             if not match:
                 raise RuntimeError(f"{where}: expected `name = 0xADDR; // type:func  evidence: ...`")
             name, address = match["name"], int(match["addr"], 16)
-            if PLACEHOLDER.match(name):
+            if PLACEHOLDER.match(name) or EMBEDDED_PLACEHOLDER.search(name):
                 raise RuntimeError(f"{where}: {name!r} is a placeholder, not a recovered name")
-            if "evidence:" not in match["rest"]:
+            # An empty field, a bare source tag or another field whose name
+            # ends with "evidence" is not a provenance note.
+            if not re.search(r"(?:^|\s)evidence:\s*(?![\w-]+:\s*$)\S", match["rest"]):
                 raise RuntimeError(f"{where}: {name} has no `evidence:` note")
             if address not in canonical:
                 raise RuntimeError(f"{where}: {address:#010x} is not a canonical boundary")
+            if name == "_start" and address != entry:
+                raise RuntimeError(f"{where}: _start is reserved for the ELF entry point")
             if address in names:
                 raise RuntimeError(f"{where}: duplicate address {address:#010x}")
             if name in seen:
@@ -444,6 +455,11 @@ def curated_names(canonical: set[int]) -> dict[int, str]:
             names[address] = name
             seen[name] = address
     return names
+
+
+def symbol_name(address: int, entry: int, curated: dict[int, str]) -> str:
+    """The linker spelling for each canonical window, also checked by names-check."""
+    return curated.get(address) or ("_start" if address == entry else f"func_{address:08x}")
 
 
 def main() -> int:
@@ -521,6 +537,7 @@ def main() -> int:
     if duplicates or nameless or source_only:
         return 1
 
+    curated = curated_names(canonical, entry=entry)
     assembly_owners = assembly_owner_paths(
         windows,
         markers,
@@ -544,7 +561,6 @@ def main() -> int:
     }
     OUTPUT_MAP.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
-    curated = curated_names(set(windows))
     lines = [
         "// Canonical Persona 4 USA function symbols.",
         "// Generated: placeholder func_<address> names, overridden by the",
@@ -552,7 +568,7 @@ def main() -> int:
         f"// {len(curated)} of {len(windows)} symbols carry a recovered name.",
     ]
     for address in windows:
-        name = curated.get(address) or ("_start" if address == entry else f"func_{address:08x}")
+        name = symbol_name(address, entry, curated)
         lines.append(f"{name} = 0x{address:08X}; // type:func")
     SYMBOLS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

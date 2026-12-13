@@ -7,6 +7,7 @@ import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[1]
 MODULE_PATH = REPO / "tools" / "apply_symbol_names.py"
@@ -32,6 +33,9 @@ def make_root(base: Path) -> Path:
     (root / "tools").mkdir(parents=True)
     (root / "config").mkdir()
     (root / "src").mkdir()
+    (root / "config" / "target.json").write_text(
+        json.dumps({"elf": {"entry": "0x00100008"}}), encoding="utf-8"
+    )
     windows = {
         "001059e0": 0x60,
         "0028f960": 0x40,
@@ -88,8 +92,15 @@ class LoadNamesTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "no `evidence:` note"):
             apply_names.load_names([path], CANONICAL)
 
+    def test_requires_a_nonempty_evidence_field(self) -> None:
+        for text in ("evidence:", "evidence:   ", "nonevidence: fixture", "evidence: inferred:  "):
+            with self.subTest(note=text):
+                path = names_file(f"btlLevelFromExp = 0x001059E0; // type:func  {text}\n")
+                with self.assertRaisesRegex(RuntimeError, "no `evidence:` note"):
+                    apply_names.load_names([path], CANONICAL)
+
     def test_rejects_placeholder_name(self) -> None:
-        for bad in ("func_001059e0", "FUN_001059E0"):
+        for bad in ("func_001059e0", "FUN_001059E0", "aéfunc_001059e0"):
             with self.subTest(name=bad):
                 path = names_file(
                     f"{bad} = 0x001059E0; // type:func  evidence: file:g_data.c\n"
@@ -475,6 +486,79 @@ class RunTests(unittest.TestCase):
             self.assertEqual(header.read_bytes(), b"// \x92 func_001059e0\nu8 btlLevelFromExp(void);\n")
             self.assertEqual(apply_names.run(root, [], check=True), 0)
 
+    def test_check_catches_stale_map_after_c_is_already_named(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = make_root(Path(temporary))
+            write_curated(root, "btlLevelFromExp = 0x001059E0; // type:func  evidence: fixture\n")
+            source = root / "src" / "owner.c"
+            source.write_bytes(b"u8 btlLevelFromExp(void) { return 0; }\n")
+            symbols = root / "config" / "symbol_addrs.txt"
+            original = symbols.read_bytes()
+            report = StringIO()
+            stale = original.replace(b"btlLevelFromExp", b"oldName")
+            symbols.write_bytes(stale)
+            with redirect_stdout(report):
+                self.assertEqual(apply_names.run(root, [], check=True), 1)
+            self.assertIn("symbol map stale", report.getvalue())
+            self.assertIn("0x001059e0: found oldName, expected btlLevelFromExp", report.getvalue())
+            self.assertEqual(symbols.read_bytes(), stale)
+            self.assertEqual(source.read_bytes(), b"u8 btlLevelFromExp(void) { return 0; }\n")
+            symbols.write_bytes(original)
+            self.assertEqual(apply_names.run(root, [], check=True), 0)
+
+    def test_check_reports_deleted_producer_and_missing_or_extra_symbols(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = make_root(Path(temporary))
+            write_curated(root, "btlLevelFromExp = 0x001059E0; // type:func  evidence: fixture\n")
+            (root / "config" / "symbol_names.txt").write_bytes(b"")
+            symbols = root / "config" / "symbol_addrs.txt"
+            lines = symbols.read_bytes().splitlines(keepends=True)
+            symbols.write_bytes(b"".join(lines[:-1]) + b"extra = 0xDEADBEEF; // type:func\n")
+            report = StringIO()
+            with redirect_stdout(report):
+                self.assertEqual(apply_names.run(root, [], check=True), 1)
+            self.assertIn("found btlLevelFromExp, expected func_001059e0", report.getvalue())
+            self.assertIn("found <missing>, expected func_0043f9c8", report.getvalue())
+            self.assertIn("found extra, expected <no canonical window>", report.getvalue())
+
+    def test_check_uses_retail_entry_name_and_rejects_duplicate_or_malformed_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = make_root(Path(temporary))
+            (root / "config" / "target.json").write_text(
+                json.dumps({"elf": {"entry": 0x001059E0}}), encoding="utf-8"
+            )
+            write_curated(root, "")
+            symbols = root / "config" / "symbol_addrs.txt"
+            rows = symbols.read_bytes().replace(b"func_001059e0", b"_start")
+            symbols.write_bytes(rows)
+            self.assertEqual(apply_names.run(root, [], check=True), 0)
+            for bad, reason in ((b"other = 0x001059E0; // type:func\n", "duplicate address"),
+                                (b"_start = 0xDEADBEEF; // type:func\n", "duplicate symbol"),
+                                (b"malformed\n", "malformed function symbol")):
+                with self.subTest(reason=reason):
+                    symbols.write_bytes(bad + rows)
+                    with self.assertRaisesRegex(RuntimeError, reason):
+                        apply_names.run(root, [], check=True)
+
+    def test_alias_report_does_not_rewrite_or_fail_on_a_different_c_spelling(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = make_root(Path(temporary))
+            write_curated(root, "btlLevelFromExp = 0x001059E0; // type:func  evidence: fixture\n"
+                                "fclLerp = 0x0028F960; // type:func  evidence: fixture\n")
+            owner = root / "src" / "owner.c"
+            original = (b"// FUN_001059E0\nu8 battleGetLevel(void) { return 0; }\n"
+                        b'// FUN_0028F960\nINCLUDE_ASM("asm/nonmatchings", func_0028f960);\n')
+            owner.write_bytes(original)
+            report = StringIO()
+            with patch.object(apply_names, "REPO", root), redirect_stdout(report):
+                self.assertEqual(apply_names.main(["--report-aliases"]), 0)
+                self.assertEqual(apply_names.main(["--check"]), 0)
+            self.assertIn("src/owner.c:1: 0x001059e0: C: battleGetLevel; curated: btlLevelFromExp",
+                          report.getvalue())
+            self.assertIn("1 C/curated name difference(s)", report.getvalue())
+            self.assertNotIn("fclLerp", report.getvalue())
+            self.assertEqual(owner.read_bytes(), original)
+
     def test_stale_symbol_map_refuses_c_and_header_writes(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = make_root(Path(temporary))
@@ -508,6 +592,10 @@ class RunTests(unittest.TestCase):
             (root / "config" / "generated_asm.json").write_text(json.dumps({
                 "generated": [{"path": "asm/nonmatchings/missing.s"}]
             }))
+            # A public checkout can report the pending rename without the
+            # proprietary assembly files. It still cannot apply that rename.
+            with redirect_stdout(StringIO()):
+                self.assertEqual(apply_names.run(root, [], check=True), 1)
             with self.assertRaisesRegex(RuntimeError, "assembly inventory incomplete"):
                 apply_names.run(root, [], check=False)
             self.assertIn("func_001059e0", target.read_text())

@@ -21,8 +21,10 @@ are written in binary mode with their original line endings; legacy headers
 may contain non-UTF-8 bytes and are scanned and rewritten as Latin-1 (a
 byte-preserving mapping). C source planning and rewriting remain strict UTF-8.
 
-``--check`` reports pending C and header renames without changing files and
-exits non-zero until the backlog is resolved.
+``--check`` reports pending C and header renames without changing files.
+A whole-tree check also validates the generated linker map against every
+canonical window, even when no placeholder appears in C. ``--report-aliases``
+lists different C and curated spellings for review without renaming them.
 """
 
 from __future__ import annotations
@@ -43,23 +45,8 @@ if str(TOOLS) not in sys.path:
 # verifier would not compile: tool-generated scratch copies are
 # excluded, and sanitize_c_lines blanks comments/strings so we can locate code
 # contexts exactly.
-from verify import is_generated, sanitize_c_lines  # noqa: E402
-
-# The curated line contract, kept identical to
-# tools/reconcile_function_boundaries.py::NAME_LINE (a unit test locks the two
-# patterns together so they cannot drift).
-NAME_LINE = re.compile(
-    r"^\s*(?P<name>[A-Za-z_]\w*)\s*=\s*0x(?P<addr>[0-9A-Fa-f]{8})\s*;"
-    r"\s*//\s*type:func\b(?P<rest>.*)$"
-)
-PLACEHOLDER = re.compile(r"^(?:FUN|func)_[0-9A-Fa-f]+$")
-
-# A recovered name that itself contains a boundary-delimited placeholder could
-# be re-renamed by a later run (breaking idempotence) or silently shadow a
-# different address's placeholder.  Reject it up front.
-EMBEDDED_PLACEHOLDER = re.compile(
-    r"(?<![A-Za-z0-9_])(?:FUN|func)_[0-9A-Fa-f]{8}(?![A-Za-z0-9_])"
-)
+from verify import is_generated, sanitize_c_lines, scan_markers  # noqa: E402
+from reconcile_function_boundaries import NAME_LINE, load_names, parse_int, symbol_name  # noqa: E402
 
 # The placeholder identifier in code.  ``func_`` is lowercase (the marker
 # comments are ``FUN_`` uppercase and are comments anyway); the hex digits may
@@ -90,53 +77,67 @@ def canonical_addresses(root: Path) -> set[int]:
     return {int(address, 16) for address in windows["windows"]}
 
 
-SYMBOL_LINE = re.compile(r"^\s*([A-Za-z_.$][\w.$]*)\s*=\s*0x([0-9A-Fa-f]+)\s*;", re.M)
-
-
 def symbol_map_names(root: Path) -> dict[int, str]:
-    """Canonical address -> linker spelling emitted by reconciliation."""
+    """Read the generated function map without silently losing duplicate rows."""
     path = root / "config" / "symbol_addrs.txt"
     if not path.is_file():
         return {}
-    return {int(match[2], 16): match[1]
-            for match in SYMBOL_LINE.finditer(path.read_text(encoding="utf-8"))}
+    symbols: dict[int, str] = {}
+    seen: set[str] = set()
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip() or line.lstrip().startswith("//"):
+            continue
+        match = NAME_LINE.match(line)
+        if not match:
+            raise RuntimeError(f"{path.name}:{number}: malformed function symbol; run make reconcile")
+        address = int(match["addr"], 16)
+        if address in symbols:
+            raise RuntimeError(f"{path.name}:{number}: duplicate address {address:#010x}")
+        if match["name"] in seen:
+            raise RuntimeError(f"{path.name}:{number}: duplicate symbol {match['name']!r}")
+        symbols[address] = match["name"]
+        seen.add(match["name"])
+    return symbols
 
 
-def load_names(files: list[Path], canonical: set[int]) -> dict[int, str]:
-    """Parse the curated ``symbol_names*.txt`` producer set.
+def entry_point(root: Path) -> int:
+    target = json.loads((root / "config" / "target.json").read_text(encoding="utf-8"))
+    return parse_int(target["elf"]["entry"])
 
-    Every entry must satisfy the reconcile contract (canonical boundary,
-    non-placeholder name, evidence note, unique name and address); any
-    violation is a hard error so a half-written producer file can never
-    rename garbage into the tree.
-    """
-    names: dict[int, str] = {}
-    seen: dict[str, int] = {}
-    for path in sorted(files):
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            stripped = line.strip()
-            if not stripped or stripped.startswith("//"):
+
+def check_symbol_map(entry: int, canonical: set[int], names: dict[int, str],
+                     symbols: dict[int, str]) -> bool:
+    """Check both directions, including stale names removed from a producer."""
+    mismatches = []
+    for address in sorted(canonical | symbols.keys()):
+        expected = symbol_name(address, entry, names) if address in canonical else None
+        actual = symbols.get(address)
+        if actual != expected:
+            mismatches.append((address, actual, expected))
+    if mismatches:
+        print(f"config/symbol_addrs.txt: symbol map stale at {len(mismatches)} "
+              "address(es); run make reconcile")
+        for address, actual, expected in mismatches[:10]:
+            print(f"  {address:#010x}: found {actual or '<missing>'}, "
+                  f"expected {expected or '<no canonical window>'}")
+    return not mismatches
+
+
+def report_aliases(root: Path) -> None:
+    """Report C definitions, not fallback filenames or guesses at rename history."""
+    names = load_names(list((root / "config").glob("symbol_names*.txt")),
+                       canonical_addresses(root), entry=entry_point(root))
+    count = 0
+    for path in source_files(root):
+        for marker in scan_markers(path):
+            address, actual = marker["addr"], marker["name"]
+            expected = names.get(address)
+            if marker.get("asm") or not actual or not expected or actual == expected:
                 continue
-            match = NAME_LINE.match(line)
-            where = f"{path.name}:{number}"
-            if not match:
-                raise RuntimeError(
-                    f"{where}: expected `name = 0xADDR; // type:func  evidence: ...`"
-                )
-            name, address = match["name"], int(match["addr"], 16)
-            if PLACEHOLDER.match(name) or EMBEDDED_PLACEHOLDER.search(name):
-                raise RuntimeError(f"{where}: {name!r} is a placeholder, not a recovered name")
-            if "evidence:" not in match["rest"]:
-                raise RuntimeError(f"{where}: {name} has no `evidence:` note")
-            if address not in canonical:
-                raise RuntimeError(f"{where}: {address:#010x} is not a canonical boundary")
-            if address in names:
-                raise RuntimeError(f"{where}: duplicate address {address:#010x}")
-            if name in seen:
-                raise RuntimeError(f"{where}: name {name!r} already used for {seen[name]:#010x}")
-            names[address] = name
-            seen[name] = address
-    return names
+            print(f"{path.relative_to(root).as_posix()}:{marker['line']}: {address:#010x}: "
+                  f"C: {actual}; curated: {expected}")
+            count += 1
+    print(f"{count} C/curated name difference(s) for review; no files changed")
 
 
 def source_files(root: Path) -> list[Path]:
@@ -262,7 +263,11 @@ def run(root: Path, paths: list[str], check: bool) -> int:
             files.append(path if path.is_absolute() else root / path)
     else:
         files = [*sources, *headers]
-    names = load_names(sorted((root / "config").glob("symbol_names*.txt")), canonical)
+    entry = entry_point(root)
+    names = load_names(list((root / "config").glob("symbol_names*.txt")), canonical, entry=entry)
+    symbol_map = symbol_map_names(root)
+    if check and not paths and not check_symbol_map(entry, canonical, names, symbol_map):
+        return 1
     source_set, header_set = set(sources), set(headers)
 
     planned: dict[Path, list[tuple[int, int, int, str, str]]] = {}
@@ -283,7 +288,9 @@ def run(root: Path, paths: list[str], check: bool) -> int:
 
     if not planned:
         if check:
-            print("all curated names are applied; nothing to do")
+            if not paths:
+                print(f"{len(symbol_map)} canonical symbols checked; {len(names)} curated names")
+            print("no pending placeholder renames")
         else:
             print("renamed 0 occurrence(s) in 0 file(s)")
         return 0
@@ -291,14 +298,14 @@ def run(root: Path, paths: list[str], check: bool) -> int:
     pending = {int(old[5:], 16) for changes in planned.values()
                for _line, _start, _end, old, _new in changes}
     pending_names = {addr: names[addr] for addr in pending}
-    linked = assembly_names(root)  # Includes the generated-fallback completeness guard.
+    # A read-only whole-tree check needs no proprietary assembly inventory.
+    linked = assembly_names(root) if paths or not check else set()
     assembly = pending & linked if paths else set()
     scope = set(files)
     outside = unplanned_references(
         (path for path in sources if path not in scope), pending_names
     ) if paths else {}
     other_headers = unplanned_references(headers, pending_names) if paths else {}
-    symbol_map = symbol_map_names(root)
     unmapped = {address for address in pending if symbol_map.get(address) != names[address]}
     blocked = assembly | set(outside) | set(other_headers) | unmapped
 
@@ -351,10 +358,16 @@ def run(root: Path, paths: list[str], check: bool) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--check",
         action="store_true",
-        help="report pending renames and exit non-zero instead of applying them",
+        help="check pending renames and, for the whole tree, the generated symbol map",
+    )
+    mode.add_argument(
+        "--report-aliases",
+        action="store_true",
+        help="list C definitions whose names differ from the curated names (read-only)",
     )
     parser.add_argument(
         "paths",
@@ -363,8 +376,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.report_aliases:
+            if args.paths:
+                parser.error("--report-aliases is a whole-tree report; omit paths")
+            report_aliases(REPO)
+            return 0
         return run(REPO, args.paths, args.check)
-    except (RuntimeError, OSError, json.JSONDecodeError) as error:
+    except (RuntimeError, OSError, ValueError, KeyError) as error:
         print(f"apply_symbol_names: {error}", file=sys.stderr)
         return 2
 

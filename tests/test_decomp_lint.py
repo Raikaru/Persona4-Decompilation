@@ -500,6 +500,111 @@ class ThirdPartyScopeTests(unittest.TestCase):
 
 
 
+class AdvisoryBaselineTests(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name).resolve()
+        for folder in ("src", "include"):
+            (self.root / folder).mkdir()
+        self.owner = self.root / "src" / "owner.c"
+        self.owner.write_text("#pragma schedule off\n", encoding="utf-8")
+        self.path = self.root / "baseline.json"
+        self.check = ["--advisory-baseline", str(self.path)]
+        self.write = ["--write-advisory-baseline", str(self.path)]
+        # Do not populate the linter's process-wide ABI caches with fixtures.
+        for patch in (mock.patch.object(lint, "ROOT", self.root),
+                      mock.patch.object(lint, "_global_typedefs", return_value={}),
+                      mock.patch.object(lint, "_definition_index", return_value={})):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def run_gate(self, args, expected=0):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
+            self.assertEqual(lint.main(["--summary", *args]), expected, output.getvalue())
+        return output.getvalue()
+
+    def test_snapshot_matches_then_requires_recording_reductions(self) -> None:
+        self.run_gate(self.write)
+        self.assertEqual(json.loads(self.path.read_text()), {"src/owner.c": {"H003": 1}})
+        self.run_gate(self.check)
+        self.owner.write_text("void f(void) {}\n")
+        self.assertIn("--write-advisory-baseline", self.run_gate(self.check, 1))
+        self.run_gate(self.write)
+        self.assertEqual(json.loads(self.path.read_text()), {})
+        self.run_gate(self.check)
+
+    def test_no_transfers_between_files_or_rules_and_no_inflation_on_write(self) -> None:
+        self.run_gate(self.write)
+        before = self.path.read_bytes()
+        self.owner.write_text("volatile int x;\n")
+        (self.root / "include" / "new.h").write_text("#pragma schedule off\n")
+        for args in (self.check, self.write):
+            out = self.run_gate(args, 1)
+            self.assertIn("include/new.h: H003", out)
+            self.assertIn("src/owner.c: H001", out)
+            self.assertEqual(self.path.read_bytes(), before)
+
+    def test_pr_cannot_raise_a_committed_budget_to_fit_the_code(self) -> None:
+        base = self.root / "base.json"
+        self.run_gate(["--write-advisory-baseline", str(base)])
+        self.owner.write_text("#pragma schedule off\n" * 2)
+        self.run_gate(self.write)
+        self.run_gate(self.check)
+        out = self.run_gate([*self.check, "--advisory-base", str(base)], 1)
+        self.assertIn("src/owner.c: H003 advisory budget exceeded (1 -> 2)", out)
+        self.owner.write_text("void f(void) {}\n")
+        self.run_gate(self.write)
+        self.run_gate([*self.check, "--advisory-base", str(base)])
+
+    def test_ignores_vendored_headers_but_includes_ps2_shims(self) -> None:
+        for rel in ("include/cri/cri/mwlib/adx.h", "include/cri/recvx-decomp-cri/cri/adx.h",
+                    "include/cri/ps2/eekernel.h", "include/rw/core.h"):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("#pragma schedule off\n")
+        self.run_gate(self.write)
+        self.assertEqual(json.loads(self.path.read_text()),
+                         {"src/owner.c": {"H003": 1}, "include/cri/ps2/eekernel.h": {"H003": 1}})
+
+    def test_failed_scan_or_integrity_error_cannot_rewrite_snapshot(self) -> None:
+        self.run_gate(self.write)
+        before = self.path.read_bytes()
+        self.owner.write_text("// FUN_bad\nvoid f(void) {}\n")
+        for args in (self.check, self.write):
+            self.assertIn("M001", self.run_gate(args, 1))
+        self.owner.unlink()
+        self.assertIn("empty first-party scan", self.run_gate(self.write, 1))
+        self.owner.write_text("void f(void) {}\n")
+        (self.root / "include").rmdir()
+        for args in (self.check, self.write):
+            self.assertIn("include", self.run_gate(args, 1))
+        self.assertEqual(self.path.read_bytes(), before)
+
+    def test_rejects_partial_or_conflicting_inputs(self) -> None:
+        self.run_gate(self.write)
+        for options in (["--errors-only"], ["--select", "H003"], ["--ignore", "H003"],
+                        ["--exclude", "src"], ["--include-third-party"], ["--list"],
+                        [str(self.owner)], ["--json", str(self.path)]):
+            with self.subTest(options=options), self.assertRaises(SystemExit) as exc:
+                self.run_gate([*self.write, *options])
+            self.assertEqual(exc.exception.code, 2)
+        self.run_gate(self.check)
+
+    def test_rejects_missing_or_invalid_snapshots(self) -> None:
+        with self.assertRaises(SystemExit):
+            self.run_gate(self.check)
+        for raw in ('[]', '{"src/a.c": {}}', '{"src/../x.c": {"H001": 1}}',
+                    '{"src/a.c": {"H003": true}}', '{"src/a.c": {"H003": 0}}',
+                    '{"src/a.c": {"M001": 2}}', '{"src/a.c": {"H999": 1}}',
+                    '{"src/a.c": {"H003": 1, "H003": 2}}'):
+            self.path.write_text(raw)
+            with self.subTest(raw=raw), self.assertRaises(SystemExit):
+                self.run_gate(self.write)
+            self.assertEqual(self.path.read_text(), raw)
+
+
 class CliTests(unittest.TestCase):
     def test_exit_codes_and_errors_only(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
