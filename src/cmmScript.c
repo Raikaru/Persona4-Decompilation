@@ -1046,8 +1046,8 @@ void cmmScriptTaskDestroyHandle(s32 slotIndex)
         }
     }
 }
-// Script handle spawn: replaces the handle in slot arg0 (0-4) with a new sprite for that slot,
-// placed at the stored origin (D_00635A88); slot 3 is raised by 10 units. measured: retail
+// Script handle spawn: replaces the handle in slotIndex (0-4) with a new sprite for that slot,
+// placed at the stored origin (D_00635A88); slot 3 subtracts 10 from Y. measured: retail
 // schedules the global loads as optimization level 1 does.
 // FUN_0024BB00
 #pragma optimization_level 1
@@ -1055,7 +1055,11 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     extern s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask* task);
     extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot);
     extern s32 cmmScriptTaskGetWorkValue(s32 task);
-    s64 pos;
+    /* Retail copies X and Y as one 64-bit pair, then stores Z separately. */
+    union {
+        s64 xy;
+        CmmFishingPosition position;
+    } pos;
     f32 originZ;
     s32 resourceSize;
     s32 task;
@@ -1075,9 +1079,9 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     task = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
     posXY = *(s64*)D_00635A88;
     posZ = ((CmmFishingOrigin *)D_00635A88)->value.value[2];
-    pos = posXY;
+    pos.xy = posXY;
     originZ = posZ;
-    ((CmmFishingPosition *)&pos)->value[2] = originZ; /* Z is stored separately from the XY pair rather than copied as one three-coordinate aggregate, as retail does. */
+    pos.position.value[2] = originZ;
     loadTask = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
     if (loadTask == 0) {
         kAssertFail(&D_006359F0, 0x392);
@@ -1099,29 +1103,29 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     switch (slotIndex) {
     case 0:
         firstEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AA0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(firstEffect)), (f32 *)((void*)&pos));
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(firstEffect)), pos.position.value);
         *handleSlot = firstEffect;
         break;
     case 1:
         secondEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AC0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(secondEffect)), (f32 *)((void*)&pos));
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(secondEffect)), pos.position.value);
         *handleSlot = secondEffect;
         break;
     case 2:
         thirdEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AE0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(thirdEffect)), (f32 *)((void*)&pos));
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(thirdEffect)), pos.position.value);
         *handleSlot = thirdEffect;
         break;
     case 3:
         fourthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B00, &resourceSize), 0, &D_005DC7D0);
         fourthModel = cmmScriptTaskGetWorkValue(fourthEffect);
-        (((CmmFishingPosition *)&pos)->value[1]) -= 10.0f;
-        mdlEffectSetChildPositionVec((void *)(u32)(fourthModel), (f32 *)((void*)&pos));
+        pos.position.value[1] -= 10.0f;
+        mdlEffectSetChildPositionVec((void *)(u32)(fourthModel), pos.position.value);
         *handleSlot = fourthEffect;
         break;
     case 4:
         fifthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B20, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(fifthEffect)), (f32 *)((void*)&pos));
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(fifthEffect)), pos.position.value);
         *handleSlot = fifthEffect;
         break;
     }
