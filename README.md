@@ -167,3 +167,16 @@ not the source hypotheses and measurements used to recover it.
   compares the trees without copying source.
 - [Digital Devil Saga 1 & 2](https://github.com/Raikaru/dds-decomp)
   reconstructs earlier games in the same engine family.
+
+## License
+
+This project's own work (the reconstructed source, the tools, the
+configuration and the documentation) is released under
+[CC0 1.0 Universal](LICENSE): to the extent we hold any rights in it, you may
+copy, modify, distribute and use it for any purpose, commercial or not,
+without asking permission. Credit is appreciated but not required.
+
+This covers only what this project wrote. It grants no rights to Persona 4
+itself: the game, its executable, its data and assets, and its trademarks
+belong to their owners (ATLUS / SEGA). The repository ships none of them;
+builds need your own legally obtained copy of the game.
