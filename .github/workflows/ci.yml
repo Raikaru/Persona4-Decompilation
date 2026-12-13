@@ -242,6 +242,41 @@ jobs:
               python tools/build.py --setup-only
               make split
               make regenerate-asm
+              # Diagnose this candidate before the full build enforces the linkage floor.
+              # Run the ordinary protected build unchanged after this diagnostic.
+              diag_dir=$(mktemp -d)
+              diag_rc=0
+              python tools/verify.py --json "$diag_dir/scoped.json" src/cmmScript.c >"$diag_dir/scoped.log" 2>&1 || diag_rc=$?
+              DIAG_DIR="$diag_dir" DIAG_RC="$diag_rc" PYTHONPATH=tools python - << "PY"
+          import json
+          import os
+          from pathlib import Path
+
+          import explain_ineligible as E
+
+          report = Path(os.environ["DIAG_DIR"]) / "scoped.json"
+          print("Scoped cmmScript verifier exit:", os.environ["DIAG_RC"], flush=True)
+          if report.is_file():
+              data = json.loads(report.read_text())
+              print("Scoped cmmScript summary:", data["summary"], flush=True)
+              for row in data["results"]:
+                  if row.get("name") == "cmmScriptSpawnHandle" or row["status"] not in {"MATCH", "ASM", "STUB", "NONMATCHING"}:
+                      print({key: row[key] for key in ("name", "status", "object_size", "window", "normalized_diff") if key in row}, flush=True)
+          else:
+              print("Scoped verifier did not produce a report", flush=True)
+
+          B, V = E.B, E.V
+          cfg = B.cfg()
+          cache = B.BC.ObjectCache(B.BUILD / "cache" / "c", E.REPO)
+          retail = V.RetailElf(cfg["retail_elf"], B.TARGET, B.RETAIL_SHA1)
+          _, defs = B.load_lcf_symbols()
+          resolvable = set(defs) | set(B.load_symbol_addr_map()) | B.source_marker_names()
+          reason, detail = E.classify(cfg, resolvable, B.load_windows(),
+                                      B.load_window_sizes(), retail, cache,
+                                      E.REPO / "src/cmmScript.c")
+          print("Scoped initial eligibility:", reason or "passed", detail, flush=True)
+          PY
+              rm -rf "$diag_dir"
               python tools/build.py --progress-report build/linked_report.json
               python tools/verify.py --json build/verify_report.json
             '
