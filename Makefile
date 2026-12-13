@@ -2,7 +2,7 @@ PYTHON ?= python
 SPLAT_CONFIG := config/slus21782.yaml
 OBJDIFF_CLI ?= objdiff-cli
 
-.PHONY: all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
+.PHONY: function-name-audit all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
 
 all: build verify
 
@@ -86,6 +86,9 @@ lint-full:
 source-quality: names-check
 	$(PYTHON) tools/decomp_lint.py --summary $(if $(P4_LINT_BASE),--advisory-base "$(P4_LINT_BASE)") \
 		--advisory-baseline config/lint_advisory_baseline.json
+
+function-name-audit:
+	$(PYTHON) tools/audit_function_names.py
 
 VERIFY_REPORT ?= build/verify_report.json
 LINKED_REPORT ?= build/linked_report.json

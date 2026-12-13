@@ -189,6 +189,11 @@ For source recovery:
 
 ### Public source quality checks
 
+Run `make function-name-audit` for an advisory list of first-party C
+names claimed at multiple retail addresses. An identical spelling at one
+address is not reported; local or conditional definitions need review
+before renaming. The audit does not verify retail bytes.
+
 Run `make source-quality` before sending a PR. It does not need the disc or
 proprietary toolchain. It checks first-party marker and pragma integrity,
 the curated names and generated symbol map, and lint advisories against
