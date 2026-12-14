@@ -557,7 +557,7 @@ void cmbCardSetAngle(u8 *task, s8 cardIndex, f32 angle) {
     u8 *loaderWork;
     u8 *loaderCard;
     u8 *card;
-    u8 *slotBase;
+    CmbCardSlot *slot;
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
@@ -571,8 +571,8 @@ void cmbCardSetAngle(u8 *task, s8 cardIndex, f32 angle) {
     if ((s8)*loaderWork == 4) {
         loaderCard = loaderWork + (s32)cardIndex * 0xFB0;
         card = loaderCard + 0x2758;
-        slotBase = work + (s32)cardIndex * 0x84;
-        btlShuffleCardApplyScale(card, (f32 *)(slotBase + 0x20), 90.0f * ((CmbCardSlot *)(slotBase + 0xC))->scale);
+        slot = &controller->cards[cardIndex];
+        btlShuffleCardApplyScale(card, &slot->position.x, 90.0f * slot->scale);
         btlShuffleCardBindPacket(((SdkTask *)((CmbCardController *)work)->loaderTask)->work + (s32)cardIndex * 0xFB0 + 0x2758, &rotationWork.rotation);
     }
 }
