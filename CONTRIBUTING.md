@@ -194,6 +194,12 @@ names claimed at multiple retail addresses. An identical spelling at one
 address is not reported; local or conditional definitions need review
 before renaming. The audit does not verify retail bytes.
 
+Run `make source-plausibility` to count pointer-cast dereferences
+with literal offsets in marked first-party C. Use
+`python tools/audit_source_plausibility.py src/cmmScript.c` for file and line
+evidence. Findings are review leads, not a failing gate: packed buffers may
+need byte arithmetic, and changes still need retail verification.
+
 Run `make source-quality` before sending a PR. It does not need the disc or
 proprietary toolchain. It checks first-party marker and pragma integrity,
 the curated names and generated symbol map, and lint advisories against
