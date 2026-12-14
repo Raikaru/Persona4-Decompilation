@@ -2842,38 +2842,40 @@ void shdPersonaDispCtlCommitPosition(u8 *);
 void shdPersonaStartSlideOut(u8 *task)
 {
   u8 *baseWork;
+  PersonaRenderWork *work;
   f32 *xField;
   Vec2f v2;
   Vec2f v;
   f32 result;
   int isZero;
-    baseWork = (*((SdkTask *) task)).work;
-  if (!((*((s32 *) (baseWork + 0x534))) & 2))
+  baseWork = ((SdkTask *)task)->work;
+  work = (PersonaRenderWork *)baseWork;
+  if (!(work->flags & 2))
   {
     shdPersonaBeginOpen(baseWork);
-    *((u16 *) (baseWork + 0x508)) = 0;
-    *((u8 *) (baseWork + 0x504)) = *((u8 *) (baseWork + 0x505));
-    *((u8 *) (baseWork + 0x506)) = 0xFF;
+    work->openingFrame = 0;
+    work->startAlpha = work->alpha;
+    work->targetAlpha = 0xFF;
     shdPersonaSetupChannels(baseWork, 4);
-    v.x = 131.0f + (*((f32 *) (baseWork + 0x4FC)));
-    v.y = (-59.f) + (*((f32 *) (baseWork + 0x500)));
-    result = shdPersonaGetBarProgress(*((u8 **) (baseWork + 0x4F8)), &v2);
+    v.x = 131.0f + work->origin.x;
+    v.y = (-59.f) + work->origin.y;
+    result = shdPersonaGetBarProgress(work->model, &v2);
     isZero = result == 0.0f;
     if (isZero || (result == 1.0f))
     {
-      xField = (f32 *) (baseWork + 0x4FC);
+      xField = &work->origin.x;
       result = 771.0f;
       result = result + (*xField);
       v2.x = result;
-        v2.y = (-59.0f) + (*((f32 *) (baseWork + 0x500)));
-        shdPersonaDispCtlSetOffsets(*((u8 **) (baseWork + 0x4F8)), &v2, &v);
-        shdPersonaDispCtlCommitPosition(*((u8 **) (baseWork + 0x4F8)));
+        v2.y = (-59.0f) + work->origin.y;
+        shdPersonaDispCtlSetOffsets(work->model, &v2, &v);
+        shdPersonaDispCtlCommitPosition(work->model);
     }
     else
     {
-      shdPersonaDispCtlSetOffsets(*((u8 **) (0x4F8 + baseWork)), &v2, &v);
+      shdPersonaDispCtlSetOffsets(work->model, &v2, &v);
     }
-    *((s32 *) (baseWork + 0x534)) |= 0x200000;
+    work->flags |= 0x200000;
   }
 }
 
