@@ -1,6 +1,7 @@
 #include "evt_internal.h"
 /* Original translation unit evtEvent.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "member_access.h"
 #include "sdk_task_registration.h"
 #include "scene_event_internal.h"
 #include "include_asm.h"
@@ -278,7 +279,7 @@ u8 *evtFindSlotEntry(u8 *eventWork, s32 ordinal)
   i = 0;
   goto outer_check;
   process_entry:
-  if (((u32) (*((s32 *) (entryBase + 0x48)))) > ((u32) i))
+  if (((u32) (*((s32 *) (entryBase + MEMBER_OFFSET(EvtEventWork, nodeCount))))) > ((u32) i))
   {
     goto traverse;
   }
@@ -291,7 +292,7 @@ u8 *evtFindSlotEntry(u8 *eventWork, s32 ordinal)
   j = 0;
   goto inner_check;
   inner_body:
-  if ((*((u8 **) (p + 0x90))) == ((void *) 0))
+  if ((*((u8 **) (p + MEMBER_OFFSET(EvtNode, next)))) == ((void *) 0))
   {
     line = 0x18F;
     kAssertFail(D_0063C2C8, line);
@@ -315,7 +316,7 @@ u8 *evtFindSlotEntry(u8 *eventWork, s32 ordinal)
     if (((flags & 0x3FF) >= 0x384) && ((flags & 0x3FF) < 0x387))
     {
       isTarget = (((((((((matched == ordinal) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF) & 0xFFFF;
-      if ((((isTarget & 0xFFFF) & 0xFFFF) & 0xFFFF) != (((*((u8 **) (p + 0x90))) == ((void *) 0)) * 0))
+      if ((((isTarget & 0xFFFF) & 0xFFFF) & 0xFFFF) != (((*((u8 **) (p + MEMBER_OFFSET(EvtNode, next)))) == ((void *) 0)) * 0))
       {
         return p;
       }
