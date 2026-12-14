@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "member_access.h"
 #include "scene_event_internal.h"
 #include "sdk_snd_internal.h"
 #include "evt_record_collection_internal.h"
@@ -139,7 +140,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         secondSettingSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s16 *)(childNode + 0x12)) = ((EvtRecordParameters *)secondSettingSource)->unk00.halves.second;
+      *((s16 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk00.halves.second))) = ((EvtRecordParameters *)secondSettingSource)->unk00.halves.second;
       if (source->header->kind == 4)
       {
         firstByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -148,7 +149,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         firstByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x14)) = ((EvtRecordParameters *)firstByteSource)->unk04.bytes.first;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.first))) = ((EvtRecordParameters *)firstByteSource)->unk04.bytes.first;
       if (source->header->kind == 4)
       {
         secondByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -157,7 +158,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         secondByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x15)) = ((EvtRecordParameters *)secondByteSource)->unk04.bytes.second;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.second))) = ((EvtRecordParameters *)secondByteSource)->unk04.bytes.second;
       if (source->header->kind == 4)
       {
         thirdByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -166,7 +167,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         thirdByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x16)) = ((EvtRecordParameters *)thirdByteSource)->unk04.bytes.third;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.third))) = ((EvtRecordParameters *)thirdByteSource)->unk04.bytes.third;
     }
   }
   return;
