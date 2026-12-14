@@ -308,10 +308,10 @@ void btlCameraDrawDebug(void)
       matrix.pos.y = 0.0f;
       matrix.pos.z = 0.0f;
       matrix.flags = 3;
-      position = battle + 0xC0;
-      scaledX = *((f32 *) position);
-      scaledY = *((f32 *) (position + 4));
-      normalization = *((f32 *) (position + 8));
+      position = battle + MEMBER_OFFSET(BtlBattleState, camera.pose.pos);
+      scaledX = MEMBER(f32, position, BtlCameraPosition, x);
+      scaledY = MEMBER(f32, position, BtlCameraPosition, y);
+      normalization = MEMBER(f32, position, BtlCameraPosition, z);
       matrix.pos.x = scaledX;
       matrix.pos.y = scaledY;
       matrix.pos.z = normalization;
