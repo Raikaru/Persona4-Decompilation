@@ -2943,7 +2943,7 @@ void shdPersonaEnterCloseState(u8 *task)
     {
     }
     t1 = (*((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = flags | 4);
-    new_var19 = (s32 *) (w + 0x52C);
+    new_var19 = (s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, state));
     new_var15 = w + MEMBER_OFFSET(PersonaRenderWork, flags);
     *((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = (t2 = t1 & (~2));
     t3 = (*((s32 *) new_var15) = t2 & (~0x800));
@@ -2951,11 +2951,11 @@ void shdPersonaEnterCloseState(u8 *task)
     new_var21 = (s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags));
     *new_var21 = (t5 = t4 & (~0x2000));
     t6 = (*new_var21 = t5 & (~0x4000));
-    t6 = 0x88;
+    t6 = MEMBER_OFFSET(PersonaRenderWork, skills) + MEMBER_OFFSET(ShdSkillState, cursor);
     new_var7 = new_var19;
     new_var10 = -1;
     *((s8 *) (w + t6)) = new_var10;
-    new_var24 = 0x444 & 0xFFFFFFFF;
+    new_var24 = MEMBER_OFFSET(PersonaRenderWork, selectionPosition.x) & 0xFFFFFFFF;
  goto dummy_label_194269;
  dummy_label_194269: ;
     t2 = (0, 0);
@@ -3028,7 +3028,7 @@ do { case 3: case 2: case 4: break; default: task++; task--; kAssertFail(D_005E4
     if ((0x80000 & flags) != 0)
     {
       new_var14 = (!new_var2) * 0;
-      t7 = *((u16 *) (new_var2 + 0x458));
+      t7 = *((u16 *) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, effectState.flags)));
       if ((t7 & new_var) == 0)
       {
         if (((unsigned int) ((new_var17 = t1) && t1)) && t1)
@@ -3043,9 +3043,9 @@ do { case 3: case 2: case 4: break; default: task++; task--; kAssertFail(D_005E4
           new_var25 = w;
           new_var22 = t3 & (~0x1000);
           new_var18 = new_var27;
-          *((0, (u16 *) (new_var25 + 0x45A))) = 0;
+          *((0, (u16 *) (new_var25 + MEMBER_OFFSET(PersonaRenderWork, effectState.frame)))) = 0;
           new_var8 = new_var18;
-          new_var26 = 0x458;
+          new_var26 = MEMBER_OFFSET(PersonaRenderWork, effectState.flags);
           *((u16 *) (w + new_var26)) |= 2 & new_var8;
           if ((double) (!new_var25))
           {
