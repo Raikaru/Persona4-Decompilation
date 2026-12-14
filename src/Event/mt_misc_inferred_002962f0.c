@@ -371,20 +371,20 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
       *destinationWords = headerWord;
       destinationWords += 1;
     } while (wordsRemaining > 0);
-    ((EvtEventWork *)eventWork)->frame = *((s32 *)(eventWork + 0xC));
+    ((EvtEventWork *)eventWork)->frame = *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, startFrame)));
     ((EvtEventWork *)eventWork)->lastFrame = -1;
     if (((EvtEventWork *)eventWork)->frame < 0) {
-      *((s32 *)(eventWork + 0x14)) = 0;
+      *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame))) = 0;
     }
-    headerWord = *((s32 *)(eventWork + 8)) - 1;
-    if (headerWord < *((s32 *)(eventWork + 0x14))) {
-      *((s32 *)(eventWork + 0x14)) = headerWord;
+    headerWord = *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frameCount))) - 1;
+    if (headerWord < *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame)))) {
+      *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame))) = headerWord;
     }
   }
   node = (u8 *)((EvtEventWork *)eventWork)->nodeList;
   while (node != NULL) {
       evtNodeLoadRecordsByCount((u8 *)source, eventWork, node, ((EvtNode *)node)->flags);
-      node = *((u8 **)(node + 0x90));
+      node = *((u8 **)(node + MEMBER_OFFSET(EvtNode, next)));
   }
 
   evtNodeLoadRecords2F((u8 *)source, eventWork);
@@ -440,7 +440,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.word))) = ((EvtRecordParameters *)recordParameters)->unk04.word;
       }
       }
   }
@@ -583,7 +583,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((f32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.scalar;
+        *((f32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.scalar))) = ((EvtRecordParameters *)recordParameters)->unk04.scalar;
       }
       }
   }
@@ -1012,7 +1012,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         }
         memcpy(childNode + 0x10, recordParameters, 0x28);
         if (((EvtRecordParameters *)&((EvtChildNode *)childNode)->payload)->unk00.halves.second == -1) {
-          *((s16 *)(childNode + 0x12)) = 0;
+          *((s16 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk00.halves.second))) = 0;
         }
       }
       }
@@ -1134,7 +1134,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.word))) = ((EvtRecordParameters *)recordParameters)->unk04.word;
         if (source->header->kind == 4)
         {
           recordParameters = (u8 *)&(&(source)->records94[drawIndex])->unk_08;
@@ -1143,7 +1143,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x18)) = ((EvtRecordParameters *)recordParameters)->unk08.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk08.word))) = ((EvtRecordParameters *)recordParameters)->unk08.word;
       }
       }
   }
