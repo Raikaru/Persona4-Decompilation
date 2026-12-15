@@ -69,11 +69,11 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
   u16 recordFlags;
   u8 *childNode;
   u8 *sourceRecord;
-  if (evtMessageWindowIsOpen((u32 *)(eventWork + 0x678)) != 1)
+  if (evtMessageWindowIsOpen((u32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) != 1)
   {
     return;
   }
-  if (evtMessageWindowRecordCount((s32 *)(eventWork + 0x678)) <= 0)
+  if (evtMessageWindowRecordCount((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) <= 0)
   {
     return;
   }
@@ -304,9 +304,8 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
 }
 
 /* Build the event scene from source: fixed nodes, filtered record sets, header words, and per-entry
- * nodes. Each filtered scan owns its resource and index, as does the final result reset. The header
- * word at 0xD0 has no member in the shared EvtEventWork layout, so it and the other raw accesses
- * stay untyped. */
+ * nodes. The separate store at +0xD0 copies header word 3; its use in P4 is unconfirmed.
+ * The nine-word copy at +0x24 spans through +0x47, beyond unk24 into flags44 and adjacent bytes. */
 // FUN_00296850
 s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
 {
