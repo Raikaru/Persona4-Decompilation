@@ -2001,7 +2001,7 @@ s32 evtCmdTaskSlot(s32 action, s32 frame, u8 *event, s32 owner, u8 *command) {
     case 2:
         if (((EvtChildNode *)command)->start == frame) {
             offset = (((EvtChildNode *)command)->payload.kind34.unk02 >> 4) * 4;
-            slot = (u8 *)((u32)offset + (u32)event + 0x6D0);
+            slot = (u8 *)((u32)offset + (u32)event + MEMBER_OFFSET(EvtEventWork, taskSlots));
             if (*(s32 *)slot != 0) {
                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)slot);
                 *(s32 *)slot = 0;
@@ -2710,7 +2710,7 @@ u8 *evtCreateEventState(void) {
     memset(event, 0, 0x7B0);
     evtResetPendingState((s32)event);
     work = (EvtEventWork *)event;
-    source = (u32 *)(event + 0x76C);
+    source = (u32 *)(event + MEMBER_OFFSET(EvtEventWork, loadState));
     destination = loaderState;
     wordsLeft = 15;
     do {
@@ -2723,7 +2723,7 @@ u8 *evtCreateEventState(void) {
     waitFlags = work->waitFlags;
     memset(event, 0, 0x7B0);
     source = loaderState;
-    destination = (u32 *)(event + 0x76C);
+    destination = (u32 *)(event + MEMBER_OFFSET(EvtEventWork, loadState));
     wordsLeft = 15;
     do {
         word = *source;
