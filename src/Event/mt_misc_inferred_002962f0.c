@@ -525,7 +525,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
           {
             recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
           }
-          memcpy(childNode + 0x10, recordParameters, 0x28);
+          memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
         }
         }
     }
@@ -677,7 +677,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -734,7 +734,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -790,7 +790,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -846,7 +846,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -902,7 +902,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -952,7 +952,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -1009,7 +1009,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
         if (((EvtRecordParameters *)&((EvtChildNode *)childNode)->payload)->unk00.halves.second == -1) {
           *((s16 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk00.halves.second))) = 0;
         }
