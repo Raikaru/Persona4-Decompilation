@@ -244,7 +244,6 @@ void evtNodeLoadCameraRecords(u8 *source, u8 *eventWork) {
             resourceId = *(u16 *)idx;
         }
         MT_Scene_SetResPlacement(resourceId, (u8 *)&stack.vec[1], (u8 *)&stack.vec[0]);
-        /* Resource +0x144 and owner +0x12C are not exposed by the shared scene layouts. */
         ((ResrcRecord *)idx)->slotHandleValue[1] = 0;
         ((EvtEventWork *)eventWork)->cameraResource = MT_Scene_GetRes(resourceId);
         MT_Scene_OffsetPointByRotation(&stack.vec[1].x, 900.0f, 45.0f, 0.0f, 0.0f, &stack.vec[2].x);
@@ -668,7 +667,7 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
             } else {
                 payload = (u8 *)((s32)movie->unk98 + recordOffset + 0x14);
             }
-            memcpy(child + 0x10, payload, 0x28);
+            memcpy(child + MEMBER_OFFSET(EvtChildNode, recordPayload), payload, 0x28);
         }
     }
 }
