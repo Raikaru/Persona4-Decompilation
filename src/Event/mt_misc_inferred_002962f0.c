@@ -226,9 +226,9 @@ void mtMiscCollectType5Records(MtMiscSceneSource *source, u8 *eventWork)
     ((EvtChildNode *)((0, positionTarget)))->position.w = positionW;
     payloadTarget = positionTarget;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halfword = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
+    ((EvtChildNode *)payloadTarget)->payload.channelCue.cue = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.bytes.third = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.bytes.third;
+    ((EvtChildNode *)payloadTarget)->payload.channelCue.operation = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.bytes.third;
     }
 
   return;
