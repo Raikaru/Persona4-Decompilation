@@ -19,9 +19,9 @@ static inline u8 *evtLoadRecordPayload(u8 *source, s32 recordIndex, s32 recordOf
     MtMiscSceneSource *src = (MtMiscSceneSource *)source;
 
     if (src->header->kind == 4) {
-        return (u8 *)((u8 *)src->records94 + (recordIndex * 0x10) + 8);
+        return (u8 *)((u8 *)src->records94 + (recordIndex * 0x10) + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
     }
-    return (u8 *)((u8 *)src->records98 + recordOffset + 0x14);
+    return (u8 *)((u8 *)src->records98 + recordOffset + MEMBER_OFFSET(EvtSceneRecord, unk_14));
 }
 
 
