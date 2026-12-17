@@ -291,10 +291,10 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
     payloadTarget = positionTarget;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingFirst = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halfword = settingFirst;
+    ((EvtChildNode *)payloadTarget)->payload.soundCue.operation = settingFirst;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingSecond = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halves.second;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halves.second = settingSecond;
+    ((EvtChildNode *)payloadTarget)->payload.soundCue.cue = settingSecond;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingThird = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk04.halfword;
     ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk04.halfword = settingThird;
