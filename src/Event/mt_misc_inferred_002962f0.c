@@ -284,10 +284,10 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
     positionZ = ((EvtSceneRecord *)recordData)->position[2];
     positionW = ((EvtSceneRecord *)recordData)->position[3];
     positionTarget = childNode;
-    ((EvtRecordPosition *)((EvtChildNode *)childNode)->unk08)->x = positionX;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->y = positionY;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->z = positionZ;
-    ((EvtRecordPosition *)((EvtChildNode *)((0, positionTarget)))->unk08)->w = positionW;
+    ((EvtChildNode *)childNode)->position.x = positionX;
+    ((EvtChildNode *)positionTarget)->position.y = positionY;
+    ((EvtChildNode *)positionTarget)->position.z = positionZ;
+    ((EvtChildNode *)((0, positionTarget)))->position.w = positionW;
     payloadTarget = positionTarget;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingFirst = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
