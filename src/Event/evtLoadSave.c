@@ -635,9 +635,9 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
         }
         if ((id & 0xFFFF) == 0x34) {
             if (type == 4) {
-                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10) + 8);
+                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10) + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
             } else {
-                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + 0x14);
+                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + MEMBER_OFFSET(EvtSceneRecord, unk_14));
             }
             if (type == 4) {
                 recordId = ((MtMiscSceneRecord16 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10)))->id;
@@ -663,9 +663,9 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
             coordinates.d = coordFourth;
             *(S16x4 *)&((EvtChildNode *)child)->unk08 = coordinates;
             if (((MtMiscSceneHeader *)(s32)movie->secondary)->kind == 4) {
-                payload = (u8 *)((s32)((EvtPolygonMovieWork *)source)->unk94 + compactOffset + 8);
+                payload = (u8 *)((s32)((EvtPolygonMovieWork *)source)->unk94 + compactOffset + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
             } else {
-                payload = (u8 *)((s32)movie->unk98 + recordOffset + 0x14);
+                payload = (u8 *)((s32)movie->unk98 + recordOffset + MEMBER_OFFSET(EvtSceneRecord, unk_14));
             }
             memcpy(child + MEMBER_OFFSET(EvtChildNode, recordPayload), payload, 0x28);
         }
