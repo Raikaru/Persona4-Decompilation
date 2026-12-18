@@ -281,7 +281,7 @@ u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event) {
         }
         break;
     case 0x24:
-        child->payload.kind24.unk01 = parent->param04;
+        child->payload.kind24.slotIndex = parent->param04;
         break;
     case 0x27:
         child->payload.kind27.unk00 = 0;

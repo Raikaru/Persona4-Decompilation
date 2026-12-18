@@ -74,7 +74,7 @@ typedef struct EvtPayloadKind14 { s8 unk00; s8 unk01; s16 unk02; s8 unk04; s8 un
 typedef struct EvtPayloadKind16 { s16 unk00; } EvtPayloadKind16;
 typedef struct EvtPayloadKind21 { s16 unk00; u8 pad02[6]; u32 unk08; u32 unk0C; u32 unk10; u32 unk14; u32 unk18; u32 unk1C; } EvtPayloadKind21;
 typedef struct EvtPayloadKind23 { u8 pad00; u8 unk01; u8 pad02[2]; u16 unk04; } EvtPayloadKind23;
-typedef struct EvtPayloadKind24 { u8 pad00; u8 unk01; } EvtPayloadKind24;
+typedef struct EvtPayloadKind24 { u8 pad00; u8 slotIndex; } EvtPayloadKind24;
 typedef struct EvtPayloadKind29 { s8 unk00; } EvtPayloadKind29;
 typedef struct EvtPayloadKind34 { u8 pad00[2]; u8 slotAndOperation; /* High nibble: task slot; low nibble: operation. */ } EvtPayloadKind34;
 /* Kind 0x35: the environment slot (evtEnvSlotSave stores the light and camera state). */

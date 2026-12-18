@@ -406,7 +406,7 @@ void evtNodeLoadRecords24(u8 *source, u8 *eventWork) {
             } else {
                 payloadForSlot = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + 0x14);
             }
-            idx = (s8)((EvtPayloadKind24 *)payloadForSlot)->unk01;
+            idx = (s8)((EvtPayloadKind24 *)payloadForSlot)->slotIndex;
             if (type == 4) {
                 recordId = ((MtMiscSceneRecord16 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10)))->id;
             } else {
