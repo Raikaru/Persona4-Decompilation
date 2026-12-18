@@ -644,7 +644,7 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
             } else {
                 recordId = ((EvtSceneRecord *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C)))->id;
             }
-            idx = (u8)(((EvtPayloadKind34 *)payload)->unk02) >> 4;
+            idx = (u8)(((EvtPayloadKind34 *)payload)->slotAndOperation) >> 4;
             child = evtNodeCreate(arr[idx], recordId & 0xFFFF, eventWork);
             compactOffset = i * 0x10;
             recordOffset = i * 0x3C;

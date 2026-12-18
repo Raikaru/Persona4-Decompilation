@@ -294,7 +294,7 @@ u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event) {
         evtBlurFilterEnsureBlock((s32 *)child);
         break;
     case 0x34:
-        child->payload.kind34.unk02 = 0x10 * parent->param04;
+        child->payload.kind34.slotAndOperation = 0x10 * parent->param04;
         break;
     case 0x35:
         evtEnvSlot((s32)event, 0);
@@ -2000,7 +2000,7 @@ s32 evtCmdTaskSlot(s32 action, s32 frame, u8 *event, s32 owner, u8 *command) {
         return 1;
     case 2:
         if (((EvtChildNode *)command)->start == frame) {
-            offset = (((EvtChildNode *)command)->payload.kind34.unk02 >> 4) * 4;
+            offset = (((EvtChildNode *)command)->payload.kind34.slotAndOperation >> 4) * 4;
             slot = (u8 *)((u32)offset + (u32)event + MEMBER_OFFSET(EvtEventWork, taskSlots));
             if (*(s32 *)slot != 0) {
                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)slot);
