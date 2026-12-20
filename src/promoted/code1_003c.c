@@ -1,6 +1,9 @@
 #include "rw_plugin_callbacks_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "rw_geometry_internal.h"
+#include "rw_matrix_optimize_internal.h"
+#include "rw_frame_internal.h"
+#include "member_access.h"
 #include "include_asm.h"
 #include "type.h"
 extern void (*jtbl_008873EC[])();
@@ -1959,7 +1962,7 @@ u8 *func_003cbcf0(u8 *arg0, u8 *arg1) {
     func_003c0050(arg1, (void *)func_003cb6a0, arg0);
     func_003bffc0(arg1, (void *)func_003cb6d0, arg0);
     if (old != NULL) {
-        RwMatrixOptimize(old + 0x10, 0);
+        RwMatrixOptimize((RwMatrixTag *)(old + MEMBER_OFFSET(RwFrame, modelling)), NULL);
         func_003e9680(old);
     }
     *(s32 *)(base + 4) = *(s32 *)(D_008872E0 + (s32)iGpffffb718 + 8);
