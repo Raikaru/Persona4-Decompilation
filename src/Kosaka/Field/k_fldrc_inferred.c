@@ -175,7 +175,6 @@ typedef struct {
 
 typedef FieldRgba8 Rgba8_0014;
 
-extern s32 RwMatrixUpdate();
 
 extern s32 D_007642F0;
 
@@ -360,7 +359,7 @@ void FldRc_SetAxesPosition(u8 *task, u8 *position) {
     ((FldRcAxesWork *)work)->position = *(SVec3 *)position;
     RwEngineGetMatrixTolerances(&tolerances.value);
     RwMatrixOptimize((struct RwMatrixTag *)work, &tolerances.value);
-    RwMatrixUpdate(work);
+    RwMatrixUpdate((struct RwMatrixTag *)work);
 }
 
 /* measured: with copy propagation off, retail keeps the separate vtable loads and float stores in

@@ -77,7 +77,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
 extern void *mdlGetMatrix(void *model);
 extern void mdlScale(void *model, void *scale, s32 combineOp);
-extern u8 *RwMatrixUpdate(void *value);
 extern void mdlUpdateModelMatrix(void *model);
 extern void mdlPrepareItemSlots(void *model);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
@@ -571,7 +570,7 @@ loop_11_cond:
         (RwMatrixTolerance *)(scratch + MEMBER_OFFSET(FldShadowMirrorScratch, tolerances)));
     RwMatrixOptimize((RwMatrixTag *)mdlGetMatrix(shadow->model),
                      (RwMatrixTolerance *)(scratch + MEMBER_OFFSET(FldShadowMirrorScratch, tolerances)));
-    RwMatrixUpdate(mdlGetMatrix(shadow->model));
+    RwMatrixUpdate((RwMatrixTag *)mdlGetMatrix(shadow->model));
     ((Model *)shadow->model)->flags |= 0x40;
     mdlUpdateModelMatrix(shadow->model);
     mdlPrepareItemSlots(shadow->model);

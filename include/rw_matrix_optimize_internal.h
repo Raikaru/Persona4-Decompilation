@@ -15,4 +15,6 @@ extern s32 RwEngineGetMatrixTolerances(RwMatrixTolerance *tolerance);
 extern struct RwMatrixTag *RwMatrixOptimize(struct RwMatrixTag *matrix,
                                            const RwMatrixTolerance *tolerance);
 
+extern struct RwMatrixTag *RwMatrixUpdate(struct RwMatrixTag *matrix);
+
 #endif

@@ -165,7 +165,6 @@ extern void FldAmbientTrigger(s32 model, u16 mode, u16 id);
 
 extern f32 iGpffff8094;
 
-extern void RwMatrixUpdate(u8 *task);
 
 
 typedef signed __int128 s128;
@@ -550,7 +549,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         RwMatrixOptimize(
             (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &initialTolerance);
-        RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
+        RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         entry = mdlGetMatrix(MEMBER(s32, work, FldMoveData, model));
         *(RwV3d *)entry = *(RwV3d *)orientation;
         entry = mdlGetMatrix(MEMBER(s32, work, FldMoveData, model));
@@ -561,7 +560,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         RwMatrixOptimize(
             (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &basisTolerance);
-        RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
+        RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         record = ((FldMoveData *)(work))->actor;
         if (record != NULL) {
             mdlScale(
@@ -576,7 +575,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         RwMatrixOptimize(
             (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &finalTolerance);
-        RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
+        RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
     }
 }
 
@@ -600,7 +599,7 @@ void FldFrameTask_SetPosition(u8 *task, u8 *position)
             (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &tolerance);
         RwMatrixUpdate(
-            (u8 *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
+            (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         ((FldMoveData *)(work))->tileX =
             (s32)((600.0f +
                    ((RwMatrix *)(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model))))->pos.x) /
