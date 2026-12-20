@@ -70,7 +70,6 @@ extern s32 RwEngineGetMatrixTolerances(RwMatrixTolerance *tolerance);
 extern struct RwMatrixTag *RwMatrixOptimize(struct RwMatrixTag *matrix,
                                       const RwMatrixTolerance *tolerance);
 extern struct RwMatrixTag *RwMatrixUpdate(struct RwMatrixTag *matrix);
-extern void FldFrameTask_UpdateTile(s32 task);
 extern void FldStepUpdateBandRes(void);
 extern void FldCameraUpdateOrbit(s32 task);
 extern void FldAI_ChaserDisable(s32 task);
@@ -461,7 +460,7 @@ s32 Cmd_PlaceFieldResource(void)
                 RwEngineGetMatrixTolerances(&tolerance);
                 RwMatrixOptimize(mdlGetMatrix(modelResource->modelHandle164Value), &tolerance);
                 RwMatrixUpdate(mdlGetMatrix((s32)((ResrcRecord *)resource)->modelHandle164));
-                FldFrameTask_UpdateTile(((ResrcRecord *)resource)->handle220);
+                FldFrameTask_UpdateTile((u8 *)((ResrcRecord *)resource)->handle220);
                 FldStepUpdateBandRes();
                 for (i = 0; i < 3; i++) {
                     hasWork = 0;

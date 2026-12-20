@@ -4,6 +4,8 @@
 #include "type.h"
 #include "rw_types_internal.h"
 
+extern void FldFrameTask_SetPosition(u8 *task, u8 *position);
+extern void FldFrameTask_UpdateTile(u8 *task);
 extern void FldFrameTask_SetFlags(u8 *task, s32 flags);
 extern f32 FldFrameTask_GetHeight(u8 *task);
 extern void FldFrameTask_SetHeight(u8 *task, f32 height);
