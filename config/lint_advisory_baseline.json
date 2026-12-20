@@ -56,7 +56,7 @@
   },
   "src/Battle/btlBoss.c": {
     "H003": 1,
-    "H011": 3
+    "H011": 2
   },
   "src/Battle/btlBoss_inferred_0022b0b0.c": {
     "H011": 8
@@ -65,7 +65,7 @@
     "H011": 8
   },
   "src/Battle/btlCamera.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlCamera_inferred_001bc980.c": {
     "H011": 2

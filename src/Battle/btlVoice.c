@@ -2,7 +2,7 @@
 #include "btl_voice_internal.h"
 #include "btl_effect_internal.h"
 
-BtlPacket* btlPacketAlloc(s32 packetType, s32 workSize);
+u8* btlPacketAlloc(s32 packetType, s32 workSize);
 s32 btlVoicePacketUpdate(void* packetData);
 s32 btlVoiceIdPacketUpdate(BtlVoiceIdWork* context);
 void btlCameraFrameUnitPair(BtlCamera* camera);
@@ -16,7 +16,7 @@ BtlPacket* btlVoiceCreatePacket(BtlAction* action, u16 callbackIndex, s32 argume
     BtlPacket* packet;
     BtlVoicePacketWork* work;
 
-    packet = btlPacketAlloc(0xa01, sizeof(BtlVoicePacketWork));
+    packet = (BtlPacket*)btlPacketAlloc(0xa01, sizeof(BtlVoicePacketWork));
     packet->updateFunc = (BtlPacketFunc)btlVoicePacketUpdate;
     work = (BtlVoicePacketWork*)packet->workData;
     work->action = action;
@@ -36,7 +36,7 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
     BtlPacket* packet;
     BtlVoiceIdWork* work;
 
-    packet = btlPacketAlloc(0xa03, sizeof(BtlVoiceIdWork));
+    packet = (BtlPacket*)btlPacketAlloc(0xa03, sizeof(BtlVoiceIdWork));
     packet->flags &= 0xfe;
     packet->updateFunc = (BtlPacketFunc)btlVoiceIdPacketUpdate;
     work = (BtlVoiceIdWork*)packet->workData;

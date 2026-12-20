@@ -44,7 +44,7 @@ typedef struct BtlCameraPacketSetState
 void btlCameraSetState(s32 state, BtlAction* action, u32 clearUnitFlags);
 
 
-BtlPacket* btlPacketAlloc(u32 packetType, s32 workSize);
+u8* btlPacketAlloc(s32 packetType, s32 workSize);
 u32 btlCameraUpdateSetStatePacket(void* work);
 
 void btlCameraBuildLookAtFrame(float *matrix,float *target,float *eye,float *up);
@@ -388,7 +388,7 @@ BtlPacket* btlCameraCreateSetStatePacket(BtlAction* action, u16 state)
     BtlPacket* packet;
     BtlCameraPacketSetState* work;
 
-    packet = btlPacketAlloc(0x200, 8);
+    packet = (BtlPacket*)btlPacketAlloc(0x200, 8);
 
     packet->updateFunc = btlCameraUpdateSetStatePacket;
 

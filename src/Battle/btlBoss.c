@@ -15,7 +15,7 @@ enum { UNIT_GENUS_EC = 1 };
 extern u8* DAT_0076449c;
 
 
-BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
+u8* btlPacketAlloc(s32 packetType, s32 workSize);
 u32 btlBossLoadPakInit(void* work);
 u32 btlBossLoadPakUpdate(void* work);
 extern s32 btlActionHasNoTargetClass(u32 action);
@@ -452,7 +452,7 @@ BtlPacket* btlBossCreateLoadPakPacket(void)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0xe00, 0);
+    packet = (BtlPacket*)btlPacketAlloc(0xe00, 0);
     packet->flags &= ~(1 << 0);
     packet->initFunc = btlBossLoadPakInit;
     packet->updateFunc = btlBossLoadPakUpdate;
