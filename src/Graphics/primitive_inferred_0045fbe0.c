@@ -33,7 +33,6 @@ typedef struct Code45CurrentEntities {
 } Code45CurrentEntities;
 extern Code45CurrentEntities D_008872E0;
 extern void (*D_00887300[])();
-extern s32 (*D_00887310[])(s32, void *, s32);
 extern s64 D_00711858[];
 extern f32 D_00711860[];
 extern u8 *iGpffffb9e0;
@@ -355,7 +354,7 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
             vertex->color[1] = (f32)(u32)colors[1];
             vertex->color[2] = (f32)(u32)colors[2];
             vertex->color[3] = (f32)(u32)colors[3];
-            D_00887310[0](2, vertices, 21);
+            rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, (RwIm2DVertex *)vertices, 21);
         }
         if (preserveState != 0) {
             for (restoreIndex = 0; restoreIndex < 6; restoreIndex++) {
