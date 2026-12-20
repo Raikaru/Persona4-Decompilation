@@ -1,3 +1,4 @@
+#include "scene_resource_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 
 #include "mt_scene_internal.h"
@@ -266,9 +267,9 @@ loop_21_body:
         FldAreaPosition direction;
 
         direction = D_005F1758;
-        triangle[0] = (f32 *)(area + 0x15C);
-        triangle[1] = (f32 *)(area + 0x168);
-        triangle[2] = (f32 *)(area + 0x174);
+        triangle[0] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[0]));
+        triangle[1] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[1]));
+        triangle[2] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[2]));
         if ((K_FldFrame_IsPointInTriangle(&position.x, triangle, &direction.x) == 1) &&
             (firstHeight = ((FldAreaPosition *)triangle[0])->y, (position.y < (200.0f + firstHeight))) &&
             !(position.y <= (firstHeight - 200.0f))) {
@@ -284,9 +285,9 @@ loop_21_found1:
             hit = 1;
             goto loop_21_done;
         }
-        triangle[0] = (f32 *)(area + 0x168);
-        triangle[1] = (f32 *)(area + 0x174);
-        triangle[2] = (f32 *)(area + 0x180);
+        triangle[0] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[1]));
+        triangle[1] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[2]));
+        triangle[2] = (f32 *)(area + MEMBER_OFFSET(SceneQuadResource, corners[3]));
         if ((K_FldFrame_IsPointInTriangle(&position.x, triangle, &direction.x) == 1) &&
             (secondHeight = ((FldAreaPosition *)triangle[0])->y,
              (position.y < (200.0f + secondHeight))) &&

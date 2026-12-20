@@ -1444,9 +1444,9 @@ s32 MT_Scene_GetTerrainAtPoint(u16 *position)
             z = *(f32 *)D_0063B088;
             frame.referenceXy = xy;
             frame.referenceZ = z;
-            frame.firstCorner = (f32 *)(quad + 0x15C);
-            frame.secondCorner = (f32 *)(quad + 0x168);
-            frame.thirdCorner = (f32 *)(quad + 0x174);
+            frame.firstCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[0]));
+            frame.secondCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[1]));
+            frame.thirdCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[2]));
             if ((K_FldFrame_IsPointInTriangle((f32 *)position, &frame.firstCorner, (f32 *)referencePoint) == 1) &&
                 (cornerHeight = ((RwV3d *)frame.firstCorner)->y,
                  pointHeight = ((RwV3d *)position)->y,
@@ -1456,9 +1456,9 @@ s32 MT_Scene_GetTerrainAtPoint(u16 *position)
                 break;
             }
         }
-        frame.firstCorner = (f32 *)(quad + 0x168);
-        frame.secondCorner = (f32 *)(quad + 0x174);
-        frame.thirdCorner = (f32 *)(quad + 0x180);
+        frame.firstCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[1]));
+        frame.secondCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[2]));
+        frame.thirdCorner = (f32 *)(quad + MEMBER_OFFSET(SceneQuadResource, corners[3]));
         {
             u8 *referencePoint = (u8 *)&frame.referenceXy;
             if ((K_FldFrame_IsPointInTriangle((f32 *)position, &frame.firstCorner, (f32 *)&frame.referenceXy) == 1) &&

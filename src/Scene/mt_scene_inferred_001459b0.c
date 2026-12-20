@@ -414,7 +414,7 @@ s32 MT_Scene_CreateFldHitLight(u16 resourceId, f32 *position, f32 width, f32 hei
     ((SceneQuadResource *)resource)->angle = angle;
     color = rgba;
     *(Rgba8_0014 *)&((SceneQuadResource *)resource)->color = color;
-    Vpad_BuildRotatedQuad(resource + 0x15C, (const u8 *)position, width, height, angle);
+    Vpad_BuildRotatedQuad(resource + MEMBER_OFFSET(SceneQuadResource, corners[0]), (const u8 *)position, width, height, angle);
     *(s32 *)&((ResrcHeader *)resource)->flags = *(s32 *)&((ResrcHeader *)resource)->flags | 8;
     return resourceTypeId;
 }
@@ -445,7 +445,7 @@ s32 MT_Scene_CreateRes21Light(u16 resourceId, f32 *position, f32 width, f32 heig
     ((SceneQuadResource *)resource)->angle = angle;
     color = rgba;
     *(Rgba8_0014 *)&((SceneQuadResource *)resource)->color = color;
-    Vpad_BuildRotatedQuad(resource + 0x15C, (const u8 *)position, width, height, angle);
+    Vpad_BuildRotatedQuad(resource + MEMBER_OFFSET(SceneQuadResource, corners[0]), (const u8 *)position, width, height, angle);
     *(s32 *)&((ResrcHeader *)resource)->flags = *(s32 *)&((ResrcHeader *)resource)->flags | 8;
     return resourceTypeId;
 }
