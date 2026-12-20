@@ -1288,10 +1288,11 @@ f32 mdlEffectAnchorScreenScale(f32 inputScale)
     ((MdlEffectFloatWord *)raw)[12].value = D_00713D10[0];
     ((MdlEffectFloatWord *)raw)[13].value = D_00713D14[0];
     ((MdlEffectFloatWord *)raw)[14].value = D_00713D18[0];
-    func_003e42a0((RwV3d *)(raw + 0x40), (const RwV3d *)(raw + 0x30),
+    func_003e42a0((RwV3d *)(raw + MEMBER_OFFSET(MdlEffectProjectionScratch, projected)),
+                  (const RwV3d *)(raw + MEMBER_OFFSET(MdlEffectProjectionScratch, input)),
                   (const RwMatrix *)mdlEffectCameraMatrix((u8 *)(u32)kwlnGetCamera()));
-    depth = ((MdlEffectFloatWord *)raw)[18].value;
-    distanceOrRatio = ((MdlEffectFloatWord *)raw)[16].value / depth;
+    depth = ((MdlEffectFloatWord *)raw)[MEMBER_OFFSET(MdlEffectProjectionScratch, projected.z) / sizeof(MdlEffectFloatWord)].value;
+    distanceOrRatio = ((MdlEffectFloatWord *)raw)[MEMBER_OFFSET(MdlEffectProjectionScratch, projected.x) / sizeof(MdlEffectFloatWord)].value / depth;
     scaledValue = 640.0f * distanceOrRatio;
     ((MdlEffectFloatWord *)raw)[0].value = scaledValue;
     distanceOrRatio = MEMBER(f32, raw, MdlEffectProjectionScratch, projected.y) / depth;
