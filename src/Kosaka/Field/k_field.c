@@ -522,7 +522,8 @@ s32 FldRootCreate(u8 *parent, u16 field, u16 room, u16 entry, s16 spawn, s16 dir
     cam = (u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent;
     *(KFieldVec3 *)&((RwFrame *)(cam))->modelling.pos = pos;
     RwEngineGetMatrixTolerances(matrix);
-    RwMatrixOptimize((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent + 0x10, matrix);
+    RwMatrixOptimize((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent + MEMBER_OFFSET(RwFrame, modelling),
+                     matrix);
     func_003e9680((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent);
     return handle;
 }
