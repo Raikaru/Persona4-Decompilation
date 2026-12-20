@@ -160,5 +160,175 @@ class SplitPairs(unittest.TestCase):
                     '#pragma schedule off\n')
         self.assertEqual(psa.split_pairs(src), {})
 
+
+class StructuralScope(unittest.TestCase):
+    def test_nested_snapshots_restore_the_outer_state(self):
+        got = scopes('''#pragma schedule on
+#pragma push
+#pragma opt_propagation off
+# pragma push
+#pragma schedule off
+// FUN_00100000
+#pragma pop
+// FUN_00100010
+# pragma pop // restore the file-level setting
+// FUN_00100020
+''')
+        self.assertEqual(got['00100000'][1], {'opt_propagation': 'off'})
+        self.assertEqual(got['00100010'][1], {'schedule': 'on', 'opt_propagation': 'off'})
+        self.assertEqual(got['00100020'][1], {'schedule': 'on'})
+
+    def test_unmodeled_resets_and_level_changes_do_not_claim_old_values(self):
+        src = audit('''#pragma opt_propagation off
+#pragma opt_loop_invariants on
+#pragma opt_loop_invariants reset
+// FUN_00100000
+#pragma optimization_level 3
+// FUN_00100010
+#pragma opt_loop_invariants on
+#pragma opt_propagation on
+// FUN_00100020
+''')
+        uncertain = set()
+        got = psa.scopes_for(src, uncertain=uncertain)
+        self.assertEqual(got['00100000'][1], {'opt_propagation': 'off'})
+        self.assertEqual(got['00100010'][1], {'optimization_level': '3'})
+        self.assertEqual(got['00100020'][1],
+                         {'optimization_level': '3', 'opt_loop_invariants': 'on'})
+        self.assertEqual(uncertain, {4, 6})
+
+    def test_unsupported_pragma_argument_withdraws_the_old_setting(self):
+        src = audit('#pragma schedule on\n'
+                    '#pragma schedule PLATFORM_MODE(1)\n'
+                    '// FUN_00100000\n')
+        uncertain = set()
+        got = psa.scopes_for(src, uncertain=uncertain)
+        self.assertEqual(got['00100000'][1], {})
+        self.assertEqual(uncertain, {3})
+
+    def test_unknown_knob_change_does_not_launder_the_other_branch(self):
+        src = audit('''#pragma no_branch_likely on
+#pragma schedule on
+#if PLATFORM
+#pragma schedule off
+// FUN_00100000
+#else
+// FUN_00100010
+#endif
+// FUN_00100020
+#pragma schedule on
+// FUN_00100030
+''')
+        uncertain = set()
+        got = psa.scopes_for(src, uncertain=uncertain)
+        self.assertNotIn('00100000', got)
+        self.assertNotIn('00100010', got)
+        self.assertEqual(got['00100020'][1], {'no_branch_likely': 'on'})
+        self.assertEqual(got['00100030'][1], {'no_branch_likely': 'on', 'schedule': 'on'})
+        self.assertEqual(uncertain, {5, 7, 9})
+
+    def test_unknown_stack_cannot_restore_stale_snapshot(self):
+        src = audit('''#pragma schedule on
+#pragma push
+#pragma schedule off
+#if PLATFORM
+#pragma push
+#endif
+#pragma pop
+// FUN_00100000
+#pragma schedule on
+#pragma push
+#pragma schedule off
+#pragma pop
+// FUN_00100010
+''')
+        uncertain = set()
+        got = psa.scopes_for(src, uncertain=uncertain)
+        self.assertEqual(got['00100000'][1], {})
+        self.assertEqual(got['00100010'][1], {'schedule': 'on'})
+        self.assertEqual(uncertain, {8, 13})   # other flags have not been reset explicitly
+
+
+class StructuralConditionals(unittest.TestCase):
+    def test_no_else_guard_ends_on_its_endif(self):
+        # Like the fclMisc digit-color typedef guard; its closing #endif
+        # must not suppress later scoped production pragmas.
+        src = audit('''#ifdef NON_MATCHING
+#pragma schedule on
+#endif
+#pragma opt_propagation off
+// FUN_00100000
+''')
+        self.assertEqual(psa.scopes_for(src)['00100000'][1], {'opt_propagation': 'off'})
+        self.assertNotIn(3, psa.non_matching(src))
+
+    def test_inner_else_does_not_wake_an_inactive_outer_arm(self):
+        src = audit('''#if (defined(NON_MATCHING))
+#if PLATFORM
+#pragma schedule on
+#else
+#pragma opt_propagation off
+// FUN_00100000
+#endif
+#else
+// FUN_00100010
+#endif
+// FUN_00100020
+''')
+        self.assertIn(4, psa.non_matching(src))
+        got = psa.scopes_for(src)
+        self.assertNotIn('00100000', got)
+        self.assertEqual(got['00100010'][1], {})
+        self.assertEqual(got['00100020'][1], {})
+
+    def test_taken_elif_shuts_out_later_unknown_arms(self):
+        src = audit('''#if NON_MATCHING
+#pragma opt_propagation off
+#elif !(defined(NON_MATCHING))
+#pragma schedule on
+#elif PLATFORM
+#pragma schedule off
+#else
+#pragma opt_propagation off
+#endif
+#ifndef NON_MATCHING
+// FUN_00100000
+#else
+#pragma schedule off
+#endif
+// FUN_00100010
+''')
+        got = psa.scopes_for(src)
+        self.assertEqual(got['00100000'][1], {'schedule': 'on'})
+        self.assertEqual(got['00100010'][1], {'schedule': 'on'})
+
+    def test_unknown_elif_after_known_false_does_not_publish_a_guess(self):
+        src = audit('''#if NON_MATCHING
+#pragma schedule off
+#elif PLATFORM
+#pragma schedule on
+#else
+#pragma schedule off
+#endif
+// FUN_00100000
+''')
+        uncertain = set()
+        got = psa.scopes_for(src, uncertain=uncertain)
+        self.assertEqual(got['00100000'][1], {})
+        self.assertEqual(uncertain, {8})
+        self.assertEqual(psa.split_pairs(src), {})
+
+    def test_directives_and_markers_quoted_in_block_comment_are_ignored(self):
+        got = scopes('''/*
+#ifdef NON_MATCHING
+// FUN_00100000
+*/
+#pragma schedule on
+// FUN_00100010
+''')
+        self.assertNotIn('00100000', got)
+        self.assertEqual(got['00100010'][1], {'schedule': 'on'})
+
+
 if __name__ == '__main__':
     unittest.main()
