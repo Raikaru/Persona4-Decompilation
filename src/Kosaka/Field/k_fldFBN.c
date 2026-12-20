@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "rw_matrix_optimize_internal.h"
@@ -143,9 +144,7 @@ extern s32 sprintf(char *destination, const char *format, ...);
 extern char *strcpy(char *destination, const char *source);
 extern s32 func_00440b68(const char *format, ...);
 extern void chkmemAllocSiteTag(void *, s32 );
-extern u32 H_Cdvd_Destroy(void *);
 typedef struct HCdvd HCdvd;
-extern u32 H_Cdvd_IsFileLoaded(HCdvd *);
 extern u8 *H_Cdvd_LookupRequest(void *, u32 *);
 extern void kAssertFailMsg(const char *file, s32 line, const char *message, ...);
 extern void *mdlCreateModelObjectFromData(u32 , u16 , void *, u32 );
@@ -478,7 +477,7 @@ s32 FldFbnApplyTable(u8 *file, u8 *cachedData)
     iGpffffb2a4 = NULL;
     iGpffffb2a0 = NULL;
     if (FldRc_GetLoadSource() == 0) {
-        H_Cdvd_Destroy(file);
+        H_Cdvd_Destroy((HCdvd *)file);
     }
     return 1;
 }

@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
@@ -39,7 +40,6 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void H_Cdvd_ReadSync(void *);
 extern void memcpy(void *dst, void *src, u32 size);
-extern void H_Cdvd_Destroy(void *);
 extern u8 *kwlnGetCamera();
 extern void K_FldFilter_InitQuads(u8 *);
 extern s32 iGpffff9f00;
@@ -127,7 +127,7 @@ void FldFilterLoadFile(void)
     file = H_Cdvd_AcquireDirectory(D_005F1200, 0);
     H_Cdvd_ReadSync(file);
     memcpy(iGpffffb2b0, ((HCdvdRequest *)(file))->data, 0x12400);
-    H_Cdvd_Destroy(file);
+    H_Cdvd_Destroy((struct HCdvd *)file);
     K_FldFilter_InitQuads(kwlnGetCamera());
 }
 
