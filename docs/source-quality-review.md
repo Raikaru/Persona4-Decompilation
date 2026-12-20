@@ -1,47 +1,59 @@
 # First-party cleanup review
 
-This checkpoint tracks source quality against Megami-Decomps/p3fes-decomp
-[`8f0f075d`](https://github.com/Megami-Decomps/p3fes-decomp/tree/8f0f075d616733b597ab5577c535fd5c5cb136f7).
-The target is maintainable, evidence-backed reconstruction of P4's first-party
-C. It is not a claim of equal decompilation completion, an instruction to erase
-all raw offsets, or a reason to copy P3FES layouts into P4.
+This review uses Megami-Decomps/p3fes-decomp [`8f0f075d`](https://github.com/Megami-Decomps/p3fes-decomp/tree/8f0f075d616733b597ab5577c535fd5c5cb136f7)
+as a source-quality benchmark. It does not claim equal decompilation progress,
+or that P3FES layouts and compiler assumptions can be copied into P4.
 
-## Verified checkpoint
+## Verified source checkpoint
 
-Review baseline: P4 `124a0ce1`. The integrated P4 checkpoint is
-[`aa7e9f44`](https://github.com/Raikaru/Persona4-Decompilation/commit/aa7e9f449c45e6b2218bdc0bf5cc381dca2040af).
-Its [protected retail check](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50656648874)
-preserves both retail image checksums, 8,104 functions linked from C, and
-6,860/6,860 previously matched first-party functions. It does not merge the
-review stack into `main`.
+The review branch changes **79 C files and 12 headers** relative to P4
+[`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
+The verified source tip is [`d6f18bd9`](https://github.com/Raikaru/Persona4-Decompilation/commit/d6f18bd9891f03f8e37b66232bf48d4b8b94fa7d).
+[Retail CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50665673231)
+preserved both image checksums, 8,104 C-linked functions, and all 6,860
+previously byte-exact first-party functions. Nothing was merged into `main`.
 
-- Battle, field, scene, and graphics: corrected packet and RenderWare APIs and
-  named proven task, quad, volume, and depth fields. No host-only match was
-  used as the retail acceptance decision.
-- Event, UI, Camp, and audio: named proven work/packet/stream fields. Shop
-  message functions now use the already-curated message names rather than
-  misleading sound names.
-- Script, data, and kernel: corrected declarations at the caller boundary
-  while retaining intentional narrowing and signed address conversions. The
-  checked CDVD path and directory acquisition callers use shared prototypes.
-- Checks: canonical map and advisory budget, first-party self-cast macro
-  gate, existing duplicate-name advisory, and improved pragma-scope advisory
-  that abstains when the active state is unknown.
+- **Battle, field, and graphics:** Corrected packet and RenderWare declarations,
+  named verified task, quad, volume, and depth fields, and typed both atomic
+  field raycast callbacks without changing the producers or dispatch.
+- **Event, UI, and audio:** Named event and movie fields only where P4 usage
+  establishes their meaning, aligned Shop message names with the curated
+  symbols, and corrected the owner declarations for Battle/Shuffle Time
+  message windows and Battle/notice audio.
+- **Script, kernel, and saves:** Corrected caller types and CDVD declarations;
+  named scheduler fields and shared the memory-card preview layout and handoff
+  signature. No real saves were used.
+- **Checks:** Canonical symbol validation and an advisory budget, a first-party
+  self-cast macro gate, an advisory duplicate-name audit, and a pragma scope
+  advisory that abstains on unknown preprocessor state. Source-quality checked
+  1,004 first-party files with zero errors; 2,448 findings remain advisory.
 
-## Gate coverage and finite next checks
+## Remaining gaps against P3FES
 
-| Upstream area | P4 review coverage | Next witness before promotion |
+| Area | What is not covered yet | Next concrete check |
 | --- | --- | --- |
-| Self-casts and call types | Self-wrapper macro gate and declaration advisory. Not a general callback-cast checker. | Verify a prospective rule against an exact mismatched call and an intentional SDK callback cast so new enforcement only rejects the former. |
-| Unions, alias views, integer laundering | Typed/layout proofs for reviewed P4 sites; no equivalent broad gates. | Triage packed records, intentional read/write views, and unsupported integer address conversions separately. Require a positive and a negative fixture from P4 before classifying a rule as enforceable. |
-| Compiler pragmas | Existing push/pop/lint checks and conservative source-scope report. Unknown branch or reset history is not treated as compiler truth. | Confirm one suspect active scope with the pinned compiler before any source edit. Keep legitimate override witnesses, exact matching checks and targeted exception notes. |
-| RenderWare slots | Ring uses P4's typed near/far slots; draw callback still uses its original ABI and symbol. No repo-wide slot gate. | Establish P4 semantic symbol or typed layout and all required call-site argument types for each slot. Run an isolated retail check before grouping more users. |
-| Names and provenance | Canonical symbol map, duplicate-name advisory, evidence-based corrections. Not the complete upstream name-truth/registration gate. | Start with new or changed names only. Record retail address, P4 use and reason. Keep legacy aliases that still need evidence in the review queue, not the failure set. |
+| Self-casts and call types | The macro gate is not a general call or callback checker. | Test an evidenced mismatched call alongside a legitimate SDK callback cast before adding enforcement. |
+| Union and layout casts | Typed edits cover reviewed sites, not a general union or integer-address gate. | Start in advisory mode. Use the old atomic raycast cast as a positive fixture, the new `&intersection->t.line` as the clean control, and the retained tagged sphere-bit copy in the same file as the control that must not be flagged. Sample other P4 sites before enforcing. |
+| Compiler pragmas | The scope advisory does not simulate the compiler. | Confirm a candidate's active pragmas with the pinned compiler before changing source. Retain exact-match witnesses for intentional overrides. |
+| RenderWare slots | The ring has typed P4 near/far fields, but no repo-wide slot gate; its draw callback keeps the original ABI. | Establish each slot's P4 layout or symbol and its callers' argument types before changing it. |
+| Name provenance | Canonical map and duplicate-name advisory are narrower than the upstream name-truth/registration checks. | Audit new or changed names first. Attach the retail address and P4 evidence, and leave ambiguous legacy aliases advisory. |
 
-For promotion, preserve the original P4 data and pointer widths, show the
-changed function or file is still linked from C when it was in the baseline,
-and check both retail checksums and the exact first-party count on the actual
-review commit. A host comparison helps triage but cannot substitute for
-CodeWarrior. Don't edit unmatched or third-party code just to make the
-reported counts go up. Record an exception when the evidence does not justify
-the source shape; avoid trying the same unverified change repeatedly.
+## Deferred source changes
+
+- **Rank-up sparkles:** The [typed-coordinate trial](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50662017224)
+  dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
+  and is excluded. Require a scoped CodeWarrior mismatch or placement report
+  before trying another source spelling.
+- **Fishing position:** The [isolated trial](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/49144654226)
+  differed by seven bytes after relocation normalization. Capture the exact
+  function-level differences with the pinned compiler before another edit.
+- **Field raycast producers:** The two typed readers are verified. Keep the
+  broader embedded-query rewrite separate; it changed additional host output.
+- **Izanagi:** No downstream pin changed. Regenerate mirror contracts against
+  the exact P4 and Izanagi heads and verify anchors and native tests before
+  any downstream promotion.
+
+For future source changes, verify both retail hashes, the first-party exact
+count, and the actual list of eligible C objects. The count alone does not
+identify a fallback. Host assembly checks help triage but do not replace
+CodeWarrior.
