@@ -404,11 +404,11 @@ void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA* color,
         {
             currRenderState = &sRenderStates[i];
             currSavedRenderState = &savedRenderStates[i];
-            D_00887304[0](currRenderState->renderState, (void*)currSavedRenderState);
-            D_00887300[0](currRenderState->renderState, (void*)currRenderState->val);
+            rwGlobals.device.getRenderState(currRenderState->renderState, (void*)currSavedRenderState);
+            rwGlobals.device.setRenderState(currRenderState->renderState, (void*)currRenderState->val);
         }
 
-        D_00887300[0](rwRENDERSTATETEXTURERASTER, NULL);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
 
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);    // SCE_GS_SET_ALPHA_1(0, 2, 0, 1, 0)
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801); // SCE_GS_SET_TEST_1(1, 0, 128, 1, 0, 0, 1, 3)
@@ -428,7 +428,7 @@ void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA* color,
     {
         for (j = 0; j < PRIM_RENDERSTATE_COUNT; j++)
         {
-            D_00887300[0](sRenderStates[j].renderState, (void*)savedRenderStates[j]);
+            rwGlobals.device.setRenderState(sRenderStates[j].renderState, (void*)savedRenderStates[j]);
         }
     }
 }
