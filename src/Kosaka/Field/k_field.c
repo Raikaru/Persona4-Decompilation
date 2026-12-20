@@ -457,8 +457,14 @@ extern s32 D_007D255C[];
 typedef struct { f32 x; f32 y; f32 z; } KFieldVec3;
 extern s64 D_005EFF38[];
 extern f32 D_005EFF40[];
-extern void RwEngineGetMatrixTolerances(f32 *);
-extern void RwMatrixOptimize(void *, f32 *);
+/* RenderWare bamatrix.h tolerance layout, without the SDK camera types. */
+typedef struct RwMatrixTolerance {
+    RwReal Normal;
+    RwReal Orthogonal;
+    RwReal Identity;
+} RwMatrixTolerance;
+extern s32 RwEngineGetMatrixTolerances(RwMatrixTolerance *);
+extern RwMatrixTag *RwMatrixOptimize(RwMatrixTag *, const RwMatrixTolerance *);
 extern void func_003e9680(void *);
 extern s32 FldRootUpdate(u8 *);
 /* measured: stack parameters are read in place through casts because retail reloads each one at
@@ -473,7 +479,10 @@ extern s32 FldRootUpdate(u8 *);
 s32 FldRootCreate(u8 *parent, u16 field, u16 room, u16 entry, s16 spawn, s16 direction, s32 sceneFlags, u8 loadMode,
                   s64 secondaryMode, s64 transitionValue, s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags)
 {
-    f32 matrix[4];
+    union {
+        RwMatrixTolerance value;
+        f32 stackStorage[4]; /* Preserve the retail stack slot. */
+    } tolerance;
     KFieldVec3 pos;
     s32 handle;
     u8 *work;
@@ -521,9 +530,9 @@ s32 FldRootCreate(u8 *parent, u16 field, u16 room, u16 entry, s16 spawn, s16 dir
     func_003e9df0((s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent);
     cam = (u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent;
     *(KFieldVec3 *)&((RwFrame *)(cam))->modelling.pos = pos;
-    RwEngineGetMatrixTolerances(matrix);
-    RwMatrixOptimize((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent + MEMBER_OFFSET(RwFrame, modelling),
-                     matrix);
+    RwEngineGetMatrixTolerances(&tolerance.value);
+    RwMatrixOptimize((RwMatrixTag *)((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent
+                     + MEMBER_OFFSET(RwFrame, modelling)), &tolerance.value);
     func_003e9680((u8 *)((RwCamera *)(kwlnGetCamera()))->object.object.parent);
     return handle;
 }
