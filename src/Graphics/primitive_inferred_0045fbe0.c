@@ -6,7 +6,6 @@
 #include "Kosaka/k_clump_internal.h"
 #include "rw_camera_internal.h"
 extern f32 fGpffff81f0;
-extern f32 D_008872F8_abs[];
 extern f32 fGpffff8200;
 extern f32 cosf(f32 fparg0);
 extern f32 sinf(f32 fparg0);
@@ -264,7 +263,7 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
     if (RwCameraFrustumTestSphere(D_008872E0.camera, &sphere) != 0) {
         const void *view;
         farDepth = rwGlobals.device.zBufferNear;
-        depthScale = D_008872F8_abs[0];
+        depthScale = rwGlobals.device.zBufferFar;
         farPlane = ((RwCamera *)(u32)kwlnGetCamera())->farPlane;
         nearPlane = ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
         view = ((RwCamera *)(u32)kwlnGetCamera())->viewMatrix;
