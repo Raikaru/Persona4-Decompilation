@@ -33,7 +33,6 @@ extern s32 sdkSpritePackCreate(const void *);
 extern s32 shdSpriteEnsureLoaded(s32);
 extern s32 H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 extern void func_00440b68(const void *, ...);
-extern void H_Memcard_SetRecordTable(void *);
 extern void shdWindowMarkDone(u8 *object);
 extern s32 shdWindowTaskCreate(s32, s32, s32);
 extern u8 *datSaveBuildImage(s32, s32 *, s32);
@@ -225,8 +224,8 @@ void mcSetState(u8 *work, s32 state) {
     currentState = ((McScreenState *)work)->operation;
     switch (currentState) {
     case 0:
-        memset(work + 0x14, 0, 0x380);
-        H_Memcard_SetRecordTable(work + 0x14);
+        memset(work + MEMBER_OFFSET(McScreenState, records), 0, 0x380);
+        H_Memcard_SetRecordTable((s32)(work + MEMBER_OFFSET(McScreenState, records)));
         if (((McScreenState *)work)->window != 0) {
             shdWindowMarkDone((u8 *)(((McScreenState *)work)->window));
             screenState->window = 0;

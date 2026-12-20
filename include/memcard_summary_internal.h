@@ -21,4 +21,7 @@ typedef struct McRecordTable {
     McSaveRecord records[16];
 } McRecordTable;
 
+/* The memory-card loader receives the screen table as an EE address. */
+void H_Memcard_SetRecordTable(s32 recordTableAddress);
+
 #endif
