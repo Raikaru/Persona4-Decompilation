@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "mt_scene_internal.h"
 /* Original translation unit k_fldHBN.c (from __FILE__ assert strings). */
@@ -68,7 +69,6 @@ extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *, const char *);
 extern void sprintf();
 extern void func_00440b68(char *, const char *, s32);
-extern u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern char D_005F1108[];
 extern char D_005F1118[];
 extern char D_005F1130[];
@@ -102,7 +102,7 @@ u8 *FldHbnOpenData(s32 fieldId, s32 roomId)
             return NULL;
         }
         func_00440b68(&iGpffff9ef0, D_005F1108, 0x17D);
-        return H_Cdvd_AcquireDirectory(&path, 0);
+        return H_Cdvd_AcquireDirectory((u8 *)&path, 0);
     }
     return (u8 *)1;
 }
@@ -269,7 +269,7 @@ u8 *FldHbnOpenTable(s32 fieldId, s32 roomId)
             return NULL;
         }
         func_00440b68(&iGpffff9ef0, D_005F1108, 0x27D);
-        return H_Cdvd_AcquireDirectory(&path, 0);
+        return H_Cdvd_AcquireDirectory((u8 *)&path, 0);
     }
     return (u8 *)1;
 }
@@ -345,7 +345,7 @@ u8 *FldHbnOpenScript(s32 fieldId)
             return NULL;
         }
         func_00440b68(&iGpffff9ef0, D_005F1108, 0x2E0);
-        return H_Cdvd_AcquireDirectory(&path, 0);
+        return H_Cdvd_AcquireDirectory((u8 *)&path, 0);
     }
     return (u8 *)1;
 }

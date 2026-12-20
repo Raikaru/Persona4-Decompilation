@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkCdvd.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"

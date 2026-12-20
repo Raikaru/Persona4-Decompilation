@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_path_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "mt_scene_internal.h"
 #include "model_callbacks_internal.h"
@@ -141,8 +143,6 @@ extern s32 sprintf(char *destination, const char *format, ...);
 extern char *strcpy(char *destination, const char *source);
 extern s32 func_00440b68(const char *format, ...);
 extern void chkmemAllocSiteTag(void *, s32 );
-extern u32 H_Cdvd_FileExists(const char *path);
-extern u8 *H_Cdvd_AcquireDirectory(void *, s32 );
 extern u32 H_Cdvd_Destroy(void *);
 typedef struct HCdvd HCdvd;
 extern u32 H_Cdvd_IsFileLoaded(HCdvd *);
@@ -192,7 +192,7 @@ u8 *FldFbnOpenData(s32 field, s32 room, s16 variant)
             return NULL;
         }
         func_00440b68(&D_00762FD0, D_005F1068, 0xD4);
-        return H_Cdvd_AcquireDirectory(&path, 0);
+        return H_Cdvd_AcquireDirectory((u8 *)&path, 0);
     }
     return (u8 *)1;
 }
