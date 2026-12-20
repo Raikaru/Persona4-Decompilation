@@ -216,8 +216,6 @@ typedef struct FldCameraRotationScratch
 extern f32 sinf(f32);
 extern f32 iGpffff8094;
 
-extern s32 RwEngineGetMatrixTolerances(RwV3d *);
-extern void RwMatrixOptimize(u8 *, RwV3d *);
 
 
 typedef signed __int128 s128;

@@ -7,6 +7,7 @@
 #include "sdk_task_registration.h"
 #include "type.h"
 #include "rw_texture_internal.h"
+#include "rw_matrix_optimize_internal.h"
 #include "h_cdvd_internal.h"
 #include "field_event_internal.h"
 #include "mdl_effect_internal.h"
@@ -174,8 +175,6 @@ typedef struct {
 
 typedef FieldRgba8 Rgba8_0014;
 
-extern s32 RwEngineGetMatrixTolerances();
-extern s32 RwMatrixOptimize();
 extern s32 RwMatrixUpdate();
 
 extern s32 D_007642F0;
@@ -351,13 +350,16 @@ void FldRc_SetAxesColor(u8 *task, u8 *color)
 /* Set the axes matrix translation, then optimize and update its flags using engine tolerances. */
 // FUN_0014DD10
 void FldRc_SetAxesPosition(u8 *task, u8 *position) {
-    f32 tolerances[4];
+    union {
+        RwMatrixTolerance value;
+        f32 stackStorage[4]; /* Preserve the retail stack slot. */
+    } tolerances;
     u8 *work;
 
     work = ((KwlnTask *)task)->work;
     ((FldRcAxesWork *)work)->position = *(SVec3 *)position;
-    RwEngineGetMatrixTolerances(&tolerances[0]);
-    RwMatrixOptimize(work, &tolerances[0]);
+    RwEngineGetMatrixTolerances(&tolerances.value);
+    RwMatrixOptimize((struct RwMatrixTag *)work, &tolerances.value);
     RwMatrixUpdate(work);
 }
 
