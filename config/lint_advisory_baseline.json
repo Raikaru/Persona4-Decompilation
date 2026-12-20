@@ -15,7 +15,7 @@
     "H011": 1
   },
   "src/Battle/battle.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Battle/battle_inferred_00191e20.c": {
     "H011": 4
@@ -164,7 +164,7 @@
     "H011": 1
   },
   "src/Battle/btlPanel.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Battle/btlPanelAnalyze.c": {
     "H011": 3

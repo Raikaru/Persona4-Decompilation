@@ -27,7 +27,7 @@ extern char D_00626780[];
 extern u8 D_00626790[];
 extern u8 D_006267B0[];
 extern u32 D_00626720[];
-extern u8* btlPacketAlloc(u32 packetType, u32 workSize);
+extern u8* btlPacketAlloc(s32 packetType, s32 workSize);
 void memset(void* dst, s32 value, u32 size);
 void H_Cdvd_ReadSync(u8* cdvd);
 s32 TnUploadStream(s32 stream);

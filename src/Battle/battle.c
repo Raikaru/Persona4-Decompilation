@@ -45,7 +45,7 @@ struct BtlBattleFlagPacket
 extern Battle* iGpffffb3ac;
 
 
-extern BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
+extern u8* btlPacketAlloc(s32 packetType, s32 workSize);
 extern u32 btlSetFlagsPacketUpdate(void* work);
 extern u32 btlClearFlagsPacketUpdate(void* work);
 
@@ -167,7 +167,7 @@ BtlPacket* btlCreateSetFlagsPacket(u32 flags)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0xFF02, sizeof(BtlBattleFlagPacket));
+    packet = (BtlPacket*)btlPacketAlloc(0xFF02, sizeof(BtlBattleFlagPacket));
     packet->updateFunc = btlSetFlagsPacketUpdate;
     ((BtlBattleFlagPacket*)packet->workData)->flags = flags;
 
@@ -200,7 +200,7 @@ BtlPacket* btlCreateRemoveFlagsPacket(u32 flags)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0xFF03, sizeof(BtlBattleFlagPacket));
+    packet = (BtlPacket*)btlPacketAlloc(0xFF03, sizeof(BtlBattleFlagPacket));
     packet->updateFunc = btlClearFlagsPacketUpdate;
     ((BtlBattleFlagPacket*)packet->workData)->flags = flags;
 
