@@ -23,4 +23,8 @@ typedef struct EvtEffectTable {
 typedef char EvtEffectEntrySizeCheck[sizeof(EvtEffectEntry) == 0x2C ? 1 : -1];
 typedef char EvtEffectTableSlotsOffsetCheck[(u32)&((EvtEffectTable *)0)->slots == 0x170 ? 1 : -1];
 typedef char EvtEffectTableSizeCheck[sizeof(EvtEffectTable) == 0x190 ? 1 : -1];
+u8 *evtEffectTableCreate(void);
+void evtEffectSequenceReset(u32 *sequence);
+s32 evtEffectLoadStep(s32 *sequence);
+
 #endif
