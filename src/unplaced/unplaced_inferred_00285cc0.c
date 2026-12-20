@@ -62,7 +62,6 @@ extern s32 evtEffectTableCreate(void);
 extern void mtMiscAppendEntry(s32 , u32 );
 extern void evtEffectSequenceReset(s32 );
 extern s32 evtEffectLoadStep(s32 );
-extern void mtMiscBuildScene(s32 , u8 *);
 extern s32 mtMiscDispatchKeyAction(s32 , s32 );
 extern s32 cmmTableLookupValue(s32 , s32 , s32 );
 extern void mtMiscPlayCue(s32 ); /* lint: allow H011 -- the s32 argument keeps retail codegen in evtStepEventTask; the definition takes s16. */
@@ -232,7 +231,7 @@ func_00285dd0_loop_check:
         break;
     case 11:
         MEMBER(s32, data, EvtEventWork, loadState) = 12;
-        mtMiscBuildScene((s32)((EvtEventWork *)data)->sceneSource, data);
+        mtMiscBuildScene((MtMiscSceneSource *)((EvtEventWork *)data)->sceneSource, data);
     case 12:
         MEMBER(s32, data, EvtEventWork, loadState) = 13;
         if (((EvtEventWork *)data)->flags44 & 1) {

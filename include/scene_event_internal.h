@@ -426,6 +426,8 @@ typedef struct MtMiscSceneRecord16 MtMiscSceneRecord16;
 typedef struct EvtSceneRecord EvtSceneRecord;
 typedef struct MtMiscSceneSource MtMiscSceneSource;
 
+s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork);
+
 struct MtMiscSceneHeader
 {
     u8 unk_00[0x14];
