@@ -3,6 +3,7 @@
 #include "datCalc_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_formation_internal.h"
 #include "btl_motion_internal.h"
@@ -13,7 +14,6 @@
 typedef u32 (*BtlPacketUpdateFunc)(void* work);
 
 
-extern BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
 extern u32 btlCameraNudgeUnitPair(int* work);
 extern u32 btlFormationPlaceUnits(u32 *work);
 extern void btlFormationEnterTurn(u32 *work);
@@ -874,7 +874,7 @@ BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags)
     u16 *work;
     BtlPacket *packet;
 
-    packet = btlPacketAlloc(0xb04, 4);
+    packet = (BtlPacket *)btlPacketAlloc(0xb04, 4);
     packet->updateFunc = (BtlPacketUpdateFunc)btlFormationUpdateMovement;
     work = (u16 *)packet->workData;
     work[0] = groupMask;
@@ -1384,7 +1384,7 @@ BtlPacket *btlFormationCreateNamedPacket(u32 resource, const char *path, u16 mod
     BtlPacket *packet;
     FormationStringWork *work;
 
-    packet = btlPacketAlloc(0x400, strlen(path) + sizeof(FormationStringWork));
+    packet = (BtlPacket *)btlPacketAlloc(0x400, (s32)(strlen(path) + sizeof(FormationStringWork)));
     packet->flags &= 0xfe;
     packet->initFunc = (BtlPacketFunc)btlBedCopyRecord;
     packet->updateFunc = (BtlPacketUpdateFunc)btlBedLoad;
