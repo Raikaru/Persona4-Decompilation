@@ -224,7 +224,7 @@
     "H011": 4
   },
   "src/Battle/btlTarget.c": {
-    "H011": 12
+    "H011": 11
   },
   "src/Battle/btlTarget_inferred_001ea360.c": {
     "H011": 6
@@ -257,7 +257,7 @@
     "H011": 4
   },
   "src/Battle/btlUnit.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Battle/btlUnit_functions.c": {
     "H011": 37

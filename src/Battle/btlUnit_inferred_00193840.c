@@ -9,6 +9,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "btl_packet_create_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_skill_internal.h"
@@ -103,7 +104,6 @@ extern u8 D_007940F0[];
 extern f32 DAT_0076112c;
 
 
-extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
 
 extern void btlPacketFlushAll(void);

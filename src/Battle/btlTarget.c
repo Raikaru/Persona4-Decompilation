@@ -5,6 +5,7 @@
 #include "btl_motion_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_action_internal.h"
 
@@ -129,7 +130,6 @@ typedef struct BtlTargetStatePacketWork {
     u8 flags;
 } BtlTargetStatePacketWork;
 
-BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
 void memcpy(void* dst, const void* src, u32 size);
 void btlTargetPacketReleasePending(void* arg);
 s32 btlTargetApplyHpSpChange(u8* work);
@@ -890,7 +890,7 @@ BtlPacket* btlTargetCreateDataPacket(s32 source, s32 action, const void* result,
     BtlPacket* packet;
     u8* work;
 
-    packet = btlPacketAlloc(0x700, 0x2c);
+    packet = (BtlPacket*)btlPacketAlloc(0x700, 0x2c);
     packet->initFunc = (BtlPacketFunc)btlTargetPacketAddPending;
     packet->updateFunc = (BtlPacketFunc)btlTargetApplyHpSpChange;
     packet->destroyFunc = (BtlPacketFunc)btlTargetPacketReleasePending;
@@ -1108,7 +1108,7 @@ BtlPacket* btlTargetCreateTargetPacket(u32 action, u16 command, u32 argument,
     BtlPacket* packet;
     BtlTargetWork* work;
 
-    packet = btlPacketAlloc(0x800, 0x18);
+    packet = (BtlPacket*)btlPacketAlloc(0x800, 0x18);
     packet->updateFunc = btlActionCachedDispatch;
     work = (BtlTargetWork*)packet->workData;
     work->unk00 = action;
@@ -1133,7 +1133,7 @@ u32 btlTargetSimpleCommand(BtlTargetSimpleWork* work)
 // FUN_001F60C0
 BtlPacket* btlTargetCreateEmptyPacket(void)
 {
-    BtlPacket* packet = btlPacketAlloc(0x802, 0);
+    BtlPacket* packet = (BtlPacket*)btlPacketAlloc(0x802, 0);
     packet->updateFunc = btlTargetCancelPlayback;
     return packet;
 }

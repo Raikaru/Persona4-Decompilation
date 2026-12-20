@@ -8,6 +8,7 @@
 #include "btl_action_internal.h"
 #include "btl_motion_internal.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "model_callbacks_internal.h"
 #include "btl_unit_internal.h"
 
@@ -148,7 +149,6 @@ struct BtlUnitAnimBounds
 u8* btlUnitGetRecordPtr(u8* unit, s32 motion);
 
 
-BtlPacket* btlPacketAlloc(u32 packetType, s32 workSize);
 RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
                      s32 numPoints, const void* quat);
 void btlTargetBlendVectors(RwV3d* rotation, const RwV3d* first, const RwV3d* second);
@@ -773,7 +773,7 @@ BtlPacket* btlUnitCreateMoveToUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, f32
     BtlPacket* packet;
     BtlUnitPacketMoveToUnit* work;
 
-    packet = btlPacketAlloc(0x10B, sizeof(BtlUnitPacketMoveToUnit));
+    packet = (BtlPacket*)btlPacketAlloc(0x10B, sizeof(BtlUnitPacketMoveToUnit));
 
     packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingPacket;
     packet->updateFunc = (BtlPacketFunc)btlUnitMoveToUnitPacketUpdate;
@@ -811,7 +811,7 @@ BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags)
     BtlPacket* packet;
     BtlUnitPacketRotate* work;
 
-    packet = btlPacketAlloc(0x10D, sizeof(BtlUnitPacketRotate));
+    packet = (BtlPacket*)btlPacketAlloc(0x10D, sizeof(BtlUnitPacketRotate));
 
     packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingRotate;
     packet->updateFunc = btlUnitRotatePacketUpdate;
@@ -956,7 +956,7 @@ BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f
         case -4: return btlUnitCreateEnmDodgeAnimPacket(unit, 6);
     }
 
-    packet = btlPacketAlloc(0x100, sizeof(BtlUnitPacketAnim));
+    packet = (BtlPacket*)btlPacketAlloc(0x100, sizeof(BtlUnitPacketAnim));
 
     packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingAnim;
     packet->updateFunc = btlUnitPlayMotionPacketUpdate;
@@ -1254,7 +1254,7 @@ BtlPacket* btlUnitCreateLookAtPacket(BtlUnit* unit, const RwV3d* targetPos, u16 
     BtlPacket* packet;
     BtlUnitPacketLookAt* work;
 
-    packet = btlPacketAlloc(0x117, sizeof(BtlUnitPacketLookAt));
+    packet = (BtlPacket*)btlPacketAlloc(0x117, sizeof(BtlUnitPacketLookAt));
 
     packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingLookAtRef;
     packet->updateFunc = btlUnitSetLookAtRanges;
@@ -1410,7 +1410,7 @@ BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 sp
     BtlPacket* packet;
     BtlUnitPacketMove* work;
 
-    packet = btlPacketAlloc(0x10A, sizeof(BtlUnitPacketMove));
+    packet = (BtlPacket*)btlPacketAlloc(0x10A, sizeof(BtlUnitPacketMove));
 
     packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingMove;
     packet->updateFunc = btlUnitMovePacketUpdate;
