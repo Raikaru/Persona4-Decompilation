@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "mt_scene_internal.h"
 /* Original translation unit k_fldHBN.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -66,7 +67,6 @@ extern void (*DAT_008873EC[])(void *);
 extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *, const char *);
 extern void sprintf();
-extern s32 H_Cdvd_FileExists(void *path);
 extern void func_00440b68(char *, const char *, s32);
 extern u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern char D_005F1108[];
@@ -97,7 +97,7 @@ u8 *FldHbnOpenData(s32 fieldId, s32 roomId)
     {
         strcpy(&directory, D_005F1118);
         sprintf(&path, D_005F1130, fieldId & 0xFFFF, roomId & 0xFFFF);
-        if (H_Cdvd_FileExists(&path) == 0)
+        if (H_Cdvd_FileExists((const char *)&path) == 0)
         {
             return NULL;
         }
@@ -264,7 +264,7 @@ u8 *FldHbnOpenTable(s32 fieldId, s32 roomId)
     {
         strcpy(&directory, D_005F1118);
         sprintf(&path, D_005F1170, id, roomId & 0xFFFF);
-        if (H_Cdvd_FileExists(&path) == 0)
+        if (H_Cdvd_FileExists((const char *)&path) == 0)
         {
             return NULL;
         }
@@ -340,7 +340,7 @@ u8 *FldHbnOpenScript(s32 fieldId)
     {
         strcpy(&directory, D_005F1118);
         sprintf(&path, D_005F11B0, fieldId & 0xFFFF);
-        if (H_Cdvd_FileExists(&path) == 0)
+        if (H_Cdvd_FileExists((const char *)&path) == 0)
         {
             return NULL;
         }

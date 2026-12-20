@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "h_cdvd.h"
 #include "byte_address_internal.h"
 
@@ -189,7 +190,6 @@ extern void memcpy();
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 FldRc_CreateFileLoadTask();
-extern s32 H_Cdvd_FileExists(void *path);
 extern s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern u8 D_005EFF60[];
 extern s32 D_007D2510[];
@@ -3337,7 +3337,7 @@ u8 *FldStepLoadFilePair(s32 fieldId, s32 roomId) {
 
     strcpy(directory, (const char *)D_005F0760);
     sprintf(path, (const char *)D_005F0770, fieldId & 0xFFFF, roomId & 0xFFFF);
-    if (H_Cdvd_FileExists(path) == 0) {
+    if (H_Cdvd_FileExists((const char *)path) == 0) {
         return NULL;
     }
     func_00440b68(&iGpffff9e28, D_005F05E8, 0xC9E);

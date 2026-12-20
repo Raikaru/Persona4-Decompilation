@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "include_asm.h"
 #include "h_cdvd_internal.h"
 #include "h_cdvd_slot_internal.h"

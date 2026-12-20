@@ -553,7 +553,7 @@
   },
   "src/Graphics/Model/mdlManager_inferred_001560a0.c": {
     "H003": 2,
-    "H011": 15
+    "H011": 14
   },
   "src/Graphics/Model/mdlManager_inferred_00230c00.c": {
     "H003": 1,
@@ -661,7 +661,7 @@
     "H011": 7
   },
   "src/Kosaka/Field/k_fldHBN.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Kosaka/Field/k_fldLmap.c": {
     "H011": 15
