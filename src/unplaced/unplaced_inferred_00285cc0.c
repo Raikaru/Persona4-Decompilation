@@ -180,7 +180,8 @@ s32 evtStepEventTask(u8 *sdkTaskBytes) {
             }
             info = evtPMFileReaderGetWork(MEMBER(s32, data, EvtEventWork, readerHandle));
             ((EvtEventWork *)data)->sceneSource = evtPolygonMovieAlloc();
-            evtPolygonMovieBind(data + 0x678, MEMBER(u8 *, data, EvtEventWork, sceneSource),
+            evtPolygonMovieBind(data + MEMBER_OFFSET(EvtEventWork, messageWindow),
+                                MEMBER(u8 *, data, EvtEventWork, sceneSource),
                           (u8 *)((EvtPMReader *)(info))->tableA, (u8 *)((EvtPMReader *)(info))->tableB,
                           (u8 *)((EvtPMReader *)(info))->tableC);
         }
