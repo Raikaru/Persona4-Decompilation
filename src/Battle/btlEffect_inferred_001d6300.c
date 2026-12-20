@@ -5,6 +5,7 @@
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_cond_internal.h"
 #include "datCalc_unit_internal.h"
@@ -52,7 +53,6 @@ extern u8 iGpffffa4d8;
 typedef int (*code)();
 
 
-extern void *btlPacketAlloc();
 
 
 extern f32 D_0060A100[];

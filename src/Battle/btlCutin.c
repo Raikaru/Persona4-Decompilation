@@ -3,6 +3,7 @@
 /* Original translation unit btlCutin.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "effect_instance_internal.h"
 /* Ten-byte request copied by btlCutinCreatePacket; case 0 uses all three
  * signed resource IDs, while the other cases use ids[0]. */
@@ -14,7 +15,6 @@ typedef struct BtlCutinRequest {
 
 extern u8 *iGpffffb3ac;
 extern void mdlEffectDestroyWithNodes();
-extern u8 *btlPacketAlloc();
 extern s32 btlCutinPoll();
 extern void memcpy();
 extern void btlCutinLoad(u8 *request);

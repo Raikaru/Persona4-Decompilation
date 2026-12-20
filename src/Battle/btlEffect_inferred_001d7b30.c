@@ -2,6 +2,7 @@
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_cond_internal.h"
 #include "datCalc_unit_internal.h"
@@ -40,7 +41,6 @@ typedef int (*code)();
 
 extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 
-extern void *btlPacketAlloc();
 
 extern s32 btlEffectSetFadeLevel(u16 *level);
 
