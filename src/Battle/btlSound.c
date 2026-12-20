@@ -3,6 +3,7 @@
 #include "type.h"
 #include "btl_packet_alloc_internal.h"
 #include "sdk_snd_internal.h"
+#include "sdk_snd_channel_internal.h"
 #include "btl_packet_create_internal.h"
 #include "datCalc_unit_internal.h"
 #include "btl_sound_internal.h"
@@ -45,7 +46,6 @@ extern char sGpffffa4F8[7];
 extern char DAT_00624F40[15];
 extern char D_00624F20[];
 extern char D_00624F30[];
-extern u8 sdkSndStartChannel(s16 channelIndex, const char* path);
 extern u8 *D_0076449C;
 
 extern void func_00440b68(const char* fmt, const char* file, s32 line);

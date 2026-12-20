@@ -6,6 +6,7 @@
 #include "type.h"
 #include "scr_internal.h"
 #include "sdk_snd_internal.h"
+#include "sdk_snd_channel_internal.h"
 #include "shd_misc_internal.h"
 #include "sdktask.h"
 #include "rw_camera_internal.h"
@@ -625,7 +626,6 @@ void datMemberNoticeSetup(u8 *notice, s32 memberId, s32 modeFlags)
     extern void frFontExCopyString(void *, void *, s32);
     extern s32 nmMesWindowShowSlotRecord(s8, s32);
     extern void nmMesWindowSetSlotString(s8, s32, void *);
-    extern u8 sdkSndStartChannel(s16, const char *);
     extern u8 D_0064B340[];
     extern char iGpffffa958;
     extern u32 datMemberNameLabel(s32);

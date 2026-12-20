@@ -3,6 +3,7 @@
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "sdk_snd_internal.h"
+#include "sdk_snd_channel_internal.h"
 #include "sdktask.h"
 
 /* ------------------------------------------------------------------ */
