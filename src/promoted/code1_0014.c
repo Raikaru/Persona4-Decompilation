@@ -232,7 +232,6 @@ typedef struct {
 
 typedef FieldRgba8 Rgba8_0014;
 
-extern s32 RwMatrixUpdate();
 
 extern s32 D_007642F0;
 

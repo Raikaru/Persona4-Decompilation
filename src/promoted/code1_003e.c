@@ -192,7 +192,6 @@ u8 *func_003e0250(u8 *arg0) {
 #pragma schedule off
 
 extern s32 RwEngineSetMatrixTolerances(const MatrixTolerance003e *arg0); /* P4: ported verbatim into src/renderware */
-extern u8 *RwMatrixUpdate(u8 *arg0); /* P4: ported verbatim into src/renderware */
 
 /* measured: schedule on keeps the returned pointer in retail's jr delay slot. */
 #pragma schedule on

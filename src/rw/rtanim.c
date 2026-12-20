@@ -22,7 +22,6 @@ extern void func_003d5000(u8 *value);
 extern void func_003d5fb0(u8 *value);
 extern void func_003e12f0(s32 value);
 extern u8 *RpUVAnimLinearKeyFrameDataInitFromMatrix(u8 *dst, u8 *src);
-extern u8 *RwMatrixUpdate(u8 *value);
 extern u8 *func_003d6fb0(u8 *dst, u8 *src);
 extern void *(*D_008873F8[])(s32, s32);
 extern s32 (*D_008873C8[])(s32, s32);

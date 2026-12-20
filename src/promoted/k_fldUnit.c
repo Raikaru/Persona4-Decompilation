@@ -57,7 +57,6 @@ extern void mdlSetAttachedOwner(u8 *arg0, u8 *arg1);
 extern s32 FldEvent_AverageEntryValue(void);
 extern void FldShadow_SetRingParticles(s32 arg0, f32 arg1);
 extern void mdlScale(Model *arg0, const RwV3d *arg1, s32 arg2);
-extern void RwMatrixUpdate(u8 *arg0);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void FldFrameTask_SetPosition();
 extern void SceneDraw_SetResVisibleChecked(u16 arg0, u32 arg1);

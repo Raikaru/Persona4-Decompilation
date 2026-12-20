@@ -4,6 +4,7 @@
 /* The 0x135 registration below is rwID_UVANIMPLUGIN; this block is not Rt2d. */
 #include "include_asm.h"
 #include "type.h"
+#include "rw_matrix_optimize_internal.h"
 
 /* Canonical grouped function declarations. */
 void func_003d5830(u8 *value);
@@ -23,7 +24,6 @@ extern void func_003d5000(u8 *value);
 extern void func_003d5fb0(u8 *value);
 extern void func_003e12f0(s32 value);
 extern u8 *RpUVAnimLinearKeyFrameDataInitFromMatrix(u8 *dst, u8 *src);
-extern u8 *RwMatrixUpdate(u8 *value);
 extern u8 *func_003d6fb0(u8 *dst, u8 *src);
 extern void *(*D_008873F8[])(s32, s32);
 extern s32 (*D_008873C8[])(s32, s32);
@@ -100,7 +100,7 @@ void RpUVAnimLinearKeyFrameApply(u8 *arg0, u8 *arg1)
     *(s32 *)(arg0 + 0x28) = 0;
     *(f32 *)(arg0 + 0x30) = *(f32 *)(arg1 + 0x18);
     *(f32 *)(arg0 + 0x34) = *(f32 *)(arg1 + 0x1C);
-    RwMatrixUpdate((u8 *)((*(s32 *)(arg0 + 0x38) = 0), arg0));
+    RwMatrixUpdate((struct RwMatrixTag *)((*(s32 *)(arg0 + 0x38) = 0), arg0));
 }
 /* measured: close schedule on for func_003d6900. */
 #pragma schedule off
