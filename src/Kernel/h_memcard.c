@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "memcard_summary_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -418,13 +419,13 @@ s32 H_Memcard_LoadStep(void)
                 }
             }
             memcpy(
-                (u8 *)D_00764BA8 + D_00764BB8 * 0x34 + 0x40,
+                (u8 *)D_00764BA8 + D_00764BB8 * 0x34 + MEMBER_OFFSET(McRecordTable, records),
                 (u8 *)D_00764BAC + 4, 0x34);
             (*jtbl_008873EC)(D_00764BAC);
             if (cardCode >= 0)
             {
                 recordData = (u8 *)D_00764BA8 +
-                             D_00764BB8 * 0x34 + 0x40;
+                             D_00764BB8 * 0x34 + MEMBER_OFFSET(McRecordTable, records);
                 checksum = 0;
                 for (i = 0; i < 0x32; i++)
                 {

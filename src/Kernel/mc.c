@@ -172,10 +172,6 @@ typedef struct McSaveBuffer {
     s32 size;
     u8 *data;
 } McSaveBuffer;
-typedef struct McRecordTable {
-    s32 states[16];
-    McSaveRecord records[16];
-} McRecordTable;
 
 
 /* Card operations share the screen state's record table. */
@@ -2188,7 +2184,7 @@ void mcDrawSlotDial(f32 x, f32 y, f32 depth, s32 alpha, u8 *records, s32 slotInd
     s32 t;
 
     if (((McRecordTable *)records)->states[slotIndex] == 1) {
-        record = (u8 *)(records + (slotIndex * 0x34) + 0x40);
+        record = (u8 *)(records + (slotIndex * 0x34) + MEMBER_OFFSET(McRecordTable, records));
     } else {
         record = NULL;
     }
@@ -2499,7 +2495,7 @@ void mcDrawLocationText(f32 x, f32 y, f32 depth,
     u32 playFrames;
     u8 *spritePack;
 
-    record = (u8 *)(records + (slotIndex * 0x34) + 0x40);
+    record = (u8 *)(records + (slotIndex * 0x34) + MEMBER_OFFSET(McRecordTable, records));
     calGetWeekdayOfDay(((McSaveRecord *)record)->day);
     playFrames = ((McSaveRecord *)record)->playFrames;
     hours = playFrames / 108000U;
@@ -2654,8 +2650,8 @@ void mcDrawDateAndLocation(f32 x, f32 y, f32 depth, s32 alpha, s32 recordAddress
     void *setState;
     baseSpill = recordAddress;
     recordBase = (u8 *)(recordAddress + slotIndex * 0x34);
-    record = recordBase + 0x40;
-    calSplitDayOfYear(((McSaveRecord *)(recordBase + 0x40))->day, &month, &day);
+    record = recordBase + MEMBER_OFFSET(McRecordTable, records);
+    calSplitDayOfYear(((McSaveRecord *)(recordBase + MEMBER_OFFSET(McRecordTable, records)))->day, &month, &day);
     weekday = calGetWeekdayOfDay(((McSaveRecord *)record)->day);
     if (weekday < 0) {
         weekday = 6;
@@ -2804,7 +2800,7 @@ void mcScreenStep(f32 x, f32 y, f32 depth, s32 alpha, u8 *records, s32 slotIndex
     u8 *record;
 
     recordBase = records + (slotIndex * 0x34);
-    record = recordBase + 0x40;
+    record = recordBase + MEMBER_OFFSET(McRecordTable, records);
     status = ((McRecordTable *)records)->states[slotIndex];
     if (status == 1) {
         if (((McSaveRecord *)record)->special != 0 && ((McSaveRecord *)record)->day == 9 && ((McSaveRecord *)record)->unk02 == 5) {

@@ -16,4 +16,9 @@ typedef struct McSaveRecord {
     u16 checksum;
 } McSaveRecord;
 
+typedef struct McRecordTable {
+    s32 states[16];
+    McSaveRecord records[16];
+} McRecordTable;
+
 #endif
