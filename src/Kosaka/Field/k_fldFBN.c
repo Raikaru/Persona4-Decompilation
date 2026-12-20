@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "mt_scene_internal.h"
 #include "model_callbacks_internal.h"
 #include "include_asm.h"
@@ -135,7 +136,6 @@ extern u8 *fldStepFindEligibleRecord(u16 *);
 extern void FldFrameTask_SetHeight(u8 *, f32 );
 extern void FldShadow_SetRingParticles(u8 *, f32 );
 extern s32 FldNpcControlTaskCreate(s32 , s32 );
-extern void *RwMatrixUpdate(void *);
 extern void memcpy(void *, void *, u32 );
 extern s32 sprintf(char *destination, const char *format, ...);
 extern char *strcpy(char *destination, const char *source);
@@ -445,7 +445,7 @@ s32 FldFbnApplyTable(u8 *file, u8 *cachedData)
             angles.y = KDraw_MatrixYawDeg(mtx);
             angles.z = KDraw_MatrixRollDeg(mtx);
             MT_Scene_SetResPlacement(rid, rec + 0x50, (u8 *)&angles);
-            RwMatrixUpdate(mdlGetMatrix(iGpffffb2a4[i]));
+            RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(iGpffffb2a4[i]));
         } else if (kind == 1) {
             ((FbnNpcResource *)(res))->secondaryEntry = FBN_ENTRY(i)->field_4;
             mdlTranslateMatrix(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes), rec + 0x50, 2);
