@@ -683,11 +683,11 @@ u8 *itfMesObjectCreate(u8 *record)
     ((ItfMesWindow *)obj)->flags.value = 0;
     ((ItfMesWindow *)obj)->value.value = 0;
     ((ItfMesWindow *)obj)->kind.value = 0;
-    itfMesWindowSetProcedure(obj + 0x114, 0);
-    itfMesSlotReset(obj + 0x14, 1);
-    itfMesRecordReset(obj + 0x1C, 1);
-    itfMesEntryReset(obj + 0x3C);
-    itfMesClearSlots(obj + 0x94);
+    itfMesWindowSetProcedure(obj + MEMBER_OFFSET(ItfMesWindow, procedure), 0);
+    itfMesSlotReset(obj + MEMBER_OFFSET(ItfMesWindow, label), 1);
+    itfMesRecordReset(obj + MEMBER_OFFSET(ItfMesWindow, row), 1);
+    itfMesEntryReset(obj + MEMBER_OFFSET(ItfMesWindow, selection));
+    itfMesClearSlots(obj + MEMBER_OFFSET(ItfMesWindow, slots));
     return obj;
 }
 
@@ -721,7 +721,7 @@ s32 itfMesWindowGetSubTable(s32 handle)
     object = D_00881808[handle].window;
     if (object == NULL)
         kAssertFail(D_0063BE10, 0x5C7);
-    return (s32)object + 0x114;
+    return (s32)object + MEMBER_OFFSET(ItfMesWindow, procedure);
 }
 
 /* Bind a text record, build its selected row and enter the appropriate opening/active phase. */
@@ -1142,7 +1142,7 @@ void itfMesWindowApplyStyle(s32 handle, s32 kind, s32 unusedValue)
     if (!(((ItfMesWindow *)object)->flags.bits & 0x3300)) {
         ((ItfMesWindow *)object)->kind.value = (s16)kind;
         func_00440b68(D_0063BED0, kind);
-        itfMesWindowSetProcedure(object + 0x114, kind);
+        itfMesWindowSetProcedure(object + MEMBER_OFFSET(ItfMesWindow, procedure), kind);
     }
 }
 
