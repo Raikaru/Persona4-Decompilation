@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit cmpPartyPanel.c (from __FILE__ assert strings). */
@@ -481,7 +482,7 @@ void cmpPartyPanelTaskDestroy(u8* task) {
     }
     for (rowIndex = 0; rowIndex < menu->count; rowIndex++) {
         rowBase = work + rowIndex * 0x28;
-        spriteSlot = rowBase + 0x2C;
+        spriteSlot = rowBase + MEMBER_OFFSET(CmpPartyPanelWork, rows[0].sprite);
         if (*(s32 *)&((CmpPartyPanelWork *)(rowBase))->rows[0].sprite != 0) {
             sdkSpriteRelease(*(void* *)&((CmpPartyPanelWork *)(rowBase))->rows[0].sprite);
             *(s32*)spriteSlot = 0;
@@ -507,7 +508,7 @@ s32 cmpPartyPanelTaskCreate(s32 parentTask) {
         kAssertFail(D_0064E290, 0x25E);
     }
     ((CmpPartyPanelWork *)work)->state = 0;
-    memset(work + 0xB0, 0, 0x30);
+    memset(work + MEMBER_OFFSET(CmpPartyPanelWork, node), 0, 0x30);
     *(u8 **)&((CmpPartyPanelWork *)work)->node.callback = (u8 *)cmpPartyPanelDraw;
     *(u8 **)&((CmpPartyPanelWork *)work)->node.context = work;
     return task;
