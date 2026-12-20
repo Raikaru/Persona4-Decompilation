@@ -363,7 +363,8 @@ struct EvtEventWork {
     f32 savedCamera[2];       /* +0x98: camera x/y */
     u8 padA0[0x1A];
     s16 resultSlot;           /* +0xBA: message selection result slot */
-    u8 padBC[0xD4 - 0xBC];
+    u8 padBC[0xD0 - 0xBC];
+    s32 sceneHeaderWord0C;    /* +0xD0: separate copy of PM2 section-0 header +0x0C */
     EvtSoundChannels sound;   /* +0xD4: channel-resource list released with the event */
     u8 padDC[0x12C - 0xDC];
     u8 *cameraResource;       /* +0x12C: camera record owner used by evtNodeLoadCameraRecords */

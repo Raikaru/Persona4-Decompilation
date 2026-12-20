@@ -359,7 +359,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
     ((EvtEventWork *)eventWork)->frameCount = source->headerWords[2];
     ((EvtEventWork *)eventWork)->startFrame = source->headerWords[0];
     ((EvtEventWork *)eventWork)->frameLimit = source->headerWords[1];
-    *((s32 *)(eventWork + 0xD0)) = source->headerWords[3];
+    *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, sceneHeaderWord0C))) = source->headerWords[3];
     sourceWords = source->headerWords;
     destinationWords = (s32 *)(eventWork + 0x24);
     wordsRemaining = 9;
