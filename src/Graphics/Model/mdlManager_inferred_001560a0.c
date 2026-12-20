@@ -1753,8 +1753,11 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
           }
           volumeUnit = (u8 *)MT_Scene_GetRes((u16)MT_Scene_CreateFldHitLight(volumeId, (f32 *)&((FieldSerializedLightRecord *)record)->position, ((FieldSerializedLightRecord *)record)->parameters[0],
                                  ((FieldSerializedLightRecord *)record)->parameters[1], ((FieldSerializedLightRecord *)record)->parameters[2], ((FieldSerializedLightRecord *)record)->color));
-          Vpad_BuildRotatedQuad((RuntimeVec3 *)(volumeUnit + 0x15c),(const RuntimeVec3 *)(volumeUnit + 0x144),((SceneQuadResource *)volumeUnit)->width
-                        ,((SceneQuadResource *)volumeUnit)->height,((SceneQuadResource *)volumeUnit)->angle);
+          Vpad_BuildRotatedQuad((RuntimeVec3 *)(volumeUnit + MEMBER_OFFSET(SceneQuadResource, corners[0])),
+                                (const RuntimeVec3 *)(volumeUnit + MEMBER_OFFSET(SceneQuadResource, center)),
+                                ((SceneQuadResource *)volumeUnit)->width,
+                                ((SceneQuadResource *)volumeUnit)->height,
+                                ((SceneQuadResource *)volumeUnit)->angle);
           for (cornerIndex = 0; cornerIndex < 4; cornerIndex = cornerIndex + 1) {
             f32 cornerAngle;
             u8 *cornerBase;
@@ -1774,7 +1777,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
             RwMatrixRotate(matrix, D_00756510, cornerAngle, 2);
             cornerBase = volumeUnit + cornerIndex * 0xc;
             {
-              RwV3d *corner = (RwV3d *)(cornerBase + 0x15c);
+              RwV3d *corner = (RwV3d *)(cornerBase + MEMBER_OFFSET(SceneQuadResource, corners[0]));
               func_003e42a0(corner, corner, matrix);
             }
             ((SceneQuadResource *)cornerBase)->corners[0].x = ((SceneQuadResource *)cornerBase)->corners[0].x + worldPosition.x;
