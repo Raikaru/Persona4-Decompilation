@@ -20,7 +20,7 @@ s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 s32 sdkSpriteCreateFromName(u32 name);
 s32 hMaestroDecodeIsReady(s32 state);
 s32 resourceFindByName(u32 name);
-extern u8* kwlnTaskGetWork(s32 task);
+extern u32 kwlnTaskGetWork(void* task);
 extern char iGpffffa578;
 extern s32 iGpffffa570;
 extern char D_00626780[];
@@ -48,7 +48,7 @@ typedef struct {
 s32 btlPanelIsEnabled(void* panelData)
 {
     BtlPanel* panel = (BtlPanel*)panelData;
-    BtlPanelResources* resources = (BtlPanelResources*)kwlnTaskGetWork(panel->field34);
+    BtlPanelResources* resources = (BtlPanelResources*)kwlnTaskGetWork((void*)panel->field34);
     s16 done = 0;
     s32 index;
     u8* archive;
