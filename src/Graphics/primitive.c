@@ -3,6 +3,7 @@
 /* Matches P3FES primQuad3D. */
 #include "include_asm.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 
 typedef struct
 {
@@ -39,7 +40,7 @@ typedef struct
     u32 pad3;      // 0x3c
 } RwMatrix;
 
-typedef struct
+struct P4GameIm2DVertex
 {
     RwV3d scrVertex;   // 0x00
     f32 camVertex_z;   // 0x0c
@@ -50,7 +51,7 @@ typedef struct
     RwRGBAReal color;  // 0x20
     RwV3d objNormal;   // 0x30
     f32 pad2;          // 0x3c
-} RwIm2DVertex;
+};
 
 // minimal camera view (kwlnGetMainCamera): viewMatrix at 0x20, planes at 0x80
 typedef struct
@@ -61,17 +62,6 @@ typedef struct
     f32 nearPlane;        // 0x80
     f32 farPlane;         // 0x84
 } RwCamera;
-
-typedef enum
-{
-    rwRENDERSTATETEXTURERASTER = 1,
-    rwRENDERSTATEZTESTENABLE = 6,
-    rwRENDERSTATESHADEMODE = 7,
-    rwRENDERSTATEZWRITEENABLE = 8,
-    rwRENDERSTATEVERTEXALPHAENABLE = 12,
-    rwRENDERSTATEFOGENABLE = 14,
-    rwRENDERSTATECULLMODE = 20,
-} RwRenderState;
 
 typedef enum
 {
@@ -90,50 +80,12 @@ typedef enum
 
 typedef enum
 {
-    rwPRIMTYPENAPRIMTYPE,
-    rwPRIMTYPELINELIST,
-    rwPRIMTYPEPOLYLINE,
-    rwPRIMTYPETRILIST,
-    rwPRIMTYPETRISTRIP,
-    rwPRIMTYPETRIFAN,
-    rwPRIMTYPEPOINTLIST,
-} RwPrimitiveType;
-
-typedef enum
-{
     rpSKYRENDERSTATENARENDERSTATE = 0,
     rpSKYRENDERSTATEDITHER,
     rpSKYRENDERSTATEALPHA_1,
     rpSKYRENDERSTATEATEST_1,
 } RpSkyRenderState;
 
-typedef int (*RwRenderStateSetFunc)(RwRenderState renderState, void* val);
-typedef int (*RwRenderStateGetFunc)(RwRenderState renderState, void* val);
-typedef int (*RwIm2DRenderPrimitiveFunction)(RwPrimitiveType primType, RwIm2DVertex* vertices, int numVertices);
-
-// rwGlobals lives at 0x008872d8 in P4 retail; device slots:
-// zBufferFar 0x20, zBufferNear 0x24, setRenderState 0x28,
-// getRenderState 0x2c, fpIm2DRenderPrimitive 0x38.
-typedef struct
-{
-    u8 unkData0[0x10];                             // 0x00
-    f32 zBufferFar;                                // 0x10
-    f32 zBufferNear;                               // 0x14
-    RwRenderStateSetFunc setRenderState;           // 0x18
-    RwRenderStateGetFunc getRenderState;           // 0x1c
-    u8 unkData1[0x08];                             // 0x20
-    RwIm2DRenderPrimitiveFunction fpIm2DRenderPrimitive; // 0x28
-    u8 unkData2[0x10];                             // 0x2c
-} RwDevice;
-
-typedef struct
-{
-    u8 unkData0[0x10];                             // 0x00
-    RwDevice device;                               // 0x10
-    u8 unkData1[0x04];
-} RwGlobals;
-
-extern RwGlobals rwGlobals;
 
 #define PRIM_RENDERSTATE_COUNT 6
 

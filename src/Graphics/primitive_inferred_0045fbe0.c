@@ -1,12 +1,12 @@
 #include "include_asm.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "primitive_rectangle_packet.h"
 #include "shd_misc_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "rw_camera_internal.h"
 extern f32 fGpffff81f0;
 extern f32 D_008872F8_abs[];
-extern f32 D_008872FC_abs[];
 extern f32 fGpffff8200;
 extern f32 cosf(f32 fparg0);
 extern f32 sinf(f32 fparg0);
@@ -263,7 +263,7 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
     sphere.center.z = center->z;
     if (RwCameraFrustumTestSphere(D_008872E0.camera, &sphere) != 0) {
         const void *view;
-        farDepth = D_008872FC_abs[0];
+        farDepth = rwGlobals.device.zBufferNear;
         depthScale = D_008872F8_abs[0];
         farPlane = ((RwCamera *)(u32)kwlnGetCamera())->farPlane;
         nearPlane = ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
