@@ -2,7 +2,7 @@ PYTHON ?= python
 SPLAT_CONFIG := config/slus21782.yaml
 OBJDIFF_CLI ?= objdiff-cli
 
-.PHONY: source-plausibility function-name-audit all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
+.PHONY: source-plausibility self-cast-macro-check function-name-audit all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
 
 all: build verify
 
@@ -83,7 +83,7 @@ lint-full:
 
 # Public checks do not require the compiler or the retail ELF. On pull
 # requests CI also checks the budget against the target branch's snapshot.
-source-quality: names-check
+source-quality: names-check self-cast-macro-check
 	$(PYTHON) tools/decomp_lint.py --summary $(if $(P4_LINT_BASE),--advisory-base "$(P4_LINT_BASE)") \
 		--advisory-baseline config/lint_advisory_baseline.json
 
@@ -92,6 +92,9 @@ function-name-audit:
 
 source-plausibility:
 	$(PYTHON) tools/audit_source_plausibility.py --summary
+
+self-cast-macro-check:
+	$(PYTHON) tools/audit_source_plausibility.py --gate-self-cast-macros
 
 VERIFY_REPORT ?= build/verify_report.json
 LINKED_REPORT ?= build/linked_report.json

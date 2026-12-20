@@ -4,6 +4,10 @@
 This is a narrow review aid, not a correctness test. Packed records and
 runtime buffers can require byte arithmetic. Neither a finding nor the
 absence of findings proves that a function should be rewritten.
+
+--gate-self-cast-macros instead checks a narrower rule across first-party C
+and headers: a function-like macro must not hide casts on a call to its own
+function name. This public check needs neither the compiler nor the retail ELF.
 """
 from __future__ import annotations
 
@@ -12,8 +16,9 @@ from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 import re
+import sys
 
-from decomp_lint import Source, iter_functions
+from decomp_lint import Source, gather, is_third_party, iter_functions
 import verify
 
 # One named base and a nonzero literal, with an optional byte-pointer
@@ -50,12 +55,147 @@ def findings(path: Path, relative: str):
                     yield line + 1, marker["addr"], marker["name"], site[0]
 
 
-def main() -> int:
+# The no-space form is a function-like macro; '#define Name (value)' isn't.
+FUNCTION_MACRO = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)\(([^()]*)\)(.*)$")
+TOKEN = re.compile(r'''"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[A-Za-z_]\w*|->|[^\s]''')
+# Unambiguous type forms only. A typedef with no pointer star could be an
+# expression, so for scalar casts accept only known integer type names.
+POINTER_TYPE = re.compile(
+    r"(?:[A-Za-z_]\w* )+\*(?: (?:\*|const|volatile|restrict))*")
+INTEGER_TYPE = re.compile(
+    r"(?:(?:const|volatile) )*(?:(?:un)?signed(?: int| short| long)?"
+    r"|int|short|long(?: long)?|[us](?:8|16|32|64)|u?intptr_t)")
+FUNCTION_POINTER_TYPE = re.compile(
+    r"(?:[A-Za-z_]\w* |\* )+\( \* \) \(.*\)")
+
+
+def _groups(tokens):
+    """Map opening delimiters to closing ones, and back, in a macro body."""
+    close_for = {"(": ")", "[": "]", "{": "}"}
+    stack, ends, starts = [], {}, {}
+    for i, token in enumerate(tokens):
+        if token in close_for:
+            stack.append(i)
+        elif token in close_for.values():
+            if stack and close_for[tokens[stack[-1]]] == token:
+                start = stack.pop()
+                ends[start], starts[i] = i, start
+            else:
+                stack.clear()
+    return ends, starts
+
+
+def _strip_parens(tokens, ends, begin, end):
+    while begin < end and tokens[begin] == "(" and ends.get(begin) == end - 1:
+        begin, end = begin + 1, end - 1
+    return begin, end
+
+
+def _arguments(tokens, ends, left, right):
+    """Yield ranges of arguments, not subexpressions in nested calls."""
+    begin = i = left + 1
+    while i < right:
+        if i in ends:
+            i = ends[i] + 1
+            continue
+        if tokens[i] == ",":
+            yield begin, i
+            begin = i + 1
+        i += 1
+    yield begin, right
+
+
+def _cast_argument(tokens, ends, begin, end):
+    begin, end = _strip_parens(tokens, ends, begin, end)
+    cast_end = ends.get(begin, end)
+    if begin >= end or tokens[begin] != "(" or cast_end + 1 >= end:
+        return False
+    ctype = " ".join(tokens[begin + 1:cast_end])
+    return bool(POINTER_TYPE.fullmatch(ctype) or INTEGER_TYPE.fullmatch(ctype))
+
+
+def _self_cast_kind(name, body):
+    tokens = TOKEN.findall(body)
+    ends, starts = _groups(tokens)
+    for left, right in ends.items():
+        if not left or tokens[left] != "(":
+            continue
+        if tokens[left - 1] == name and (left < 2 or tokens[left - 2] not in (".", "->")):
+            if any(_cast_argument(tokens, ends, a, b)
+                   for a, b in _arguments(tokens, ends, left, right)):
+                return "casts arguments to itself"
+        # ((Ret (*)(Args))Name)(args): the cast replaces the prototype of
+        # the shadowed function. A different call target is out of scope.
+        if tokens[left - 1] != ")" or left - 1 not in starts:
+            continue
+        a, b = _strip_parens(tokens, ends, starts[left - 1], left)
+        if a < b and tokens[a] == "*":
+            a, b = _strip_parens(tokens, ends, a + 1, b)
+        if a == b or tokens[a] != "(" or ends.get(a, b) >= b:
+            continue
+        cast_end = ends[a]
+        target_a, target_b = _strip_parens(tokens, ends, cast_end + 1, b)
+        if target_a < target_b and tokens[target_a] == "&":
+            target_a, target_b = _strip_parens(tokens, ends, target_a + 1, target_b)
+        ctype = " ".join(tokens[a + 1:cast_end])
+        if tokens[target_a:target_b] == [name] and FUNCTION_POINTER_TYPE.fullmatch(ctype):
+            return "calls itself through a function-pointer cast"
+    return None
+
+
+def self_cast_macros(source):
+    """Yield (physical definition line, name, reason) for one C/header file."""
+    for number, line in enumerate(source.text, start=1):
+        match = FUNCTION_MACRO.match(line)
+        if not match:
+            continue
+        name, parameters, body = match.groups()
+        if name not in re.findall(r"[A-Za-z_]\w*", parameters):
+            if reason := _self_cast_kind(name, body):
+                yield number, name, reason
+
+
+def gate_self_cast_macros(root):
+    errors = []
+    files = gather([root / "src", root / "include"], [], errors)
+    if errors:
+        return 2
+    scanned = violations = 0
+    for path in files:
+        if not path.is_relative_to(root):
+            print(f"self-cast macro gate: source is outside the checkout: {path}", file=sys.stderr)
+            return 2
+        rel = path.relative_to(root).as_posix()
+        if verify.is_generated(path) or is_third_party(rel):
+            continue
+        try:
+            source = Source(path, path.read_bytes())
+        except OSError as exc:
+            print(f"self-cast macro gate: cannot read {rel}: {exc}", file=sys.stderr)
+            return 2
+        scanned += 1
+        for line, name, reason in self_cast_macros(source):
+            print(f"{rel}:{line}: {name}: {reason}")
+            violations += 1
+    if not scanned:
+        print("self-cast macro gate: no first-party source files scanned", file=sys.stderr)
+        return 2
+    print(f"self-cast macro gate: {violations} finding(s) in {scanned} first-party files")
+    return int(violations != 0)
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", type=Path, help="specific source files")
     parser.add_argument("--summary", action="store_true", help="only print counts")
-    args = parser.parse_args()
+    parser.add_argument("--gate-self-cast-macros", action="store_true",
+                        help="fail on first-party self-cast macros; scan the whole tree")
+    args = parser.parse_args(argv)
     root = verify.REPO
+    if args.gate_self_cast_macros:
+        if args.files or args.summary:
+            parser.error("--gate-self-cast-macros requires a whole-tree scan")
+        return gate_self_cast_macros(root)
     paths = args.files or sorted((root / "src").rglob("*.c"))
     counts = Counter()
     owners = set()

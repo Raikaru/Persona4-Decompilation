@@ -203,8 +203,12 @@ need byte arithmetic, and changes still need retail verification.
 Run `make source-quality` before sending a PR. It does not need the disc or
 proprietary toolchain. It checks first-party marker and pragma integrity,
 the curated names and generated symbol map, and lint advisories against
-`config/lint_advisory_baseline.json`. Third-party middleware is outside the
-first-party lint budget.
+`config/lint_advisory_baseline.json`. It also runs `make self-cast-macro-check`,
+which rejects first-party macros that call their own function name with cast
+arguments or through a function-pointer cast. Put the real types in the
+declaration instead of hiding the call behind a macro. This check is not a
+general ABI or plausibility audit. Third-party middleware is outside the
+first-party lint and self-cast checks.
 
 The baseline records existing advisories by file and rule. Fixes in one file
 cannot offset new findings in another, and existing advisories are still
