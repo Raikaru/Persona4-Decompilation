@@ -230,7 +230,7 @@ void cmpPartyPanelDraw(u8* unusedNode, u8* work) {
     for (motionIndex = 0; motionIndex < menu->count; motionIndex++) {
         rowBase = work + (s16)motionIndex * 0x28;
         if (((CmpPartyPanelWork *)(rowBase))->rows[0].ready != 0) {
-            cmpPartyPanelStepRowMotion(rowBase + 0x10);
+            cmpPartyPanelStepRowMotion(rowBase + MEMBER_OFFSET(CmpPartyPanelWork, rows[0].motion));
         }
     }
     if (menu->flags & 1) {
@@ -343,7 +343,7 @@ s32 cmpPartyPanelTaskStep(u8 *task)
                     }
                 }
                 cmpPartyPanelSetRowPosition(&position, 640.0f, work->count, changed);
-                row = (CmpPartyPanelRow *)(byteAddressAdd(changed * sizeof(CmpPartyPanelRow), (u8 *)work) + 0x10);
+                row = (CmpPartyPanelRow *)(byteAddressAdd(changed * sizeof(CmpPartyPanelRow), (u8 *)work) + MEMBER_OFFSET(CmpPartyPanelWork, rows));
                 row->motion.start = row->motion.current;
                 row->motion.end = position;
                 row->motion.current = row->motion.start;
@@ -386,7 +386,7 @@ s32 cmpPartyPanelTaskStep(u8 *task)
             }
             if (changed < count) {
                 cmpPartyPanelSetRowPosition(&position, 640.0f, work->count, changed);
-                row = (CmpPartyPanelRow *)(byteAddressAdd(changed * sizeof(CmpPartyPanelRow), (u8 *)work) + 0x10);
+                row = (CmpPartyPanelRow *)(byteAddressAdd(changed * sizeof(CmpPartyPanelRow), (u8 *)work) + MEMBER_OFFSET(CmpPartyPanelWork, rows));
                 row->motion.start = row->motion.current;
                 row->motion.end = position;
                 row->motion.current = row->motion.start;
