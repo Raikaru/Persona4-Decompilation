@@ -35,6 +35,118 @@ void near(void *record) { *(u32 *)((u8 *)record + 8) = 1; }
             self.assertEqual(list(findings(path, "src/cri/unit.c")), [])
 
 
+class LayoutCastAuditTests(unittest.TestCase):
+    # Selected declarations/statements from both atomic callbacks before
+    # d6f18bd9. Keep the independent layout declaration in the fixture.
+    legacy_payload = """typedef struct RpIntersection RpIntersection;
+struct RpIntersection
+{
+    union
+    {
+        u_long128 sphereBits;
+        struct { RwV3d start; RwV3d end; } line;
+        RwV3d point;
+        struct { RwV3d center; f32 radius; } sphere;
+    } t;
+    s32 type;
+};
+"""
+    legacy_atomic = """// FUN_0016B350
+RpCollisionTriangle *FldFrame_RaycastTriangle(RpIntersection *intersection,
+    RpCollisionTriangle *triangle, f32 fraction, void *data)
+{
+    const RwV3d *line = (const RwV3d *)intersection;
+    FldFrameRaycast *raycast = data;
+    typedef struct FldFrameLine
+    {
+        RwV3d point[2];
+    } FldFrameLine;
+    FldFrameLine lineCopy;
+    RwV3d segment;
+
+    lineCopy = *(const FldFrameLine*)line;
+    if (raycast->nearestFraction > fraction)
+    {
+        segment.x = lineCopy.point[1].x - lineCopy.point[0].x;
+    }
+    return triangle;
+}
+"""
+
+    def hits(self, text, relative="src/unit.c"):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "unit.c"
+            path.write_text(text, encoding="utf-8")
+            return list(findings(path, relative, layout_casts=True))
+
+    def test_old_atomic_callbacks_report_the_equivalent_member(self):
+        local = self.legacy_atomic.replace("0016B350", "0016B770").replace(
+            "FldFrame_RaycastTriangle", "FldFrame_RaycastTriangleLocal")
+        source = self.legacy_payload + self.legacy_atomic + local
+        hits = self.hits(source)
+        casts = [i for i, line in enumerate(source.splitlines(), 1)
+                 if "= (const RwV3d *)intersection;" in line]
+        self.assertEqual([(line, addr, name) for line, addr, name, _ in hits], [
+            (casts[0], 0x0016B350, "FldFrame_RaycastTriangle"),
+            (casts[1], 0x0016B770, "FldFrame_RaycastTriangleLocal"),
+        ])
+        for _, _, _, description in hits:
+            self.assertIn("&intersection->t.line", description)
+        self.assertEqual(self.hits(source, relative="src/cri/unit.c"), [])
+        self.assertEqual(self.hits(source.replace(
+            "// FUN_0016B350", "// FUN_0016B350 NONMATCHING").replace(
+            "// FUN_0016B770", "// FUN_0016B770 NONMATCHING")), [])
+
+    def test_cast_without_proven_payload_and_snapshot_is_not_reported(self):
+        source = self.legacy_payload + self.legacy_atomic
+        for text in (
+            self.legacy_atomic,
+            source.replace("RwV3d end;", "f32 end;"),
+            source.replace("line;\n        RwV3d point;", "edge;\n        RwV3d point;"),
+            source.replace("RpIntersection *intersection,", "void *intersection,"),
+            source.replace("RwV3d point[2];", "RwV3d point[3];"),
+            source.replace("lineCopy = *(const FldFrameLine*)line;", "segment = *line;"),
+            source.replace("    lineCopy = ", "    line = replacement;\n    lineCopy = "),
+            source.replace("    typedef struct FldFrameLine", "    if (enabled) {\n    typedef struct FldFrameLine")
+                  .replace("    } FldFrameLine;", "    } FldFrameLine;\n    }"),
+        ):
+            with self.subTest(source=text):
+                self.assertEqual(self.hits(text), [])
+
+    def test_supports_the_named_payload_and_two_named_components(self):
+        line_type = "RwV3d start; RwV3d end;"
+        payload = ("typedef struct FldFrameLine { " + line_type + " } FldFrameLine;\n"
+                   + self.legacy_payload.replace("struct { " + line_type + " } line;", "FldFrameLine line;"))
+        callback = self.legacy_atomic.replace("RwV3d point[2];", line_type).replace(
+            "lineCopy.point[1].x - lineCopy.point[0].x", "lineCopy.end.x - lineCopy.start.x")
+        self.assertEqual([addr for _, addr, _, _ in self.hits(payload + callback)], [0x0016B350])
+
+    def test_checked_in_typed_raycasts_and_sphere_copy_are_clean(self):
+        relative = "src/Kosaka/Field/k_fldFrame.c"
+        path = Path(__file__).resolve().parents[1] / relative
+        # Use the real current C, including the tagged sphere-bit transfer.
+        hits = {address for _, address, _, _ in findings(path, relative, layout_casts=True)}
+        self.assertTrue(hits.isdisjoint({0x0016B350, 0x0016B770, 0x0016A110}))
+
+    def test_positive_cli_finding_is_opt_in_and_never_fails(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "src/unit.c"
+            path.parent.mkdir()
+            path.write_text(self.legacy_payload + self.legacy_atomic, encoding="utf-8")
+            with mock.patch("audit_source_plausibility.verify.REPO", root):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main([str(path)]), 0)
+                self.assertIn("0 review sites", out.getvalue())
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main(["--layout-casts", str(path)]), 0)
+                self.assertIn("1 layout-cast review sites", out.getvalue())
+                self.assertIn("&intersection->t.line", out.getvalue())
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+                    main(["--layout-casts", "--gate-self-cast-macros"])
+                self.assertEqual(stop.exception.code, 2)
+
+
 class SelfCastMacroTests(unittest.TestCase):
     def macro_hits(self, text):
         source = Source(Path("fixture.c"), text.encode("utf-8"))

@@ -33,10 +33,16 @@ previously byte-exact first-party functions. Nothing was merged into `main`.
 | Area | What is not covered yet | Next concrete check |
 | --- | --- | --- |
 | Self-casts and call types | The macro gate is not a general call or callback checker. | Test an evidenced mismatched call alongside a legitimate SDK callback cast before adding enforcement. |
-| Union and layout casts | Typed edits cover reviewed sites, not a general union or integer-address gate. | Start in advisory mode. Use the old atomic raycast cast as a positive fixture, the new `&intersection->t.line` as the clean control, and the retained tagged sphere-bit copy in the same file as the control that must not be flagged. Sample other P4 sites before enforcing. |
+| Union and layout casts | `make source-layout-cast-audit` is opt-in and checks the evidenced field raycast pattern only; it is not a union or integer-address gate. | The old atomic casts report; the typed atomic reads and tagged sphere-bit copy do not. Establish independent layout evidence and retail equivalence before extending the rule or changing other casts. |
 | Compiler pragmas | The scope advisory does not simulate the compiler. | Confirm a candidate's active pragmas with the pinned compiler before changing source. Retain exact-match witnesses for intentional overrides. |
 | RenderWare slots | The ring has typed P4 near/far fields, but no repo-wide slot gate; its draw callback keeps the original ABI. | Establish each slot's P4 layout or symbol and its callers' argument types before changing it. |
 | Name provenance | Canonical map and duplicate-name advisory are narrower than the upstream name-truth/registration checks. | Audit new or changed names first. Attach the retail address and P4 evidence, and leave ambiguous legacy aliases advisory. |
+
+The layout advisory reports a first-statement `RpIntersection *` to
+`const RwV3d *` cast only when the same file defines the equivalent
+two-vector `t.line` member and the cast is used for a matching whole-line
+snapshot. The sector raycast is a review lead, not a confirmed defect or
+a promise that substituting the named member will preserve retail code.
 
 ## Deferred source changes
 

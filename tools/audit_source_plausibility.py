@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Find literal-offset cast-and-dereference patterns in first-party marked C.
+"""Find narrowly evidenced layout review sites in first-party marked C.
 
 This is a narrow review aid, not a correctness test. Packed records and
 runtime buffers can require byte arithmetic. Neither a finding nor the
 absence of findings proves that a function should be rewritten.
+
+--layout-casts selects a separate advisory for redundant typed layout
+views. By default only literal-offset dereferences are reviewed.
 
 --gate-self-cast-macros instead checks a narrower rule across first-party C
 and headers: a function-like macro must not hide casts on a call to its own
@@ -30,8 +33,76 @@ OFFSET = re.compile(
 )
 
 
-def findings(path: Path, relative: str):
+# Start with one P4 witness: the tagged RenderWare line payload. Require its
+# definition in the same source, not merely a familiar parameter name or cast.
+RW_LINE_FIELDS = r"RwV3d\s+start\s*;\s*RwV3d\s+end\s*;"
+RW_INTERSECTION = re.compile(
+    r"\bstruct\s+RpIntersection\s*\{\s*union\s*\{"
+    r"(?P<payload>(?:[^{}]|\{[^{}]*\})*)\}\s*t\s*;\s*s32\s+type\s*;\s*\}\s*;"
+)
+RW_LINE_VIEW = (
+    r"\btypedef\s+struct\s+FldFrameLine\s*\{\s*(?:%s)\s*\}\s*FldFrameLine\s*;"
+)
+RW_LINE_ALIAS = re.compile(
+    r"\s*const\s+RwV3d\s*\*\s*(?P<alias>[A-Za-z_]\w*)\s*=\s*"
+    r"(?P<cast>\(\s*const\s+RwV3d\s*\*\s*\)\s*(?P<query>[A-Za-z_]\w*))\s*;"
+)
+
+
+def _has_rw_line_member(code):
+    query = RW_INTERSECTION.search(code)
+    if not query or "#" in query[0]:
+        return False
+    if re.search(r"\bstruct\s*\{\s*" + RW_LINE_FIELDS + r"\s*\}\s*line\s*;",
+                 query["payload"]):
+        return True
+    return (re.search(r"\bFldFrameLine\s+line\s*;", query["payload"]) is not None
+            and re.search(RW_LINE_VIEW % RW_LINE_FIELDS, code[:query.start()]) is not None)
+
+
+def _layout_cast(source, start, end, marker):
+    # Require the alias to be the first statement and consumed exactly once
+    # by a matching whole-line snapshot. Do not report vector math, scalar
+    # loads, copies using the sphereBits member, or standalone pointer casts.
+    header = "\n".join(source.code[marker["line"]:start + 1]).partition("{")[0]
+    body = "\n".join(source.code[start:end + 1]).partition("{")[2]
+    alias = RW_LINE_ALIAS.match(body)
+    if not alias or not re.search(
+        r"[(,]\s*(?:const\s+)?(?:struct\s+)?RpIntersection\s*\*\s*"
+        + re.escape(alias["query"]) + r"\s*[,)]", header
+    ):
+        return None
+    local = re.escape(alias["alias"])
+    tail = body[alias.end():]
+    if len(re.findall(r"\b" + local + r"\b", tail)) != 1:
+        return None
+    snapshot = re.search(
+        r"(?m)^\s*(?P<target>[A-Za-z_]\w*)\s*=\s*\*\s*"
+        r"\(\s*const\s+FldFrameLine\s*\*\s*\)\s*" + local + r"\s*;",
+        tail,
+    )
+    if not snapshot:
+        return None
+    prefix = tail[:snapshot.start()]
+    view = re.search(RW_LINE_VIEW % (RW_LINE_FIELDS + r"|RwV3d\s+point\s*\[\s*2\s*\]\s*;"),
+                     prefix)
+    if not view:
+        return None
+    # Do not associate a typedef or copy across a nested or conditional scope.
+    declarations = prefix[:view.start()] + prefix[view.end():]
+    if re.search(r"[{}#]", declarations) or not re.search(
+            r"\bFldFrameLine\s+" + re.escape(snapshot["target"]) + r"\s*;",
+            prefix[view.end():]):
+        return None
+    line = start + 1 + body.count("\n", 0, alias.start("cast"))
+    cast = " ".join(alias["cast"].split())
+    return line, f"{cast} and whole-line copy; review &{alias['query']}->t.line"
+
+
+def findings(path: Path, relative: str, *, layout_casts: bool = False):
     source = Source(path, path.read_bytes())
+    if layout_casts and not _has_rw_line_member("\n".join(source.code)):
+        return
     markers = verify.scan_markers(path)
     bounds = list(iter_functions(source))
     starts = [start for start, _ in bounds]
@@ -45,6 +116,11 @@ def findings(path: Path, relative: str):
             continue
         start, end = bounds[slot]
         if i + 1 < len(markers) and end >= markers[i + 1]["line"] - 1:
+            continue
+        if layout_casts:
+            if hit := _layout_cast(source, start, end, marker):
+                line, description = hit
+                yield line, marker["addr"], marker["name"], description
             continue
         for line in range(start, end + 1):
             if source.code[line].lstrip().startswith("#"):
@@ -188,8 +264,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="*", type=Path, help="specific source files")
     parser.add_argument("--summary", action="store_true", help="only print counts")
-    parser.add_argument("--gate-self-cast-macros", action="store_true",
-                        help="fail on first-party self-cast macros; scan the whole tree")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--layout-casts", action="store_true",
+                      help="review known equivalent layout casts instead of literal offsets")
+    mode.add_argument("--gate-self-cast-macros", action="store_true",
+                      help="fail on first-party self-cast macros; scan the whole tree")
     args = parser.parse_args(argv)
     root = verify.REPO
     if args.gate_self_cast_macros:
@@ -206,12 +285,14 @@ def main(argv: list[str] | None = None) -> int:
         if verify.is_generated(path):
             continue
         relative = path.relative_to(root).as_posix()
-        for line, address, name, expression in findings(path, relative):
+        for line, address, name, expression in findings(path, relative,
+                                                         layout_casts=args.layout_casts):
             counts[relative] += 1
             owners.add(address)
             if not args.summary:
                 print(f"{relative}:{line}  {name} (0x{address:08X}): {expression}")
-    print(f"{sum(counts.values())} review sites in {len(owners)} marked functions "
+    label = "layout-cast review sites" if args.layout_casts else "review sites"
+    print(f"{sum(counts.values())} {label} in {len(owners)} marked functions "
           f"across {len(counts)} files (advisory)")
     return 0
 

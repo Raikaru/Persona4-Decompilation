@@ -2,7 +2,7 @@ PYTHON ?= python
 SPLAT_CONFIG := config/slus21782.yaml
 OBJDIFF_CLI ?= objdiff-cli
 
-.PHONY: source-plausibility self-cast-macro-check function-name-audit all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
+.PHONY: source-plausibility source-layout-cast-audit self-cast-macro-check function-name-audit all setup split regenerate-asm reconcile shared-p3 build verify check test lint lint-errors lint-full source-quality objdiff objdiff-objects objdiff-report progress recovery progress-validate clean distclean
 
 all: build verify
 
@@ -92,6 +92,9 @@ function-name-audit:
 
 source-plausibility:
 	$(PYTHON) tools/audit_source_plausibility.py --summary
+
+source-layout-cast-audit:
+	$(PYTHON) tools/audit_source_plausibility.py --layout-casts
 
 self-cast-macro-check:
 	$(PYTHON) tools/audit_source_plausibility.py --gate-self-cast-macros
