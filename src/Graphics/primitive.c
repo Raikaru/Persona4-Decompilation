@@ -451,11 +451,11 @@ void primAxisLine3D(const RwMatrix* mat, f32 length, u32 saveAndRestoreRenderSta
         for (i = 0; i < PRIM_RENDERSTATE_COUNT; i++)
         {
             currRenderState = &sRenderStates[i];
-            D_00887304[0](currRenderState->renderState, (void*)&savedRenderStates[i]);
-            D_00887300[0](currRenderState->renderState, (void*)currRenderState->val);
+            rwGlobals.device.getRenderState(currRenderState->renderState, (void*)&savedRenderStates[i]);
+            rwGlobals.device.setRenderState(currRenderState->renderState, (void*)currRenderState->val);
         }
 
-        D_00887300[0](rwRENDERSTATETEXTURERASTER, NULL);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
 
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void*)0x48);    // SCE_GS_SET_ALPHA_1(0, 2, 0, 1, 0)
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void*)0x71801); // SCE_GS_SET_TEST_1(1, 0, 128, 1, 0, 0, 1, 3)
@@ -478,7 +478,7 @@ void primAxisLine3D(const RwMatrix* mat, f32 length, u32 saveAndRestoreRenderSta
     {
         for (j = 0; j < PRIM_RENDERSTATE_COUNT; j++)
         {
-            D_00887300[0](sRenderStates[j].renderState, (void*)savedRenderStates[j]);
+            rwGlobals.device.setRenderState(sRenderStates[j].renderState, (void*)savedRenderStates[j]);
         }
     }
 }
