@@ -68,7 +68,6 @@ extern void mdlScale(Model *model, const RwV3d *scale, s32 combineOp);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void FldFrameTask_SetPosition();
 extern void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
-extern void FldFrameTask_SetFlags(s32 task, s32 flags);
 extern u32 *mdlCloneModelObject(u8 *source);
 extern void mdlAdvanceModelFromFlags(u8 *model);
 extern s32 FldAI_SpawnPatrol(s32 parent, u8 *actor, s32 behavior);
@@ -584,7 +583,6 @@ void FldUnit_UpdateFacing(void)
     extern u8 *func_003e0f80(void);
     extern void func_003e0f40(u8 *);
     extern f32 RwV3dNormalize(f32 *, f32 *);
-    extern void FldFrameTask_SetFlags(u8 *task, s32 flags);
     extern void FldFrameTask_SetPosition(u8 *task, u8 *position);
     extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
     extern s32 FldMap_IsCurrentInEitherBand(void);
@@ -1009,7 +1007,7 @@ s32 FldUnit_SetupSlot(s32 slotIndex)
   FldFrameTask_Rotate((u8 *)(*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask), rotationAxis, ((FieldUnitPlacement *)(*(u8 * *)&((FieldUnitRecord *)unit)->placement))->yawDegrees);
   FldFrameTask_SetPosition(*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, ((u8 *)(unitRecord->placement)) + 0x140);
   SceneDraw_SetResVisibleChecked(*((u16 *) ((u8 *)(unitRecord->scene))), 1);
-  FldFrameTask_SetFlags(*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, 0x40000000);
+  FldFrameTask_SetFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, 0x40000000);
   FldFrameTask_SetHeight((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, 35.0f);
   *(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->markerModel = (s32)mdlCloneModelObject((u8 *)(iGpffffb274));
   markerRadius = FldFrameTask_GetHeight((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask);
@@ -1560,7 +1558,7 @@ void FldUnit_UpdateSlot(s32 slotIndex)
         } while (i > 0);
         RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(*modelSlot));
         SceneDraw_SetResVisibleChecked(*(u16 *)*sceneSlot, 1);
-        FldFrameTask_SetFlags(*(s32 *)&((FieldUnitSceneResource *)*sceneSlot)->movementTask, 0x40000000);
+        FldFrameTask_SetFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)*sceneSlot)->movementTask, 0x40000000);
         FldFrameTask_UpdateTile(*(s32 *)&((FieldUnitSceneResource *)*sceneSlot)->movementTask);
         if (slotIndex == 0) {
             FldFrameTask_SetHeight((u8 *)*(s32 *)&((FieldUnitSceneResource *)*sceneSlot)->movementTask, 60.0f);
@@ -1678,7 +1676,7 @@ void FldUnit_UpdateSlotModels(void)
             RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(*(void **)modelSlot));
             sceneSlot = slot + 0x54;
             SceneDraw_SetResVisibleChecked(((FieldUnitSceneResource *)*(u8 **)sceneSlot)->resourceId, 1);
-            FldFrameTask_SetFlags(*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask, 0x40000000);
+            FldFrameTask_SetFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask, 0x40000000);
             FldFrameTask_UpdateTile(*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask);
             FldFrameTask_SetHeight((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask, 35.0f);
             *(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->markerModel = (s32)mdlCloneModelObject((u8 *)(iGpffffb274));

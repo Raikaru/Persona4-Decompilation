@@ -60,7 +60,6 @@ extern void mdlScale(Model *arg0, const RwV3d *arg1, s32 arg2);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void FldFrameTask_SetPosition();
 extern void SceneDraw_SetResVisibleChecked(u16 arg0, u32 arg1);
-extern void FldFrameTask_SetFlags(s32 arg0, s32 arg1);
 extern u32 *mdlCloneModelObject(u8 *arg0);
 extern void mdlAdvanceModelFromFlags(u8 *arg0);
 extern s32 FldAI_SpawnPatrol(s32 arg0, u8 *arg1, s32 arg2);
