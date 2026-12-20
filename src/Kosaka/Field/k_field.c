@@ -6,6 +6,7 @@
 #include "resrc_manager_internal.h"
 #include "h_cdvd_request_internal.h"
 #include "rw_frame_internal.h"
+#include "rw_matrix_optimize_internal.h"
 #include "Kosaka/k_fldStep_internal.h"
 #include "mt_scene_internal.h"
 #include "field_transition_internal.h"
@@ -457,14 +458,6 @@ extern s32 D_007D255C[];
 typedef struct { f32 x; f32 y; f32 z; } KFieldVec3;
 extern s64 D_005EFF38[];
 extern f32 D_005EFF40[];
-/* RenderWare bamatrix.h tolerance layout, without the SDK camera types. */
-typedef struct RwMatrixTolerance {
-    RwReal Normal;
-    RwReal Orthogonal;
-    RwReal Identity;
-} RwMatrixTolerance;
-extern s32 RwEngineGetMatrixTolerances(RwMatrixTolerance *);
-extern RwMatrixTag *RwMatrixOptimize(RwMatrixTag *, const RwMatrixTolerance *);
 extern void func_003e9680(void *);
 extern s32 FldRootUpdate(u8 *);
 /* measured: stack parameters are read in place through casts because retail reloads each one at

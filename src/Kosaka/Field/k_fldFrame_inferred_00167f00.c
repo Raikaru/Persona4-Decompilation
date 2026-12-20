@@ -5,6 +5,7 @@
 #include "type.h"
 #include "model_callbacks_internal.h"
 #include "model_matrix_internal.h"
+#include "rw_matrix_optimize_internal.h"
 #include "scene_render_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 #include "Kosaka/k_model_internal.h"
@@ -164,8 +165,6 @@ extern void FldAmbientTrigger(s32 model, u16 mode, u16 id);
 
 extern f32 iGpffff8094;
 
-extern s32 RwEngineGetMatrixTolerances(RwV3d *task);
-extern void RwMatrixOptimize(u8 *task, RwV3d *value);
 extern void RwMatrixUpdate(u8 *task);
 
 
@@ -521,9 +520,9 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
     /* Byte-base accesses keep retail's payload/matrix aliasing. */
     RwV3d savedPosition;
     RwV3d zeroPosition;
-    RwV3d initialTolerance;
-    RwV3d basisTolerance;
-    RwV3d finalTolerance;
+    RwMatrixTolerance initialTolerance;
+    RwMatrixTolerance basisTolerance;
+    RwMatrixTolerance finalTolerance;
     u8 *clearCursor;
     s32 clearRemaining;
     s32 model;
@@ -549,7 +548,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         ((RwMatrix *)(entry))->pos = zeroPosition;
         RwEngineGetMatrixTolerances(&initialTolerance);
         RwMatrixOptimize(
-            mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
+            (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &initialTolerance);
         RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         entry = mdlGetMatrix(MEMBER(s32, work, FldMoveData, model));
@@ -560,7 +559,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         ((RwMatrix *)(entry))->at = ((RwMatrix *)(orientation))->at;
         RwEngineGetMatrixTolerances(&basisTolerance);
         RwMatrixOptimize(
-            mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
+            (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &basisTolerance);
         RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         record = ((FldMoveData *)(work))->actor;
@@ -575,7 +574,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         ((RwMatrix *)(entry))->pos = savedPosition;
         RwEngineGetMatrixTolerances(&finalTolerance);
         RwMatrixOptimize(
-            mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
+            (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &finalTolerance);
         RwMatrixUpdate(mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
     }
@@ -585,7 +584,7 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
 // FUN_00168AE0
 void FldFrameTask_SetPosition(u8 *task, u8 *position)
 {
-    RwV3d tolerance;
+    RwMatrixTolerance tolerance;
     s32 model;
     u8 *work;
     u8 *entry;
@@ -598,7 +597,7 @@ void FldFrameTask_SetPosition(u8 *task, u8 *position)
             ((RwV3d *)position)[0];
         RwEngineGetMatrixTolerances(&tolerance);
         RwMatrixOptimize(
-            (u8 *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
+            (struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)),
             &tolerance);
         RwMatrixUpdate(
             (u8 *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
