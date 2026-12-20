@@ -212,7 +212,7 @@
     "H011": 1
   },
   "src/Battle/btlSound.c": {
-    "H011": 19
+    "H011": 18
   },
   "src/Battle/btlSound_inferred_001f6100.c": {
     "H011": 12
@@ -260,7 +260,7 @@
     "H011": 8
   },
   "src/Battle/btlUnit_functions.c": {
-    "H011": 37
+    "H011": 36
   },
   "src/Battle/btlUnit_inferred_00193840.c": {
     "H011": 5

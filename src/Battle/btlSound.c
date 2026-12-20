@@ -1,6 +1,7 @@
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_packet_create_internal.h"
 #include "datCalc_unit_internal.h"
@@ -16,7 +17,6 @@ extern void sdkSndStopChannel(s32 fadeFrames);
 
 extern void sdkSndFadeOutChannelFrames(s16 channelIndex, s32 requestValue, s32 fadeFrames);
 
-extern BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
 extern void btlSoundRefreshSlotChannel(void* work);
 extern u32 btlSoundSetSlotChannel(void* work);
 
@@ -100,7 +100,7 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
     BtlPacket* packet;
     u16* work;
 
-    packet = btlPacketAlloc(0x902, 6);
+    packet = (BtlPacket*)btlPacketAlloc(0x902, 6);
     packet->initFunc = (BtlPacketFunc)btlSoundRefreshSlotChannel;
     packet->updateFunc = btlSoundSetSlotChannel;
     work = (u16*)packet->workData;
@@ -136,7 +136,7 @@ BtlPacket* btlSoundCreateCuePacket(u16 channel, u16 cue, u16 variant)
     BtlPacket* packet;
     u16* work;
 
-    packet = btlPacketAlloc(0x901, 6);
+    packet = (BtlPacket*)btlPacketAlloc(0x901, 6);
     packet->initFunc = (BtlPacketFunc)btlSoundStopChannel;
     packet->updateFunc = (BtlPacketFunc)btlSoundPlayCue;
     work = (u16*)packet->workData;
@@ -232,7 +232,7 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
     BtlPacket* packet;
     BtlSoundPacketSkillSE* work;
 
-    packet = btlPacketAlloc(0x903, sizeof(BtlSoundPacketSkillSE));
+    packet = (BtlPacket*)btlPacketAlloc(0x903, sizeof(BtlSoundPacketSkillSE));
     packet->flags &= ~(1 << 0);
     packet->initFunc = (BtlPacketFunc)btlSoundSkillSEInit;
     packet->updateFunc = btlSoundSkillSEUpdate;
@@ -279,7 +279,7 @@ BtlPacket* btlSoundCreateCueQueuePacket(u16 state)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x904, 2);
+    packet = (BtlPacket*)btlPacketAlloc(0x904, 2);
     packet->updateFunc = (BtlPacketFunc)btlSoundRunCueQueue;
     *(u16*)packet->workData = state;
     return packet;
@@ -307,7 +307,7 @@ BtlPacket* btlSoundCreateStreamPacket(u16 channel, const char* streamName)
     u8* work;
 
     length = strlen(streamName);
-    packet = btlPacketAlloc(0x905, length + 8);
+    packet = (BtlPacket*)btlPacketAlloc(0x905, (s32)(length + 8));
     packet->updateFunc = (BtlPacketFunc)btlSoundLoadStream;
     work = (u8*)packet->workData;
     *(u16*)work = channel;
@@ -336,7 +336,7 @@ BtlPacket* btlSoundCreateUnitFlagClearPacket(struct BtlUnit* unit)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x909, 4);
+    packet = (BtlPacket*)btlPacketAlloc(0x909, 4);
     packet->updateFunc = btlSoundClearUnitFlag10;
     *(struct BtlUnit**)packet->workData = unit;
     return packet;
@@ -362,7 +362,7 @@ BtlPacket* btlSoundCreateUnitFlagSetPacket(struct BtlUnit* unit)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x90A, 4);
+    packet = (BtlPacket*)btlPacketAlloc(0x90A, 4);
     packet->updateFunc = btlSoundSetUnitFlag10;
     *(struct BtlUnit**)packet->workData = unit;
     return packet;
@@ -376,7 +376,7 @@ BtlPacket* btlSoundCreateWaitPacket(void)
     BtlPacket* packet;
     u32* work;
 
-    packet = btlPacketAlloc(0xA00, 8);
+    packet = (BtlPacket*)btlPacketAlloc(0xA00, 8);
     packet->flags &= ~(1 << 0);
     packet->updateFunc = btlVoiceEnablePlaybackPacketUpdate;
     work = (u32*)packet->workData;
