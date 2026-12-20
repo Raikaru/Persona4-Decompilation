@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "operand_order_internal.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -90,7 +91,6 @@ extern u8 D_0063B110_abs[];
 extern f32 fGpffff8048;
 extern void RwMatrixRotate(void *dst, void *src, f32 angle, s32 mode);
 extern u8 *func_003e4320(void *dst, void *src, void *mat);
-extern s32 RwMatrixUpdate(void *);
 extern s32 K_FldFrame_IsPointInTriangle();
 extern s32 mdlIsLayerKeyEmpty(u32 model, u16 layer, s16 animation);
 extern void mdlSetLayerWeight(u32 model, u16 layer, f32 speed);
@@ -835,7 +835,7 @@ void MT_Scene_GetDirectionAngles(f32 *angles, f32 *direction)
     matrix.up.y = matrix.at.z * matrix.right.x - matrix.at.x * matrix.right.z;
     matrix.up.z = matrix.at.x * matrix.right.y - matrix.at.y * matrix.right.x;
     RwV3dNormalize(&matrix.up, &matrix.up);
-    RwMatrixUpdate(&matrix);
+    RwMatrixUpdate((struct RwMatrixTag *)&matrix);
 
     angles[1] = func_0044b950(matrix.at.x, matrix.at.z);
     angles[0] = -func_0044b938(matrix.at.y);
@@ -1871,7 +1871,7 @@ void MT_Scene_UpdateCameraResource(u8 *resource)
             matrix->at.x * matrix->right.y -
             matrix->at.y * matrix->right.x;
         RwV3dNormalize(&matrix->up, &matrix->up);
-        RwMatrixUpdate(matrix);
+        RwMatrixUpdate((struct RwMatrixTag *)matrix);
     } else {
         matrix->at.z = 1.0f;
         matrix->up.y = 1.0f;

@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -167,7 +168,6 @@ typedef struct {
 
 typedef FieldRgba8 Rgba8_0014;
 
-extern s32 RwMatrixUpdate();
 
 extern s32 D_007642F0;
 
@@ -327,7 +327,7 @@ s32 MT_Scene_CreateModelCharShadowRes(u16 resourceId, u16 shadowModelId, void *m
     }
     *(void **)&((ResrcRecord *)resource)->modelHandle164 = model;
     mdlTranslateMatrix((RwMatrix *)model, (const RwV3d *)zeroPosition, 0);
-    RwMatrixUpdate((u8 *)mdlGetMatrix(MEMBER(void *, resource, ResrcRecord, modelHandle164)));
+    RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(void *, resource, ResrcRecord, modelHandle164)));
     /* Retail: parent=0, resource key in a1, height=60 in f12; a2=0 is unread. */
     frameTask = FldFrameTask_Spawn(0, resourceTypeId & 0xFFFF, 0, 60.0f);
     *(s32 *)&((ResrcRecord *)resource)->handle220 = frameTask;

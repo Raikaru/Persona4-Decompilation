@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "kwln_task_internal.h"
 #include "model_access_internal.h"
 #include "field_transition_internal.h"
@@ -318,7 +319,6 @@ extern u16 mdlGetLookStateWord(unsigned char *);
 extern RwRGBA D_00763074;
 extern int func_003bb3a0();
 extern RainMatrix *RwMatrixRotate(RainMatrix *matrix, const RainVector *axis, f32 angle, enum RwOpCombineType mode);
-extern RainMatrix *RwMatrixUpdate(RainMatrix *matrix);
 extern void func_003bb5b0(void *curve, s32 mode, f32 time, f32 *dst, void *aux);
 extern void mdlScale(void *model, const void *scale, s32 combineOp);
 typedef struct FldActorKindOne {
@@ -619,7 +619,7 @@ s32 FldNpcControlUpdate(u8 *task)
         transformObject = (FldActorObject *)work->actor;
         MT_Scene_SetResPlacement(transformObject->id, (u8 *)&transformObject->initialMatrix.pos, (u8 *)&transformAngles);
         renderObject = mdlGetMatrix(((FldActorObject *)work->actor)->model);
-        RwMatrixUpdate(renderObject);
+        RwMatrixUpdate((struct RwMatrixTag *)renderObject);
         mdlSetColor(((FldActorObject *)work->actor)->model, &D_00763074);
         value = (s32)MT_Scene_GetResListHead(5);
         /* The type-5 resource supplies the clump lighting scale vector. */
