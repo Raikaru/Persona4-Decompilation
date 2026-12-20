@@ -98,7 +98,7 @@
     "H011": 8
   },
   "src/Battle/btlEffect.c": {
-    "H011": 14
+    "H011": 13
   },
   "src/Battle/btlEffect_inferred_001d6300.c": {
     "H011": 9
@@ -158,7 +158,7 @@
     "H011": 1
   },
   "src/Battle/btlMain.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlMain_inferred_001bbf40.c": {
     "H011": 1

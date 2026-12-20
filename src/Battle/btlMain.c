@@ -3,6 +3,7 @@
 #include "model_battle_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "btl_packet_create_internal.h"
 #include "btl_camera_palette_internal.h"
 #include "btl_effect_internal.h"
@@ -38,7 +39,6 @@ extern void btlSoundResetBattleChannels(void);
 
 typedef int (*code)();
 
-BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
 
 extern u32 btlMainFieldColorFadePacketUpdate(void* workData);
 extern f32 fGpffff81f4;
@@ -184,7 +184,7 @@ BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 dur
     BtlPacket *packet;
     union { u32 value; u8 bytes[4]; } packed;
 
-    packet = btlPacketAlloc(0x600, 0x68);
+    packet = (BtlPacket*)btlPacketAlloc(0x600, 0x68);
     packet->updateFunc = btlMainFieldColorFadePacketUpdate;
     color = packet->workData;
     packed.value = startColor;
@@ -297,7 +297,7 @@ BtlPacket* btlCreateTimingPacket(u32 value)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x601, 0x28);
+    packet = (BtlPacket*)btlPacketAlloc(0x601, 0x28);
     packet->updateFunc = btlMainUpdateCameraLerp;
     ((BtlMainLerpWork *)packet->workData)->totalFrames = value;
     return packet;
@@ -784,7 +784,7 @@ BtlPacket* btlMainCreateFadePacket(s32 arg, s16 mode)
     BtlPacket* packet;
     u8* work;
 
-    packet = btlPacketAlloc(0x603, 0x5c);
+    packet = (BtlPacket*)btlPacketAlloc(0x603, 0x5c);
     packet->updateFunc = btlMainUpdateFade;
     work = (u8*)packet->workData;
     ((BtlMainFadeWork *)work)->totalFrames = arg;
@@ -919,7 +919,7 @@ BtlPacket* btlMainCreateColorFadePacket(s32 arg)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x605, 0x18);
+    packet = (BtlPacket*)btlPacketAlloc(0x605, 0x18);
     packet->updateFunc = btlMainUpdateColorFade;
     ((BtlMainColorFadeWork *)packet->workData)->totalFrames = arg;
     return packet;
@@ -1068,7 +1068,7 @@ BtlPacket* btlMainCreateUnitTintPacket(struct BtlAction *action, u32 selector, u
     BtlPacket* packet;
     u8* work;
 
-    packet = btlPacketAlloc(0x606, 0x10);
+    packet = (BtlPacket*)btlPacketAlloc(0x606, 0x10);
     packet->updateFunc = btlMainUpdateUnitTint;
     work = (u8*)packet->workData;
     ((BtlUnitTintWork *)work)->action = action;
@@ -1151,7 +1151,7 @@ BtlPacket* btlMainCreateColorSetPacket(s32 arg)
 {
     BtlPacket* packet;
 
-    packet = btlPacketAlloc(0x607, 8);
+    packet = (BtlPacket*)btlPacketAlloc(0x607, 8);
     packet->updateFunc = btlMainUpdateUnitAlphaFade;
     *(s32*)packet->workData = arg;
     return packet;

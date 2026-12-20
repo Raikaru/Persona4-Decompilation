@@ -4,6 +4,7 @@
 #include "btl_action_internal.h"
 #include "btl_skill_target_internal.h"
 #include "type.h"
+#include "btl_packet_alloc_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 extern s32 btlCond_MYNOMAL(u8 *formation, s32 index);
@@ -54,7 +55,6 @@ typedef struct BtlUnitCounterWork {
 typedef int (*code)();
 
 
-extern BtlPacket* btlPacketAlloc(u32 packetType, u32 workSize);
 extern void btlEffectReleaseCdvdHandle(void);
 extern u32 btlEffectLoadTable(void);
 extern u32 btlEffectReleaseId(u16 *mode);
@@ -326,7 +326,7 @@ BtlPacket *btlEffectCreateReleasePacket(u16 mode)
 {
     BtlPacket *packet;
 
-    packet = btlPacketAlloc(0x308, sizeof(u16));
+    packet = (BtlPacket*)btlPacketAlloc(0x308, sizeof(u16));
     packet->updateFunc = (BtlPacketFunc)btlEffectReleaseId;
     *(u16 *)packet->workData = mode;
     return packet;
