@@ -4,13 +4,13 @@
 typedef struct KwlnTask KwlnTask;
 
 extern s32 scrGetParamInt(s32 paramIdx);
-extern u32 scrGetCmdTimer(void);
+extern s32 scrGetCmdTimer(void);
 
 void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 
-extern u32 kwlnTaskIsLinked(KwlnTask* target);
+extern s32 kwlnTaskIsLinked(void *target);
 extern void scrSetReturnInt(s32 retVal);
 extern u32 kwlnTaskGetTimer(KwlnTask* task);
 
@@ -22,15 +22,15 @@ extern float scrGetParamFloat(s32 paramIdx);
 extern void scrSetReturnFloat(float retVal);
 extern float sqrtf(float x);
 extern char* scrGetParamString(s32 paramIdx);
-extern void fadeBeginReturnTransition(s32 mode, s32 duration);
-extern void fadeBeginTransition(s32 mode, s32 duration);
+extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
+extern s32 fadeBeginTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern s32 kwlnGetCurrentWorkValue(void);
-extern s32 scrGetLabelAddr(s32 lblIdx);
+extern u32 scrGetLabelAddr(s32 lblIdx);
 extern void scrSetCurrentLabel(s32 labelAddress);
 extern void datEntryDrawGatedByFlag39(s16 port, s16 sequence, s16 duration, s16 flags);
 extern void datStopPadRumble(void);
-extern s32 datGetScriptValue(s32 index);
+extern u32 datGetScriptValue(s32 index);
 extern void* scrGetContext(void);
 extern void* scrStartProcedureWork(s32 priority, void* header, void* entries, void* procedures, void* labels, void* instructions, void* messages, void* strings, s32 procedureIndex);
 
@@ -213,7 +213,7 @@ u32 scrSwitchCaseJump(void)
     {
         return 1;
     }
-    scrSetCurrentLabel(scrGetLabelAddr(lblIdx));
+    scrSetCurrentLabel((s32)scrGetLabelAddr(lblIdx));
     return 1;
 }
 
@@ -262,7 +262,7 @@ u32 scrRumbleOrDrawEntry(void)
 // FUN_002993C0
 u32 scrQueryTableValue(void)
 {
-    scrSetReturnInt(datGetScriptValue(scrGetParamInt(0)));
+    scrSetReturnInt((s32)datGetScriptValue(scrGetParamInt(0)));
     return 1;
 }
 
