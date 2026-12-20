@@ -18,6 +18,7 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 #include "rw_geometry_layout_internal.h"
 #include "rw_atomic_layout_internal.h"
 #include "rw_frame_internal.h"
+#include "rw_matrix_optimize_internal.h"
 #include "rw_texture_internal.h"
 #include "model_battle_internal.h"
 typedef s32 (*FieldRenderStateSetFunction)(RwRenderState, void *);
@@ -568,8 +569,8 @@ void FldShadow_RestoreFrameSlots(u8 *unused, u8 *state)
 void FldShadow_UpdateSceneShadow(u8 *unused, u8 *state)
 {
     RwV3d position;
-    f32 localTolerance[3];
-    f32 sceneTolerance[3];
+    RwMatrixTolerance localTolerance;
+    RwMatrixTolerance sceneTolerance;
     f32 viewWindow[2];
     RwV3d translation;
     u8 *data;
@@ -592,9 +593,9 @@ void FldShadow_UpdateSceneShadow(u8 *unused, u8 *state)
             ((RwFrame *)frame)->modelling.right = ((RwMatrixTag *)(state + 0x190))->right;
             ((RwFrame *)frame)->modelling.up = ((RwMatrixTag *)(state + 0x190))->up;
             ((RwFrame *)frame)->modelling.at = ((RwMatrixTag *)(state + 0x190))->at;
-            RwEngineGetMatrixTolerances(localTolerance);
-            RwMatrixOptimize(frame + 0x10, localTolerance);
-            RwMatrixUpdate(frame + 0x10);
+            RwEngineGetMatrixTolerances(&localTolerance);
+            RwMatrixOptimize((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)), &localTolerance);
+            RwMatrixUpdate((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)));
         } else {
             u8 *basis = SceneDraw_GetList4Matrix();
             frameSlot = (u8 **)&((RwCamera *)camera)->object.object.parent;
@@ -602,9 +603,9 @@ void FldShadow_UpdateSceneShadow(u8 *unused, u8 *state)
             ((RwFrame *)frame)->modelling.right = ((RwMatrixTag *)basis)->right;
             ((RwFrame *)frame)->modelling.up = ((RwMatrixTag *)basis)->up;
             ((RwFrame *)frame)->modelling.at = ((RwMatrixTag *)basis)->at;
-            RwEngineGetMatrixTolerances(sceneTolerance);
-            RwMatrixOptimize(frame + 0x10, sceneTolerance);
-            RwMatrixUpdate(frame + 0x10);
+            RwEngineGetMatrixTolerances(&sceneTolerance);
+            RwMatrixOptimize((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)), &sceneTolerance);
+            RwMatrixUpdate((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)));
         }
         scaledHeight = iGpffff826c * height;
         func_003e81c0(camera, 10.0f * scaledHeight);
@@ -705,8 +706,8 @@ void FldShadow_DrawBlobPacket(u8 *packet, s32 stateAddress, void *callbackSelf)
 void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
 {
     RwV3d position;
-    f32 localTolerance[3];
-    f32 sceneTolerance[3];
+    RwMatrixTolerance localTolerance;
+    RwMatrixTolerance sceneTolerance;
     f32 viewWindow[2];
     RwV3d translation;
     u8 *data;
@@ -730,9 +731,9 @@ void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
             ((RwFrame *)frame)->modelling.right = ((RwMatrixTag *)(state + 0x190))->right;
             ((RwFrame *)frame)->modelling.up = ((RwMatrixTag *)(state + 0x190))->up;
             ((RwFrame *)frame)->modelling.at = ((RwMatrixTag *)(state + 0x190))->at;
-            RwEngineGetMatrixTolerances(localTolerance);
-            RwMatrixOptimize(frame + 0x10, localTolerance);
-            RwMatrixUpdate(frame + 0x10);
+            RwEngineGetMatrixTolerances(&localTolerance);
+            RwMatrixOptimize((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)), &localTolerance);
+            RwMatrixUpdate((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)));
         } else {
             u8 *basis = SceneDraw_GetList4Matrix();
             frameSlot = (u8 **)&((RwCamera *)camera)->object.object.parent;
@@ -740,9 +741,9 @@ void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
             ((RwFrame *)frame)->modelling.right = ((RwMatrixTag *)basis)->right;
             ((RwFrame *)frame)->modelling.up = ((RwMatrixTag *)basis)->up;
             ((RwFrame *)frame)->modelling.at = ((RwMatrixTag *)basis)->at;
-            RwEngineGetMatrixTolerances(sceneTolerance);
-            RwMatrixOptimize(frame + 0x10, sceneTolerance);
-            RwMatrixUpdate(frame + 0x10);
+            RwEngineGetMatrixTolerances(&sceneTolerance);
+            RwMatrixOptimize((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)), &sceneTolerance);
+            RwMatrixUpdate((RwMatrixTag *)(frame + MEMBER_OFFSET(RwFrame, modelling)));
         }
         scaledHeight = iGpffff826c * height;
         func_003e81c0(camera, 10.0f * scaledHeight);
