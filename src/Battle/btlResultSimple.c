@@ -6,6 +6,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit btlResultSimple.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nm_message_window_api_internal.h"
 #include "btl_result_ui_internal.h"
 
 void btlShuffleStartOverlay(void);
@@ -141,8 +142,6 @@ struct BtlResultSimpleWork
 s32 btlResultSimpleLoadAssets(BtlResultSimpleWork *work);
 void btlResultSimpleCreateSprites(BtlResultSimpleWork *work);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-void nmMesWindowShowCurrentRecord(s32 recordIndex);
-void nmMesWindowResetCurrent(void);
 s32 datMemberNoticeTryBegin(s32 stepMode);
 extern s32 btlResultSimpleUpdate(u8 *task);
 

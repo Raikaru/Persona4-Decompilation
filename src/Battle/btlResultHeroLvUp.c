@@ -1,6 +1,7 @@
 #include "include_asm.h"
 /* Original translation unit btlResultHeroLvUp.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nm_message_window_api_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_result_ui_internal.h"
 
@@ -35,8 +36,6 @@ void kAssertFail(const char* file, s32 line);
 extern char D_00629660[];
 s32 btlLogoUnlockStage(u8* work);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-void nmMesWindowShowCurrentRecord(s32 recordIndex);
-void nmMesWindowResetCurrent(void);
 void nmMesWindowSetCurrentString(s32 variable, void* text);
 s32 datMemberNoticeTryBegin(s32 stepMode);
 void sprintf(void* dst, void* fmt, s32 value);

@@ -1,4 +1,5 @@
 #include "nm_message_record.h"
+#include "nm_message_window_api_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
 #include "include_asm.h"

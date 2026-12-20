@@ -176,14 +176,14 @@
     "H011": 1
   },
   "src/Battle/btlResultHeroLvUp.c": {
-    "H011": 10
+    "H011": 8
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
-    "H011": 9
+    "H011": 7
   },
   "src/Battle/btlShuffle.c": {
-    "H011": 8
+    "H011": 6
   },
   "src/Battle/btlShuffleCalc.c": {
     "H011": 1
@@ -202,7 +202,7 @@
   },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,
-    "H011": 20
+    "H011": 18
   },
   "src/Battle/btlShuffleSeqShuffle4.c": {
     "H003": 1,

@@ -3,6 +3,7 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "nm_message_window_api_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_shuffle_sequence_internal.h"
 
@@ -53,14 +54,12 @@ extern void fclMesWindowShowItemRecord(s32 record);
 extern void nmMesWindowStepCurrent(s32 release);
 extern s32 nmMesWindowCurrentOpenState(void);
 extern void nmMesWindowCloseCurrent(s32 release);
-extern void nmMesWindowResetCurrent(void);
 extern s32 nmMesWindowCurrentAnimFlag(void);
 extern void memset(void *dst, s32 c, s32 n);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
 extern void nmMesWindowSetCurrentParam(s32 recordIndex);
 extern void nmMesWindowSetCurrentFlag(s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
-extern void nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void strcpy(char *dst, s32 value);
 extern char *datCalcGetSlotRecord(s32 slotIndex);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);

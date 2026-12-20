@@ -1,5 +1,6 @@
 /* Original translation unit btlShuffle.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nm_message_window_api_internal.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "btl_shuffle_draw_internal.h"
@@ -164,7 +165,6 @@ extern s32 btlShuffleSeqCardTask(u8 *context);
 
 extern u8 nmMesWindowOpenCurrent(u8 *message);
 
-extern void nmMesWindowShowCurrentRecord(s32 recordIndex);
 
 extern void nmMesWindowStepCurrent(s32 release);
 
@@ -172,7 +172,6 @@ extern s32 nmMesWindowCurrentOpenState(void);
 
 extern void nmMesWindowCloseCurrent(s32 release);
 
-extern void nmMesWindowResetCurrent(void);
 
 extern void btlShuffleSeqClearA(u8 *context, s32 count);
 
