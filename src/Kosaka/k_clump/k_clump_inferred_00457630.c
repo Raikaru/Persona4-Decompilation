@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "rw_atomic_layout_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -33,7 +34,6 @@ typedef struct Code45CurrentEntities {
 extern Code45CurrentEntities D_008872E0;
 extern void (*D_00887300[])();
 extern s32 (*D_00887310[])(s32, void *, s32);
-extern void RwMatrixUpdate(void *);
 extern f32 RwV3dNormalize(f32 *, f32 *);
 extern void func_003e9680(void *);
 extern s64 D_00711858[];
@@ -295,7 +295,7 @@ void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, f32 *referenceUp) 
         ((struct RwMatrixTag *)basis)->at.y * ((struct RwMatrixTag *)basis)->right.x;
     up = basis + 0x10;
     RwV3dNormalize((f32 *)up, (f32 *)up);
-    RwMatrixUpdate(basis);
+    RwMatrixUpdate((struct RwMatrixTag *)basis);
     func_003e9680(record);
 }
 

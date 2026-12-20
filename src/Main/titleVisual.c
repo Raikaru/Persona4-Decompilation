@@ -1,3 +1,4 @@
+#include "rw_matrix_optimize_internal.h"
 #include "include_asm.h"
 /* Original translation unit titleVisual.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -31,7 +32,6 @@ extern void datScreenPointToWorldPosition(void *output, s32 screenX, s32 screenY
 extern void *kwlnGetCamera(void);
 extern u8 *func_003e9700(s32);
 extern f32 RwV3dNormalize(void *a, void *b);
-extern void RwMatrixUpdate(void *);
 extern void RwMatrixScale(void *a0, void *a1, s32 a2);
 extern void RwMatrixMultiply(void *a, void *b, void *c);
 extern void RwMatrixTranslate(void *dst, void *src, s32 mode);
@@ -337,7 +337,7 @@ void titleVisualSubmitModel(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha, f32 sca
     drawMatrix[12] -= drawMatrix[12];
     drawMatrix[13] -= drawMatrix[13];
     drawMatrix[14] -= drawMatrix[14];
-    RwMatrixUpdate(drawMatrix);
+    RwMatrixUpdate((struct RwMatrixTag *)drawMatrix);
     scaleVector[2] = scale;
     scaleVector[1] = scale;
     scaleVector[0] = scale;
