@@ -64,6 +64,12 @@ typedef struct RpCollisionTriangle {
     RwV3d *vertices[3];
 } RpCollisionTriangle;
 
+typedef struct FldFrameLine
+{
+    RwV3d start;
+    RwV3d end;
+} FldFrameLine;
+
 /* The SDK payload is 24 bytes with four-byte alignment. Its 16-byte sphere
  * representation is also used for the aligned local transfer below; the tag
  * stays outside that payload. pack(4) preserves the public intersection ABI. */
@@ -74,7 +80,7 @@ struct RpIntersection
     union
     {
         u_long128 sphereBits;
-        struct { RwV3d start; RwV3d end; } line;
+        FldFrameLine line;
         RwV3d point;
         struct { RwV3d center; f32 radius; } sphere;
         struct { RwV3d sup; RwV3d inf; } box;
@@ -1335,27 +1341,23 @@ RpCollisionTriangle *FldFrame_RaycastSector(RpIntersection *intersection,
 RpCollisionTriangle *FldFrame_RaycastTriangle(RpIntersection *intersection,
     RpCollisionTriangle *triangle, f32 fraction, void *data)
 {
-    const RwV3d *line = (const RwV3d *)intersection;
+    const FldFrameLine *line = &intersection->t.line;
     FldFrameRaycast *raycast = data;
-    typedef struct FldFrameLine
-    {
-        RwV3d point[2];
-    } FldFrameLine;
     FldFrameLine lineCopy;
     RwV3d segment;
 
-    lineCopy = *(const FldFrameLine*)line;
+    lineCopy = *line;
     if (raycast->nearestFraction > fraction)
     {
-        segment.x = lineCopy.point[1].x - lineCopy.point[0].x;
-        segment.y = lineCopy.point[1].y - lineCopy.point[0].y;
-        segment.z = lineCopy.point[1].z - lineCopy.point[0].z;
+        segment.x = lineCopy.end.x - lineCopy.start.x;
+        segment.y = lineCopy.end.y - lineCopy.start.y;
+        segment.z = lineCopy.end.z - lineCopy.start.z;
         segment.x *= fraction;
         segment.y *= fraction;
         segment.z *= fraction;
-        segment.x += lineCopy.point[0].x;
-        segment.y += lineCopy.point[0].y;
-        segment.z += lineCopy.point[0].z;
+        segment.x += lineCopy.start.x;
+        segment.y += lineCopy.start.y;
+        segment.z += lineCopy.start.z;
         *raycast->hitPointDst = segment;
         raycast->didHit = 1;
         raycast->nearestFraction = fraction;
@@ -1506,27 +1508,23 @@ u32 FldFrame_RaycastSelectedWorld(const RwV3d* line, RwV3d* hitPointDst)
 RpCollisionTriangle *FldFrame_RaycastTriangleLocal(RpIntersection *intersection,
     RpCollisionTriangle *triangle, f32 fraction, void *data)
 {
-    const RwV3d *line = (const RwV3d *)intersection;
+    const FldFrameLine *line = &intersection->t.line;
     FldFrameRaycast *raycast = data;
-    typedef struct FldFrameLine
-    {
-        RwV3d point[2];
-    } FldFrameLine;
     FldFrameLine lineCopy;
     RwV3d segment;
 
-    lineCopy = *(const FldFrameLine*)line;
+    lineCopy = *line;
     if (raycast->nearestFraction > fraction)
     {
-        segment.x = lineCopy.point[1].x - lineCopy.point[0].x;
-        segment.y = lineCopy.point[1].y - lineCopy.point[0].y;
-        segment.z = lineCopy.point[1].z - lineCopy.point[0].z;
+        segment.x = lineCopy.end.x - lineCopy.start.x;
+        segment.y = lineCopy.end.y - lineCopy.start.y;
+        segment.z = lineCopy.end.z - lineCopy.start.z;
         segment.x *= fraction;
         segment.y *= fraction;
         segment.z *= fraction;
-        segment.x += lineCopy.point[0].x;
-        segment.y += lineCopy.point[0].y;
-        segment.z += lineCopy.point[0].z;
+        segment.x += lineCopy.start.x;
+        segment.y += lineCopy.start.y;
+        segment.z += lineCopy.start.z;
         *raycast->hitPointDst = segment;
         raycast->didHit = 1;
         raycast->nearestFraction = fraction;
