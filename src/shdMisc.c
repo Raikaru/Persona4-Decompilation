@@ -2,6 +2,7 @@
 #include "operand_order_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "shd_misc_internal.h"
 #include "mdl_effect_internal.h"
 
@@ -20,7 +21,6 @@ extern f32 D_0064E310[];
 extern f32 D_0064E314[];
 extern f32 D_0064E318[];
 extern f32 D_0064E31C[];
-extern f32 D_008872F8[];
 extern f32 iGpffff8094;
 extern f32 iGpffff81e0;
 extern f32 iGpffff83d4;
@@ -171,7 +171,7 @@ void shdDrawColourQuad(f32 depth, s32 color, f32 x, f32 y, f32 maskX, f32 maskY,
     void (**renderState)(u32 state, u32 value);
     s32 (**draw)(s32, void *, s32);
 
-    z = D_008872F8[0] - depth;
+    z = rwGlobals.device.zBufferFar - depth;
     q = 1.0f / ((MdlEffectCamera *)(u8 *)kwlnGetCamera())->nearPlane;
     if (texture == NULL) {
         kAssertFail(D_0064E2F8, 153);
@@ -348,7 +348,7 @@ void shdDrawRotatedRect(Vec2f position, f32 depth, s32 color,
         geometry[3] = fourth;
     }
     reciprocal = 1.0f / ((MdlEffectCamera *)(u8 *)(u32)kwlnGetCamera())->nearPlane;
-    far_depth = D_008872F8[0];
+    far_depth = rwGlobals.device.zBufferFar;
     sine = sinf(angle);
     cosine = cosf(angle);
     red = (s32)(u8)(((u32)color & 0xFF000000) >> 24);
@@ -406,7 +406,7 @@ void shdDrawWedge(Vec2f position, f32 depth, s32 color, f32 angle, s32 blend, s3
 
     origin_x = position.x;
     origin_y = position.y;
-    far_depth = D_008872F8[0] - depth;
+    far_depth = rwGlobals.device.zBufferFar - depth;
     reciprocal = 1.0f / ((MdlEffectCamera *)(u8 *)(u32)kwlnGetCamera())->nearPlane;
     sine = sinf(angle);
     cosine = cosf(angle);
@@ -499,7 +499,7 @@ void shdDrawRotatingQuad(Vec2f position, f32 depth, s32 color, f32 radius, f32 i
     origin_y = position.y;
     origin_x = position.x;
     reciprocalDepth = 1.0f / ((MdlEffectCamera *)(u8 *)(u32)kwlnGetCamera())->nearPlane;
-    vertexDepth = D_008872F8[0];
+    vertexDepth = rwGlobals.device.zBufferFar;
     red = (s32)(u8)(((u32)color & 0xFF000000) >> 24);
     green = (s32)(u8)(((u32)color & 0x00FF0000) >> 16);
     blue = (s32)(u8)(((u32)color & 0x0000FF00) >> 8);
@@ -571,7 +571,7 @@ void shdDrawRectOutline(Vec2f position, f32 depth, s32 color, f32 angle, f32 wid
     originY = position.y;
     originX = position.x;
     width = width * iGpffff83d4;
-    vertexDepth = D_008872F8[0] - depth;
+    vertexDepth = rwGlobals.device.zBufferFar - depth;
     camera = ((u8 *)(u32)kwlnGetCamera());
     reciprocalDepth = 1.0f / ((MdlEffectCamera *)camera)->nearPlane;
     red = (s32)(u8)(((u32)color & 0xFF000000) >> 24);
@@ -652,7 +652,7 @@ void shdDrawRadialFan(Vec2f position, f32 depth, s32 centerColor, s32 edgeColor,
     center_g = ((u8 *)&centerColor)[1];
     origin_y = ((Vec2f *)&position)->y;
     origin_x = position.x;
-    far_depth = D_008872F8[0];
+    far_depth = rwGlobals.device.zBufferFar;
     reciprocal = 1.0f / ((MdlEffectCamera *)(u8 *)(u32)kwlnGetCamera())->nearPlane;
     num_segments = shdCheckedRadialSegmentCount(segments);
     vertices[0][0] = position.x;
