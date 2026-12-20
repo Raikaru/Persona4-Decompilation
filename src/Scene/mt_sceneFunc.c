@@ -1,3 +1,4 @@
+#include "Kosaka/k_fldFrame_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "operand_order_internal.h"
 #include "model_motion_internal.h"
@@ -91,7 +92,6 @@ extern u8 D_0063B110_abs[];
 extern f32 fGpffff8048;
 extern void RwMatrixRotate(void *dst, void *src, f32 angle, s32 mode);
 extern u8 *func_003e4320(void *dst, void *src, void *mat);
-extern s32 K_FldFrame_IsPointInTriangle();
 extern s32 mdlIsLayerKeyEmpty(u32 model, u16 layer, s16 animation);
 extern void mdlSetLayerWeight(u32 model, u16 layer, f32 speed);
 extern void mdlSetLayerTime(u32 model, u16 layer, f32 frameValue);
@@ -1408,9 +1408,9 @@ s32 MT_Scene_GetTerrainAtPoint(u16 *position)
         u64 referenceXy;
         f32 referenceZ;
         u32 pad4c;
-        u8 *firstCorner;
-        u8 *secondCorner;
-        u8 *thirdCorner;
+        f32 *firstCorner;
+        f32 *secondCorner;
+        f32 *thirdCorner;
     } LocalFrame;
     u8 *terrainTypes;
     LocalFrame frame;
@@ -1444,10 +1444,10 @@ s32 MT_Scene_GetTerrainAtPoint(u16 *position)
             z = *(f32 *)D_0063B088;
             frame.referenceXy = xy;
             frame.referenceZ = z;
-            frame.firstCorner = quad + 0x15C;
-            frame.secondCorner = quad + 0x168;
-            frame.thirdCorner = quad + 0x174;
-            if ((K_FldFrame_IsPointInTriangle(position, &frame.firstCorner, referencePoint) == 1) &&
+            frame.firstCorner = (f32 *)(quad + 0x15C);
+            frame.secondCorner = (f32 *)(quad + 0x168);
+            frame.thirdCorner = (f32 *)(quad + 0x174);
+            if ((K_FldFrame_IsPointInTriangle((f32 *)position, &frame.firstCorner, (f32 *)referencePoint) == 1) &&
                 (cornerHeight = ((RwV3d *)frame.firstCorner)->y,
                  pointHeight = ((RwV3d *)position)->y,
                  (pointHeight < (100.0f + cornerHeight))) &&
@@ -1456,12 +1456,12 @@ s32 MT_Scene_GetTerrainAtPoint(u16 *position)
                 break;
             }
         }
-        frame.firstCorner = quad + 0x168;
-        frame.secondCorner = quad + 0x174;
-        frame.thirdCorner = quad + 0x180;
+        frame.firstCorner = (f32 *)(quad + 0x168);
+        frame.secondCorner = (f32 *)(quad + 0x174);
+        frame.thirdCorner = (f32 *)(quad + 0x180);
         {
             u8 *referencePoint = (u8 *)&frame.referenceXy;
-            if ((K_FldFrame_IsPointInTriangle(position, &frame.firstCorner, &frame.referenceXy) == 1) &&
+            if ((K_FldFrame_IsPointInTriangle((f32 *)position, &frame.firstCorner, (f32 *)&frame.referenceXy) == 1) &&
                 (secondCornerHeight = ((RwV3d *)frame.firstCorner)->y,
                  secondPointHeight = ((RwV3d *)position)->y,
                  (secondPointHeight < (100.0f + secondCornerHeight))) &&

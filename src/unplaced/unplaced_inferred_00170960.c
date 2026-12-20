@@ -1,3 +1,4 @@
+#include "Kosaka/k_fldFrame_internal.h"
 
 #include "mt_scene_internal.h"
 #include "field_frame_internal.h"
@@ -46,7 +47,6 @@ extern void smapSetPhase(s32, s32);
 extern s32 cmpMainTaskCreate(s32, s32);
 extern void datSetFlag(s32, s32);
 extern u8 *MT_Scene_GetResListHead(s32);
-extern s32 K_FldFrame_IsPointInTriangle(void *, void *, void *);
 extern s32 kwlnTaskIsLinked(s32);
 extern void *mdlGetMatrix(void *);
 extern void fclMiscStopAndClose(void);
@@ -242,7 +242,7 @@ s32 FldFieldScriptTriggerRun(u8 *task)
 s32 FldResAreaHitTest(u8 *unit, s32 areaKind)
 {
     FldAreaPosition position;
-    u8 *triangle[3];
+    f32 *triangle[3];
     f32 unusedScale;
     f32 unusedY;
     f32 unusedX;
@@ -266,10 +266,10 @@ loop_21_body:
         FldAreaPosition direction;
 
         direction = D_005F1758;
-        triangle[0] = area + 0x15C;
-        triangle[1] = area + 0x168;
-        triangle[2] = area + 0x174;
-        if ((K_FldFrame_IsPointInTriangle(&position, triangle, &direction) == 1) &&
+        triangle[0] = (f32 *)(area + 0x15C);
+        triangle[1] = (f32 *)(area + 0x168);
+        triangle[2] = (f32 *)(area + 0x174);
+        if ((K_FldFrame_IsPointInTriangle(&position.x, triangle, &direction.x) == 1) &&
             (firstHeight = ((FldAreaPosition *)triangle[0])->y, (position.y < (200.0f + firstHeight))) &&
             !(position.y <= (firstHeight - 200.0f))) {
             if (areaKind == 0) {
@@ -284,10 +284,10 @@ loop_21_found1:
             hit = 1;
             goto loop_21_done;
         }
-        triangle[0] = area + 0x168;
-        triangle[1] = area + 0x174;
-        triangle[2] = area + 0x180;
-        if ((K_FldFrame_IsPointInTriangle(&position, triangle, &direction) == 1) &&
+        triangle[0] = (f32 *)(area + 0x168);
+        triangle[1] = (f32 *)(area + 0x174);
+        triangle[2] = (f32 *)(area + 0x180);
+        if ((K_FldFrame_IsPointInTriangle(&position.x, triangle, &direction.x) == 1) &&
             (secondHeight = ((FldAreaPosition *)triangle[0])->y,
              (position.y < (200.0f + secondHeight))) &&
             !(position.y <= (secondHeight - 200.0f))) {
