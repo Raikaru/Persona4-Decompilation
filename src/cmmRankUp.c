@@ -518,15 +518,6 @@ s32 cmmRankUpStepSprite(s32 unused, u8 *work, CmmRankUpCardTask *context)
  * original order and unsigned conversions. */
 typedef struct { struct RwV3d vector; } RankUpVectorCopy;
 
-/* The pool provider initializes 0x20 bytes. These are its four fields used
- * here; the particle update provider treats offset 0xC as an integer timer. */
-typedef struct {
-    u32 flags;
-    f32 x;
-    f32 y;
-    s32 timer;
-} RankUpParticlePrefix;
-
 // Per-frame rank-up effect step: draws textured particles and an overlay with pulse and angle,
 // using the matrix and UV blocks.
 // FUN_00252A60

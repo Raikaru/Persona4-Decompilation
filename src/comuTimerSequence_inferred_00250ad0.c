@@ -64,16 +64,16 @@ s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
         fade = sinf(1.5707964f + (1.5707964f * (f32)sparkle[4]) / 30.0f);
         level = sinf((3.1415927f * (f32)sparkle[3]) / 120.0f);
         size = 42.0f * scale;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(((const RankUpParticlePrefix *)sparkle)->x - size, ((const RankUpParticlePrefix *)sparkle)->y - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.1f + 0.2f * level) * fade), 0x1B, 0, ((CmmRankUpCardTask *)card)->slot10.sprites, 1,
                       (s16)size, (s16)size, 0.0f, scale, scale);
         level = (f32)RpRandom() / 2147483648.0f;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(((const RankUpParticlePrefix *)sparkle)->x - size, ((const RankUpParticlePrefix *)sparkle)->y - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.1f + 0.4f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
                       (s16)size, (s16)size, 0.0f, scale, scale);
         level = (1.0f + sinf(-1.5707964f + (6.2831855f * (f32)sparkle[5]) / (f32)sparkle[6])) / 2.0f;
         size = 42.0f * 0.6f;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(((const RankUpParticlePrefix *)sparkle)->x - size, ((const RankUpParticlePrefix *)sparkle)->y - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.3f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
                       (s16)size, (s16)size, (360.0f * (f32)sparkle[3]) / 120.0f, 0.6f, 0.6f);
         level += 0.2f * ((f32)RpRandom() / 2147483648.0f) - 0.1f;
@@ -82,7 +82,7 @@ s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
         } else if (!(level <= 1.0f)) {
             level = 1.0f;
         }
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(((const RankUpParticlePrefix *)sparkle)->x - size, ((const RankUpParticlePrefix *)sparkle)->y - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.3f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
                       (s16)size, (s16)size, (360.0f * (f32)sparkle[3]) / 120.0f, 0.6f, 0.6f);
         if (++sparkle[5] >= sparkle[6]) {
@@ -101,8 +101,8 @@ s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
     ra = (f32)RpRandom() / 2147483648.0f;
     ry = (f32)RpRandom() / 2147483648.0f;
     rx = (f32)RpRandom() / 2147483648.0f;
-    shdSpriteDrawNowEx((*(f32 *)&sparkle[1] + (f32)operandOrderUnsignedProduct(1.0f, rx)) - 19.0f * scale,
-                  (*(f32 *)&sparkle[2] + (f32)operandOrderUnsignedProduct(1.0f, ry)) - 19.0f * scale,
+    shdSpriteDrawNowEx((((const RankUpParticlePrefix *)sparkle)->x + (f32)operandOrderUnsignedProduct(1.0f, rx)) - 19.0f * scale,
+                  (((const RankUpParticlePrefix *)sparkle)->y + (f32)operandOrderUnsignedProduct(1.0f, ry)) - 19.0f * scale,
                   0.0f, 0xFFFFFF, (u8)(fade2 * (f32)(((u32)(127.0f * ra)) + 128)),
                   0x2F, 0, ((CmmRankUpCardTask *)card)->slot10.sprites, 1, 0, 0, 0.0f, scale, scale);
     if (++sparkle[3] >= 30) {

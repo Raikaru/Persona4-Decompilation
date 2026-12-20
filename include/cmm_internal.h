@@ -114,6 +114,15 @@ struct CmmRankUpEntry
     };
 };
 
+/* Prefix shared by the rank-up emitter and renderer. The pool still
+ * advances in 0x20-byte records; this view covers only the first 0x10. */
+typedef struct {
+    u32 flags;
+    f32 x;
+    f32 y;
+    s32 timer;
+} RankUpParticlePrefix;
+
 typedef struct CmmRankUpWork CmmRankUpWork;
 struct CmmRankUpWork
 {
