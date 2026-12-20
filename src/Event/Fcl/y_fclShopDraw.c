@@ -300,7 +300,7 @@ s32 fclShopStateUpdate(u8 *task)
     extern void fclShopItemPanelDestroy(u8 *task);
     extern void fclShopSlideInFromLeft(void *task);
     extern void fclShopDrawItemList(void *task, s8 drawOnly);
-    extern void fclShopDrawBuyList(void *task, s8 inputMode);
+    extern void fclShopDrawSellList(void *task, s8 inputMode);
     extern s32 fclShopListInputStep(void *task);
     extern void fclShopSlideInFromRight(void *task);
     extern s8 fclShopUpdateTabs(void *task, s8 selectedTab);
@@ -1687,11 +1687,11 @@ block_368:
     case 0x24:
         (((FclShopWork *)work)->quantity) = 1;
         if (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0xB].pointer)))) == 0) {
-            fclShopDrawBuyList(task, 0);
+            fclShopDrawSellList(task, 0);
         }
         break;
     case 0x25:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         for (step = 0; ((s16) (step)) < 2; step = (s16) ((step + 1))) {
             objectWork5 = fclObjectGetWork((((FclShopWork *)work)->panels[0x65].pointer));
@@ -1825,7 +1825,7 @@ block_368:
     case 0x27:
         itemId5 = yListValueAtFor(((&shopWork->lists[0])[(((FclShopWork *)work)->tab)]), (s32) (((FclShopWork *)work)->cursor));
         tabIndex = yListAuxValueAtFor(((&shopWork->lists[0])[(shopWork->tab)]), (s32) (shopWork->cursor)) & 0xFF;
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawItemDetail(task, itemId5, tabIndex);
         fclShopDrawScrollThumb(task);
         if (D_008C027A[0] & 0x1000) {
@@ -1884,7 +1884,7 @@ block_368:
         }
         break;
     case 0x28:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         itemId3 = yListValueAtFor(((&shopWork->lists[0])[(((FclShopWork *)work)->tab)]), (s32) (((FclShopWork *)work)->cursor));
         tabIndex3 = (s16) (yListAuxValueAtFor(((&shopWork->lists[0])[(shopWork->tab)]), (s32) (shopWork->cursor)));
         tabIndex2 = yListCountFor(((&shopWork->lists[0])[(shopWork->tab)]));
@@ -1974,7 +1974,7 @@ block_368:
         }
         break;
     case 0x2E:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         if (nmMesWindowSlotStatus((((FclShopWork *)work)->messageSlot)) != 0) {
             nmMesWindowStepSlotRelease((shopWork->messageSlot));
         } else {
@@ -2033,7 +2033,7 @@ block_368:
         }
         break;
     case 0x29:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         if (nmMesWindowSlotStatus((((FclShopWork *)work)->messageSlot)) != 0) {
             nmMesWindowStepSlotRelease((shopWork->messageSlot));
@@ -2044,7 +2044,7 @@ block_368:
         }
         break;
     case 0x2A:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         (((FclShopWork *)work)->cueTimer) = fclAddClamped((s32) (shopWork->cueTimer), 1, 0x3C, 0, 1);
         if ((shopWork->cueTimer) >= 0x3C) {
@@ -2054,7 +2054,7 @@ block_368:
         }
         break;
     case 0x2B:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         if (nmMesWindowSlotStatus((((FclShopWork *)work)->messageSlot)) != 0) {
             nmMesWindowStepSlotRelease((shopWork->messageSlot));
@@ -2067,7 +2067,7 @@ block_368:
         }
         break;
     case 0x2C:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         messageItem8.itemId = (s32) ((&shopWork->unlockedItems[0])[(((FclShopWork *)work)->unlockIndex)]);
         messageItem8.unk04 = 0;
@@ -2075,7 +2075,7 @@ block_368:
         ((FclShopWork *)work)->state = 0x2D;
         break;
     case 0x2D:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         fclShopDrawScrollThumb(task);
         if (nmMesWindowSlotStatus((((FclShopWork *)work)->messageSlot)) != 0) {
             nmMesWindowStepSlotRelease((shopWork->messageSlot));
@@ -2097,7 +2097,7 @@ block_368:
         }
         break;
     case 0x26:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         for (index5 = 0; index5 < 2; index5++) {
             objectWork3 = fclObjectGetWork((((FclShopWork *)work)->panels[0x65].pointer));
             objectWork6 = fclObjectGetWork((((FclShopWork *)work)->panels[0x66].pointer));
@@ -2134,7 +2134,7 @@ block_368:
         }
         break;
     case 0x2F:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         for (index6 = 0; index6 < 2; index6++) {
             objectWork = fclObjectGetWork((((FclShopWork *)work)->panels[0x65].pointer));
             objectWork7 = fclObjectGetWork((((FclShopWork *)work)->panels[0x66].pointer));
@@ -2182,7 +2182,7 @@ block_368:
         }
         break;
     case 0x30:
-        fclShopDrawBuyList(task, 2);
+        fclShopDrawSellList(task, 2);
         if ((((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x65].pointer), 9))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x66].pointer), 9))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x86].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x87].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x88].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x89].pointer)))) == 0)) {
             for (index30 = 0; index30 < 3; index30++) {
                 fclObjSetAnchorPosition((MEMBER(void *, work + ((index30) * 4), FclShopWork, panels[0x61].pointer)), 0x41, 95.0f);
@@ -2215,7 +2215,7 @@ block_368:
         fclObjChangeFlagBit((((FclShopWork *)work)->panels[0x1B].pointer), 0, 1);
         fclObjChangeFlagBit((((FclShopWork *)work)->panels[0x20].pointer), 0, 1);
         fclObjChangeFlagBit((void *) (((FclShopWork *)work)->panels[0x9D].word), 0, 1);
-        fclShopDrawBuyList(task, 1);
+        fclShopDrawSellList(task, 1);
         fclShopDrawScrollThumb(task);
         if ((((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x80].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x23].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x22].pointer), 1))) == 0) && ((D_008C0276[0] & 0x80) || (D_008C0276[0] & 0x20))) {
             sdkSndStartStream(0, 1, 0, 4);
@@ -3214,7 +3214,7 @@ static inline void shopDrawLabel(f32 size, const char *text, Vec2f pos, s32 colo
 #pragma opt_lifetimes on
 /* Draw the sale inventory and process tab/list/detail input according to inputMode; proceeds use one fifth of retail price. */
 // FUN_002CDF80
-void fclShopDrawBuyList(void *task, s8 inputMode) {
+void fclShopDrawSellList(void *task, s8 inputMode) {
     extern u8 D_0063FAA0[];
     extern f32 fGpffff8520;
     extern f32 fGpffff8524;
