@@ -1,6 +1,7 @@
 #include "field_scene_internal.h"
 #include "rw_camera_internal.h"
 #include "Kosaka/k_field_state_internal.h"
+#include "Kosaka/k_fldFrame_internal.h"
 #include "mdl_file_internal.h"
 #include "resrc_manager_internal.h"
 #include "mt_scene_internal.h"
@@ -69,8 +70,6 @@ extern s32 RwEngineGetMatrixTolerances(RwMatrixTolerance *tolerance);
 extern struct RwMatrixTag *RwMatrixOptimize(struct RwMatrixTag *matrix,
                                       const RwMatrixTolerance *tolerance);
 extern struct RwMatrixTag *RwMatrixUpdate(struct RwMatrixTag *matrix);
-extern s32 FldFrameTask_SetHeight(s32 task, f32 height);
-extern f32 FldFrameTask_GetHeight(s32 task);
 extern void FldFrameTask_UpdateTile(s32 task);
 extern void FldStepUpdateBandRes(void);
 extern void FldCameraUpdateOrbit(s32 task);
@@ -508,7 +507,7 @@ s32 Cmd_PlaceFieldResource(void)
                 RwMatrixOptimize(mdlGetMatrix(modelResource->modelHandle164Value), &tolerance);
                 RwMatrixUpdate(mdlGetMatrix((s32)((ResrcRecord *)resource)->modelHandle164));
                 if ((s32)modelResource->handle22C != 0) {
-                    uniformScale = FldFrameTask_GetHeight((s32)((ResrcRecord *)resource)->handle228);
+                    uniformScale = FldFrameTask_GetHeight((u8 *)((ResrcRecord *)resource)->handle228);
                     scale[2] = uniformScale;
                     scale[1] = uniformScale;
                     scale[0] = uniformScale;
@@ -727,7 +726,7 @@ s32 Cmd_SetFieldFloat(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            FldFrameTask_SetHeight(((ResrcRecord *)resource)->handle220, height);
+            FldFrameTask_SetHeight((u8 *)(u32)((ResrcRecord *)resource)->handle220, height);
         }
         break;
     }
@@ -737,7 +736,7 @@ s32 Cmd_SetFieldFloat(void)
         ResrcRecord *modelResource = (ResrcRecord *)resource;
         if (resource != 0)
         {
-            FldFrameTask_SetHeight((s32)((ResrcRecord *)resource)->handle228, height);
+            FldFrameTask_SetHeight((u8 *)((ResrcRecord *)resource)->handle228, height);
             if ((s32)modelResource->handle22C != 0)
             {
                 f32 scale[3];

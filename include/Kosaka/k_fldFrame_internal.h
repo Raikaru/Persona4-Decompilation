@@ -4,7 +4,8 @@
 #include "type.h"
 #include "rw_types_internal.h"
 
-
+extern f32 FldFrameTask_GetHeight(u8 *task);
+extern void FldFrameTask_SetHeight(u8 *task, f32 height);
 
 /* line contains two points; a miss leaves the three-component hit point unchanged. */
 extern u32 FldFrame_RaycastSelectedWorld(const RwV3d* line, RwV3d* hitPointDst);
