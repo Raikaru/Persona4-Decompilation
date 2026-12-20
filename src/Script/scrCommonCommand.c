@@ -28,7 +28,7 @@ extern s32 fadeStatus(void);
 extern s32 kwlnGetCurrentWorkValue(void);
 extern u32 scrGetLabelAddr(s32 lblIdx);
 extern void scrSetCurrentLabel(s32 labelAddress);
-extern void datEntryDrawGatedByFlag39(s16 port, s16 sequence, s16 duration, s16 flags);
+extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 extern void datStopPadRumble(void);
 extern u32 datGetScriptValue(s32 index);
 extern void* scrGetContext(void);

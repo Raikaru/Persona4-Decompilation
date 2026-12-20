@@ -164,8 +164,8 @@ void nmMesWindowSetSlotParam(s32, s32);
 void nmMesWindowSetSlotFlag(s32, s32);
 void nmMesWindowRequestRefresh(void);
 
-s32 fclShopPlaySound(void *, s32, void *, s8);
-s32 fclShopPlaySoundParams(void *, s32, void *, void *, s8);
+s32 fclShopShowMessage(void *, s32, void *, s8);
+s32 fclShopShowMessageWithStrings(void *, s32, void *, void *, s8);
 u32 RpRandom(void);
 void memset(void *, s32, s32);
 /* measured: float parameters come first because retail sets up the float arguments before the
@@ -295,7 +295,7 @@ s32 fclShopStateUpdate(u8 *task)
     extern s32 sprintf(char *, const char *, ...);
     extern s32 kwlnTaskGetTaskByName(void *);
     extern u8 sdkSndStartChannel(s16, const char *);
-    extern void fclShopPlayItemCue(void *task);
+    extern void fclShopShowUnlockMessage(void *task);
     extern s32 fclShopIsSpecialItem(u16 itemId);
     extern void fclShopItemPanelDestroy(u8 *task);
     extern void fclShopSlideInFromLeft(void *task);
@@ -690,12 +690,12 @@ s32 fclShopStateUpdate(u8 *task)
         if (((s8) (calGetDayEntryForMonthDay((fclCalendarMonth() & 0xFF), (u8)fclCalendarDay() & 0xFF))) == 1) {
             calendarDate = (s16) ((((u8)fclCalendarDay() & 0xFF) + ((fclCalendarMonth() & 0xFF) * 0x64)));
             if ((calendarDate >= 0x190) && (calendarDate < 0x207)) {
-                (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 0xC, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
+                (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 0xC, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
             } else {
-                (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 0xD, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
+                (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 0xD, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
             }
         } else {
-            (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 0xC, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
+            (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 0xC, (((FclShopMessageFile *)((FclShopWork *)work)->loadedFile)->messages), 0);
         }
         ((FclShopWork *)work)->state = 0xF;
         break;
@@ -1384,7 +1384,7 @@ s32 fclShopStateUpdate(u8 *task)
             ((FclObject *)fclObjectGetWork((((FclShopWork *)work)->panels[0x66].pointer)))->color = ((FclShopWork *)work)->savedColors[1];
             messageItem.itemId = yListValueAt((shopWork->cursor));
             messageItem.unk04 = 0;
-            (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 1, &messageItem, 1);
+            (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 1, &messageItem, 1);
             ((FclShopWork *)work)->state = 0x1D;
             fclShopStartHeaderBars(task);
             fclObjChangeFlagBit((shopWork->panels[0x64].pointer), 0, 1);
@@ -1405,7 +1405,7 @@ s32 fclShopStateUpdate(u8 *task)
             fclAddMoney(fclGetMoney() - datItemPrice((s16) ((s16) (yListValueAt((shopWork->cursor))))));
             messageItem2.itemId = yListValueAt((shopWork->cursor));
             messageItem2.unk04 = 0;
-            (shopWork->messageSlot) = fclShopPlaySound(task, 4, &messageItem2, 1);
+            (shopWork->messageSlot) = fclShopShowMessage(task, 4, &messageItem2, 1);
             ((FclShopWork *)work)->state = 0x1E;
         } else {
             fclShopStartRowPositions(task);
@@ -1427,7 +1427,7 @@ s32 fclShopStateUpdate(u8 *task)
                 nmMesWindowDestroySlot((shopWork->messageSlot));
                 messageItem3.itemId = (s32) ((s16) (datGetEquippedItemByUnit((s16) (shopWork->unitIds[shopWork->unitSelection]), (s16) (((FclShopWork *)work)->category))));
                 messageItem3.unk04 = 0;
-                (shopWork->messageSlot) = fclShopPlaySound(task, 5, &messageItem3, 1);
+                (shopWork->messageSlot) = fclShopShowMessage(task, 5, &messageItem3, 1);
                 ((FclShopWork *)work)->state = 0x1F;
             } else {
                 nmMesWindowDestroySlot((shopWork->messageSlot));
@@ -1639,7 +1639,7 @@ s32 fclShopStateUpdate(u8 *task)
                     if ((datItemPrice((s16) ((s16) (yListValueAt((((FclShopWork *)work)->cursor))))) <= fclGetMoney()) && ((datItemCount((s16) ((s16) (yListValueAt((shopWork->cursor))))) & 0xFF) < 0x63)) {
                         messageItem4.itemId = yListValueAt((shopWork->cursor));
                         messageItem4.unk04 = 0;
-                        (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 1, &messageItem4, 1);
+                        (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 1, &messageItem4, 1);
                         ((FclShopWork *)work)->state = 0x23;
                         sdkSndStartStream(0, 0, 0, 1);
                     } else {
@@ -1675,7 +1675,7 @@ block_368:
             fclObjChangeFlagBit((((FclShopWork *)work)->panels[0x16].pointer), 0, 1);
             messageItem5.itemId = yListValueAt((((FclShopWork *)work)->cursor));
             messageItem5.unk04 = 0;
-            (shopWork->messageSlot) = fclShopPlaySound(task, 4, &messageItem5, 1);
+            (shopWork->messageSlot) = fclShopShowMessage(task, 4, &messageItem5, 1);
             fclShopStartHeaderBars(task);
             fclAddMoney(fclGetMoney() - datItemPrice((s16) ((s16) (yListValueAt((shopWork->cursor))))));
             ((FclShopWork *)work)->state = 0x1E;
@@ -1729,7 +1729,7 @@ block_368:
                     totalSalePrice += (datItemPrice(itemId6) / 5U) * (datItemCount(itemId6) & 0xFF);
                 }
                 sprintf(quantityText, iGpffffa880, fclAddClamped(totalSalePrice, 0, 0x98967F, 0, 1));
-                (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 6, quantityText, 1);
+                (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 6, quantityText, 1);
                 ((FclShopWork *)work)->state = 0x2E;
             } else if (yListCountFor(((&shopWork->lists[0])[tabIndex6])) > 0) {
                 fclObjStartAlpha((shopWork->panels[0x65].pointer), 0xFFU, 0U, 0U, 5, 0);
@@ -1866,7 +1866,7 @@ block_368:
             messageItem6.itemId = (s32) ((s16) (itemId5));
             messageItem6.unk04 = 0;
             sprintf(quantityText2, iGpffffa880, (((FclShopWork *)work)->quantity));
-            (((FclShopWork *)work)->messageSlot) = fclShopPlaySoundParams(task, 2, &messageItem6, quantityText2, 1);
+            (((FclShopWork *)work)->messageSlot) = fclShopShowMessageWithStrings(task, 2, &messageItem6, quantityText2, 1);
             ((FclShopWork *)work)->state = 0x28;
             sdkSndStartStream(0, 0, 0, 1);
         } else if (D_008C024E[0] & 0x20) {
@@ -1968,7 +1968,7 @@ block_368:
             }
             if ((shopWork->unlockCount) > 0) {
                 (((FclShopWork *)work)->cueTimer) = 0;
-                fclShopPlayItemCue(task);
+                fclShopShowUnlockMessage(task);
                 ((FclShopWork *)work)->state = 0x29;
             }
         }
@@ -2020,7 +2020,7 @@ block_368:
                 }
                 if ((shopWork->unlockCount) > 0) {
                     (((FclShopWork *)work)->cueTimer) = 0;
-                    fclShopPlayItemCue(task);
+                    fclShopShowUnlockMessage(task);
                     ((FclShopWork *)work)->state = 0x29;
                 }
             } else {
@@ -2048,7 +2048,7 @@ block_368:
         fclShopDrawScrollThumb(task);
         (((FclShopWork *)work)->cueTimer) = fclAddClamped((s32) (shopWork->cueTimer), 1, 0x3C, 0, 1);
         if ((shopWork->cueTimer) >= 0x3C) {
-            (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 0xA, NULL, 0);
+            (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 0xA, NULL, 0);
             ((FclShopWork *)work)->state = 0x2B;
             (shopWork->cueTimer) = 0;
         }
@@ -2062,7 +2062,7 @@ block_368:
             nmMesWindowDestroySlot((shopWork->messageSlot));
             messageItem7.itemId = (s32) ((&shopWork->unlockedItems[0])[(((FclShopWork *)work)->unlockIndex)]);
             messageItem7.unk04 = 0;
-            (shopWork->messageSlot) = fclShopPlaySound(task, 3, &messageItem7, 0);
+            (shopWork->messageSlot) = fclShopShowMessage(task, 3, &messageItem7, 0);
             ((FclShopWork *)work)->state = 0x2D;
         }
         break;
@@ -2071,7 +2071,7 @@ block_368:
         fclShopDrawScrollThumb(task);
         messageItem8.itemId = (s32) ((&shopWork->unlockedItems[0])[(((FclShopWork *)work)->unlockIndex)]);
         messageItem8.unk04 = 0;
-        (((FclShopWork *)work)->messageSlot) = fclShopPlaySound(task, 3, &messageItem8, 0);
+        (((FclShopWork *)work)->messageSlot) = fclShopShowMessage(task, 3, &messageItem8, 0);
         ((FclShopWork *)work)->state = 0x2D;
         break;
     case 0x2D:
@@ -2091,7 +2091,7 @@ block_368:
                     ((FclShopWork *)work)->state = 0x31;
                 }
             } else {
-                fclShopPlayItemCue(task);
+                fclShopShowUnlockMessage(task);
                 ((FclShopWork *)work)->state = 0x29;
             }
         }
@@ -6459,7 +6459,7 @@ s32 fclShopIsSpecialItem(u16 itemId) {
 
 // Show the next unlocked-stock message: record 8 for a special item id, otherwise record 7.
 // FUN_002DFE00
-void fclShopPlayItemCue(void *task) {
+void fclShopShowUnlockMessage(void *task) {
     s32 unlockDescriptor;
     s32 unlockIndex;
     u16 itemId;
@@ -6472,15 +6472,15 @@ void fclShopPlayItemCue(void *task) {
     messageParameters[0] = itemId;
     messageParameters[1] = 0;
     if (fclShopIsSpecialItem(itemId) == 0) {
-        work->messageSlot = fclShopPlaySound(task, 7, messageParameters, 0);
+        work->messageSlot = fclShopShowMessage(task, 7, messageParameters, 0);
     } else {
-        work->messageSlot = fclShopPlaySound(task, 8, messageParameters, 0);
+        work->messageSlot = fclShopShowMessage(task, 8, messageParameters, 0);
     }
 }
 
 // Acquire a message slot, set its record and optional string parameters, optionally request refresh, and return the slot.
 // FUN_002DFEC0
-s32 fclShopPlaySound(void *task, s32 recordId, void *parameters, s8 refresh) {
+s32 fclShopShowMessage(void *task, s32 recordId, void *parameters, s8 refresh) {
     s8 handle;
     s32 slot;
     void *messageFile;
@@ -6502,7 +6502,7 @@ s32 fclShopPlaySound(void *task, s32 recordId, void *parameters, s8 refresh) {
 
 // Show a message with two string parameter sets; refresh == 1 clears its slot controls and requests a refresh. Return the slot.
 // FUN_002DFF90
-s32 fclShopPlaySoundParams(void *task, s32 recordId, void *parameters, void *extraParameters, s8 refresh) {
+s32 fclShopShowMessageWithStrings(void *task, s32 recordId, void *parameters, void *extraParameters, s8 refresh) {
     s8 handle;
     s32 slot;
     void *messageFile;
