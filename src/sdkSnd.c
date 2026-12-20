@@ -1,4 +1,5 @@
 #include "type.h"
+#include "member_access.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "sdk_snd_internal.h"
@@ -586,7 +587,7 @@ s32 sdkSndStartRequest(s32 channelIndex)
         func_004d8f40(CH_HANDLE(SND_IDX(channelIndex)), 0);
         func_004d8f70(CH_HANDLE(SND_IDX(channelIndex)), 0);
         func_004d8d30((void*)CH_HANDLE(SND_IDX(channelIndex)),
-                     ((char *)&D_008D2B90[channelIndex] + 0x18));
+                     ((char *)&D_008D2B90[channelIndex] + MEMBER_OFFSET(SndCh, path)));
         func_004d8e98(CH_HANDLE(SND_IDX(channelIndex)), 1);
         break;
 
@@ -633,12 +634,12 @@ s32 sdkSndStartRequest(s32 channelIndex)
         else if (channelIndex != 0)
         {
             H_Cdvd_StreamOpenHandle((void*)CH_HANDLE(SND_IDX(channelIndex)),
-                         ((char *)&D_008D2B90[channelIndex] + 0x18));
+                         ((char *)&D_008D2B90[channelIndex] + MEMBER_OFFSET(SndCh, path)));
         }
         else
         {
             H_Cdvd_StreamOpenByPath((void*)CH_HANDLE(SND_IDX(channelIndex)),
-                         ((char *)&D_008D2B90[channelIndex] + 0x18));
+                         ((char *)&D_008D2B90[channelIndex] + MEMBER_OFFSET(SndCh, path)));
         }
         func_004d8e98(CH_HANDLE(SND_IDX(channelIndex)), 1);
         break;
@@ -1009,7 +1010,7 @@ s32 sdkSndStartChannel(s16 channelIndex, const char * path)
         LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
         LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
         LD16(D_008D2BA4, SND_IDX(channelIndex)) = 0;
-        strcpy((u8 *)ch + 0x18, path, ch, SND_IDX(channelIndex));
+        strcpy((u8 *)ch + MEMBER_OFFSET(SndCh, path), path, ch, SND_IDX(channelIndex));
         sdkSndStartRequest(channelIndex);
     }
     return 1;
@@ -1064,11 +1065,11 @@ s32 sdkSndStreamTaskUpdate(u8 *task)
         callback = (u8 *)((SdkSndStreamWork *)work)->callbackAddress;
         if (callback == NULL)
         {
-            H_Cdvd_StartStreamLoad(((SdkSndStreamWork *)work)->stream, work + 0x10, 0, &D_008D1F10);
+            H_Cdvd_StartStreamLoad(((SdkSndStreamWork *)work)->stream, work + MEMBER_OFFSET(SdkSndStreamWork, path), 0, &D_008D1F10);
         }
         else
         {
-            H_Cdvd_StartStreamLoad(((SdkSndStreamWork *)work)->stream, work + 0x10, 0, callback);
+            H_Cdvd_StartStreamLoad(((SdkSndStreamWork *)work)->stream, work + MEMBER_OFFSET(SdkSndStreamWork, path), 0, callback);
         }
         ((SdkSndStreamWork *)work)->state = 1;
         break;
@@ -1141,7 +1142,7 @@ s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *
     kwlnTaskAddChild(parent, (void *)h);
     ((SdkSndStreamWork *)p)->stream = stream;
     ((SdkSndStreamWork *)p)->callbackAddress = callbackAddress;
-    strcpy((s32)(p + 0x10), (s32)path);
+    strcpy((s32)(p + MEMBER_OFFSET(SdkSndStreamWork, path)), (s32)path);
     return h;
 }
 
