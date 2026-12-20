@@ -222,8 +222,8 @@ extern u8 *H_Cdvd_CreateFileDevice(s32 slotCount, u8 *buffer, s32 bufferSize, s3
 #pragma pop
 #pragma push
 #pragma pop
-/* measured: func_00456c60 needs opt_propagation off so the allocator table stays live. Returns the
- * main camera object created by kwlnInitSceneRig. */
+/* Return the scene rig's main camera
+ * stored by kwlnInitSceneRig. */
 // FUN_00457120
 s32 kwlnGetCamera(void)
 {

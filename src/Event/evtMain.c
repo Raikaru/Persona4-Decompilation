@@ -6,6 +6,7 @@
 /* Original translation unit evtMain.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "scene_event_internal.h"
+#include "member_access.h"
 #include "sdk_snd_internal.h"
 
 #include "resrc_manager_internal.h"
@@ -280,7 +281,7 @@ u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event) {
         }
         break;
     case 0x24:
-        child->payload.kind24.unk01 = parent->param04;
+        child->payload.kind24.slotIndex = parent->param04;
         break;
     case 0x27:
         child->payload.kind27.unk00 = 0;
@@ -293,7 +294,7 @@ u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event) {
         evtBlurFilterEnsureBlock((s32 *)child);
         break;
     case 0x34:
-        child->payload.kind34.unk02 = 0x10 * parent->param04;
+        child->payload.kind34.slotAndOperation = 0x10 * parent->param04;
         break;
     case 0x35:
         evtEnvSlot((s32)event, 0);
@@ -879,7 +880,8 @@ void evtUpdateCutin(u8 *owner, u8 *nextKey, u8 *currentKey, s32 frame, u8 *event
     }
 }
 #pragma pop
-// Updates an event's wait state: finds its type-0x22 node and sets wait bit 0x20 (mode 0, once the state at +0x678 has cleared) or 0x2000 (mode 1, once the fade has finished).
+// Finds the type-0x22 wait node. At the keyed frame, mode 0 sets bit 0x20 while the message
+// window is open and not done; mode 1 sets bit 0x2000 when fadeStatus() is nonzero.
 // FUN_00287AD0
 /* measured: retail hoists the 0x22 search constant out of the loop, which needs loop-invariant
  * hoisting enabled. */
@@ -899,7 +901,8 @@ void evtUpdateWaitState(int frame, int eventAddress) {
         if (currentKey != 0 && ((EvtChildNode *)currentKey)->start == frame) {
             switch (((EvtChildNode *)currentKey)->payload.wait.operation) {
             case 0:
-                if (evtMessageWindowIsOpen((u32 *)(eventAddress + 0x678)) != 0 && evtMessageWindowIsDone((u32 *)(eventAddress + 0x678)) == 0) {
+                if (evtMessageWindowIsOpen((u32 *)(eventAddress + MEMBER_OFFSET(EvtEventWork, messageWindow))) != 0 &&
+                    evtMessageWindowIsDone((u32 *)(eventAddress + MEMBER_OFFSET(EvtEventWork, messageWindow))) == 0) {
                     ((EvtEventWork *)eventAddress)->waitFlags |= 0x20;
                     func_00440b68((char *)&DAT_00713890);
                 }
@@ -1851,7 +1854,7 @@ s32 evtNodeMessageSelect(s32 action, s32 frame, s32 event, u8 *owner, u8 *comman
         if (D_008821E0[0] != 1) {
             return 0;
         }
-        if (evtMessageWindowIsOpen((u32 *)((u8 *)event + 0x678)) == 0) {
+        if (evtMessageWindowIsOpen((u32 *)((u8 *)event + MEMBER_OFFSET(EvtEventWork, messageWindow))) == 0) {
             return 0;
         }
         D_008821E4[0] = 0;
@@ -1876,7 +1879,7 @@ s32 evtNodeMessageSelect(s32 action, s32 frame, s32 event, u8 *owner, u8 *comman
             if (state0 == 1) {
                 ((EvtEventWork *)event)->waitFlags = ((EvtEventWork *)event)->waitFlags | 0x20;
             }
-            evtMessageWindowRequest((s32 *)((u8 *)event + 0x678), state1, state2, state3, state4);
+            evtMessageWindowRequest((s32 *)((u8 *)event + MEMBER_OFFSET(EvtEventWork, messageWindow)), state1, state2, state3, state4);
         }
         return 1;
     }
@@ -1893,7 +1896,7 @@ s32 evtNodeMessageSelect(s32 action, s32 frame, s32 event, u8 *owner, u8 *comman
             messageRecord = D_008821EC[0];
             layoutRecord = D_008821F0[0];
             selectionResult = D_008821F4[0];
-            entryValue = evtMessageWindowEntryValue((u8 *)event + 0x678, recordId);
+            entryValue = evtMessageWindowEntryValue((u8 *)event + MEMBER_OFFSET(EvtEventWork, messageWindow), recordId);
             if (entryValue == 0) {
                 messageRecord = recordId;
                 if (((EvtChildNode *)command)->payload.message.waitMode == 0) {
@@ -1997,8 +2000,8 @@ s32 evtCmdTaskSlot(s32 action, s32 frame, u8 *event, s32 owner, u8 *command) {
         return 1;
     case 2:
         if (((EvtChildNode *)command)->start == frame) {
-            offset = (((EvtChildNode *)command)->payload.kind34.unk02 >> 4) * 4;
-            slot = (u8 *)((u32)offset + (u32)event + 0x6D0);
+            offset = (((EvtChildNode *)command)->payload.kind34.slotAndOperation >> 4) * 4;
+            slot = (u8 *)((u32)offset + (u32)event + MEMBER_OFFSET(EvtEventWork, taskSlots));
             if (*(s32 *)slot != 0) {
                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)slot);
                 *(s32 *)slot = 0;
@@ -2633,8 +2636,8 @@ loop_6_test:
     datStopPadRumble();
     MT_Scene_StopShake();
     sceneLightSlotsReset();
-    if (((s32)((EvtEventWork *)event)->sceneSource != 0) && (evtMessageWindowIsOpen((u32 *)(event + 0x678)) != 0)) {
-        evtMessageWindowResetTyped((u32 *)(event + 0x678));
+    if (((s32)((EvtEventWork *)event)->sceneSource != 0) && (evtMessageWindowIsOpen((u32 *)(event + MEMBER_OFFSET(EvtEventWork, messageWindow))) != 0)) {
+        evtMessageWindowResetTyped((u32 *)(event + MEMBER_OFFSET(EvtEventWork, messageWindow)));
     }
     evtReleaseRes(event);
     mtMiscStopSoundChannel(2, 0);
@@ -2683,7 +2686,7 @@ loop_27_test:
     }
     sceneSource = (s32)(eventState->sceneSource);
     if (sceneSource != 0) {
-        evtPolygonMovieFree((s32 *)sceneSource, (u32 *)(event + 0x678));
+        evtPolygonMovieFree((s32 *)sceneSource, (u32 *)(event + MEMBER_OFFSET(EvtEventWork, messageWindow)));
         eventState->sceneSource = 0;
     }
 }
@@ -2707,7 +2710,7 @@ u8 *evtCreateEventState(void) {
     memset(event, 0, 0x7B0);
     evtResetPendingState((s32)event);
     work = (EvtEventWork *)event;
-    source = (u32 *)(event + 0x76C);
+    source = (u32 *)(event + MEMBER_OFFSET(EvtEventWork, loadState));
     destination = loaderState;
     wordsLeft = 15;
     do {
@@ -2720,7 +2723,7 @@ u8 *evtCreateEventState(void) {
     waitFlags = work->waitFlags;
     memset(event, 0, 0x7B0);
     source = loaderState;
-    destination = (u32 *)(event + 0x76C);
+    destination = (u32 *)(event + MEMBER_OFFSET(EvtEventWork, loadState));
     wordsLeft = 15;
     do {
         word = *source;

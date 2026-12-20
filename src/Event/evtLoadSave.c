@@ -19,9 +19,9 @@ static inline u8 *evtLoadRecordPayload(u8 *source, s32 recordIndex, s32 recordOf
     MtMiscSceneSource *src = (MtMiscSceneSource *)source;
 
     if (src->header->kind == 4) {
-        return (u8 *)((u8 *)src->records94 + (recordIndex * 0x10) + 8);
+        return (u8 *)((u8 *)src->records94 + (recordIndex * 0x10) + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
     }
-    return (u8 *)((u8 *)src->records98 + recordOffset + 0x14);
+    return (u8 *)((u8 *)src->records98 + recordOffset + MEMBER_OFFSET(EvtSceneRecord, unk_14));
 }
 
 
@@ -244,7 +244,6 @@ void evtNodeLoadCameraRecords(u8 *source, u8 *eventWork) {
             resourceId = *(u16 *)idx;
         }
         MT_Scene_SetResPlacement(resourceId, (u8 *)&stack.vec[1], (u8 *)&stack.vec[0]);
-        /* Resource +0x144 and owner +0x12C are not exposed by the shared scene layouts. */
         ((ResrcRecord *)idx)->slotHandleValue[1] = 0;
         ((EvtEventWork *)eventWork)->cameraResource = MT_Scene_GetRes(resourceId);
         MT_Scene_OffsetPointByRotation(&stack.vec[1].x, 900.0f, 45.0f, 0.0f, 0.0f, &stack.vec[2].x);
@@ -407,7 +406,7 @@ void evtNodeLoadRecords24(u8 *source, u8 *eventWork) {
             } else {
                 payloadForSlot = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + 0x14);
             }
-            idx = (s8)((EvtPayloadKind24 *)payloadForSlot)->unk01;
+            idx = (s8)((EvtPayloadKind24 *)payloadForSlot)->slotIndex;
             if (type == 4) {
                 recordId = ((MtMiscSceneRecord16 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10)))->id;
             } else {
@@ -636,16 +635,16 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
         }
         if ((id & 0xFFFF) == 0x34) {
             if (type == 4) {
-                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10) + 8);
+                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10) + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
             } else {
-                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + 0x14);
+                payload = (u8 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C) + MEMBER_OFFSET(EvtSceneRecord, unk_14));
             }
             if (type == 4) {
                 recordId = ((MtMiscSceneRecord16 *)(MEMBER(s32, source, EvtPolygonMovieWork, unk94) + (i * 0x10)))->id;
             } else {
                 recordId = ((EvtSceneRecord *)(MEMBER(s32, source, EvtPolygonMovieWork, unk98) + (i * 0x3C)))->id;
             }
-            idx = (u8)(((EvtPayloadKind34 *)payload)->unk02) >> 4;
+            idx = (u8)(((EvtPayloadKind34 *)payload)->slotAndOperation) >> 4;
             child = evtNodeCreate(arr[idx], recordId & 0xFFFF, eventWork);
             compactOffset = i * 0x10;
             recordOffset = i * 0x3C;
@@ -664,11 +663,11 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
             coordinates.d = coordFourth;
             *(S16x4 *)&((EvtChildNode *)child)->unk08 = coordinates;
             if (((MtMiscSceneHeader *)(s32)movie->secondary)->kind == 4) {
-                payload = (u8 *)((s32)((EvtPolygonMovieWork *)source)->unk94 + compactOffset + 8);
+                payload = (u8 *)((s32)((EvtPolygonMovieWork *)source)->unk94 + compactOffset + MEMBER_OFFSET(MtMiscSceneRecord16, unk_08));
             } else {
-                payload = (u8 *)((s32)movie->unk98 + recordOffset + 0x14);
+                payload = (u8 *)((s32)movie->unk98 + recordOffset + MEMBER_OFFSET(EvtSceneRecord, unk_14));
             }
-            memcpy(child + 0x10, payload, 0x28);
+            memcpy(child + MEMBER_OFFSET(EvtChildNode, recordPayload), payload, 0x28);
         }
     }
 }

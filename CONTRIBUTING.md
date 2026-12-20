@@ -130,6 +130,11 @@ assembly filenames and symbols retain their address-form spellings; the
 build maps them to the same canonical address. Do not rename generated
 assembly to make a C migration pass.
 
+To review C definitions that already have a different name from the curated
+symbol at the same address, run `python tools/apply_symbol_names.py --report-aliases`.
+The report is informational. Verify each discrepancy against callers and
+provenance before choosing a name; some aliases are intentional.
+
 Investigate suspicious boundaries before implementing an empty or
 one-instruction function. A raw `.word` marked as data, a branch into a
 neighbor, or a lone `jr $ra; nop` may be a bad split rather than a function.
@@ -181,6 +186,46 @@ For source recovery:
   to investigate unresolved symbols.
 - Explain non-obvious type, boundary or compiler-option changes with their
   evidence. Keep the diff focused.
+
+### Public source quality checks
+
+Run `make function-name-audit` for an advisory list of first-party C
+names claimed at multiple retail addresses. An identical spelling at one
+address is not reported; local or conditional definitions need review
+before renaming. The audit does not verify retail bytes.
+
+Run `make source-plausibility` to count pointer-cast dereferences
+with literal offsets in marked first-party C. Use
+`python tools/audit_source_plausibility.py src/cmmScript.c` for file and line
+evidence. Findings are review leads, not a failing gate: packed buffers may
+need byte arithmetic, and changes still need retail verification.
+
+Run `make source-quality` before sending a PR. It does not need the disc or
+proprietary toolchain. It checks first-party marker and pragma integrity,
+the curated names and generated symbol map, and lint advisories against
+`config/lint_advisory_baseline.json`. Third-party middleware is outside the
+first-party lint budget.
+
+The baseline records existing advisories by file and rule. Fixes in one file
+cannot offset new findings in another, and existing advisories are still
+things to investigate. If a fix reduces the count, update the baseline in
+the same change:
+
+```sh
+python tools/decomp_lint.py --summary \
+    --write-advisory-baseline config/lint_advisory_baseline.json
+make source-quality
+```
+
+Do not raise the budget or add waivers to pass CI. If a finding is incorrect,
+fix the rule and add a test, or document the measured exception at its site
+using [the source rules](docs/STYLE.md#exceptions-and-measurements).
+
+Public checks cannot validate retail ABI, data layout or generated code.
+For source changes, retain the owning translation unit, verify all affected
+callers and callees, then check C linkage as well as both retail hashes.
+Do not broaden a source cleanup to another subsystem until its verification
+is green.
 
 For tooling changes, run `make test` and exercise the changed command. If
 progress generation changes, also run `make progress-validate`. Preserve

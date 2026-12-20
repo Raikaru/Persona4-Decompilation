@@ -2842,38 +2842,40 @@ void shdPersonaDispCtlCommitPosition(u8 *);
 void shdPersonaStartSlideOut(u8 *task)
 {
   u8 *baseWork;
+  PersonaRenderWork *work;
   f32 *xField;
   Vec2f v2;
   Vec2f v;
   f32 result;
   int isZero;
-    baseWork = (*((SdkTask *) task)).work;
-  if (!((*((s32 *) (baseWork + 0x534))) & 2))
+  baseWork = ((SdkTask *)task)->work;
+  work = (PersonaRenderWork *)baseWork;
+  if (!(work->flags & 2))
   {
     shdPersonaBeginOpen(baseWork);
-    *((u16 *) (baseWork + 0x508)) = 0;
-    *((u8 *) (baseWork + 0x504)) = *((u8 *) (baseWork + 0x505));
-    *((u8 *) (baseWork + 0x506)) = 0xFF;
+    work->openingFrame = 0;
+    work->startAlpha = work->alpha;
+    work->targetAlpha = 0xFF;
     shdPersonaSetupChannels(baseWork, 4);
-    v.x = 131.0f + (*((f32 *) (baseWork + 0x4FC)));
-    v.y = (-59.f) + (*((f32 *) (baseWork + 0x500)));
-    result = shdPersonaGetBarProgress(*((u8 **) (baseWork + 0x4F8)), &v2);
+    v.x = 131.0f + work->origin.x;
+    v.y = (-59.f) + work->origin.y;
+    result = shdPersonaGetBarProgress(work->model, &v2);
     isZero = result == 0.0f;
     if (isZero || (result == 1.0f))
     {
-      xField = (f32 *) (baseWork + 0x4FC);
+      xField = &work->origin.x;
       result = 771.0f;
       result = result + (*xField);
       v2.x = result;
-        v2.y = (-59.0f) + (*((f32 *) (baseWork + 0x500)));
-        shdPersonaDispCtlSetOffsets(*((u8 **) (baseWork + 0x4F8)), &v2, &v);
-        shdPersonaDispCtlCommitPosition(*((u8 **) (baseWork + 0x4F8)));
+        v2.y = (-59.0f) + work->origin.y;
+        shdPersonaDispCtlSetOffsets(work->model, &v2, &v);
+        shdPersonaDispCtlCommitPosition(work->model);
     }
     else
     {
-      shdPersonaDispCtlSetOffsets(*((u8 **) (0x4F8 + baseWork)), &v2, &v);
+      shdPersonaDispCtlSetOffsets(work->model, &v2, &v);
     }
-    *((s32 *) (baseWork + 0x534)) |= 0x200000;
+    work->flags |= 0x200000;
   }
 }
 
@@ -2933,27 +2935,27 @@ void shdPersonaEnterCloseState(u8 *task)
   ret++;
   ret--;
   w = ((SdkTask *) task)->work;
-  flags = *((s32 *) (w + 0x534));
+  flags = *((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags)));
   ;
   if ((((flags & 1) != 0) && ((flags & 4) == 0)) && (((state = flags) & 0x400000) == 0))
   {
     if (new_var15)
     {
     }
-    t1 = (*((s32 *) (w - -0x534)) = flags | 4);
-    new_var19 = (s32 *) (w + 0x52C);
-    new_var15 = w - -0x534;
-    *((s32 *) (w + 0x534)) = (t2 = t1 & (~2));
+    t1 = (*((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = flags | 4);
+    new_var19 = (s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, state));
+    new_var15 = w + MEMBER_OFFSET(PersonaRenderWork, flags);
+    *((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = (t2 = t1 & (~2));
     t3 = (*((s32 *) new_var15) = t2 & (~0x800));
-    *((s32 *) (w + 0x534)) = (t4 = t3 & (~0x1000));
-    new_var21 = (s32 *) (w + 0x534);
+    *((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = (t4 = t3 & (~0x1000));
+    new_var21 = (s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags));
     *new_var21 = (t5 = t4 & (~0x2000));
     t6 = (*new_var21 = t5 & (~0x4000));
-    t6 = 0x88;
+    t6 = MEMBER_OFFSET(PersonaRenderWork, skills) + MEMBER_OFFSET(ShdSkillState, cursor);
     new_var7 = new_var19;
     new_var10 = -1;
     *((s8 *) (w + t6)) = new_var10;
-    new_var24 = 0x444 & 0xFFFFFFFF;
+    new_var24 = MEMBER_OFFSET(PersonaRenderWork, selectionPosition.x) & 0xFFFFFFFF;
  goto dummy_label_194269;
  dummy_label_194269: ;
     t2 = (0, 0);
@@ -2978,17 +2980,17 @@ do { case 3: case 2: case 4: break; default: task++; task--; kAssertFail(D_005E4
  while (0 * (!new_var2));
     }
 
-    *((u16 *) (w + 0x508)) = (t6 = 0);
+    *((u16 *) (w + MEMBER_OFFSET(PersonaRenderWork, openingFrame))) = (t6 = 0);
     new_var2 = w;
     new_var22 = t3 & (~0x1000);
     new_var2 = w;
     new_var16 = w;
-    *((u8 *) (new_var16 + 0x504)) = *((u8 *) (new_var4 = new_var16 + 0x505));
-    *((u8 *) (new_var16 + 0x506)) = 0xFF & 0xFFFFFFFFu;
+    *((u8 *) (new_var16 + MEMBER_OFFSET(PersonaRenderWork, startAlpha))) = *((u8 *) (new_var4 = new_var16 + MEMBER_OFFSET(PersonaRenderWork, alpha)));
+    *((u8 *) (new_var16 + MEMBER_OFFSET(PersonaRenderWork, targetAlpha))) = 0xFF & 0xFFFFFFFFu;
     t2 = 771.0f;
     new_var6 = new_var16;
     shdPersonaSetupChannels(new_var6, 5);
-    new_var20 = new_var16 - -0x4FC;
+    new_var20 = new_var16 + MEMBER_OFFSET(PersonaRenderWork, origin.x);
     new_var5 = new_var20;
     v.x = t2 + (*((f32 *) new_var5));
     new_var27 = 0xFFFFu & 0xFFFFFFFFu;
@@ -2997,36 +2999,36 @@ do { case 3: case 2: case 4: break; default: task++; task--; kAssertFail(D_005E4
     {
     }
     ;
-    v.y = (new_var9 = -59.0f) + (*((f32 *) (new_var2 + 0x500)));
+    v.y = (new_var9 = -59.0f) + (*((f32 *) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, origin.y))));
     new_var = 2;
-    ret = shdPersonaGetBarProgress(*((u8 **) (new_var2 + 0x4F8)), &v2);
+    ret = shdPersonaGetBarProgress(*((u8 **) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, model))), &v2);
     new_var11 = ret == 0.f;
     if (new_var11 || (1.0f == ret))
     {
-      new_var30 = (u8 **) (new_var2 + 0x4F8);
+      new_var30 = (u8 **) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, model));
       new_var3 = new_var2;
       new_var13 = new_var2;
-      new_var13 = new_var13 + 0x4F8;
+      new_var13 = new_var13 + MEMBER_OFFSET(PersonaRenderWork, model);
       new_var28 = -59.0f;
       if (w != 0)
       {
  do { } while (0);
       }
-      v2.x = 131.0f + (*((f32 *) (new_var2 + 0x4FC)));
-      v2.y = new_var28 + (*((f32 *) (new_var3 + 0x500)));
+      v2.x = 131.0f + (*((f32 *) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, origin.x))));
+      v2.y = new_var28 + (*((f32 *) (new_var3 + MEMBER_OFFSET(PersonaRenderWork, origin.y))));
       shdPersonaDispCtlSetOffsets(*new_var30, &v2, &v);
       shdPersonaDispCtlCommitPosition(*((u8 **) new_var13));
     }
     else
     {
-      shdPersonaDispCtlSetOffsets(*((u8 **) (new_var2 + 0x4F8)), &v2, &v);
+      shdPersonaDispCtlSetOffsets(*((u8 **) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, model))), &v2, &v);
     }
     t4 = new_var22;
-    flags = *((s32 *) (new_var2 + 0x534));
+    flags = *((s32 *) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, flags)));
     if ((0x80000 & flags) != 0)
     {
       new_var14 = (!new_var2) * 0;
-      t7 = *((u16 *) (new_var2 + 0x458));
+      t7 = *((u16 *) (new_var2 + MEMBER_OFFSET(PersonaRenderWork, effectState.flags)));
       if ((t7 & new_var) == 0)
       {
         if (((unsigned int) ((new_var17 = t1) && t1)) && t1)
@@ -3034,16 +3036,16 @@ do { case 3: case 2: case 4: break; default: task++; task--; kAssertFail(D_005E4
         }
         if ((t7 & 1) == ((!new_var2) * 0))
         {
-          *((s32 *) (w + 0x534)) = flags & (~0x80000);
+          *((s32 *) (w + MEMBER_OFFSET(PersonaRenderWork, flags))) = flags & (~0x80000);
         }
         else
         {
           new_var25 = w;
           new_var22 = t3 & (~0x1000);
           new_var18 = new_var27;
-          *((0, (u16 *) (new_var25 + 0x45A))) = 0;
+          *((0, (u16 *) (new_var25 + MEMBER_OFFSET(PersonaRenderWork, effectState.frame)))) = 0;
           new_var8 = new_var18;
-          new_var26 = 0x458;
+          new_var26 = MEMBER_OFFSET(PersonaRenderWork, effectState.flags);
           *((u16 *) (w + new_var26)) |= 2 & new_var8;
           if ((double) (!new_var25))
           {

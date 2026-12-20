@@ -310,7 +310,7 @@ void datSmoothTargetStep(u8 *transition)
   ((DatSmoothTarget *)transition)->stepCountdown -= 1;
   if (((DatSmoothTarget *)transition)->stepCountdown < 0)
   {
-    difference = (short) ((s64) ((((DatSmoothTarget *)transition)->target) - (*((s16 *) (transition + 6)))));
+    difference = (short) ((s64) ((((DatSmoothTarget *)transition)->target) - (*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))))));
     if (difference != 0)
     {
       if (difference < 0)
@@ -321,18 +321,18 @@ void datSmoothTargetStep(u8 *transition)
       {
         magnitude = difference;
       }
-      *((s16 *) (transition + 6)) += (s16) (difference / magnitude);
+      *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))) += (s16) (difference / magnitude);
     }
     RpRandom();
     difference = 8;
     *((s16 *) (transition + difference)) = 2;
   }
-  *((s16 *) (transition + 4)) -= 1;
-  if (((*((s16 *) (transition + 4))) < 0) || ((((DatSmoothTarget *)transition)->bound) < (*((s16 *) (transition + 6)))))
+  *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown))) -= 1;
+  if (((*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown)))) < 0) || ((((DatSmoothTarget *)transition)->bound) < (*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))))))
   {
     magnitude = 0;
-    ((DatSmoothTarget *)transition)->bound = *((s16 *) (transition + 6));
-    *((s16 *) (transition + 4)) = magnitude;
+    ((DatSmoothTarget *)transition)->bound = *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current)));
+    *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown))) = magnitude;
   }
 }
 

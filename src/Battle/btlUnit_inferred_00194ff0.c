@@ -123,7 +123,6 @@ void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outT
         f32 z;
     } frame;
     s16 gridZ;
-    s32 entryOffset;
     u8 genus;
     u8 *activeAction;
     u8 *activeUnit;
@@ -131,7 +130,6 @@ void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outT
     frame.x = (f32)(s32)((((BtlUnit *)unit)->unk_94 * 0x19) - 0x6D6);
     frame.y = 0;
     gridZ = ((BtlUnit *)unit)->unk_96;
-    entryOffset = gridZ * 5;
     frame.z = (f32)((gridZ * 0x19) - 0x6D6);
     if (outPosition != NULL) {
         *(P4_95730_Vec3 *)outPosition = *(P4_95730_Vec3 *)&frame.x;

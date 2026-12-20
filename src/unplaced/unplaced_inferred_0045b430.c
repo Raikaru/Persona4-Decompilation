@@ -38,7 +38,7 @@ extern s32 D_008E4208_abs[];
 /* measured: retail hoists the slot base out of the six-slot loop. */
 #pragma opt_loop_invariants on
 /* Initialize render state, reset six slots, and allocate their backing buffers. */
-/* Initialize render state, reset six slots and allocate their backing buffers. */
+
 // FUN_0045B430
 void mdlRenderInitializeBuffers(void) {
     s16 i;

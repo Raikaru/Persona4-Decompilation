@@ -5,6 +5,7 @@
 #include "field_transition_internal.h"
 #include "member_access.h"
 #include "evt_movie_internal.h"
+#include "evt_effect_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -58,11 +59,7 @@ extern u8 *evtPMFileReaderGetWork(s32 );
 extern u8 *evtPolygonMovieAlloc(void);
 extern u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary,
                          u8 *secondary, u8 *overlay);
-extern s32 evtEffectTableCreate(void);
 extern void mtMiscAppendEntry(s32 , u32 );
-extern void evtEffectSequenceReset(s32 );
-extern s32 evtEffectLoadStep(s32 );
-extern void mtMiscBuildScene(s32 , u8 *);
 extern s32 mtMiscDispatchKeyAction(s32 , s32 );
 extern s32 cmmTableLookupValue(s32 , s32 , s32 );
 extern void mtMiscPlayCue(s32 ); /* lint: allow H011 -- the s32 argument keeps retail codegen in evtStepEventTask; the definition takes s16. */
@@ -180,7 +177,8 @@ s32 evtStepEventTask(u8 *sdkTaskBytes) {
             }
             info = evtPMFileReaderGetWork(MEMBER(s32, data, EvtEventWork, readerHandle));
             ((EvtEventWork *)data)->sceneSource = evtPolygonMovieAlloc();
-            evtPolygonMovieBind(data + 0x678, MEMBER(u8 *, data, EvtEventWork, sceneSource),
+            evtPolygonMovieBind(data + MEMBER_OFFSET(EvtEventWork, messageWindow),
+                                MEMBER(u8 *, data, EvtEventWork, sceneSource),
                           (u8 *)((EvtPMReader *)(info))->tableA, (u8 *)((EvtPMReader *)(info))->tableB,
                           (u8 *)((EvtPMReader *)(info))->tableC);
         }
@@ -205,7 +203,7 @@ s32 evtStepEventTask(u8 *sdkTaskBytes) {
         }
     case 9:
         MEMBER(s32, data, EvtEventWork, loadState) = 10;
-        ((EvtEventWork *)data)->effectTable = evtEffectTableCreate();
+        ((EvtEventWork *)data)->effectTable = (s32)evtEffectTableCreate();
         i = 0;
         goto func_00285dd0_loop_check;
 func_00285dd0_loop_body:
@@ -224,15 +222,15 @@ func_00285dd0_loop_check:
         if (i < ((EvtPolygonMovieWork *)(resource))->count44) {
             goto func_00285dd0_loop_body;
         }
-        evtEffectSequenceReset(MEMBER(s32, data, EvtEventWork, effectTable));
+        evtEffectSequenceReset((u32 *)MEMBER(s32, data, EvtEventWork, effectTable));
     case 10:
-        if (evtEffectLoadStep(((EvtEventWork *)data)->effectTable) != 0) {
+        if (evtEffectLoadStep((s32 *)((EvtEventWork *)data)->effectTable) != 0) {
             MEMBER(s32, data, EvtEventWork, loadState) = 11;
         }
         break;
     case 11:
         MEMBER(s32, data, EvtEventWork, loadState) = 12;
-        mtMiscBuildScene((s32)((EvtEventWork *)data)->sceneSource, data);
+        mtMiscBuildScene((MtMiscSceneSource *)((EvtEventWork *)data)->sceneSource, data);
     case 12:
         MEMBER(s32, data, EvtEventWork, loadState) = 13;
         if (((EvtEventWork *)data)->flags44 & 1) {

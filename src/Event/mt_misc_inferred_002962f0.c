@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "member_access.h"
 #include "scene_event_internal.h"
 #include "sdk_snd_internal.h"
 #include "evt_record_collection_internal.h"
@@ -68,11 +69,11 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
   u16 recordFlags;
   u8 *childNode;
   u8 *sourceRecord;
-  if (evtMessageWindowIsOpen((u32 *)(eventWork + 0x678)) != 1)
+  if (evtMessageWindowIsOpen((u32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) != 1)
   {
     return;
   }
-  if (evtMessageWindowRecordCount((s32 *)(eventWork + 0x678)) <= 0)
+  if (evtMessageWindowRecordCount((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) <= 0)
   {
     return;
   }
@@ -139,7 +140,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         secondSettingSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s16 *)(childNode + 0x12)) = ((EvtRecordParameters *)secondSettingSource)->unk00.halves.second;
+      *((s16 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk00.halves.second))) = ((EvtRecordParameters *)secondSettingSource)->unk00.halves.second;
       if (source->header->kind == 4)
       {
         firstByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -148,7 +149,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         firstByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x14)) = ((EvtRecordParameters *)firstByteSource)->unk04.bytes.first;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.first))) = ((EvtRecordParameters *)firstByteSource)->unk04.bytes.first;
       if (source->header->kind == 4)
       {
         secondByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -157,7 +158,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         secondByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x15)) = ((EvtRecordParameters *)secondByteSource)->unk04.bytes.second;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.second))) = ((EvtRecordParameters *)secondByteSource)->unk04.bytes.second;
       if (source->header->kind == 4)
       {
         thirdByteSource = (u8 *)&(&(source)->records94[recordIndex])->unk_08;
@@ -166,7 +167,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
       {
         thirdByteSource = (u8 *)((u8 *)source->records98 + recordData + 0x14);
       }
-      *((s8 *)(childNode + 0x16)) = ((EvtRecordParameters *)thirdByteSource)->unk04.bytes.third;
+      *((s8 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.bytes.third))) = ((EvtRecordParameters *)thirdByteSource)->unk04.bytes.third;
     }
   }
   return;
@@ -219,15 +220,15 @@ void mtMiscCollectType5Records(MtMiscSceneSource *source, u8 *eventWork)
     positionZ = ((EvtSceneRecord *)recordData)->position[2];
     positionW = ((EvtSceneRecord *)recordData)->position[3];
     positionTarget = childNode;
-    ((EvtRecordPosition *)((EvtChildNode *)childNode)->unk08)->x = positionX;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->y = positionY;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->z = positionZ;
-    ((EvtRecordPosition *)((EvtChildNode *)((0, positionTarget)))->unk08)->w = positionW;
+    ((EvtChildNode *)childNode)->position.x = positionX;
+    ((EvtChildNode *)positionTarget)->position.y = positionY;
+    ((EvtChildNode *)positionTarget)->position.z = positionZ;
+    ((EvtChildNode *)((0, positionTarget)))->position.w = positionW;
     payloadTarget = positionTarget;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halfword = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
+    ((EvtChildNode *)payloadTarget)->payload.channelCue.cue = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.bytes.third = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.bytes.third;
+    ((EvtChildNode *)payloadTarget)->payload.channelCue.operation = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.bytes.third;
     }
 
   return;
@@ -283,17 +284,17 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
     positionZ = ((EvtSceneRecord *)recordData)->position[2];
     positionW = ((EvtSceneRecord *)recordData)->position[3];
     positionTarget = childNode;
-    ((EvtRecordPosition *)((EvtChildNode *)childNode)->unk08)->x = positionX;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->y = positionY;
-    ((EvtRecordPosition *)((EvtChildNode *)positionTarget)->unk08)->z = positionZ;
-    ((EvtRecordPosition *)((EvtChildNode *)((0, positionTarget)))->unk08)->w = positionW;
+    ((EvtChildNode *)childNode)->position.x = positionX;
+    ((EvtChildNode *)positionTarget)->position.y = positionY;
+    ((EvtChildNode *)positionTarget)->position.z = positionZ;
+    ((EvtChildNode *)((0, positionTarget)))->position.w = positionW;
     payloadTarget = positionTarget;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingFirst = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halfword;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halfword = settingFirst;
+    ((EvtChildNode *)payloadTarget)->payload.soundCue.operation = settingFirst;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingSecond = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk00.halves.second;
-    ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk00.halves.second = settingSecond;
+    ((EvtChildNode *)payloadTarget)->payload.soundCue.cue = settingSecond;
     recordData = ((u8 *)source->recordsA4) + recordOffset;
     settingThird = ((EvtRecordParameters *)&((EvtSceneRecord *)recordData)->unk_14)->unk04.halfword;
     ((EvtRecordParameters *)&((EvtChildNode *)payloadTarget)->payload)->unk04.halfword = settingThird;
@@ -303,9 +304,8 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
 }
 
 /* Build the event scene from source: fixed nodes, filtered record sets, header words, and per-entry
- * nodes. Each filtered scan owns its resource and index, as does the final result reset. The header
- * word at 0xD0 has no member in the shared EvtEventWork layout, so it and the other raw accesses
- * stay untyped. */
+ * nodes. The separate store at +0xD0 copies header word 3; its use in P4 is unconfirmed.
+ * The nine-word copy at +0x24 spans through +0x47, beyond unk24 into flags44 and adjacent bytes. */
 // FUN_00296850
 s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
 {
@@ -359,7 +359,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
     ((EvtEventWork *)eventWork)->frameCount = source->headerWords[2];
     ((EvtEventWork *)eventWork)->startFrame = source->headerWords[0];
     ((EvtEventWork *)eventWork)->frameLimit = source->headerWords[1];
-    *((s32 *)(eventWork + 0xD0)) = source->headerWords[3];
+    *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, sceneHeaderWord0C))) = source->headerWords[3];
     sourceWords = source->headerWords;
     destinationWords = (s32 *)(eventWork + 0x24);
     wordsRemaining = 9;
@@ -370,20 +370,20 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
       *destinationWords = headerWord;
       destinationWords += 1;
     } while (wordsRemaining > 0);
-    ((EvtEventWork *)eventWork)->frame = *((s32 *)(eventWork + 0xC));
+    ((EvtEventWork *)eventWork)->frame = *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, startFrame)));
     ((EvtEventWork *)eventWork)->lastFrame = -1;
     if (((EvtEventWork *)eventWork)->frame < 0) {
-      *((s32 *)(eventWork + 0x14)) = 0;
+      *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame))) = 0;
     }
-    headerWord = *((s32 *)(eventWork + 8)) - 1;
-    if (headerWord < *((s32 *)(eventWork + 0x14))) {
-      *((s32 *)(eventWork + 0x14)) = headerWord;
+    headerWord = *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frameCount))) - 1;
+    if (headerWord < *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame)))) {
+      *((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, frame))) = headerWord;
     }
   }
   node = (u8 *)((EvtEventWork *)eventWork)->nodeList;
   while (node != NULL) {
       evtNodeLoadRecordsByCount((u8 *)source, eventWork, node, ((EvtNode *)node)->flags);
-      node = *((u8 **)(node + 0x90));
+      node = *((u8 **)(node + MEMBER_OFFSET(EvtNode, next)));
   }
 
   evtNodeLoadRecords2F((u8 *)source, eventWork);
@@ -439,7 +439,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.word))) = ((EvtRecordParameters *)recordParameters)->unk04.word;
       }
       }
   }
@@ -525,7 +525,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
           {
             recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
           }
-          memcpy(childNode + 0x10, recordParameters, 0x28);
+          memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
         }
         }
     }
@@ -582,7 +582,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((f32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.scalar;
+        *((f32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.scalar))) = ((EvtRecordParameters *)recordParameters)->unk04.scalar;
       }
       }
   }
@@ -677,7 +677,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -734,7 +734,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -790,7 +790,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -846,7 +846,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -902,7 +902,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -952,7 +952,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
       }
       }
   }
@@ -1009,9 +1009,9 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        memcpy(childNode + 0x10, recordParameters, 0x28);
+        memcpy(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload), recordParameters, 0x28);
         if (((EvtRecordParameters *)&((EvtChildNode *)childNode)->payload)->unk00.halves.second == -1) {
-          *((s16 *)(childNode + 0x12)) = 0;
+          *((s16 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk00.halves.second))) = 0;
         }
       }
       }
@@ -1133,7 +1133,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x14)) = ((EvtRecordParameters *)recordParameters)->unk04.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk04.word))) = ((EvtRecordParameters *)recordParameters)->unk04.word;
         if (source->header->kind == 4)
         {
           recordParameters = (u8 *)&(&(source)->records94[drawIndex])->unk_08;
@@ -1142,7 +1142,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
         {
           recordParameters = (u8 *)((u8 *)source->records98 + recordOffset + 0x14);
         }
-        *((s32 *)(childNode + 0x18)) = ((EvtRecordParameters *)recordParameters)->unk08.word;
+        *((s32 *)(childNode + MEMBER_OFFSET(EvtChildNode, recordPayload.unk08.word))) = ((EvtRecordParameters *)recordParameters)->unk08.word;
       }
       }
   }

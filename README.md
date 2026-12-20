@@ -162,9 +162,11 @@ not the source hypotheses and measurements used to recover it.
 
 ## Related projects
 
-- [Persona 3 FES](https://github.com/Raikaru/Persona3-FES-Decompilation)
-  shares engine code. `make shared-p3 P3_ROOT=/path/to/Persona3-FES-Decompilation`
-  compares the trees without copying source.
+- [Persona 3 FES decompilation](https://github.com/Megami-Decomps/p3fes-decomp)
+  shares engine code. From the Persona 4 checkout, run
+  `make shared-p3 P3_ROOT=/path/to/p3fes-decomp` to compare the trees without
+  copying source. Both checkouts need their own locally prepared `image.bin`;
+  a fresh clone of either repository is not enough.
 - [Digital Devil Saga 1 & 2](https://github.com/Raikaru/dds-decomp)
   reconstructs earlier games in the same engine family.
 

@@ -42,11 +42,16 @@ Usage:
     python tools/decomp_lint.py --select H          # only honesty rules
     python tools/decomp_lint.py --ignore H007       # omit dead-store advisories
     python tools/decomp_lint.py --list              # describe every rule
+    python tools/decomp_lint.py --advisory-baseline config/lint_advisory_baseline.json
+    python tools/decomp_lint.py --write-advisory-baseline config/lint_advisory_baseline.json
 
-Exit status is 1 if any first-party `error` finding survives filtering or
-any requested input cannot be scanned, else 0. Scan errors are always printed
+A first-party `error` finding surviving filtering or a requested input that
+cannot be scanned always returns status 1. Scan errors are always printed
 and included in JSON `scan_errors`, regardless of rule/severity filtering.
-Third-party findings never fail the run.
+Third-party findings never fail the run. In baseline mode a first-party
+warning count must also match the snapshot for its file and rule. After a
+cleanup, --write-advisory-baseline records the decreases, never increases.
+No advisory budget can suppress integrity errors or a failed scan.
 """
 
 import argparse
@@ -56,15 +61,15 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
 # Third-party classification is owned by verify.py: the `rw/`, `cri/`, `sce/`
-# prefixes plus the C runtime files.  We reuse that exact classification so
-# the match verifier and this linter can never disagree about what is
-# middleware.  verify.py has no import-time side effects (it only defines
+# prefixes plus the C runtime files. Reuse it for C ownership and handle
+# vendored CRI header trees separately; the match verifier scores C units.
+# verify.py has no import-time side effects (it only defines
 # constants and functions), so executing it here is safe.  If it ever grows
 # an import-time side effect, mirror the three definitions below instead
 # and keep them in sync with verify.py.
@@ -76,7 +81,10 @@ _VERIFY_SPEC.loader.exec_module(_VERIFY)
 
 THIRD_PARTY_PREFIXES = _VERIFY.THIRD_PARTY_PREFIXES
 THIRD_PARTY_FILES = _VERIFY.THIRD_PARTY_FILES
-is_third_party = _VERIFY.is_third_party
+
+def is_third_party(rel_file):
+    norm = str(rel_file).replace("\\", "/")
+    return norm.startswith(("include/cri/cri/", "include/cri/recvx-decomp-cri/")) or _VERIFY.is_third_party(norm)
 
 # Known PS2 hardware windows: direct volatile pointer casts to these addresses
 # need no context warning. Other volatile uses may be legitimate too; H001 asks
@@ -1221,6 +1229,52 @@ def gather(paths, excludes, scan_errors=None):
     return out
 
 
+def advisory_counts(findings):
+    """Per-file budgets: a cleanup in one file cannot hide debt in another."""
+    counts = defaultdict(Counter)
+    for finding in findings:
+        if finding.severity == "warn":
+            counts[finding.file][finding.code] += 1
+    return {file: dict(sorted(codes.items())) for file, codes in sorted(counts.items())}
+
+
+def read_advisory_baseline(path):
+    def unique_keys(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"duplicate advisory key {key!r} in {path}")
+            result[key] = value
+        return result
+
+    baseline = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+    if not isinstance(baseline, dict):
+        raise ValueError("expected an object keyed by repo-relative source paths")
+    for file, counts in baseline.items():
+        source = PurePosixPath(file)
+        if (not file.startswith(("src/", "include/")) or source.suffix not in (".c", ".h")
+                or source.as_posix() != file or ".." in source.parts or "\\" in file
+                or not isinstance(counts, dict) or not counts):
+            raise ValueError(f"invalid advisory budget for {file!r}")
+        for rule, count in counts.items():
+            if (rule not in RULES or RULES[rule][0] != "warn"
+                    or type(count) is not int or count < 1):
+                raise ValueError(f"invalid advisory budget for {file}:{rule}: {count!r}")
+    return baseline
+
+
+def within_budget(current, baseline):
+    """Report all growth, including new files and new rules in an old file."""
+    ok = True
+    for file, counts in sorted(current.items()):
+        for rule, count in sorted(counts.items()):
+            allowed = baseline.get(file, {}).get(rule, 0)
+            if count > allowed:
+                print(f"{file}: {rule} advisory budget exceeded ({allowed} -> {count})")
+                ok = False
+    return ok
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(
         description=__doc__.splitlines()[0],
@@ -1238,7 +1292,33 @@ def main(argv=None):
     ap.add_argument("--exclude", action="append", default=[],
                     help="extra path prefix to skip (repeatable)")
     ap.add_argument("--list", action="store_true", help="describe every rule and exit")
+    budgets = ap.add_mutually_exclusive_group()
+    budgets.add_argument("--advisory-baseline", type=Path, metavar="PATH",
+                         help="require the exact per-file and per-rule first-party warning counts")
+    budgets.add_argument("--write-advisory-baseline", type=Path, metavar="PATH",
+                         help="create a warning snapshot or record decreases in an existing one")
+    ap.add_argument("--advisory-base", type=Path, metavar="PATH",
+                    help="reject increases in --advisory-baseline relative to a PR base snapshot")
     args = ap.parse_args(argv)
+    snapshot = args.advisory_baseline or args.write_advisory_baseline
+    if args.advisory_base and not args.advisory_baseline:
+        ap.error("--advisory-base requires --advisory-baseline")
+    baseline = None
+    if snapshot:
+        if (args.list or args.paths or args.select or args.ignore
+                or args.errors_only or args.exclude or args.include_third_party):
+            ap.error("advisory baselines require a full, unfiltered first-party scan")
+        if args.json and Path(args.json).resolve() in {
+                path.resolve() for path in (snapshot, args.advisory_base) if path}:
+            ap.error("--json cannot overwrite an advisory baseline")
+        try:
+            if args.advisory_baseline or snapshot.exists():
+                baseline = read_advisory_baseline(snapshot)
+            if args.advisory_base and not within_budget(
+                    baseline, read_advisory_baseline(args.advisory_base)):
+                return 1
+        except (OSError, ValueError) as exc:
+            ap.error(f"cannot read advisory baseline: {exc}")
 
     if args.list:
         for code in sorted(RULES):
@@ -1332,7 +1412,30 @@ def main(argv=None):
         print(f"report: {args.json}")
 
     # Scan failures cannot be hidden by severity, rule or ownership filters.
-    return 1 if fp_sev["error"] or scan_errors else 0
+    if fp_sev["error"] or scan_errors:
+        if snapshot and args.summary and fp_sev["error"]:
+            print("Run make lint-errors to see integrity errors by file and line.")
+        return 1
+    if snapshot:
+        if not first_srcs:
+            sys.stderr.write("decomp_lint: refusing an empty first-party scan\n")
+            return 1
+        current = advisory_counts(findings)
+        if baseline is not None and not within_budget(current, baseline):
+            return 1
+        if args.write_advisory_baseline:
+            try:
+                snapshot.write_text(json.dumps(current, indent=2) + "\n", encoding="utf-8")
+            except OSError as exc:
+                ap.error(f"cannot write advisory baseline: {exc}")
+            print(f"Wrote first-party advisory budgets: {snapshot}")
+        elif current != baseline:
+            print("Advisory debt decreased. Record the reduction with "
+                  f"python tools/decomp_lint.py --summary --write-advisory-baseline {snapshot}")
+            return 1
+        else:
+            print("First-party advisory budgets passed.")
+    return 0
 
 
 if __name__ == "__main__":

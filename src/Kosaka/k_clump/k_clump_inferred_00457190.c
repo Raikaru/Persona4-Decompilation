@@ -222,8 +222,8 @@ extern u8 *H_Cdvd_CreateFileDevice(s32 slotCount, u8 *buffer, s32 bufferSize, s3
 #pragma pop
 #pragma push
 #pragma pop
-/* measured: opt_propagation is off for func_00456c60 so the allocator table stays live the way
- * retail expects. */
+/* Return the world for the scene rig
+ * set up by kwlnInitSceneRig. */
 // FUN_00457190
 s32 K_Clump_GetWorld(void)
 {

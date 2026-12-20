@@ -74,9 +74,9 @@ typedef struct EvtPayloadKind14 { s8 unk00; s8 unk01; s16 unk02; s8 unk04; s8 un
 typedef struct EvtPayloadKind16 { s16 unk00; } EvtPayloadKind16;
 typedef struct EvtPayloadKind21 { s16 unk00; u8 pad02[6]; u32 unk08; u32 unk0C; u32 unk10; u32 unk14; u32 unk18; u32 unk1C; } EvtPayloadKind21;
 typedef struct EvtPayloadKind23 { u8 pad00; u8 unk01; u8 pad02[2]; u16 unk04; } EvtPayloadKind23;
-typedef struct EvtPayloadKind24 { u8 pad00; u8 unk01; } EvtPayloadKind24;
+typedef struct EvtPayloadKind24 { u8 pad00; u8 slotIndex; } EvtPayloadKind24;
 typedef struct EvtPayloadKind29 { s8 unk00; } EvtPayloadKind29;
-typedef struct EvtPayloadKind34 { u8 pad00[2]; u8 unk02; } EvtPayloadKind34;
+typedef struct EvtPayloadKind34 { u8 pad00[2]; u8 slotAndOperation; /* High nibble: task slot; low nibble: operation. */ } EvtPayloadKind34;
 /* Kind 0x35: the environment slot (evtEnvSlotSave stores the light and camera state). */
 typedef struct EvtEnvSlotPayload { u8 unk00; u8 pad01[3]; u8 unk04; u8 unk05; u8 unk06; u8 pad07; u8 unk08; u8 unk09; u8 unk0A; u8 pad0B; f32 unk0C; f32 unk10; } EvtEnvSlotPayload;
 
@@ -363,7 +363,8 @@ struct EvtEventWork {
     f32 savedCamera[2];       /* +0x98: camera x/y */
     u8 padA0[0x1A];
     s16 resultSlot;           /* +0xBA: message selection result slot */
-    u8 padBC[0xD4 - 0xBC];
+    u8 padBC[0xD0 - 0xBC];
+    s32 sceneHeaderWord0C;    /* +0xD0: separate copy of PM2 section-0 header +0x0C */
     EvtSoundChannels sound;   /* +0xD4: channel-resource list released with the event */
     u8 padDC[0x12C - 0xDC];
     u8 *cameraResource;       /* +0x12C: camera record owner used by evtNodeLoadCameraRecords */
@@ -424,6 +425,8 @@ typedef struct MtMiscSceneHeader MtMiscSceneHeader;
 typedef struct MtMiscSceneRecord16 MtMiscSceneRecord16;
 typedef struct EvtSceneRecord EvtSceneRecord;
 typedef struct MtMiscSceneSource MtMiscSceneSource;
+
+s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork);
 
 struct MtMiscSceneHeader
 {

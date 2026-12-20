@@ -29,6 +29,24 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
 
+      - name: Read the PR base's advisory limits
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REV: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_REV"
+          baseline=config/lint_advisory_baseline.json
+          # Only the PR introducing this gate has no baseline on its base.
+          previous=$(git ls-tree --name-only "$BASE_REV" -- "$baseline")
+          if [ -n "$previous" ]; then
+            git show "$BASE_REV:$baseline" > "$RUNNER_TEMP/p4-lint-base.json"
+            echo "P4_LINT_BASE=$RUNNER_TEMP/p4-lint-base.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Gate first-party source quality
+        run: make source-quality
+
       - name: Validate JSON and YAML configuration
         run: |
           python - <<'PY'

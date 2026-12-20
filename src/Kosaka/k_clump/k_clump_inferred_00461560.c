@@ -91,6 +91,18 @@ extern WindowRenderStateSet D_00887300[];
 extern s32 (*D_00887304[])(RwRenderState state, void *value);
 extern u8 D_008872E0[];
 extern s32 iGpffffaf60;
+
+/* Draw gates named for their observed consumers, relative to the bucket-8 gate.
+ * Keep each signed word load and the shared bucket-2/sentinel-bucket-5 slot. */
+#define MOVIE_DRAW_GATE_BUCKET2_AND_SENTINEL_BUCKET5 (*((s32 *)((u8 *)&iGpffffaf60 - 0x18)))
+#define MOVIE_DRAW_GATE_BUCKET6 (*((s32 *)((u8 *)&iGpffffaf60 - 8)))
+#define MOVIE_DRAW_GATE_BUCKET7 (*((s32 *)((u8 *)&iGpffffaf60 - 4)))
+#define MOVIE_DRAW_GATE_BUCKET3 (*((s32 *)((u8 *)&iGpffffaf60 - 0x14)))
+#define MOVIE_DRAW_GATE_BUCKET4 (*((s32 *)((u8 *)&iGpffffaf60 - 0x10)))
+#define MOVIE_DRAW_GATE_NONSENTINEL_BUCKET5 (*((s32 *)((u8 *)&iGpffffaf60 - 0xC)))
+#define MOVIE_DRAW_GATE_BUCKET10 (*((s32 *)((u8 *)&iGpffffaf60 + 8)))
+#define MOVIE_DRAW_GATE_BUCKET9 (*((s32 *)((u8 *)&iGpffffaf60 + 4)))
+
 extern void func_003c21e0(s32, s32 (*callback)(u8 *, s32 *), s32 *result);
 extern u8 *func_003bfae0(s32);
 extern s32 RwCameraFrustumTestSphere(s32, u8 *);
@@ -275,7 +287,7 @@ loop_00461560_first_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 - 0x18)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET2_AND_SENTINEL_BUCKET5 == 1) {
                 object = (u8 *)((KClumpDrawEntry *)node)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)object)->renderCallBack))(object);
             }
@@ -303,7 +315,7 @@ loop_00461560_second_body:
                     D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                     D_00887300[0]((RwRenderState)(0xE), (void *)(0));
                 }
-                if (*((s32 *)((u8 *)&iGpffffaf60 - 0x18)) == 1) {
+                if (MOVIE_DRAW_GATE_BUCKET2_AND_SENTINEL_BUCKET5 == 1) {
                     objectB = (u8 *)((KClumpDrawEntry *)nodeB)->atomic;
                     ((void (*)(u8 *))(((struct RpAtomic *)objectB)->renderCallBack))(objectB);
                 }
@@ -337,7 +349,7 @@ loop_00461560_third_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 - 8)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET6 == 1) {
                 objectC = (u8 *)((KClumpDrawEntry *)nodeC)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectC)->renderCallBack))(objectC);
             }
@@ -370,7 +382,7 @@ loop_00461560_fourth_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 - 4)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET7 == 1) {
                 objectD = (u8 *)((KClumpDrawEntry *)nodeD)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectD)->renderCallBack))(objectD);
             }
@@ -483,7 +495,7 @@ loop_00461BE0_first_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 - 0x14)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET3 == 1) {
                 object = (u8 *)((KClumpDrawEntry *)node)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)object)->renderCallBack))(object);
             }
@@ -508,7 +520,7 @@ loop_00461BE0_second_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 - 0x10)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET4 == 1) {
                 objectB = (u8 *)((KClumpDrawEntry *)nodeB)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectB)->renderCallBack))(objectB);
             }
@@ -546,7 +558,7 @@ loop_00461BE0_third_body:
                     D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                     D_00887300[0]((RwRenderState)(0xE), (void *)(0));
                 }
-                if (*((s32 *)((u8 *)&iGpffffaf60 - 0xC)) == 1) {
+                if (MOVIE_DRAW_GATE_NONSENTINEL_BUCKET5 == 1) {
                     objectC = (u8 *)((KClumpDrawEntry *)nodeC)->atomic;
                     ((void (*)(u8 *))(((struct RpAtomic *)objectC)->renderCallBack))(objectC);
                 }
@@ -572,7 +584,7 @@ loop_00461BE0_fourth_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 + 8)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET10 == 1) {
                 objectD = (u8 *)((KClumpDrawEntry *)nodeD)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectD)->renderCallBack))(objectD);
             }
@@ -597,7 +609,7 @@ loop_00461BE0_fifth_body:
                 D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
                 D_00887300[0]((RwRenderState)(0xE), (void *)(0));
             }
-            if (*((s32 *)((u8 *)&iGpffffaf60 + 4)) == 1) {
+            if (MOVIE_DRAW_GATE_BUCKET9 == 1) {
                 objectE = (u8 *)((KClumpDrawEntry *)nodeE)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectE)->renderCallBack))(objectE);
             }

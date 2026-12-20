@@ -1,6 +1,7 @@
 /* Original translation unit sdkUttmx.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
+#include "member_access.h"
 
 /* Unit settings: loop-invariant motion enabled. */
 #pragma opt_loop_invariants on
@@ -621,19 +622,19 @@ s32 tmxUploadStream(u8 *stream, s32 useDma)
   {
     kAssertFail(D_00712688, 0x453);
   }
-  if ((*((u8 *) (stream + 0))) != 2)
+  if ((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, version)))) != 2)
   {
     kAssertFail(D_00712688, 0x457);
   }
-  if ((*((u8 *) (stream + 1))) != 0)
+  if ((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, unk01)))) != 0)
   {
     kAssertFail(D_00712688, 0x458);
   }
-  if (((((*((u8 *) (stream + 8))) != 0x54) || ((*((u8 *) (stream + 9))) != 0x4D)) || ((*((u8 *) (stream + 0xA))) != 0x58)) && ((*((u8 *) (stream + 0xB))) != 0x30))
+  if (((((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, magic[0])))) != 0x54) || ((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, magic[1])))) != 0x4D)) || ((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, magic[2])))) != 0x58)) && ((*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, magic[3])))) != 0x30))
   {
     kAssertFail(D_00712688, 0x459);
   }
-  format = *((u8 *) (stream + 0x16));
+  format = *((u8 *) (stream + MEMBER_OFFSET(TmxHeader, pixelFormat)));
   switch (format)
   {
     case 0:
@@ -672,11 +673,11 @@ s32 tmxUploadStream(u8 *stream, s32 useDma)
 
   }
 
-  paletteCount = *((u8 *) (stream + 0x10));
+  paletteCount = *((u8 *) (stream + MEMBER_OFFSET(TmxHeader, paletteCount)));
   if (paletteCount != 0)
   {
     paletteFormat = 0xFFFFFFFFu;
-    paletteFormat = (*((u8 *) (stream + 0x11))) & (((0xFFFF & 0xFFFFFFFFu) & paletteFormat) & 0xFFFFFFFFu);
+    paletteFormat = (*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, paletteFormat)))) & (((0xFFFF & 0xFFFFFFFFu) & paletteFormat) & 0xFFFFFFFFu);
     switch (paletteFormat)
     {
       case 0:
@@ -699,8 +700,8 @@ s32 tmxUploadStream(u8 *stream, s32 useDma)
   paletteData = stream + 0x40;
   paletteEntries = 1 << bitsPerPixel;
   sourceAddressOrBits = (s32) (paletteData + ((sourceAddressOrBits * (paletteCount * paletteEntries)) >> 3));
-  width = *((u16 *) (stream + 0x12));
-  height = *((u16 *) (stream + 0x14));
+  width = *((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)));
+  height = *((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height)));
   resourceValue = textureHandle | 0x504;
   textureHandle = func_003ec590(width, height, bitsPerPixel, resourceValue);
   if (textureHandle == 0)
@@ -720,51 +721,51 @@ s32 tmxUploadStream(u8 *stream, s32 useDma)
     case 24:
       if (useDma != 0)
     {
-      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, (((*((u16 *) (stream + 0x12))) & 0xFFFFFFFFu) * (*((u16 *) (stream + 0x14)))) * 4);
+      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, (((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) & 0xFFFFFFFFu) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height))))) * 4);
     }
     else
     {
-      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + 0x12))) * (*((u16 *) (stream + 0x14)))) * 4);
+      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height))))) * 4);
     }
       break;
 
     case 16:
       if (copyMode)
     {
-      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, ((*((u16 *) (stream + 0x12))) * (*((u16 *) (stream + 0x14)))) * 2);
+      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, ((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height))))) * 2);
     }
     else
     {
-      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + 0x12))) * (*((u16 *) (stream + 0x14)))) * 2);
+      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height))))) * 2);
     }
       break;
 
     case 8:
       if (useDma != 0)
     {
-      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, (*((u16 *) (stream + 0x12))) * (*((u16 *) (stream + 0x14))));
+      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height)))));
     }
     else
     {
-      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, (*((u16 *) (stream + 0x12))) * (*((u16 *) (stream + 0x14))));
+      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height)))));
     }
       break;
 
     case 4:
       if (useDma != 0)
     {
-      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, ((*((u16 *) (stream + 0x12))) >> 1) * (*((u16 *) (stream + 0x14))));
+      tmxDmaCopy(textureBuffer, (u32) sourceAddressOrBits, ((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) >> 1) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height)))));
     }
     else
     {
-      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + 0x12))) >> 1) * (*((u16 *) (stream + 0x14))));
+      memcpy((u8 *) textureBuffer, (void *) sourceAddressOrBits, ((*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)))) >> 1) * (*((u16 *) (stream + MEMBER_OFFSET(TmxHeader, height)))));
     }
       break;
 
   }
 
   func_003ec2a0(textureHandle);
-  if (*((u8 *) (stream + 0x10)))
+  if (*((u8 *) (stream + MEMBER_OFFSET(TmxHeader, paletteCount))))
   {
     resourceValue = func_003ec3d0(textureHandle, 1);
     if (resourceValue == 0)
