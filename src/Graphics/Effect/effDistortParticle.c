@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 /* Original translation unit effDistortParticle.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -398,8 +399,6 @@ void DistortParticleDrawSky(u8 *particle, u8 *record, void *sourceRecord, void *
     extern void mdlEffectEmitTagPair(void);
     extern void mdlEffectEmitSlotPacket(void);
     extern s32 (*D_00887310[])(s32, DistortVertex *, s32);
-    extern f32 D_008872F8[];
-    extern f32 D_008872FC[];
     extern f32 fGpffff8084;
     extern f32 fGpffff80f0;
     extern f32 fGpffff81f4;
@@ -552,8 +551,8 @@ void DistortParticleDrawSky(u8 *particle, u8 *record, void *sourceRecord, void *
     if (outsideView != 0) {
         return;
     }
-    bufferNear = D_008872FC[0];
-    bufferFar = D_008872F8[0];
+    bufferNear = rwGlobals.device.zBufferNear;
+    bufferFar = rwGlobals.device.zBufferFar;
     cameraFar = ((RwCamera *)kwlnGetCamera())->farPlane;
     cameraNear = ((RwCamera *)kwlnGetCamera())->nearPlane;
     depth = (cameraNear / cameraPosition.z) * ((cameraPosition.z - cameraFar) * ((bufferFar - bufferNear) / (cameraNear - cameraFar))) + (bufferNear + 0.0f);
