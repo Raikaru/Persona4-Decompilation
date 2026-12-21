@@ -1287,14 +1287,9 @@ RpCollisionTriangle *FldFrame_RaycastSector(RpIntersection *intersection,
                     RpWorldSector *sector, RpCollisionTriangle *collision,
                     f32 distance, void *data)
 {
-    const RwV3d *line = (const RwV3d *)intersection;
+    const FldFrameLine *line = &intersection->t.line;
     const void *triangle = collision;
     FldFrameRaycast *raycast = data;
-    typedef struct FldFrameLine
-    {
-        RwV3d start;
-        RwV3d end;
-    } FldFrameLine;
     RwV3d delta;
     FldFrameLine lineCopy;
     const RwV3d* normal;
@@ -1312,7 +1307,7 @@ RpCollisionTriangle *FldFrame_RaycastSector(RpIntersection *intersection,
     f32 denominator;
     f32 fraction;
 
-    lineCopy = *(const FldFrameLine*)line;
+    lineCopy = *line;
     startX = lineCopy.start.x;
     deltaX = startX - lineCopy.end.x;
     startY = lineCopy.start.y;
