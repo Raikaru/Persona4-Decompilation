@@ -92,10 +92,10 @@ extern char D_005F6350[];
 extern char D_005F6370[];
 extern char D_005F63B0[];
 
-s32 K_TexStripLoadRecords(u8 *input, void *outputPath);
+s32 kTexStripStripTextureStream(u8 *input, void *outputPath);
 void K_TexStripApplyNames(u8 *input, void *outputPath, u8 *workData);
 s32 K_TexStripBuildUpdate(u8 *task);
-s32 K_TexStripRecordCount(u8 *input, void *outputPath);
+s32 kTexStripCopyDictionaryStream(u8 *input, void *outputPath);
 s32 K_TexStripLoadUpdate(u8 *task);
 
 // Both build/load creators allocate 0xe74 bytes. Directory reads start at 0x08 and the name at
@@ -148,7 +148,7 @@ typedef struct TexStripCodeLogWork
 
 /* Copy the chunk stream, reading texture dictionaries and stripping QTEX prefixes. */
 // FUN_00190680
-s32 K_TexStripLoadRecords(u8 *input, void *outputPath) {
+s32 kTexStripStripTextureStream(u8 *input, void *outputPath) {
     s32 inputBuffer[2];
     union { s32 s[4]; u32 u[4]; } chunk;
     s32 buffer[5];
@@ -466,7 +466,7 @@ s32 K_TexStripBuildUpdate(u8 *task)
     case 6: {
         s32 tmp;
         sprintf(texturePath, D_005F6370, ((FldResource *)work->resource)->fieldId, work->textureIds[work->textureIndex]);
-        tmp = K_TexStripLoadRecords((u8 *)work->textureArchive, texturePath);
+        tmp = kTexStripStripTextureStream((u8 *)work->textureArchive, texturePath);
         work->textureDictionaries[work->textureIndex] = tmp;
         H_Cdvd_Destroy((void *)work->textureArchive);
         work->textureArchive = 0;
@@ -548,7 +548,7 @@ s32 K_TexStripBuildTaskCreate(s32 unusedContext)
 // Copy a resource stream and retain the texture dictionary chunk handle. The chunk union gives
 // signed reads and an unsigned allocation length from the same stack slots.
 // FUN_001916A0
-s32 K_TexStripRecordCount(u8 *input, void *outputPath)
+s32 kTexStripCopyDictionaryStream(u8 *input, void *outputPath)
 {
     s32 inputBuffer[2];
     union { s32 s[4]; u32 u[4]; } chunk;
@@ -638,7 +638,7 @@ s32 K_TexStripLoadUpdate(u8 *task)
         sprintf(texturePath, D_005F6450);
         strcat(texturePath, (char *)&work->resourcePath);
         strcat(texturePath, &D_00763158);
-        work->textureDictionaries[work->textureCount] = K_TexStripRecordCount((u8 *)work->archive, texturePath);
+        work->textureDictionaries[work->textureCount] = kTexStripCopyDictionaryStream((u8 *)work->archive, texturePath);
         H_Cdvd_Destroy((HCdvd *)work->archive);
         work->archive = 0;
         work->textureCount = work->textureCount + 1;
