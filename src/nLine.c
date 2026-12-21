@@ -1,4 +1,5 @@
 #include "operand_order_internal.h"
+#include "rw_game_device_internal.h"
 #include "mdl_effect_internal.h"
 #include "nline_vertex_internal.h"
 #include "include_asm.h"
@@ -103,7 +104,6 @@ extern f32 D_00884678[];
 extern f32 D_0088467C[];
 extern s32 D_00884680[];
 extern s32 D_00884684[];
-extern f32 D_008872F8[];
 extern u8 D_00752600[];
 extern u8 D_00749AC0[];
 extern u8 D_00749B30[];
@@ -612,7 +612,7 @@ void nLineEmitQuad(u8 *vertices, f32 x, f32 y, f32 width, f32 height, u8 *color)
     f32 z;
     f32 scale;
 
-    z = D_008872F8[0] - D_0088467C[0];
+    z = rwGlobals.device.zBufferFar - D_0088467C[0];
     scale = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     nLineSetLayer(vertices, x, y, z, scale, color[0], color[1], color[2], color[3]);
     nLineSetLayer(vertices + 0x40, x, y + height, z, scale, color[0], color[1], color[2], color[3]);
@@ -691,7 +691,7 @@ void nLineDrawEffect(u8 *table, Vec2f position, s32 alpha) {
     case 1:
         width1 = ((NLineRecord *)table)->x.value - position.x;
         y1 = position.y;
-        z1 = D_008872F8[0] - D_0088467C[0];
+        z1 = rwGlobals.device.zBufferFar - D_0088467C[0];
         q1 = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
         alpha1 = alpha & 0xFF;
         nLineSetLayer(table + 0x890, position.x, y1, z1, q1, 255, 255, 129, alpha1);
@@ -705,7 +705,7 @@ void nLineDrawEffect(u8 *table, Vec2f position, s32 alpha) {
         width2 = operandOrderSubtract((640.0f - extent2), (position.x));
         y2 = position.y;
         x2 = extent2 + position.x;
-        z2 = D_008872F8[0] - D_0088467C[0];
+        z2 = rwGlobals.device.zBufferFar - D_0088467C[0];
         q2 = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
         alpha2 = alpha & 0xFF;
         nLineSetLayer(table + 0x890, x2, y2, z2, q2, 255, 255, 129, alpha2);
@@ -728,7 +728,7 @@ void nLineDrawEffect(u8 *table, Vec2f position, s32 alpha) {
         }
         y3 = position.y;
         x3 = position.x + (((NLineRecord *)table)->x.value - width3);
-        z3 = D_008872F8[0] - D_0088467C[0];
+        z3 = rwGlobals.device.zBufferFar - D_0088467C[0];
         q3 = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
         alpha3 = alpha & 0xFF;
         nLineSetLayer(table + 0x890, x3, y3, z3, q3, 255, 255, 129, alpha3);
@@ -1078,7 +1078,7 @@ void nLineDrawWaveStrip(u8 *table, s32 entering) {
     ((NLineTable *)table)->batch.triangleEnabled = 0;
     y = ((NLineTable *)table)->batch.origin.y;
     x = (247.0f - 82.0f * amount) + ((NLineTable *)table)->batch.origin.x;
-    depth = D_008872F8[0] - D_0088467C[0];
+    depth = rwGlobals.device.zBufferFar - D_0088467C[0];
     reciprocal = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     alphaByte = (u8)alphaWord;
     nLineSetLayer(table + 0x690, x, y, depth, reciprocal,
@@ -1130,7 +1130,7 @@ void nLineDrawScaledFrame(NLineTable *table, f32 durationScale, s32 entering) {
     table->batch.triangleEnabled = 0;
     top = insetY + table->batch.origin.y;
     left = insetX + table->batch.origin.x;
-    depth = D_008872F8[0] - D_0088467C[0];
+    depth = rwGlobals.device.zBufferFar - D_0088467C[0];
     reciprocal = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     nLineSetLayer(table->batch.frameVertices, left, top, depth, reciprocal, 255, 233, 44, 255);
     bottom = operandOrderAddFloat(top, height);
@@ -1187,7 +1187,7 @@ void nLineDrawBand(u8 *table, s32 entering) {
     elapsed = iGpffff8220 - (171.0f * amount) / 2.0f;
     y = (elapsed + (((NLineTable *)table)->batch.origin.y));
     x = 77.0f + ((NLineTable *)table)->batch.origin.x;
-    projection.depth = D_008872F8[0] - D_0088467C[0];
+    projection.depth = rwGlobals.device.zBufferFar - D_0088467C[0];
     projection.reciprocal = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     alphaByte = (u8)alphaWord;
     nLineSetLayer(table + 0x690, x, y, projection.depth, projection.reciprocal, 0xFF, 0xE9, 0x2C, alphaByte);
@@ -1211,7 +1211,7 @@ void nLineDrawFrameAt(u8 *table, f32 offsetX, f32 offsetY, f32 amount)
     alpha = ((NLineTable *)table)->batch.alpha;
     y = offsetY + ((NLineTable *)table)->batch.origin.y;
     x = offsetX + ((NLineTable *)table)->batch.origin.x;
-    z = D_008872F8[0] - D_0088467C[0];
+    z = rwGlobals.device.zBufferFar - D_0088467C[0];
     scale = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     alphaByte = (u8)alpha;
     nLineSetLayer(table + 0x690, x, y, z, scale, 0xFA, 0xE3, 0x27, alphaByte);
@@ -1288,7 +1288,7 @@ s32 nLineBuildDecoration(u8 *table, f32 x, f32 y, f32 width, f32 height) {
     if (mode == 0) {
         return 0;
     }
-    depth = D_008872F8[0] - D_0088467C[0];
+    depth = rwGlobals.device.zBufferFar - D_0088467C[0];
     reciprocal = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     vertices = table + 0x9B0;
     if (width != 640.0f && height != 448.0f) {
