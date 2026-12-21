@@ -2,35 +2,13 @@
 /* Original translation unit sdkPak2.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
+#include "sdk_pak_internal.h"
 /* The loader reads a count from header +4, then a sector-offset directory.
  * The path span ends at the handle at +0x218. Unknown words retain offsets. */
 typedef struct SdkPakHeader {
     s32 unk0;
     s32 entryCount;
 } SdkPakHeader;
-
-typedef struct SdkPakRequest {
-    u8 *unk0;
-    u8 *next;
-    s32 state;
-    s32 entryCount;
-    s32 directoryAddress;
-    s32 unk14;
-    u8 path[0x200];
-    s32 handle;
-    s32 headerAddress;
-} SdkPakRequest;
-
-typedef struct SdkPakReader {
-    u8 pad0[8];
-    u8 *package;
-    u8 padC[4];
-    s32 handles[10];
-    u8 *buffers;
-    s32 firstEntry;
-    s32 lastEntry;
-    s32 nextEntry;
-} SdkPakReader;
 
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern s32 func_004c8708(u8 *, s32 , s32 , s32 );
@@ -59,7 +37,7 @@ void sdkPakUpdateDirectoryLoads(void) {
             request = ((SdkPakRequest *)request)->next;
             break;
         case 1:
-            ((SdkPakRequest *)request)->handle = func_004c85a0(request + 0x18, 0);
+            ((SdkPakRequest *)request)->handle = func_004c85a0(request + MEMBER_OFFSET(SdkPakRequest, path), 0);
             MEMBER(s32, request, SdkPakRequest, state) = 2;
         case 2:
             func_004c9010(((SdkPakRequest *)request)->handle, 1, ((SdkPakRequest *)request)->headerAddress);
@@ -127,15 +105,15 @@ s32 sdkPakStartEntryLoad(u8 *reader, s32 handleIndex)
         sectorCount = ((s32 *)(directoryCursor + (u32)(u8 *)((SdkPakRequest *)package)->directoryAddress))[2] -
               ((s32 *)(directoryCursor + (u32)*(u8* *)&((SdkPakRequest *)package)->directoryAddress))[1];
         if (sectorCount != 0) {
-            handleSlot = (u8 *)(handleIndex * 4) + (u32)reader + 0x10;
+            handleSlot = (u8 *)(handleIndex * 4) + (u32)reader + MEMBER_OFFSET(SdkPakReader, handles);
             *(s32 *)handleSlot = func_004c8708(
-                package + 0x18, 0,
+                package + MEMBER_OFFSET(SdkPakRequest, path), 0,
                 ((s32 *)(directoryCursor + (u32)(u8 *)((SdkPakRequest *)package)->directoryAddress))[1], sectorCount);
             chkmemAllocSiteTag(D_00712AC0, 0xC7);
-            ((s32 *)typedReader->buffers)[typedReader->nextEntry] =
+            typedReader->entryAddresses[typedReader->nextEntry] =
                 chkmemAllocAligned(sectorCount << 11, 0x40, 0x40000);
             func_004c9010(*(s32 *)handleSlot, sectorCount,
-                          ((s32 *)((SdkPakReader *)reader)->buffers)[typedReader->nextEntry]);
+                          ((SdkPakReader *)reader)->entryAddresses[typedReader->nextEntry]);
         }
         typedReader->nextEntry = typedReader->nextEntry + 1;
         return 1;

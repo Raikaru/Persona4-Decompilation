@@ -1,4 +1,5 @@
 #include "member_access.h"
+#include "sdk_pak_internal.h"
 
 #include "include_asm.h"
 #include "sdk_dbprt.h"
@@ -84,20 +85,6 @@ struct Data_00712508 {
 
 extern struct Data_00712508 D_00712508[] __attribute__((aligned(8)));
 extern u8 *PrimAllocQueueNode(void);
-/* Ten archive requests are driven in parallel; completed payloads are
- * registered through the entry array at 0x38. */
-typedef struct FldArchiveLoadNode {
-    u8 pad00[4];
-    struct FldArchiveLoadNode *next;
-    u8 *archive;
-    s32 state;
-    s32 requests[10];
-    s32 *entries;
-    s32 firstEntry;
-    s32 endEntry;
-    s32 cursor;
-} FldArchiveLoadNode;
-
 /* Movie metadata rows have a 0x28-byte stride; dimensions configure CRI and UV bounds. */
 typedef struct MovieDefinition {
     s16 rasterKind;
@@ -110,13 +97,6 @@ typedef struct MovieDefinition {
     s16 fadeStartFrame, fadeOutFrames, fadeInFrames, unk26;
 } MovieDefinition;
 typedef char MovieDefinitionSize[sizeof(MovieDefinition) == 0x28 ? 1 : -1];
-/* sdkPak2.c owns this request; the second half of path supplies the registration directory. */
-typedef struct SdkPakRequest {
-    u8 *unk0, *next;
-    s32 state, entryCount, directoryAddress, unk14;
-    s8 path[0x200];
-    s32 handle, headerAddress;
-} SdkPakRequest;
 /* The list provider allocates entries and resets count. */
 typedef struct MovieResourceList {
     u8 pad00[0x10];
@@ -136,7 +116,6 @@ typedef struct MoviePoolEntry { u32 address; u32 size; } MoviePoolEntry;
 void movieLoadStep(void)
 {
     SdkPakRequest *archiveRequest;
-    extern s32 sdkPakStartEntryLoad(u8 *reader, s32 handleIndex);
     extern s32 func_004c9820(ADXF request);
     extern void *memset(void *dst, s32 value, size_t count);
     extern void H_Cdvd_RegisterArchiveEntries(u8 *basePath, u8 *archive, s32 singleEntry);
@@ -153,27 +132,27 @@ void movieLoadStep(void)
 
     node = (u8 *)D_00922930;
     do {
-        state = ((FldArchiveLoadNode *)node)->state;
+        state = ((SdkPakReader *)node)->state;
         switch (state) {
         case 0:
-            node = *(u8 * *)&((FldArchiveLoadNode *)node)->next;
+            node = *(u8 * *)&((SdkPakReader *)node)->next;
             break;
         case 1:
-            ((FldArchiveLoadNode *)node)->cursor = 0;
+            ((SdkPakReader *)node)->nextEntry = 0;
             for (phase = 0; phase < 10; phase++) {
                 if (sdkPakStartEntryLoad(node, phase) == 0) {
                     break;
                 }
             }
-            MEMBER(s32, node, FldArchiveLoadNode, state) = 2;
+            MEMBER(s32, node, SdkPakReader, state) = 2;
             /* fall through */
         case 2:
             phase = 1;
             for (slot = 0; slot < 10; slot++) {
-                if (((FldArchiveLoadNode *)node)->requests[slot] != 0) {
-                    if (func_004c9820(*(ADXF *)&((FldArchiveLoadNode *)node)->requests[slot]) == 3) {
-                        func_004c8a60(*(ADXF *)(node + MEMBER_OFFSET(FldArchiveLoadNode, requests) + slot * 4));
-                        *(s32 *)(node + MEMBER_OFFSET(FldArchiveLoadNode, requests) + slot * 4) = 0;
+                if (((SdkPakReader *)node)->handles[slot] != 0) {
+                    if (func_004c9820(*(ADXF *)&((SdkPakReader *)node)->handles[slot]) == 3) {
+                        func_004c8a60(*(ADXF *)(node + MEMBER_OFFSET(SdkPakReader, handles) + slot * 4));
+                        *(s32 *)(node + MEMBER_OFFSET(SdkPakReader, handles) + slot * 4) = 0;
                         if (sdkPakStartEntryLoad(node, slot) == 1) {
                             phase = 0;
                         }
@@ -183,7 +162,7 @@ void movieLoadStep(void)
                 }
             }
             if (phase != 0) {
-                MEMBER(s32, node, FldArchiveLoadNode, state) = 3;
+                MEMBER(s32, node, SdkPakReader, state) = 3;
             } else {
                 node = NULL;
                 break;
@@ -193,8 +172,8 @@ void movieLoadStep(void)
             memset(path, 0, 0x100);
             backslash = 0x5C;
             for (character = 0; character < 0x100; character++) {
-                archiveRequest = (SdkPakRequest *)(((FldArchiveLoadNode *)node)->archive + character);
-                value = archiveRequest->path[0x100];
+                archiveRequest = (SdkPakRequest *)(((SdkPakReader *)node)->package + character);
+                value = archiveRequest->signedPath[0x100];
                 if (value != 0) {
                     path[character] = value;
                 } else {
@@ -208,18 +187,18 @@ void movieLoadStep(void)
                 }
             }
             for (phase = 0;
-                 phase < ((FldArchiveLoadNode *)node)->endEntry - ((FldArchiveLoadNode *)node)->firstEntry;
+                 phase < ((SdkPakReader *)node)->lastEntry - ((SdkPakReader *)node)->firstEntry;
                  phase++) {
-                if ((MEMBER(s32 *, node, FldArchiveLoadNode, entries))[phase] != 0) {
+                if ((MEMBER(s32 *, node, SdkPakReader, entryAddresses))[phase] != 0) {
                     H_Cdvd_RegisterArchiveEntries((u8 *)path,
-                                  (u8 *)(MEMBER(s32 *, node, FldArchiveLoadNode, entries))[phase], 1);
-                    (((FldArchiveLoadNode *)node)->entries)[phase] += 0x100;
+                                  (u8 *)(MEMBER(s32 *, node, SdkPakReader, entryAddresses))[phase], 1);
+                    (((SdkPakReader *)node)->entryAddresses)[phase] += 0x100;
                 }
             }
-            MEMBER(s32, node, FldArchiveLoadNode, state) = 4;
+            MEMBER(s32, node, SdkPakReader, state) = 4;
             break;
         case 4:
-            node = *(u8 * *)&((FldArchiveLoadNode *)node)->next;
+            node = *(u8 * *)&((SdkPakReader *)node)->next;
             break;
         }
     } while (node != NULL);
