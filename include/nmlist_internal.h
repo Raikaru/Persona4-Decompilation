@@ -28,4 +28,7 @@ typedef struct NmlistManager {
     u32 size;
     u8 *data;
 } NmlistManager;
+
+NmlistNode *nmListUnlinkNode(NmlistList *list, NmlistNode *node);
+
 #endif

@@ -4,7 +4,6 @@
 
 typedef int (*code)();
 
-extern NmlistNode *nmListUnlinkNode(int *list, int *node);
 extern void FUN_0043f9c8(u32 dest, int value, u32 size);
 
 extern code DAT_008873ec_abs[];
@@ -21,7 +20,7 @@ NmlistNode *comuDataRemoveAndReleaseNode(NmlistList *owner, NmlistList *source, 
     node = (NmlistNode *)nodeStorage;
     list2 = source;
     list = owner;
-    next = nmListUnlinkNode((int *)list2, (int *)node);
+    next = nmListUnlinkNode(list2, node);
     if (node == list2->cursor) {
         list2->cursor = (NmlistNode *)next;
     }

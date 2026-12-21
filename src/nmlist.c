@@ -1,6 +1,8 @@
 #include "include_asm.h"
 /* Original translation unit nmlist.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nmlist_internal.h"
+#include "member_access.h"
 
 void chkmemAllocSiteTag(const void *file, s32 line);
 void kAssertFail(const void *file, s32 line);
@@ -11,30 +13,6 @@ extern char D_0063FC38[];
 
 typedef int (*code)();
 
-typedef struct NmlistNode {
-    void *owner;
-    u32 unk4;
-    s32 size;
-    struct NmlistNode *prev;
-    struct NmlistNode *next;
-    u8 *data;
-} NmlistNode;
-typedef struct NmlistList {
-    NmlistNode *head;
-    NmlistNode *tail;
-    NmlistNode *cursor;
-    u16 count;
-} NmlistList;
-typedef struct NmlistManager {
-    u8 *unk0;
-    NmlistList list;
-    code onInsert;
-    code onRemove;
-    code onUpdate;
-    u32 size;
-    u8 *data;
-} NmlistManager;
-
 void comuDataClearList(int owner, int source);
 
 /* Allocate a list node with an optional inline payload after its 0x18-byte header. */
@@ -43,7 +21,7 @@ u8 *nmListAllocNode(s32 payloadSize) {
     s32 size;
     u8 *node;
 
-    size = payloadSize + 0x18;
+    size = payloadSize + (s32)sizeof(NmlistNode);
     chkmemAllocSiteTag(&D_0063FC38, 0x5C);
     node = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     if (node == NULL) {
@@ -51,7 +29,7 @@ u8 *nmListAllocNode(s32 payloadSize) {
     }
     memset(node, 0, size);
     if (payloadSize != 0) {
-        ((NmlistNode *)node)->data = node + 0x18;
+        ((NmlistNode *)node)->data = node + sizeof(NmlistNode);
     }
     ((NmlistNode *)node)->size = size;
     return node;
@@ -67,7 +45,7 @@ u8 *nmListAllocManager(s32 payloadSize, code onInsert, code onRemove, code onUpd
     s32 size;
     u8 *node;
 
-    size = payloadSize + 0x28;
+    size = payloadSize + (s32)sizeof(NmlistManager);
     chkmemAllocSiteTag(&D_0063FC38, 0x33);
     node = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     if (node == NULL) {
@@ -75,7 +53,7 @@ u8 *nmListAllocManager(s32 payloadSize, code onInsert, code onRemove, code onUpd
     }
     memset(node, 0, size);
     if (payloadSize != 0) {
-        ((NmlistManager *)node)->data = node + 0x28;
+        ((NmlistManager *)node)->data = node + sizeof(NmlistManager);
     }
     ((NmlistManager *)node)->size = size;
     if (onInsert != NULL) {
@@ -99,7 +77,7 @@ u8 *nmListAllocManager(s32 payloadSize, code onInsert, code onRemove, code onUpd
 /* Release the manager's list, clear its allocation, then free the manager. */
 // FUN_002E1EF0
 void nmListDestroyManager(u8 *manager) {
-    comuDataClearList((int)manager, (int)(manager + 4));
+    comuDataClearList((int)manager, (int)(manager + MEMBER_OFFSET(NmlistManager, list)));
     if (manager == NULL) {
         kAssertFail(&D_0063FC38, 0x49);
     }
@@ -204,7 +182,7 @@ u8 *nmListAppendNode(u8 *manager, u8 *owner, s32 payloadSize) {
     if (node == NULL) {
         kAssertFail(&D_0063FC38, 0x17E);
     }
-    nmListInsertAfter((NmlistList *)(manager + 4), ((NmlistManager *)manager)->list.tail, (NmlistNode *)node);
+    nmListInsertAfter((NmlistList *)(manager + MEMBER_OFFSET(NmlistManager, list)), ((NmlistManager *)manager)->list.tail, (NmlistNode *)node);
     (((NmlistManager *)manager)->onInsert)(manager, node);
     return node;
 }
