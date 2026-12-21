@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "rw_camera_internal.h"
 #include "mdl_effect_drawable_internal.h"
@@ -60,7 +61,6 @@ extern void mdlEffectEmitValuePacket(s64 instance);
 extern void mdlEffectEmitSlotPacket(void);
 extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
-extern f32 D_008872F8[];
  
 extern f32 fGpffff80f4;
 extern f32 fGpffff81f4;
@@ -140,7 +140,7 @@ s32 mdlEffectProjectBillboardQuad(u8 *parameters, u8 *vertices)
     blue = ((MdlEffectBillboardParameters *)parameters)->color[2];
     alpha = ((MdlEffectBillboardParameters *)parameters)->color[3];
     reciprocalDepth = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
-    screenDepth = D_008872F8[0];
+    screenDepth = rwGlobals.device.zBufferFar;
     vertexIndex = 0;
     goto loop_004a7e30_check;
 loop_004a7e30_body:
@@ -252,7 +252,7 @@ void mdlEffectBuildRectQuad(u8 *parameters, u8 *vertices)
     blue = ((MdlEffectBillboardParameters *)parameters)->color[2];
     alpha = ((MdlEffectBillboardParameters *)parameters)->color[3];
     reciprocalDepth = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
-    screenDepth = D_008872F8[0];
+    screenDepth = rwGlobals.device.zBufferFar;
     index = 0;
     goto loop_004a8250_check;
 loop_004a8250_body:
@@ -322,7 +322,7 @@ void mdlEffectBuildOffsetQuad(u8 *parameters, u8 *vertices)
     verticalOffset = horizontalOffset * sinf(angleRadians);
     horizontalOffset = horizontalOffset * cosf(angleRadians);
     reciprocalDepth = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
-    screenDepth = D_008872F8[0];
+    screenDepth = rwGlobals.device.zBufferFar;
     index = 0;
     goto loop_004a8440_check;
 loop_004a8440_body:
@@ -378,7 +378,7 @@ void mdlEffectBuildDirectRectQuad(u8 *parameters, u8 *vertices)
     blue = ((MdlEffectBillboardParameters *)parameters)->color[2];
     alpha = ((MdlEffectBillboardParameters *)parameters)->color[3];
     reciprocalDepth = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
-    screenDepth = D_008872F8[0];
+    screenDepth = rwGlobals.device.zBufferFar;
     index = 0;
     goto loop_004a86c0_check;
 loop_004a86c0_body:
