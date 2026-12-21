@@ -6,12 +6,14 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **95 C files and 17 headers** relative to P4
-[`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
-The verified source tip is [`ff6d94f5`](https://github.com/Raikaru/Persona4-Decompilation/commit/ff6d94f5bf6a8a1ee31a6205becc39c8c4749ecd).
-[Retail CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50715553745)
+The review stack changes **98 C files and 19 headers** relative to unchanged
+`main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
+The verified source tip is [`de00ff37`](https://github.com/Raikaru/Persona4-Decompilation/commit/de00ff371bb93420a57c24591690e50445706af8).
+Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50720929314)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
-previously byte-exact first-party functions. Nothing was merged into `main`.
+previously byte-exact first-party functions. All 14 field-shadow functions
+still match and link from C. The public report changed only at the two
+curated callback names. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -26,16 +28,34 @@ previously byte-exact first-party functions. Nothing was merged into `main`.
   caller types. Named scheduler fields and shared memory-card preview
   layouts and signatures. Reused the existing named-list headers and
   typed the unlink call. No real saves were used.
+- **PAK and CDVD archives:** Shared the P4 request and reader layouts
+  between the PAK and movie loaders
+  ([`bcb00f11`](https://github.com/Raikaru/Persona4-Decompilation/commit/bcb00f11cd3fee3a7b750f905dcb478f8c695a0c)).
+  Shared the existing per-entry archive header and registrar declaration
+  ([`a9719f9f`](https://github.com/Raikaru/Persona4-Decompilation/commit/a9719f9fde8fc39efb588ff303d3bd3ea6149fff)).
+  Named the registrar's filename width, size-word offset and payload
+  start, and the movie loader's header skip. Left the parser body,
+  ADXF and directory reloads, and signed size and alignment arithmetic
+  unchanged.
+- **Field shadow naming:** Adopted the curated `fldShadowSaveLightFlags`
+  and `fldShadowRestoreLightFlags` names for addresses `0x0017BB50` and
+  `0x0017BBE0` and their queue references. Callback bodies, erased
+  signatures, casts and dispatch are unchanged.
 
 ## What runs automatically
 
 Public CI runs canonical symbol validation, the first-party self-cast
 macro check, source lint with its per-file/rule advisory budget, and the
-test and config checks. These are not a general callback, layout, or
-name-evidence gate. Protected CI separately checks retail image hashes,
-the linked-C count floor and selected required functions. During this
-review, each accepted source batch also kept the same eligible C object
-list as its verified parent.
+test and config checks. On pull requests only, it also checks changed
+first-party function names by comparing the exact target base to the
+PR test merge. Local shallow-history cases accepted two evidenced
+renames and an unchanged-name source-file move, and rejected an
+unevidenced rename and a raw topic checkout. No live PR run has
+verified the check yet. This is not a general callback or layout gate. Protected CI
+is unchanged: it checks retail image hashes, the linked-C count floor
+and selected required functions. During this review, each accepted
+source batch also kept the same eligible C object list as its verified
+parent.
 
 ## Optional review checks
 
@@ -43,11 +63,20 @@ list as its verified parent.
 | --- | --- | --- |
 | Layout casts | `make source-layout-cast-audit` | The exact tagged line-payload pattern only. Both old atomic casts report in historical source; the typed reads and intentional sphere-bit copy do not. The named sector read resolved the last current hit without rewriting dispatch. Zero findings does not mean no raw layout casts remain. |
 | RenderWare slots | `python tools/audit_rw_slots.py --details` | Five evidenced P4 device fields. Counts named direct calls, raw direct calls, depth reads, declarations and other refs separately. No macro expansion or indirect dataflow proof. |
-| Name evidence | `python tools/audit_name_provenance.py BASE HEAD` | New/changed marked names keyed by address. Unchanged aliases and source-file moves stay quiet. `--check` is opt-in; it does not run by default in CI. |
+| Name evidence | `python tools/audit_name_provenance.py BASE HEAD` | New/changed marked names keyed by address. Unchanged aliases and source-file moves stay quiet. The workflow uses `--check` only on pull requests; the report is still available locally. |
 | Pragma reach | `python tools/audit_pragma_widening.py BASE HEAD` | Reports unchanged function bodies newly covered by a matched balanced bracket. Abstains on unsupported pragmas or ambiguous scope. Historical reverse of `5624fd4c9` reports two functions; forward narrowing reports none. The local full-history test is distinct from a shallow CI run. |
 | Function identity | `python tools/audit_linked_addresses.py BASE_REPORT_DIR HEAD_REPORT_DIR` | Compares placement, verifier matches, and same-owner matching C linkage separately. Synthetic equal-count swaps exercise the check. Supply the two raw reports from each successful build; the usual aggregate CI artifact is not a substitute. No default CI enforcement or additional upload. |
 
-## Remaining P3FES-style work
+## Review stop criteria and remaining work
+
+This is a review checkpoint, not a claim that every P4 file meets every
+P3FES source check. Keep a source change only when P4 evidence identifies
+the exact contract, public checks pass, and the protected build preserves
+the retail hashes and covered C functions without hiding regressions
+behind aggregate counts. Use scoped function reports for changes that
+could alter code generation or linkage. If the field, ABI or address is
+still uncertain, or the scoped code differs without explanation, leave
+the site unchanged and record what would prove it.
 
 1. **Concrete source batches:** Keep using proven P4 layouts and real caller
    contracts. Remaining raw render-device sites are leads, not blanket
@@ -56,12 +85,13 @@ list as its verified parent.
    `hFadeTaskUpdate` uses an absolute reference and measured argument
    evaluation order. Prove header compatibility and scoped relocation/
    generated-code equivalence before rewriting either.
-2. **Narrow review enforcement:** If graduating a report into CI, start
-   with exact base/head name-evidence checks on changed spellings only.
-   Require a legitimate source-file move to pass and an injected
-   unregistered rename to fail. Keep layout, RenderWare and pragma rules
-   advisory where precision has not been proved. Real callback casts need
-   both an evidenced mismatch and a legitimate SDK negative control.
+2. **Narrow review enforcement:** Keep layout, RenderWare and pragma
+   checks advisory beyond their evidenced patterns. The tagged-line
+   audit is not a general union-pun or pointer-type-laundering check.
+   Before gating broader ABI or cast cases, require a proven mismatch
+   and a legitimate SDK negative control. The PR name check still
+   needs a live workflow run before treating local shallow-history
+   coverage as CI verification.
 3. **Retail identity check:** Compare exact previously matched and C-linked
    function address sets when paired raw reports are available. A raw
    placement alone can be ASM fallback, and a count can hide a swap.

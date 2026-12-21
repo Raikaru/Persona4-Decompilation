@@ -44,6 +44,23 @@ jobs:
             echo "P4_LINT_BASE=$RUNNER_TEMP/p4-lint-base.json" >> "$GITHUB_ENV"
           fi
 
+      - name: Check evidence for changed first-party function names
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          BASE_REV: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -eu
+          merge_rev=$(git rev-parse --verify HEAD)
+          merge_parents=$(git cat-file -p "$merge_rev" | sed -n '/^$/q; s/^parent //p')
+          parent_count=$(printf '%s\n' "$merge_parents" | grep -c '^[[:xdigit:]]\{40\}$' || true)
+          first_parent=$(printf '%s\n' "$merge_parents" | sed -n '1p')
+          if [ "$merge_rev" != "$GITHUB_SHA" ] || [ "$parent_count" -ne 2 ] ||
+             [ "$first_parent" != "$BASE_REV" ]; then
+            echo "::error::Expected the PR test merge with the fetched base as its first parent"
+            exit 1
+          fi
+          python tools/audit_name_provenance.py --check "$BASE_REV" "$merge_rev"
+
       - name: Gate first-party source quality
         run: make source-quality
 
