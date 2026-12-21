@@ -1,5 +1,6 @@
 #include "h_cdvd_path_internal.h"
 #include "include_asm.h"
+#include "h_cdvd_archive_internal.h"
 #include "h_cdvd_internal.h"
 #include "h_cdvd_slot_internal.h"
 
@@ -70,12 +71,6 @@ typedef struct HCdvdRequestView
 extern char* strcat(char* destination, const char* source);
 extern void H_Cdvd_RegisterRequest(void* request, void* value, u32 slot,
                           const char* name);
-
-typedef struct ArchiveEntryHeader
-{
-    char fileName[252];
-    u32 fileSize;
-} ArchiveEntryHeader;
 
 extern void func_004d8d30(void* handle, const char* name);
 

@@ -2,6 +2,7 @@
 #include "sdk_pak_internal.h"
 
 #include "include_asm.h"
+#include "h_cdvd_archive_internal.h"
 #include "sdk_dbprt.h"
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
@@ -118,7 +119,6 @@ void movieLoadStep(void)
     SdkPakRequest *archiveRequest;
     extern s32 func_004c9820(ADXF request);
     extern void *memset(void *dst, s32 value, size_t count);
-    extern void H_Cdvd_RegisterArchiveEntries(u8 *basePath, u8 *archive, s32 singleEntry);
     u8 *node;
     char *cursor;
     s8 value;
@@ -192,7 +192,7 @@ void movieLoadStep(void)
                 if ((MEMBER(s32 *, node, SdkPakReader, entryAddresses))[phase] != 0) {
                     H_Cdvd_RegisterArchiveEntries((u8 *)path,
                                   (u8 *)(MEMBER(s32 *, node, SdkPakReader, entryAddresses))[phase], 1);
-                    (((SdkPakReader *)node)->entryAddresses)[phase] += 0x100;
+                    (((SdkPakReader *)node)->entryAddresses)[phase] += (s32)sizeof(ArchiveEntryHeader);
                 }
             }
             MEMBER(s32, node, SdkPakReader, state) = 4;

@@ -1,5 +1,7 @@
 #include "include_asm.h"
+#include "h_cdvd_archive_internal.h"
 #include "type.h"
+#include "member_access.h"
 #include "primitive_rectangle_packet.h"
 #include "shd_misc_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -248,10 +250,10 @@ void H_Cdvd_RegisterArchiveEntries(u8 *basePath, u8 *archive, s32 singleEntry) {
     offset = 0;
 next_entry:
     memcpy(entryPath, directory, 0xFC);
-    memcpy(fileName, archive + offset, 0xFC);
+    memcpy(fileName, archive + offset, sizeof(((ArchiveEntryHeader *)0)->fileName));
     if (*(s8 *)fileName != 0) {
-        memcpy(&recordLength, archive + (offset + 0xFC), 4);
-        dataOffset = offset + 0x100;
+        memcpy(&recordLength, archive + (offset + MEMBER_OFFSET(ArchiveEntryHeader, fileSize)), sizeof(recordLength));
+        dataOffset = offset + (s32)sizeof(ArchiveEntryHeader);
         strcat(entryPath, fileName);
         scan = 0;
         {
