@@ -533,7 +533,7 @@ void FldShadow_SetRingParticles(u8 *task, f32 radius)
 
 /* Disable three light flags while preserving their previous values in task work. */
 // FUN_0017BB50
-void FldShadow_SaveFrameSlots(u8 *unused, u8 *state)
+void fldShadowSaveLightFlags(u8 *unused, u8 *state)
 {
     ((FldShadowDrawQueue *)state)->savedLightB = K_Clump_GetLightB()[2];
     K_Clump_GetLightB()[2] = 0;
@@ -549,7 +549,7 @@ void FldShadow_SaveFrameSlots(u8 *unused, u8 *state)
 
 /* Restore the saved low-byte light flags after the shadow draw queue. */
 // FUN_0017BBE0
-void FldShadow_RestoreFrameSlots(u8 *unused, u8 *state)
+void fldShadowRestoreLightFlags(u8 *unused, u8 *state)
 {
     u8 lightFlags;
 
@@ -861,8 +861,8 @@ s32 FldShadow_CasterStep(u8 *task)
     extern void PrimAppendNode(void *, void *);
     extern void sdkOtFlushBuckets(void *);
     extern void mdlQueueModelForDraw(void *, void *);
-    extern void FldShadow_SaveFrameSlots(u8 *, u8 *);
-    extern void FldShadow_RestoreFrameSlots(u8 *);
+    extern void fldShadowSaveLightFlags(u8 *, u8 *);
+    extern void fldShadowRestoreLightFlags(u8 *);
     extern void FldShadow_DrawBlobPacket(u8 *, s32, void *);
 
     extern void FldShadow_UpdateModelShadow(u8 *, u8 *);
@@ -886,7 +886,7 @@ s32 FldShadow_CasterStep(u8 *task)
     case 1: {
         PrimClearNodes(state + 4, 1);
         command = PrimAllocQueueNode();
-        ((PrimQueueDrawNode *)command)->begin.callback = (void *)FldShadow_SaveFrameSlots;
+        ((PrimQueueDrawNode *)command)->begin.callback = (void *)fldShadowSaveLightFlags;
         ((PrimQueueDrawNode *)command)->begin.argument.data = state;
         PrimAppendNode(state + 4, command);
         while (sceneResources != NULL) {
@@ -944,7 +944,7 @@ s32 FldShadow_CasterStep(u8 *task)
             modelResources = (u8 *)((ResrcRecord *)modelResources)->next;
         }
         command = PrimAllocQueueNode();
-        ((PrimQueueDrawNode *)command)->begin.endCallback = (void *)FldShadow_RestoreFrameSlots;
+        ((PrimQueueDrawNode *)command)->begin.endCallback = (void *)fldShadowRestoreLightFlags;
         ((PrimQueueDrawNode *)command)->endArgument.data = state;
         PrimAppendNode(state + 4, command);
         sdkOtFlushBuckets(state + 4);
