@@ -1,3 +1,4 @@
+#include "btl_unit_motion_query_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "btl_unit_packet_internal.h"

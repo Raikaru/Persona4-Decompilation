@@ -1,3 +1,4 @@
+#include "btl_unit_motion_query_internal.h"
 #include "btl_unit_internal.h"
 #include "btl_formation_attach_internal.h"
 #include "datCalc_internal.h"
@@ -32,7 +33,6 @@ extern u8 *D_0076449C;
 extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
 extern void btlUnitSetPos(void *unit, void *pos);
 extern void btlUnitSetRot(void *unit, void *rot);
-extern s32 btlUnitIsMoving(void *unit);
 extern void btlUnitClearMoveFlags(void *unit);
 extern void btlUnitClearRotateFlags(void *unit);
 extern void btlUnitRequestLookAt(void *unit);
@@ -847,7 +847,7 @@ u32 btlFormationUpdateMovement(u16 *options)
             unit = ((BtlBattleState *)D_0076449C)->unitLists[group * 2];
             while (unit != NULL) {
                 if (((((BtlUnit *)unit)->flags3 & 4) != 0) &&
-                    ((skipMoving == 0) || (btlUnitIsMoving(unit) == 0))) {
+                    ((skipMoving == 0) || (btlUnitIsMoving((struct BtlUnit *)unit) == 0))) {
                     btlUnitGetAnchorPose(unit, position, rotation, NULL);
                     if (resetPosition != 0) {
                         btlUnitSetPos(unit, position);

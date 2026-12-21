@@ -43,7 +43,7 @@
     "H011": 10
   },
   "src/Battle/btlAction_inferred_001b0020.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Battle/btlAction_inferred_001b0930.c": {
     "H011": 1
@@ -146,7 +146,7 @@
     "H011": 5
   },
   "src/Battle/btlFormation.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Battle/btlFormation_inferred.c": {
     "H011": 5

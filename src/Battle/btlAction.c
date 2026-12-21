@@ -1,10 +1,10 @@
+#include "btl_unit_motion_query_internal.h"
 #include "datCalc_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
 
-extern u32 btlUnitIsMoving(void* unit);
 extern void btlUnitGetAnchorPose(void* unit, void* outPosition, void* outRotation, RwV3d* outTarget);
 extern BtlPacket* btlUnitCreateRotatePacket(void* unit, const RwV3d* rot, u32 flags);
 extern void btlPacketEnqueue(BtlPacket* context, u32 value);

@@ -1,3 +1,4 @@
+#include "btl_unit_motion_query_internal.h"
 #include "member_access.h"
 #include "btl_character_camera_internal.h"
 #include "btl_action_internal.h"
@@ -41,7 +42,6 @@ extern f32 D_00922CB4[];
 extern f32 D_00922CB8[];
 extern f32 D_00922CBC[];
 extern s32 D_00922CC0[];
-extern s32 btlUnitIsMoving(u8 *);
 extern void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outTarget);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern s64 btlPacketEnqueue(u8 *, u32);
@@ -178,7 +178,7 @@ void btlActionEndHomeUpdate(u8 *action)
     f32 direction[3];
     u8 *packet;
 
-    if (btlUnitIsMoving(*(u8 * *)&((BtlAction *)(action))->unit) == 0) {
+    if (btlUnitIsMoving((struct BtlUnit *)*(u8 * *)&((BtlAction *)(action))->unit) == 0) {
         if (*(s32 *)&((BtlAction *)(action))->unk_41c == 1) {
             btlUnitGetAnchorPose(MEMBER(u8 *, action, BtlAction, unit), NULL, NULL, direction);
             packet = (u8 *)btlUnitCreateRotatePacket((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)), (const RwV3d *)(direction), (u32)(0));
