@@ -49,7 +49,7 @@
     "H011": 1
   },
   "src/Battle/btlAction_inferred_001b1510.c": {
-    "H011": 35
+    "H011": 34
   },
   "src/Battle/btlBED.c": {
     "H011": 5
@@ -198,7 +198,7 @@
     "H011": 2
   },
   "src/Battle/btlShuffleResult.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,

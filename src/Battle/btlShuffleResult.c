@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "member_access.h"
 #include "sdk_task_registration.h"
@@ -119,7 +120,6 @@ extern s32 btlShuffleShowRosterMessage(u8 *rosterWork);
 extern char *datCalcGetSlotRecord(s32 slotIndex);
 extern char *strcpy(char *dst, const char *source);
 struct KwlnTask;
-extern s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask *task);
 extern void datSetFlag(s32 flagId, s32 enabled);
 
 

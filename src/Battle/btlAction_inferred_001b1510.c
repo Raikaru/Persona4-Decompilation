@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_runtime_hooks_internal.h"
 #include "member_access.h"
@@ -67,7 +68,6 @@ extern s32 btlMainSkillColorDefault(s32);
 extern s32 btlMainSkillTintDefault(s32);
 extern void btlMainSkillColorPairDefaultsAlt(u32, s32 *, s32 *);
 extern void btlFormationSetPlacement(s32);
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *);
 extern u32 kwlnTaskGetWork(s32);
 extern s32 hsndGetCurrentCue(s32);
 extern void btlEncounterSetFinish(s32 task);

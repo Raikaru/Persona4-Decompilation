@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit sdkTask.c (from __FILE__ assert strings). */
@@ -41,7 +42,6 @@ extern KwlnTask* iGpffffba04;
 
 void kwlnTaskAddChild(KwlnTask* parent, KwlnTask* child);
 void kwlnTaskRemoveFromParent(KwlnTask* childTask);
-u8 kwlnTaskDestroyWithHierarchy(KwlnTask* task);
 void kwlnTaskUnlinkFromList(KwlnTask* task);
 void kwlnTaskLinkToList(KwlnTask* task);
 s32 kwlnTaskRunUpdate(KwlnTask* task);
