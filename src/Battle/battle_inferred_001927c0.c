@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "btl_runtime_hooks_internal.h"
 #include "scr_context_internal.h"
 #include "btl_skill_target_internal.h"
@@ -118,7 +119,6 @@ extern s32 itfMesWindowInstall(u8 *record);
 
 extern void memset(void *, s32, s32);
 extern u8 *kwlnTaskGetTaskByName(void *name);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 /* Retail computes the unit record address as index-times-stride plus base;
    MWCCPS2 emits a commutative addu in the order the operands reach it, so the
@@ -135,7 +135,6 @@ extern s32 iGpffffb444;
 extern s32 datCalcIsStandardUnit(s32 unitFlags, s64 itemId);
 
 extern u8 *kwlnTaskGetTaskByName(void *name);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern s32 btlRelease(void);
 extern void btlPacketFlushAll(void);
 extern void btlUnitFreeRemovedUnits(void);
@@ -279,7 +278,7 @@ void btlReleaseTask(u8 *unusedTask) {
 // FUN_00192AE0
 void btlDestroyTask(void) {
     if (kwlnTaskGetTaskByName(&iGpffffa088) != 0) {
-        kwlnTaskDestroyWithHierarchy(((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
     }
 }
 
@@ -366,7 +365,7 @@ s32 btlRelease(void)
         }
     }
     if (kwlnTaskGetTaskByName(&iGpffffa088) != 0) {
-        kwlnTaskDestroyWithHierarchy(((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
     }
     jtbl_008873EC[0](iGpffffb3ac);
     iGpffffb3ac = NULL;
