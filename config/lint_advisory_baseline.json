@@ -34,7 +34,7 @@
     "H011": 1
   },
   "src/Battle/btlAction_inferred_001a0670.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
     "H011": 21
@@ -83,7 +83,7 @@
     "H011": 2
   },
   "src/Battle/btlCamera_inferred_001ce470.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Battle/btlCamera_inferred_001d1310.c": {
     "H011": 1
@@ -158,9 +158,6 @@
     "H011": 1
   },
   "src/Battle/btlMain.c": {
-    "H011": 1
-  },
-  "src/Battle/btlMain_inferred_001bbf40.c": {
     "H011": 1
   },
   "src/Battle/btlPanel.c": {

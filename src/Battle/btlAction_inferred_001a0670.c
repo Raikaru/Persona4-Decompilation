@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "btl_unit_record_internal.h"
 #include "list_item_internal.h"
 #include "btl_skill_target_internal.h"
@@ -56,7 +57,6 @@ s16 btlCameraSelectFormationIndex(void);
 void btlTargetEndDamagePhase(void);
 s32 btlSideCountNotBad(s32 sideMask, s32 excludedStatus);
 s32 btlStatusWindowShowSlot2(u8 *unit);
-u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 s32 datCalcGetSkillMask(u8 *unit);
 s64 datCalcFindStrongBuff(u8 *unit);
 s32 datCalcIsGuarding(u16 *unitFlags);
@@ -132,7 +132,7 @@ void btlActionStartInit(BtlAction *action) {
         needsDelay = 0;
     }
     if ((needsDelay != 0) &&
-        (datCalcChkBadStatus((s32)action->unit->datUnit, 0x180001) == 0)) {
+        (datCalcChkBadStatus((struct DatUnit *)action->unit->datUnit, 0x180001) == 0)) {
         btlActionSetStateWithDelay((BtlAction *)((u8 *)action), (u16)(4), (u16)(1));
         return;
     }

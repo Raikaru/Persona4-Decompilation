@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "operand_order_internal.h"
 #include "member_access.h"
 #include "btl_unit_record_internal.h"
@@ -48,7 +49,6 @@ extern u8 D_005F7000[];
 extern u8 D_005F6FE8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *arg0);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern u32 iGpffffa0b8;
 extern u8 D_005FB400[];
 
@@ -165,7 +165,7 @@ s32 btlCameraIsActionBlocked(u8 *camera) {
     if (action == NULL) {
         return 0;
     }
-    if (datCalcChkBadStatus((s32)((BtlAction *)action)->unit->datUnit, 0x60) != 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((BtlAction *)action)->unit->datUnit, 0x60) != 0) {
         return 1;
     }
     return (s32)(btlActionAnyTargetSpecialHit(action) != 0);

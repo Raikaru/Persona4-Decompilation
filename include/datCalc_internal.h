@@ -3,6 +3,7 @@
 
 #include "type.h"
 #include "datUnit_internal.h"
+#include "dat_calc_status_internal.h"
 #include "dat_skill_entry_internal.h"
 
 
@@ -40,7 +41,6 @@ u32 datCalcSetBadStatus(DatUnit *unit, u32 badStatus);
 u32 datCalcGetBadStatusNoDown(DatUnit *unit);
 u32 datCalcGetBadStatus(DatUnit *unit);
 u32 datCalcClearBadStatus(DatUnit *unit, u32 badStatus);
-u32 datCalcChkBadStatus(DatUnit *unit, u32 badStatus);
 /* Zeroes the unit record, sets its id, level 1, HP/SP 1 (datCalc.c). */
 void datCalcInitUnit(DatUnit *unit, s16 id);
 /* Level of the unit: its stored level for flag-4 units or id 1, otherwise its persona record's level. */

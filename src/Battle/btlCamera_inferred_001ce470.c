@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
 #include "btl_action_internal.h"
@@ -77,7 +78,6 @@ extern u8 D_005FA2D0[];
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
 extern u32 datCalcRandomBelow(u32 limit);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern void btlUnitSetFlags(u8 *first, s32 second);
 extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
@@ -845,7 +845,7 @@ void btlCameraFrameStatusRoll(u8 *camera, f32 firstFactor, f32 secondFactor)
     extern f32 fGpffff810c;
 
     unit = (u8 *)((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unit;
-    status = datCalcChkBadStatus((s32)((BtlUnit *)unit)->datUnit, 0x100000);
+    status = datCalcChkBadStatus((struct DatUnit *)((BtlUnit *)unit)->datUnit, 0x100000);
     btlUnitGetAnimBoundsWorldCenter((BtlUnit *)unit, (RwV3d *)work.center);
     if (status == 0) {
         work.center[1] = 0.0f + work.center[1] + fGpffff810c *
