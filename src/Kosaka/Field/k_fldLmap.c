@@ -450,28 +450,28 @@ s32 FldLmapUpdate(u8 *task)
         }
         FldLmapSetSlotFlags(work);
         mapWork->rowPosition.z.value = 700.0f;
-        FldLmapDrawCornerMarks(work, work + 0x90);
+        FldLmapDrawCornerMarks(work, work + MEMBER_OFFSET(FldLmapWork, rowPosition));
         ((Vec3 *)markerPosition)->z = (f32)590;
         for (slotIndex = 0; slotIndex < 5; slotIndex++) {
             if (((FldLmapWork *)work)->normalSlots[slotIndex] != 0) {
                 FldLmapDrawSlotMarker(work, markerPosition, slotIndex);
-                FldLmapDrawSlotPair(work, work + slotIndex * 12 + 0x9C, slotIndex);
+                FldLmapDrawSlotPair(work, work + slotIndex * 12 + MEMBER_OFFSET(FldLmapWork, normalPositions), slotIndex);
             }
         }
         for (slotIndex = 0; slotIndex < 5; slotIndex++) {
             if (((FldLmapWork *)work)->selectedSlots[slotIndex] != 0) {
-                FldLmapDrawSlotIcon(work, work + slotIndex * 12 + 0xD8, slotIndex);
+                FldLmapDrawSlotIcon(work, work + slotIndex * 12 + MEMBER_OFFSET(FldLmapWork, selectedPositions), slotIndex);
             }
         }
         ((FldLmapWork *)work)->rowPosition.z.value = 500.0f;
         FldLmapDrawSlotRow(work, work + 0x90);
         if ((((FldLmapWork *)work)->assetsLoaded != 0) && (((FldLmapWork *)work)->panelsVisible != 0)) {
             if (((FldLmapWork *)work)->panelPositions[0].z.value >= ((FldLmapWork *)work)->panelPositions[1].z.value) {
-                FldLmapDrawPanel(work, work + 0x114, ((FldLmapWork *)work)->panelSlots[0]);
-                FldLmapDrawPanel(work, work + 0x120, ((FldLmapWork *)work)->panelSlots[1]);
+                FldLmapDrawPanel(work, work + MEMBER_OFFSET(FldLmapWork, panelPositions[0]), ((FldLmapWork *)work)->panelSlots[0]);
+                FldLmapDrawPanel(work, work + MEMBER_OFFSET(FldLmapWork, panelPositions[1]), ((FldLmapWork *)work)->panelSlots[1]);
             } else {
-                FldLmapDrawPanel(work, work + 0x120, ((FldLmapWork *)work)->panelSlots[1]);
-                FldLmapDrawPanel(work, work + 0x114, ((FldLmapWork *)work)->panelSlots[0]);
+                FldLmapDrawPanel(work, work + MEMBER_OFFSET(FldLmapWork, panelPositions[1]), ((FldLmapWork *)work)->panelSlots[1]);
+                FldLmapDrawPanel(work, work + MEMBER_OFFSET(FldLmapWork, panelPositions[0]), ((FldLmapWork *)work)->panelSlots[0]);
             }
         }
     }
@@ -852,18 +852,18 @@ void FldLmapSkyState72001(void)
 // FUN_00188200
 void FldLmapDrawCornerMarks(u8 *work, u8 *position)
 {
-    Vec3 *screenPosition = (Vec3 *)position;
+    const FldLmapPosition *screenPosition = (const FldLmapPosition *)position;
     f32 x;
     f32 y;
 
     x = -32.0f;
-    x += ((Vec3 *)position)->x;
-    y = -7.0f + screenPosition->y;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z, 0xFFFFFF, 0xFF, 0, MEMBER(void *, work, FldLmapWork, sprites[0].pointer), 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x += ((const FldLmapPosition *)position)->x.value;
+    y = -7.0f + screenPosition->y.value;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value, 0xFFFFFF, 0xFF, 0, MEMBER(void *, work, FldLmapWork, sprites[0].pointer), 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
     x = -32.0f;
-    x += ((Vec3 *)position)->x;
-    y = 224.0f + ((Vec3 *)position)->y;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((Vec3 *)position)->z, 0xFFFFFF, 0xFF, 1, ((FldLmapWork *)work)->sprites[0].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x += ((const FldLmapPosition *)position)->x.value;
+    y = 224.0f + ((const FldLmapPosition *)position)->y.value;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((const FldLmapPosition *)position)->z.value, 0xFFFFFF, 0xFF, 1, ((FldLmapWork *)work)->sprites[0].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
 }
 
 /* Queue the row render state and draw the five two-column slot backgrounds; the column offset is
@@ -979,7 +979,7 @@ void FldLmapDrawSlotPair(u8 *work, u8 *position, s32 slotIndex)
     f32 *slotIconXColumn;
     f32 *slotLabelYColumn;
     f32 *slotLabelXColumn;
-    Vec3 *screenPosition = (Vec3 *)position;
+    const FldLmapPosition *screenPosition = (const FldLmapPosition *)position;
     s32 tableOffset;
     f32 y;
     f32 x;
@@ -993,12 +993,12 @@ void FldLmapDrawSlotPair(u8 *work, u8 *position, s32 slotIndex)
     slotLabelYColumn = (f32 *)((u8 *)D_005F20BC + tableOffset);
 
     slotLabelXColumn = (f32 *)((u8 *)D_005F20B8 + tableOffset);
-    x = ((Vec3 *)position)->x + *slotLabelXColumn;
-    y = screenPosition->y + *slotLabelYColumn;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z, 0xFFFF81, 0xFF, 7, ((FldLmapWork *)work)->sprites[4].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
-    x = ((Vec3 *)position)->x + *slotIconXColumn;
-    y = ((Vec3 *)position)->y + *slotIconYColumn;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((Vec3 *)position)->z, 0xEC7C00, 0xFF, slotIndex + 7, ((FldLmapWork *)work)->sprites[1].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x = ((const FldLmapPosition *)position)->x.value + *slotLabelXColumn;
+    y = screenPosition->y.value + *slotLabelYColumn;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value, 0xFFFF81, 0xFF, 7, ((FldLmapWork *)work)->sprites[4].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x = ((const FldLmapPosition *)position)->x.value + *slotIconXColumn;
+    y = ((const FldLmapPosition *)position)->y.value + *slotIconYColumn;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((const FldLmapPosition *)position)->z.value, 0xEC7C00, 0xFF, slotIndex + 7, ((FldLmapWork *)work)->sprites[1].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
 }
 
 /* Draw the selected slot background and label. */
@@ -1009,7 +1009,7 @@ void FldLmapDrawSlotIcon(u8 *work, u8 *position, s32 slotIndex)
     f32 *slotLabelXColumn;
     f32 *slotBackgroundYColumn;
     f32 *slotBackgroundXColumn;
-    Vec3 *screenPosition = (Vec3 *)position;
+    const FldLmapPosition *screenPosition = (const FldLmapPosition *)position;
     s32 tableOffset;
     f32 y;
     f32 x;
@@ -1023,19 +1023,19 @@ void FldLmapDrawSlotIcon(u8 *work, u8 *position, s32 slotIndex)
     slotBackgroundYColumn = (f32 *)((u8 *)D_005F2134 + tableOffset);
 
     slotBackgroundXColumn = (f32 *)((u8 *)D_005F2130 + tableOffset);
-    x = ((Vec3 *)position)->x + *slotBackgroundXColumn;
-    y = screenPosition->y + *slotBackgroundYColumn;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z, 0x313131, 0xFF, 6, ((FldLmapWork *)work)->sprites[4].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
-    x = ((Vec3 *)position)->x + *slotLabelXColumn;
-    y = ((Vec3 *)position)->y + *slotLabelYColumn;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((Vec3 *)position)->z, 0xFFFFFF, 0xFF, slotIndex + 7, ((FldLmapWork *)work)->sprites[1].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x = ((const FldLmapPosition *)position)->x.value + *slotBackgroundXColumn;
+    y = screenPosition->y.value + *slotBackgroundYColumn;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value, 0x313131, 0xFF, 6, ((FldLmapWork *)work)->sprites[4].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x = ((const FldLmapPosition *)position)->x.value + *slotLabelXColumn;
+    y = ((const FldLmapPosition *)position)->y.value + *slotLabelYColumn;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, ((const FldLmapPosition *)position)->z.value, 0xFFFFFF, 0xFF, slotIndex + 7, ((FldLmapWork *)work)->sprites[1].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
 }
 
 /* Draw a clipped content panel using its independently scrolling horizontal offset. */
 // FUN_00188940
 void FldLmapDrawPanel(u8 *work, u8 *position, s32 slotIndex)
 {
-    Vec3 *screenPosition = (Vec3 *)position;
+    const FldLmapPosition *screenPosition = (const FldLmapPosition *)position;
     f32 x;
     f32 contentX;
     f32 y;
@@ -1048,32 +1048,32 @@ void FldLmapDrawPanel(u8 *work, u8 *position, s32 slotIndex)
     ((PrimQueueNode *)cursor)->argument.handle = 0;
     PrimAppendNode(D_00795E60, cursor);
     x = -45.0f;
-    x += ((Vec3 *)position)->x;
-    y = -5.0f + screenPosition->y;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z - 10.0f, 0xFF0000, 0xFF, 0, MEMBER(void *, work, FldLmapWork, sprites[2].pointer), 0, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x += ((const FldLmapPosition *)position)->x.value;
+    y = -5.0f + screenPosition->y.value;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value - 10.0f, 0xFF0000, 0xFF, 0, MEMBER(void *, work, FldLmapWork, sprites[2].pointer), 0, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
     x = -45.0f;
-    x += ((Vec3 *)position)->x;
-    y = 224.0f + screenPosition->y;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z - 10.0f, 0xFF0000, 0xFF, 1, ((FldLmapWork *)work)->sprites[2].pointer, 0, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    x += ((const FldLmapPosition *)position)->x.value;
+    y = 224.0f + screenPosition->y.value;
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value - 10.0f, 0xFF0000, 0xFF, 1, ((FldLmapWork *)work)->sprites[2].pointer, 0, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
     queueNode = PrimAllocQueueNode();
     ((PrimQueueNode *)queueNode)->callback = (void (*)(void))FldLmapSkyState72001;
     ((PrimQueueNode *)queueNode)->argument.handle = 0;
     PrimAppendNode(D_00795E60, queueNode);
     x = 185.0f;
-    x += ((Vec3 *)position)->x;
+    x += ((const FldLmapPosition *)position)->x.value;
     y = 0.0f;
-    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z - 10.0f, 0xFFFFFF, 0, 7, ((FldLmapWork *)work)->sprites[3].pointer, 0, 0, 0, 0, iGpffff8538, 1.0f, D_00795E60);
+    sdkSpriteDrawQueued((f32)(s32)x, (f32)(s32)y, screenPosition->z.value - 10.0f, 0xFFFFFF, 0, 7, ((FldLmapWork *)work)->sprites[3].pointer, 0, 0, 0, 0, iGpffff8538, 1.0f, D_00795E60);
     offset = (slotIndex ^ ((FldLmapWork *)work)->panelSlots[0]) != 0;
     offset *= 4;
     cursor = (u8 *)(offset + (s32)work);
     y = ((FldLmapWork *)cursor)->panelOffsets[0];
-    contentX = ((Vec3 *)position)->x - 1.0f;
+    contentX = ((const FldLmapPosition *)position)->x.value - 1.0f;
     contentX += y;
-    y = ((Vec3 *)position)->y;
+    y = ((const FldLmapPosition *)position)->y.value;
     y -= 1.0f;
     offset = slotIndex * 4;
     cursor = (u8 *)(offset + (s32)work);
-    sdkSpriteDrawQueued((f32)(s32)contentX, (f32)(s32)y, ((Vec3 *)position)->z, 0xFFFFFF, 0xFF, 0, ((FldLmapWork *)cursor)->sprites[5].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
+    sdkSpriteDrawQueued((f32)(s32)contentX, (f32)(s32)y, ((const FldLmapPosition *)position)->z.value, 0xFFFFFF, 0xFF, 0, ((FldLmapWork *)cursor)->sprites[5].pointer, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
 }
 
 /* Show the selected scene resource and move the map marker toward its target position. */
