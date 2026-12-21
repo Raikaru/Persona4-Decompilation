@@ -167,7 +167,7 @@ s32 itfMesCmdWindowOpen(void)
         kAssertFail(D_0063BE10, 0x165);
 
     handle = scrGetParamInt(0);
-    base = object + 0x1C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, row);
     flag = ((ItfMesWindow *)object)->row.state.value;
     if (flag == 0) {
         itfMesWindowSetStyle(index, 0);
@@ -200,7 +200,7 @@ s32 itfMesCmdWindowClose(void)
         kAssertFail(D_0063BE10, 0x18F);
 
     handle = scrGetParamInt(0);
-    base = object + 0x1C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, row);
     flag = ((ItfMesWindow *)object)->row.state.value;
     if (flag == 0) {
         itfMesWindowSetStyle(index, 1);
@@ -251,7 +251,7 @@ s32 itfMesCmdWindowOpenStyled(void)
         kAssertFail(D_0063BE10, 0x1CE);
 
     handle = scrGetParamInt(0);
-    base = object + 0x1C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, row);
     flag = ((ItfMesWindow *)object)->row.state.value;
     if (flag == 0) {
         itfMesWindowSetStyle(index, 1);
@@ -348,7 +348,7 @@ s32 itfMesCmdWindowOpenHold(void)
         kAssertFail(D_0063BE10, 0x249);
 
     handle = scrGetParamInt(0);
-    base = object + 0x1C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, row);
     flag = ((ItfMesWindow *)object)->row.state.value;
     if (flag == 0) {
         itfMesWindowSetStyle(index, 4);
@@ -747,7 +747,7 @@ s32 itfMesWindowBindRecord(s32 handle, s32 recordIndex, s32 rowIndex)
         return 1;
     }
     r2 = ((ItfMesRecordEntry *)r)->data.bytes;
-    base = obj + 0x1C;
+    base = obj + MEMBER_OFFSET(ItfMesWindow, row);
     *(u8 **)base = r2;
     ((ItfMesRow *)base)->index = (s16)rowIndex;
     ((ItfMesRow *)base)->count = ((ItfMesTextRecord *)r2)->count;
@@ -798,7 +798,7 @@ void itfMesWindowClearObject(u8 *window, s32 clearLabel)
     u8 *base2;
     s32 v;
 
-    base = window + 0x1C;
+    base = window + MEMBER_OFFSET(ItfMesWindow, row);
     if (((ItfMesWindow *)window)->row.list.value != 0) {
         frFontListKeepOrRelease(((ItfMesWindow *)window)->row.list.value);
         ((ItfMesRow *)base)->list.value = 0;
