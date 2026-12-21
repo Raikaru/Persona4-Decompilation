@@ -293,7 +293,7 @@ void FldLmapLoadDestroy(u8 *task)
 s32 FldLmapScrollUpdate(u8 *task)
 {
     FldLmapScrollWork *scrollWork;
-    s32 *otherX;
+    FldLmapPosition *otherPosition;
     s32 *completionFlag;
     s32 delayFrames;
     s32 framesLeft;
@@ -319,21 +319,21 @@ s32 FldLmapScrollUpdate(u8 *task)
             goto block_19;
         }
         if (((FldLmapScrollWork *)work)->direction < 0.0f) {
-            ((FldLmapPosition *)((u8 *)(scrollWork->position)))->x.value = (scrollWork->endX - ((FldLmapScrollWork *)work)->startX) * -sinf((iGpffff84a4 * (f32)scrollWork->framesLeft) / (f32)((FldLmapScrollWork *)work)->duration);
+            scrollWork->position->x.value = (scrollWork->endX - ((FldLmapScrollWork *)work)->startX) * -sinf((iGpffff84a4 * (f32)scrollWork->framesLeft) / (f32)((FldLmapScrollWork *)work)->duration);
         } else {
-            ((FldLmapPosition *)((u8 *)((FldLmapScrollWork *)work)->position))->x.value = (((FldLmapScrollWork *)work)->endX - ((FldLmapScrollWork *)work)->startX) * cosf((iGpffff84a4 * (f32)((FldLmapScrollWork *)work)->framesLeft) / (f32)((FldLmapScrollWork *)work)->duration);
+            ((FldLmapScrollWork *)work)->position->x.value = (((FldLmapScrollWork *)work)->endX - ((FldLmapScrollWork *)work)->startX) * cosf((iGpffff84a4 * (f32)((FldLmapScrollWork *)work)->framesLeft) / (f32)((FldLmapScrollWork *)work)->duration);
         }
-        ((FldLmapPosition *)((u8 *)(scrollWork->position)))->y.value = 0.0f;
+        scrollWork->position->y.value = 0.0f;
         framesLeft = scrollWork->framesLeft;
         if (framesLeft > 0) {
             ((FldLmapScrollWork *)work)->framesLeft = framesLeft - 1;
             goto block_19;
         }
-        ((FldLmapPosition *)((u8 *)((FldLmapScrollWork *)work)->position))->x.value = ((FldLmapScrollWork *)work)->endX;
-        ((FldLmapPosition *)((u8 *)((FldLmapScrollWork *)work)->position))->y.value = 0.0f;
-        otherX = (s32 *)((FldLmapScrollWork *)work)->otherPosition;
-        if (otherX != NULL) {
-            *otherX = 0xC3660000; /* -230.0f x */
+        ((FldLmapScrollWork *)work)->position->x.value = ((FldLmapScrollWork *)work)->endX;
+        ((FldLmapScrollWork *)work)->position->y.value = 0.0f;
+        otherPosition = ((FldLmapScrollWork *)work)->otherPosition;
+        if (otherPosition != NULL) {
+            otherPosition->x.bits = 0xC3660000; /* -230.0f x */
         }
         completionFlag = ((FldLmapScrollWork *)work)->completionFlag;
         if (completionFlag != NULL) {
@@ -355,13 +355,13 @@ void FldLmapScrollTaskDestroy(u8 *task)
 
 /* Create a delayed horizontal scroll with optional paired-position and completion outputs. */
 // FUN_00186CC0
-u8 *FldLmapScrollTaskCreate(u8 *parent, u8 *position, f32 startX, f32 endX, u8 *otherPosition, u8 *completionFlag, s32 duration, s32 delayFrames)
+u8 *FldLmapScrollTaskCreate(u8 *parent, FldLmapPosition *position, f32 startX, f32 endX, FldLmapPosition *otherPosition, u8 *completionFlag, s32 duration, s32 delayFrames)
 {
     /* Both position slots point to 12-byte positions. */
     u8 *work;
     u8 *task;
-    u8 *positionSlot;
-    u8 *otherPositionSlot;
+    FldLmapPosition **positionSlot;
+    FldLmapPosition **otherPositionSlot;
 
     chkmemAllocSiteTag(D_005F1EF8, 0x175);
     work = (u8 *)D_008873F4[0](1, 0x2C, 0x40000);
@@ -369,19 +369,19 @@ u8 *FldLmapScrollTaskCreate(u8 *parent, u8 *position, f32 startX, f32 endX, u8 *
         return NULL;
     }
     task = (u8 *)kwlnTaskCreateChild((void *)(parent), (const void *)(D_005F1FB8), 0xF, 0, 0, FldLmapScrollUpdate, FldLmapScrollTaskDestroy, (u8 *)(work));
-    positionSlot = work + 4;
-    ((FldLmapScrollWork *)work)->position = (FldLmapPosition *)position;
+    positionSlot = (FldLmapPosition **)(work + MEMBER_OFFSET(FldLmapScrollWork, position));
+    ((FldLmapScrollWork *)work)->position = position;
     ((FldLmapScrollWork *)work)->startX = startX;
     ((FldLmapScrollWork *)work)->endX = endX;
-    otherPositionSlot = work + 8;
-    ((FldLmapScrollWork *)work)->otherPosition = (FldLmapPosition *)otherPosition;
+    otherPositionSlot = (FldLmapPosition **)(work + MEMBER_OFFSET(FldLmapScrollWork, otherPosition));
+    ((FldLmapScrollWork *)work)->otherPosition = otherPosition;
     ((FldLmapScrollWork *)work)->completionFlag = (s32 *)completionFlag;
     ((FldLmapScrollWork *)work)->duration = duration;
     ((FldLmapScrollWork *)work)->framesLeft = duration;
     ((FldLmapScrollWork *)work)->delayFrames = delayFrames;
     if (otherPosition != NULL) {
-        ((FldLmapPosition *)(*(u8 **)positionSlot))->z.bits = 0x43960000; /* 300.0f depth */
-        ((FldLmapPosition *)(*(u8 **)otherPositionSlot))->z.bits = 0x43C80000; /* 400.0f depth */
+        (*positionSlot)->z.bits = 0x43960000; /* 300.0f depth */
+        (*otherPositionSlot)->z.bits = 0x43C80000; /* 400.0f depth */
     }
     return task;
 }
@@ -598,23 +598,23 @@ s32 FldLmapUpdate(u8 *task)
         if (fadeStatus() == 0) {
             break;
         }
-        ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, work + 0x90, -230.0f, 0.0f, NULL, NULL, 10, 0);
+        ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, rowPosition)), -230.0f, 0.0f, NULL, NULL, 10, 0);
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
     /* fallthrough */
     case 5:
         if (kwlnTaskIsLinked(mapWork->scrollTask.data) == 1) {
             break;
         }
-        FldLmapScrollTaskCreate(parent, work + 0x9C, -200.0f, 0.0f, NULL, NULL, 8, 0);
-        FldLmapScrollTaskCreate(parent, work + 0xA8, -200.0f, 0.0f, NULL, NULL, 8, 2);
-        FldLmapScrollTaskCreate(parent, work + 0xB4, -200.0f, 0.0f, NULL, NULL, 8, 4);
-        FldLmapScrollTaskCreate(parent, work + 0xC0, -200.0f, 0.0f, NULL, NULL, 8, 6);
-        FldLmapScrollTaskCreate(parent, work + 0xCC, -200.0f, 0.0f, NULL, NULL, 8, 8);
-        FldLmapScrollTaskCreate(parent, work + 0xD8, -200.0f, 0.0f, NULL, NULL, 8, 0);
-        FldLmapScrollTaskCreate(parent, work + 0xE4, -200.0f, 0.0f, NULL, NULL, 8, 2);
-        FldLmapScrollTaskCreate(parent, work + 0xF0, -200.0f, 0.0f, NULL, NULL, 8, 4);
-        FldLmapScrollTaskCreate(parent, work + 0xFC, -200.0f, 0.0f, NULL, NULL, 8, 6);
-        ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, work + 0x108, -200.0f, 0.0f, NULL, NULL, 8, 8);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[0])), -200.0f, 0.0f, NULL, NULL, 8, 0);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[1])), -200.0f, 0.0f, NULL, NULL, 8, 2);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[2])), -200.0f, 0.0f, NULL, NULL, 8, 4);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[3])), -200.0f, 0.0f, NULL, NULL, 8, 6);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[4])), -200.0f, 0.0f, NULL, NULL, 8, 8);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, selectedPositions[0])), -200.0f, 0.0f, NULL, NULL, 8, 0);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, selectedPositions[1])), -200.0f, 0.0f, NULL, NULL, 8, 2);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, selectedPositions[2])), -200.0f, 0.0f, NULL, NULL, 8, 4);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, selectedPositions[3])), -200.0f, 0.0f, NULL, NULL, 8, 6);
+        ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, selectedPositions[4])), -200.0f, 0.0f, NULL, NULL, 8, 8);
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
     /* fallthrough */
     case 6:
@@ -634,9 +634,9 @@ s32 FldLmapUpdate(u8 *task)
             s32 slotIndex;
             for (slotIndex = 0; slotIndex < 5; slotIndex++) {
                 if (((FldLmapWork *)work)->selectedSlot == slotIndex) {
-                    FldLmapScrollTaskCreate(parent, work + slotIndex * 12 + 0xD8, 0.0f, -300.0f, NULL, NULL, 10, 6);
+                    FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + slotIndex * 12 + MEMBER_OFFSET(FldLmapWork, selectedPositions)), 0.0f, -300.0f, NULL, NULL, 10, 6);
                 } else {
-                    ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, work + slotIndex * 12 + 0x9C, 0.0f, -230.0f, NULL, NULL, 10, 0);
+                    ((FldLmapWork *)work)->scrollTask.data = FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + slotIndex * 12 + MEMBER_OFFSET(FldLmapWork, normalPositions)), 0.0f, -230.0f, NULL, NULL, 10, 0);
                 }
             }
             ((FldLmapWork *)work)->togglePanels = 0;
@@ -668,7 +668,7 @@ s32 FldLmapUpdate(u8 *task)
                 {
                     s32 panelIndex = mapWork->nextPanel;
                     s32 otherPanel = !panelIndex;
-                    FldLmapScrollTaskCreate(parent, work + panelIndex * 12 + 0x114, -230.0f, 0.0f, work + otherPanel * 12 + 0x114, work + 0x170, 8, 0);
+                    FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + panelIndex * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), -230.0f, 0.0f, (FldLmapPosition *)(work + otherPanel * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), work + 0x170, 8, 0);
                 }
                 ((f32 *)(work + 0x88))[((FldLmapWork *)work)->nextPanel] = -330.0f;
                 ((FldLmapWork *)work)->nextPanel = !(((FldLmapWork *)work)->nextPanel);
@@ -724,9 +724,9 @@ s32 FldLmapUpdate(u8 *task)
         if (kwlnTaskIsLinked(((FldLmapWork *)work)->scrollTask.data) == 1) {
             break;
         }
-        FldLmapScrollTaskCreate(parent, work + 0x90, 0.0f, -230.0f, NULL, NULL, 10, 0);
-        FldLmapScrollTaskCreate(parent, work + 0x114, 0.0f, -230.0f, NULL, NULL, 10, 0);
-        FldLmapScrollTaskCreate(parent, work + 0x120, 0.0f, -230.0f, NULL, NULL, 10, 0);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, rowPosition)), 0.0f, -230.0f, NULL, NULL, 10, 0);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, panelPositions[0])), 0.0f, -230.0f, NULL, NULL, 10, 0);
+        FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, panelPositions[1])), 0.0f, -230.0f, NULL, NULL, 10, 0);
         fadeBeginTransition(1, 0);
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
         break;
