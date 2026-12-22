@@ -110,7 +110,7 @@ void itfMesApplySlotTable();
 void frFontSetListSlot();
 void frFontDrawListMode();
 u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
-void itfMesWindowDrawCallback(u8 *unusedNode, s32 listHandle);
+void itfMesWindowDrawCallback(u8 *unusedCommand, s32 listHandle, void *unusedCallback);
 void *PrimAllocQueueNode();
 void PrimAppendNode();
 u8 *itfMesObjectSetRecord(u8 *window, u8 *record);
@@ -1546,7 +1546,7 @@ s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32
 
 /* Draw the queued text list once and release its ownership afterward. */
 // FUN_00279300
-void itfMesWindowDrawCallback(u8 *unusedNode, s32 listHandle) {
+void itfMesWindowDrawCallback(u8 *unusedCommand, s32 listHandle, void *unusedCallback) {
     frFontDrawList((void *)listHandle, 1, 0);
     frFontListKeepOrRelease(listHandle);
 }
@@ -1562,7 +1562,7 @@ s32 itfMesWindowQueueEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s3
     obj = itfMesWindowBuildEntry(x, y, scale, color, slotIndex, effect, flags, handle, recordIndex);
     frFontSetListSlot(obj, slotIndex);
     cb = PrimAllocQueueNode();
-    *(void (**)(void))&((PrimQueueNode *)cb)->callback = (void (*)(void))itfMesWindowDrawCallback;
+    *(void (**)(u8 *, s32, void *))&((PrimQueueNode *)cb)->callback = itfMesWindowDrawCallback;
     ((PrimQueueNode *)cb)->argument.data = obj;
     PrimAppendNode(queue, cb);
     return 0;

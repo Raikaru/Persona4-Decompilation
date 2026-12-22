@@ -8,6 +8,9 @@ absence of findings proves that a function should be rewritten.
 --layout-casts selects a separate advisory for redundant typed layout
 views. By default only literal-offset dereferences are reviewed.
 
+--callback-casts reviews explicit casts to locally defined marked callback
+functions by prototype class. It does not infer indirect dispatch.
+
 --gate-self-cast-macros instead checks a narrower rule across first-party C
 and headers: a function-like macro must not hide casts on a call to its own
 function name. This public check needs neither the compiler nor the retail ELF.
@@ -21,7 +24,8 @@ from pathlib import Path
 import re
 import sys
 
-from decomp_lint import Source, gather, is_third_party, iter_functions
+from decomp_lint import (Source, gather, is_third_party, iter_functions,
+                         _param_classes, _signatures, _type_class, _describe)
 import verify
 
 # One named base and a nonzero literal, with an optional byte-pointer
@@ -99,11 +103,87 @@ def _layout_cast(source, start, end, marker):
     return line, f"{cast} and whole-line copy; review &{alias['query']}->t.line"
 
 
-def findings(path: Path, relative: str, *, layout_casts: bool = False):
+# Narrow callback-contract review: explicit C function pointer casts whose
+# target has one marked definition in the same translation unit. No typedef
+# expansion, aliases, callback field resolution or ABI inference.
+CALLBACK_CAST = re.compile(
+    r"\(\s*(?P<ret>[A-Za-z_]\w*(?:[ \t]+\w+)*\s*\**)"
+    r"\s*\(\s*\*\s*\)\s*\((?P<args>[^(){};#]*)\)"
+    r"\s*\)\s*&?\s*(?P<target>[A-Za-z_]\w*)\b\s*(?=[,;)])"
+)
+
+
+def _known_contract(ret, params):
+    return (ret not in ("agg", "?") and params is not None
+            and not set(params) & {"agg", "?", "..."})
+
+
+def _marked_bodies(source, relative, markers):
+    bounds = list(iter_functions(source))
+    starts = [start for start, _ in bounds]
+    for i, marker in enumerate(markers):
+        if (not marker["name"] or marker.get("asm") or marker["stub"]
+                or marker["nonmatching"]
+                or verify.code_origin(relative, marker["addr"]) != "main"):
+            continue
+        slot = bisect_right(starts, marker["line"] - 1)
+        if slot == len(bounds):
+            continue
+        start, end = bounds[slot]
+        if i + 1 < len(markers) and end >= markers[i + 1]["line"] - 1:
+            continue
+        yield marker, start, end
+
+
+def callback_cast_findings(source, relative, markers):
+    """Review differing explicit prototype classes; unknown types abstain."""
+    bodies = list(_marked_bodies(source, relative, markers))
+    definitions = {}
+    # Count all definitions, including unmarked/non-matching duplicates;
+    # never choose between ambiguous local definitions.
+    for line, name, ret, params, definition in _signatures(source, {}):
+        if not definition:
+            continue
+        owners = [m for m, start, end in bodies
+                  if m["name"] == name and m["line"] <= line <= start]
+        definitions.setdefault(name, []).append(
+            (ret, params, owners[0] if len(owners) == 1 else None))
+    for marker, start, end in bodies:
+        callers = definitions.get(marker["name"], [])
+        if len(callers) != 1 or callers[0][2] != marker:
+            continue
+        # Drop directives and keep brace-delimited statements within one body.
+        lines = source.code[start:end + 1]
+        if any(re.match(r"\s*#\s*(?:if|else|elif|endif|define|undef)", l) for l in lines):
+            continue
+        text = "\n".join(" " * len(l) if l.lstrip().startswith("#") else l for l in lines)
+        for cast in CALLBACK_CAST.finditer(text):
+            target = cast["target"]
+            refs = definitions.get(target, [])
+            if len(refs) != 1:
+                continue
+            ret, params, owner = refs[0]
+            cast_ret = _type_class(cast["ret"], {})
+            cast_params = _param_classes(cast["args"], {})
+            if (owner is None or not _known_contract(ret, params)
+                    or not _known_contract(cast_ret, cast_params)
+                    or (ret, params) == (cast_ret, cast_params)):
+                continue
+            line = start + 1 + text.count("\n", 0, cast.start())
+            yield (line, marker["addr"], marker["name"],
+                   f"{target} (0x{owner['addr']:08X}): "
+                   f"{_describe(ret, params)} -> {_describe(cast_ret, cast_params)}")
+
+
+
+def findings(path: Path, relative: str, *, layout_casts: bool = False, callback_casts: bool = False):
     source = Source(path, path.read_bytes())
     if layout_casts and not _has_rw_line_member("\n".join(source.code)):
         return
     markers = verify.scan_markers(path)
+    if callback_casts:
+        yield from callback_cast_findings(source, relative, markers)
+        return
     bounds = list(iter_functions(source))
     starts = [start for start, _ in bounds]
     for i, marker in enumerate(markers):
@@ -267,6 +347,8 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--layout-casts", action="store_true",
                       help="review known equivalent layout casts instead of literal offsets")
+    mode.add_argument("--callback-casts", action="store_true",
+                      help="review named same-unit callback casts with differing prototype classes")
     mode.add_argument("--gate-self-cast-macros", action="store_true",
                       help="fail on first-party self-cast macros; scan the whole tree")
     args = parser.parse_args(argv)
@@ -286,12 +368,14 @@ def main(argv: list[str] | None = None) -> int:
             continue
         relative = path.relative_to(root).as_posix()
         for line, address, name, expression in findings(path, relative,
-                                                         layout_casts=args.layout_casts):
+                                                         layout_casts=args.layout_casts,
+                                                         callback_casts=args.callback_casts):
             counts[relative] += 1
             owners.add(address)
             if not args.summary:
                 print(f"{relative}:{line}  {name} (0x{address:08X}): {expression}")
-    label = "layout-cast review sites" if args.layout_casts else "review sites"
+    label = ("layout-cast review sites" if args.layout_casts else
+             "callback-cast review sites" if args.callback_casts else "review sites")
     print(f"{sum(counts.values())} {label} in {len(owners)} marked functions "
           f"across {len(counts)} files (advisory)")
     return 0
