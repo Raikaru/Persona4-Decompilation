@@ -2250,8 +2250,8 @@ void smapClearSelection(u8 *task) {
 
     if (D_0076464C != 0) {
         ((OtPrimitiveNode *)((SMapWork *)work)->drawNode)->next = NULL;
-        ((OtPrimitiveNode *)(work + 0x84))->tail = NULL;
-        PrimAppendNode(&D_00794C90[0], work + 0x84);
+        ((OtPrimitiveNode *)(work + MEMBER_OFFSET(SMapWork, drawNode)))->tail = NULL;
+        PrimAppendNode(&D_00794C90[0], work + MEMBER_OFFSET(SMapWork, drawNode));
     }
 }
 
@@ -2357,15 +2357,15 @@ s32 smapUpdateOverlay(u8 *task) {
         vertex = work + (vertexIndex << 6);
         nearDepth = *(f32 *)D_008872F8;
         depth = ((SMapRectangle *)work)->depth;
-        ((FldFilterVertex *)(vertex + 0x20))->z = nearDepth - depth;
-        ((FldFilterVertex *)(vertex + 0x20))->reciprocalDepth = reciprocalDepth;
-        ((FldFilterVertex *)(vertex + 0x20))->red =
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->z = nearDepth - depth;
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->reciprocalDepth = reciprocalDepth;
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->red =
             (f32)(u32)((SMapRectangle *)work)->color.a;
-        ((FldFilterVertex *)(vertex + 0x20))->green =
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->green =
             (f32)(u32)((SMapRectangle *)work)->color.b;
-        ((FldFilterVertex *)(vertex + 0x20))->blue =
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->blue =
             (f32)(u32)((SMapRectangle *)work)->color.c;
-        ((FldFilterVertex *)(vertex + 0x20))->alpha =
+        ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->alpha =
             (f32)(u32)((SMapRectangle *)work)->color.d;
     }
     ((SMapRectangle *)work)->vertices[0].x = ((SMapRectangle *)work)->position.x;
@@ -2380,7 +2380,7 @@ s32 smapUpdateOverlay(u8 *task) {
         ((SMapRectangle *)work)->position.x + ((SMapRectangle *)work)->width;
     ((SMapRectangle *)work)->vertices[3].y =
         ((SMapRectangle *)work)->position.y + ((SMapRectangle *)work)->height;
-    drawNode = PrimQueueDrawPrimitive(D_00794D50, 4, work + 0x20, 4);
+    drawNode = PrimQueueDrawPrimitive(D_00794D50, 4, work + MEMBER_OFFSET(SMapRectangle, vertices), 4);
     ((PrimQueueNode *)drawNode)->callback = smapSetRenderStates;
     ((PrimQueueNode *)drawNode)->argument.data = work;
     return 0;

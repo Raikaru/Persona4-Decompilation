@@ -6,14 +6,14 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **173 C files and 30 headers** relative to unchanged
+The review stack changes **174 C files and 30 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
 previously byte-exact first-party functions. The December 22 [140-C-file, 24-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/7879312d08c8ea128769dcc80bd9ad04c639a9f3)
 passed the [combined protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51073223658)
-with the same hashes, placements and matches. The subsequent [156-C-file, 26-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/56cf62cff71dea21e6c537f7edeb0e208d133d1f) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076296561) with those same results. This next review combines the additional components below and requires its own exact protected build before acceptance. Nothing was merged into `main`.
+with the same hashes, placements and matches. The subsequent [156-C-file, 26-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/56cf62cff71dea21e6c537f7edeb0e208d133d1f) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076296561) with those same results. The [173-C-file, 30-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/1163c21024e7c9a17bf8d9b5e71a883268a99cf4) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51081055504), all 8,104 C placements and all 6,860 matches. This next review combines additional components and requires its own exact protected build before acceptance. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -112,12 +112,20 @@ The verified 56cf62c tree changes 73 C files and nine headers from the December 
 
 - [Field and flag queries](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078821579): use the actual position-distance and material-user-data predicates and the existing datGetFlag signed-key/unsigned-result signature in predicate-only callers, preserving all tested conditions and casts.
 
-The combined source tree now changes 94 C files and 13 headers since the
+The verified 1163c21 tree changes 94 C files and 13 headers since the
 December 21 review. Its H011 budget is 2,135 (21 fewer than the verified
-156-file checkpoint); the directly counted raw callback census is 155
-(39 named) and raw depth reads 31 far and zero near. All individual
-components passed protected retail CI; the combined tree requires its
-own exact protected verification.
+156-file checkpoint); raw direct callback calls are 155 (39 named)
+and raw depth reads 31 far and zero near.
+
+### Script and map layout boundaries
+
+- [Script preview tasks](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51079715154): names nine evidenced task fields across 53 uses and seven size/offset checks; preserves filer ownership, phase transitions, preview coordinates, and packed position transport.
+- [Map/window layouts](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51080332095): names 25 proven window, minimap and local-map offsets using existing P4 members and layout assertions; preserves raw byte-address and stride arithmetic and existing call operands.
+
+These four changed C translation units retain the same H011 budget and
+both individual protected runs preserved both hashes, 8,104 C placements
+and 6,860 matches. The combined candidate changes 96 C files and 13
+headers since December 21 and requires its own exact protected verification.
 
 ## What runs automatically
 
@@ -189,7 +197,7 @@ the site unchanged and record what would prove it.
   dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
   and is excluded. Require a scoped CodeWarrior mismatch or placement report
   before trying another source spelling.
-- **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The repeated stride suggests stack-layout displacement, but offsets do not prove instruction roles or a safe source spelling. Keep the legacy storage and record the out-of-bounds native risk pending categorical target evidence.
+- **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The [standalone categorical diagnostic](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51080561990) now confirms unchanged instruction forms, an inverse stack-frame adjustment pair, and five repeated second-argument stack-address forms with uniform displacement matching frame growth. It prints only categorical comparisons. This establishes a stack-layout mismatch, not a correct replacement storage representation. Keep the legacy storage and record the out-of-bounds native risk until a valid source spelling is proven.
 - **Field raycast producers:** The atomic and sector readers are verified. Keep the
   broader embedded-query rewrite separate; it changed additional host output.
 - **Izanagi:** No downstream pin changed. Regenerate mirror contracts against

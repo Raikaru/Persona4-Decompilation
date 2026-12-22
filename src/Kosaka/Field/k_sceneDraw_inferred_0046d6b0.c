@@ -6,6 +6,7 @@
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
 #include "type.h"
+#include "member_access.h"
 #include "rw_game_device_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "h_cdvd_internal.h"
@@ -591,7 +592,7 @@ test0k2:
         break;
     }
     case 6:
-        sdkWindowSetRect(task, work + 0xC);
+        sdkWindowSetRect(task, work + MEMBER_OFFSET(WindowWork, rect));
         break;
     case 7:
         if (windowWork->second.a > 0) {
@@ -654,11 +655,11 @@ test7k:
             RpSkyRenderStateSet(2, (void *)(0x44));
             RpSkyRenderStateSet(3, (void *)(0x717FB));
             drawPrimitive = D_00887310;
-            drawPrimitive[0](4, work + 0x460, 4);
-            drawPrimitive[0](4, work + 0x60, 4);
-            drawPrimitive[0](4, work + 0x160, 4);
-            drawPrimitive[0](4, work + 0x260, 4);
-            drawPrimitive[0](4, work + 0x360, 4);
+            drawPrimitive[0](4, work + MEMBER_OFFSET(WindowWork, fillVertices), 4);
+            drawPrimitive[0](4, work + MEMBER_OFFSET(WindowWork, borderVertices[0]), 4);
+            drawPrimitive[0](4, work + MEMBER_OFFSET(WindowWork, borderVertices[4]), 4);
+            drawPrimitive[0](4, work + MEMBER_OFFSET(WindowWork, borderVertices[8]), 4);
+            drawPrimitive[0](4, work + MEMBER_OFFSET(WindowWork, borderVertices[12]), 4);
         }
         func_003e8110((u32)kwlnGetCamera());
     }

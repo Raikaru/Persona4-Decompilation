@@ -464,7 +464,7 @@ s32 FldLmapUpdate(u8 *task)
             }
         }
         ((FldLmapWork *)work)->rowPosition.z.value = 500.0f;
-        FldLmapDrawSlotRow(work, work + 0x90);
+        FldLmapDrawSlotRow(work, work + MEMBER_OFFSET(FldLmapWork, rowPosition));
         if ((((FldLmapWork *)work)->assetsLoaded != 0) && (((FldLmapWork *)work)->panelsVisible != 0)) {
             if (((FldLmapWork *)work)->panelPositions[0].z.value >= ((FldLmapWork *)work)->panelPositions[1].z.value) {
                 FldLmapDrawPanel(work, work + MEMBER_OFFSET(FldLmapWork, panelPositions[0]), ((FldLmapWork *)work)->panelSlots[0]);
@@ -584,7 +584,7 @@ s32 FldLmapUpdate(u8 *task)
         ((FldLmapWork *)work)->slotResources[3].value = (s32)MT_Scene_GetRes(0x2808);
         ((FldLmapWork *)work)->slotResources[4].value = (s32)MT_Scene_GetRes(0x2807);
         ((FldLmapWork *)work)->slotResources[5].value = (s32)MT_Scene_GetRes(0x2805);
-        mapWork->markerTask.data = FldLmapMarkerTaskCreate(parent, ((FldLmapWork *)work)->slotResources[0].value, work + 0x144);
+        mapWork->markerTask.data = FldLmapMarkerTaskCreate(parent, ((FldLmapWork *)work)->slotResources[0].value, work + MEMBER_OFFSET(FldLmapWork, slotResources[1]));
         FldLmapMarkerSetTarget(((FldLmapWork *)work)->markerTask.data, ((FldLmapWork *)work)->selectedSlot, 0.0f);
         mapWork->pathTask.data = FldLmapPathTaskCreate(parent);
         FldLmapCameraMoveTo(((FldLmapWork *)work)->pathTask.data, mapWork->selectedSlot, mapWork->selectedSlot, 0.0f);
@@ -664,13 +664,13 @@ s32 FldLmapUpdate(u8 *task)
             }
             FldLmapMarkerSetTarget(((FldLmapWork *)work)->markerTask.data, mapWork->selectedSlot, 0.0f);
             if (mapWork->selectionDelay > 5) {
-                ((s32 *)(work + 0x80))[mapWork->nextPanel] = mapWork->selectedSlot;
+                ((s32 *)(work + MEMBER_OFFSET(FldLmapWork, panelSlots)))[mapWork->nextPanel] = mapWork->selectedSlot;
                 {
                     s32 panelIndex = mapWork->nextPanel;
                     s32 otherPanel = !panelIndex;
-                    FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + panelIndex * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), -230.0f, 0.0f, (FldLmapPosition *)(work + otherPanel * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), work + 0x170, 8, 0);
+                    FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + panelIndex * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), -230.0f, 0.0f, (FldLmapPosition *)(work + otherPanel * 12 + MEMBER_OFFSET(FldLmapWork, panelPositions)), work + MEMBER_OFFSET(FldLmapWork, scrollComplete), 8, 0);
                 }
-                ((f32 *)(work + 0x88))[((FldLmapWork *)work)->nextPanel] = -330.0f;
+                ((f32 *)(work + MEMBER_OFFSET(FldLmapWork, panelOffsets)))[((FldLmapWork *)work)->nextPanel] = -330.0f;
                 ((FldLmapWork *)work)->nextPanel = !(((FldLmapWork *)work)->nextPanel);
                 FldLmapCameraMoveTo(((FldLmapWork *)work)->pathTask.data, mapWork->previousSlot, mapWork->selectedSlot, 3.0f);
                 ((FldLmapWork *)work)->previousSlot = ((FldLmapWork *)work)->selectedSlot;
@@ -713,7 +713,7 @@ s32 FldLmapUpdate(u8 *task)
             mapWork->marqueePosition.x.value = mapWork->marqueePosition.x.value - 2.0f;
             {
                 s32 visiblePanel = !(((FldLmapWork *)work)->nextPanel);
-                s32 panelSlot = ((s32 *)(work + 0x80))[visiblePanel];
+                s32 panelSlot = ((s32 *)(work + MEMBER_OFFSET(FldLmapWork, panelSlots)))[visiblePanel];
                 if (mapWork->marqueePosition.x.value < D_005F1E20[panelSlot]) {
                     ((FldLmapWork *)work)->marqueePosition.x.value = 36.0f;
                 }
@@ -1238,14 +1238,14 @@ void FldLmapMarkerSetTarget(u8 *task, s32 slotIndex, f32 speed)
             ((FldLmapMarkerWork *)work)->direction.x = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].x) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1])))->pos.x;
             ((FldLmapMarkerWork *)work)->direction.y = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].y) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1])))->pos.y;
             ((FldLmapMarkerWork *)work)->direction.z = MEMBER(f32, (u8 *)(((FldLmapMarkerWork *)work)->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].z) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1])))->pos.z;
-            direction = (f32 *)(work + 0x48);
+            direction = (f32 *)(work + MEMBER_OFFSET(FldLmapMarkerWork, direction));
             RwV3dNormalize(direction, direction);
             ((FldLmapMarkerWork *)work)->state = 2;
             return;
         }
         ((FldLmapMarkerWork *)work)->targetSlot = -1;
         ((FldLmapMarkerWork *)work)->selectedSlot = slotIndex;
-        mdlTranslateMatrix((RwMatrix *)((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1], (const RwV3d *)(work + (slotIndex * 0xC) + 0xC), 0);
+        mdlTranslateMatrix((RwMatrix *)((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1], (const RwV3d *)(work + (slotIndex * 0xC) + MEMBER_OFFSET(FldLmapMarkerWork, positions)), 0);
     }
 }
 
@@ -1331,7 +1331,7 @@ s32 FldLmapPathUpdate(u8 *task)
         ((FldLmapPathWork *)work)->target.x = ((FldLmapPathWork *)work)->target.x + direction[0];
         ((FldLmapPathWork *)work)->target.y = ((FldLmapPathWork *)work)->target.y + direction[1];
         ((FldLmapPathWork *)work)->target.z = ((FldLmapPathWork *)work)->target.z + direction[2];
-        K_ClumpLookAtBasis(kwlnGetCamera(), work + 4, work + 0x10, 0);
+        K_ClumpLookAtBasis(kwlnGetCamera(), work + MEMBER_OFFSET(FldLmapPathWork, eye), work + MEMBER_OFFSET(FldLmapPathWork, target), 0);
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
         nextFrame = pathWork->frame + 1;
