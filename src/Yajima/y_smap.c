@@ -1,3 +1,4 @@
+#include "smap_reveal_internal.h"
 #include "byte_address_internal.h"
 #include "fcl_scale_transition.h"
 #include "fcl_color.h"
@@ -95,6 +96,7 @@ typedef struct SMapTarget {
 } SMapTarget;
 
 typedef char SMapTargetSize[sizeof(SMapTarget) == 0x168 ? 1 : -1];
+typedef char SMapActorStrideCheck[sizeof(FldEventActor) == 0x750 ? 1 : -1];
 typedef RwV3d YVec3f;
 typedef FclVec2 YVec2f;
 typedef struct YRGBA { u8 a, b, c, d; } YRGBA;
@@ -110,6 +112,7 @@ typedef struct SMapLoadWork {
     u8 pad05[3];
     s32 file;
 } SMapLoadWork;
+typedef char SMapLoadWorkSize[sizeof(SMapLoadWork) == 0xC ? 1 : -1];
 
 typedef struct SMapItem {
     u8 pad00[8];
@@ -274,9 +277,9 @@ void smapResetVisibility(u8 *task) {
     s16 rowIndex;
 
     chkmemAllocSiteTag(D_0063EF60, 0x44);
-    D_00764658 = (s16 *)D_008873F4[0](1, 0x30, 0x40000);
+    D_00764658 = (s16 *)D_008873F4[0](1, sizeof(SMapRevealRows), 0x40000);
     rowIndex = 0;
-    while (rowIndex < 0x18) {
+    while (rowIndex < (s32)(sizeof(SMapRevealRows) / sizeof(u16))) {
         D_00764658[rowIndex] = 0;
         rowIndex++;
     }
@@ -291,7 +294,7 @@ s32 smapCreate(void) {
     s32 task;
 
     chkmemAllocSiteTag(D_0063EF60, 0xD5);
-    work = D_008873F4[0](1, 0xC, 0x40000);
+    work = D_008873F4[0](1, sizeof(SMapLoadWork), 0x40000);
     task = (s32)kwlnTaskCreate((const void *)(D_0063EFC8), 0xF, 0, 0, smapLoadStep, smapResetVisibility, (u8 *)(work));
     D_00764650 = task;
     ((SMapLoadWork *)work)->phase = 0;
@@ -911,7 +914,7 @@ s32 smapUpdateEntities(u8 *taskObject)
         ((SMapWork *)work)->mode = 0;
         for (unitIndex = 0; unitIndex < 15; unitIndex++) {
             s32 live = 0;
-            u8 *unit = D_007E8C00 + unitIndex * 0x750;
+            u8 *unit = D_007E8C00 + unitIndex * (s32)sizeof(FldEventActor);
 
             if ((((FldEventActor *)unit)->unit != 0) && (((FldEventActor *)unit)->active != 0)) {
                 live = 1;
@@ -1085,7 +1088,7 @@ u8 *smapCreateSymbols(u8 *parent)
     u8 *nodeMatrix;
 
     chkmemAllocSiteTag(D_0063EF60, 0x389);
-    work = D_008873F4[0](1, 0x768, 0x40000);
+    work = D_008873F4[0](1, sizeof(SMapWork), 0x40000);
     map = (SMapWork *)work;
     task = kwlnTaskCreateChild(parent, D_0063EFD8, 0xF, 0, 0,
                         smapUpdateEntities, smapFreeSprites, work);
@@ -1236,7 +1239,7 @@ u8 *smapCreateSymbols(u8 *parent)
         s32 unitPresent;
         u8 *entry;
         unitPresent = 0;
-        entry = D_007E8C00 + unitIndex * 0x750;
+        entry = D_007E8C00 + unitIndex * (s32)sizeof(FldEventActor);
         if (((FldEventActor *)entry)->unit != 0 && ((FldEventActor *)entry)->active != 0) {
             unitPresent = 1;
         }
@@ -1251,7 +1254,7 @@ u8 *smapCreateSymbols(u8 *parent)
         sprite = sdkSpriteNewNode(D_00764644, 0x12);
         for (enemyIndex = 0; enemyIndex < 8; enemyIndex++) {
             u8 *entry;
-            entry = D_007E80A0 + enemyIndex * 0x168;
+            entry = D_007E80A0 + enemyIndex * (s32)sizeof(SMapTarget);
             if (((SMapTarget *)entry)->active != 0) {
                 f32 screenX;
                 f32 screenY;
@@ -1307,14 +1310,14 @@ void smapRefreshCells(u8 *task, s8 mode)
     mapSymbolMarkerSetHighlight(((SMapWork *)work)->playerMarker, mode);
     for (markerIndex = 0; markerIndex < 15; markerIndex++) {
         s32 valid = 0;
-        u8 *entry = D_007E8C00 + markerIndex * 0x750;
+        u8 *entry = D_007E8C00 + markerIndex * (s32)sizeof(FldEventActor);
         if (((FldEventActor *)entry)->unit != 0 && ((FldEventActor *)entry)->active != 0)
             valid = 1;
         if ((u8)(valid != 0) == 1)
             mapSymbolTargetSetState(((SMapWork *)work)->actorMarkers[markerIndex], mode);
     }
     for (markerIndex = 0; markerIndex < 8; markerIndex++) {
-        if (((SMapTarget *)(D_007E80A0 + markerIndex * 0x168))->active != 0)
+        if (((SMapTarget *)(D_007E80A0 + markerIndex * (s32)sizeof(SMapTarget)))->active != 0)
             fclFadeRectSetControl(((SMapWork *)work)->targetMarkers[markerIndex], mode);
     }
     for (markerIndex = 0; markerIndex < 2; markerIndex++) {
@@ -1540,7 +1543,7 @@ u8 *smapBuildTiles(u8 *parent, u8 column, u8 row, u8 cellType, u8 variant, u8 or
         return NULL;
     }
     chkmemAllocSiteTag(D_0063EF60, 0x5C4);
-    cell = D_008873F4[0](1, 0x160, 0x40000);
+    cell = D_008873F4[0](1, sizeof(SMapCell), 0x40000);
     tile = (SMapCell *)cell;
     task = (u8 *)(s32)kwlnTaskCreateChild((void *)((s32)parent), (const void *)(D_0063EFD8), 0xF, 0, 0, smapDrawCell, smapTaskDestroy, cell);
     ((SMapCell *)cell)->self = cell;
@@ -1936,20 +1939,20 @@ void smapDrawQuad(u8 *task, YVec2f position, f32 width, f32 height, f32 depth, u
         while (i < 4) {
             u8 *record = cell + (i << 6);
             YVec3f *point;
-            ((FldFilterVertex *)(record + 0x40))->z = D_008872F0.nearDepth - depth;
-            ((FldFilterVertex *)(record + 0x40))->reciprocalDepth = reciprocalZ;
-            ((FldFilterVertex *)(record + 0x40))->red = (f32)red;
-            ((FldFilterVertex *)(record + 0x40))->green = (f32)green;
-            ((FldFilterVertex *)(record + 0x40))->blue = (f32)blue;
-            ((FldFilterVertex *)(record + 0x40))->alpha = (f32)alpha;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->z = D_008872F0.nearDepth - depth;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->reciprocalDepth = reciprocalZ;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->red = (f32)red;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->green = (f32)green;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->blue = (f32)blue;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->alpha = (f32)alpha;
             point = &corners[i];
-            ((FldFilterVertex *)(record + 0x40))->x = point->x;
-            ((FldFilterVertex *)(record + 0x40))->y = point->z;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->x = point->x;
+            ((FldFilterVertex *)(record + MEMBER_OFFSET(SMapCell, renderVertices)))->y = point->z;
             i++;
         }
     }
     {
-        u8 *packet = (u8 *)PrimQueueDrawPrimitive((u8 *)&D_00793E80 + ((s16)layer * 0x30), 4, cell + 0x40, 4);
+        u8 *packet = (u8 *)PrimQueueDrawPrimitive((u8 *)&D_00793E80 + ((s16)layer * 0x30), 4, cell + MEMBER_OFFSET(SMapCell, renderVertices), 4);
         ((PrimQueueNode *)packet)->callback = smapDrawLabel;
         ((PrimQueueNode *)packet)->argument.data = cell;
     }
@@ -2307,7 +2310,7 @@ void smapUpdateItems(u8 *task)
         work->ends[endIndex]->x = 312.0f;
         work->ends[endIndex]->y = -10.0f;
     }
-    memset(work->drawNode, 0, 0x30);
+    memset(work->drawNode, 0, sizeof(work->drawNode));
     ((PrimQueueNode *)work->drawNode)->callback = smapDrawPanel;
     ((PrimQueueNode *)work->drawNode)->argument.data = (u8 *)work;
 }
@@ -2400,7 +2403,7 @@ u8 *smapCreateOverlay(u8 *parent, YVec2f position, f32 width, f32 height, u32 co
     u8 *task;
 
     chkmemAllocSiteTag(D_0063EF60, 0x97A);
-    work = D_008873F4[0](1, 0x120, 0x40000);
+    work = D_008873F4[0](1, sizeof(SMapRectangle), 0x40000);
     task = kwlnTaskCreateChild((void *)((s32)parent), (const void *)(D_0063F0F0), 0xF, 0, 0, smapUpdateOverlay, smapDestroyOverlay, (u8 *)(work));
     ((SMapRectangle *)work)->self = work;
     ((SMapRectangle *)work)->position = position;

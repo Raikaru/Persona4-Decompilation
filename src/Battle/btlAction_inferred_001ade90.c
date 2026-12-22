@@ -1,3 +1,4 @@
+#include "btl_cutin_request_internal.h"
 #include "member_access.h"
 #include "btl_character_camera_internal.h"
 #include "btl_effect_internal.h"
@@ -60,7 +61,6 @@ extern u8 *btlUnitCreateLookAtSidePacket(u8 *unit, s16 sideFlags);
 extern BtlPacket *btlFormationCreateEventPacket(u32 value);
 BtlPacket *btlMainCreateColorSetPacket(s32);
 u32 datCalcIsDead(s32 unit, s32 hpDelta);
-u8 *btlSoundLoadPacketNew(const void *request);
 s32 btlTargetCanControlDamagePhase(void);
 u8 *btlSoundLoadTaskStart(void);
 u8 *btlSoundReleaseTaskStart(void);
@@ -70,7 +70,6 @@ s64 *btlActionGetQueueFront(void);
 s32 btlEffectFindUnitMatchingCallback(u8 *, s32, s32, s32, s32,
                   s32 (*)(u8 *, s64));
 u32 btlCountUnitRecordsById(u32);
-u8 *btlCutinCreatePacket(u8 *);
 u8 *btlUnitCreateRotateTowardUnitPacket(u8 *, u8 *, s32);
 u8 *btlPacketAllocZeroed(s32, s32);
 u8 *btlEffectCreateFormationPacket(s32, s32, s32, s64, s32);
@@ -97,13 +96,6 @@ u8 datCalcGetCharacterTableKind(u8 *unit);
 
 /* Determine close-camera eligibility from unit class and the class-specific camera table. */
 
-/* Ten-byte request copied by btlCutinCreatePacket; case 0 reads the three resource IDs and the
- * count. */
-typedef struct BtlCutinRequest {
-    u16 kind;
-    s16 ids[3];
-    s16 count;
-} BtlCutinRequest;
 
 typedef struct ActionTargetTable {
     u8 beforeTargets[0xC48];
@@ -340,7 +332,7 @@ void btlActionRoundupMesInit(u8 *action)
     u8 *packet;
     /* The cut-in constructor copies ten bytes. Mode 1 uses only the
      * leading mode and unit ID; the remaining representation is opaque. */
-    struct { u16 mode, unitId; u8 reserved[6]; } cutin;
+    BtlCutinRequest cutin;
     u32 selectedAction;
     s32 changeFormation;
     u32 enemyCount;
@@ -382,8 +374,8 @@ void btlActionRoundupMesInit(u8 *action)
     if (target == NULL) {
         target = btlActionGetTarget((ActionTargetTable *)iGpffffb3ac, (datCalcRandomBelow(((BtlBattleState *)iGpffffb3ac)->partyActionCount) & 0xFFFF));
     }
-    cutin.mode = 1;
-    cutin.unitId = ((BtlUnit *)*(u8* *)&((BtlAction *)target)->unit)->charId;
+    cutin.kind = 1;
+    cutin.rawIds[0] = ((BtlUnit *)*(u8* *)&((BtlAction *)target)->unit)->charId;
     packet = btlSoundLoadPacketNew(&cutin);
     *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)action;
     btlPacketEnqueue(packet, 1);
@@ -469,7 +461,7 @@ void btlActionRoundupMesUpdate(u8 *action)
         if (btlCountUnitRecordsById(0xC04) != 0) {
             return;
         }
-        *(s16 *)frame = 0;
+        *(s16 *)&((BtlCutinRequest *)frame)->kind = 0;
         i = 0;
         gp2 = D_0076449C;
         while ((s32)(loopIndex = i) < ((BtlBattleState *)gp2)->partyActionCount) {

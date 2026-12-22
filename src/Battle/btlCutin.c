@@ -1,3 +1,4 @@
+#include "btl_cutin_request_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_request_internal.h"
 #include "btl_effect_internal.h"
@@ -6,13 +7,6 @@
 #include "type.h"
 #include "btl_packet_alloc_internal.h"
 #include "effect_instance_internal.h"
-/* Ten-byte request copied by btlCutinCreatePacket; case 0 uses all three
- * signed resource IDs, while the other cases use ids[0]. */
-typedef struct BtlCutinRequest {
-    u16 kind;
-    s16 ids[3];
-    s16 count;
-} BtlCutinRequest;
 
 extern u8 *iGpffffb3ac;
 extern void mdlEffectDestroyWithNodes();
@@ -58,7 +52,7 @@ void btlCutinLoad(u8 *request) {
     char path[0x100];
 
     dayWindow = (calGetDayWindowFlags(datGetDateIndex()) & 1) != 0;
-    switch (*(u16 *)request) {
+    switch (((BtlCutinRequest *)request)->kind) {
     case 0: {
         const char **suffix;
         s32 count;
@@ -94,7 +88,7 @@ void btlCutinLoad(u8 *request) {
         *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinHandle = (u32)H_Cdvd_AcquireDirectory((u8 *)path, 0);
         break;
     }
-    ((BtlBattleState *)(iGpffffb3ac))->cutinKind = *(u16 *)request;
+    ((BtlBattleState *)(iGpffffb3ac))->cutinKind = ((BtlCutinRequest *)request)->kind;
 }
 
 
@@ -139,12 +133,12 @@ s32 btlCutinLoadStatus(void) {
 /* Copy the ten-byte cut-in request into a load packet; the packet polls until every resource is ready. */
 // FUN_001FA110
 u8 *btlCutinCreatePacket(u8 *request) {
-    u8 *p = btlPacketAlloc(0xC00, 0xA);
+    u8 *p = btlPacketAlloc(0xC00, sizeof(BtlCutinRequest));
 
     ((BtlPacket *)p)->flags &= 0xEE;
     *(void **)&((BtlPacket *)p)->initFunc = (void *)btlCutinLoad;
     *(void **)&((BtlPacket *)p)->updateFunc = (void *)btlCutinLoadStatus;
-    memcpy((s32 *)((BtlPacket *)p)->workData, request, 0xA);
+    memcpy((s32 *)((BtlPacket *)p)->workData, request, sizeof(BtlCutinRequest));
     return p;
 }
 

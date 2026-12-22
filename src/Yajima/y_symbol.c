@@ -1,3 +1,4 @@
+#include "smap_reveal_internal.h"
 #include "Kosaka/k_fld_predicate_internal.h"
 #include "mt_scene_internal.h"
 #include "include_asm.h"
@@ -66,7 +67,6 @@ extern void chkmemAllocSiteTag(void *file, s32 line);
 extern f32 KDraw_MatrixYawDeg(u8 *matrix);
 extern void *mdlGetMatrix(void *model);
 extern s32 smapGetSpriteHandle(void);
-extern s64 smapRevealTestBit(s32 column, s32 row);
 extern s32 smapWorldToColumn(RwV3d position);
 extern s32 smapWorldToRow(RwV3d position);
 extern f32 smapPlayerOffsetX(u8 *task, f32 cellSize);
