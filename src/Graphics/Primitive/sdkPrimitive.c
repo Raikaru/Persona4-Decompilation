@@ -75,27 +75,27 @@ void PrimQueueRectangle(const PrimitiveRectangleColor *colors, const PrimitiveRe
 /* Draws one rectangle from its four float bounds; when the save-state flag is set, the six Pri state slots are saved and the sky render states are set before the draw and restored after. */
 // FUN_0045DB40
 void PrimDrawRectangle(u8 *colors, u8 *positions, f32 depth, s32 preserveState, s32 offsetX, s32 offsetY, f32 rotation, f32 scaleX, f32 scaleY) {
-    struct { s32 saved[6]; u8 pad1[8]; f32 out; u8 pad2[0xFC]; PrimRectangleFloats pos; } work;
+    struct { s32 saved[6]; u8 pad1[8]; f32 out[64]; PrimRectangleFloats pos; } work;
     u32 i;
     u32 j;
-    s32 *renderState;
+    PrimRenderState *renderState;
     work.pos = *(PrimRectangleFloats *)positions;
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
-            renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)work.saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            renderState = &D_00712490[i];
+            D_00887304[0](renderState->state, (void *)((u8 *)work.saved + i * 4));
+            D_00887300[0](renderState->state, renderState->value);
         }
         D_00887300[0](1, 0);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
-    PrimBuildRotatedRectangle(&work.out, colors, &work.pos, depth, offsetX, offsetY, rotation, scaleX, scaleY);
-    D_00887310[0](4, &work.out, 4);
+    PrimBuildRotatedRectangle(work.out, colors, &work.pos, depth, offsetX, offsetY, rotation, scaleX, scaleY);
+    D_00887310[0](4, work.out, 4);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
-            renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, work.saved[j]);
+            renderState = &D_00712490[j];
+            D_00887300[0](renderState->state, work.saved[j]);
         }
     }
 }
@@ -159,7 +159,7 @@ void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void 
 
 void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primitiveType, s32 preserveState) {
     s32 saved[6];
-    s32 *renderState;
+    PrimRenderState *renderState;
     PrimVertex *out;
     PrimVertex *vertex;
     u8 *color;
@@ -172,9 +172,9 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
 
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
-            renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            renderState = &D_00712490[i];
+            D_00887304[0](renderState->state, (void *)((u8 *)saved + i * 4));
+            D_00887300[0](renderState->state, renderState->value);
         }
         D_00887300[0](1, 0);
         RpSkyRenderStateSet(2, 0x44);
@@ -200,8 +200,8 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
     D_00887310[0](primitiveType, out, count);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
-            renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            renderState = &D_00712490[j];
+            D_00887300[0](renderState->state, saved[j]);
         }
     }
     jtbl_008873EC[0](out);
@@ -223,7 +223,7 @@ typedef struct {
 // FUN_0045E310
 void PrimBatchExecute(void *unused, PrimBatch *work) {
     s32 saved[6];
-    s32 *renderState;
+    PrimRenderState *renderState;
     PrimVertex *out;
     PrimPoint *positions;
     u8 *colors;
@@ -245,9 +245,9 @@ void PrimBatchExecute(void *unused, PrimBatch *work) {
     count = work->count;
     if (enabled != 0) {
         for (i = 0; i < 6; i++) {
-            renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            renderState = &D_00712490[i];
+            D_00887304[0](renderState->state, (void *)((u8 *)saved + i * 4));
+            D_00887300[0](renderState->state, renderState->value);
         }
         D_00887300[0](1, 0);
         RpSkyRenderStateSet(2, 0x44);
@@ -281,8 +281,8 @@ void PrimBatchExecute(void *unused, PrimBatch *work) {
     }
     if (enabled != 0) {
         for (j = 0; j < 6; j++) {
-            renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            renderState = &D_00712490[j];
+            D_00887300[0](renderState->state, saved[j]);
         }
     }
     table_addr = (u32)jtbl_008873EC;
@@ -296,15 +296,15 @@ void PrimBatchExecute(void *unused, PrimBatch *work) {
 // FUN_0045E6A0
 void PrimDrawTransformed(const void *colors, const void *positions, f32 depth, u32 count, s32 primitiveType, s32 preserveState, s32 offsetX, s32 offsetY, f32 rotation, f32 scaleX, f32 scaleY) {
     s32 saved[6];
-    s32 *renderState;
+    PrimRenderState *renderState;
     s32 *out;
     u32 i;
     u32 j;
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
-            renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            renderState = &D_00712490[i];
+            D_00887304[0](renderState->state, (void *)((u8 *)saved + i * 4));
+            D_00887300[0](renderState->state, renderState->value);
         }
         D_00887300[0](1, 0);
         RpSkyRenderStateSet(2, 0x44);
@@ -317,8 +317,8 @@ void PrimDrawTransformed(const void *colors, const void *positions, f32 depth, u
     D_00887310[0](primitiveType, out, count);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
-            renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            renderState = &D_00712490[j];
+            D_00887300[0](renderState->state, saved[j]);
         }
     }
     jtbl_008873EC[0](out);
