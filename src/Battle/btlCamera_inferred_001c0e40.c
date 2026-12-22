@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "btl_camera_internal.h"
 #include "member_access.h"
 #include "btl_unit_record_internal.h"
@@ -20,15 +21,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct RwV3d RwV3d;
 typedef struct RwMatrixTag RwMatrix;
 
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-typedef struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; } P4CameraFrame;
-typedef struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-} P4CameraBlend;
-typedef struct P4CameraVec2 { f32 x, y; } P4CameraVec2;
 
 
 struct RwMatrixTag {
@@ -43,8 +35,6 @@ struct RwMatrixTag {
 };
 
 extern void CrossfadeRequest(s32 frameLimit);
-extern u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
-                          P4CameraFrame *firstOut, P4CameraFrame *secondOut);
 extern f32 fGpffff809c;
 extern f32 fGpffff8198;
 extern f32 fGpffff8110;
@@ -203,10 +193,10 @@ void btlCameraFrameRandomOrbit(u8 *camera, s32 unused)
     RwV3d delta;
     RwV3d focus;
     RwV3d branchGroundPoint;
-    P4CameraVec2 horizontal;
+    BtlCameraPlanePoint horizontal;
     RwV3d groundPoint;
     RwMatrix matrix;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     f32 groupRadius;
     f32 cameraDistance;
     f32 halfFov;
@@ -378,12 +368,12 @@ void btlCameraFrameRandomEntry(u8 *camera, s32 notify, s32 unused)
     RwV3d secondaryCenter;
     RwV3d position;
     RwV3d forward;
-    P4CameraVec2 horizontal;
+    BtlCameraPlanePoint horizontal;
     RwV3d savedCenter;
     struct {
-        P4CameraVec2 unitHorizontal;
-        P4CameraVec2 cameraHorizontal;
-        P4CameraFrame frames[2];
+        BtlCameraPlanePoint unitHorizontal;
+        BtlCameraPlanePoint cameraHorizontal;
+        BtlCameraFrame frames[2];
     } transition;
     RwMatrix matrix;
     extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
@@ -639,17 +629,17 @@ void btlCameraFrameDistinctPair(u8 *camera, s32 notify, s32 distinctPoses)
     RwV3d direction;
     RwV3d eye;
     RwV3d savedDirection;
-    P4CameraVec2 projectedCenter;
-    P4CameraVec2 projection;
-    P4CameraVec2 horizontal;
+    BtlCameraPlanePoint projectedCenter;
+    BtlCameraPlanePoint projection;
+    BtlCameraPlanePoint horizontal;
     RwV3d rotatedUp;
     struct {
-        P4CameraVec2 sideDirection;
-        P4CameraVec2 cameraHorizontal;
-        P4CameraVec2 focus;
-        P4CameraVec2 eye;
+        BtlCameraPlanePoint sideDirection;
+        BtlCameraPlanePoint cameraHorizontal;
+        BtlCameraPlanePoint focus;
+        BtlCameraPlanePoint eye;
     } plane;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     RwMatrix matrix;
     u8 *work;
     u8 *target;
@@ -947,10 +937,10 @@ void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses)
     RwV3d savedFocus;
     RwV3d secondEye;
     RwV3d firstEye;
-    P4CameraVec2 horizontal;
-    P4CameraFrame frames[2];
+    BtlCameraPlanePoint horizontal;
+    BtlCameraFrame frames[2];
     RwMatrix matrix;
-    struct { P4CameraVec2 side; P4CameraVec2 camera; } bearings;
+    struct { BtlCameraPlanePoint side; BtlCameraPlanePoint camera; } bearings;
     u8 *target;
     u8 *singleTarget;
     s32 alternateMode;
@@ -1326,12 +1316,12 @@ void btlCameraFrameSplit(u8 *camera, s32 notify, s32 distinctPoses)
     RwV3d direction;
     RwV3d eye;
     RwV3d savedDirection;
-    P4CameraVec2 projectedCenter;
-    P4CameraVec2 projection;
-    P4CameraVec2 horizontal;
-    struct { P4CameraVec2 side; P4CameraVec2 camera;
-             P4CameraVec2 focus; P4CameraVec2 eye; } plane;
-    P4CameraFrame frames[2];
+    BtlCameraPlanePoint projectedCenter;
+    BtlCameraPlanePoint projection;
+    BtlCameraPlanePoint horizontal;
+    struct { BtlCameraPlanePoint side; BtlCameraPlanePoint camera;
+             BtlCameraPlanePoint focus; BtlCameraPlanePoint eye; } plane;
+    BtlCameraFrame frames[2];
     u8 *action;
     u8 *targetUnit;
     u8 *resourceUnit;
@@ -1835,8 +1825,8 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
         f32 eyeXZ[2];
     } geometry;
     struct {
-        P4CameraFrame first;
-        P4CameraFrame second;
+        BtlCameraFrame first;
+        BtlCameraFrame second;
     } poses;
     u8 *action;
     u8 *actor;
@@ -1868,7 +1858,7 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 func_003e41e0(f32 *camera, f32 *first);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
-    extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0* right, P4Vec4Holder_001EC2B0* left);
+    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
     extern f32 tanf(f32 camera);
 
@@ -1988,7 +1978,7 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
     poses.second.pos.z = eye.z + direction.z;
 
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
-    if (!(btlTargetQuatAngle((P4Vec4Holder_001EC2B0*)(&poses.first.rot), (P4Vec4Holder_001EC2B0*)(&poses.second.rot)) <= fGpffff8158)) {
+    if (!(btlTargetQuatAngle((BtlFrameQuaternion*)(&poses.first.rot), (BtlFrameQuaternion*)(&poses.second.rot)) <= fGpffff8158)) {
         btlCameraCopyPoseTarget((f32 *)&poses.first, (f32 *)&poses.second);
         RtQuatTransformVectors((RwV3d *)&direction, (const RwV3d *)D_0060A100, 1, (const RtQuat *)&poses.first.rot);
         direction.x *= 150.0f;
@@ -2040,9 +2030,9 @@ void btlCameraFrameFlagged(u8 *camera, s32 first)
     RwV3d focus;
     RwV3d actorPos;
     RwV3d farthest;
-    P4CameraVec2 horizontal;
+    BtlCameraPlanePoint horizontal;
     RwMatrix matrix;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     f32 cameraDistance;
     f32 edgeX;
     f32 groupRadius;

@@ -253,14 +253,6 @@ typedef struct MovieNativeWork {
 #pragma push
 /* measured: retail shares the checked path index and hoists the slash constant. */
 #pragma pop
-/* FilerTable ends at +0x80F88; polling reads the following result flag/path. */
-typedef struct FilerWork {
-    FilerTable table;
-    s32 hasResult;
-    u8 pad80F8C[4];
-    char resultPath[1];
-} FilerWork;
-
 /* Free the filer work owned by this task. */
 // FUN_004680C0
 void sdkFilerFreeTaskWork(u8 *task)
@@ -275,8 +267,8 @@ s32 sdkFilerPollResult(u8 *task, s8 *resultPath) {
 
     record = (u8 *)(((KwlnTask *)task)->work);
     *resultPath = 0;
-    if (((FilerWork *)record)->table.unk80F80 == 3) {
-        if (((FilerWork *)record)->hasResult != 0) {
+    if (((FilerWork *)record)->table.state == 3) {
+        if (((FilerWork *)record)->accepted != 0) {
             strcpy((char *)resultPath, ((FilerWork *)record)->resultPath);
         }
         return 1;

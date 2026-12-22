@@ -103,6 +103,7 @@ extern void (*D_00887300[])(s32, s32);
 
 
 typedef struct { u8 data[0xFB0]; } CmbLoaderCard;
+typedef char CmbLoaderCardSizeCheck[sizeof(CmbLoaderCard) == 0xFB0 ? 1 : -1];
 typedef struct {
     s8 state;
     u8 reserved01;
@@ -121,6 +122,7 @@ typedef struct {
     s16 duration;
     u8 reserved[2];
 } CmbCardPathPoint;
+typedef char CmbCardPathPointSizeCheck[sizeof(CmbCardPathPoint) == 0xC ? 1 : -1];
 typedef struct {
     s8 flags; /* 1: move, 2: angle, 4: color, 8: queued waypoints */
     u8 reserved01[3];
@@ -318,6 +320,7 @@ s32 cmbCardPathUpdate(u8 *task) {
     s32 cmbCardRunFourCardLayout(u8 *);
     s32 cmbCardRunFiveCardLayout(u8 *);
     s32 cmbCardRunSixCardLayout(u8 *);
+    s32 cmbCardRunFullLayout(u8 *);
     void cmbCardClearSlots(u8 *);
     s32 cmbCardEffSpriteFileLoaded(u8 *);
     void btlShuffleCardBindPacket(u8 *, void *);
@@ -361,11 +364,11 @@ s32 cmbCardPathUpdate(u8 *task) {
             cmbCardSetPosition(task, (s8)setupIndex, initialPosition);
             cmbCardSetAngle(task, (s8)setupIndex, 0.0f);
             *(CmbRGBA *)initialColorBytes.bytes = fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0);
-            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)setupIndex * 0xFB0 + 0xE398, initialColorBytes.bytes);
+            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)setupIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[1][0]), initialColorBytes.bytes);
             work->cards[setupIndex].scale = 1.0f;
             axis = D_0064A4C8;
             func_003dc740((struct RtQuat *)quaternion, (const struct RwV3d *)&axis, 180.0f, 0);
-            btlShuffleCardBindPacket(((SdkTask *)work->loaderTask)->work + (s32)(s8)setupIndex * 0xFB0 + 0xE398, quaternion);
+            btlShuffleCardBindPacket(((SdkTask *)work->loaderTask)->work + (s32)(s8)setupIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[1][0]), quaternion);
         }
         work->layout = 0;
         work->phase = work->nextPhase;
@@ -442,16 +445,16 @@ s32 cmbCardPathUpdate(u8 *task) {
             } else {
                 work->cards[cardIndex].flags ^= 4;
             }
-            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * 0xFB0 + 0x2758, &work->cards[cardIndex].color);
+            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[0][0]), &work->cards[cardIndex].color);
         }
         if (work->cards[cardIndex].color.c3 > 0 && work->hideSecondary == 0) {
-            btlShuffleCardQueueEnqueue(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * 0xFB0 + 0x2758, D_00794E70);
+            btlShuffleCardQueueEnqueue(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[0][0]), D_00794E70);
         }
         if (work->layout == 9 && evtGetEventFrame() < 490 && work->hideSecondary == 0) {
             cmbCardApplySlotTransform(task, (s8)cardIndex, work->cards[cardIndex].position, secondaryScale);
             *(CmbRGBA *)secondaryColorBytes.bytes = fclMakeDrawColor(0xFF, 0xFF, 0xFF, secondaryOpacity);
-            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * 0xFB0 + 0xE398, secondaryColorBytes.bytes);
-            btlShuffleCardQueueEnqueue(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * 0xFB0 + 0xE398, D_00794EA0);
+            btlShuffleCardBindSlot(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[1][0]), secondaryColorBytes.bytes);
+            btlShuffleCardQueueEnqueue(((SdkTask *)work->loaderTask)->work + (s32)(s8)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[1][0]), D_00794EA0);
         }
     }
     return 0;
@@ -478,10 +481,10 @@ u8 *cmbCardEffSpawnChild(u8 *parent, u8 *cardIds, s8 layoutMode) {
     s16 cardIndex;
     chkmemAllocSiteTag(D_0064A4A0, 0x1B8);
     allocatorTable = (u32)D_008873F4;
-    controllerWork = ((u8 *(*)(s32, s32, s32))*(u32 *)allocatorTable)(1, 0x6E0, 0x40000);
+    controllerWork = ((u8 *(*)(s32, s32, s32))*(u32 *)allocatorTable)(1, (s32)sizeof(CmbCardController), 0x40000);
     pathTask = (u8 *)(s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0064A4E0), 0xF, 0, 0, cmbCardPathUpdate, cmbCardReleaseState, (u8 *)(controllerWork));
     chkmemAllocSiteTag(D_0064A4A0, 0xAD);
-    loaderWork = ((u8 *(*)(s32, s32, s32))*(u32 *)allocatorTable)(1, 0x19FDC, 0x40000);
+    loaderWork = ((u8 *(*)(s32, s32, s32))*(u32 *)allocatorTable)(1, (s32)sizeof(CmbLoaderState), 0x40000);
     loaderTask = (u8 *)(s32)kwlnTaskCreateChild((void *)(pathTask), (const void *)(D_0064A4B0), 0xF, 0, 0, cmbCardLoaderStep, cmbCardControllerDestroy, (u8 *)(loaderWork));
     for (idIndex = 0; idIndex < 0xC; idIndex++) {
         ((CmbLoaderState *)loaderWork)->ids[idIndex] = ((s16 *)cardIds)[idIndex];
@@ -569,12 +572,12 @@ void cmbCardSetAngle(u8 *task, s8 cardIndex, f32 angle) {
     func_003dc740((struct RtQuat *)&rotationWork.rotation, (const struct RwV3d *)axis, angle, 0);
     loaderWork = ((SdkTask *)controller->loaderTask)->work;
     if ((s8)*loaderWork == 4) {
-        loaderCard = loaderWork + (s32)cardIndex * 0xFB0;
-        card = loaderCard + 0x2758;
-        slotBase = work + (s32)cardIndex * 0x84;
+        loaderCard = loaderWork + (s32)cardIndex * (s32)sizeof(CmbLoaderCard);
+        card = loaderCard + MEMBER_OFFSET(CmbLoaderState, cards[0][0]);
+        slotBase = work + (s32)cardIndex * (s32)sizeof(CmbCardSlot);
         btlShuffleCardApplyScale(card, (f32 *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0].position.x)),
             90.0f * ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->scale);
-        btlShuffleCardBindPacket(((SdkTask *)((CmbCardController *)work)->loaderTask)->work + (s32)cardIndex * 0xFB0 + 0x2758, &rotationWork.rotation);
+        btlShuffleCardBindPacket(((SdkTask *)((CmbCardController *)work)->loaderTask)->work + (s32)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[0][0]), &rotationWork.rotation);
     }
 }
 #pragma pop
@@ -584,8 +587,8 @@ void cmbCardSetAngle(u8 *task, s8 cardIndex, f32 angle) {
 /* Sets the selected card's position from a native two-float vector. */
 void cmbCardSetPosition(u8 *task, s8 cardIndex, CmbVec2f position) {
     u8 *work = ((SdkTask *)task)->work;
-    u32 slotOffset = (s32)cardIndex * 0x84;
-    btlShuffleCardApplyScale((u8 *)(MEMBER(u32, ((CmbCardController *)work)->loaderTask, SdkTask, work) + (s32)cardIndex * 0xFB0 + 0x2758), (f32 *)&position, 90.0f * ((CmbCardSlot *)(slotOffset + (u32)work + 0xC))->scale);
+    u32 slotOffset = (s32)cardIndex * (s32)sizeof(CmbCardSlot);
+    btlShuffleCardApplyScale((u8 *)(MEMBER(u32, ((CmbCardController *)work)->loaderTask, SdkTask, work) + (s32)cardIndex * (s32)sizeof(CmbLoaderCard) + MEMBER_OFFSET(CmbLoaderState, cards[0][0])), (f32 *)&position, 90.0f * ((CmbCardSlot *)(slotOffset + (u32)work + MEMBER_OFFSET(CmbCardController, cards[0])))->scale);
 }
 /* Apply a position and a 90 * scale size to the selected card's entry in the loader's card data. */
 // FUN_0033FB90
@@ -599,9 +602,9 @@ void cmbCardApplySlotTransform(u8 *task, s8 cardIndex, CmbVec2f position, f32 sc
 
     work = ((SdkTask *)task)->work;
     loaderWork = ((SdkTask *)((CmbCardController *)work)->loaderTask)->work;
-    cardOffset = (s32)cardIndex * 0xFB0;
+    cardOffset = (s32)cardIndex * (s32)sizeof(CmbLoaderCard);
     loaderCard = loaderWork + cardOffset;
-    secondaryCard = loaderCard + 0xE398;
+    secondaryCard = loaderCard + MEMBER_OFFSET(CmbLoaderState, cards[1][0]);
     cardAddress = (u32)secondaryCard;
     btlShuffleCardApplyScale((u8 *)cardAddress, (f32 *)&position, 90.0f * scale);
 }
@@ -610,47 +613,47 @@ void cmbCardApplySlotTransform(u8 *task, s8 cardIndex, CmbVec2f position, f32 sc
 // FUN_0033FC00
 /* Starts the selected card's move: start and target positions, duration in frames; sets the active flag. */
 void cmbCardStartMove(u8 *task, s8 cardIndex, CmbVec2f startPosition, CmbVec2f endPosition, s16 duration) {
-    u8 *slotBase = byteAddressAdd((u32)((s32)cardIndex * 0x84), (u8 *)((u32)((SdkTask *)task)->work));
-    ((CmbCardSlot *)(slotBase + 0xC))->position = startPosition;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveStart = ((CmbCardSlot *)(slotBase + 0xC))->position;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveEnd = endPosition;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveFrame = 0;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveDuration = duration;
-    ((CmbCardSlot *)(slotBase + 0xC))->flags |= 1;
+    u8 *slotBase = byteAddressAdd((u32)((s32)cardIndex * (s32)sizeof(CmbCardSlot)), (u8 *)((u32)((SdkTask *)task)->work));
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position = startPosition;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveStart = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveEnd = endPosition;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveFrame = 0;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveDuration = duration;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 1;
 }
 /* Initialize movement interpolation for the selected card slot. */
 static inline void cmbSetMove(u8 *task, s8 cardIndex, CmbVec2f startPosition, CmbVec2f endPosition, u16 duration) {
     /* Begin the selected card's movement and enable its interpolation flag. */
     u8 *slotBase = MEMBER(u8 *, task, SdkTask, work);
-    slotBase += (s32)cardIndex * 0x84;
-    ((CmbCardSlot *)(slotBase + 0xC))->position = startPosition;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveStart = ((CmbCardSlot *)(slotBase + 0xC))->position;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveEnd = endPosition;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveFrame = 0;
-    ((CmbCardSlot *)(slotBase + 0xC))->moveDuration = duration;
-    ((CmbCardSlot *)(slotBase + 0xC))->flags |= 1;
+    slotBase += (s32)cardIndex * (s32)sizeof(CmbCardSlot);
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position = startPosition;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveStart = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveEnd = endPosition;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveFrame = 0;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->moveDuration = duration;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 1;
 }
 /* Initialize color interpolation for the selected card slot. */
 static inline void cmbSetColor(u8 *task, s8 cardIndex, CmbRGBA start, CmbRGBA end, u16 duration) {
     /* Begin the selected card's color interpolation and enable its flag. */
     u8 *slotBase = MEMBER(u8 *, task, SdkTask, work);
-    slotBase += (s32)cardIndex * 0x84;
-    ((CmbCardSlot *)(slotBase + 0xC))->color = start;
-    ((CmbCardSlot *)(slotBase + 0xC))->colorStart = ((CmbCardSlot *)(slotBase + 0xC))->color;
-    ((CmbCardSlot *)(slotBase + 0xC))->colorEnd = end;
-    ((CmbCardSlot *)(slotBase + 0xC))->colorFrame = 0;
-    ((CmbCardSlot *)(slotBase + 0xC))->colorDuration = duration;
-    ((CmbCardSlot *)(slotBase + 0xC))->flags |= 4;
+    slotBase += (s32)cardIndex * (s32)sizeof(CmbCardSlot);
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->color = start;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->colorStart = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->color;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->colorEnd = end;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->colorFrame = 0;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->colorDuration = duration;
+    ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 4;
 }
 /* Append a bounded waypoint to the selected card path. */
 static inline void cmbAddPath(u8 *task, s8 cardIndex, CmbVec2f position, s16 duration) {
     u8 *work = MEMBER(u8 *, task, SdkTask, work);
-    s32 pathIndex = ((CmbCardSlot *)(work + cardIndex * 0x84 + 0xC))->pathCount;
-    u8 *pathBase = byteAddressAdd((u32)(pathIndex * 0xC), (u8 *)((u32)work));
-    ((CmbCardPathPoint *)(pathBase + cardIndex * 0x84 + 0x2C))->position = position;
-    ((CmbCardPathPoint *)(pathBase + cardIndex * 0x84 + 0x2C))->duration = duration;
-    ((CmbCardSlot *)(work + cardIndex * 0x84 + 0xC))->flags |= 8;
-    MEMBER(s8, work + cardIndex * 0x84, CmbCardController, cards[0].pathCount) = fclAddClamped(((CmbCardSlot *)(work + cardIndex * 0x84 + 0xC))->pathCount, 1, 5, 0, 1);
+    s32 pathIndex = ((CmbCardSlot *)(work + cardIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->pathCount;
+    u8 *pathBase = byteAddressAdd((u32)(pathIndex * (s32)sizeof(CmbCardPathPoint)), (u8 *)((u32)work));
+    ((CmbCardPathPoint *)(pathBase + cardIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0].path[0])))->position = position;
+    ((CmbCardPathPoint *)(pathBase + cardIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0].path[0])))->duration = duration;
+    ((CmbCardSlot *)(work + cardIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 8;
+    MEMBER(s8, work + cardIndex * (s32)sizeof(CmbCardSlot), CmbCardController, cards[0].pathCount) = fclAddClamped(((CmbCardSlot *)(work + cardIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->pathCount, 1, 5, 0, 1);
 }
 // Two-card layout: card-layout state machine for two cards (dispatcher phase 1). States: 0 start the slide at frame 0x50, 6 init slot params at 0x73, 7 spawn the effect, 8 wait for it, 9 converge at 0x1EA, 10 clear colour, 11 cue sound at 0x208-0x347, 12 advance. Returns 0 when blocked or skipped by flag 0x58, else 1.
 // FUN_0033FC80
@@ -674,7 +677,7 @@ s32 cmbCardRunTwoCardLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -709,20 +712,20 @@ s32 cmbCardRunTwoCardLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 2) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                slotBase = work + (s32)setupIndex * 0x84;
+                slotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.x + 16.0f;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 16.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x3C);
@@ -753,7 +756,7 @@ s32 cmbCardRunTwoCardLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 2) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(323.0f, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(323.0f, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 slotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(((CmbCardController *)effectSlot)->effectTasks[0].task);
@@ -809,7 +812,7 @@ s32 cmbCardRunThreeCardLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -848,20 +851,20 @@ s32 cmbCardRunThreeCardLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 3) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                slotBase = work + (s32)setupIndex * 0x84;
+                slotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.x + 16.0f;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 16.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x32);
@@ -891,7 +894,7 @@ s32 cmbCardRunThreeCardLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 3) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(323.0f, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(323.0f, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 slotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)slotBase);
@@ -950,7 +953,7 @@ s32 cmbCardRunFourCardLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -994,20 +997,20 @@ s32 cmbCardRunFourCardLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 4) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                slotBase = work + (s32)setupIndex * 0x84;
+                slotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.x + 16.0f;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 16.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x32);
@@ -1037,7 +1040,7 @@ s32 cmbCardRunFourCardLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 4) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(323.0f, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(323.0f, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 slotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)slotBase);
@@ -1095,7 +1098,7 @@ s32 cmbCardRunFiveCardLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -1145,20 +1148,20 @@ s32 cmbCardRunFiveCardLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 5) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                updatedSlotBase = work + (s32)setupIndex * 0x84;
+                updatedSlotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(updatedSlotBase + 0xC))->position.x + 16.0f;
+                coordinate = ((CmbCardSlot *)(updatedSlotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 16.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(updatedSlotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(updatedSlotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x32);
@@ -1188,7 +1191,7 @@ s32 cmbCardRunFiveCardLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 5) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(323.0f, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(323.0f, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 updatedSlotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)updatedSlotBase);
@@ -1245,7 +1248,7 @@ s32 cmbCardRunSixCardLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0 || ((CmbCardController *)work)->cards[5].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0 || ((CmbCardController *)work)->cards[5].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -1302,20 +1305,20 @@ s32 cmbCardRunSixCardLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 6) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                updatedSlotBase = work + (s32)setupIndex * 0x84;
+                updatedSlotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(updatedSlotBase + 0xC))->position.x + 16.0f;
+                coordinate = ((CmbCardSlot *)(updatedSlotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 16.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(updatedSlotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(updatedSlotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x32);
@@ -1345,7 +1348,7 @@ s32 cmbCardRunSixCardLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 6) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(323.0f, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(323.0f, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 updatedSlotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)updatedSlotBase);
@@ -1403,7 +1406,7 @@ s32 cmbCardRunFullLayout(u8 *task) {
 
     work = ((SdkTask *)task)->work;
     controller = (CmbCardController *)work;
-    if (((CmbCardSlot *)(work + 0xC))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0 || ((CmbCardController *)work)->cards[5].flags != 0 || ((CmbCardController *)work)->cards[6].flags != 0 || ((CmbCardController *)work)->cards[7].flags != 0 || ((CmbCardController *)work)->cards[8].flags != 0 || ((CmbCardController *)work)->cards[9].flags != 0 || ((CmbCardController *)work)->cards[10].flags != 0 || ((CmbCardController *)work)->cards[11].flags != 0) {
+    if (((CmbCardSlot *)(work + MEMBER_OFFSET(CmbCardController, cards[0])))->flags != 0 || ((CmbCardController *)work)->cards[1].flags != 0 || ((CmbCardController *)work)->cards[2].flags != 0 || ((CmbCardController *)work)->cards[3].flags != 0 || ((CmbCardController *)work)->cards[4].flags != 0 || ((CmbCardController *)work)->cards[5].flags != 0 || ((CmbCardController *)work)->cards[6].flags != 0 || ((CmbCardController *)work)->cards[7].flags != 0 || ((CmbCardController *)work)->cards[8].flags != 0 || ((CmbCardController *)work)->cards[9].flags != 0 || ((CmbCardController *)work)->cards[10].flags != 0 || ((CmbCardController *)work)->cards[11].flags != 0) {
         return 0;
     }
     if (datGetFlag(0x58) != 0) {
@@ -1469,20 +1472,20 @@ s32 cmbCardRunFullLayout(u8 *task) {
             setupIndex = 0;
             while (setupIndex < 12) {
                 slotBase = sdkTask->work;
-                slotBase += (s32)setupIndex * 0x84;
-                ((CmbCardSlot *)(slotBase + 0xC))->angle = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleStart = 0.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleEnd = -180.0f;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleFrame = 0;
-                ((CmbCardSlot *)(slotBase + 0xC))->angleDuration = 3;
-                ((CmbCardSlot *)(slotBase + 0xC))->flags |= 2;
+                slotBase += (s32)setupIndex * (s32)sizeof(CmbCardSlot);
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angle = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleStart = 0.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleEnd = -180.0f;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleFrame = 0;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->angleDuration = 3;
+                ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->flags |= 2;
                 effectTableBase = work + (s32)setupIndex * 4;
-                slotBase = work + (s32)setupIndex * 0x84;
+                slotBase = work + (s32)setupIndex * (s32)sizeof(CmbCardSlot);
                 effectSlot = effectTableBase + 0x658;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.x + 12.0f;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.x + 12.0f;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.x = coordinate;
-                coordinate = ((CmbCardSlot *)(slotBase + 0xC))->position.y;
+                coordinate = ((CmbCardSlot *)(slotBase + MEMBER_OFFSET(CmbCardController, cards[0])))->position.y;
                 effectWork = (u8 *)cmbCardEffState(*(u8 **)effectSlot);
                 ((CmbCardEffect *)effectWork)->position.y = coordinate;
                 cmbCardEffSetParams(*(u8 **)effectSlot, 0, 0x80, 0x32);
@@ -1520,7 +1523,7 @@ s32 cmbCardRunFullLayout(u8 *task) {
         if (evtGetEventFrame() >= 0x1EA) {
             convergeIndex = 0;
             while (convergeIndex < 12) {
-                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * 0x84 + 0xC))->position, fclMakeVec2(0x143, 217.0f), 3);
+                cmbSetMove(task, convergeIndex, ((CmbCardSlot *)(work + (s32)convergeIndex * (s32)sizeof(CmbCardSlot) + MEMBER_OFFSET(CmbCardController, cards[0])))->position, fclMakeVec2(0x143, 217.0f), 3);
                 effectSlot = work + (s32)convergeIndex * 4;
                 slotBase = effectSlot + 0x658;
                 effectWork = (u8 *)cmbCardEffState(((CmbCardController *)effectSlot)->effectTasks[0].task);
@@ -1721,7 +1724,7 @@ u8 *cmbCardEffTaskCreate(u8 *parent, s32 *texture) {
     s16 colorIndex;
 
     chkmemAllocSiteTag(D_0064A4A0, 0x702);
-    work = D_008873F4[0](1, 0x1B0, 0x40000);
+    work = D_008873F4[0](1, sizeof(CmbCardEffect), 0x40000);
     task = (u8 *)(s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0064A5D0), 0xF, 0, 0, cmbCardEffRenderTask, cmbCardEffDestroy, (u8 *)(work));
     ((CmbCardEffect *)work)->texture = texture;
     ((CmbCardEffect *)work)->flags.value = 0;
@@ -1902,7 +1905,7 @@ u8 *cmbCardEffCreateSprite(u8 *parent, u8 *directory, s8 drawOrder) {
     u8 *work;
 
     chkmemAllocSiteTag(D_0064A4A0, 0x7F5);
-    work = D_008873F4[0](1, 0x70, 0x40000);
+    work = D_008873F4[0](1, sizeof(CmbCardSprite), 0x40000);
     task = (u8 *)(s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0064A5E8), 0xF, 0, 0, cmbCardEffSpriteTaskUpdate, cmbCardEffFreeHandle, (u8 *)(work));
     ((CmbCardSprite *)work)->state = 0;
     ((CmbCardSprite *)work)->drawOrder = drawOrder;

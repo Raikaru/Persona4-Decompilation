@@ -247,7 +247,7 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         func_00440b68((char *)D_0063CA70);
     }
     jtbl_008873EC[0](reader);
-    evtMemAccount(1, -0x40);
+    evtMemAccount(1, -(s32)sizeof(EvtPMReader));
 }
 
 // Creates a 0x40-byte reader with filename ids and table-allocation mode; returns its task handle.
@@ -256,9 +256,9 @@ s32 evtPMFileReaderCreate(s32 eventId, s32 variantId, s32 value, s32 useAllocate
     EvtPMReader *reader;
 
     chkmemAllocSiteTag(D_00748340, 0x52);
-    reader = (EvtPMReader *)D_008873F4[0](1, 0x40, 0x40000);
-    evtMemAccount(1, 0x40);
-    memset(reader, 0, 0x40);
+    reader = (EvtPMReader *)D_008873F4[0](1, sizeof(EvtPMReader), 0x40000);
+    evtMemAccount(1, sizeof(EvtPMReader));
+    memset(reader, 0, sizeof(EvtPMReader));
     reader->eventId = eventId;
     reader->variantId = variantId;
     reader->unk14 = value;
@@ -300,7 +300,7 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
     EvtPMSectionEntry *entry;
     EvtPMFirstRecord *record;
 
-    memset(context, 0, 0x114);
+    memset(context, 0, sizeof(*context));
     if (kwlnTaskIsLinked(task) == 0) {
         kAssertFail((char *)D_0063C970, 0x123);
     }
@@ -316,7 +316,7 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
     reader = (EvtPMReader *)kwlnTaskGetWork((void *)task);
     context->section = (EvtPMSectionHeader *)reader->secondaryTable;
     if (reader->secondaryTable != 0) {
-        context->entries = (EvtPMSectionEntry *)(reader->secondaryTable + 0x20);
+        context->entries = (EvtPMSectionEntry *)(reader->secondaryTable + (s32)sizeof(EvtPMSectionHeader));
     } else {
         context->entries = NULL;
     }
@@ -324,7 +324,7 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
     count = context->section->count;
     for (; entryIndex < count; entryIndex++) {
         entry = context->entries;
-        entry = (EvtPMSectionEntry *)((u32)entry + entryIndex * 16);
+        entry = (EvtPMSectionEntry *)((u32)entry + entryIndex * (s32)sizeof(EvtPMSectionEntry));
         switch (entry->kind) {
         case 0:
             record = (EvtPMFirstRecord *)(reader->secondaryTable + entry->offset);
