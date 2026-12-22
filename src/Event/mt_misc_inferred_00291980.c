@@ -1,4 +1,5 @@
 #include "byte_address_internal.h"
+#include "member_access.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -56,8 +57,8 @@ s32 mtMiscReadSlotValues(u8 *eventWork, s32 slotIndex, s32 *outFlags, s32 *outRe
         return 0;
     }
     slot = byteAddressAdd(slotIndex * 4, eventWork);
-    *outFlags = ((EvtTypeTwoRecords *)(slot + 0x640))->values[0];
-    *outResourceId = (u16)((EvtTypeTwoRecords *)(byteAddressAdd(slotIndex * 2, eventWork) + 0x640))->ids[0];
-    return ((EvtTypeTwoRecords *)(slot + 0x640))->data[0];
+    *outFlags = ((EvtTypeTwoRecords *)(slot + MEMBER_OFFSET(EvtEventWork, typeTwoRecords)))->values[0];
+    *outResourceId = (u16)((EvtTypeTwoRecords *)(byteAddressAdd(slotIndex * 2, eventWork) + MEMBER_OFFSET(EvtEventWork, typeTwoRecords)))->ids[0];
+    return ((EvtTypeTwoRecords *)(slot + MEMBER_OFFSET(EvtEventWork, typeTwoRecords)))->data[0];
 }
 

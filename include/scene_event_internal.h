@@ -373,7 +373,8 @@ struct EvtEventWork {
     u8 pad528[0x5D0 - 0x528];
     s32 effectTable;          /* +0x5D0: effect table handle */
     s32 busy;                 /* +0x5D4: nonzero while the event is busy */
-    u8 unk5D8[0xA0];
+    EvtTypeOneRecords typeOneRecords; /* +0x5D8: ten type-1 resource entries */
+    EvtTypeTwoRecords typeTwoRecords; /* +0x640: five type-2 resource entries */
     union {
         u8 messageWindow[0x4C]; /* +0x678: original byte-addressed window API */
         struct {

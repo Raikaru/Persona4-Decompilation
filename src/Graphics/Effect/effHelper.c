@@ -72,11 +72,11 @@ void *EffHelperCreate(void *source)
 
     chkmemAllocSiteTag(D_007144F8, 0x1D);
     allocSlot = jtbl_008873E8;
-    work = (EffHlpWork *)(*allocSlot)(0xA4, 0x40000);
+    work = (EffHlpWork *)(*allocSlot)(sizeof(*work), 0x40000);
     if (work == NULL) {
         kAssertFail(D_007144F8, 0x1E);
     }
-    memset(work, 0, 0xA4);
+    memset(work, 0, sizeof(*work));
     work->lastTex = -1;
     work->alpha = 1.0f;
     __asm__ volatile ("sqc2 vf0, 0(%0)" : : "r"(work) : "memory");
@@ -91,7 +91,7 @@ void *EffHelperCreate(void *source)
     switch (((EffHelperSource *)source)->id) {
     case 0:
         headerBytes = 0x70;
-        memcpy(&work->data, sourceData, 0x68);
+        memcpy(&work->data, sourceData, sizeof(work->data));
         break;
     default:
         kAssertFail(D_007144F8, 0x38);
@@ -119,7 +119,7 @@ void *EffHelperCreate(void *source)
             kAssertFail(D_007144F8, 0x53);
         }
         {
-            u32 bytes = work->count * 4;
+            u32 bytes = work->count * sizeof(*work->list);
             chkmemAllocSiteTag(D_007144F8, 0x57);
             work->listAlloc = (*allocSlot)(bytes, 0x40000);
         }
@@ -160,7 +160,7 @@ void *EffHelperClone(void *source)
     EffHlpWork *work;
 
     work = EffHelperCreate(NULL);
-    memcpy(&work->data, &((EffHlpWork *)source)->data, 0x68);
+    memcpy(&work->data, &((EffHlpWork *)source)->data, sizeof(work->data));
     EffHelperRebindModel(work, (EffHlpWork *)source);
     return work;
 }
@@ -199,7 +199,7 @@ void EffHelperRebindModel(EffHlpWork *work, EffHlpWork *src)
             (*jtbl_008873EC)(work->listAlloc);
         }
         {
-            u32 bytes = work->count * 4;
+            u32 bytes = work->count * sizeof(*work->list);
             chkmemAllocSiteTag(D_007144F8, 0xCB);
             work->listAlloc = (*jtbl_008873E8)(bytes, 0x40000);
         }
