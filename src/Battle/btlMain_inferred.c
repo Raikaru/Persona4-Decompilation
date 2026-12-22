@@ -152,7 +152,7 @@ u8 *btlColorBlendPacketCreate(s32 targetColor, s32 duration) {
     u8 *packet = btlPacketAlloc(0x608, 0x10);
     u8 *work;
 
-    *(void (**)(void))&((BtlPacket *)packet)->updateFunc = (void (*)(void))btlColorBlendPacketUpdate;
+    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = (BtlPacketFunc)btlColorBlendPacketUpdate;
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((ColorBlendWork *)work)->targetPacked = targetColor;
     *(s32 *)&((ColorBlendWork *)work)->frames = duration;
@@ -265,7 +265,7 @@ u8 *btlQuatMatrixPacketCreate(f32 *rotation, s32 duration) {
     u8 *packet = btlPacketAlloc(0x60A, 0x28);
     f32 *work;
 
-    *(void (**)(void))&((BtlPacket *)packet)->updateFunc = (void (*)(void))btlQuatMatrixPacketUpdate;
+    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = (BtlPacketFunc)btlQuatMatrixPacketUpdate;
     work = (f32 *)((BtlPacket *)packet)->workData;
     value = *(struct F4 *)rotation;
     *(struct F4 *)work = value;

@@ -134,7 +134,7 @@ void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void 
     centerY = base.v[1] + (f32)offsetY;
     negSine = -sine;
     while (i < count) {
-        position = (const PrimPoint *)((const u8 *)positions + i * sizeof(PrimPoint));
+        position = &((const PrimPoint *)positions)[i];
         x = position->v[0] - centerX;
         y = position->v[1] - centerY;
         x *= scaleX;
@@ -163,7 +163,7 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
     PrimVertex *out;
     PrimVertex *vertex;
     u8 *color;
-    u8 *position;
+    PrimPoint *position;
     f32 z;
     f32 inv;
     u32 i;
@@ -185,10 +185,10 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
     inv = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     z = D_008872F8[0] - depth;
     for (k = 0; k < (u32)count; k++) {
-        position = positions + k * 8;
+        position = &((PrimPoint *)positions)[k];
         vertex = &out[k];
-        vertex->x = ((PrimPoint *)position)->v[0];
-        vertex->y = ((PrimPoint *)position)->v[1];
+        vertex->x = position->v[0];
+        vertex->y = position->v[1];
         vertex->z = z;
         color = colors + k * 4;
         vertex->color[0] = (f32)(u32)color[0];
