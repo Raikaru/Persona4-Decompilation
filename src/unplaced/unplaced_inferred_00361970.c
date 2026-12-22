@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "member_access.h"
 #include "type.h"
+#include "sdk_list_state.h"
 #include "operand_order_internal.h"
 #include "message_frame_internal.h"
 #include "primitive_point_buffer.h"
@@ -16,14 +17,6 @@ typedef struct CmpPartyRowMotion {
     s16 frame, duration;
 } CmpPartyRowMotion;
 
-/* sdkListState.c clears 0x2C bytes; these outputs are read as low halfwords. */
-typedef struct SdkListState {
-    u8 pad0[0x24];
-    s16 cursor;
-    u8 pad26[2];
-    s16 scroll;
-    u8 pad2A[2];
-} SdkListState;
 extern void radarAnimateValue(u8 *work, s16 frame, s32 mode);
 extern s32 nLineIsIdle(void);
 extern u32 datGetFlag(s32 bit);
@@ -470,7 +463,7 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
             sdkListStateConfigure(query, 3, 3, ((RadarMenuWork *)work)->selectedHeader, 0);
             sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0, 0);
             if (sdkListStateHandleInput(query) != 0) {
-                selection = ((SdkListState *)query)->cursor;
+                selection = ((SdkListState *)query)->cursorLow;
                 cmpSystemSetSelection(work, 0, selection);
                 sdkSndStartStream(0, 1, 0, 0);
             }
@@ -506,9 +499,9 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
                           ((RadarMenuWork *)work)->selectedRow, ((RadarMenuWork *)(work))->topRow);
             sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0x2000, 0x8000);
             if ((inputResult = sdkListStateHandleInput(query)) > 0) {
-                selection = ((SdkListState *)query)->cursor;
+                selection = ((SdkListState *)query)->cursorLow;
                 cmpSystemSetSelection(work, 1, selection);
-                selection = ((SdkListState *)query)->scroll;
+                selection = ((SdkListState *)query)->scrollLow;
                 cmpSystemSetSelection(work, 2, selection);
                 if (MEMBER(s16, work, RadarMenuWork, topRow) != ((RadarMenuWork *)work)->previousTopRow) {
                     radarResetSlideDirection(work);

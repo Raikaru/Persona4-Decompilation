@@ -7,6 +7,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "sdk_list_state.h"
 #include "member_access.h"
 #include "sdk_snd_internal.h"
 #include "shd_misc_internal.h"
@@ -97,7 +98,6 @@ typedef struct {
 } RadarPositionWords;
 
 /* Partial layout: field widths and offsets are established by the accesses below. */
-typedef struct { u8 pad0[0x24]; s32 row, page; } SdkListState;
 typedef struct { s16 item, count; } RadarItemEntry;
 typedef struct { s16 leadSlot; u16 skill; u8 pad4[6]; u16 label; } RadarSkillEntry;
 
@@ -663,8 +663,8 @@ s32 radarItemMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 6, ((RadarItemMenuWork *)(work))->itemCount, ((RadarItemMenuWork *)(work))->unk22, ((RadarItemMenuWork *)(work))->unk24);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
             if ((listResult = sdkListStateHandleInput(listState)) > 0) {
-                radarPushHistoryValue((s32)work, 0, ((SdkListState *)listState)->row);
-                radarPushHistoryValue((s32)work, 1, ((SdkListState *)listState)->page);
+                radarPushHistoryValue((s32)work, 0, ((SdkListState *)listState)->cursor);
+                radarPushHistoryValue((s32)work, 1, ((SdkListState *)listState)->scroll);
                 if (itemMenu->unk24 != ((RadarItemMenuWork *)(work))->unk2A) {
                     radarResetIndicator(work);
                 }
@@ -698,7 +698,7 @@ s32 radarItemMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 4, ((RadarItemMenuWork *)(work))->unk3C, ((RadarItemMenuWork *)(work))->unk26, 0);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0, 0);
             if (sdkListStateHandleInput(listState) != 0) {
-                radarPushHistoryValue((s32)work, 2, ((SdkListState *)listState)->row);
+                radarPushHistoryValue((s32)work, 2, ((SdkListState *)listState)->cursor);
                 radarPushSlotState(work);
                 sdkSndStartStream(0, 1, 0, 0);
             }
@@ -758,8 +758,8 @@ s32 radarItemMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 6, ((RadarItemMenuWork *)(work))->itemCount, ((RadarItemMenuWork *)(work))->unk22, ((RadarItemMenuWork *)(work))->unk24);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
             if ((alternateListResult = sdkListStateHandleInput(listState)) > 0) {
-                radarPushHistoryValue((s32)work, 0, ((SdkListState *)listState)->row);
-                radarPushHistoryValue((s32)work, 1, ((SdkListState *)listState)->page);
+                radarPushHistoryValue((s32)work, 0, ((SdkListState *)listState)->cursor);
+                radarPushHistoryValue((s32)work, 1, ((SdkListState *)listState)->scroll);
                 if (itemMenu->unk24 != ((RadarItemMenuWork *)(work))->unk2A) {
                     radarResetIndicator(work);
                 }
@@ -911,7 +911,7 @@ s32 radarTransferMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 sdkListStateConfigure(listState, 8, ((RadarEquipmentMenuWork *)(work))->unk48, ((RadarEquipmentMenuWork *)(work))->unk28, 0);
                 sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0, 0);
                 if (sdkListStateHandleInput(listState) != 0) {
-                    cmpEquipSetSelection(work, 0, ((SdkListState *)listState)->row);
+                    cmpEquipSetSelection(work, 0, ((SdkListState *)listState)->cursor);
                     sdkSndStartStream(0, 1, 0, 0);
                 }
             }
@@ -943,7 +943,7 @@ s32 radarTransferMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 3, 3, ((RadarEquipmentMenuWork *)(work))->unk2A, 0);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0, 0);
             if (sdkListStateHandleInput(listState) != 0) {
-                cmpEquipSetSelection(work, 1, ((SdkListState *)listState)->row);
+                cmpEquipSetSelection(work, 1, ((SdkListState *)listState)->cursor);
                 sdkSndStartStream(0, 1, 0, 0);
             }
         }
@@ -988,8 +988,8 @@ s32 radarTransferMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 sdkListStateConfigure(listState, 5, ((RadarEquipmentMenuWork *)(work))->equipmentItemCount, ((RadarEquipmentMenuWork *)(work))->unk2E, ((RadarEquipmentMenuWork *)(work))->unk2C);
                 sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
                 if ((listResult = sdkListStateHandleInput(listState)) > 0) {
-                    cmpEquipSetSelection(work, 2, ((SdkListState *)listState)->page);
-                    cmpEquipSetSelection(work, 3, ((SdkListState *)listState)->row);
+                    cmpEquipSetSelection(work, 2, ((SdkListState *)listState)->scroll);
+                    cmpEquipSetSelection(work, 3, ((SdkListState *)listState)->cursor);
                     if (equipmentMenu->unk2C != ((RadarEquipmentMenuWork *)(work))->unk34) {
                         radarResetLayout(work);
                     }
@@ -1021,8 +1021,8 @@ s32 radarTransferMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 5, ((RadarEquipmentMenuWork *)(work))->equipmentItemCount, ((RadarEquipmentMenuWork *)(work))->unk2E, ((RadarEquipmentMenuWork *)(work))->unk2C);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
             if ((alternateListResult = sdkListStateHandleInput(listState)) > 0) {
-                cmpEquipSetSelection(work, 2, ((SdkListState *)listState)->page);
-                cmpEquipSetSelection(work, 3, ((SdkListState *)listState)->row);
+                cmpEquipSetSelection(work, 2, ((SdkListState *)listState)->scroll);
+                cmpEquipSetSelection(work, 3, ((SdkListState *)listState)->cursor);
                 if (equipmentMenu->unk2C != ((RadarEquipmentMenuWork *)(work))->unk34) {
                     radarResetLayout(work);
                 }
@@ -1169,7 +1169,7 @@ s32 radarBeginPickList(u8 *work, s32 *state) {
     sdkListStateSetSecondaryMasks(listState, 8, 4, 0, 0);
     listResult = sdkListStateHandleInput(listState);
     if (listResult > 0) {
-        cmpEquipSetSelection(work, 0, ((SdkListState *)listState)->row);
+        cmpEquipSetSelection(work, 0, ((SdkListState *)listState)->cursor);
         cmpEquipSetSelection(work, 3, 0);
         cmpEquipSetSelection(work, 2, 0);
         cmpEquipBuildItemList(work);
@@ -1373,7 +1373,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 sdkListStateConfigure(listState, 8, ((RadarPersonaMenuWork *)(work))->unk34, ((RadarPersonaMenuWork *)(work))->unk50, 0);
                 sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0, 0);
                 if (sdkListStateHandleInput(listState) != 0) {
-                    cmpPersonaSetSelection(work, 0, ((SdkListState *)listState)->row);
+                    cmpPersonaSetSelection(work, 0, ((SdkListState *)listState)->cursor);
                     datScreenWipeSetTextureId(((RadarPersonaMenuWork *)(work))->screenWipe, ((RadarPersonaMenuWork *)((u8 *)((u8 *)(personaMenu->unk50 * 2) + (u32)work)))->characters[0]);
                     sdkSndStartStream(0, 1, 0, 0);
                 }
@@ -1427,7 +1427,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 0xC, ((RadarPersonaMenuWork *)(work))->unk4E, ((RadarPersonaMenuWork *)(work))->unk52, 0);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
             if (sdkListStateHandleInput(listState) != 0) {
-                cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->row);
+                cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->cursor);
                 cmpPersonaResetRosterCursor(work);
                 shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, 1U, (u32)datPersonaRosterSlot(personaMenu->unk52), 0);
                 sdkSndStartStream(0, 1, 0, 0);
@@ -1615,7 +1615,7 @@ void radarBeginRecipientPick(u8 *work, s32 *state) {
     sdkListStateSetSecondaryMasks(listState, 8, 4, 0, 0);
     listResult = sdkListStateHandleInput(listState);
     if (listResult > 0) {
-        cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->row);
+        cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->cursor);
         *state = 8;
         if (listResult == 1) {
             shdPersonaBeginDisplay(((RadarPersonaMenuWork *)(work))->personaDisplay, 1, (s32)datPersonaRosterSlot(personaMenu->unk52), 0);
@@ -1643,9 +1643,9 @@ s32 radarBeginCharacterPick(u8 *work, s32 *state) {
     sdkListStateSetSecondaryMasks(listState, 8, 4, 0, 0);
     listResult = sdkListStateHandleInput(listState);
     if (listResult > 0) {
-        cmpPersonaSetSelection(work, 0, ((SdkListState *)(listState))->row);
+        cmpPersonaSetSelection(work, 0, ((SdkListState *)(listState))->cursor);
         *state = 0xB;
-        characterId = character = ((RadarPersonaMenuWork *)(byteAddressAdd(MEMBER(s32, listState, SdkListState, row) * sizeof(u16), work)))->characters[0];
+        characterId = character = ((RadarPersonaMenuWork *)(byteAddressAdd(MEMBER(s32, listState, SdkListState, cursor) * sizeof(u16), work)))->characters[0];
         if (listResult == 1) {
             shdPersonaBeginDisplay(((RadarPersonaMenuWork *)work)->personaDisplay, characterId, (s32)datPersonaGetRecord(character), 0);
         } else if (listResult == 2) {
@@ -1753,7 +1753,7 @@ s32 radarRecipientMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 sdkListStateConfigure(query, 4, ((RadarSkillMenuWork *)(work))->unkFC, characterRow, 0);
                 sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0, 0);
                 if ((s32)(sdkListStateHandleInput(query)) != (s32)(0)) {
-                    cmpSkillSetSelection((s16 *)work, 0, ((SdkListState *)query)->row);
+                    cmpSkillSetSelection((s16 *)work, 0, ((SdkListState *)query)->cursor);
                     cmpSkillBuildAbilityList(work);
                     cmpSkillSetPartyCursorMotion(work);
                     sdkSndStartStream(0, 1, 0, 0);
@@ -1787,8 +1787,8 @@ s32 radarRecipientMenuUpdate(u32 *state, s32 *active, u8 *work) {
                     sdkListStateConfigure(query, 6, ((RadarSkillMenuWork *)(work))->unk580, skillRow, skillPage);
                     sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0x2000, 0x8000);
                     if ((queryResult = sdkListStateHandleInput(query)) > 0) {
-                        cmpSkillSetSelection((s16 *)work, 1, ((SdkListState *)query)->row);
-                        cmpSkillSetSelection((s16 *)work, 2, ((SdkListState *)query)->page);
+                        cmpSkillSetSelection((s16 *)work, 1, ((SdkListState *)query)->cursor);
+                        cmpSkillSetSelection((s16 *)work, 2, ((SdkListState *)query)->scroll);
                         if (skillMenu->unk60 != ((RadarSkillMenuWork *)(work))->unkAC) {
                             cmpSkillLayoutScrollRows(work);
                         }
@@ -1834,7 +1834,7 @@ s32 radarRecipientMenuUpdate(u32 *state, s32 *active, u8 *work) {
                     sdkListStateConfigure(query, 4, ((RadarSkillMenuWork *)(work))->unkFC, recipientRow, 0);
                     sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0, 0);
                     if ((s32)(sdkListStateHandleInput(query)) != (s32)(0)) {
-                        cmpSkillSetSelection((s16 *)work, 3, ((SdkListState *)query)->row);
+                        cmpSkillSetSelection((s16 *)work, 3, ((SdkListState *)query)->cursor);
                         cmpSkillSetScrollCursorMotion(work);
                         sdkSndStartStream(0, 1, 0, 0);
                     }
@@ -1904,8 +1904,8 @@ s32 radarRecipientMenuUpdate(u32 *state, s32 *active, u8 *work) {
                     sdkListStateConfigure(query, 6, ((RadarSkillMenuWork *)(work))->unk580, skillRow, skillPage);
                     sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0x2000, 0x8000);
                     if ((alternateQueryResult = sdkListStateHandleInput(query)) > 0) {
-                        cmpSkillSetSelection((s16 *)work, 1, ((SdkListState *)query)->row);
-                        cmpSkillSetSelection((s16 *)work, 2, ((SdkListState *)query)->page);
+                        cmpSkillSetSelection((s16 *)work, 1, ((SdkListState *)query)->cursor);
+                        cmpSkillSetSelection((s16 *)work, 2, ((SdkListState *)query)->scroll);
                         if (skillMenu->unk60 != ((RadarSkillMenuWork *)(work))->unkAC) {
                             cmpSkillLayoutScrollRows(work);
                         }

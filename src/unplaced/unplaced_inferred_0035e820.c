@@ -3,6 +3,7 @@
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "sdk_list_state.h"
 #include "byte_address_internal.h"
 #include "scr_internal.h"
 #include "sdk_snd_internal.h"
@@ -55,11 +56,6 @@ typedef struct CmpConfigWork {
     s32 selected;
 } CmpConfigWork;
 
-/* sdkListState.c initializes this state and publishes cursor and scroll here. */
-typedef struct SdkListState {
-    u8 pad0[0x24];
-    s32 cursor, scroll;
-} SdkListState;
 extern void (*D_008873EC[])(void *);
 extern void sdkSpriteFreeNode(void *node);
 extern void datScreenWipeSetTextureId(u8 *task, u16 textureId);

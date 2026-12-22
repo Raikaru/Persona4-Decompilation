@@ -77,11 +77,11 @@ u8 *mdlEffectCreatePrimitiveRecord(u8 *source)
 code1_0048_84570_after_check:
     kind = ((MdlEffectPrimitiveRecord *)source)->kind;
     chkmemAllocSiteTag(D_00713470, 0x21);
-    record = jtbl_008873E8[0](0x2C, 0x40000);
+    record = jtbl_008873E8[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
     if (record == NULL) {
         kAssertFail(D_00713470, 0x22);
     }
-    memset(record, 0, 0x2C);
+    memset(record, 0, sizeof(MdlEffectPrimitiveRecord));
     primitive = (MdlEffectPrimitiveRecord *)record;
     ((MdlEffectPrimitiveRecord *)record)->tag.signedValue = 0xD2;
     primitive->kind = kind;

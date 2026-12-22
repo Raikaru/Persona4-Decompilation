@@ -249,7 +249,7 @@ s32 sdkListStateRepeatForward(u8 *state) {
     if ((offset + visibleCount) >= count) {
         goto zero;
     }
-    nextOffset = offset + ((SdkListState *)state)->unk1C;
+    nextOffset = offset + ((SdkListState *)state)->repeatStep;
     listState->scroll = nextOffset;
     reloadedVisibleCount = listState->visibleRows;
     reloadedCount = listState->itemCount;
@@ -280,7 +280,7 @@ s32 sdkListStateRepeatBack(u8 *state) {
     if (offset <= 0) {
         goto zero;
     }
-    nextOffset = offset - ((SdkListState *)state)->unk1C;
+    nextOffset = offset - ((SdkListState *)state)->repeatStep;
     listState->scroll = nextOffset;
     if (nextOffset >= 0) {
         goto one;

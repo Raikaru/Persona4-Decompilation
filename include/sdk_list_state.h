@@ -16,10 +16,12 @@ typedef struct SdkListState {
     u16 secondaryRepeatBack;
     s32 visibleRows;
     s32 reservedRows;
-    s32 unk1C;
+    s32 repeatStep; /* Repeat forwards/backwards move scroll by this many rows. */
     s32 itemCount;
-    s32 cursor;
-    s32 scroll;
+    /* A few menu callers consume the low signed halfwords, preserving EE loads. */
+    union { s32 cursor; struct { s16 cursorLow; u8 cursorHigh[2]; }; };
+    union { s32 scroll; struct { s16 scrollLow; u8 scrollHigh[2]; }; };
 } SdkListState;
+typedef char SdkListStateSize[sizeof(SdkListState) == 0x2C ? 1 : -1];
 
 #endif
