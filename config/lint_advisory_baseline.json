@@ -62,7 +62,7 @@
     "H011": 8
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Battle/btlCamera.c": {
     "H011": 5
@@ -365,7 +365,7 @@
     "H011": 1
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 14
+    "H011": 13
   },
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
@@ -539,7 +539,7 @@
     "H011": 3
   },
   "src/Graphics/Model/mdlFile_inferred_0047ea40.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Graphics/Model/mdlManager.c": {
     "H003": 4,
@@ -949,9 +949,6 @@
   "src/cmmScript.c": {
     "H003": 1,
     "H011": 37
-  },
-  "src/comuTimerSequence_inferred_00250ad0.c": {
-    "H011": 1
   },
   "src/comuTimerSequence_inferred_002519e0.c": {
     "H011": 5

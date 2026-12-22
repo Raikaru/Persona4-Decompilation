@@ -1,3 +1,4 @@
+#include "sdk_snd_internal.h"
 #include "fade_transition_internal.h"
 #include "h_cdvd.h"
 /* Original translation unit y_fclItemShopDraw.c (from __FILE__ assert strings). */
@@ -175,7 +176,6 @@ extern f32 iGpffff851c;
 extern f32 iGpffff84cc;
 extern f32 D_0064A210[];
 extern f32 D_0064A218[];
-extern void sdkSndStartStream(s32, s32, s32, s32);
 extern s32 nmMesWindowGetSlotState(s8 index);
 extern void fclAddMoney(s32 value);
 void fclItemShopDrawList(u8 *shopTask);

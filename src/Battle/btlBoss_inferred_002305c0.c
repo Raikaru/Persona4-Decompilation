@@ -1,3 +1,4 @@
+#include "sdk_snd_source_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "type.h"
@@ -13,7 +14,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffa5f0;
 extern void sdkSndResetChannel(s32 value, s32 option);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern void sdkSndStartMonoBuffer(s32 channelIndex, s32 source, s32 sourceSize);
 extern s32 btlBossLoadEndBgmStep(u8 *work);
 
 extern s32 btlCurrentUnitId(void);

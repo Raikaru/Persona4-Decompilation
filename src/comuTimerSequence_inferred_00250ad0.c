@@ -1,3 +1,4 @@
+#include "sdk_snd_channel_internal.h"
 #include "operand_order_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "include_asm.h"
@@ -6,7 +7,6 @@
 #include "effect_instance_internal.h"
 
 extern s32 D_006367C0[];
-extern void sdkSndStartChannel(s32 channelIndex, const char *path);
 extern void memset(void *input, s32 secondInput, s32 thirdInput);
 extern s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card);
 extern s16 D_00636A40[];
