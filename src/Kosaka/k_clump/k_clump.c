@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "Kosaka/k_clump_material_query_internal.h"
 #include "rw_object_internal.h"
 #include "rw_texture_internal.h"
@@ -414,7 +415,7 @@ void K_Clump_GetIntUsrDataAt(KClumpIntPropertyResult* result, void* object, cons
     void* material;
 
     geometry = ((RwObject *)object)->parent;
-    memset(&context, 0, 0x54);
+    memset(&context, 0, sizeof(context));
     strcpy(context.nameCopy, name);
     context.targetIndex = index;
     for (resourceIndex = 0; resourceIndex < func_003bcf10(geometry); resourceIndex++)
@@ -619,7 +620,7 @@ struct RwTexture *K_Clump_AppendTextureName(struct RwTexture *texture, void *lis
     textureBytes = (u8*)texture;
     listHead = (u32**)list;
 
-    resource = func_003ef650(func_003ef6d0(), textureBytes + 0x10);
+    resource = func_003ef650(func_003ef6d0(), textureBytes + MEMBER_OFFSET(RwTexture, name));
     if (resource != NULL)
     {
         (((RwTexture *)resource)->refCount)++;
@@ -628,11 +629,11 @@ struct RwTexture *K_Clump_AppendTextureName(struct RwTexture *texture, void *lis
     {
         func_003ef5b0(func_003ef6d0(), (s32)textureBytes);
     }
-    resource = func_003ef650(func_003ef6d0(), textureBytes + 0x10);
-    func_00440b68(D_00712620, resource + 0x10, (u8)((RwTexture *)resource)->filterAddressing, ((RwTexture *)resource)->refCount);
+    resource = func_003ef650(func_003ef6d0(), textureBytes + MEMBER_OFFSET(RwTexture, name));
+    func_00440b68(D_00712620, resource + MEMBER_OFFSET(RwTexture, name), (u8)((RwTexture *)resource)->filterAddressing, ((RwTexture *)resource)->refCount);
     chkmemAllocSiteTag(D_00712640, 0x97);
-    work = (char*)D_008873F4[0](1, 0x44, 0x40000);
-    strcpy(work, (const char*)(textureBytes + 0x10));
+    work = (char*)D_008873F4[0](1, sizeof(KClumpTextureName), 0x40000);
+    strcpy(work, (const char*)(textureBytes + MEMBER_OFFSET(RwTexture, name)));
     if (*listHead == NULL)
     {
         *listHead = (u32*)work;
@@ -640,11 +641,11 @@ struct RwTexture *K_Clump_AppendTextureName(struct RwTexture *texture, void *lis
     else
     {
         current = (u8*)*listHead;
-        next = (u32**)(current + 0x40);
+        next = (u32**)(current + MEMBER_OFFSET(KClumpTextureName, next));
         while (*next != NULL)
         {
             current = (u8*)*next;
-            next = (u32**)(current + 0x40);
+            next = (u32**)(current + MEMBER_OFFSET(KClumpTextureName, next));
         }
         *next = (u32*)work;
     }

@@ -1,3 +1,4 @@
+#include "admini_exit_test_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "type.h"
@@ -114,7 +115,6 @@ extern void H_Cdvd_FileContextSlot(void);
 extern void H_Cdvd_FileContextFree(void);
 extern void H_Cdvd_SlotRead(void);
 extern void H_Cdvd_SlotWrite(void);
-extern void adminiSeqExitTest(void);
 extern void H_Cdvd_SlotSeek(void);
 extern u8 *H_Cdvd_FileContextPath(void);
 extern u8 D_00711800[];

@@ -1,3 +1,4 @@
+#include "ed_scroll_hold_internal.h"
 #include "type.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -21,7 +22,6 @@ extern f32 fGpffff84fc;
 extern f32 fGpffff8500;
 extern s32 iGpffffa9ec;
 
-extern u32 edScrollShortHoldEnabled(void);
 extern u32 edResGetStream(void);
 extern s32 strlen(const char *text);
 extern void strncpy(void *dst, const void *src, s32 size);
