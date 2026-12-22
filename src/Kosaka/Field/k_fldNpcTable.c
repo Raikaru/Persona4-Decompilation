@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit k_fldNpcTable.c (from __FILE__ assert strings). */
@@ -49,7 +50,6 @@ extern s32 H_Cdvd_FileExists(void *path);
 extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern void H_Cdvd_Destroy(void *cdvd);
 extern void func_00440b68(char *context, const char *file, s32 line, ...);
-extern u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern u8 *gMtScene;
 extern char D_00762F20;
 extern char D_005F0790[];
@@ -91,7 +91,7 @@ s32 NpcTable_RequestSceneTable(void)
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x68);
-    return (s32)H_Cdvd_AcquireDirectory(filePath, 0);
+    return (s32)H_Cdvd_AcquireDirectory((u8 *)(filePath), 0);
 ret1:
     return 1;
 }
@@ -268,7 +268,7 @@ s32 NpcTable_RequestSecondaryTable(void)
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x140);
-    return (s32)H_Cdvd_AcquireDirectory(filePath, 0);
+    return (s32)H_Cdvd_AcquireDirectory((u8 *)(filePath), 0);
 ret1:
     return 1;
 }
@@ -352,7 +352,7 @@ s32 NpcTable_RequestFixedTable(void)
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x1A2);
-    return (s32)H_Cdvd_AcquireDirectory(filePath, 0);
+    return (s32)H_Cdvd_AcquireDirectory((u8 *)(filePath), 0);
 }
 
 /* Copy the fixed table and count its 0xFFFF section markers at 0x84-byte intervals. */
@@ -403,7 +403,7 @@ void NpcTable_RequestBlockTable(u8 *block, s32 blockIndex)
     sprintf(filePath, D_005F0850, blockIndex);
     if (H_Cdvd_FileExists(filePath) != 0) {
         func_00440b68(&D_00762F20, D_005F07C0, 0x1DF);
-        ((FldNpcBlockTable *)block)->request = (HCdvd *)H_Cdvd_AcquireDirectory(filePath, 1);
+        ((FldNpcBlockTable *)block)->request = (HCdvd *)H_Cdvd_AcquireDirectory((u8 *)(filePath), 1);
     }
 }
 

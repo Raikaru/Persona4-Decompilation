@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd_internal.h"
 #include "kwln_task_internal.h"
 #include "include_asm.h"
@@ -48,7 +49,6 @@ extern s32 func_00428550(const char *);
 extern s32 func_00428780(s32, void *);
 extern s32 atoi(const char *);
 extern void strcat(void *, const char *);
-extern u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern void H_Cdvd_ReadSync(void *cdvd);
 extern void func_003c0700(void *);
 
@@ -204,7 +204,7 @@ s32 K_Clump_LoadDirUpdate(u8 *task)
         break;
     case 2:
         func_00440b68(&iGpffffa080, D_005F6500, 0xEB);
-        work->field_450 = H_Cdvd_AcquireDirectory(work->path, 0);
+        work->field_450 = H_Cdvd_AcquireDirectory((u8 *)(work->path), 0);
         H_Cdvd_ReadSync(work->field_450);
         strcpy(local.buffer, D_005F6570);
         fileName = work->path;

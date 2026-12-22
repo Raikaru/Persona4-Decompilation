@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
@@ -17,7 +18,6 @@ extern void strcpy(void *, const char *);
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern s32 H_Cdvd_FileExists(void *);
 extern void func_00440b68(char *, const char *, s32 , ...);
-extern u8 *H_Cdvd_AcquireDirectory(void *, s32 );
 extern char D_005F1218[];
 extern char D_005F1230[];
 extern char D_005F1248[];
@@ -57,7 +57,7 @@ s32 FldEnemyOpenTable(void)
         return 0;
     }
     func_00440b68((char *)&iGpffff9f08, D_005F1248, 0x69);
-    return (s32)H_Cdvd_AcquireDirectory(path, 0);
+    return (s32)H_Cdvd_AcquireDirectory((u8 *)(path), 0);
 }
 
 #pragma push

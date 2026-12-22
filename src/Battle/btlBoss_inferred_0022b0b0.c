@@ -227,7 +227,7 @@ extern s32 btlEncounterWaitIdle(s64 *actionUid);
 #pragma pop
 /* Fade the battle BGM over 45 frames and complete this sequence packet. */
 // FUN_0022B0B0
-s32 btlEncounterSetState2D(void)
+s32 btlBossFadeOutBgm(void)
 {
     btlSoundFadeOutBgm(0x2D);
     return 1;
@@ -235,7 +235,7 @@ s32 btlEncounterSetState2D(void)
 
 // Play the cue when battle flag 0x40 is set.
 // FUN_0022B0E0
-s32 btlEncounterPlayCueIfFlag40(void)
+s32 btlBossPlayTransitionCue(void)
 {
     if (((BtlBattleState *)DAT_0076449c)->flags & 0x40) {
         sdkSndPlayCue(6, 1);
@@ -271,7 +271,7 @@ void btlActionRunFormationSequence(u8 *action)
     ((BtlPacket *)anchor)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(anchor, 1);
 
-    packet = btlPacketAllocZeroed((void *)btlEncounterSetState2D, action);
+    packet = btlPacketAllocZeroed((void *)btlBossFadeOutBgm, action);
     ((BtlPacket *)packet)->dependencyKind = 4;
     ((BtlPacket *)packet)->dependencyUID = ((BtlPacket *)anchor)->uid;
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
@@ -361,7 +361,7 @@ void btlActionRunFormationSequence(u8 *action)
     ((BtlPacket *)anchor)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(anchor, 1);
 
-    packet = btlPacketAllocZeroed((void *)btlEncounterPlayCueIfFlag40, action);
+    packet = btlPacketAllocZeroed((void *)btlBossPlayTransitionCue, action);
     ((BtlPacket *)packet)->dependencyKind = 4;
     ((BtlPacket *)packet)->dependencyUID = ((BtlPacket *)anchor)->uid;
     ((BtlPacket *)packet)->delay = 1;

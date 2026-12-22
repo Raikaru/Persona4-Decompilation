@@ -842,7 +842,7 @@ s64 smapCellKind(u8 cellFlags) {
 
 // FUN_002ADD10
 void smapSetPrimitiveState(s32 unused, u8 *work) {
-    D_00887304[0](0xE, work + 0xB4);
+    D_00887304[0](0xE, work + MEMBER_OFFSET(SMapWork, renderState));
     D_00887300[0](0xE, 0);
 }
 

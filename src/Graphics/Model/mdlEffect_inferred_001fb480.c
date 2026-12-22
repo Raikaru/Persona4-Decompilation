@@ -100,8 +100,7 @@ extern s32 btlVoiceIdPacketUpdate(u8 *context);
 void mdlEffectDrawScreenTexture(f32 scale, u8 *color, s32 blendMode, s32 testMode, u8 *textureFilter)
 {
     struct {
-        u8 packet[0xF0];
-        u8 pad[0x10];
+        u8 packet[sizeof(MdlEffectScreenVertex) * 4];
     } work;
     f32 sx;
     f32 sy;

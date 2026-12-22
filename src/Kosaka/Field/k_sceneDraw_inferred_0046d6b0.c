@@ -6,6 +6,7 @@
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "h_cdvd_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -988,7 +989,6 @@ s32 sdkLboxUpdate(u8 *task)
     extern void sdkLboxSetOrigin(u8 *task, s32 x, s32 y);
     extern u8 *sdkLboxFindEntry(u8 *task, s32 key);
     extern s32 sdkLboxGetSelectedId(u8 *task);
-    extern s32 (*D_00887310[])(s32, void *, s32);
     extern u16 D_008C024C[];
     extern u16 D_008C024E[];
     extern u16 D_008C0252[];
@@ -1164,7 +1164,7 @@ s32 sdkLboxUpdate(u8 *task)
                     renderStates[0]((RwRenderState)(1), (void *)(0));
                     RpSkyRenderStateSet(2, (void *)(0x44));
                     RpSkyRenderStateSet(3, (void *)(0x717FB));
-                    D_00887310[0](4, work->vertices, 4);
+                    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work->vertices, 4);
                 }
                 func_003e8110((u32)kwlnGetCamera());
             }
