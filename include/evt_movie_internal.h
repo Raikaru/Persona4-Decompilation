@@ -3,6 +3,37 @@
 
 #include "type.h"
 
+/* 0x40-byte task work, allocated by evtPMFileReaderCreate and released by
+   evtPMFileReaderTaskDestroy. Section handles remain words because CD lookup
+   and table allocation both write them through their existing APIs. The
+   event loader passes primary/secondary/overlay to evtPolygonMovieBind
+   in that order; directoryA also serves the combined-directory mode. */
+typedef struct EvtPMReader {
+    s32 state;
+    s32 useAllocatedTables;
+    s32 loadDirectory;
+    s32 eventId;
+    s32 variantId;
+    s32 unk14;
+    u16 completionFlag;
+    u8 pad1A[2];
+    s32 directoryA;
+    s32 directoryB;
+    s32 directoryC;
+    s32 ownedPrimaryTable;
+    s32 ownedSecondaryTable;
+    s32 ownedOverlayTable;
+    s32 primaryTable;
+    s32 secondaryTable;
+    s32 overlayTable;
+} EvtPMReader;
+typedef char EvtPMReaderSizeCheck[sizeof(EvtPMReader) == 0x40 ? 1 : -1];
+
+/* Default section templates used by the file reader. */
+s32 *evtPolygonMovieAllocDefaultPrimary(s32 **outTable);
+s32 *evtPolygonMovieAllocDefaultSecondary(s32 **outTable);
+s32 *evtPolygonMovieAllocDefaultOverlay(s32 **outTable);
+
 /* Polygon-movie section directory: 0x20-byte header, then 0x10-byte entries.
  * evtPolygonMovieBind proves the count, version, entry stride and offsets. */
 typedef struct EvtMovieFileHeader {

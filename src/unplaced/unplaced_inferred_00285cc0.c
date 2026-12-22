@@ -25,15 +25,6 @@ extern void fieldSceneRequestSecondaryRoom(s16 );
 extern s32 fieldSceneLoadStep(void);
 extern void func_00440b68();
 extern u8 D_0063C310[];
-/* Same 0x40-byte reader work allocated in evtPMFileReader.c. */
-typedef struct EvtPMReader {
-    s32 state, useAllocatedTables, loadDirectory, eventId, variantId, unk14;
-    u16 completionFlag;
-    u8 pad1A[2];
-    s32 directoryA, directoryB, directoryC;
-    s32 ownedTableA, ownedTableB, ownedTableC;
-    s32 tableA, tableB, tableC;
-} EvtPMReader;
 
 /* Sixteen-byte references in the movie's +0x40 section. Kind 4 appends primary+offset. */
 typedef struct EvtEffectReference {
@@ -179,8 +170,8 @@ s32 evtStepEventTask(u8 *sdkTaskBytes) {
             ((EvtEventWork *)data)->sceneSource = evtPolygonMovieAlloc();
             evtPolygonMovieBind(data + MEMBER_OFFSET(EvtEventWork, messageWindow),
                                 MEMBER(u8 *, data, EvtEventWork, sceneSource),
-                          (u8 *)((EvtPMReader *)(info))->tableA, (u8 *)((EvtPMReader *)(info))->tableB,
-                          (u8 *)((EvtPMReader *)(info))->tableC);
+                          (u8 *)((EvtPMReader *)(info))->primaryTable, (u8 *)((EvtPMReader *)(info))->secondaryTable,
+                          (u8 *)((EvtPMReader *)(info))->overlayTable);
         }
         break;
     case 4:

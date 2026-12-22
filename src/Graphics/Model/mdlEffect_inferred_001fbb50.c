@@ -9,6 +9,7 @@
 #include "mdl_effect_internal.h"
 #include "effect_instance_internal.h"
 #include "rw/plcore/barenderstate.h"
+#include "rw_game_device_internal.h"
 #include "btl_skill_internal.h"
 #include "btl_cond_internal.h"
 #include "sdk_snd_internal.h"
@@ -25,7 +26,6 @@ extern u16 D_0076455C;
 extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
-extern f32 D_008872FC_abs[];
 extern void fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern void btlPanelDrawCircle(u8 *unused, f32 scaleX, f32 scaleY, f32 depth, s32 color);
@@ -172,7 +172,7 @@ s32 hFadeTaskUpdate(u8 *work) {
                 (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATETEXTURERASTER, (void *)0);
                 RpSkyRenderStateSet(2, (void *)0x44);
                 RpSkyRenderStateSet(3, (void *)0x31801);
-                btlPanelDrawCircle(0, layerScale, layerScale, D_008872FC_abs[0], colors.radial.word);
+                btlPanelDrawCircle(0, layerScale, layerScale, rwGlobals.device.zBufferNear, colors.radial.word);
                 mdlEffectEmitTagPair();
                 mdlEffectDrawScreenTexture(1.0f, (u8 *)&D_007635C8, 0x54, 0x31801, (u8 *)1);
                 if ((s32)D_0076455A >= 0x14) {

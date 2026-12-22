@@ -396,7 +396,7 @@ void evtPolygonMovieFree(s32 *movie, u32 *messageWindow)
 
 /* Copy the static 0x20-byte table into outTable, charging memory account 4. */
 // FUN_002904F0
-s32 *evtPolygonMovieAllocTableA(s32 **outTable)
+s32 *evtPolygonMovieAllocDefaultPrimary(s32 **outTable)
 {
     s2x128 tableCopy;
     s32 *table;
@@ -412,7 +412,7 @@ s32 *evtPolygonMovieAllocTableA(s32 **outTable)
 
 /* Copy the static 0x54-byte table into outTable, charging memory account 5. */
 // FUN_002905A0
-s32 *evtPolygonMovieAllocTableB(s32 **outTable)
+s32 *evtPolygonMovieAllocDefaultSecondary(s32 **outTable)
 {
     u8 tableCopy[0x54];
     s128 *src;
@@ -443,7 +443,7 @@ s32 *evtPolygonMovieAllocTableB(s32 **outTable)
 
 /* Copy the static 0x20-byte table into outTable, charging memory account 6. */
 // FUN_00290660
-s32 *evtPolygonMovieAllocTableC(s32 **outTable)
+s32 *evtPolygonMovieAllocDefaultOverlay(s32 **outTable)
 {
     s2x128 tableCopy;
     s32 *table;

@@ -3,6 +3,7 @@
 #include "type.h"
 #include "effect_instance_internal.h"
 #include "btl_shuffle_draw_internal.h"
+#include "rw_game_device_internal.h"
 #include "particle_spawn_internal.h"
 #include "effect_mesh_internal.h"
 #include "rw_raster_internal.h"
@@ -1569,8 +1570,6 @@ void ParticleDrawBillboards(u8 *particle)
     extern ParticleProjectedVec3 *func_003e42a0(ParticleProjectedVec3 *a, const ParticleProjectedVec3 *b, const BtlShuffleMatrix *c);
     extern void kAssertFail(void *file, s32 line);
     extern f32 fGpffff81f4;
-    extern f32 D_008872F8[];
-    extern f32 D_008872FC[];
     extern u8 D_00713CD0[];
     extern u8 D_00713D10[];
     typedef unsigned int u_long128 __attribute__((mode(TI)));
@@ -1616,8 +1615,8 @@ void ParticleDrawBillboards(u8 *particle)
     }
     emitter = instance->emitter.bytes;
     record = (u8*)((WaveSpawnEmitter *)emitter)->particles;
-    bufferNear = D_008872FC[0];
-    bufferFar = D_008872F8[0];
+    bufferNear = rwGlobals.device.zBufferNear;
+    bufferFar = rwGlobals.device.zBufferFar;
     cameraFar = ((RwCamera *)(u32)kwlnGetCamera())->farPlane;
     cameraNear = ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
     particleCount = (s32)((WaveSpawnEmitter *)emitter)->totalCount;

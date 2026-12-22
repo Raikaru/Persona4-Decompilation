@@ -2,29 +2,8 @@
 #include "sdk_task_registration.h"
 /* Original translation unit evtPMFileReader.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "evt_movie_internal.h"
 
-/* 0x40-byte task work, allocated by evtPMFileReaderCreate and released by
-   evtPMFileReaderTaskDestroy. Section handles remain words because CD lookup
-   and table allocation both write them through their existing APIs. */
-typedef struct EvtPMReader {
-    s32 state;
-    s32 useAllocatedTables;
-    s32 loadDirectory;
-    s32 eventId;
-    s32 variantId;
-    s32 unk14;
-    u16 completionFlag;
-    u8 pad1A[2];
-    s32 directoryA;
-    s32 directoryB;
-    s32 directoryC;
-    s32 ownedTableA;
-    s32 ownedTableB;
-    s32 ownedTableC;
-    s32 tableA;
-    s32 tableB;
-    s32 tableC;
-} EvtPMReader;
 
 /* Section directory: header count at +0x10, 16-byte entries starting at +0x20.
    Kind zero points at the record inspected by evtPMFileReaderGetFirstEntry. */
@@ -68,9 +47,6 @@ extern void evtPolygonMovieFormatNames(s32 frame, s32 variant, u8 *primaryName, 
 extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern s32 H_Cdvd_LookupRequest(u8 *pathAddress, s32 *slot);
-extern s32 *evtPolygonMovieAllocTableA(s32 **outTable);
-extern s32 *evtPolygonMovieAllocTableB(s32 **outTable);
-extern s32 *evtPolygonMovieAllocTableC(s32 **outTable);
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern void evtMemAccount(s32 slot, s32 byteCount);
 extern void memset(void *dest, s32 value, s32 size);
@@ -114,12 +90,12 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         state = reader->state;
         switch ((s32)state) {
         case 0:
-            reader->ownedTableA = 0;
-            reader->ownedTableB = 0;
-            reader->ownedTableC = 0;
-            reader->tableA = 0;
-            reader->tableB = 0;
-            reader->tableC = 0;
+            reader->ownedPrimaryTable = 0;
+            reader->ownedSecondaryTable = 0;
+            reader->ownedOverlayTable = 0;
+            reader->primaryTable = 0;
+            reader->secondaryTable = 0;
+            reader->overlayTable = 0;
             func_00440b68(&iGpffffa7c0, D_0063C970, 0x3F);
             reader->directoryA = (s32)H_Cdvd_AcquireDirectory(directoryName, 1);
             reader->state = 1;
@@ -127,21 +103,21 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         case 1:
             if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryA) == 1) {
                 requestA = H_Cdvd_LookupRequest(tableNameA, &fileSize);
-                reader->tableA = requestA;
+                reader->primaryTable = requestA;
                 if (requestA == 0) {
-                    reader->ownedTableA = (s32)evtPolygonMovieAllocTableA((s32 **)&reader->tableA);
+                    reader->ownedPrimaryTable = (s32)evtPolygonMovieAllocDefaultPrimary((s32 **)&reader->primaryTable);
                 }
                 evtMemAccount(4, fileSize);
                 requestB = H_Cdvd_LookupRequest(tableNameB, &fileSize);
-                reader->tableB = requestB;
+                reader->secondaryTable = requestB;
                 if (requestB == 0) {
-                    reader->ownedTableB = (s32)evtPolygonMovieAllocTableB((s32 **)&reader->tableB);
+                    reader->ownedSecondaryTable = (s32)evtPolygonMovieAllocDefaultSecondary((s32 **)&reader->secondaryTable);
                 }
                 evtMemAccount(5, fileSize);
                 requestC = H_Cdvd_LookupRequest(tableNameC, &fileSize);
-                reader->tableC = requestC;
+                reader->overlayTable = requestC;
                 if (requestC == 0) {
-                    reader->ownedTableC = (s32)evtPolygonMovieAllocTableC((s32 **)&reader->tableC);
+                    reader->ownedOverlayTable = (s32)evtPolygonMovieAllocDefaultOverlay((s32 **)&reader->overlayTable);
                 }
                 evtMemAccount(6, fileSize);
                 reader->state = 7;
@@ -160,8 +136,8 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             break;
         case 1:
             if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryA) == 1) {
-                reader->ownedTableA = 0;
-                reader->tableA = H_Cdvd_LookupRequest(tableNameA, &fileSize);
+                reader->ownedPrimaryTable = 0;
+                reader->primaryTable = H_Cdvd_LookupRequest(tableNameA, &fileSize);
                 evtMemAccount(4, fileSize);
                 reader->state = 2;
             }
@@ -169,8 +145,8 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         case 2:
             ready = (reader->useAllocatedTables == 1);
             if (ready != 0) {
-                reader->ownedTableB = (s32)evtPolygonMovieAllocTableB((s32 **)&reader->tableB);
-                if (reader->tableB == 0) {
+                reader->ownedSecondaryTable = (s32)evtPolygonMovieAllocDefaultSecondary((s32 **)&reader->secondaryTable);
+                if (reader->secondaryTable == 0) {
                     kAssertFail(D_0063C970, 0x88);
                 }
                 reader->state = 4;
@@ -183,16 +159,16 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         case 3:
             if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryB) == 1) {
                 reader->state = 4;
-                reader->ownedTableB = 0;
-                reader->tableB = H_Cdvd_LookupRequest(tableNameB, &fileSize);
+                reader->ownedSecondaryTable = 0;
+                reader->secondaryTable = H_Cdvd_LookupRequest(tableNameB, &fileSize);
                 evtMemAccount(5, fileSize);
             }
             break;
         case 4:
             ready = (reader->useAllocatedTables == 1);
             if (ready != 0) {
-                reader->ownedTableC = (s32)evtPolygonMovieAllocTableC((s32 **)&reader->tableC);
-                if (reader->tableC == 0) {
+                reader->ownedOverlayTable = (s32)evtPolygonMovieAllocDefaultOverlay((s32 **)&reader->overlayTable);
+                if (reader->overlayTable == 0) {
                     kAssertFail(D_0063C970, 0xA4);
                 }
                 reader->state = 6;
@@ -205,8 +181,8 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         case 5:
             if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryC) == 1) {
                 reader->state = 6;
-                reader->ownedTableC = 0;
-                reader->tableC = H_Cdvd_LookupRequest(tableNameC, &fileSize);
+                reader->ownedOverlayTable = 0;
+                reader->overlayTable = H_Cdvd_LookupRequest(tableNameC, &fileSize);
                 evtMemAccount(6, fileSize);
             }
             break;
@@ -243,10 +219,10 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         reader->directoryA = 0;
         func_00440b68((char *)D_0063C9B0);
     }
-    if (reader->ownedTableA != 0) {
-        jtbl_008873EC[0]((void *)reader->ownedTableA);
+    if (reader->ownedPrimaryTable != 0) {
+        jtbl_008873EC[0]((void *)reader->ownedPrimaryTable);
         evtMemAccount(4, 0);
-        reader->ownedTableA = 0;
+        reader->ownedPrimaryTable = 0;
         func_00440b68((char *)D_0063C9D0);
     }
     if (reader->directoryB != 0) {
@@ -254,10 +230,10 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         reader->directoryB = 0;
         func_00440b68((char *)D_0063CA00);
     }
-    if (reader->ownedTableB != 0) {
-        jtbl_008873EC[0]((void *)reader->ownedTableB);
+    if (reader->ownedSecondaryTable != 0) {
+        jtbl_008873EC[0]((void *)reader->ownedSecondaryTable);
         evtMemAccount(5, 0);
-        reader->ownedTableB = 0;
+        reader->ownedSecondaryTable = 0;
         func_00440b68((char *)D_0063CA20);
     }
     if (reader->directoryC != 0) {
@@ -265,10 +241,10 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         reader->directoryC = 0;
         func_00440b68((char *)D_0063CA50);
     }
-    if (reader->ownedTableC != 0) {
-        jtbl_008873EC[0]((void *)reader->ownedTableC);
+    if (reader->ownedOverlayTable != 0) {
+        jtbl_008873EC[0]((void *)reader->ownedOverlayTable);
         evtMemAccount(6, 0);
-        reader->ownedTableC = 0;
+        reader->ownedOverlayTable = 0;
         func_00440b68((char *)D_0063CA70);
     }
     jtbl_008873EC[0](reader);
@@ -339,9 +315,9 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
         return 0;
     }
     reader = (EvtPMReader *)kwlnTaskGetWork((void *)task);
-    context->section = (EvtPMSectionHeader *)reader->tableB;
-    if (reader->tableB != 0) {
-        context->entries = (EvtPMSectionEntry *)(reader->tableB + 0x20);
+    context->section = (EvtPMSectionHeader *)reader->secondaryTable;
+    if (reader->secondaryTable != 0) {
+        context->entries = (EvtPMSectionEntry *)(reader->secondaryTable + 0x20);
     } else {
         context->entries = NULL;
     }
@@ -352,7 +328,7 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
         entry = (EvtPMSectionEntry *)((u32)entry + entryIndex * 16);
         switch (entry->kind) {
         case 0:
-            record = (EvtPMFirstRecord *)(reader->tableB + entry->offset);
+            record = (EvtPMFirstRecord *)(reader->secondaryTable + entry->offset);
             context->record = record;
             *firstValue = record->firstValue;
             *secondValue = context->record->secondValue;
