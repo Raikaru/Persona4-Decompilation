@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "evt_internal.h"
 #include "scr_context_internal.h"
 #include "member_access.h"
@@ -131,8 +132,6 @@ extern s32 FldUnit_SpawnEncounterTask(u8 *, s32);
 extern s32 FldMap_IsCurrentInBandB(void);
 extern s32 smapCreateSymbols(u8 *);
 extern void ySymbolSetEnabled(s32);
-extern s32 sndRequestAreaTrack(void);
-extern void sndPlayAreaCue(void);
 extern void FldPanel2dTaskCreate(void);
 extern s32 FldUnit_IsSettled(s32);
 extern void fadeBeginReturnTransition(s32, s32);
