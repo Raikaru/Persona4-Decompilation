@@ -953,7 +953,8 @@ def independent_zero_storage(obj, sections, bases, retail):
 
 def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literals=False,
                        independent_rodata=False, independent_bss=False,
-                       independent_initialized=False, symbol_addresses=None):
+                       independent_initialized=False, symbol_addresses=None,
+                       rejection=None):
     """Decide whether all of a TU's owned data sections can be placed byte-exact.
     Returns (ok, {section_name: (base, size)}).
 
@@ -983,6 +984,11 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
     strings can be located from already proven pointer tables; no unanchored
     address or foreign gap is inferred from adjacency.
     """
+    def fail(reason):
+        if rejection is not None:
+            rejection.append(reason)
+        return False, {}
+
     import collections
     symbol_addresses = symbol_addresses or {}
     local_syms = {s["name"] for s in obj.symbols if s["name"] and s.get("shndx", 0) != 0}
@@ -997,7 +1003,7 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
     if needs_initialized_layout:
         bases = recover_pointer_data_bases(obj, real, retail, gp)
         if bases is None:
-            return False, {}
+            return fail("initialized-base-recovery")
         # Check concatenated groups too: their pointer words can be the anchors
         # that located a separately emitted string or object in another group.
         for name, sections in by_name.items():
@@ -1007,12 +1013,12 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
                 address = bases.get(section['idx'])
                 payload = resolved_initialized_payload(obj, section, real, bases, symbol_addresses)
                 if address is None or payload is None:
-                    return False, {}
+                    return fail("initialized-payload-unresolved")
                 try:
                     if payload != retail.bytes_at(address, section['size']):
-                        return False, {}
+                        return fail("initialized-payload-mismatch")
                 except (ValueError, KeyError):
-                    return False, {}
+                    return fail("initialized-retail-unavailable")
     per_name = {}
     independent_data_names = set()
     for name, secs in by_name.items():
@@ -1036,12 +1042,12 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
                         or any(s['name'] == renamed for s in obj.sh)
                         or obj.data[section['offset']:section['offset'] + section['size']]
                            != retail.bytes_at(address, section['size'])):
-                    return False, {}
+                    return fail("independent-literal-unplaceable")
                 individual[renamed] = (address, section['size'])
                 intervals.append((address, address + section['size']))
             intervals.sort()
             if any(end > following for (_, end), (following, _) in zip(intervals, intervals[1:])):
-                return False, {}
+                return fail("independent-literal-overlap")
             per_name.update(individual)
             continue
         if layout is None and independent_rodata and name == '.rodata':
@@ -1054,19 +1060,19 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
                 if (address is None or any(s['name'] == renamed for s in obj.sh)
                         or _independent_rodata_payload(
                             obj, section, real, retail, address, symbol_addresses) is None):
-                    return False, {}
+                    return fail("independent-rodata-unplaceable")
                 individual[renamed] = (address, section['size'])
                 intervals.append((address, address + section['size']))
             intervals.sort()
             if any(end > following for (_, end), (following, _) in zip(intervals, intervals[1:])):
-                return False, {}
+                return fail("independent-rodata-overlap")
             per_name.update(individual)
             independent_data_names.update(individual)
             continue
         if layout is None and independent_bss and name in ('.bss', '.sbss'):
             individual = independent_zero_storage(obj, secs, bases, retail)
             if individual is None:
-                return False, {}
+                return fail("independent-bss-unplaceable")
             per_name.update(individual)
             independent_data_names.update(individual)
             continue
@@ -1078,13 +1084,13 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
                 renamed = f'{name}.p4_{index:x}'
                 if (address % (section['addralign'] or 1)
                         or any(candidate['name'] == renamed for candidate in obj.sh)):
-                    return False, {}
+                    return fail("independent-initialized-unplaceable")
                 individual[renamed] = (address, section['size'])
             per_name.update(individual)
             independent_data_names.update(individual)
             continue
         if layout is None:
-            return False, {}
+            return fail("concatenated-layout-unplaceable")
         base, offsets, total = layout
         for s, o in zip(secs, offsets):
             addr = base + o
@@ -1092,18 +1098,18 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
             # source's data model does not reproduce retail (e.g. aliased arrays);
             # refuse rather than emit a wrong image.
             if s["idx"] in bases and bases[s["idx"]] != addr:
-                return False, {}
+                return fail("concatenated-base-disagreement")
             if s["type"] == 8:  # NOBITS -> zero-filled PROGBITS; retail must be zero
                 if any(retail.bytes_at(addr, s["size"])):
-                    return False, {}
+                    return fail("nonzero-retail-bss")
             else:
                 relocs = section_relocs(obj, s["idx"])
                 if relocs:
                     if any(nm and nm not in local_syms and nm not in resolvable
                            for _o, _t, nm in relocs):
-                        return False, {}
+                        return fail("data-relocation-unresolved")
                 elif obj.data[s["offset"]:s["offset"] + s["size"]] != retail.bytes_at(addr, s["size"]):
-                    return False, {}
+                    return fail("data-payload-mismatch")
         per_name[name] = (base, total)
     if independent_data_names:
         independent_intervals = [(base, base + size, name) for name, (base, size) in per_name.items()
@@ -1113,11 +1119,11 @@ def plan_data_sections(obj, real, retail, gp, resolvable, *, independent_literal
         if any(start < other_end and other_start < end
                for start, end, _name in independent_intervals
                for other_start, other_end, _other_name in other_intervals):
-            return False, {}
+            return fail("independent-data-overlap")
         independent_intervals.sort()
         if any(end > following for (_start, end, _name), (following, _end, _other)
                in zip(independent_intervals, independent_intervals[1:])):
-            return False, {}
+            return fail("independent-data-overlap")
     return True, per_name
 
 def trim_placed_rodata(path, sections):
@@ -1183,7 +1189,7 @@ def merge_symbol_sections(symbols):
 LINK_FLOOR = REPO / "config" / "link_floor.json"
 
 
-def check_link_floor(count, cobjs=None):
+def check_link_floor(count, cobjs=None, rejections=None):
     """Fail when C functions silently drop out of the from-source link.
 
     Both image SHA1s keep verifying when a TU loses eligibility, because an
@@ -1227,6 +1233,7 @@ def check_link_floor(count, cobjs=None):
         "resolve to data the object actually places.\n"
         f"  If a function was legitimately removed from C, lower {LINK_FLOOR.name} "
         "deliberately and say why in the commit."
+        + format_eligibility_rejections(rejections)
     )
 
 
@@ -1266,6 +1273,21 @@ def check_required_c_functions(required, cobjs):
                          "is a stub, NONMATCHING body, or assembly fallback")
 
 
+def format_eligibility_rejections(rejections):
+    """Report only public source identifiers and static status/counts.
+
+    These are *current* first failures, not a delta from a previous build.
+    Never include object symbols, offsets, raw comparison bytes, compiler
+    messages, or local/private input paths.
+    """
+    if not rejections:
+        return ""
+    return ("\n  First rejection of each currently ineligible compiled candidate "
+            "(includes existing debt; compare previous eligible owner list):\n"
+            + "\n".join("  " + row for row in rejections))
+
+
+
 def _gcc_unit_has_c(path):
     """True when a gcc unit carries compiled C, not just INCLUDE_ASM.
 
@@ -1282,8 +1304,12 @@ def _gcc_unit_has_c(path):
 
 
 def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
-                       symbol_addresses=None):
-    """Select matching C source units that can be placed byte-exact."""
+                       symbol_addresses=None, rejections=None):
+    """Select matching C source units that can be placed byte-exact.
+
+    If supplied, rejections collects the first reason for each compiled
+    candidate refused. No diagnostics are printed here.
+    """
     retail = V.RetailElf(c["retail_elf"], TARGET, RETAIL_SHA1)
     out = []
     # config/gcc_units.txt lists units retail built with ee-gcc rather than
@@ -1308,6 +1334,18 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
         # reinstate the per-unit guard scheme's whole reason for existing.
         return bool(real) and not any(m["stub"] or (m["nonmatching"] and not m.get("asm")) for m in real)
 
+    def reject(path, markers, reason, marker=None):
+        if rejections is None:
+            return
+        relative = path.relative_to(REPO).as_posix()
+        suffix = ""
+        if marker is not None:
+            # The scanner obtains names from public C, not a compiler/symtab.
+            name = marker["name"]
+            public_name = name if re.fullmatch(r"[A-Za-z_]\w*", name) else "<marked>"
+            suffix = f" {parse_int(marker['addr']):08X} {public_name}"
+        rejections.append(f"{relative}{suffix}: {reason} (owner markers={len(markers)})")
+
     scanned = [(cpath, V.scan_markers(cpath)) for cpath in sources]
     # Each compile is its own mwccgap process; run them concurrently, then the
     # in-order selection below reads the results.
@@ -1319,6 +1357,7 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
             continue
         obj = compiled[cpath]
         if obj is None:
+            reject(cpath, real, "compile-no-object")
             continue
         symtab = merge_symbol_sections(obj.symbols)
         ok = True
@@ -1327,19 +1366,31 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
             try:
                 body, rels = obj.function(m["name"])
             except KeyError:
+                reject(cpath, real, "missing-emitted-function", m)
                 ok = False
                 break
             win = function_window(m["addr"], boundaries, window_sizes)
             if win is None:
+                reject(cpath, real, "missing-function-window", m)
                 ok = False
                 break
             wb = retail.bytes_at(m["addr"], win)
-            if V.compare(body, rels, wb[:len(body)])[0] != 0 or len(body) > win or any(wb[len(body):]):
+            differing = V.compare(body, rels, wb[:len(body)])[0]
+            if differing != 0 or len(body) > win or any(wb[len(body):]):
+                if len(body) > win:
+                    reason = f"function-overlong (size={len(body)}, window={win})"
+                elif differing:
+                    reason = (f"function-byte-mismatch (differing={differing}, "
+                              f"size={len(body)}, window={win})")
+                else:
+                    reason = f"nonzero-retail-tail (size={len(body)}, window={win})"
+                reject(cpath, real, reason, m)
                 ok = False
                 break
             for r in rels:
                 nm = r["symbol"]
                 if nm and symtab.get(nm, 0) == 0 and nm not in resolvable:
+                    reject(cpath, real, "function-relocation-unresolved", m)
                     ok = False
                     break
             if not ok:
@@ -1349,6 +1400,7 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
             continue
         addrs.sort()
         if not object_layout_is_placeable(addrs):
+            reject(cpath, real, "text-layout-unplaceable")
             continue
         # A verbatim RenderWare unit compiles every function in the source
         # file, marked or not; code no marker owns cannot be placed, so the
@@ -1359,6 +1411,7 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
                    if (s["info"] & 0xF) == 2 and s["size"] and s["name"] not in marked_funcs
                    and s["shndx"] not in (0, 0xFFF1)]
         if unowned:
+            reject(cpath, real, f"unowned-emitted-functions (count={len(unowned)})")
             continue
         relative = cpath.relative_to(REPO).as_posix()
         has_first_party = any(V.code_origin(relative, marker["addr"]) == "main" for marker in real)
@@ -1368,6 +1421,7 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
             # A vendor tail must not strand the first-party functions before it.
             # Entirely third-party gapped owners keep their previous restriction.
             if not has_first_party:
+                reject(cpath, real, "gapped-third-party-owner")
                 continue
             windows_by_address = {address: window for address, window, _size, _section in addrs}
             try:
@@ -1378,15 +1432,20 @@ def eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes=None,
                 else:
                     split_object(obj.data, placements, relative)
             except SplitError:
+                reject(cpath, real, "whole-object-or-split-validation-failed")
                 continue
         independent_literals = c.get('linker_backend', 'mwld') == 'gnu' and has_first_party
+        data_rejection = [] if rejections is not None else None
         data_ok, sections = plan_data_sections(obj, real, retail, gp, resolvable,
                                               independent_literals=independent_literals,
                                               independent_rodata=independent_literals,
                                               independent_bss=independent_literals,
                                               independent_initialized=independent_literals,
-                                              symbol_addresses=symbol_addresses)
+                                              symbol_addresses=symbol_addresses,
+                                              rejection=data_rejection)
         if not data_ok:
+            reject(cpath, real, "data-placement-" + (
+                data_rejection[0] if data_rejection else "unplaceable"))
             continue
         out.append(dict(
             src=cpath,
@@ -2134,16 +2193,17 @@ def main():
         symbol_addresses[name] = address
     boundaries = load_windows()
     window_sizes = load_window_sizes()
+    rejections = []
     cobjs = (
         eligible_c_objects(c, resolvable, boundaries, gp, cache, window_sizes,
-                           symbol_addresses=symbol_addresses)
+                           symbol_addresses=symbol_addresses, rejections=rejections)
         if c.get("retail_elf") else []
     )
     print(f"eligible C objects: {len(cobjs)}  "
           f"({', '.join(o['src'].name for o in cobjs) if cobjs else 'none'})")
     linked_functions = linked_function_records(cobjs, boundaries)
     print(f"C functions linked from source: {len(linked_functions)}")
-    check_link_floor(len(linked_functions), cobjs)
+    check_link_floor(len(linked_functions), cobjs, rejections)
 
     entries = []
     # Compile each decompiled TU once; place its .text and every owned data
