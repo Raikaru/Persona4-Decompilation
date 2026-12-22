@@ -7,6 +7,7 @@
 #include "rw_object_internal.h"
 
 #include "effect_after_internal.h"
+#include "effect_after_command_internal.h"
 
 
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -15,18 +16,6 @@ typedef struct EffAfterDurationOperand { u32 duration; } EffAfterDurationOperand
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_007146E0[];
-typedef struct RuntimeCommandWork
-{
-    u32 flags;
-    u16* cursor;
-    u16* start;
-    u32 unkC;
-    EffAfterQueue* target;
-    u32 elapsed;
-    u16 delay;
-    u16 reserved1a;
-    u32 duration;
-} RuntimeCommandWork;
 extern void effMiscProgressStart(u8 *progress, f32 duration);
 extern void effMiscProgressReset(void* progress);
 
@@ -1521,7 +1510,7 @@ void effAfterQueuePush(u8 *data, EffAfterVec *position, EffAfterVec *normal) {
 }
 // Rewinds the command cursor, clears execution flags and resets the target section's progress work.
 // FUN_004BAEA0
-void effAfterResetCommand(RuntimeCommandWork* work)
+void effAfterResetCommand(EffAfterCommandWork* work)
 {
     work->cursor = work->start;
     work->flags = 0;
@@ -1529,7 +1518,7 @@ void effAfterResetCommand(RuntimeCommandWork* work)
 }
 // Runs the command stream at work->cursor until opcode 0; opcode 1 reads a 32-bit duration from two halfwords.
 // FUN_004BAED0
-void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
+void effAfterRunCommands(EffAfterCommandWork* work, u32* unused)
 {
     u16* cursor;
     u32 duration;
@@ -1548,7 +1537,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             stop = 1;
             break;
         case 1:
-            if ((~work->flags & 1) != 0)
+            if ((~work->flags & EFF_AFTER_COMMAND_WAITING) != 0)
             {
                 if ((((u32)(cursor + 1) >> 1) & 1) != 0)
                 {
@@ -1561,7 +1550,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
                     /* Packed halfword command operand; this branch alone permits an aligned word load. */
                     duration = ((EffAfterDurationOperand *)(cursor + 1))->duration;
                 }
-                work->flags |= 1;
+                work->flags |= EFF_AFTER_COMMAND_WAITING;
                 work->elapsed = 0;
             }
             else
@@ -1583,16 +1572,16 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             if (work->elapsed >= duration)
             {
                 cursor += 3;
-                work->flags &= ~1;
+                work->flags &= ~EFF_AFTER_COMMAND_WAITING;
                 stop = 0;
             }
             break;
         case 0x100:
-            work->flags |= 2;
+            work->flags |= EFF_AFTER_COMMAND_PUSH_TRAIL;
             cursor++;
             break;
         case 0x101:
-            work->flags &= ~2;
+            work->flags &= ~EFF_AFTER_COMMAND_PUSH_TRAIL;
             cursor++;
             break;
         case 0x102:
@@ -1633,7 +1622,7 @@ void effAfterRunCommands(RuntimeCommandWork* work, u32* unused)
             cursor += 3;
             break;
         case 0x400:
-            work->flags |= 8;
+            work->flags |= EFF_AFTER_COMMAND_DIRECT_ENDPOINTS;
             cursor++;
             break;
         }

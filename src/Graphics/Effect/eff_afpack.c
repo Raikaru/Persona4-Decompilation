@@ -4,6 +4,7 @@
 #include "member_access.h"
 #include "effect_mesh_internal.h"
 #include "effect_after_internal.h"
+#include "effect_after_command_internal.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 
@@ -22,12 +23,6 @@ typedef struct RuntimeListNode
 
 /* Relocation and instance allocation each reserve a 0x24-byte header. */
 
-typedef struct AfPackCommand {
-    u8 pad0[0x8];
-    s32 start; /* +0x8 */
-    u8 padC[0x4];
-    s32 target; /* +0x10 */
-} AfPackCommand;
 
 /* Disk headers are fixed prefixes; their command streams have variable length. */
 typedef struct AfPackResourceHeader {
@@ -81,8 +76,6 @@ extern s32 D_00922DB4[];
 extern void PrimAppendNode(void* list, s32* node);
 extern void* D_00764C9C; /* instance-list tail */
 extern RuntimeListNode* D_00764CA0; /* instance-list head */
-extern void effAfterResetCommand(void* command);
-extern void effAfterRunCommands(void* work, void* unused);
 extern void func_00440b68(const void* msg, const void* file, s32 line);
 extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 extern void H_Cdvd_ReadSync(void* cdvd);
@@ -413,7 +406,7 @@ u8* AfPackCreateInstance(u8* resource)
     size += (s32)sizeof(RuntimeListNode);
     size += ((RuntimeWork *)resource)->sectionCount.signedHalf * (s32)sizeof(EffAfterQueue);
     size += ((RuntimeWork *)resource)->sectionCount.signedHalf * (s32)sizeof(AfPackRenderEntry);
-    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 0x20;
+    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * (s32)sizeof(EffAfterCommandWork);
     size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 0x18;
     chkmemAllocSiteTag(D_007146B0, 0x287);
     node = (u8*)(*jtbl_008873E8)(size, 0x40000);
@@ -424,7 +417,7 @@ u8* AfPackCreateInstance(u8* resource)
     ((RuntimeListNode *)node)->renderObjects = base;
     base += pack->sectionCount.signedHalf * (s32)sizeof(AfPackRenderEntry);
     ((RuntimeListNode *)node)->commands = base;
-    base += pack->sectionCount.signedHalf * 0x20;
+    base += pack->sectionCount.signedHalf * (s32)sizeof(EffAfterCommandWork);
     ((RuntimeListNode *)node)->entries = base;
     ((RuntimeListNode *)node)->flags = 0;
     ((RuntimeListNode *)node)->work = (RuntimeWork *)(resource);
@@ -486,18 +479,18 @@ void AfPackStartSections(RuntimeListNode* node)
     while (i < node->work->sectionCount.signedHalf)
     {
         work = (u8*)node->work;
-        out = (u8 *)node->commands + i * 0x20;
-        ((AfPackCommand *)out)->start = ((RuntimeWork *)work)->commands.signedWords[i];
+        out = (u8 *)node->commands + i * (s32)sizeof(EffAfterCommandWork);
+        ((EffAfterCommandWork *)out)->startAddress = ((RuntimeWork *)work)->commands.signedWords[i];
         off = i * (s32)sizeof(EffAfterQueue);
-        ((AfPackCommand *)out)->target = (s32)((u8*)node->vertices + off);
-        effAfterResetCommand(out);
+        ((EffAfterCommandWork *)out)->targetAddress = (s32)((u8*)node->vertices + off);
+        effAfterResetCommand((EffAfterCommandWork *)out);
         i++;
     }
     node->flags |= 1;
     i = 0;
     while (i < node->work->sectionCount.signedHalf)
     {
-        effAfterRunCommands((u8 *)node->commands + i * 0x20, &commandResult);
+        effAfterRunCommands((EffAfterCommandWork *)((u8 *)node->commands + i * (s32)sizeof(EffAfterCommandWork)), (u32 *)&commandResult);
         i++;
     }
 }
