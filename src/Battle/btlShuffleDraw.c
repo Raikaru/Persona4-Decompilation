@@ -1,3 +1,4 @@
+#include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit btlShuffleDraw.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -12,9 +13,7 @@
 #include "rw_texture_internal.h"
 #include "rw_camera_internal.h"
 extern s32 btlShuffleDrawFlagA(u8 *task);
-extern void datTextSlotRelease();
 extern void (*jtbl_008873EC[])(void *ptr);
-extern s32 datTextSlotLoadStep();
 
 extern void btlShuffleCardQueueDraw(u8 *card);
 extern void pscCameraReset(void);
@@ -102,13 +101,6 @@ typedef struct BtlShuffleDrawNode {
     struct BtlShuffleDrawNode *next;
 } BtlShuffleDrawNode;
 
-/* Shared 0x110-byte text texture slot, as used by datTextSlotLoadStep. */
-typedef struct DatTextSlot {
-    s32 state, resource;
-    union { s32 handle; struct HCdvd *node; } request;
-    union { s32 handle; RwTexture *texture; } result;
-    u8 path[0x100];
-} DatTextSlot;
 
 /* The face task allocates 0x240 bytes; each face contains four 0x24-byte vertices. */
 typedef struct BtlShuffleFaceWork {
@@ -118,11 +110,12 @@ typedef struct BtlShuffleFaceWork {
     u8 color[4];
     TrailVertex front[4], back[4];
 } BtlShuffleFaceWork;
+typedef char BtlShuffleFaceTextSlotOffsetCheck[(MEMBER_OFFSET(BtlShuffleFaceWork, textSlot) == 8) ? 1 : -1];
+typedef char BtlShuffleFaceTextSlotWorkSizeCheck[(sizeof(BtlShuffleFaceWork) == 0x240) ? 1 : -1];
 
 
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern char D_0064EA80[];
-extern void datTextSlotSetString(s32 *slotWords, u8 *text);
 extern char D_0064EA20[];
 extern void kAssertFail(void *file, s32 line);
 extern f32 btlShuffleCalcWave(f32 frame, f32 startFrame, f32 curve, s32 endFrame);
@@ -1759,7 +1752,7 @@ s32 btlShuffleDrawTaskDone(u8 *task) {
     s32 *p = (s32 *)((SdkTask *)task)->work;
 
     if (btlShuffleDrawFlagA(task) == 0) {
-        *p = datTextSlotLoadStep((u8 *)p + 8);
+        *p = datTextSlotLoadStep((u8 *)p + MEMBER_OFFSET(BtlShuffleFaceWork, textSlot));
     }
     return 0;
 }
@@ -1770,7 +1763,7 @@ s32 btlShuffleDrawTaskDone(u8 *task) {
 void btlShuffleDrawTaskEnd(u8 *task) {
     u8 *p = ((SdkTask *)task)->work;
 
-    datTextSlotRelease(p + 8);
+    datTextSlotRelease(p + MEMBER_OFFSET(BtlShuffleFaceWork, textSlot));
     jtbl_008873EC[0](p);
 }
 
@@ -1905,7 +1898,7 @@ void btlShuffleDrawSpriteName(u8 *task, s32 cardIndex) {
 
     work = ((SdkTask *)task)->work;
     sprintf(buf, D_0064EA80, cardIndex & 0xFF);
-    datTextSlotSetString((s32 *)(work + 8), (u8 *)buf);
+    datTextSlotSetString((s32 *)(work + MEMBER_OFFSET(BtlShuffleFaceWork, textSlot)), (u8 *)buf);
     ((BtlShuffleFaceWork *)work)->ready = 0;
 }
 
