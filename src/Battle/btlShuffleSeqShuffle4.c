@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlShuffleSeqShuffle4.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -31,7 +32,6 @@ extern void btlShuffleDrawSetFrames(u8 *context, s32 cardIndex, s32 delay, s32 d
 extern void btlShuffleDrawCardStartBands(u8 *drawWork);
 extern void btlShuffleCardScaleVec(u8 *unit, f32 *src, f32 scale, f32 *dst);
 extern void btlShuffleDrawClearFlags(u8 *context, s32 cardIndex);
-extern s32 datGetFlag(s32 bit);
 extern void btlShuffleSeqClearA(u8 *context, s32 count);
 extern void btlShuffleDrawViewStartCue(u8 *drawWork);
 extern s32 btlShuffleDrawViewIsCueIdle(u8 *drawWork);

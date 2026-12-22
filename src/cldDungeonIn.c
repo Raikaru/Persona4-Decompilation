@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 /* Original translation unit cldDungeonIn.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -18,7 +19,6 @@ extern void datSetFlag(s32 flagId, s32 enabled);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
-extern void sdkSndRequestTrack(s32 trackId);
 extern u8 D_00638FC0[];
 extern u8 D_0063B070[];
 

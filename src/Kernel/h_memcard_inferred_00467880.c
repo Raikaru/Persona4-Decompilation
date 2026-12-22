@@ -5,6 +5,7 @@
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "h_cdvd_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -88,7 +89,6 @@ extern u32 D_00724BFC;
 extern u8 *D_00724C00;
 extern u8 *D_00724C04;
 extern WindowRenderStateSet D_00887300[];
-extern s32 (*D_00887304[])(RwRenderState state, void *value);
 extern u8 D_008872E0[];
 extern s32 iGpffffaf60;
 
@@ -257,7 +257,7 @@ void filerDrawDirectory(u8 *directory)
     void *table;
 
     if (func_003e8120((u32)kwlnGetCamera()) != 0) {
-        D_00887304[0]((RwRenderState)(0xE), (void *)(&work.savedRenderState));
+        rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, (void *)&work.savedRenderState);
         table = D_00887300;
         (*(WindowRenderStateSet *)table)((RwRenderState)(0xE), (void *)(0));
         work.textXBits = 0x40800000;

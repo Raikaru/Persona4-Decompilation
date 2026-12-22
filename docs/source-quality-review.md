@@ -6,16 +6,14 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **156 C files and 26 headers** relative to unchanged
+The review stack changes **173 C files and 30 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
 previously byte-exact first-party functions. The December 22 [140-C-file, 24-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/7879312d08c8ea128769dcc80bd9ad04c639a9f3)
 passed the [combined protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51073223658)
-with the same hashes, placements and matches. This next review combines
-the additional components below and requires its own exact protected
-build before acceptance. Nothing was merged into `main`.
+with the same hashes, placements and matches. The subsequent [156-C-file, 26-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/56cf62cff71dea21e6c537f7edeb0e208d133d1f) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076296561) with those same results. This next review combines the additional components below and requires its own exact protected build before acceptance. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -103,13 +101,23 @@ is not an exhaustive pointer/dataflow audit.
   transition signatures; callers still discard the results, and the
   status-query declarations remain untouched.
 
-The additional tree changes 73 C files and nine headers from the December 21
-review; the total source counts above are relative to main. The per-file
-H011 budget in this combined candidate decreases from the verified 2,176 to
-2,156 (-20); no other rule budget increases. The direct raw callback census
-is 159 (35 named); directly counted raw depth reads are still 32 far and no
-near. The scene/path renames and field/boss names require exact provenance,
-and the combined tree still requires protected verification.
+The verified 56cf62c tree changes 73 C files and nine headers from the December 21 review. Its H011 budget decreased from 2,176 to 2,156 (-20), with no other rule increase. Its raw callback census was 159 (35 named); directly counted raw depth reads were 32 far and no near. The scene/path and field/boss names were backed by provenance.
+
+### Additional source contracts
+
+- [Camp and render](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076449568): names existing Persona menu grids and motion boundaries and the Skill record slots, IDs and cost bits; retains four isolated direct callback substitutions and one named far-depth read.
+- [Audio transitions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51077264446) and [audio playback](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51077644867): owner declarations and narrowly shared source/channel contracts; retain the exact legacy mt_misc.c translation unit after its rejected signature change. The initial trial lost seven C placements; mtMiscStopSoundChannel (00298190) had 38 normalized differing bytes. Do not silently substitute a new signed-halfword conversion at this site.
+- [Queue and interrupt callbacks](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078377688): type the actual text-list three-argument dispatcher and INTC handler; keep queue draw/release order and ignored interrupt channel. The public report is byte-identical to the 56cf62c report across all 1,309 units: itfMesManager remains complete/linked 85/85; field k_shadow remains incomplete/unlinked 2/2 matched. The opt-in callback-cast advisory now reports 15 leads across four functions in two files, not a defect or enforcement claim.
+
+
+- [Field and flag queries](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078821579): use the actual position-distance and material-user-data predicates and the existing datGetFlag signed-key/unsigned-result signature in predicate-only callers, preserving all tested conditions and casts.
+
+The combined source tree now changes 94 C files and 13 headers since the
+December 21 review. Its H011 budget is 2,135 (21 fewer than the verified
+156-file checkpoint); the directly counted raw callback census is 155
+(39 named) and raw depth reads 31 far and zero near. All individual
+components passed protected retail CI; the combined tree requires its
+own exact protected verification.
 
 ## What runs automatically
 
@@ -181,9 +189,7 @@ the site unchanged and record what would prove it.
   dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
   and is excluded. Require a scoped CodeWarrior mismatch or placement report
   before trying another source spelling.
-- **Fishing position:** The [isolated trial](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/49144654226)
-  differed by seven bytes after relocation normalization. Capture the exact
-  function-level differences with the pinned compiler before another edit.
+- **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The repeated stride suggests stack-layout displacement, but offsets do not prove instruction roles or a safe source spelling. Keep the legacy storage and record the out-of-bounds native risk pending categorical target evidence.
 - **Field raycast producers:** The atomic and sector readers are verified. Keep the
   broader embedded-query rewrite separate; it changed additional host output.
 - **Izanagi:** No downstream pin changed. Regenerate mirror contracts against

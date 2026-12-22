@@ -4,6 +4,8 @@
 #include "include_asm.h"
 #include "shd_misc_internal.h"
 #include "datPersona_internal.h"
+#include "cmp_skill_internal.h"
+#include "member_access.h"
 
 /* measured: retail hoists loop invariants out of the skill-menu callback loops across this unit,
  * except for the decoration function below. */
@@ -35,7 +37,7 @@ typedef struct {
 } CmpSkillDecoration;
 
 void datPersonaSetLeadSlot(s16);
-s32 datPersonaFillSkillCostRow(s32, struct DatPersonaRecord *, s32, void *);
+s32 datPersonaFillSkillCostRow(s32, struct DatPersonaRecord *, s32, u8 *);
 void datCalcSkillOutcomeById(s32, s32, u16, s32, s32 *, s32, s32);
 void radarAnimateValue(void *, s32, s32);
 void sdkSpriteFreeNode(void *);
@@ -88,15 +90,21 @@ extern u8 D_005ED320[];
 extern u8 D_005ED790[];
 extern f32 DAT_00761640;
 
-/* Ability-list record in the work area: id, sort key and two payload words; the float members make
- * the copy go through FPU registers like retail. */
+/* The ability list annotates the skill-cost row with the selected lead persona slot (-1 for
+ * another party member). CmpSkillEntry is the execution view used by cmpSkillApplySelected.
+ * Preserve the float transport of its integer cost words for the retail FPU copies. */
 typedef struct CmpSkillRecord
 {
-    s16 id;
-    u16 key;
-    f32 a;
-    f32 b;
+    s16 personaSlot;
+    u16 skillId;
+    f32 hpCostBits;
+    f32 spCostBits;
 } CmpSkillRecord;
+typedef char CmpSkillRecordSize[sizeof(CmpSkillRecord) == sizeof(CmpSkillEntry) ? 1 : -1];
+typedef char CmpSkillRecordPersonaOffset[MEMBER_OFFSET(CmpSkillRecord, personaSlot) == MEMBER_OFFSET(CmpSkillEntry, personaId) ? 1 : -1];
+typedef char CmpSkillRecordIdOffset[MEMBER_OFFSET(CmpSkillRecord, skillId) == MEMBER_OFFSET(CmpSkillEntry, skillId) ? 1 : -1];
+typedef char CmpSkillRecordHpOffset[MEMBER_OFFSET(CmpSkillRecord, hpCostBits) == MEMBER_OFFSET(CmpSkillEntry, hpCost) ? 1 : -1];
+typedef char CmpSkillRecordSpOffset[MEMBER_OFFSET(CmpSkillRecord, spCostBits) == MEMBER_OFFSET(CmpSkillEntry, spCost) ? 1 : -1];
 /* One 0x30-byte entry in the menu's animation arrays. The initializer,
    transition setup and updater jointly establish these fields. */
 typedef struct {
@@ -136,6 +144,7 @@ typedef struct {
     union { void *texture; s32 handle; } footer;
 } CmpSkillWork;
 typedef char CmpSkillWorkSize[sizeof(CmpSkillWork) == 0x1338 ? 1 : -1];
+typedef char CmpSkillWorkSkillsOffset[MEMBER_OFFSET(CmpSkillWork, skills) == 0x100 ? 1 : -1];
 
 /* Mode tables contain 38 records of 0x1C bytes. */
 typedef struct {
@@ -344,8 +353,8 @@ void cmpSkillBuildAbilityList(void *work)
                 datPersonaSetLeadSlot((s16)queryIndex);
                 for (skillSlot = 0; skillSlot < 8; skillSlot++) {
                     outerEntry = workBytes + skillCount * 12;
-                    if (datPersonaFillSkillCostRow(1, (struct DatPersonaRecord *)personaAddress, skillSlot, outerEntry + 0x100) != 0) {
-                        ((CmpSkillWork *)outerEntry)->skills[0].fields.id = (s16)queryIndex;
+                    if (datPersonaFillSkillCostRow(1, (struct DatPersonaRecord *)personaAddress, skillSlot, outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)) != 0) {
+                        ((CmpSkillWork *)outerEntry)->skills[0].fields.personaSlot = (s16)queryIndex;
                         skillCount++;
                     }
                 }
@@ -355,34 +364,34 @@ void cmpSkillBuildAbilityList(void *work)
         personaAddress = (s32)datPersonaGetRecord((u16)memberId);
         for (queryIndex = 0; queryIndex < 8; queryIndex++) {
             outerEntry = workBytes + skillCount * 12;
-            if (datPersonaFillSkillCostRow(memberId, (struct DatPersonaRecord *)personaAddress, queryIndex, outerEntry + 0x100) != 0) {
-                ((CmpSkillWork *)outerEntry)->skills[0].fields.id = -1;
+            if (datPersonaFillSkillCostRow(memberId, (struct DatPersonaRecord *)personaAddress, queryIndex, outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)) != 0) {
+                ((CmpSkillWork *)outerEntry)->skills[0].fields.personaSlot = -1;
                 skillCount++;
             }
         }
     }
     for (duplicateOuterIndex = 0; duplicateOuterIndex < skillCount; duplicateOuterIndex++) {
         outerEntry = workBytes + duplicateOuterIndex * 12;
-        currentSkill = ((CmpSkillWork *)outerEntry)->skills[0].fields.key;
+        currentSkill = ((CmpSkillWork *)outerEntry)->skills[0].fields.skillId;
         for (duplicateInnerIndex = duplicateOuterIndex + 1; duplicateInnerIndex < skillCount; duplicateInnerIndex++) {
             candidateEntry = workBytes + duplicateInnerIndex * 12;
-            candidateSkillPtr = (u16 *)(candidateEntry + 0x102);
+            candidateSkillPtr = (u16 *)(candidateEntry + MEMBER_OFFSET(CmpSkillWork, skills[0].fields.skillId));
             candidateSkill = *candidateSkillPtr;
             if (currentSkill == candidateSkill) {
                 if (currentSkill < 0x1B8 && savedLeadSlot != -1) {
-                    hasPassive = cmpSkillListContains(datPersonaGetSkills(datPersonaRosterSlot(((CmpSkillWork *)outerEntry)->skills[0].fields.id)), 0x20A);
+                    hasPassive = cmpSkillListContains(datPersonaGetSkills(datPersonaRosterSlot(((CmpSkillWork *)outerEntry)->skills[0].fields.personaSlot)), 0x20A);
                     if (hasPassive == 0) {
-                        candidateRecord = (CmpSkillRecord *)(candidateEntry + 0x100);
-                        hasPassive = cmpSkillListContains(datPersonaGetSkills(datPersonaRosterSlot(((CmpSkillWork *)candidateEntry)->skills[0].fields.id)), 0x20A);
+                        candidateRecord = (CmpSkillRecord *)(candidateEntry + MEMBER_OFFSET(CmpSkillWork, skills));
+                        hasPassive = cmpSkillListContains(datPersonaGetSkills(datPersonaRosterSlot(((CmpSkillWork *)candidateEntry)->skills[0].fields.personaSlot)), 0x20A);
                         if (hasPassive != 0) {
-                            ((CmpSkillRecord *)(outerEntry + 0x100))[0] = *candidateRecord;
+                            ((CmpSkillRecord *)(outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)))[0] = *candidateRecord;
                         } else {
-                            datPersonaSetLeadSlot(((CmpSkillRecord *)(outerEntry + 0x100))->id);
-                            datCalcSkillOutcomeById(memberId, memberId, menu->skills[duplicateOuterIndex].fields.key, 0, &firstOutcome, 0, 0);
-                            datPersonaSetLeadSlot(candidateRecord->id);
+                            datPersonaSetLeadSlot(((CmpSkillRecord *)(outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)))->personaSlot);
+                            datCalcSkillOutcomeById(memberId, memberId, menu->skills[duplicateOuterIndex].fields.skillId, 0, &firstOutcome, 0, 0);
+                            datPersonaSetLeadSlot(candidateRecord->personaSlot);
                             datCalcSkillOutcomeById(memberId, memberId, *candidateSkillPtr, 0, &secondOutcome, 0, 0);
                             if (firstOutcome < secondOutcome) {
-                                ((CmpSkillRecord *)(outerEntry + 0x100))[0] = *candidateRecord;
+                                ((CmpSkillRecord *)(outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)))[0] = *candidateRecord;
                             }
                         }
                     }
@@ -391,10 +400,10 @@ void cmpSkillBuildAbilityList(void *work)
                 lastEntry = workBytes + skillCount * 12;
                 ((CmpSkillWork *)candidateEntry)->skills[0].fields = ((CmpSkillWork *)lastEntry)->skills[0].fields;
                 duplicateInnerIndex--;
-                *(s32 *)&((CmpSkillWork *)lastEntry)->skills[0].fields.a = 0;
-                *(s32 *)&((CmpSkillWork *)lastEntry)->skills[0].fields.b = 0;
-                ((CmpSkillWork *)lastEntry)->skills[0].fields.key = 0;
-                ((CmpSkillWork *)lastEntry)->skills[0].fields.id = -1;
+                *(s32 *)&((CmpSkillWork *)lastEntry)->skills[0].fields.hpCostBits = 0;
+                *(s32 *)&((CmpSkillWork *)lastEntry)->skills[0].fields.spCostBits = 0;
+                ((CmpSkillWork *)lastEntry)->skills[0].fields.skillId = 0;
+                ((CmpSkillWork *)lastEntry)->skills[0].fields.personaSlot = -1;
             }
         }
     }
@@ -408,23 +417,23 @@ void cmpSkillBuildAbilityList(void *work)
             CmpSkillRecord *ip;
 
             inner = workBytes + sortInnerIndex * 12;
-            ip = (CmpSkillRecord *)(inner + 0x100);
+            ip = (CmpSkillRecord *)(inner + MEMBER_OFFSET(CmpSkillWork, skills));
             innerTmp = ((CmpSkillWork *)inner)->skills[0].fields;
-            if (innerTmp.key >= 0xC0 && innerTmp.key < 0x100) {
-                if (outerTmp.key >= 0xC0 && outerTmp.key < 0x100) {
-                    if (innerTmp.key < outerTmp.key) {
-                        ((CmpSkillRecord *)(outer + 0x100))[0] = innerTmp;
+            if (innerTmp.skillId >= 0xC0 && innerTmp.skillId < 0x100) {
+                if (outerTmp.skillId >= 0xC0 && outerTmp.skillId < 0x100) {
+                    if (innerTmp.skillId < outerTmp.skillId) {
+                        ((CmpSkillRecord *)(outer + MEMBER_OFFSET(CmpSkillWork, skills)))[0] = innerTmp;
                         *ip = outerTmp;
                         outerTmp = innerTmp;
                     }
                 } else {
-                    ((CmpSkillRecord *)(outer + 0x100))[0] = innerTmp;
+                    ((CmpSkillRecord *)(outer + MEMBER_OFFSET(CmpSkillWork, skills)))[0] = innerTmp;
                     *ip = outerTmp;
                     outerTmp = innerTmp;
                 }
-            } else if (outerTmp.key < 0xC0 || outerTmp.key > 0xFF) {
-                if (innerTmp.key < outerTmp.key) {
-                    ((CmpSkillRecord *)(outer + 0x100))[0] = innerTmp;
+            } else if (outerTmp.skillId < 0xC0 || outerTmp.skillId > 0xFF) {
+                if (innerTmp.skillId < outerTmp.skillId) {
+                    ((CmpSkillRecord *)(outer + MEMBER_OFFSET(CmpSkillWork, skills)))[0] = innerTmp;
                     *ip = outerTmp;
                     outerTmp = innerTmp;
                 }
@@ -711,7 +720,7 @@ void cmpSkillMenuDraw(u8 *work)
                                   paletteColor->blue, spriteAlpha, 0x1000, ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].scaleY,
                                   0, 0.0f, 0);
                 }
-                payloadIndex = cmpSkillElementLabelId(((CmpSkillWork *)(work + (menu->scrollRow + rowIndex) * 0xC))->skills[0].fields.key);
+                payloadIndex = cmpSkillElementLabelId(((CmpSkillWork *)(work + (menu->scrollRow + rowIndex) * 0xC))->skills[0].fields.skillId);
                 if (payloadIndex > 0) {
                     u8 *skillIconSprite;
                     skillIconSprite = (u8 *)((CmpSkillWork *)(work + payloadIndex * 4))->sprites[0];

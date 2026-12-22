@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdktask.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "sdk_snd_internal.h"
 #include "radar_menu_internal.h"
 #include "sdk_list_state.h"
@@ -59,7 +60,6 @@ void datCommunityMenuRelease(u8 *);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*D_00887300[])(s32, s32);
-extern void (*D_00887304[])(s32, void *);
 extern u16 D_008C024E[];
 extern u8 D_00793E80[];
 extern u8 D_005E5890[];
@@ -424,7 +424,7 @@ void cmpMainUpdateMenus(void) {
     work = iGpffffb1ec;
     menu = (CmpMainWork *)work;
     if (work != NULL) {
-        D_00887304[0](0xE, &savedRenderState);
+        rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &savedRenderState);
         renderStateSetters = D_00887300;
         renderStateSetters[0](0xE, 0);
         if (menu->activeMenus & 1) {

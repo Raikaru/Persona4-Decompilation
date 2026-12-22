@@ -1,3 +1,4 @@
+#include "sdk_snd_channel_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit y_CmbCardEff.c (from __FILE__ assert strings). */
 #include "fcl_color.h"
@@ -59,7 +60,6 @@ extern f32 D_008872F8[];
 extern u8 D_00794F00[];
 u32 datGetFlag(s32 bit);
 void datSetFlag(s32, s32);
-s32 sdkSndStartChannel(s16 channelIndex, u8 *path);
 s32 kwlnTaskIsLinked(void *target);
 extern u8 D_0064A5B0[];
 s32 fclSubClamped(s32, s32, s32, s32, s8);
@@ -732,7 +732,7 @@ s32 cmbCardRunTwoCardLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSpawnSprite(((CmbCardController *)work)->loadGate, fclMakeVec3(0.0f, 5.0f, 30.0f),
                       0.0f, 0.0f, 0.0f, 1.0f,
                       fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFFU), 0, 0x28);
@@ -871,7 +871,7 @@ s32 cmbCardRunThreeCardLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSpawnSprite(((CmbCardController *)work)->loadGate, fclMakeVec3(0.0f, -5.0f, 30.0f), 0.0f, 0.0f, 0.0f, iGpffff8360, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFFU), 0, 0x28);
         ((CmbCardController *)work)->layout = 8;
         /* fallthrough */
@@ -1017,7 +1017,7 @@ s32 cmbCardRunFourCardLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSpawnSprite(((CmbCardController *)work)->loadGate, fclMakeVec3(0.0f, 5.0f, 30.0f), 0.0f, 0.0f, 0.0f, iGpffff8360, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFFU), 0, 0x28);
         ((CmbCardController *)work)->layout = 8;
         /* fallthrough */
@@ -1168,7 +1168,7 @@ s32 cmbCardRunFiveCardLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSpawnSprite(((CmbCardController *)work)->loadGate, fclMakeVec3(0.0f, 5.0f, 30.0f), 0.0f, 0.0f, 0.0f, iGpffff8360, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFFU), 0, 0x28);
         ((CmbCardController *)work)->layout = 8;
         /* fallthrough */
@@ -1325,7 +1325,7 @@ s32 cmbCardRunSixCardLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSpawnSprite(((CmbCardController *)work)->loadGate, fclMakeVec3(0.0f, 5.0f, 30.0f), 0.0f, 0.0f, 0.0f, 1.5f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFFU), 0, 0x28);
         ((CmbCardController *)work)->layout = 8;
         /* fallthrough */
@@ -1495,7 +1495,7 @@ s32 cmbCardRunFullLayout(u8 *task) {
         }
         break;
     case 7:
-        sdkSndStartChannel(2, D_0064A5B0);
+        sdkSndStartChannel(2, (const char *)D_0064A5B0);
         cmbCardEffSetTween(((CmbCardController *)work)->loadGate,
                       fclMakeVec3(0.0f, -5.0f, 30.0f),
                       0.0f, 0.0f, 0.0f, iGpffff850c,

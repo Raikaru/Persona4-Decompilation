@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "h_fade_internal.h"
 #include "include_asm.h"
@@ -27,14 +28,11 @@ extern void sdkSndStartChannel(s16 channelIndex, char *path);
 extern char D_0063CB30[];
 extern char D_0063D050[];
 extern void sdkSndResetChannel(s32, s32);
-extern void sdkSndFadeOutChannelFrames(s32 channelIndex, s32 requestValue, s32 fadeFrames);
 void mdlEffectSeqStart(s32 duration, s16 sequenceId);
 s32 sdkSndStopMainChannel(void);
-s32 sdkSndStopChannel(s16 fadeFrames);
 
 
 extern s64 scrGetParamIntS64(s32);
-extern void sdkSndRequestTrack(s32 trackId);
 extern void scrCommandFiveOperandNoop(s64 unusedFirst, s64 unusedSecond, s64 unusedThird, s64 unusedFourth, s64 unusedFifth);
 extern s32 D_0063CB50[];
 extern void scrCommandAlternateFiveOperandNoop(s64 unusedFirst, s64 unusedSecond, s64 unusedThird, s64 unusedFourth, s64 unusedFifth);

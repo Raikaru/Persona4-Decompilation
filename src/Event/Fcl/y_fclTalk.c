@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -18,7 +19,6 @@ extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
 extern void *datGetItemNameId(s16);
 extern void frFontExCopyString(void *, void *, s32);
-extern s32 datGetFlag(s32);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8);

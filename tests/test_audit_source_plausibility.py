@@ -35,6 +35,99 @@ void near(void *record) { *(u32 *)((u8 *)record + 8) = 1; }
             self.assertEqual(list(findings(path, "src/cri/unit.c")), [])
 
 
+class CallbackCastAuditTests(unittest.TestCase):
+    source = """// FUN_001D6170
+u8 callback(u32 *work) {
+    return 0;
+}
+// FUN_001D6240
+void install(void) {
+    register_callback((s32 (*)(u8 *))callback);
+    register_callback((u8 (*)(void *))callback);
+    register_callback((unsigned char (*)(unsigned int *))callback);
+    register_callback((s32 (*)())callback);
+    register_callback((Unknown (*)(u8 *))callback);
+    register_callback((s32 (*)(u8 *))unresolved);
+    // register_callback((s32 (*)(u8 *))callback);
+    const char *s = "register_callback((s32 (*)(u8 *))callback)";
+}
+"""
+
+    def hits(self, code, relative="src/unit.c"):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "unit.c"
+            path.write_text(code, encoding="utf-8")
+            return list(findings(path, relative, callback_casts=True))
+
+    def test_known_scalar_return_diff_only(self):
+        self.assertEqual(self.hits(self.source), [
+            (7, 0x001D6240, "install",
+             "callback (0x001D6170): u8(ptr) -> s32(ptr)")])
+
+    def test_abstains_on_ambiguous_owners_nonmatching_and_vendor(self):
+        self.assertEqual(self.hits(self.source.replace("FUN_001D6170",
+                                                       "FUN_001D6170 NONMATCHING")), [])
+        self.assertEqual(self.hits(self.source.replace("FUN_001D6240",
+                                                       "FUN_001D6240 NONMATCHING")), [])
+        self.assertEqual(self.hits(self.source + """
+// FUN_001D6270
+u8 callback(u32 *work) {
+    return 1;
+}
+"""), [])
+        self.assertEqual(self.hits(self.source, "src/cri/unit.c"), [])
+        self.assertEqual(self.hits(self.source.replace("    register_callback(",
+                                                       "#if TEST\n    register_callback(", 1)), [])
+
+    def test_packet_condition_and_same_class_render_callback(self):
+        # Reduced, frozen P4 witnesses: don't pin the audit to source debt
+        # that a future cleanup is meant to remove.
+        packet = """// FUN_001D6170
+u8 btlFormationHasEntry(u32 *work) {
+    return work[6] != 0;
+}
+// FUN_001D6240
+BtlPacket *btlFormationCreatePacket(u32 formation) {
+    BtlPacket *packet = btlPacketAlloc(0x301, 0x20);
+    packet->conditionFunc = (s32 (*)(u8 *))btlFormationHasEntry;
+    return packet;
+}
+"""
+        self.assertEqual(self.hits(packet), [
+            (8, 0x001D6240, "btlFormationCreatePacket",
+             "btlFormationHasEntry (0x001D6170): u8(ptr) -> s32(ptr)")])
+        render = """// FUN_00188030
+void FldLmapSkyState7100D(void) {
+    RpSkyRenderStateSet(3, 0x7100D);
+}
+// FUN_00188590
+void FldLmapDrawSlotMarker(u8 *work) {
+    queueNode->callback = (void (*)(void))FldLmapSkyState7100D;
+}
+"""
+        self.assertEqual(self.hits(render), [])
+        # Named callback typedefs and an indirect dispatch are intentionally
+        # outside the narrow explicit-signature review.
+        self.assertEqual(self.hits(packet.replace(
+            "(s32 (*)(u8 *))", "(BtlPacketConditionFunc)")), [])
+        self.assertEqual(self.hits(packet.replace(
+            "btlFormationHasEntry;", "otherNode->conditionFunc;")), [])
+
+    def test_opt_in_review_not_default_gate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            path = root / "src/unit.c"
+            path.parent.mkdir()
+            path.write_text(self.source, encoding="utf-8")
+            with mock.patch("audit_source_plausibility.verify.REPO", root):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main([str(path)]), 0)
+                self.assertNotIn("callback-cast", out.getvalue())
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertEqual(main(["--callback-casts", str(path)]), 0)
+                self.assertIn("1 callback-cast review sites", out.getvalue())
+
+
 class LayoutCastAuditTests(unittest.TestCase):
     # Selected declarations/statements from both atomic callbacks before
     # d6f18bd9. Keep the independent layout declaration in the fixture.

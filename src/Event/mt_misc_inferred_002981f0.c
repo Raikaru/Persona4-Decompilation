@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "evt_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -22,10 +23,8 @@ extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
 extern char D_0063CB30[];
 extern char D_0063D050[];
-s32 sdkSndStopChannel(s16);
 
 
-extern void sdkSndRequestTrack(s32);
 extern s32 D_0063CB50[]; /* 0x86 packed-key/action pairs */
 extern u8 D_0063CFA0[];
 // lint: allow H011 -- callers such as func_00291a60 pass wide id arguments, so a u16 prototype

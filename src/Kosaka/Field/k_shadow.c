@@ -1,8 +1,9 @@
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 
+/* INTC supplies the registered channel; this handler polls GS status bit 13 instead. */
 // FUN_001026B0
-s32 FldShadow_PollIntcBit13(void)
+s32 FldShadow_PollIntcBit13(s32 interruptId)
 {
     volatile u64* intcStat = (volatile u64*)0x12001000;
 
@@ -33,7 +34,6 @@ s32 FldShadow_PollIntcBit13(void)
 }
 
 // Matches P3 AddIntcHandler/EnableIntc/RemoveIntcHandler (00502e40/00503ca8/00502e60).
-extern s32 FldShadow_PollIntcBit13();
 extern s32 func_004214c0(s32 cause, s32 (*handler)(s32), s32 mode);
 extern s32 func_00422328(s32 cause);
 extern s32 RemoveIntcHandler(s32 cause, s32 handle);
@@ -46,7 +46,7 @@ s32 FldShadow_InstallIntcHandler(void)
 {
     s32 handle;
 
-    handle = func_004214c0(2, (s32 (*)(s32))FldShadow_PollIntcBit13, 0);
+    handle = func_004214c0(2, FldShadow_PollIntcBit13, 0);
     D_007616AC = handle;
     if (handle == -1)
     {

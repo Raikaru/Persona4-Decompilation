@@ -1,3 +1,4 @@
+#include "sdk_snd_source_internal.h"
 #include "mdl_file_internal.h"
 #include "sdk_lbox_internal.h"
 #include "model_motion_internal.h"
@@ -23,13 +24,11 @@ struct MdlFlags78ec0;
 extern s32 mdlSeUpdateRecord(void **owner);
 extern s32 mdlSeFillEntryState(u8 *state, s16 column, s16 rowIndex, u16 baseSlot);
 extern s32 hsndSlotIsStarting(s16 slotIndex);
-extern s32 sdkSndIsChannelPlaying(s16 channelIndex);
 extern f32 fGpffffbb4c;
 extern f32 fGpffffbb48;
 extern f32 fGpffffbb50;
 extern f32 fGpffffbb54;
 
-extern void sdkSndStartSourceStream(s16 channelIndex, s32 source, s16 sourceAux);
 /* Retain the source object and store it in the destination slot when non-null. */
 // FUN_0047EA40
 void mdlRetainObject(u8 **destination, u8 **source)

@@ -62,7 +62,7 @@
     "H011": 8
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Battle/btlCamera.c": {
     "H011": 5
@@ -161,7 +161,7 @@
     "H011": 1
   },
   "src/Battle/btlPanel.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlPanelAnalyze.c": {
     "H011": 3
@@ -173,7 +173,7 @@
     "H011": 1
   },
   "src/Battle/btlResultHeroLvUp.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
@@ -199,13 +199,10 @@
   },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,
-    "H011": 18
+    "H011": 17
   },
   "src/Battle/btlShuffleSeqShuffle4.c": {
     "H003": 1,
-    "H011": 2
-  },
-  "src/Battle/btlShuffleSeqShuffle5.c": {
     "H011": 1
   },
   "src/Battle/btlSound.c": {
@@ -361,17 +358,14 @@
   "src/Event/Fcl/y_fclCombineDraw.c": {
     "H011": 5
   },
-  "src/Event/Fcl/y_fclCombineEvent.c": {
-    "H011": 1
-  },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 14
+    "H011": 13
   },
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
   },
   "src/Event/Fcl/y_fclShop.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Event/Fcl/y_fclShopDraw.c": {
     "H011": 22
@@ -380,7 +374,7 @@
     "H011": 3
   },
   "src/Event/Fcl/y_fclTalk.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Event/evtEffect.c": {
     "H011": 3
@@ -425,7 +419,7 @@
     "H011": 1
   },
   "src/Event/mt_misc_inferred_002981f0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 3
@@ -481,7 +475,7 @@
     "H011": 5
   },
   "src/Graphics/Model/mdlApp.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Graphics/Model/mdlEffect.c": {
     "H003": 8,
@@ -539,7 +533,7 @@
     "H011": 3
   },
   "src/Graphics/Model/mdlFile_inferred_0047ea40.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Graphics/Model/mdlManager.c": {
     "H003": 4,
@@ -676,7 +670,7 @@
     "H011": 7
   },
   "src/Kosaka/Field/k_fldrc_inferred_002e6f90.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Kosaka/Field/k_fldrc_inferred_00468d10.c": {
     "H011": 8
@@ -699,9 +693,6 @@
   },
   "src/Kosaka/k_clump/k_clump.c": {
     "H011": 5
-  },
-  "src/Kosaka/k_clump/k_clumpInstance.c": {
-    "H011": 1
   },
   "src/Kosaka/k_clump/k_clump_inferred.c": {
     "H011": 2
@@ -737,7 +728,7 @@
     "H011": 6
   },
   "src/Kosaka/k_command_inferred_002996e0.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Kosaka/k_draw.c": {
     "H011": 1
@@ -814,7 +805,7 @@
     "H011": 8
   },
   "src/Main/OpEd/ed_sr.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Main/Social/gc_model.c": {
     "H011": 1
@@ -903,7 +894,7 @@
     "H011": 4
   },
   "src/Yajima/y_symbol.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Yajima/y_symbol_inferred_002ac360.c": {
     "H003": 1
@@ -930,7 +921,7 @@
     "H011": 2
   },
   "src/cldDungeonIn.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/cldScheduler.c": {
     "H011": 2
@@ -949,9 +940,6 @@
   "src/cmmScript.c": {
     "H003": 1,
     "H011": 37
-  },
-  "src/comuTimerSequence_inferred_00250ad0.c": {
-    "H011": 1
   },
   "src/comuTimerSequence_inferred_002519e0.c": {
     "H011": 5

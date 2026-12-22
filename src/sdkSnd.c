@@ -1,3 +1,5 @@
+#include "sdk_snd_source_internal.h"
+#include "sdk_snd_transition_internal.h"
 #include "h_cdvd.h"
 #include "type.h"
 #include "member_access.h"
