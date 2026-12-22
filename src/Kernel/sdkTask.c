@@ -84,7 +84,6 @@ extern char iGpffffac68;
 extern char iGpffffac70;
 
 
-extern KwlnTask* kwlnTaskGetTaskByName(const char* name);
 
 
 /* Unlink from the state-selected scheduler list, updating traversal and counts. */

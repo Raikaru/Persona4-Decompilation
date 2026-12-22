@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 
 #include "list_item_internal.h"
@@ -166,7 +167,6 @@ s32 shopSystemUpdate(u8 *task)
     s32 mtSceneResListPrepareAll(void);
     s32 fclItemShopCreate(u8 *shopTask);
     u8 *func_003e9cb0(u8 *task, ...);
-    s32 kwlnTaskGetTaskByName(s8 *name);
     u8 *kwlnGetCamera(void);
     void K_View_SetFov(void *camera, f32 fov);
     extern s8 D_0063FC68[];
@@ -217,7 +217,7 @@ s32 shopSystemUpdate(u8 *task)
         }
         goto block_24;
     case 34:
-        if (kwlnTaskGetTaskByName(D_0063FC68) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)D_0063FC68) == 0) {
             fieldSceneUnload();
             ((ShopSystemWork *)work)->state = 0x23;
         }

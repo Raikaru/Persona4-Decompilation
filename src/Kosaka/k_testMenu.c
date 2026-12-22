@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "field_transition_internal.h"
@@ -19,8 +20,6 @@ extern f32 D_0076151C;
 
 extern void chkmemAllocSiteTag(void *file, s32 line);
 extern void kAssertFail(void *file, s32 line);
-extern s32 kwlnTaskIsLinked(s32 target);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 
 
@@ -107,7 +106,7 @@ s32 K_TestMenu_Update(u8 *task)
         }
         break;
     case 2:
-        if (kwlnTaskIsLinked(work->childTask) != 1) {
+        if (kwlnTaskIsLinked((void *)work->childTask) != 1) {
             sdkLboxSetSelection(work->listBox, 1);
             work->state = 1;
         }
@@ -136,7 +135,7 @@ void K_TestMenu_Create(void)
 // FUN_0018E3C0
 s32 K_TestMenu_IsActive(void)
 {
-    return kwlnTaskGetTaskByName(D_005F5700) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005F5700) != 0;
 }
 
 /* Locate and destroy the menu hierarchy; absence is an assertion failure. */
@@ -145,7 +144,7 @@ void K_TestMenu_Close(void)
 {
     s32 menuTask;
 
-    menuTask = kwlnTaskGetTaskByName(D_005F5700);
+    menuTask = (s32)kwlnTaskGetTaskByName((const char *)D_005F5700);
     if (menuTask == 0) {
         kAssertFail(D_005F56F0, 0xF2);
     }

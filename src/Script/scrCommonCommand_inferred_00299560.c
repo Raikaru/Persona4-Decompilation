@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -18,10 +20,8 @@ extern u8 D_00882ED0[];
 extern u8 D_00882EF0[];
 extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
-extern s32 kwlnTaskIsLinked(s32 target);
 extern char D_0063CB30[];
 extern char D_0063D050[];
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 
 extern s32 D_0063CB50[];
@@ -54,9 +54,9 @@ extern void mtMiscCollectType2Records(u8 *eventWork);
 // if it is still linked. Returns 1 either way.
 // FUN_00299560
 s32 scrDestroyTaskById(void) {
-    s32 v;
+    struct KwlnTask *v;
 
-    v = scrGetParamInt(0);
+    v = (struct KwlnTask *)scrGetParamInt(0);
     if (kwlnTaskIsLinked(v) == 0) {
         return 1;
     }

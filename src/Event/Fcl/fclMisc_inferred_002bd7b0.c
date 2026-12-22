@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
@@ -55,7 +56,6 @@ extern s32 fadeStatus(void);
 extern s32 fclShopDrawIsReady(s32 task);
 extern void fclShopDrawSetMode(s32 task, s32 state);
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern u8 *kwlnGetCamera(void);
 extern s32 MT_Scene_GetCameraResFirst(void);
 extern f32 MT_Scene_GetCameraFov(void);
@@ -190,7 +190,7 @@ s32 fclShopMainUpdate(u8 *task)
         }
         goto block_26;
     case 7:
-        if (kwlnTaskGetTaskByName(&D_0063F3B0) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)&D_0063F3B0) == 0) {
             work->state = 5;
         }
         goto block_26;

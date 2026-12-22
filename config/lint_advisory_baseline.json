@@ -347,7 +347,7 @@
     "H011": 1
   },
   "src/Event/Fcl/fclMisc_inferred_002bd7b0.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Event/Fcl/fclMisc_inferred_002bdff0.c": {
     "H011": 1
@@ -386,7 +386,7 @@
     "H011": 5
   },
   "src/Event/evtEvent.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Event/evtLoadSave.c": {
     "H011": 10
@@ -492,9 +492,6 @@
   },
   "src/Graphics/Model/mdlEffect_inferred_001fbb50.c": {
     "H011": 3
-  },
-  "src/Graphics/Model/mdlEffect_inferred_001fc1b0.c": {
-    "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_001fc280.c": {
     "H011": 1
@@ -646,7 +643,7 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
@@ -682,7 +679,7 @@
     "H011": 7
   },
   "src/Kosaka/Field/k_fldrc_inferred_002e6f90.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Kosaka/Field/k_fldrc_inferred_00468d10.c": {
     "H011": 8
@@ -698,9 +695,6 @@
     "H011": 1
   },
   "src/Kosaka/Field/k_shadow.c": {
-    "H011": 1
-  },
-  "src/Kosaka/Field/k_shadow_inferred_00102b90.c": {
     "H011": 1
   },
   "src/Kosaka/Field/sequenceList.c": {
@@ -731,7 +725,7 @@
     "H011": 1
   },
   "src/Kosaka/k_command_inferred_00178560.c": {
-    "H011": 9
+    "H011": 7
   },
   "src/Kosaka/k_command_inferred_0025c310.c": {
     "H011": 1
@@ -761,7 +755,7 @@
     "H011": 2
   },
   "src/Kosaka/k_sequence.c": {
-    "H011": 8
+    "H011": 6
   },
   "src/Kosaka/k_shadow.c": {
     "H011": 2
@@ -773,7 +767,7 @@
     "H011": 3
   },
   "src/Kosaka/k_testMenu.c": {
-    "H011": 5
+    "H011": 3
   },
   "src/Kosaka/k_texStrip.c": {
     "H011": 3
@@ -804,7 +798,7 @@
     "H011": 1
   },
   "src/Main/Battle/Data/datCalc_inferred_002465a0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Main/Battle/Data/datScript.c": {
     "H011": 5
@@ -823,7 +817,7 @@
     "H011": 8
   },
   "src/Main/OpEd/ed_sr.c": {
-    "H011": 6
+    "H011": 4
   },
   "src/Main/Social/gc_model.c": {
     "H011": 1
@@ -838,7 +832,7 @@
     "H011": 1
   },
   "src/Main/gameSequence.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Main/init.c": {
     "H011": 1
@@ -877,9 +871,6 @@
     "H011": 3
   },
   "src/Script/scrCommonCommand_inferred_00298d30.c": {
-    "H011": 2
-  },
-  "src/Script/scrCommonCommand_inferred_00299560.c": {
     "H011": 2
   },
   "src/Script/scrComuCommand_inferred_00249b10.c": {
@@ -936,7 +927,7 @@
     "H011": 1
   },
   "src/calendar.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/cldDayChange.c": {
     "H011": 2
@@ -1006,7 +997,7 @@
   },
   "src/g_data/g_data.c": {
     "H003": 1,
-    "H011": 10
+    "H011": 9
   },
   "src/g_data/g_data_inferred_0011fcf0.c": {
     "H003": 1,
@@ -1235,7 +1226,7 @@
     "H011": 11
   },
   "src/shdScript.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/shdSkill.c": {
     "H011": 1

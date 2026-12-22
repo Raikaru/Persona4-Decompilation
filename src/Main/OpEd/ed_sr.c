@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -38,8 +39,6 @@ extern s32 datGetFlag(s32 bit);
 extern s32 fadeStatus(void);
 extern s32 fadeState(void);
 extern void fadeBeginTransition(s32 mode, s32 duration);
-extern s32 kwlnTaskGetTaskByName(void *name);
-extern s32 kwlnTaskIsLinked(s32 target);
 extern void kwlnTaskAddChild(void *parent, void *child);
 extern void sdkSndStopChannel(s32 fadeFrames);
 extern s32 mwPlayerCreateReset(s32 parent, s16 movieIndex, void *queueName);
@@ -91,7 +90,7 @@ void edSrStep(void) {
                 edScrollStart();
                 sdkSndPlayCue(0x23, 1);
             }
-            if ((edScrollIsActive() == 0) && (kwlnTaskIsLinked(((EdSrWork *)p)->playerTask) == 0)) {
+            if ((edScrollIsActive() == 0) && (kwlnTaskIsLinked((void *)((EdSrWork *)p)->playerTask) == 0)) {
                 fadeBeginTransition(fadeState(), 0xA);
                 staffWork->state = 3;
                 if (datGetFlag(0x1472) == 0) {
@@ -217,7 +216,7 @@ s32 K_Cmd_CALL_STAFF_ROLL(void) {
         edResRequestLoad();
         ((EdSrWork *)p)->state = 0;
         *(s32 *)p |= 1;
-    } else if ((r > 0xA) && (kwlnTaskGetTaskByName(&iGpffffa9f8) == 0)) {
+    } else if ((r > 0xA) && (kwlnTaskGetTaskByName((const char *)&iGpffffa9f8) == 0)) {
         return 1;
     }
     return 0;

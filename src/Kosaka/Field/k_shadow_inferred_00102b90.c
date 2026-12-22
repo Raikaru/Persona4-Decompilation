@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "sdk_dbprt.h"
 #include "include_asm.h"
@@ -44,7 +45,6 @@ extern u8 D_00796754[];
 extern u8 D_00796758[];
 extern u8 D_0079675C[];
 extern s32 initBootChainStart(void);
-extern s32 kwlnTaskGetTaskByName(void *name);
 
 extern s32 iGpffff85b8;
 extern s32 iGpffffb194;
@@ -125,6 +125,6 @@ void FldBootChain_Start(void) {
 
 // FUN_00102BB0
 s32 FldBootChain_IsRunning(void) {
-    return kwlnTaskGetTaskByName(D_005DCB58) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005DCB58) != 0;
 }
 
