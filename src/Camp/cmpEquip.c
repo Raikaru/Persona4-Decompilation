@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit cmpEquip.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -6,6 +7,7 @@
 void radarAnimateValue(void *, s32, s32);
 void cmpEquipStepTabAnimations(u8 *);
 void cmpEquipMenuDraw(u8 *);
+s32 cmpEquipSetMode(u8 *workArea, s32 mode);
 s16 datGetEquippedItemByUnit(s16, s16);
 s32 datItemCount(s16 itemId);
 s32 datEntryHasFlag(s16, s16);
@@ -72,6 +74,9 @@ typedef struct {
     u8 pad1594[4];
 } CmpEquipWork;
 typedef char CmpEquipWorkSize[sizeof(CmpEquipWork) == 0x1598 ? 1 : -1];
+typedef char CmpEquipMotionSize[sizeof(CmpEquipMotion) == 0x30 ? 1 : -1];
+typedef char CmpEquipLayoutRowSize[sizeof(CmpEquipLayoutRow) == 0x1C ? 1 : -1];
+typedef char CmpEquipListEntrySize[sizeof(CmpEquipListEntry) == 4 ? 1 : -1];
 /* sdkSpriteNewNode allocates this 0x2C-byte sample; the rotating menu decoration overrides its
  * signed pivot coordinates. */
 typedef struct SdkSpriteSample {
@@ -110,7 +115,7 @@ void cmpEquipMenuInit(u8 *workArea)
     f32 dimension;
     s8 byte;
 
-    memset(workArea, 0, 0x1598);
+    memset(workArea, 0, (s32)sizeof(CmpEquipWork));
     base = workArea;
     *(s32 *)&((CmpEquipWork *)base)->x = 0;
     *(s32 *)&((CmpEquipWork *)base)->y = 0;
@@ -122,24 +127,24 @@ void cmpEquipMenuInit(u8 *workArea)
         ((CmpEquipWork *)(base + selectionIndex * 2))->selection[0] = 0;
     }
     for (motionIndex = 0; motionIndex < 0x29; motionIndex++) {
-        offset = motionIndex * 0x1C;
-        ((CmpEquipWork *)(base + motionIndex * 0x30))->motion[0].x = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->x;
-        ((CmpEquipWork *)(base + motionIndex * 0x30))->motion[0].y = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->y;
-        ((CmpEquipWork *)(base + motionIndex * 0x30))->motion[0].alpha = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->alpha;
+        offset = motionIndex * (s32)sizeof(CmpEquipLayoutRow);
+        ((CmpEquipWork *)(base + motionIndex * (s32)sizeof(CmpEquipMotion)))->motion[0].x = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->x;
+        ((CmpEquipWork *)(base + motionIndex * (s32)sizeof(CmpEquipMotion)))->motion[0].y = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->y;
+        ((CmpEquipWork *)(base + motionIndex * (s32)sizeof(CmpEquipMotion)))->motion[0].alpha = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->alpha;
         dimension = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->width;
-        ((CmpEquipWork *)(base + motionIndex * 0x30))->motion[0].width = (u16)dimension;
+        ((CmpEquipWork *)(base + motionIndex * (s32)sizeof(CmpEquipMotion)))->motion[0].width = (u16)dimension;
         dimension = ((CmpEquipLayoutRow *)(D_005E7BA0 + offset))->height;
-        ((CmpEquipWork *)(base + motionIndex * 0x30))->motion[0].height = (u16)dimension;
+        ((CmpEquipWork *)(base + motionIndex * (s32)sizeof(CmpEquipMotion)))->motion[0].height = (u16)dimension;
     }
     for (tabIndex = 0; tabIndex < 3; tabIndex++) {
-        *(s32 *)&((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].x = 0;
-        *(s32 *)&((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].startX = 0;
-        *(s32 *)&((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].targetY = 0;
-        *(s32 *)&((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].startY = 0;
-        ((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].targetAlpha = 0;
-        ((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].startAlpha = 0;
-        ((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].startFrame = 0;
-        ((CmpEquipWork *)(base + tabIndex * 0x30))->tabMotion[0].endFrame = 3;
+        *(s32 *)&((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].x = 0;
+        *(s32 *)&((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].startX = 0;
+        *(s32 *)&((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].targetY = 0;
+        *(s32 *)&((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].startY = 0;
+        ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].targetAlpha = 0;
+        ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].startAlpha = 0;
+        ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].startFrame = 0;
+        ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].endFrame = 3;
     }
     value = datBuildMemberIdListExcluding5(base + 0x38);
     ((CmpEquipWork *)base)->partyCount = value;
@@ -264,7 +269,7 @@ s32 cmpEquipMenuUpdate(u8 *workArea) {
         menu->frame = menu->frame + 1;
     }
     for (i = 0; i < 0x29; i++) {
-        p = workArea + i * 0x30;
+        p = workArea + i * (s32)sizeof(CmpEquipMotion);
         radarAnimateValue(p + 0xC80, menu->frame, 0);
         if (((CmpEquipWork *)(p))->motion[0].alpha != 0) {
             rv = 0;
@@ -432,12 +437,12 @@ void cmpEquipMenuDraw(u8 *workArea)
   if ((menu->visible & 4) != 0) {
     rowValueIndex = 0;
     while (rowValue = (s16)rowValueIndex, rowValue < menu->partyCount) {
-      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + (s16)rowValueIndex * 0x30))->motion[21].x + 35.0f;
+      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + (s16)rowValueIndex * (s32)sizeof(CmpEquipMotion)))->motion[21].x + 35.0f;
       {
-      drawPosition.xy.y = 20.0f + (33.0f * (f32)rowValueIndex + (0.0f + (originY + ((CmpEquipWork *)(work + (s16)rowValueIndex * 0x30))->motion[21].y)));
-      scaleX = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * 0x30))->motion[21].width;
-      scaleY = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * 0x30))->motion[21].height;
-      alphaValue = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * 0x30))->motion[21].alpha;
+      drawPosition.xy.y = 20.0f + (33.0f * (f32)rowValueIndex + (0.0f + (originY + ((CmpEquipWork *)(work + (s16)rowValueIndex * (s32)sizeof(CmpEquipMotion)))->motion[21].y)));
+      scaleX = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * (s32)sizeof(CmpEquipMotion)))->motion[21].width;
+      scaleY = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * (s32)sizeof(CmpEquipMotion)))->motion[21].height;
+      alphaValue = (f32)((CmpEquipWork *)(work + (s16)rowValueIndex * (s32)sizeof(CmpEquipMotion)))->motion[21].alpha;
     alphaValue *= opacityScale;
       opacity.value = (u8)alphaValue;
       packedColor = opacity.value | 0xffffff00;
@@ -468,10 +473,10 @@ void cmpEquipMenuDraw(u8 *workArea)
     for (rowCounter = 0; rowCounter < 3; ++rowCounter) {
       rowSelected = 0;
       if ((menu->visible & 0x20) != 0) {
-        drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[16].x + 253.0f;
-        drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[16].y + 190.0f +
+        drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[16].x + 253.0f;
+        drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[16].y + 190.0f +
                    (f32)(rowCounter * 0x3f);
-        alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[16].alpha;
+        alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[16].alpha;
     alphaValue *= opacityScale;
         alpha = (u8)alphaValue;
         {
@@ -485,15 +490,15 @@ void cmpEquipMenuDraw(u8 *workArea)
           radarDrawPalettePair(work, drawPosition.packed, selectedMode, (u8)(alpha));
         }
       }
-      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[13].x + 253.0f;
-      drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[13].y + 190.0f +
+      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[13].x + 253.0f;
+      drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[13].y + 190.0f +
                  (f32)(rowCounter * 0x3f);
-      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[13].alpha;
+      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[13].alpha;
     alphaValue *= opacityScale;
       alpha = (u8)alphaValue;
       {
-      scaleX = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[13].width;
-      scaleY = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[13].height;
+      scaleX = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[13].width;
+      scaleY = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[13].height;
       switch (rowCounter) {
       case 0:
         itemFlags = datEntryGetFlags(datGetEquippedItemByUnit(actor.id, 0));
@@ -530,10 +535,10 @@ void cmpEquipMenuDraw(u8 *workArea)
                     *iconPalette,iconPalette[1],iconPalette[2],alpha,(u16)scaleX,(u16)scaleY,0,0.0f,0);
       }
       }
-      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[10].x + 255.0f;
-      drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * 0x30))->motion[10].y + 193.0f +
+      drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[10].x + 255.0f;
+      drawPosition.xy.y = originY + ((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[10].y + 193.0f +
                  (f32)(rowCounter * 0x3f);
-      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[10].alpha;
+      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[10].alpha;
     alphaValue *= opacityScale;
       alpha = (u8)alphaValue;
       drawSprite = (u8 *)(u32)((CmpEquipWork *)(work + rowCounter * 4))->sprites[4];
@@ -547,7 +552,7 @@ void cmpEquipMenuDraw(u8 *workArea)
                     spriteOrPalette[1],spriteOrPalette[2],alpha);
       drawPosition.xy.x = drawPosition.xy.x + 42.0f;
       drawPosition.xy.y = drawPosition.xy.y + 24.0f;
-      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * 0x30))->motion[10].alpha;
+      alphaValue = (f32)((CmpEquipWork *)(work + rowCounter * (s32)sizeof(CmpEquipMotion)))->motion[10].alpha;
     alphaValue *= opacityScale;
       descriptorAlpha = (u8)alphaValue;
       datEntryReset((u8 *)&descriptor);
@@ -759,15 +764,15 @@ void cmpEquipMenuDraw(u8 *workArea)
     for (rowValueIndex = 0; (s16)rowValueIndex < 5; rowValueIndex = (s16)(rowValueIndex + 1)) {
       if ((s32)((s32)(s16)rowValueIndex + (s32)((CmpEquipWork *)(work))->selection[2]) < (s32)menu->itemCount) {
         rowIndex = (s16)rowValueIndex;
-        drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowIndex * 0x30))->motion[3].x + 122.0f;
-        drawPosition.xy.y = ((CmpEquipWork *)(work + rowIndex * 0x30))->motion[3].y + (originY + (f32)(rowIndex * 0x22)) +
+        drawPosition.xy.x = originX + ((CmpEquipWork *)(work + rowIndex * (s32)sizeof(CmpEquipMotion)))->motion[3].x + 122.0f;
+        drawPosition.xy.y = ((CmpEquipWork *)(work + rowIndex * (s32)sizeof(CmpEquipMotion)))->motion[3].y + (originY + (f32)(rowIndex * 0x22)) +
                    137.0f;
-        alphaValue = (f32)((CmpEquipWork *)(work + rowIndex * 0x30))->motion[3].alpha;
+        alphaValue = (f32)((CmpEquipWork *)(work + rowIndex * (s32)sizeof(CmpEquipMotion)))->motion[3].alpha;
         alphaValue *= opacityScale;
         rowAlpha = (u8)alphaValue;
         lookupIndex = (s32)menu->selection[2] + (s32)rowIndex;
-        rowValue = ((CmpEquipWork *)(work + lookupIndex * 4))->items[0].id;
-        quantity = ((CmpEquipWork *)(work + lookupIndex * 4))->items[0].quantity;
+        rowValue = ((CmpEquipWork *)(work + lookupIndex * (s32)sizeof(CmpEquipListEntry)))->items[0].id;
+        quantity = ((CmpEquipWork *)(work + lookupIndex * (s32)sizeof(CmpEquipListEntry)))->items[0].quantity;
         datEntryReset((u8 *)&descriptor);
         if (menu->selection[3] == rowIndex) {
           descriptor.style = 3;
@@ -809,7 +814,7 @@ void cmpEquipMenuDraw(u8 *workArea)
     drawPosition.xy.x = originX + menu->motion[9].x + 124.0f;
     drawPosition.xy.y = originY + menu->motion[9].y + 147.0f;
     {
-      u32 entryAddress = ((s32)((CmpEquipWork *)(work))->selection[2] + (s32)((CmpEquipWork *)(work))->selection[3]) * 4;
+      u32 entryAddress = ((s32)((CmpEquipWork *)(work))->selection[2] + (s32)((CmpEquipWork *)(work))->selection[3]) * (s32)sizeof(CmpEquipListEntry);
       entryAddress += (u32)work;
       descriptor.itemId = ((CmpEquipWork *)(entryAddress))->items[0].id;
       descriptor.quantity = ((CmpEquipWork *)(entryAddress))->items[0].quantity;
@@ -860,7 +865,7 @@ void cmpEquipStepTabAnimations(u8 *workArea) {
         menu->tabFrame = v + 1;
     }
     for (i = 0; i < 3; i++) {
-        radarAnimateValue(workArea + i * 0x30 + 0x1430, menu->tabFrame, 0);
+        radarAnimateValue(workArea + i * (s32)sizeof(CmpEquipMotion) + MEMBER_OFFSET(CmpEquipWork, tabMotion), menu->tabFrame, 0);
     }
 }
 
@@ -880,7 +885,7 @@ s32 cmpEquipSetMode(u8 *workArea, s32 mode)
         return 0;
     }
     for (i = 0; i < 0x29; i++) {
-        dst = workArea + i * 0x30;
+        dst = workArea + i * (s32)sizeof(CmpEquipMotion);
         ((CmpEquipWork *)(dst))->motion[0].startX = ((CmpEquipWork *)(dst))->motion[0].x;
         ((CmpEquipWork *)(dst))->motion[0].startY = ((CmpEquipWork *)(dst))->motion[0].y;
         ((CmpEquipWork *)(dst))->motion[0].startAlpha = ((CmpEquipWork *)(dst))->motion[0].alpha;
@@ -943,8 +948,8 @@ s32 cmpEquipSetMode(u8 *workArea, s32 mode)
     }
     if (table != 0) {
         for (j = 0; j < 0x29; j++) {
-            src = table + j * 0x1C;
-            dst = workArea + j * 0x30;
+            src = table + j * (s32)sizeof(CmpEquipLayoutRow);
+            dst = workArea + j * (s32)sizeof(CmpEquipMotion);
             ((CmpEquipWork *)(dst))->motion[0].targetX = ((CmpEquipLayoutRow *)src)->x;
             ((CmpEquipWork *)(dst))->motion[0].targetY = ((CmpEquipLayoutRow *)src)->y;
             ((CmpEquipWork *)(dst))->motion[0].targetAlpha = ((CmpEquipLayoutRow *)src)->alpha;

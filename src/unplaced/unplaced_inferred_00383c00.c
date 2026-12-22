@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -2163,7 +2164,7 @@ void btlShuffleDrawRing(u8 *drawWork)
     func_003e0f40(matrix);
     D_00887300[0]((RwRenderState)1, (void *)0);
     shdEnableBlendFlag();
-    D_00887310[0](4, vertices, count);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, count);
     shdDisableBlendFlag();
 }
 
@@ -2894,7 +2895,7 @@ void btlShuffleDrawSelectionColumn(u8 *drawWork)
     work[3].scale = reciprocalZ;
     D_00887300[0]((RwRenderState)1, (void *)0);
     shdEnableBlendFlag();
-    D_00887310[0](4, &work[0], 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&work[0], 4);
     shdDisableBlendFlag();
 }
 

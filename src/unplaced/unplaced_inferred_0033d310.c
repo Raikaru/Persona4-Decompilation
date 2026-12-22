@@ -1,3 +1,4 @@
+#include "fcl_combine_event_internal.h"
 #include "evt_internal.h"
 
 #include "fcl_object_internal.h"
@@ -28,13 +29,6 @@ typedef struct {
     s32 fieldId;
 } FclEventRoom;
 
-/* Work read by the event loader/return-to-combine state machine. */
-typedef struct FclCombineEventWork {
-    s8 state;
-    u8 pad01[3];
-    s32 reader, eventTask, gateTask;
-    s8 eventIndex;
-} FclCombineEventWork;
 
 extern void fclSpriteStartPosition(u8 *, F2_0033 , F2_0033 ,
                            u32 , s32 , s32 );
