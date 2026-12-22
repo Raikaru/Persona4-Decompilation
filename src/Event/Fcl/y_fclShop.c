@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 /* Whole-file translation unit: src/Event/Fcl/y_fclShop.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "list_item_internal.h"
@@ -38,7 +39,6 @@ s32 datItemMoonGateFirst(s16);
 s32 datItemMoonGateSecond(s16);
 
 void chkmemAllocSiteTag(const void *, u32);
-void sdkSndFadeOutChannelFrames(s16, s32, s32);
 void func_00440b68();
 s32 H_Cdvd_AcquireDirectory();
 void H_Cdvd_ReadSync();

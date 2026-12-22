@@ -62,7 +62,7 @@
     "H011": 8
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Battle/btlCamera.c": {
     "H011": 5
@@ -92,7 +92,7 @@
     "H011": 2
   },
   "src/Battle/btlCutin.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Battle/btlEPL.c": {
     "H011": 8
@@ -110,7 +110,7 @@
     "H011": 4
   },
   "src/Battle/btlEffect_inferred_001d72e0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlEffect_inferred_001d7c60.c": {
     "H011": 6
@@ -312,7 +312,7 @@
     "H011": 1
   },
   "src/Camp/cmpMain.c": {
-    "H011": 7
+    "H011": 5
   },
   "src/Camp/cmpPartyPanel.c": {
     "H003": 1,
@@ -361,17 +361,14 @@
   "src/Event/Fcl/y_fclCombineDraw.c": {
     "H011": 5
   },
-  "src/Event/Fcl/y_fclCombineEvent.c": {
-    "H011": 1
-  },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 17
+    "H011": 15
   },
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
   },
   "src/Event/Fcl/y_fclShop.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Event/Fcl/y_fclShopDraw.c": {
     "H011": 22
@@ -401,7 +398,7 @@
     "H011": 14
   },
   "src/Event/evtPMFileReader.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Event/evtPolygonMovie.c": {
     "H003": 1
@@ -425,7 +422,7 @@
     "H011": 1
   },
   "src/Event/mt_misc_inferred_002981f0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 3
@@ -676,7 +673,7 @@
     "H011": 7
   },
   "src/Kosaka/Field/k_fldrc_inferred_002e6f90.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Kosaka/Field/k_fldrc_inferred_00468d10.c": {
     "H011": 8
@@ -737,7 +734,7 @@
     "H011": 6
   },
   "src/Kosaka/k_command_inferred_002996e0.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Kosaka/k_draw.c": {
     "H011": 1
@@ -814,7 +811,7 @@
     "H011": 8
   },
   "src/Main/OpEd/ed_sr.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Main/Social/gc_model.c": {
     "H011": 1
@@ -930,7 +927,7 @@
     "H011": 2
   },
   "src/cldDungeonIn.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/cldScheduler.c": {
     "H011": 2
@@ -1202,7 +1199,7 @@
     "H011": 4
   },
   "src/sdkSnd.c": {
-    "H011": 29
+    "H011": 28
   },
   "src/sdkSndcom.c": {
     "H011": 2

@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "evt_internal.h"
@@ -23,7 +24,6 @@ typedef struct FclCombineEventWork {
     s8 mode;
     u8 pad11[3];
 } FclCombineEventWork;
-extern void sdkSndFadeOutChannelFrames();
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern u8 D_0064A400[];

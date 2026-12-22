@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
@@ -31,7 +32,6 @@ extern void sdkSpriteRelease(void *);
 void kAssertFail(const void *file, s32 line);
 void chkmemAllocSiteTag(const void *file, s32 line);
 
-s32 sdkSndStopChannel();
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);
 s32 cldDayChangeTaskUpdate(u8 *sdkTaskBytes);

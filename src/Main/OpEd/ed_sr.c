@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "sdk_snd_internal.h"
@@ -41,7 +42,6 @@ extern s32 fadeStatus(void);
 extern s32 fadeState(void);
 extern void fadeBeginTransition(s32 mode, s32 duration);
 extern void kwlnTaskAddChild(void *parent, void *child);
-extern void sdkSndStopChannel(s32 fadeFrames);
 extern s32 mwPlayerCreateReset(s32 parent, s16 movieIndex, void *queueName);
 extern s32 mwPlayerGetCurrent(void);
 

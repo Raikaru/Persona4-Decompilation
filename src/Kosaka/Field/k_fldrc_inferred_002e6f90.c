@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 
@@ -21,7 +22,6 @@ extern u8 D_0063FC80[];
 extern u8 D_0063FC90[];
 extern void *(*D_008873F4[])(size_t numObj, size_t sizeObj, u32 hint);
 extern void chkmemAllocSiteTag(const void *file, u32 line);
-extern void sdkSndFadeOutChannelFrames(s16 channelIndex, s32 requestValue, s32 fadeFrames);
 extern s32 datItemMoonGateFirst(s16 itemId);
 extern s32 datItemMoonGateSecond(s16 itemId);
 /* List indices are halfwords; the count follows the 48 ID slots. */

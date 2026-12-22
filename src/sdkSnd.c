@@ -1,3 +1,5 @@
+#include "sdk_snd_transition_internal.h"
+#include "h_cdvd.h"
 #include "type.h"
 #include "member_access.h"
 #include "sdk_task_registration.h"
@@ -188,7 +190,6 @@ extern void chkmemAllocSiteTag(char *file, s32 line);
 extern void func_00440b68(s32 fmt, ...);
 extern s32 sprintf(void *buf, void *fmt, ...);
 extern void strcpy();
-extern void H_Cdvd_Destroy(void *cdvd);
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void kwlnTaskAddChild(void *parent, void *child);
 extern void H_Cdvd_StreamOpenHandle(void*, const char*);
@@ -1103,7 +1104,7 @@ void sdkSndStreamTaskDestroy(u8 *task)
     typedW = (SdkSndStreamWork *)w;
     if (((SdkSndStreamWork *)w)->requestAddress != 0)
     {
-        H_Cdvd_Destroy((void *)((SdkSndStreamWork *)w)->requestAddress);
+        H_Cdvd_Destroy((struct HCdvd *)((void *)((SdkSndStreamWork *)w)->requestAddress));
         typedW->requestAddress = 0;
     }
     jtbl_008873EC[0](w);

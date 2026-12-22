@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "mt_scene_internal.h"
 /* Whole-file translation unit: src/Event/mt_misc.c */
@@ -15,7 +16,6 @@ extern char DAT_0063c8a0[];
 extern char DAT_0063c8c0[];
 
 
-extern int sdkSndFadeOutChannelFrames();
 extern int sdkSndResetChannel();
 
 

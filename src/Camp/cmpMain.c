@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 /* Original translation unit cmpMain.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "sdktask.h"
@@ -22,8 +23,6 @@ void memset(void *dst, s32 value, u32 size);
 void func_00440b68();
 void cmpMainSetDefaultTableIndex(void);
 u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
-void H_Cdvd_Destroy(u8 *cdvd);
 s32 sdkSpriteCreateFromName(u32 name);
 s32 hMaestroDecodeIsReady(s32 state);
 
@@ -558,7 +557,7 @@ state0:
     menu->state += 1;
 
 state1:
-    if (H_Cdvd_IsFileLoaded(menu->directory) != 0) {
+    if (H_Cdvd_IsFileLoaded((struct HCdvd *)(menu->directory)) != 0) {
         for (requestIndex = 0; requestIndex < 6; requestIndex++) {
             slotBase = work + requestIndex * 4;
             spriteSlot = slotBase + 0x1C;
@@ -580,7 +579,7 @@ state2:
             goto done;
         }
     }
-    H_Cdvd_Destroy(menu->directory);
+    H_Cdvd_Destroy((struct HCdvd *)(menu->directory));
     menu->directory = NULL;
     result = -1;
     goto done;
