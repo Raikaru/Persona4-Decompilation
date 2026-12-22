@@ -261,6 +261,7 @@ jobs:
               make regenerate-asm
               python tools/build.py --progress-report build/linked_report.json
               python tools/verify.py --json build/verify_report.json
+              python tools/audit_semantic_return.py
             '
 
       # The build runs as root inside the container; the report generator runs on
