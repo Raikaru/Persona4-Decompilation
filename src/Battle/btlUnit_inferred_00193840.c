@@ -533,7 +533,7 @@ s32 btlPacketWaitConditionMet(u8 *context, s32 argument)
         uid = ((BtlPacketCondition *)context)->value.uid;
         node = btlPacketFindFlaggedByUid(uid);
         if (node != NULL) {
-            cb = *(s32 (**)(u8 *))(node + 0x74);
+            cb = ((BtlPacket *)node)->conditionFunc;
             if (cb != NULL) {
                 result = cb((u8 *)((BtlPacket *)node)->workData);
             } else {
@@ -546,7 +546,7 @@ s32 btlPacketWaitConditionMet(u8 *context, s32 argument)
         uid = ((BtlPacketCondition *)context)->value.uid;
         node = btlPacketFindFlaggedByActionUid(uid);
         if (node != NULL) {
-            cb = *(s32 (**)(u8 *))(node + 0x74);
+            cb = ((BtlPacket *)node)->conditionFunc;
             if (cb != NULL) {
                 result = cb((u8 *)((BtlPacket *)node)->workData);
             } else {

@@ -1,6 +1,7 @@
 /* Original translation unit sdkDbprt.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"
 #include "rw_camera_internal.h"
@@ -143,8 +144,6 @@ void sdkDbprtDrawGrid(void)
     extern void sdkDbprtDrawQueuedText(void);
     extern void sdkDbprtDrawOverlay(void);
     extern s32 (*D_00887300[])(s32 state, void *value);
-    extern s32 (*D_00887304[])(s32 state, void *value);
-    extern s32 (*D_00887310[])(s32, void *, s32);
     typedef struct DebugRenderDevice {
         f32 gamma;
         s32 (*system)(s32, void *, void *, s32);
@@ -179,7 +178,7 @@ void sdkDbprtDrawGrid(void)
 
     reciprocalDepth = 1.0f / ((RwCamera *)iGpffffb9e0)->nearPlane;
     if (func_003e8120((u32)iGpffffb9e0) != 0) {
-        D_00887304[0](14, &savedFog);
+        rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &savedFog);
         renderer = (void *)D_00887300;
         renderer->setState(14, (void *)0);
         renderer->setState(6, (void *)1);
@@ -253,7 +252,7 @@ void sdkDbprtDrawGrid(void)
                         vertex->texcoord[1] = texcoord[1];
                         vertexIndex += 1;
                     }
-                    D_00887310[0](4, vertices, 4);
+                    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
                 }
             }
             row++;
@@ -270,9 +269,6 @@ void sdkDbprtDrawGrid(void)
  * first so its multiply and add stay separate. */
 // FUN_0044FA90
 void sdkDbprtDrawQueuedText(void) {
-    extern s32 (*D_00887300[])(s32 state, void *value);
-    extern s32 (*D_00887310[])(s32, void *, s32);
-    extern f32 D_008872F8[];
     extern f32 sdkDbprtProjectDepth(f32);
     HDbText3D *node;
     s32 characterIndex;
@@ -293,7 +289,7 @@ void sdkDbprtDrawQueuedText(void) {
     f32 nearDepth;
     reciprocalDepth = 1.0f / ((RwCamera *)iGpffffb9e0)->nearPlane;
     node = iGpffffb9dc;
-    D_00887300[0](1, iGpffffb9e8);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, iGpffffb9e8);
     while (1) {
         if (node == NULL) break;
         if (node->cameraDepth != 0.0f) {
@@ -348,7 +344,7 @@ void sdkDbprtDrawQueuedText(void) {
                     textureCoordinates[6] = 0.046875f + leftU;
                     textureCoordinates[7] = 0.046875f + topV;
                     vertexIndex = 0;
-                    nearDepth = D_008872F8[0];
+                    nearDepth = rwGlobals.device.zBufferFar;
                     while (vertexIndex < 4) {
                         QueueGlyphVertex *vertex;
                         f32 *texcoord;
@@ -364,7 +360,7 @@ void sdkDbprtDrawQueuedText(void) {
                         vertex->textureCoordinates[1] = texcoord[1];
                         vertexIndex += 1;
                     }
-                    D_00887310[0](4, vertices, 4);
+                    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
                 } else {
                     f32 leftX;
                     f32 advance;
@@ -421,7 +417,7 @@ void sdkDbprtDrawQueuedText(void) {
                         vertex->textureCoordinates[1] = texcoord[1];
                         vertexIndex += 1;
                     }
-                    D_00887310[0](4, vertices, 4);
+                    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
                 }
             }
             characterIndex += 1;

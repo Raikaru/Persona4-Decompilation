@@ -6,6 +6,7 @@
 #include "Kosaka/k_fldResource_internal.h"
 #include "rw_camera_internal.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "btl_panel_internal.h"
 #include "datCalc_unit_internal.h"
 #include "btl_action_internal.h"
@@ -27,9 +28,6 @@ s32 strlen(const char *text);
 void kAssertFail(const void *file, s32 line);
 extern u8 D_00628F80[];
 extern char iGpffffa59c;
-extern void (*D_00887300[])(u32 state, u32 value);
-extern s32 (*D_00887310[])(s32, void *, s32);
-extern f32 D_008872F8[];
 extern f32 fGpffff847c;
 extern f32 fGpffff80cc;
 
@@ -199,7 +197,7 @@ void btlPanelSetRgb(f32 x, f32 y, f32 height) {
     f32 zval;
     f32 scale;
 
-    zval = D_008872F8[0];
+    zval = rwGlobals.device.zBufferFar;
     scale = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     p = (u8 *)&quads[0];
     ((PanelQuad *)p)->x = x;
@@ -237,9 +235,9 @@ void btlPanelSetRgb(f32 x, f32 y, f32 height) {
     ((PanelQuad *)p)->color[1] = 0x437F0000;
     ((PanelQuad *)p)->color[2] = 0x41F80000;
     ((PanelQuad *)p)->color[3] = 0x437F0000;
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     shdEnableBlendFlag();
-    D_00887310[0](4, &quads[0], 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&quads[0], 4);
     shdDisableBlendFlag();
 }
 
@@ -752,7 +750,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                 u8 *m;
                 f32 z;
                 f32 sc;
-                z = D_008872F8[0];
+                z = rwGlobals.device.zBufferFar;
                 m = kwlnGetCamera();
                 sc = ((RwCamera *)m)->nearPlane;
                 qx = 18.0f + slide.x;
@@ -783,9 +781,9 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                 quads[2].color[1] = 0x42E00000;
                 quads[2].color[2] = 0x42E00000;
                 quads[2].color[3] = 0x437F0000;
-                D_00887300[0](1, 0);
+                rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
                 shdEnableBlendFlag();
-                D_00887310[0](4, &quads[0], 3);
+                rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&quads[0], 3);
                 shdDisableBlendFlag();
                 btlUiDrawSpriteFaded(work, 10, 0x4D, 25.0f + slide.x, 289.0f, 8, 8, 8, 0xFF);
                 slide.x = operandOrderAddFloat(202.0f, slide.x);

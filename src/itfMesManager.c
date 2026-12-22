@@ -307,7 +307,7 @@ s32 itfMesCmdWindowOpenAt(void)
     h0 = scrGetParamInt(0);
     h1 = scrGetParamInt(1);
     h2 = scrGetParamInt(2);
-    base = object + 0x3C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, selection);
     f = ((ItfMesWindow *)object)->selection.state;
     if (f == 0) {
         itfMesWindowSetStyle(index, 3);
@@ -421,7 +421,7 @@ s32 itfMesCmdWindowResult(void)
         kAssertFail(D_0063BE10, 0x2C2);
 
     h = scrGetParamInt(0);
-    base = object + 0x3C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, selection);
     f = ((ItfMesWindow *)object)->selection.state;
     if (f == 0) {
         itfMesWindowLayout(index, h);
@@ -754,7 +754,7 @@ s32 itfMesWindowBindRecord(s32 handle, s32 recordIndex, s32 rowIndex)
     if (((ItfMesTextRecord *)r2)->count == 0)
         return 0;
     itfMesWindowSetSelectionText(obj, r2);
-    itfMesApplySlotTable(obj + 0x94);
+    itfMesApplySlotTable(obj + MEMBER_OFFSET(ItfMesWindow, slots));
     v = ((ItfMesWindow *)obj)->font.value;
     if (v != 0)
         frFontLoadSystemSlot((u8 *)v);
@@ -810,12 +810,12 @@ void itfMesWindowClearObject(u8 *window, s32 clearLabel)
     ((ItfMesWindow *)window)->flags.value = v;
     ((ItfMesWindow *)window)->flags.value = v & 0xFFFDFFFF;
     if (clearLabel != 0) {
-        base2 = window + 0x14;
+        base2 = window + MEMBER_OFFSET(ItfMesWindow, label);
         if (((ItfMesLabel *)base2)->list.value != 0) {
             frFontListKeepOrRelease(((ItfMesLabel *)base2)->list.value);
             ((ItfMesLabel *)base2)->list.value = 0;
         }
-        itfMesSlotReset(window + 0x14, 0);
+        itfMesSlotReset(window + MEMBER_OFFSET(ItfMesWindow, label), 0);
     }
 }
 
@@ -854,7 +854,7 @@ void itfMesWindowLayout(s32 handle, s32 recordIndex)
     record = (u8 *)itfMesRecordEntry((s32)object, recordIndex);
     if (((ItfMesRecordEntry *)record)->kind != 1)
         kAssertFail(D_0063BE10, 0x68A);
-    base = object + 0x3C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, selection);
     oldFont = ((ItfMesWindow *)object)->selection.list.value;
     if (oldFont != 0) {
         frFontListKeepOrRelease(oldFont);
@@ -885,7 +885,7 @@ void itfMesWindowLayout(s32 handle, s32 recordIndex)
     x = itfMesWindowGetProcedureParam(handle, 0);
     y = itfMesWindowGetProcedureParam(handle, 1);
     spacing = itfMesWindowGetProcedureParam(handle, 2);
-    itfMesApplySlotTable(object + 0x94);
+    itfMesApplySlotTable(object + MEMBER_OFFSET(ItfMesWindow, slots));
     font = ((ItfMesWindow *)object)->font.value;
     if (font != 0)
         frFontLoadSystemSlot((u8 *)font);
@@ -925,7 +925,7 @@ void itfMesWindowResetObject(u8 *window)
 
     if (window == NULL)
         kAssertFail(D_0063BE10, 0x6F0);
-    base = window + 0x3C;
+    base = window + MEMBER_OFFSET(ItfMesWindow, selection);
     if (((ItfMesWindow *)window)->selection.list.value != 0) {
         frFontListKeepOrRelease(((ItfMesWindow *)window)->selection.list.value);
         ((ItfMesSelection *)base)->list.value = 0;
@@ -968,7 +968,7 @@ void itfMesWindowSetCursor(s32 handle, s32 entryIndex)
     object = D_00881808[handle].window;
     if (object == NULL)
         kAssertFail(D_0063BE10, 0x729);
-    base = object + 0x3C;
+    base = object + MEMBER_OFFSET(ItfMesWindow, selection);
     zeros = 0;
     bits = ((ItfMesWindow *)object)->selection.hiddenMask.bits;
     i = 0;
@@ -1155,7 +1155,7 @@ u32 itfMesWindowSetParam(int handle, int button, int entryIndex)
     u8 *base;
     s32 i;
 
-    base = D_00881808[handle].window + 0x3C;
+    base = D_00881808[handle].window + MEMBER_OFFSET(ItfMesWindow, selection);
     slot = NULL;
     if (button < 0 || button >= 0x10)
         return 0;
@@ -1207,7 +1207,7 @@ s32 itfMesWindowMeasureText(s32 handle, s32 recordIndex, s32 textIndex, s32 styl
     if (((ItfMesTextRecord *)record)->count == 0) {
         return 0;
     }
-    itfMesApplySlotTable(obj + 0x94);
+    itfMesApplySlotTable(obj + MEMBER_OFFSET(ItfMesWindow, slots));
     textAddress = ((ItfMesWindow *)obj)->font.value;
     if (textAddress != 0) {
         frFontLoadSystemSlot((u8 *)textAddress);
@@ -1297,7 +1297,7 @@ void itfMesObjectFree(u8 *window)
         itfMesWindowClearObject(window, 1);
         if (window == NULL)
             kAssertFail(D_0063BE10, 0x6F0);
-        base = window + 0x3C;
+        base = window + MEMBER_OFFSET(ItfMesWindow, selection);
         if (((ItfMesWindow *)window)->selection.list.value != 0) {
             frFontListKeepOrRelease(((ItfMesWindow *)window)->selection.list.value);
             ((ItfMesSelection *)base)->list.value = 0;
@@ -1311,7 +1311,7 @@ void itfMesObjectFree(u8 *window)
         v = v & ~0xC00;
         ((ItfMesWindow *)window)->flags.value = v;
         ((ItfMesWindow *)window)->flags.value = v & 0xFFFBFFFF;
-        itfMesWindowFreeSlots(window + 0x94);
+        itfMesWindowFreeSlots(window + MEMBER_OFFSET(ItfMesWindow, slots));
         ((ItfMesWindow *)window)->flags.value = 0;
         poolFree(window);
     }
@@ -1536,7 +1536,7 @@ s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32
 {
     u8 *obj;
 
-    itfMesApplySlotTable(D_00881808[handle].window + 0x94);
+    itfMesApplySlotTable(D_00881808[handle].window + MEMBER_OFFSET(ItfMesWindow, slots));
     obj = itfMesWindowBuildEntry(x, y, scale, color, slotIndex, effect, flags, handle, recordIndex);
     frFontSetListSlot(obj, slotIndex);
     frFontDrawListMode(obj, 1);
@@ -1558,7 +1558,7 @@ s32 itfMesWindowQueueEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s3
     u8 *obj;
     u8 *cb;
 
-    itfMesApplySlotTable(D_00881808[handle].window + 0x94);
+    itfMesApplySlotTable(D_00881808[handle].window + MEMBER_OFFSET(ItfMesWindow, slots));
     obj = itfMesWindowBuildEntry(x, y, scale, color, slotIndex, effect, flags, handle, recordIndex);
     frFontSetListSlot(obj, slotIndex);
     cb = PrimAllocQueueNode();
@@ -1581,7 +1581,7 @@ s32 itfMesWindowDrawPair(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 
         kAssertFail(D_0063BE10, 0xC32);
     if (secondHandle < 0)
         kAssertFail(D_0063BE10, 0xC33);
-    itfMesApplySlotTable(obj + 0x94);
+    itfMesApplySlotTable(obj + MEMBER_OFFSET(ItfMesWindow, slots));
     r = itfMesWindowBuildEntry(x, y, scale, color, slotIndex, effect, flags, handle, recordIndex);
     if (secondRecordIndex != 0) {
         if (((FrFontTextRun *)r)->previous == 0) {
@@ -1745,7 +1745,7 @@ void itfMesObjectSetString(u8 *window, s32 slotIndex, s32 textAddress, s32 lengt
         kAssertFail(D_0063BE10, 0xCF1);
     if ((slotIndex < 0) || (slotIndex >= 0x20))
         kAssertFail(D_0063BE10, 0xCF2);
-    base = (s32)window + 0x94;
+    base = (s32)window + MEMBER_OFFSET(ItfMesWindow, slots);
     slot = (s32 *)(base + slotIndex * 4);
     if (*slot != 0) {
         poolFree(*slot);
@@ -1782,7 +1782,7 @@ void itfMesObjectSetNumber(u8 *window, s32 slotIndex, s32 value) {
     if ((slotIndex < 0) || (slotIndex >= 0x20)) {
         kAssertFail(D_0063BE10, 0xD39);
     }
-    base = (s32)window + 0x94;
+    base = (s32)window + MEMBER_OFFSET(ItfMesWindow, slots);
     slot = (s32 *)(base + slotIndex * 4);
     v = *(u8 **)slot;
     if (v != NULL) {
@@ -1833,7 +1833,7 @@ void itfMesWindowSetLabel(u8 *window, u8 *text)
 
     if (window == NULL)
         kAssertFail(D_0063BE10, 0xD96);
-    base = window + 0x14;
+    base = window + MEMBER_OFFSET(ItfMesWindow, label);
     if (((ItfMesWindow *)window)->label.list.value != 0)
         frFontListKeepOrRelease(((ItfMesWindow *)window)->label.list.value);
     global = iGpffffb4b0;
@@ -1857,7 +1857,7 @@ void itfMesWindowSetSelectionText(u8 *window, u8 *record)
     u16 v;
     s32 masked;
 
-    base = window + 0x14;
+    base = window + MEMBER_OFFSET(ItfMesWindow, label);
     v = ((ItfMesTextRecord *)record)->labelIndex;
     if (((ItfMesWindow *)window)->label.index == v)
         return;

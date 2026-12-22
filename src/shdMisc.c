@@ -230,7 +230,7 @@ void shdDrawColourQuad(f32 depth, s32 color, f32 x, f32 y, f32 maskX, f32 maskY,
             }
         }
         RpSkyRenderStateSet(3, 0x31801);
-        D_00887310[0](5, verts, 4);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)verts, 4);
     }
     verts[0].x = x;
     verts[0].y = y;
@@ -368,11 +368,11 @@ void shdDrawRotatedRect(Vec2f position, f32 depth, s32 color,
         vertex[11] = (f32)(u32)alpha;
         vertex[6] = reciprocal;
     }
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if (mode != 0 && alpha == 255) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](5, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)vertices, 4);
     if (mode != 0 && alpha == 255) {
         iGpffffabe8 &= ~0x80;
     }
@@ -472,7 +472,7 @@ void shdDrawWedge(Vec2f position, f32 depth, s32 color, f32 angle, s32 blend, s3
     if (blend != 0) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](4, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     if (blend != 0) {
         iGpffffabe8 &= ~0x80;
     }
@@ -522,11 +522,11 @@ void shdDrawRotatingQuad(Vec2f position, f32 depth, s32 color, f32 radius, f32 i
         ((ShdQuadVertex *)vertex)->q = reciprocalDepth;
         vertexIndex += 1;
     }
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if ((blend != 0) && ((alpha & 0xFF) == 0xFF)) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](5, &vertices[0], 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)&vertices[0], 4);
     if ((blend != 0) && ((alpha & 0xFF) == 0xFF)) {
         iGpffffabe8 &= ~0x80;
     }
@@ -677,11 +677,11 @@ void shdDrawRadialFan(Vec2f position, f32 depth, s32 centerColor, s32 edgeColor,
         vertex[1][11] = (f32)(u32)edge_a;
         vertex[0][6] = reciprocal;
     }
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if (mode != 0) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](5, vertices, num_segments + 2);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)vertices, num_segments + 2);
     if (mode != 0) {
         iGpffffabe8 &= ~0x80;
     }
