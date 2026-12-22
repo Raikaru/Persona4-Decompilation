@@ -39,9 +39,9 @@ extern f32 D_00922CBC[];
 extern s32 D_00922CC0[];
 
 extern u8 *D_0076449C;
-extern s32 btlColorBlendPacketUpdate(struct ColorBlendWork *work);
+extern u32 btlColorBlendPacketUpdate(void *work);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern s32 btlQuatMatrixPacketUpdate(u8 *work);
+extern u32 btlQuatMatrixPacketUpdate(void *work);
 extern u8 D_005F7180[];
 extern u8 D_005F7184[];
 extern u8 D_005F7000[];
@@ -116,7 +116,7 @@ struct RwV3d;
 /* Blend the current window RGBA toward the packet color, rounding each normalized channel back to a
  * byte. The 1/255 scale is a pooled literal, and the start colour is copied as one struct. */
 // FUN_001BA0E0
-s32 btlColorBlendPacketUpdate(ColorBlendWork *work)
+u32 btlColorBlendPacketUpdate(void *work)
 {
     extern u8 *kwlnGetColorRgb(void);
     extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
@@ -127,22 +127,23 @@ s32 btlColorBlendPacketUpdate(ColorBlendWork *work)
     u8 b;
     u8 a;
 
-    if (work->frame == 0) {
-        work->start = *(BlendColor *)kwlnGetColorRgb();
+    if (((ColorBlendWork *)work)->frame == 0) {
+        ((ColorBlendWork *)work)->start = *(BlendColor *)kwlnGetColorRgb();
     }
-    if (work->frame < work->frames) {
-        t = (f32)work->frame / (f32)work->frames;
+    if (((ColorBlendWork *)work)->frame < ((ColorBlendWork *)work)->frames) {
+        t = (f32)((ColorBlendWork *)work)->frame / (f32)((ColorBlendWork *)work)->frames;
         inv = 1.0f - t;
-        r = btlMainBlendChannel(work->start.r, work->target.r, t, inv);
-        g = btlMainBlendChannel(work->start.g, work->target.g, t, inv);
-        b = btlMainBlendChannel(work->start.b, work->target.b, t, inv);
-        a = btlMainBlendChannel(work->start.a, work->target.a, t, inv);
+        r = btlMainBlendChannel(((ColorBlendWork *)work)->start.r, ((ColorBlendWork *)work)->target.r, t, inv);
+        g = btlMainBlendChannel(((ColorBlendWork *)work)->start.g, ((ColorBlendWork *)work)->target.g, t, inv);
+        b = btlMainBlendChannel(((ColorBlendWork *)work)->start.b, ((ColorBlendWork *)work)->target.b, t, inv);
+        a = btlMainBlendChannel(((ColorBlendWork *)work)->start.a, ((ColorBlendWork *)work)->target.a, t, inv);
         kwlnSetColorRgba(r, g, b, a);
     } else {
-        kwlnSetColorRgba(work->target.r, work->target.g, work->target.b, work->target.a);
+        kwlnSetColorRgba(((ColorBlendWork *)work)->target.r, ((ColorBlendWork *)work)->target.g,
+                         ((ColorBlendWork *)work)->target.b, ((ColorBlendWork *)work)->target.a);
         return 1;
     }
-    work->frame++;
+    ((ColorBlendWork *)work)->frame++;
     return 0;
 }
 
@@ -152,7 +153,7 @@ u8 *btlColorBlendPacketCreate(s32 targetColor, s32 duration) {
     u8 *packet = btlPacketAlloc(0x608, 0x10);
     u8 *work;
 
-    *(void (**)(void))&((BtlPacket *)packet)->updateFunc = (void (*)(void))btlColorBlendPacketUpdate;
+    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = btlColorBlendPacketUpdate;
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((ColorBlendWork *)work)->targetPacked = targetColor;
     *(s32 *)&((ColorBlendWork *)work)->frames = duration;
@@ -162,7 +163,7 @@ u8 *btlColorBlendPacketCreate(s32 targetColor, s32 duration) {
 /* Capture the initial scene quaternion, then publish the target rotation matrix when its duration
  * ends. */
 // FUN_001BA590
-s32 btlQuatMatrixPacketUpdate(u8 *work)
+u32 btlQuatMatrixPacketUpdate(void *work)
 {
     typedef struct {
         f32 x;
@@ -200,7 +201,7 @@ s32 btlQuatMatrixPacketUpdate(u8 *work)
     u32 currentFrame;
     u8 *destination;
 
-    if (MEMBER(s32, work, BtlQuatMatrixWork, currentFrame) == 0) { destination = (u8 *)iGpffffb3ac;
+    if (MEMBER(s32, (u8 *)work, BtlQuatMatrixWork, currentFrame) == 0) { destination = (u8 *)iGpffffb3ac;
     quatW = ((BtlBattleState *)destination)->list4.rotation.imag.x;
     scaledX = ((BtlBattleState *)destination)->list4.rotation.imag.y;
     scaledY = ((BtlBattleState *)destination)->list4.rotation.imag.z;
@@ -249,7 +250,7 @@ s32 btlQuatMatrixPacketUpdate(u8 *work)
     *(Ba590Matrix *)destination = matrix;
     return 1;
     }
-    MEMBER(s32, work, BtlQuatMatrixWork, currentFrame) = currentFrame + 1;
+    MEMBER(s32, (u8 *)work, BtlQuatMatrixWork, currentFrame) = currentFrame + 1;
     return 0;
 }
 
@@ -265,7 +266,7 @@ u8 *btlQuatMatrixPacketCreate(f32 *rotation, s32 duration) {
     u8 *packet = btlPacketAlloc(0x60A, 0x28);
     f32 *work;
 
-    *(void (**)(void))&((BtlPacket *)packet)->updateFunc = (void (*)(void))btlQuatMatrixPacketUpdate;
+    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = btlQuatMatrixPacketUpdate;
     work = (f32 *)((BtlPacket *)packet)->workData;
     value = *(struct F4 *)rotation;
     *(struct F4 *)work = value;

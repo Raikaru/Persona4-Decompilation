@@ -1,6 +1,7 @@
 /* Original translation unit sdkPrimitive.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "primitive_point_buffer.h"
 #include "primitive_rectangle_packet.h"
 #include "primitive_queue_internal.h"
@@ -31,9 +32,6 @@ extern void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, cons
                           f32 depth, u32 count, s32 offsetX, s32 offsetY,
                           f32 rotation, f32 scaleX, f32 scaleY);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern void (*D_00887300[])();
-extern void (*D_00887304[])();
-extern s32 (*D_00887310[])(s32 primType, void *verts, s32 numVerts);
 typedef struct PrimRenderState {
     s32 state;
     s32 value;
@@ -43,7 +41,6 @@ extern u8 D_007124C0[];
 extern u8 *kwlnGetCamera(void);
 extern f32 sinf(f32 x);
 extern f32 cosf(f32 x);
-extern f32 D_008872F8[];
 extern f32 iGpffff81d0;
 
 
@@ -83,19 +80,19 @@ void PrimDrawRectangle(u8 *colors, u8 *positions, f32 depth, s32 preserveState, 
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)work.saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            rwGlobals.device.getRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((u8 *)work.saved + i * 4));
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((PrimRenderState *)renderState)->value);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     PrimBuildRotatedRectangle(&work.out, colors, &work.pos, depth, offsetX, offsetY, rotation, scaleX, scaleY);
-    D_00887310[0](4, &work.out, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&work.out, 4);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
             renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, work.saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)work.saved[j]);
         }
     }
 }
@@ -124,7 +121,7 @@ void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void 
     u32 i;
 
     inv = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
-    depth = D_008872F8[0] - depth;
+    depth = rwGlobals.device.zBufferFar - depth;
     angle = iGpffff81d0 * rotation;
     sine = sinf(angle);
     cosine = cosf(angle);
@@ -173,17 +170,17 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            rwGlobals.device.getRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((PrimRenderState *)renderState)->value);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     chkmemAllocSiteTag(D_007124C0, 0x2DA);
     out = (PrimVertex *)D_008873F4[0](1, count << 6, 0x40000);
     inv = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
-    z = D_008872F8[0] - depth;
+    z = rwGlobals.device.zBufferFar - depth;
     for (k = 0; k < (u32)count; k++) {
         position = positions + k * 8;
         vertex = &out[k];
@@ -197,11 +194,11 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
         vertex->color[3] = (f32)(u32)color[3];
         vertex->inv = inv;
     }
-    D_00887310[0](primitiveType, out, count);
+    rwGlobals.device.fpIm2DRenderPrimitive((RwPrimitiveType)primitiveType, (RwIm2DVertex *)out, count);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
             renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)saved[j]);
         }
     }
     jtbl_008873EC[0](out);
@@ -246,17 +243,17 @@ void PrimBatchExecute(void *unused, PrimBatch *work) {
     if (enabled != 0) {
         for (i = 0; i < 6; i++) {
             renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            rwGlobals.device.getRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((PrimRenderState *)renderState)->value);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     chkmemAllocSiteTag(D_007124C0, 0x30D);
     out = (PrimVertex *)jtbl_008873E8[0](count << 6, 0x40000);
     inv = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
-    z = D_008872F8[0] - scale;
+    z = rwGlobals.device.zBufferFar - scale;
     for (k = 0; k < count; k++) {
         PrimPoint *pos = &positions[k];
         PrimVertex *vertex = &out[k];
@@ -275,14 +272,14 @@ void PrimBatchExecute(void *unused, PrimBatch *work) {
     if (work->alpha == 1) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](work->primType, out, count);
+    rwGlobals.device.fpIm2DRenderPrimitive((RwPrimitiveType)work->primType, (RwIm2DVertex *)out, count);
     if (work->alpha == 1) {
         iGpffffabe8 &= ~0x80;
     }
     if (enabled != 0) {
         for (j = 0; j < 6; j++) {
             renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)saved[j]);
         }
     }
     table_addr = (u32)jtbl_008873EC;
@@ -303,10 +300,10 @@ void PrimDrawTransformed(const void *colors, const void *positions, f32 depth, u
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             renderState = (s32 *)&D_00712490[i];
-            D_00887304[0](((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
-            D_00887300[0](((PrimRenderState *)renderState)->state, ((PrimRenderState *)renderState)->value);
+            rwGlobals.device.getRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((u8 *)saved + i * 4));
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)((PrimRenderState *)renderState)->value);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
@@ -314,11 +311,11 @@ void PrimDrawTransformed(const void *colors, const void *positions, f32 depth, u
     out = (s32 *)jtbl_008873E8[0](count << 6, 0x40000);
     PrimBuildTransformedVertices((PrimVertex *)out, (const u8 *)colors, positions,
                   depth, count, offsetX, offsetY, rotation, scaleX, scaleY);
-    D_00887310[0](primitiveType, out, count);
+    rwGlobals.device.fpIm2DRenderPrimitive((RwPrimitiveType)primitiveType, (RwIm2DVertex *)out, count);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
             renderState = (s32 *)&D_00712490[j];
-            D_00887300[0](((PrimRenderState *)renderState)->state, saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)((PrimRenderState *)renderState)->state, (void *)saved[j]);
         }
     }
     jtbl_008873EC[0](out);
