@@ -73,20 +73,20 @@ TLP *TlpCreate(TlpDesc *desc)
         kAssertFail(D_00713300, 0x2D);
     }
     chkmemAllocSiteTag(D_00713300, 0x33);
-    work = (TLP *)(*jtbl_008873E8)(count * 0x10 + 0x28 + count * 4, 0x40000);
-    work->entries = (TlpEntry *)((u8 *)work + 0x28);
-    work->texIds = (u32 *)((u8 *)work->entries + count * 0x10);
+    work = (TLP *)(*jtbl_008873E8)(count * sizeof(TlpEntry) + sizeof(TLP) + count * sizeof(u32), 0x40000);
+    work->entries = (TlpEntry *)((u8 *)work + sizeof(TLP));
+    work->texIds = (u32 *)((u8 *)work->entries + count * sizeof(TlpEntry));
     work->refCount = 0;
     work->lastTex = -1;
     work->self = work;
-    memcpy(work, desc, 0x10);
-    src = (u8 *)desc + 0x10;
-    p = src + count * 0x10;
+    memcpy(work, desc, sizeof(TlpDesc));
+    src = (u8 *)desc + sizeof(TlpDesc);
+    p = src + count * sizeof(TlpEntry);
     for (i = 0; i < count; i++) {
-        memcpy((u8 *)work->entries + i * 0x10, src, 0x10);
+        memcpy((u8 *)work->entries + i * sizeof(TlpEntry), src, sizeof(TlpEntry));
         work->texIds[i] = (u32)TnUploadStreamTagged(p);
         p += ((TlpEntry *)src)->stride;
-        src += 0x10;
+        src += sizeof(TlpEntry);
     }
     total = 0;
     j = 0;

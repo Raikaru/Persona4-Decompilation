@@ -1,3 +1,4 @@
+#include "rw_sky_clipper_internal.h"
 /* Retail RenderWare-block functions attributed to basky.c.
  *
  * The donor-verbatim port of this translation unit, where the public

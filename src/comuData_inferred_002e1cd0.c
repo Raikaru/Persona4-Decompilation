@@ -1,3 +1,4 @@
+#include "nmlist_default_callbacks_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "list_item_internal.h"
 #include "fcl_scale_transition.h"

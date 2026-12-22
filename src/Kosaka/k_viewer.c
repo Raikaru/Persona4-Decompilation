@@ -1,3 +1,4 @@
+#include "Kosaka/k_viewer_create_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "sdk_lbox_internal.h"
 #include "type.h"

@@ -1,3 +1,4 @@
+#include "nline_control_internal.h"
 #include "operand_order_internal.h"
 #include "rw_game_device_internal.h"
 #include "mdl_effect_internal.h"
