@@ -1,3 +1,4 @@
+#include "nm_message_window_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "fade_transition_internal.h"
 #include "h_cdvd.h"
@@ -162,7 +163,6 @@ extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
 extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern void nmMesWindowStepSlotRelease(s32 slotIndex);
-extern void nmMesWindowDestroySlot(s64 slotIndex);
 extern s8 nmMesWindowAcquire(s32 message);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern u8 fclCalendarMonth(void);
@@ -196,7 +196,6 @@ extern void yListAdvanceCursorScroll(s32, s32, s32, s32, void *, void *);
 extern void yListRetreatCursorScroll(s32, s32, s32, s32, void *, void *);
 extern void sprintf(void *dst, void *fmt, s32 val);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
-extern void nmMesWindowSetSlotParam(s64 slotIndex, s32 recordIndex);
 extern void nmMesWindowSetSlotFlag(s64 slotIndex, s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 

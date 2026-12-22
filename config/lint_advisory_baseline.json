@@ -199,7 +199,7 @@
   },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,
-    "H011": 17
+    "H011": 15
   },
   "src/Battle/btlShuffleSeqShuffle4.c": {
     "H003": 1,
@@ -359,7 +359,7 @@
     "H011": 5
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 13
+    "H011": 11
   },
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
@@ -374,7 +374,7 @@
     "H011": 3
   },
   "src/Event/Fcl/y_fclTalk.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Event/evtEffect.c": {
     "H011": 3
@@ -746,9 +746,6 @@
     "H011": 6
   },
   "src/Kosaka/k_shadow.c": {
-    "H011": 1
-  },
-  "src/Kosaka/k_spipe_inferred_00179fc0.c": {
     "H011": 1
   },
   "src/Kosaka/k_test.c": {

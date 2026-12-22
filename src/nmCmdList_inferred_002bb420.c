@@ -1,3 +1,4 @@
+#include "nm_message_window_transition_internal.h"
 #include "nm_message_record.h"
 #include "nm_message_window_api_internal.h"
 #include "list_item_internal.h"

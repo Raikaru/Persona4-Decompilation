@@ -1,3 +1,4 @@
+#include "nm_message_window_transition_internal.h"
 #include "g_data_internal.h"
 #include "list_item_internal.h"
 #include "include_asm.h"
@@ -24,7 +25,6 @@ extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8);
 extern s32 nmMesWindowSlotStatus(s8);
 extern void nmMesWindowStepSlotRelease(s32);
-extern void nmMesWindowDestroySlot(s64);
 extern u8 D_00645240[];
 extern u8 D_006450E0[];
 extern u8 D_00647EE0[];

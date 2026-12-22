@@ -1,3 +1,4 @@
+#include "nm_message_window_transition_internal.h"
 #include "g_data_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit btlShuffleSeq.c (from __FILE__ assert strings). */
@@ -53,11 +54,9 @@ extern void fclMiscEnsureMesWindow(u8 *object);
 extern void fclMesWindowShowItemRecord(s32 record);
 extern void nmMesWindowStepCurrent(s32 release);
 extern s32 nmMesWindowCurrentOpenState(void);
-extern void nmMesWindowCloseCurrent(s32 release);
 extern s32 nmMesWindowCurrentAnimFlag(void);
 extern void memset(void *dst, s32 c, s32 n);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-extern void nmMesWindowSetCurrentParam(s32 recordIndex);
 extern void nmMesWindowSetCurrentFlag(s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern void strcpy(char *dst, s32 value);
