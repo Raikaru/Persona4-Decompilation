@@ -159,8 +159,8 @@ void CrossfadeCreateTask(s32 priority) {
     u8 *work;
 
     chkmemAllocSiteTag(D_00714618, 0x171);
-    work = (u8 *)(*jtbl_008873E8)(0x40, 0x40000);
-    memset(work, 0, 0x40);
+    work = (u8 *)(*jtbl_008873E8)(sizeof(CrossfadeWork), 0x40000);
+    memset(work, 0, sizeof(CrossfadeWork));
     if (work == NULL) {
         kAssertFail(D_00714608, 0x15B);
     }

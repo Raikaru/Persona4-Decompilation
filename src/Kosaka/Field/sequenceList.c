@@ -1,3 +1,4 @@
+#include "evt_sequence_query_internal.h"
 #include "include_asm.h"
 /* Original translation unit sequenceList.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -9,8 +10,6 @@ extern s32 fclBankNoop(void);
 extern s32 fclBankTaskCreate(void);
 extern void titleStartSoundTask(s32);
 extern s32 btlIsRunning(void);
-extern void evtNoopCallback(void);
-extern s32 evtLookupTask(void);
 extern void scrCreateScriptChildTask(void *);
 extern void seqYajiTaskCreate(void);
 extern s32 fclShopCreate(s32, s8);

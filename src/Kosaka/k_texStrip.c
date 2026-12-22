@@ -1,3 +1,4 @@
+#include "rw_texture_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
 #include "member_access.h"
@@ -171,9 +172,9 @@ loop_body:
             dictionary = func_003e6a90(inputStream);
             break;
         case 0xF0F000E0:
-            func_003e2910(inputStream, &buffer[0], 0x14);
+            func_003e2910(inputStream, &buffer[0], sizeof(buffer));
             func_003deff0(outputStream, (u32)chunk.s[0], (u32)chunk.s[1], chunk.s[2], chunk.s[3]);
-            func_003e2ab0(outputStream, &buffer[0], 0x14);
+            func_003e2ab0(outputStream, &buffer[0], sizeof(buffer));
             func_003e2ce0(inputStream, buffer[2]);
             chkmemAllocSiteTag(D_005F6168, 0xBB);
             textureBuffer = D_008873F4[0](1, buffer[1] + buffer[2], 0x40000);
@@ -211,15 +212,15 @@ loop_check:
  * result, and return the texture. */
 // FUN_00190920
 s32 K_TexStripNameInsert(s32 texture, s32 dictionary) {
-    if (func_003ef650((void *)dictionary, (char *)texture + 0x10) == 0) {
+    if (func_003ef650((void *)dictionary, (char *)texture + MEMBER_OFFSET(RwTexture, name)) == 0) {
         func_003ef610(texture);
         func_003ef5b0(dictionary, texture);
-        func_00440b68(D_005F6178, (char *)texture + 0x10);
-        if (func_003ef650((void *)dictionary, (char *)texture + 0x10) != 0) {
-            func_00440b68(D_005F6190, (char *)texture + 0x10);
+        func_00440b68(D_005F6178, (char *)texture + MEMBER_OFFSET(RwTexture, name));
+        if (func_003ef650((void *)dictionary, (char *)texture + MEMBER_OFFSET(RwTexture, name)) != 0) {
+            func_00440b68(D_005F6190, (char *)texture + MEMBER_OFFSET(RwTexture, name));
         }
     } else {
-        func_00440b68(D_005F61B0, (char *)texture + 0x10);
+        func_00440b68(D_005F61B0, (char *)texture + MEMBER_OFFSET(RwTexture, name));
     }
     return texture;
 }
@@ -537,7 +538,7 @@ s32 K_TexStripBuildTaskCreate(s32 unusedContext)
     void *mem;
 
     chkmemAllocSiteTag(D_005F6168, 0x2ED);
-    mem = D_008873F4[0](1, 0xE74, 0x40000);
+    mem = D_008873F4[0](1, sizeof(TexStripWork), 0x40000);
     if (mem == NULL)
     {
         return 0;
@@ -705,7 +706,7 @@ s32 K_TexStripLoadTaskCreate(s32 unusedContext)
     void *mem;
 
     chkmemAllocSiteTag(D_005F6168, 0x3D4);
-    mem = D_008873F4[0](1, 0xE74, 0x40000);
+    mem = D_008873F4[0](1, sizeof(TexStripWork), 0x40000);
     if (mem == NULL)
     {
         return 0;
@@ -763,7 +764,7 @@ s32 K_TexStripCodeLogTaskCreate(s32 unusedContext)
     void *mem;
 
     chkmemAllocSiteTag(D_005F6168, 0x435);
-    mem = D_008873F4[0](1, 0x8, 0x40000);
+    mem = D_008873F4[0](1, sizeof(TexStripCodeLogWork), 0x40000);
     if (mem == NULL)
     {
         return 0;
