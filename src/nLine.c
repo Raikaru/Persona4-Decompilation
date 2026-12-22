@@ -90,7 +90,6 @@ typedef char NLineTableSize[sizeof(NLineTable) == 0x16A0 ? 1 : -1];
 
 
 extern s32 (*D_00887310[])(s32, void *, s32);
-extern void (*D_00887300[])(s32, s32);
 extern s32 D_00882FC0[];
 extern void (*D_00882FC8[])(void);
 extern s32 D_00882FD0[];
@@ -624,7 +623,7 @@ void nLineEmitQuad(u8 *vertices, f32 x, f32 y, f32 width, f32 height, u8 *color)
 // Flushes the 4-vertex layer queued in the given buffer.
 // FUN_0034C820
 void nLineFlushLayer(u8 *vertices) {
-    D_00887310[0](5, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)vertices, 4);
 }
 
 
@@ -746,7 +745,7 @@ void nLineDrawEffect(u8 *table, Vec2f position, s32 alpha) {
 void nLineDrawBatch(NLineBatch *batch) {
     void (**drawCallbacks)(s32, void *, s32);
 
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if (batch->vertexCount > 0) {
         shdEnableBlendFlag();
         if ((u32)batch->vertexCount <= 0x33U) {
@@ -754,7 +753,7 @@ void nLineDrawBatch(NLineBatch *batch) {
         } else {
             kAssertFail(&iGpffffa950, 0x3EF);
         }
-        D_00887310[0](3, batch->decorationVertices, batch->vertexCount);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRILIST, (RwIm2DVertex *)batch->decorationVertices, batch->vertexCount);
         shdDisableBlendFlag();
     }
     drawCallbacks = (void (**)(s32, void *, s32))(u32)D_00887310;
