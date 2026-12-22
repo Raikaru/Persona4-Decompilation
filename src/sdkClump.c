@@ -52,10 +52,10 @@ extern s32 sdkClumpCollectMaterialFlags(s32 , void *);
 /* Classify an atomic from its materials and insert it into the clump lists. */
 // FUN_00462A60
 void *sdkClumpCollectAtomic(void *atomic, void *clump) {
-    u8 materialInfo[0xC];
+    u8 materialInfo[sizeof(SdkClumpMaterialInfo)];
     s32 geometryAddress;
 
-    memset(materialInfo, 0, 0xC);
+    memset(materialInfo, 0, sizeof(materialInfo));
     geometryAddress = (s32)((struct RpAtomic *)atomic)->geometry;
     if (geometryAddress != 0) {
         func_003c21e0((void *)geometryAddress, sdkClumpCollectMaterialFlags, materialInfo);
@@ -108,7 +108,7 @@ void sdkClumpAddAtomicCategory(u8 *clump, u32 category, u8 *atomic, s32 hasSpeci
     u8 *entry;
 
     chkmemAllocSiteTag(D_00712518, 0x22);
-    entry = D_008873F4[0](1, 0x28, 0x40000);
+    entry = D_008873F4[0](1, sizeof(SdkClumpEntry), 0x40000);
     ((SdkClumpEntry *)entry)->atomic = atomic;
     if (hasSpecialData == 1) {
         ((SdkClump *)clump)->specialCount = ((SdkClump *)clump)->specialCount + 1;
@@ -176,7 +176,7 @@ void *sdkClumpCreateBuckets(void *sourceClump) {
     void *clump;
 
     chkmemAllocSiteTag(D_00712518, 0xAE);
-    clump = D_008873F4[0](1, 0x2C, 0x40000);
+    clump = D_008873F4[0](1, sizeof(SdkClump), 0x40000);
     RpClumpForAllAtomics(sourceClump, sdkClumpCollectAtomic, clump);
     if ((((SdkClump *)clump)->specialCount == 0) && ((((SdkClump *)clump)->count == 0) || ((((SdkClump *)clump)->categorySix == 0) && (((SdkClump *)clump)->categoryFive == 0) && (((SdkClump *)clump)->categoryTwo == 0) && (((SdkClump *)clump)->categoryThree == 0) && (((SdkClump *)clump)->categoryFour == 0) && (((SdkClump *)clump)->categorySeven == 0) && (((SdkClump *)clump)->categoryEight == 0) && (((SdkClump *)clump)->categoryNine == 0)))) {
         hMaestroFreeListSet(clump);

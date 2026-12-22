@@ -1,3 +1,4 @@
+#include "smap_reveal_internal.h"
 
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -18,7 +19,7 @@ void smapClearRevealTable(void) {
     s16 i;
 
     i = 0;
-    while (i < 0x18) {
+    while (i < (s32)(sizeof(SMapRevealRows) / sizeof(u16))) {
         D_00764658[i] = 0;
         i++;
     }

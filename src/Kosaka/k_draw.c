@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "primitive_queue_internal.h"
 #include "kwln_task_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
@@ -129,7 +130,7 @@ s32 KDraw_CreateGroupTask(s32 parent, s32 curve, s32 drawList)
     s32 taskHandle;
 
     chkmemAllocSiteTag(D_005EFBC8, 0x72);
-    workMemory = D_008873F4[0](1, 0x114, 0x40000);
+    workMemory = D_008873F4[0](1, sizeof(KDrawGroupWork), 0x40000);
     if (workMemory == NULL) {
         return 0;
     }
@@ -156,7 +157,7 @@ void KDraw_SetGroupColor(u8 *task, u8 *color) {
 // FUN_0014D620
 void KDraw_DrawSphere(u8 *queue, u8 *work)
 {
-    primSphereLine3D(work + 4, 10.0f, work + 0x10, 1);
+    primSphereLine3D(work + MEMBER_OFFSET(KDrawSphereWork, center), 10.0f, work + MEMBER_OFFSET(KDrawSphereWork, color), 1);
 }
 
 /* Enqueue the sphere draw callback only while its work flags are nonzero. */
@@ -191,7 +192,7 @@ s32 KDraw_CreateSphereTask(s32 parent, s32 drawList)
     s32 taskHandle;
 
     chkmemAllocSiteTag(D_005EFBC8, 0x16E);
-    workMemory = D_008873F4[0](1, 0x18, 0x40000);
+    workMemory = D_008873F4[0](1, sizeof(KDrawSphereWork), 0x40000);
     if (workMemory == NULL) {
         return 0;
     }
@@ -222,7 +223,7 @@ void KDraw_SetSphereColor(u8 *task, u8 *color) {
 // FUN_0014D830
 void KDraw_DrawCylinder(u8 *queue, u8 *work)
 {
-    primCylinderLine3D((f32 *)(work + 4), ((KDrawCylinderWork *)work)->radius, ((KDrawCylinderWork *)work)->height,
+    primCylinderLine3D((f32 *)(work + MEMBER_OFFSET(KDrawCylinderWork, center)), ((KDrawCylinderWork *)work)->radius, ((KDrawCylinderWork *)work)->height,
                   &iGpffff9dd4, 1);
 }
 /* Enqueue the cylinder draw callback only while its work flags are nonzero. */
@@ -257,7 +258,7 @@ s32 KDraw_CreateCylinderTask(s32 parent, s32 drawList)
     s32 taskHandle;
 
     chkmemAllocSiteTag(D_005EFBC8, 0x1DF);
-    workMemory = D_008873F4[0](1, 0x1C, 0x40000);
+    workMemory = D_008873F4[0](1, sizeof(KDrawCylinderWork), 0x40000);
     if (workMemory == NULL) {
         return 0;
     }
@@ -301,7 +302,7 @@ void KDraw_DrawAxes(u8 *queue, u8 *work)
     RpSkyRenderStateSet(2, (void *)0x44);
     RpSkyRenderStateSet(3, (void *)0x717FB);
     primAxisLine3D( work, 60.0f,  1);
-    primSphereLine3D(work + 0x30, 20.0f, work + 0x48, 1);
+    primSphereLine3D(work + MEMBER_OFFSET(KDrawAxesWork, matrix.pos), 20.0f, work + MEMBER_OFFSET(KDrawAxesWork, color), 1);
 }
 /* Enqueue the axes callback only while the axes work is enabled. */
 // FUN_0014DB10
@@ -335,7 +336,7 @@ s32 KDraw_CreateAxesTask(void *parent, void *drawList)
     s32 taskHandle;
 
     chkmemAllocSiteTag(D_005EFBC8, 0x30E);
-    workMemory = D_008873F4[0](1, 0x50, 0x40000);
+    workMemory = D_008873F4[0](1, sizeof(KDrawAxesWork), 0x40000);
     if (workMemory == NULL) {
         return 0;
     }

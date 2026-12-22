@@ -1,3 +1,4 @@
+#include "btl_cutin_request_internal.h"
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -451,11 +452,11 @@ s32 btlCdvdLoadPoll(void)
 u8 *btlSoundLoadPacketNew(const void *request) {
     u8 *packetBytes;
 
-    packetBytes = (u8 *)btlPacketAlloc(0xC04, 0xA);
+    packetBytes = (u8 *)btlPacketAlloc(0xC04, sizeof(BtlCutinRequest));
     ((BtlPacket *)packetBytes)->flags &= 0xEE;
     *(void **)&((BtlPacket *)packetBytes)->initFunc = (void *)func_001fa490;
     *(void **)&((BtlPacket *)packetBytes)->updateFunc = (void *)btlCdvdLoadPoll;
-    memcpy(*(s32 **)&((BtlPacket *)packetBytes)->workData, (void *)request, 0xA);
+    memcpy(*(s32 **)&((BtlPacket *)packetBytes)->workData, (void *)request, sizeof(BtlCutinRequest));
     return packetBytes;
 }
 
