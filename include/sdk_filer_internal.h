@@ -2,6 +2,7 @@
 #define SDK_FILER_INTERNAL_H
 
 #include "type.h"
+#include "member_access.h"
 
 /* sdkFilerScanDirectory copies and sorts 0x108-byte records after the path. */
 typedef struct FilerEntry {
@@ -11,13 +12,34 @@ typedef struct FilerEntry {
 } FilerEntry;
 
 typedef struct FilerTable {
-    u8 path[256];
+    union { u8 path[256]; s8 signedPath[256]; };
     FilerEntry entries[2000];
-    s16 unk80F80;
+    s16 state;
     s16 selection;
     s16 firstVisible;
     s16 entryCount;
 } FilerTable;
+
+/* sdkFilerTaskCreate allocates 0x81094 bytes. The update callback writes
+ * the selected path and completion state consumed by sdkFilerPollResult. */
+typedef struct FilerWork {
+    FilerTable table;
+    s32 accepted;
+    u32 reserved;
+    union { s8 result[256]; char resultPath[256]; };
+    u8 *chooser;
+} FilerWork;
+
+typedef char FilerEntrySizeCheck[(sizeof(FilerEntry) == 0x108) ? 1 : -1];
+typedef char FilerTableSizeCheck[(sizeof(FilerTable) == 0x80F88) ? 1 : -1];
+typedef char FilerTableStateCheck[(MEMBER_OFFSET(FilerTable, state) == 0x80F80) ? 1 : -1];
+typedef char FilerTableSelectionCheck[(MEMBER_OFFSET(FilerTable, selection) == 0x80F82) ? 1 : -1];
+typedef char FilerTableFirstVisibleCheck[(MEMBER_OFFSET(FilerTable, firstVisible) == 0x80F84) ? 1 : -1];
+typedef char FilerTableCountCheck[(MEMBER_OFFSET(FilerTable, entryCount) == 0x80F86) ? 1 : -1];
+typedef char FilerWorkSizeCheck[(sizeof(FilerWork) == 0x81094) ? 1 : -1];
+typedef char FilerWorkAcceptedCheck[(MEMBER_OFFSET(FilerWork, accepted) == 0x80F88) ? 1 : -1];
+typedef char FilerWorkResultCheck[(MEMBER_OFFSET(FilerWork, resultPath) == 0x80F90) ? 1 : -1];
+typedef char FilerWorkChooserCheck[(MEMBER_OFFSET(FilerWork, chooser) == 0x81090) ? 1 : -1];
 
 /* Each of the 256 request pool slots has a word in-use flag followed by
  * this 0x1D8-byte request, cleared by func_004667d0. Result members are

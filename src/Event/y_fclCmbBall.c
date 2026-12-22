@@ -1,4 +1,5 @@
 #include "fcl_color.h"
+#include "member_access.h"
 #include "include_asm.h"
 #include "fcl_combine_internal.h"
 #include "fcl_draw_task.h"
@@ -38,6 +39,9 @@ typedef struct {
     f32 red, green, blue, alpha;
     u8 pad30[0x10];
 } FclBallVertex;
+typedef FclBallVertex FclBallQuad[4];
+typedef char FclBallVertexSizeCheck[sizeof(FclBallVertex) == 0x40 ? 1 : -1];
+typedef char FclBallQuadSizeCheck[sizeof(FclBallQuad) == 0x100 ? 1 : -1];
 typedef struct {
     u8 pad00[8];
     void *draw;
@@ -53,7 +57,8 @@ typedef struct {
  * precede the animation fields; drawPacket is reset before queue traversal. */
 typedef struct {
     s16 drawOrder, drawPacket;
-    u8 pad04[0xE0C];
+    u8 pad04[0xC];
+    FclBallQuad quads[14];
     s16 flags;
     u8 padE12[2];
     f32 depth;
@@ -84,6 +89,8 @@ typedef struct {
     s8 count;
     u8 pad1801[0xF];
 } FclCmbBallSlots;
+typedef char FclCmbBallSlotSizeCheck[sizeof(FclCmbBallSlot) == 0x200 ? 1 : -1];
+typedef char FclCmbBallSlotsSizeCheck[sizeof(FclCmbBallSlots) == 0x1810 ? 1 : -1];
 
 /* Allocate twelve slot records, initialize their order, and store the requested count. */
 // FUN_0034AD70
@@ -93,7 +100,7 @@ s32 fclCmbBallTaskCreateSlots(s32 parent, u8 count, s16 order) {
     s32 slotIndex;
 
     chkmemAllocSiteTag(&D_0064A740, 0x98);
-    work = (u8 *)D_008873F4[0](1, 0x1810, 0x40000);
+    work = (u8 *)D_008873F4[0](1, sizeof(FclCmbBallSlots), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0064A750), 0xF, 0, 0, fclCmbBallSlotsUpdate, fclCmbBallSlotsDestroy, (u8 *)(work));
     for (slotIndex = 0; slotIndex < 0xC; slotIndex++) {
         ((FclCmbBallSlots *)work)->slots[slotIndex].state = 0;
@@ -106,9 +113,9 @@ s32 fclCmbBallTaskCreateSlots(s32 parent, u8 count, s16 order) {
 /* Returns the record inside the given slot of the task's 0x200-stride slot block. */
 // FUN_0034AE50
 u8 *fclCombineSlotRecord(u8 *task, s8 slotIndex) {
-    s32 slotOffset = slotIndex * 0x200;
+    s32 slotOffset = slotIndex * (s32)sizeof(FclCmbBallSlot);
 
-    return ((SdkTask *)task)->work + slotOffset + 0x104;
+    return ((SdkTask *)task)->work + slotOffset + MEMBER_OFFSET(FclCmbBallSlot, state);
 }
 
 /* The RenderWare globals block is read through a cast so nearZ is evaluated before the ball depth,
@@ -151,14 +158,14 @@ void fclCmbBallDraw(u8 *drawTask, u8 *work) {
     setState[0](0xA, 5);
     RpSkyRenderStateSet(2, 0x44);
     RpSkyRenderStateSet(3, 0x717FB);
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x10))->uBits = 0;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x10))->vBits = 0;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x50))->uBits = 0x3F800000;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x50))->vBits = 0;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x90))->uBits = 0;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x90))->vBits = 0x3F800000;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0xD0))->uBits = 0x3F800000;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0xD0))->vBits = 0x3F800000;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->uBits = 0;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->vBits = 0;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][1])))->uBits = 0x3F800000;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][1])))->vBits = 0;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][2])))->uBits = 0;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][2])))->vBits = 0x3F800000;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][3])))->uBits = 0x3F800000;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][3])))->vBits = 0x3F800000;
     if (((FclCmbBall *)work)->colorMode == 1) {
         color = fclMakeDrawColor(0x2D, 0x2D, 0x2D, ((FclCmbBall *)work)->alpha);
     } else {
@@ -168,12 +175,12 @@ void fclCmbBallDraw(u8 *drawTask, u8 *work) {
         }
     }
     for (vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
-        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * 64 + 0x10))->z = ((RenderDepth *)D_008872E0)->nearZ - ((FclCmbBall *)work)->depth;
-        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * 64 + 0x10))->reciprocalDepth = scale;
-        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * 64 + 0x10))->red = color.c0;
-        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * 64 + 0x10))->green = color.c1;
-        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * 64 + 0x10))->blue = color.c2;
-        ((FclBallVertex *)((u32)work + (((FclCmbBall *)work)->drawPacket << 8) + vertexIndex * 64 + 0x10))->alpha = color.c3;
+        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->z = ((RenderDepth *)D_008872E0)->nearZ - ((FclCmbBall *)work)->depth;
+        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->reciprocalDepth = scale;
+        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->red = color.c0;
+        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->green = color.c1;
+        ((FclBallVertex *)((u32)work + (ballWork->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->blue = color.c2;
+        ((FclBallVertex *)((u32)work + (((FclCmbBall *)work)->drawPacket << 8) + vertexIndex * (s32)sizeof(FclBallVertex) + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->alpha = color.c3;
     }
     position = ((FclCmbBall *)work)->position;
     packetIndex = ballWork->drawPacket;
@@ -181,14 +188,14 @@ void fclCmbBallDraw(u8 *drawTask, u8 *work) {
     if (packetIndex >= 3) {
         position.x += 12.0f;
     }
-    ((FclBallVertex *)((packetIndex << 8) + (u32)work + 0x10))->x = position.x;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x10))->y = position.y;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x50))->x = 16.0f + position.x;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x50))->y = position.y;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x90))->x = position.x;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0x90))->y = 16.0f + position.y;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0xD0))->x = 16.0f + position.x;
-    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + 0xD0))->y = 16.0f + position.y;
+    ((FclBallVertex *)((packetIndex << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->x = position.x;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][0])))->y = position.y;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][1])))->x = 16.0f + position.x;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][1])))->y = position.y;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][2])))->x = position.x;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][2])))->y = 16.0f + position.y;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][3])))->x = 16.0f + position.x;
+    ((FclBallVertex *)((ballWork->drawPacket << 8) + (u32)work + MEMBER_OFFSET(FclCmbBall, quads[0][3])))->y = 16.0f + position.y;
     (*setState)(1, *(u32 *)texture);
     ((FclCmbBall *)work)->drawPacket += 1;
 }
@@ -256,7 +263,7 @@ s32 fclCmbBallUpdate(u8 *task) {
 
         for (packetIndex = 0; packetIndex < 0xE; packetIndex++) {
             u8 *packet = (u8 *)PrimQueueDrawPrimitive(D_00793E80 + ((FclCmbBall *)work)->drawOrder * 0x30, 4,
-                                        work + packetIndex * 0x100 + 0x10, 4);
+                                        work + packetIndex * (s32)sizeof(FclBallQuad) + MEMBER_OFFSET(FclCmbBall, quads[0]), 4);
             ((FclBallDrawPacket *)packet)->draw = (void *)fclCmbBallDraw;
             ((FclBallDrawPacket *)packet)->work = work;
         }
@@ -277,7 +284,7 @@ s32 fclCmbBallTaskCreate(s32 parent) {
     s16 packetIndex;
 
     chkmemAllocSiteTag(&D_0064A740, 0x14D);
-    work = (u8 *)D_008873F4[0](1, 0xF10, 0x40000);
+    work = (u8 *)D_008873F4[0](1, sizeof(FclCmbBall), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0064A770), 0xF, 0, 0, fclCmbBallUpdate, fclCmbBallDestroy, (u8 *)(work));
     packetIndex = 0;
     ((FclCmbBall *)work)->flags = 0;

@@ -4,6 +4,7 @@
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
 #include "type.h"
+#include "sdk_filer_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "h_cdvd_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -159,17 +160,6 @@ extern f32 fGpffff81c8;
 extern f32 fGpffff81cc;
 
 
-typedef struct FilerEntry {
-    char name[256];
-    s32 type;
-    s32 active;
-} FilerEntry;
-
-typedef struct FilerTable {
-    u8 path[256];
-    FilerEntry entries[2000];
-} FilerTable;
-
 typedef struct FilerStat {
     u32 mode;
     u32 attr;
@@ -278,19 +268,6 @@ typedef struct MovieNativeWork {
 // FUN_00467BD0
 s32 sdkFilerTaskUpdate(u8 *task)
 {
-    /* Allocated as 0x81094 bytes by func_00468170. */
-    typedef struct FilerWork {
-        s8 path[256];
-        FilerEntry entries[2000];
-        s16 state;
-        s16 row;
-        s16 page;
-        s16 count;
-        s32 accepted;
-        u32 reserved;
-        s8 result[256];
-        u8 *chooser;
-    } FilerWork;
     /* The list-state providers initialize and access 0x2C bytes. */
     typedef struct FilerNavigation {
         u32 flags;
@@ -309,23 +286,23 @@ s32 sdkFilerTaskUpdate(u8 *task)
     FilerWork *work;
 
     work = (FilerWork *)((struct KwlnTask *)task)->work;
-    switch (work->state) {
+    switch (work->table.state) {
     case 0:
-        work->state = 1;
+        work->table.state = 1;
         break;
     case 1:
         sdkFilerScanDirectory((u8 *)work);
-        work->page = 0;
-        work->row = 0;
-        work->state = 2;
+        work->table.firstVisible = 0;
+        work->table.selection = 0;
+        work->table.state = 2;
         break;
     case 2:
         if ((D_008C0276[0] & 0x40) != 0) {
             s32 kind;
-            kind = work->entries[work->row + work->page].type;
+            kind = work->table.entries[work->table.selection + work->table.firstVisible].type;
             if (kind == 1) {
                 if (strcmp((const char *)iGpffffb020,
-                                 (const char *)work->entries[work->row + work->page].name) == 0) {
+                                 (const char *)work->table.entries[work->table.selection + work->table.firstVisible].name) == 0) {
 parentDirectory:
                     {
                         u16 scan;
@@ -334,7 +311,7 @@ parentDirectory:
                         /* path is the NUL-terminated directory string. */
                         scan = 0;
                         while (scan < 256) {
-                            if (work->path[scan] == 0) {
+                            if (work->table.signedPath[scan] == 0) {
                                 length = scan;
                                 break;
                             }
@@ -344,10 +321,10 @@ parentDirectory:
                         /* Reuse the signed index validated by this test. */
                         while ((checked = cursor) >= 2) {
                             s8 *current;
-                            current = &work->path[checked];
+                            current = &work->table.signedPath[checked];
                             if (*current == '/') {
                                 if (current[-1] != ':') {
-                                    work->path[cursor] = 0;
+                                    work->table.signedPath[cursor] = 0;
                                 } else {
                                     current[1] = 0;
                                 }
@@ -355,25 +332,25 @@ parentDirectory:
                             }
                             cursor--;
                         }
-                        work->state = 1;
+                        work->table.state = 1;
                         return 0;
                     }
                 }
                 if (strcmp((const char *)iGpffffb024,
-                                 (const char *)work->entries[work->row + work->page].name) == 0) {
-                    work->state = 1;
+                                 (const char *)work->table.entries[work->table.selection + work->table.firstVisible].name) == 0) {
+                    work->table.state = 1;
                     return 0;
                 }
-                sprintf((char *)work->path, (const char *)iGpffffb028,
-                              (char *)work->path, (char *)work->entries[work->row + work->page].name);
-                work->state = 1;
+                sprintf((char *)work->table.signedPath, (const char *)iGpffffb028,
+                              (char *)work->table.signedPath, (char *)work->table.entries[work->table.selection + work->table.firstVisible].name);
+                work->table.state = 1;
                 return 0;
             }
             if (kind == 0) {
                 work->accepted = 1;
                 sprintf((char *)work->result, (const char *)iGpffffb028,
-                              (char *)work->path, (char *)work->entries[work->row + work->page].name);
-                work->state = 3;
+                              (char *)work->table.signedPath, (char *)work->table.entries[work->table.selection + work->table.firstVisible].name);
+                work->table.state = 3;
                 return 0;
             }
         } else if ((D_008C0276[0] & 0x10) != 0) {
@@ -382,17 +359,17 @@ parentDirectory:
             position.xy[0] = 48.0f;
             position.xy[1] = 248.0f;
             work->chooser = sdkFilerSelectorCreate(task, position.packed);
-            work->state = 4;
+            work->table.state = 4;
         } else if ((D_008C0276[0] & 0x20) != 0) {
             work->accepted = 0;
-            work->state = 3;
+            work->table.state = 3;
             return 0;
         } else {
-            sdkListStateConfigure((u8 *)&navigation, 10, work->count, work->row, work->page);
+            sdkListStateConfigure((u8 *)&navigation, 10, work->table.entryCount, work->table.selection, work->table.firstVisible);
             sdkListStateSetPrimaryMasks((u8 *)&navigation, 0x4000, 0x1000, 0x2000, 0x8000);
             if (sdkListStateHandleInput((u8 *)&navigation) != 0) {
-                work->row = navigation.row;
-                work->page = navigation.page;
+                work->table.selection = navigation.row;
+                work->table.firstVisible = navigation.page;
             }
         }
         filerDrawDirectory((u8 *)work);
@@ -402,12 +379,12 @@ parentDirectory:
     case 4:
         if (sdkFilerSelectorPoll(work->chooser, typedName) != 0) {
             if (typedName[0] == 0) {
-                work->state = 2;
+                work->table.state = 2;
             } else {
                 work->accepted = 1;
                 sprintf((char *)work->result, (const char *)iGpffffb028,
-                              (char *)work->path, (char *)typedName);
-                work->state = 3;
+                              (char *)work->table.signedPath, (char *)typedName);
+                work->table.state = 3;
             }
         }
         filerDrawDirectory((u8 *)work);

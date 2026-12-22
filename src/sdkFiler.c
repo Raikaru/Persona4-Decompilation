@@ -1,6 +1,7 @@
 #include "kwln_task_destroy_internal.h"
 /* Original translation unit sdkFiler.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_filer_internal.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "shd_misc_internal.h"
@@ -50,7 +51,7 @@ u8 *sdkFilerTaskCreate(void *parent, const char *path) {
     u8 *task;
 
     chkmemAllocSiteTag(D_00712A40, 0x1AB);
-    work = D_008873F4[0](1, 0x81094, 0x40000);
+    work = D_008873F4[0](1, sizeof(FilerWork), 0x40000);
     if (work == NULL) {
         return NULL;
     }

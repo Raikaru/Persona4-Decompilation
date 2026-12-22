@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit datUnit.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -69,7 +70,7 @@ DatUnitEc* datUnitCreateEncounterGroup(u16 encountId)
 
     count = 0;
     i = 0;
-    stride = (encountId & 0xFFFF) * 0x18;
+    stride = (encountId & 0xFFFF) * (s32)sizeof(EncountTblEntry);
     {
         EncountTblEntry* entry;
 
@@ -85,8 +86,8 @@ DatUnitEc* datUnitCreateEncounterGroup(u16 encountId)
     }
 
     chkmemAllocSiteTag(D_00635928, 0x3F);
-    ec = (DatUnitEc*)(*jtbl_008873E8)(0x12C, 0x40000);
-    memset(ec, 0, 0x12C);
+    ec = (DatUnitEc*)(*jtbl_008873E8)(sizeof(DatUnitEc), 0x40000);
+    memset(ec, 0, sizeof(DatUnitEc));
 
     ec->base.genus = UNIT_GENUS_EC;
     ec->base.count = count;
@@ -223,16 +224,16 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
     case UNIT_GENUS_EC:
         if ((id & 0xFFFF) >= 0x150) kAssertFail(D_00635928, 0xDA);
         unit->flags = 4;
-        unit->level = iGpffffb3c4[id * 0x3c + 3];
-        unit->hp = ((DatEnemyUnitInit *)((u8*)(uintptr_t)((u32)id * 0x3c) +
+        unit->level = iGpffffb3c4[id * (s32)sizeof(DatEnemyUnitInit) + MEMBER_OFFSET(DatEnemyUnitInit, level)];
+        unit->hp = ((DatEnemyUnitInit *)((u8*)(uintptr_t)((u32)id * (s32)sizeof(DatEnemyUnitInit)) +
                           (uintptr_t)iGpffffb3c4))->hp;
-        unit->sp = ((DatEnemyUnitInit *)((u8*)(uintptr_t)((u32)id * 0x3c) +
+        unit->sp = ((DatEnemyUnitInit *)((u8*)(uintptr_t)((u32)id * (s32)sizeof(DatEnemyUnitInit)) +
                           (uintptr_t)iGpffffb3c4))->sp;
         unit->bad = 0;
-        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * 0x3c))->flags & 8) unit->flags |= 0x8;
-        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * 0x3c))->flags & 0x10) unit->flags |= 0x10;
-        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * 0x3c))->flags & 0x100) unit->flags |= 0x40;
-        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * 0x3c))->flags & 0x200) unit->flags |= 0x80;
+        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * (s32)sizeof(DatEnemyUnitInit)))->flags & 8) unit->flags |= 0x8;
+        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * (s32)sizeof(DatEnemyUnitInit)))->flags & 0x10) unit->flags |= 0x10;
+        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * (s32)sizeof(DatEnemyUnitInit)))->flags & 0x100) unit->flags |= 0x40;
+        if (((DatEnemyUnitInit *)(iGpffffb3c4 + id * (s32)sizeof(DatEnemyUnitInit)))->flags & 0x200) unit->flags |= 0x80;
         for (i = 0; i < 8; i++)
         {
             u16 skill = ((DatEnemyUnitInit*)iGpffffb3c4)[id].skills[i];
