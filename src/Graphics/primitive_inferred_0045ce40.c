@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "primitive_rectangle_packet.h"
 #include "shd_misc_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -33,14 +34,11 @@ typedef struct Code45CurrentEntities {
     u16 pad[2];
 } Code45CurrentEntities;
 extern Code45CurrentEntities D_008872E0;
-extern void (*D_00887300[])();
-extern s32 (*D_00887310[])(s32, void *, s32);
 extern s64 D_00711858[];
 extern f32 D_00711860[];
 extern u8 *iGpffffb9e0;
 extern void memset(void *dst, s32 value, s32 size);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern void (*D_00887304[])();
 extern void (*D_008873EC[])(void *);
 extern u8 D_007124C0[];
 typedef struct {
@@ -174,7 +172,6 @@ extern s32 iGpffffb9d4;
 extern Code45Vec2 iGpffffac48;
 extern Code45Vec2 iGpffffac50;
 extern s8 iGpffffb9d8;
-extern f32 D_008872F8;
 extern u8 D_008BE320[][256];
 
 
@@ -363,20 +360,20 @@ void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 pre
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             p = &D_00712490[i];
-            D_00887304[0](p->state, (void *)&work.saved[i]);
-            D_00887300[0](p->state, p->val);
+            rwGlobals.device.getRenderState((RwRenderState)p->state, (void *)&work.saved[i]);
+            rwGlobals.device.setRenderState((RwRenderState)p->state, (void *)p->val);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     memset(work.out, 0, 0x100);
     PrimBuildQuadVertices(work.out, colorData, (s32 *)&work.pos, depth);
-    D_00887310[0](4, work.out, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work.out, 4);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
             p = &D_00712490[j];
-            D_00887300[0](p->state, work.saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)p->state, (void *)work.saved[j]);
         }
     }
 }
@@ -405,19 +402,19 @@ void PrimExecuteRectangle(void *unused, u8 *rectangleData)
     if (enabled != 0) {
         for (i = 0; i < 6; i++) {
             p = &D_00712490[i];
-            D_00887304[0](p->state, (void *)&work.saved[i]);
-            D_00887300[0](p->state, p->val);
+            rwGlobals.device.getRenderState((RwRenderState)p->state, (void *)&work.saved[i]);
+            rwGlobals.device.setRenderState((RwRenderState)p->state, (void *)p->val);
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     PrimBuildQuadVertices(work.out, packet->color.rgba, work.pos.word, scale);
-    D_00887310[0](4, work.out, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work.out, 4);
     if (enabled != 0) {
         for (j = 0; j < 6; j++) {
             p = &D_00712490[j];
-            D_00887300[0](p->state, work.saved[j]);
+            rwGlobals.device.setRenderState((RwRenderState)p->state, (void *)work.saved[j]);
         }
     }
     D_008873EC[0](rectangleData);
