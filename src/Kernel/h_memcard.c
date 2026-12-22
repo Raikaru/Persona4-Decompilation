@@ -419,21 +419,21 @@ s32 H_Memcard_LoadStep(void)
                 }
             }
             memcpy(
-                (u8 *)D_00764BA8 + D_00764BB8 * 0x34 + MEMBER_OFFSET(McRecordTable, records),
-                (u8 *)D_00764BAC + 4, 0x34);
+                (u8 *)D_00764BA8 + D_00764BB8 * (s32)sizeof(McSaveRecord) + MEMBER_OFFSET(McRecordTable, records),
+                (u8 *)D_00764BAC + 4, sizeof(McSaveRecord));
             (*jtbl_008873EC)(D_00764BAC);
             if (cardCode >= 0)
             {
                 recordData = (u8 *)D_00764BA8 +
-                             D_00764BB8 * 0x34 + MEMBER_OFFSET(McRecordTable, records);
+                             D_00764BB8 * (s32)sizeof(McSaveRecord) + MEMBER_OFFSET(McRecordTable, records);
                 checksum = 0;
-                for (i = 0; i < 0x32; i++)
+                for (i = 0; i < MEMBER_OFFSET(McSaveRecord, checksum); i++)
                 {
                     checksum = (u16)((checksum + recordData[i]) & 0xff);
                 }
                 if (((McSaveRecord *)recordData)->checksum != (checksum & 0xff))
                 {
-                    memset(recordData, 0, 0x34);
+                    memset(recordData, 0, sizeof(McSaveRecord));
                 }
                 D_00764BA8[D_00764BB8] = 1;
             }

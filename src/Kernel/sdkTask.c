@@ -1,3 +1,4 @@
+#include "kwln_task_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -15,26 +16,6 @@ extern s32 func_003e1220(u32 a0, u32 a1, u32 a2, u32 a3, void* a4, u32 a5);
 extern s32 iGpffffba18;
 extern u32 D_008BFFB0[];
 
-struct KwlnTask
-{
-    s8 name[0x18];
-    s32 nameSum;               /* 0x18 */
-    u32 flags;                 /* 0x1C */
-    u32 priority;              /* 0x20: ascending scheduler order */
-    u32 unk24;                 /* 0x24 */
-    u32 timer;                 /* 0x28 */
-    u16 startDelay;             /* 0x2C */
-    u16 destroyDelay;           /* 0x2E */
-    SdkTaskUpdate update;       /* 0x30 */
-    SdkTaskDestroy destroy;     /* 0x34 */
-    u8 *work;
-    struct KwlnTask* listNext; /* 0x3C */
-    struct KwlnTask* listPrev; /* 0x40 */
-    struct KwlnTask* listPrev2; /* 0x44 */
-    struct KwlnTask* parent;   /* 0x48 */
-    struct KwlnTask* childList; /* 0x4C */
-    struct KwlnTask* next;     /* 0x50 */
-};
 
 /* GP-relative task list heads. */
 extern void* iGpffffb9ec;
@@ -637,7 +618,7 @@ void kwlnTaskDumpAll(void)
 // FUN_00451CA0
 void kwlnTaskInitPool(s32 capacity)
 {
-    iGpffffba18 = func_003e1220(0x54, capacity, 4, 1, D_008BFFB0, 0x41001);
+    iGpffffba18 = func_003e1220((u32)sizeof(KwlnTask), capacity, 4, 1, D_008BFFB0, 0x41001);
 }
 
 

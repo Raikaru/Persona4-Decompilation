@@ -3,6 +3,13 @@
 #include "include_asm.h"
 
 #include "sdk_list_state.h"
+#include "member_access.h"
+
+typedef char SdkListStateRepeatStepOffset[MEMBER_OFFSET(SdkListState, repeatStep) == 0x1C ? 1 : -1];
+typedef char SdkListStateCursorOffset[MEMBER_OFFSET(SdkListState, cursor) == 0x24 ? 1 : -1];
+typedef char SdkListStateScrollOffset[MEMBER_OFFSET(SdkListState, scroll) == 0x28 ? 1 : -1];
+typedef char SdkListStateCursorLowOffset[MEMBER_OFFSET(SdkListState, cursorLow) == 0x24 ? 1 : -1];
+typedef char SdkListStateScrollLowOffset[MEMBER_OFFSET(SdkListState, scrollLow) == 0x28 ? 1 : -1];
 
 extern void kAssertFail(void* file, u32 line);
 extern s32 sdkListStateSeek(u8* state, s32 value);
@@ -58,9 +65,9 @@ void sdkListStateConfigure(u8* state, s32 value, s32 itemCount, s32 cursor, s32 
     ((SdkListState *)state)->itemCount = itemCount;
     ((SdkListState *)state)->cursor = cursor;
     ((SdkListState *)state)->scroll = scroll;
-    typedState->unk1C = value;
+    typedState->repeatStep = value;
     if (value < 0) {
-        ((SdkListState *)state)->unk1C = 0;
+        ((SdkListState *)state)->repeatStep = 0;
     }
     sdkListStateSetActive(state, 1);
     sdkListStateSetRefresh(state, 1);

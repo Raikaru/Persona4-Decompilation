@@ -12,6 +12,11 @@
 #include "kwln_task_internal.h"
 #include "dat_skill_entry_internal.h"
 
+typedef char BtlAiRecordSizeCheck[sizeof(BtlAiRecord) == 0xA4 ? 1 : -1];
+typedef char BtlAiRecordCommandsOffsetCheck[MEMBER_OFFSET(BtlAiRecord, commands) == 0x2C ? 1 : -1];
+typedef char BtlAiWeightedTableSizeCheck[sizeof(((BtlAiRecord *)0)->commands[0]) == 40 ? 1 : -1];
+typedef char BtlAiWeightedCommandSizeCheck[sizeof(BtlAiWeightedCommand) == 8 ? 1 : -1];
+
 /* Unit setting: retain explicit conditional branches throughout the AI command queries. */
 #pragma opt_rebuildconditionals off
 
@@ -576,11 +581,11 @@ code predicate;
 
     flags = selectionFlags & 0xFFFF;
     if ((flags & 0x20) != 0) {
-        btlEffectCollectTargetUnits((u8 *)action, (u8 *)action + 0x98, 2, 0, 0);
+        btlEffectCollectTargetUnits((u8 *)action, (u8 *)action + MEMBER_OFFSET(BtlAction, parameters.candidates), 2, 0, 0);
     } else {
         u16 available;
 
-        available = btlSkillClassifyTargets((u8 *)action, (u8 *)action + 0x98, ((BtlAction *)((u8 *)action))->unk_6e, 0);
+        available = btlSkillClassifyTargets((u8 *)action, (u8 *)action + MEMBER_OFFSET(BtlAction, parameters.candidates), ((BtlAction *)((u8 *)action))->unk_6e, 0);
         if (available != 0) {
             u16 copyIndex;
             u16 copyCount;
@@ -722,7 +727,7 @@ s32 btlAICommandPickAiTarget(u8 *action, u32 value) {
     u16 randomWeight;
     BtlAction *actionRecord = (BtlAction *)action;
 
-    classification = btlSkillClassifyTargets(action, action + 0x98, ((BtlAction *)action)->unk_6e, 0);
+    classification = btlSkillClassifyTargets(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates), ((BtlAction *)action)->unk_6e, 0);
     if (classification != 0) {
         copyIndex = 0;
         while ((candidateCount = ((BtlAction *)action)->unk_d0), (u16)copyIndex < candidateCount) {
@@ -756,13 +761,13 @@ s32 btlAICommandPickAiTarget(u8 *action, u32 value) {
             chooseUniformly = 1;
         }
         if (chooseUniformly != 0 || candidateCount > 4) {
-            ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = ((u32 *)(action + 0x98))[(u16)datCalcRandomBelow(candidateCount)];
+            ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = ((u32 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)))[(u16)datCalcRandomBelow(candidateCount)];
             ((BtlAction *)action)->unk_6a = 1;
         } else {
             candidateIndex = 0;
             sortCount = candidateCount & 0xFFFF;
             while (candidateIndex < sortCount) {
-                candidateEntry = action + (candidateIndex & 0xFFFF) * 4 + 0x98;
+                candidateEntry = action + (candidateIndex & 0xFFFF) * 4 + MEMBER_OFFSET(BtlAction, parameters.candidates);
                 candidateAction = *(u32 *)candidateEntry;
                 maxHp = datCalcMaxHp((DatUnit *)(u32)((BtlUnit *)((u32)((BtlAction *)candidateAction)->unit))->datUnit) & 0xFFFF;
                 currentHp = datCalcGetHp((u32)((BtlUnit *)(MEMBER(u32, candidateAction, BtlAction, unit)))->datUnit) & 0xFFFF;
@@ -815,7 +820,7 @@ u32 btlCond_HPMIN(u32 action)
     u16 available;
 
     unit = action;
-    available = btlSkillClassifyTargets((u8 *)unit, (u8 *)(unit + 0x98), ((BtlAction *)unit)->unk_6e, 0);
+    available = btlSkillClassifyTargets((u8 *)unit, (u8 *)(unit + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)unit)->unk_6e, 0);
     if (available != 0) {
         u16 index;
         u16 count;
@@ -869,7 +874,7 @@ u32 btlCond_LVMIN(u32 action)
     u16 score;
     u32 idx32;
 
-    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + 0x98), ((BtlAction *)action)->unk_6e, 0);
+    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)action)->unk_6e, 0);
     if (result != 0) {
         for (copyIndex = 0; copyIndex < ((BtlAction *)action)->unk_d0; copyIndex++) {
             ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[copyIndex] = (u32)((BtlAction *)action)->parameters.candidates[copyIndex];
@@ -996,7 +1001,7 @@ u32 btlCond_AI_REV(u32 action)
     u16 index;
     u32 address;
 
-    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + 0x98), ((BtlAction *)action)->unk_6e, 1);
+    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)action)->unk_6e, 1);
     if (result != 0) {
         for (index = 0; index < ((BtlAction *)action)->unk_d0; index++) {
             ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[index] = (u32)((BtlAction *)action)->parameters.candidates[index];
@@ -1019,7 +1024,7 @@ s32 btlCond_APPOINT(u8 *action, u32 value)
     u16 result;
     u16 index;
 
-    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + 0x98), ((BtlAction *)action)->unk_6e, 0);
+    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)action)->unk_6e, 0);
     if (result != 0) {
         for (index = 0; index < ((BtlAction *)action)->unk_d0; index++) {
             ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[index] = (u32)((BtlAction *)action)->parameters.candidates[index];
@@ -1027,10 +1032,10 @@ s32 btlCond_APPOINT(u8 *action, u32 value)
         ((BtlAction *)action)->unk_6a = ((BtlAction *)action)->unk_d0;
         return 1;
     }
-    if (btlEffectSelectNearestEntry(0, (u8 *)(action + 0x98)) == 0) {
+    if (btlEffectSelectNearestEntry(0, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates))) == 0) {
         return btlAICommandPickAiTarget(action, value);
     }
-    ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = btlFormationCurrentEntry((u8 *)(action + 0x98));
+    ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = btlFormationCurrentEntry((u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)));
     ((BtlAction *)action)->unk_6a = 1;
     return 1;
 }
@@ -1123,7 +1128,7 @@ u32 btlCond_RND(u32 action)
     u16 index;
     u32 address;
 
-    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + 0x98), ((BtlAction *)action)->unk_6e, 0);
+    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)action)->unk_6e, 0);
     if (result != 0) {
         for (index = 0; index < ((BtlAction *)action)->unk_d0; index++) {
             ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[index] = (u32)((BtlAction *)action)->parameters.candidates[index];
@@ -1171,7 +1176,7 @@ u32 btlCond_HPMAX(u32 action)
     u32 bestScore;
     u32 count;
 
-    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + 0x98), ((BtlAction *)action)->unk_6e, 0);
+    result = btlSkillClassifyTargets((u8 *)action, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), ((BtlAction *)action)->unk_6e, 0);
     if (result != 0) {
         for (index = 0; index < ((BtlAction *)action)->unk_d0; index++) {
             ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[index] = (u32)((BtlAction *)action)->parameters.candidates[index];
@@ -1833,7 +1838,7 @@ u8 *btlAISelectWeightedEntry(u8 *action, u32 index)
     entryIndex = 0;
     node += (index & 0xffff) * 40;
     while ((u16)entryIndex < 5) {
-        weightSum = (weightSum + ((BtlAiWeightedCommand *)(node + (entryIndex & 0xffff) * 8 + 0x2c))->weight) & 0xffff;
+        weightSum = (weightSum + ((BtlAiWeightedCommand *)(node + (entryIndex & 0xffff) * 8 + MEMBER_OFFSET(BtlAiRecord, commands)))->weight) & 0xffff;
         entryIndex = (entryIndex + 1) & 0xffff;
     }
     if ((weightSum & 0xffff) == 0)
@@ -1843,10 +1848,10 @@ u8 *btlAISelectWeightedEntry(u8 *action, u32 index)
     candidateIndex = 0;
     while ((u16)candidateIndex < 5) {
         entry = node + (candidateIndex & 0xffff) * 8;
-        weight = entry[0x2c];
+        weight = entry[MEMBER_OFFSET(BtlAiRecord, commands)];
         cumulativeWeight = (cumulativeWeight + weight) & 0xffff;
         if (randomWeight <= (s32)cumulativeWeight && weight > 0)
-            return entry + 0x2c;
+            return entry + MEMBER_OFFSET(BtlAiRecord, commands);
         candidateIndex = (candidateIndex + 1) & 0xffff;
     }
     return 0;
@@ -1974,6 +1979,9 @@ u32 btlAICommandTryReleaseProc(s32 work)
 }
 
 
+/* BtlAiCommandWork uses the same base as BtlAction.targets and overlaps
+ * the following action parameter words. Keep this byte-address transport;
+ * the offset does not imply a separate allocation. */
 /* Set the current AI state's action to the default action code 0x8000. Always returns 1. */
 // FUN_001DEF60
 u32 btlAICommandScriptSetDefaultAction(void)
@@ -1982,7 +1990,7 @@ u32 btlAICommandScriptSetDefaultAction(void)
   extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = (char *)scrGetAiState();
 
-  btlAICommandSetActionCode(action, action + 0x38, 0x8000);
+  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8000);
   return 1;
 }
 
@@ -1994,11 +2002,11 @@ s32 btlAICommandScriptSetActionParam(void) {
     u8 *action = scrGetAiState();
     s32 actionCode = scrGetParamInt(0);
     if (actionCode == 0)
-        btlAICommandSetActionCode(action, action + 0x38, 0x8000);
+        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8000);
     else if (actionCode > 0)
-        btlAICommandSetActionCode(action, action + 0x38, (u16)actionCode);
+        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), (u16)actionCode);
     else
-        btlAICommandSetActionCode(action, action + 0x38, 0x8002);
+        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
     return 1;
 }
 
@@ -2013,7 +2021,7 @@ s32 btlAICommandScriptSetSkillAction(void) {
         ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->skill = skillId;
         ((BtlAction *)action)->unk_6e = datCalcUnderlyingSkillId((u16)skillId);
     } else {
-        btlAICommandSetActionCode(action, action + 0x38, 0x8002);
+        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
     }
     return 1;
 }
@@ -2027,7 +2035,7 @@ u32 btlAICommandScriptSetAction8001(void)
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + 0x38, 0x8001);
+  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8001);
   return 1;
 }
 
@@ -2041,7 +2049,7 @@ u32 btlAICommandScriptSetAction8002(void)
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + 0x38, 0x8002);
+  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
   return 1;
 }
 
@@ -2052,7 +2060,7 @@ u32 btlAICommandScriptSetAction8002(void)
 s32 btlAICommandScriptSetActionSubword(void) {
     u8 *action = scrGetAiState();
     ((u16 *)((BtlAction *)action)->targetBlock.unk_e8)[2] = scrGetParamInt(0);
-    btlAICommandSetActionCode(action, action + 0x38, 0x8002);
+    btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
     return 1;
 }
 
@@ -2092,7 +2100,7 @@ u32 btlAICommandScriptSetAction8007(void)
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + 0x38, 0x8007);
+  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8007);
   return 1;
 }
 
@@ -4940,7 +4948,7 @@ s32 btlAICommandScriptAppointCurrent(void) {
     u8 *action = scrGetAiState();
     u32 q = (u32)((BtlBattleState *)D_0072449C)->selectedAction;
     if (q != 0) {
-        btlFormationEntryCopySelected(action + 0x98, (u8 *)q + 0x98);
+        btlFormationEntryCopySelected(action + MEMBER_OFFSET(BtlAction, parameters.candidates), (u8 *)q + MEMBER_OFFSET(BtlAction, parameters.candidates));
         if (!((s32 (*)(u8 *, s32))D_00609D70[0])(action, 0))
             ((s32 (*)(u8 *, s32))D_00609CE0[0])(action, 0);
     }
@@ -5056,7 +5064,7 @@ s32 btlAICommandScriptSetSlipFlag(void) {
 s32 btlAICommandScriptSetCommandOverride(void) {
     u8 *action = scrGetAiState();
     ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->overrideCommand = scrGetParamInt(0);
-    ((BtlAiCommandWork *)(action + 0x38))->overrideEnabled = scrGetParamInt(1);
+    ((BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)))->overrideEnabled = scrGetParamInt(1);
     return 1;
 }
 

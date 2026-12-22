@@ -83,7 +83,7 @@ void mdlEffectSelectResourceEntry(u8 *player, s32 entryIndex)
     if (((MdlEffectResourceImage *)((MdlEffectTrackResource *)resource)->image)->entryCount <= entryIndex) {
         kAssertFail(D_007132F0, 0xCB);
     }
-    entryOffset = entryIndex * 0x14;
+    entryOffset = entryIndex * (s32)sizeof(MdlEffectResourceEntry);
     entry = MEMBER(u8 *, resource, MdlEffectTrackResource, entries) + entryOffset;
     if (MEMBER(u32, entry, MdlEffectResourceEntry, count) != 0) {
         if (((MdlEffectResourceEntry *)entry)->kind & 0x10000000) {
@@ -94,14 +94,14 @@ void mdlEffectSelectResourceEntry(u8 *player, s32 entryIndex)
             trackIndex = 0;
             goto loop_00481f30_check;
 loop_00481f30_body:
-            trackOffset = trackIndex * 0x14;
+            trackOffset = trackIndex * (s32)sizeof(MdlEffectTrack);
             track = MEMBER(u8 *, player, MdlEffectTrackInstance, tracks) + trackOffset;
-            child = children + trackIndex * 0x18;
+            child = children + trackIndex * (s32)sizeof(MdlEffectTrackChild);
             childIndex = ((MdlEffectTrackChild *)child)->entryIndex;
             if (((MdlEffectResourceImage *)((MdlEffectTrackResource *)resource)->image)->entryCount <= childIndex) {
                 kAssertFail(D_007132F0, 0xB0);
             }
-            childEntry = (s32 *)(((MdlEffectTrackResource *)resource)->entries + childIndex * 0x14);
+            childEntry = (s32 *)(((MdlEffectTrackResource *)resource)->entries + childIndex * (s32)sizeof(MdlEffectResourceEntry));
             payload = ((MdlEffectTrackResource *)resource)->image + *childEntry;
             *(s32 *)&((MdlEffectTrack *)track)->frame = 0;
             *(s32 *)&((MdlEffectTrack *)track)->active = ((MdlEffectTrackFrame *)payload)->delay;
@@ -133,12 +133,12 @@ loop_00481f30_check:
                 *(s32 *)&((MdlEffectTrack *)firstTrack)->active = ((MdlEffectTrackFrame *)firstPayload)->delay;
                 *(s32 **)&((MdlEffectTrack *)firstTrack)->resource = firstEntry;
                 ((MdlEffectTrack *)firstTrack)->payload = firstPayload;
-                secondTrack = (u8 *)((MdlEffectTrackInstance *)player)->tracks + 0x14;
+                secondTrack = (u8 *)((MdlEffectTrackInstance *)player)->tracks + sizeof(MdlEffectTrack);
                 if (((MdlEffectResourceImage *)((MdlEffectTrackResource *)resource)->image)->entryCount <= (entryIndex + 1)) {
                     kAssertFail(D_007132F0, 0xB0);
                 }
                 secondEntry =
-                    (s32 *)(((MdlEffectTrackResource *)resource)->entries + (entryIndex + 1) * 0x14);
+                    (s32 *)(((MdlEffectTrackResource *)resource)->entries + (entryIndex + 1) * (s32)sizeof(MdlEffectResourceEntry));
                 secondPayload = ((MdlEffectTrackResource *)resource)->image + *secondEntry;
                 *(s32 *)&((MdlEffectTrack *)secondTrack)->frame = 0;
                 *(s32 *)&((MdlEffectTrack *)secondTrack)->active = ((MdlEffectTrackFrame *)secondPayload)->delay;
@@ -194,19 +194,19 @@ u8 *mdlEffectLoadTrackResource(s32 *source)
         streamTable = (s32 *)((u8 *)source + offset);
         streamCount = *streamTable;
         streamOffsets = streamTable + 1;
-        allocationSize = offset + 0x1C;
-        allocationSize += streamCount * 4;
+        allocationSize = offset + (s32)sizeof(MdlEffectTrackResource);
+        allocationSize += streamCount * (s32)sizeof(s32);
     }
     chkmemAllocSiteTag(D_007132F0, 0x114);
     resource = (u8 *)jtbl_008873E8[0](allocationSize, 0x40000);
     ((MdlEffectTrackResource *)resource)->allocation = resource;
-    image = resource + 0x1C;
+    image = resource + sizeof(MdlEffectTrackResource);
     memcpy(image, source, *source);
     ((MdlEffectTrackResource *)resource)->image = image;
-    MEMBER(u8 *, resource, MdlEffectTrackResource, entries) = image + 8;
+    MEMBER(u8 *, resource, MdlEffectTrackResource, entries) = image + sizeof(MdlEffectResourceImage);
     *(s32 *)&((MdlEffectTrackResource *)resource)->streamCount = streamCount;
     header = ((MdlEffectTrackResource *)resource)->image;
-    scratch = header + 8;
+    scratch = header + sizeof(MdlEffectResourceImage);
     offsetOrFlags = *(s32 *)header;
     MEMBER(u8 *, resource, MdlEffectTrackResource, streams) =
         (u8 *)((s32)scratch + offsetOrFlags);
@@ -224,7 +224,7 @@ u8 *mdlEffectLoadTrackResource(s32 *source)
     countOrHandle = ((MdlEffectResourceImage *)((MdlEffectTrackResource *)resource)->image)->entryCount;
     entryIndex = 0;
     while (entryIndex < countOrHandle) {
-        entry = ((MdlEffectTrackResource *)resource)->entries + (entryIndex * 0x14);
+        entry = ((MdlEffectTrackResource *)resource)->entries + (entryIndex * (s32)sizeof(MdlEffectResourceEntry));
         if ((((MdlEffectResourceEntry *)entry)->kind & 0x10000000) != 0) {
             ((MdlEffectTrackResource *)resource)->trackCount = (s32)((MdlEffectResourceEntry *)entry)->count;
         } else {

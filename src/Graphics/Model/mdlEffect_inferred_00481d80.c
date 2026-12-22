@@ -60,11 +60,11 @@ u8 *mdlEffectCreateTrackInstance(s32 source) {
     if (source != 0) {
         tracks = mdlEffectLoadTrackResource((s32 *)(u32)source);
     }
-    allocationSize = (((MdlEffectTrackResource *)tracks)->trackCount * 0x14) + 0x18;
+    allocationSize = (((MdlEffectTrackResource *)tracks)->trackCount * (s32)sizeof(MdlEffectTrack)) + (s32)sizeof(MdlEffectTrackInstance);
     chkmemAllocSiteTag(D_007132F0, 0x72);
     instance = (u8 *)jtbl_008873E8[0](allocationSize, 0x40000);
     ((MdlEffectTrackInstance *)instance)->resource = (MdlEffectTrackResource *)tracks;
-    ((MdlEffectTrackInstance *)instance)->tracks = (MdlEffectTrack *)(instance + 0x18);
+    ((MdlEffectTrackInstance *)instance)->tracks = (MdlEffectTrack *)(instance + sizeof(MdlEffectTrackInstance));
     mdlEffectSelectResourceEntry(instance, 0);
     ((MdlEffectTrackInstance *)instance)->active = 1;
     return instance;
@@ -80,11 +80,11 @@ u8 *mdlEffectShareTrackInstance(u8 **source) {
 
     tracks = *source;
     ((MdlEffectTrackResource *)tracks)->references = ((MdlEffectTrackResource *)tracks)->references + 1;
-    allocationSize = (((MdlEffectTrackResource *)tracks)->trackCount * 0x14) + 0x18;
+    allocationSize = (((MdlEffectTrackResource *)tracks)->trackCount * (s32)sizeof(MdlEffectTrack)) + (s32)sizeof(MdlEffectTrackInstance);
     chkmemAllocSiteTag(D_007132F0, 0x8E);
     instance = (u8 *)jtbl_008873E8[0](allocationSize, 0x40000);
     ((MdlEffectTrackInstance *)instance)->resource = (MdlEffectTrackResource *)tracks;
-    ((MdlEffectTrackInstance *)instance)->tracks = (MdlEffectTrack *)(instance + 0x18);
+    ((MdlEffectTrackInstance *)instance)->tracks = (MdlEffectTrack *)(instance + sizeof(MdlEffectTrackInstance));
     mdlEffectSelectResourceEntry(instance, 0);
     ((MdlEffectTrackInstance *)instance)->active = 1;
     return instance;

@@ -224,7 +224,7 @@ void mcSetState(u8 *work, s32 state) {
     currentState = ((McScreenState *)work)->operation;
     switch (currentState) {
     case 0:
-        memset(work + MEMBER_OFFSET(McScreenState, records), 0, 0x380);
+        memset(work + MEMBER_OFFSET(McScreenState, records), 0, sizeof(McRecordTable));
         H_Memcard_SetRecordTable((s32)(work + MEMBER_OFFSET(McScreenState, records)));
         if (((McScreenState *)work)->window != 0) {
             shdWindowMarkDone((u8 *)(((McScreenState *)work)->window));
@@ -242,8 +242,8 @@ void mcSetState(u8 *work, s32 state) {
         image = datSaveBuildImage(0, &size, 0);
         imageSize = size;
         chkmemAllocSiteTag(&D_007638F8, 0x16D);
-        buffer = D_008873F4[0](1, 0x38008, 0x40000);
-        ((McSaveBuffer *)buffer)->data = buffer + 8;
+        buffer = D_008873F4[0](1, 0x38000 + sizeof(McSaveBuffer), 0x40000);
+        ((McSaveBuffer *)buffer)->data = buffer + sizeof(McSaveBuffer);
         if (image != NULL && imageSize != 0) {
             memcpy((void *)MEMBER(s32, buffer, McSaveBuffer, data), image, imageSize);
             ((McSaveBuffer *)buffer)->size = imageSize;
@@ -289,7 +289,7 @@ s32 mcLoadState(u8 *work) {
         case -2:
             screenState->operationState = 1;
             func_00440b68(&D_0063EC10);
-            memset(work + 0x14, 0, 0x380);
+            memset(work + MEMBER_OFFSET(McScreenState, records), 0, sizeof(McRecordTable));
             break;
         case -1:
         case -3:
@@ -747,8 +747,8 @@ s32 mcSaveState(s32 address) {
         MEMBER(s32, work, McScreenState, operationState) = 0x13;
         slot = ((McScreenState *)work)->slot;
         chkmemAllocSiteTag(&D_007638F8, 0x16D);
-        buffer = D_008873F4[0](1, 0x38008, 0x40000);
-        ((McSaveBuffer *)buffer)->data = buffer + 8;
+        buffer = D_008873F4[0](1, 0x38000 + sizeof(McSaveBuffer), 0x40000);
+        ((McSaveBuffer *)buffer)->data = buffer + sizeof(McSaveBuffer);
         H_Memcard_BeginSave(slot, MEMBER(s32, buffer, McSaveBuffer, data), (s32)buffer);
         ((McScreenState *)work)->saveBuffer = (s32)(buffer);
         /* fallthrough */
@@ -1338,8 +1338,8 @@ s32 mcRunScreenFrame(s32 taskAddress)
             diff = row - MEMBER(s32, work, McScreenState, scrollPosition);
             x = -59.0f + (f32)(idx * 26) + (f32)(diff * 26) / 65536.0f;
             y = -152.0f + (f32)(idx * 94) + (f32)(diff * 94) / 65536.0f;
-            mcDrawSlotDial(x - slide, y, 0.0f, 0xFF, work + 0x14, slot, 0, 1.0f, work);
-            mcScreenStep(x, y, 5.0f, alpha, work + 0x14, slot, 0, work);
+            mcDrawSlotDial(x - slide, y, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), slot, 0, 1.0f, work);
+            mcScreenStep(x, y, 5.0f, alpha, work + MEMBER_OFFSET(McScreenState, records), slot, 0, work);
         }
         idx++;
     }
@@ -1354,7 +1354,7 @@ s32 mcRunScreenFrame(s32 taskAddress)
             if (slot == base || slot == base + 1) {
                 mcSetSkyRenderState(0, 0, 0x280, 0x1C0, 0.0f);
                 mcSetSkyRenderState(0, 0x83, 0x280, 0x5E, 10.0f);
-                mcScreenStep(x2, y2, 5.0f, alpha, work + 0x14, slot, 1, work);
+                mcScreenStep(x2, y2, 5.0f, alpha, work + MEMBER_OFFSET(McScreenState, records), slot, 1, work);
             }
         }
         idx++;
@@ -1373,7 +1373,7 @@ s32 mcRunScreenFrame(s32 taskAddress)
             slide = 400.0f * remaining;
         }
         mcDrawCircleFan(72.0f - slide, 179.0f, 0.0f, 0x2D2D2D, 0xFF, 124.0f * scale, 116.0f * scale, 1);
-        mcDrawSlotDial(19.0f - slide, 130.0f, 0.0f, 0xFF, work + 0x14, MEMBER(s32, work, McScreenState, slot), 1, scale, work);
+        mcDrawSlotDial(19.0f - slide, 130.0f, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), MEMBER(s32, work, McScreenState, slot), 1, scale, work);
     }
     frame = MEMBER(s32, work, McScreenState, frame) + 1;
     MEMBER(s32, work, McScreenState, frame) = frame;
@@ -1489,8 +1489,8 @@ s32 mcRunScreenExitFrame(s32 taskAddress)
                 diff = row - MEMBER(s32, work, McScreenState, scrollPosition);
                 x = -59.0f + (f32)(idx * 26) + (f32)(diff * 26) / 65536.0f;
                 y = -152.0f + (f32)(idx * 94) + (f32)(diff * 94) / 65536.0f;
-                mcDrawSlotDial(x - slide, y, 0.0f, 0xFF, work + 0x14, slot, 0, 1.0f, work);
-                mcScreenStep(x, y, 5.0f, alpha, work + 0x14, slot, 0, work);
+                mcDrawSlotDial(x - slide, y, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), slot, 0, 1.0f, work);
+                mcScreenStep(x, y, 5.0f, alpha, work + MEMBER_OFFSET(McScreenState, records), slot, 0, work);
             }
             idx++;
         }
@@ -1505,7 +1505,7 @@ s32 mcRunScreenExitFrame(s32 taskAddress)
                 if (slot == base || slot == base + 1) {
                     mcSetSkyRenderState(0, 0, 0x280, 0x1C0, 0.0f);
                     mcSetSkyRenderState(0, 0x83, 0x280, 0x5E, 10.0f);
-                    mcScreenStep(x2, y2, 5.0f, alpha, work + 0x14, slot, 1, work);
+                    mcScreenStep(x2, y2, 5.0f, alpha, work + MEMBER_OFFSET(McScreenState, records), slot, 1, work);
                 }
             }
             idx++;
@@ -1520,7 +1520,7 @@ s32 mcRunScreenExitFrame(s32 taskAddress)
             scale = 1.0f + pulse;
             slide = 350.0f * wave;
             mcDrawCircleFan(72.0f - slide, 179.0f, 0.0f, 0x2D2D2D, 0xFF, 124.0f * scale, 116.0f * scale, 1);
-            mcDrawSlotDial(19.0f - slide, 130.0f, 0.0f, 0xFF, work + 0x14, MEMBER(s32, work, McScreenState, slot), 1, scale, work);
+            mcDrawSlotDial(19.0f - slide, 130.0f, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), MEMBER(s32, work, McScreenState, slot), 1, scale, work);
         }
     }
     frame = MEMBER(s32, work, McScreenState, frame) + 1;
@@ -1590,8 +1590,8 @@ s32 mcDrawScreenSettled(s32 taskAddress)
             diff = ((s32)((u32)(base) << 16) - (MEMBER(s32, work, McScreenState, scrollPosition)));
             x = -59.0f + (f32)(idx * 26) + (f32)(diff * 26) / 65536.0f;
             y = -152.0f + (f32)(idx * 94) + (f32)(diff * 94) / 65536.0f;
-            mcDrawSlotDial(x, y, 0.0f, 0xFF, work + 0x14, slot, 0, 1.0f, work);
-            mcScreenStep(x, y, 5.0f, 0xFF, work + 0x14, slot, 0, work);
+            mcDrawSlotDial(x, y, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), slot, 0, 1.0f, work);
+            mcScreenStep(x, y, 5.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), slot, 0, work);
         }
         idx++;
     }
@@ -1606,7 +1606,7 @@ s32 mcDrawScreenSettled(s32 taskAddress)
             if (slot == base || slot == base + 1) {
                 mcSetSkyRenderState(0, 0, 0x280, 0x1C0, 0.0f);
                 mcSetSkyRenderState(0, 0x83, 0x280, 0x5E, 10.0f);
-                mcScreenStep(x, y, 5.0f, 0xFF, work + 0x14, slot, 1, work);
+                mcScreenStep(x, y, 5.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), slot, 1, work);
             }
         }
         idx++;
@@ -1620,7 +1620,7 @@ s32 mcDrawScreenSettled(s32 taskAddress)
         pulse = iGpffff8030 * sinf(iGpffff8084 * (f32)MEMBER(s32, work, McScreenState, selectionPulse) / 10.0f);
         scale = 1.0f + pulse;
         mcDrawCircleFan(72.0f, 179.0f, 0.0f, 0x2D2D2D, 0xFF, 124.0f * scale, 116.0f * scale, 1);
-        mcDrawSlotDial(19.0f, 130.0f, 0.0f, 0xFF, work + 0x14, MEMBER(s32, work, McScreenState, slot), 1, scale, work);
+        mcDrawSlotDial(19.0f, 130.0f, 0.0f, 0xFF, work + MEMBER_OFFSET(McScreenState, records), MEMBER(s32, work, McScreenState, slot), 1, scale, work);
     }
     mcDrawCardStatusPulse(5, -5, 0xFF, work);
     return 1;
@@ -1960,11 +1960,11 @@ s32 mcTableClear(u8 *entries) {
     s32 i = 0;
     while (i < 0x14) {
         if (!(((McCircleEntry *)entries)->flags & 1)) {
-            memset(entries, 0, 0x14);
+            memset(entries, 0, sizeof(McCircleEntry));
             ((McCircleEntry *)entries)->flags |= 1;
             return (s32)entries;
         }
-        entries += 0x14;
+        entries += sizeof(McCircleEntry);
         i++;
     }
     return 0;
@@ -2088,9 +2088,9 @@ void mcSeedEntryTable(s32 alpha, u8 *screen) {
         p = work;
         for (i = 0; i < 0x14; i++) {
             if ((((McCircleEntry *)p)->flags & 1) && mcTableRandomize((s32)screen, work, p, alpha) != 0) {
-                memset(p, 0, 0x14);
+                memset(p, 0, sizeof(McCircleEntry));
             }
-            p += 0x14;
+            p += sizeof(McCircleEntry);
         }
         if (MEMBER(u32, work, McCirclePool, seeded) == 0) {
             q = (u8 *)mcTableClear(work);
@@ -2183,7 +2183,7 @@ void mcDrawSlotDial(f32 x, f32 y, f32 depth, s32 alpha, u8 *records, s32 slotInd
     s32 t;
 
     if (((McRecordTable *)records)->states[slotIndex] == 1) {
-        record = (u8 *)(records + (slotIndex * 0x34) + MEMBER_OFFSET(McRecordTable, records));
+        record = (u8 *)(records + (slotIndex * (s32)sizeof(McSaveRecord)) + MEMBER_OFFSET(McRecordTable, records));
     } else {
         record = NULL;
     }
@@ -2494,7 +2494,7 @@ void mcDrawLocationText(f32 x, f32 y, f32 depth,
     u32 playFrames;
     u8 *spritePack;
 
-    record = (u8 *)(records + (slotIndex * 0x34) + MEMBER_OFFSET(McRecordTable, records));
+    record = (u8 *)(records + (slotIndex * (s32)sizeof(McSaveRecord)) + MEMBER_OFFSET(McRecordTable, records));
     calGetWeekdayOfDay(((McSaveRecord *)record)->day);
     playFrames = ((McSaveRecord *)record)->playFrames;
     hours = playFrames / 108000U;
@@ -2648,7 +2648,7 @@ void mcDrawDateAndLocation(f32 x, f32 y, f32 depth, s32 alpha, s32 recordAddress
     s32 n2;
     void *setState;
     baseSpill = recordAddress;
-    recordBase = (u8 *)(recordAddress + slotIndex * 0x34);
+    recordBase = (u8 *)(recordAddress + slotIndex * (s32)sizeof(McSaveRecord));
     record = recordBase + MEMBER_OFFSET(McRecordTable, records);
     calSplitDayOfYear(((McSaveRecord *)(recordBase + MEMBER_OFFSET(McRecordTable, records)))->day, &month, &day);
     weekday = calGetWeekdayOfDay(((McSaveRecord *)record)->day);
@@ -2798,7 +2798,7 @@ void mcScreenStep(f32 x, f32 y, f32 depth, s32 alpha, u8 *records, s32 slotIndex
     u8 *recordBase;
     u8 *record;
 
-    recordBase = records + (slotIndex * 0x34);
+    recordBase = records + (slotIndex * (s32)sizeof(McSaveRecord));
     record = recordBase + MEMBER_OFFSET(McRecordTable, records);
     status = ((McRecordTable *)records)->states[slotIndex];
     if (status == 1) {
@@ -2855,7 +2855,7 @@ s32 mcIconTaskCreate(u8 *parent, s32 mode) {
 
     D_00764634 = 0;
     chkmemAllocSiteTag(&D_007638F8, 0x8FF);
-    work = D_008873F4[0](1, 0x56C, 0x40000);
+    work = D_008873F4[0](1, sizeof(McScreenState), 0x40000);
     if (work == NULL) {
         kAssertFail(&D_007638F8, 0xE8);
     }
