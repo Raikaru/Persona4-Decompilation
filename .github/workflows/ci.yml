@@ -259,6 +259,43 @@ jobs:
               python tools/build.py --setup-only
               make split
               make regenerate-asm
+              # Scoped control only: keep the raw report/log inside the container and
+              # run the normal protected build/verifier unchanged afterward.
+              diag_dir=$(mktemp -d)
+              python tools/verify.py --json "$diag_dir/scoped.json" src/cmmScript.c >"$diag_dir/scoped.log" 2>&1 || :
+              DIAG_DIR="$diag_dir" python - 2>"$diag_dir/summary.log" << "PY" || echo "Scoped cmmScriptSpawnHandle 0x0024BB00 diagnostic unavailable"
+          import json
+          import os
+          from pathlib import Path
+
+          report = Path(os.environ["DIAG_DIR"]) / "scoped.json"
+          if report.is_file():
+              rows = json.loads(report.read_text())["results"]
+              selected = [row for row in rows
+                          if row.get("name") == "cmmScriptSpawnHandle"
+                          and row.get("addr") in ("0024bb00", 0x24BB00)]
+              if len(selected) == 1:
+                  row = selected[0]
+                  summary = {}
+                  if row.get("status") in ("MATCH", "ASM", "STUB", "NONMATCHING",
+                                           "STALE_NONMATCHING", "MISMATCH", "SIZE_MISMATCH",
+                                           "NO_SYMBOL", "COMPILE_ERROR", "UNKNOWN_ADDR"):
+                      summary["status"] = row["status"]
+                  for key in ("object_size", "window", "normalized_diff"):
+                      value = row.get(key)
+                      if type(value) is int and value >= 0:
+                          summary[key] = value
+                  offsets = row.get("first_diffs", [])
+                  if ("normalized_diff" in summary and isinstance(offsets, list)
+                      and all(type(offset) is int and offset >= 0 for offset in offsets)):
+                      summary["first_diff_offsets"] = offsets[:16]
+                  print("Scoped cmmScriptSpawnHandle 0x0024BB00:", summary, flush=True)
+              else:
+                  print("Scoped cmmScriptSpawnHandle 0x0024BB00 diagnostic unavailable", flush=True)
+          else:
+              print("Scoped cmmScriptSpawnHandle 0x0024BB00 diagnostic unavailable", flush=True)
+          PY
+              rm -rf "$diag_dir"
               python tools/build.py --progress-report build/linked_report.json
               python tools/verify.py --json build/verify_report.json
             '
