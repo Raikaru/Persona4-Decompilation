@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"

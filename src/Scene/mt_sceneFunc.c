@@ -22,7 +22,7 @@
 extern void *MT_Scene_GetRes();
 u32 MT_Scene_GetSegmentHeading(float* start, float* end, float* directionOutput, float* headingOutput);
 
-extern u32 MT_Scene_BeginResPathAnim(ResrcHeader* resource, u32 pathWords, float speed, u32 loop);
+extern u32 mtSceneBeginResourcePathAnimation(ResrcHeader* resource, u32 pathWords, float speed, u32 loop);
 extern u32 MT_Scene_SetResColorParam(u32 resourceAddress, u8 alpha, u32 duration, u32 enableBlend);
 
 extern u32 MT_Scene_SetResMotionRecord(u32 *resource, u32 layer, u32 animation, u32 frame,
@@ -369,7 +369,7 @@ s32 MT_Scene_SetResCurveParamsById(u32 resourceId, u8 *startCenter, u8 *endCente
 
 /* Copy the 0x130-byte path, cache its sampled length and optionally wrap elapsed distance. */
 // FUN_00269190
-u32 MT_Scene_BeginResPathAnim(ResrcHeader *resource, u32 pathWords, f32 speed, u32 loop)
+u32 mtSceneBeginResourcePathAnimation(ResrcHeader *resource, u32 pathWords, f32 speed, u32 loop)
 {
     u32 firstWord;
     u32 secondWord;
@@ -429,7 +429,7 @@ u32 MT_Scene_BeginResPathAnimById(u32 resourceId, u32 pathWords, f32 speed, u32 
     resourceAddress = (u32)MT_Scene_GetRes(resourceId);
     if (resourceAddress != 0)
     {
-        result = MT_Scene_BeginResPathAnim((ResrcHeader*)resourceAddress, pathWords, speed, loop);
+        result = mtSceneBeginResourcePathAnimation((ResrcHeader*)resourceAddress, pathWords, speed, loop);
     }
     else
     {
@@ -938,7 +938,7 @@ static inline void sceneUpdatePath(ResrcHeader *resource,
     f32 total = resource->moveDuration.distance;
     f32 elapsed = resource->moveElapsed.distance;
     s8 *path = resource->path;
-    MT_Scene_SamplePath(path, elapsed, total, &position->x, &rotation->x);
+    mtSceneSamplePath(path, elapsed, total, &position->x, &rotation->x);
 }
 
 
@@ -2079,13 +2079,13 @@ void MT_Scene_SampleCurve(char *path, f32 time, f32 *output)
     f32 controlY [4];
     f32 controlZ [4];
 
-    segmentCount = *path;
+    segmentCount = MEMBER(char, path, ScenePath, count);
     if ('\0' < segmentCount) {
         if (!(time < 1.0f)) {
             s32 controlIndex;
             controlIndex = 0;
             segmentIndex = segmentCount - 1;
-            path += segmentIndex * 0x24;
+            path += segmentIndex * (3 * (s32)sizeof(ScenePathPoint));
             for (; controlIndex < 4; controlIndex = controlIndex + 1) {
                 controlX[controlIndex] = ((ScenePath *)path)->points[controlIndex].x;
                 controlY[controlIndex] = ((ScenePath *)path)->points[controlIndex].y;
@@ -2098,7 +2098,7 @@ void MT_Scene_SampleCurve(char *path, f32 time, f32 *output)
             segmentDuration = 1.0f / (f32)(s32)segmentCount;
             segmentIndex = (s32)(time / segmentDuration);
             controlIndex = 0;
-            path += segmentIndex * 0x24;
+            path += segmentIndex * (3 * (s32)sizeof(ScenePathPoint));
             for (; controlIndex < 4; controlIndex = controlIndex + 1) {
                 controlX[controlIndex] = ((ScenePath *)path)->points[controlIndex].x;
                 controlY[controlIndex] = ((ScenePath *)path)->points[controlIndex].y;
@@ -2137,7 +2137,7 @@ f32 MT_Scene_SampleCurveTable(u32 kind, f32 duration, f32 elapsed)
     else {
         elapsed = elapsed / duration;
     }
-    pathBuffer[0] = 1;
+    pathBuffer[MEMBER_OFFSET(ScenePath, count)] = 1;
     *(u32 *)&((ScenePath *)pathBuffer)->points[0].x = 0;
     *(u32 *)&((ScenePath *)pathBuffer)->points[0].y = 0;
     *(u32 *)&((ScenePath *)pathBuffer)->points[0].z = 0;
@@ -2201,13 +2201,13 @@ f32 MT_Scene_GetCurveLength(char *path)
     f32 controlZ [4];
 
     totalLength = 0.0f;
-    for (segmentIndex = 0; segmentIndex < *path; segmentIndex = segmentIndex + 1) {
+    for (segmentIndex = 0; segmentIndex < MEMBER(char, path, ScenePath, count); segmentIndex = segmentIndex + 1) {
         {
             char *curve;
             s32 copyIndex;
 
             copyIndex = 0;
-            curve = path + segmentIndex * 0x24;
+            curve = path + segmentIndex * (3 * (s32)sizeof(ScenePathPoint));
             for (; copyIndex < 4; copyIndex = copyIndex + 1) {
                 controlX[copyIndex] = ((ScenePath *)curve)->points[copyIndex].x;
                 controlY[copyIndex] = ((ScenePath *)curve)->points[copyIndex].y;

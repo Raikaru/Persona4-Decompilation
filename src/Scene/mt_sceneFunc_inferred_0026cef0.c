@@ -94,7 +94,7 @@ extern f32 D_007612C4;
 #pragma opt_loop_invariants on
 // Samples a scene path at the elapsed distance, writing position and rotation.
 // FUN_0026CEF0
-f32 MT_Scene_SamplePath(s8 *pathData, f32 elapsedDistance, f32 totalDistance,
+f32 mtSceneSamplePath(s8 *pathData, f32 elapsedDistance, f32 totalDistance,
                   f32 *position, f32 *rotation)
 {
     f32 ax0, ax1, ay0, ay1, az0, az1;

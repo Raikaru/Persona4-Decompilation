@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -17,8 +18,6 @@ extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *PrimAllocQueueNode(void);
 extern void PrimAppendNode(void *, void *);
-extern void fadeBeginTransition(s32, s32);
-extern void fadeBeginReturnTransition(s32, s32);
 extern s32 fadeStatus(void);
 extern s32 titleFileLoadStep(u8 *unusedTask);
 extern void titleLoaderDestroy(u8 *unusedTask);

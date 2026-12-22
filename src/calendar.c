@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "calendar_fade_internal.h"
 #include "include_asm.h"
@@ -38,7 +39,6 @@ extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern u8 datGetTimeSlot(void);
 extern u16 D_008C0276[];
 extern u16 D_008C027A[];
-extern void fadeBeginTransition(s32 mode, s32 duration);
 extern void datSetDateIndex(s32 date);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern void calendarSyncFromDate(void);

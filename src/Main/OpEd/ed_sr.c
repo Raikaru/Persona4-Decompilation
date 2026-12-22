@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -37,7 +38,6 @@ extern void PrimAppendNode(void *list, void *node);
 extern s32 datGetFlag(s32 bit);
 extern s32 fadeStatus(void);
 extern s32 fadeState(void);
-extern void fadeBeginTransition(s32 mode, s32 duration);
 extern s32 kwlnTaskGetTaskByName(void *name);
 extern s32 kwlnTaskIsLinked(s32 target);
 extern void kwlnTaskAddChild(void *parent, void *child);

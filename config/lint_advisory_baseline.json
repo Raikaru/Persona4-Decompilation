@@ -347,7 +347,7 @@
     "H011": 1
   },
   "src/Event/Fcl/fclMisc_inferred_002bd7b0.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Event/Fcl/fclMisc_inferred_002bdff0.c": {
     "H011": 1
@@ -365,7 +365,7 @@
     "H011": 2
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 17
+    "H011": 16
   },
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
@@ -491,7 +491,7 @@
     "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_001fbb50.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Graphics/Model/mdlEffect_inferred_001fc1b0.c": {
     "H011": 1
@@ -646,7 +646,7 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
@@ -823,7 +823,7 @@
     "H011": 8
   },
   "src/Main/OpEd/ed_sr.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Main/Social/gc_model.c": {
     "H011": 1
@@ -844,7 +844,7 @@
     "H011": 1
   },
   "src/Main/logoDraw.c": {
-    "H011": 7
+    "H011": 5
   },
   "src/Main/mainDraw.c": {
     "H011": 5
@@ -936,7 +936,7 @@
     "H011": 1
   },
   "src/calendar.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/cldDayChange.c": {
     "H011": 2

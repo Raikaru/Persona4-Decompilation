@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"
@@ -26,7 +27,6 @@ extern u16 D_0076455C;
 extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
-extern void fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern void btlPanelDrawCircle(u8 *unused, f32 scaleX, f32 scaleY, f32 depth, s32 color);
 extern void func_003e8110(s32 camera);

@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 /* Original translation unit y_fclItemShopDraw.c (from __FILE__ assert strings). */
 
 #include "list_item_internal.h"
@@ -170,7 +171,6 @@ extern s32 calGetDayEntryForMonthDay(s32 month, s32 day);
 extern s32 kwlnTaskGetTaskByName(void *name);
 extern u8 D_0064A3C0[];
 extern f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 alpha, s8 highlight);
-extern void fadeBeginTransition(s32 mode, s32 duration);
 extern f32 iGpffff8424;
 extern f32 iGpffff851c;
 extern f32 iGpffff84cc;

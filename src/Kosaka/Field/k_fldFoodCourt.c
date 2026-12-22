@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "field_transition_internal.h"
 /* Original translation unit k_fldFoodCourt.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -57,7 +58,6 @@ extern s32 scrStartProcedureChecked(s32 , s32 , s32 , s32 );
 extern s32 kwlnTaskIsLinked(s32 );
 extern s32 sndRequestAreaTrack(void);
 extern void sndPlayAreaCue(void);
-extern void fadeBeginReturnTransition(s32 , s32 );
 extern s32 fadeStatus(void);
 
 
