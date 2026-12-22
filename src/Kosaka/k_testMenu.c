@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "field_transition_internal.h"

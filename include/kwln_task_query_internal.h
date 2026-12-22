@@ -9,7 +9,6 @@ struct KwlnTask;
 struct KwlnTask *kwlnTaskGetTaskByName(const char *name);
 
 s32 kwlnTaskGetState(void *task);
-s32 kwlnTaskIsLinked(void *target);
 u32 kwlnTaskGetWork(void *task);
 
 #endif

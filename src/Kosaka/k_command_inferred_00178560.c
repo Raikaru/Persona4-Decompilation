@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "scr_data_internal.h"
 #include "scene_task_internal.h"
 #include "Kosaka/k_field_state_internal.h"

@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "evt_internal.h"
 /* Original translation unit evtEvent.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -84,7 +85,7 @@ void evtUpdateNodeWaitFlags(u8 *eventWork)
         if ((work->waitFlags & 0x2000) && (fadeStatus() != 1)) {
             work->waitFlags &= ~0x2000;
         }
-        if ((work->waitFlags & 0x4000) && (kwlnTaskIsLinked(work->linkedTask) == 0)) {
+        if ((work->waitFlags & 0x4000) && (kwlnTaskIsLinked((void *)work->linkedTask) == 0)) {
             work->waitFlags &= ~0x4000;
             work->linkedTask = 0;
         }

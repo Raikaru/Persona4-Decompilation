@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "member_access.h"
 #include "Kosaka/k_field_state_internal.h"
 /* Original translation unit k_sequence.c (from __FILE__ assert strings). */

@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"

@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "field_transition_internal.h"
 /* Original translation unit k_fldFoodCourt.c (from __FILE__ assert strings). */
 #include "include_asm.h"
