@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 /* Original translation unit cmpPersona.c (from __FILE__ assert strings). */
@@ -22,7 +23,6 @@ void radarAnimateValue(void*, s32, s32);
 void datCommunityEntryStep(void*);
 u32 RpRandom(void);
 void sdkSpriteFreeNode(void *node);
-void kwlnTaskDestroyWithHierarchy(s32);
 void nmMesWindowResetCurrent(void);
 void datScreenWipeInit(s32, void*, void*);
 void datScreenWipeSetTarget(s32, void*);
@@ -879,11 +879,11 @@ void cmpPersonaMenuRelease(u8* work) {
         }
     }
     if (*(s32 *)&menu->portrait != 0) {
-        kwlnTaskDestroyWithHierarchy(*(s32 *)&menu->portrait);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)&menu->portrait);
         *(s32 *)&menu->portrait = 0;
     }
     if (*(s32 *)&menu->model != 0) {
-        kwlnTaskDestroyWithHierarchy(*(s32 *)&menu->model);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)&menu->model);
         *(s32 *)&menu->model = 0;
     }
     nmMesWindowResetCurrent();

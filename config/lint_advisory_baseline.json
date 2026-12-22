@@ -319,7 +319,7 @@
     "H011": 1
   },
   "src/Camp/cmpPersona.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Camp/cmpSkill.c": {
     "H011": 3
@@ -362,7 +362,7 @@
     "H011": 5
   },
   "src/Event/Fcl/y_fclCombineEvent.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
     "H011": 17
@@ -672,9 +672,6 @@
   "src/Kosaka/Field/k_fldUnit.c": {
     "H011": 18
   },
-  "src/Kosaka/Field/k_fldrc.c": {
-    "H011": 1
-  },
   "src/Kosaka/Field/k_fldrc_inferred.c": {
     "H011": 7
   },
@@ -770,7 +767,7 @@
     "H011": 3
   },
   "src/Kosaka/k_texStrip.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Kosaka/k_viewer.c": {
     "H011": 1
@@ -936,7 +933,7 @@
     "H011": 3
   },
   "src/cldScheduler.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/cmmCommunity.c": {
     "H011": 4
@@ -972,7 +969,7 @@
     "H011": 10
   },
   "src/evtScript.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/fmGslCont_inferred_0026e350.c": {
     "H011": 3
@@ -1001,7 +998,7 @@
   },
   "src/g_data/g_data_inferred_0011fcf0.c": {
     "H003": 1,
-    "H011": 2
+    "H011": 1
   },
   "src/h_cdvd/h_cdvd.c": {
     "H003": 1,
@@ -1205,9 +1202,6 @@
     "H011": 4
   },
   "src/sdkDbprt.c": {
-    "H011": 1
-  },
-  "src/sdkFiler.c": {
     "H011": 1
   },
   "src/sdkSnd.c": {

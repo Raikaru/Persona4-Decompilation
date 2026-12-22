@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
 #include "model_callbacks_internal.h"
 /* Original translation unit evtScript.c (from __FILE__ assert strings). */
@@ -29,7 +30,6 @@ extern u8 D_00795E60[];
 
 extern void *PrimAllocQueueNode(void);
 extern void PrimAppendNode(void *list, void *node);
-extern s32 kwlnTaskDestroyWithHierarchy(void *task);
 extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern s32 kwlnTaskIsLinked(void *target);
 extern void MT_Scene_DestroyRes(u32);
@@ -319,7 +319,7 @@ s32 evtCmdRestartTask(void)
     datSetFlag(0x1211, 0);
     task = (s32)kwlnTaskGetTaskByName((s8 *)D_0063CFA0);
     if (task != 0) {
-        kwlnTaskDestroyWithHierarchy((void *)task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
     }
     eventTask = evtEnsureEventTask();
     chkmemAllocSiteTag(D_0063CF80, 0xF6);
