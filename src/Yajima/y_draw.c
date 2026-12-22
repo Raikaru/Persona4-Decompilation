@@ -286,7 +286,7 @@ s32 fclSpriteSpawnChild(s32 parent, f2 position) {
     u8 *work;
     s32 cornerIndex;
     chkmemAllocSiteTag(&D_0063F178, 0xD4);
-    work = D_008873F4[0](1, 0x190, 0x40000);
+    work = D_008873F4[0](1, sizeof(FclSpriteChild), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0063F188), 0xF, 0, 0, fclFadeRectTaskUpdate, fclFadeRectTaskDestroy, (u8 *)(work));
     ((FclSpriteChild *)(work))->position = position;
     ((FclSpriteChild *)(work))->elapsed = 0;
@@ -472,7 +472,7 @@ s32 fclSpriteUpdateAndDrawTask(u8 *task) {
     f32 g;
     p = ((KwlnTask *)(task))->work;
     sprite = (FclSpriteRecord *)p;
-    memcpy(p + 0x10, fclSpriteUpdateTweens(p + 0x10), 0xF0);
+    memcpy(p + MEMBER_OFFSET(FclSpriteRecord, animation), fclSpriteUpdateTweens(p + MEMBER_OFFSET(FclSpriteRecord, animation)), sizeof(FclSpriteAnimation));
     if (((FclSpriteRecord *)p)->animation.alpha <= 0) return 0;
     a = ((FclSpriteRecord *)p)->animation.scaleX.value;
     g = iGpffff84f4;
@@ -486,13 +486,13 @@ s32 fclSpriteUpdateAndDrawTask(u8 *task) {
             PrimAppendNode(D_00793E80 + ((FclSpriteRecord *)p)->order.word * 0x30, q);
             color = fclPackRgba(255, ((FclSpriteRecord *)p)->animation.color.c0, ((FclSpriteRecord *)p)->animation.color.c1, ((FclSpriteRecord *)p)->animation.color.c2);
             sdkSpriteDrawQueued(((FclSpriteRecord *)p)->animation.position.x, ((FclSpriteRecord *)p)->animation.position.y, ((FclSpriteRecord *)p)->animation.depth,
-                color, p[0x6E], ((FclSpriteRecord *)p)->id, ((FclSpriteRecord *)p)->resource.pointer, 0,
+                color, p[MEMBER_OFFSET(FclSpriteRecord, animation.alpha)], ((FclSpriteRecord *)p)->id, ((FclSpriteRecord *)p)->resource.pointer, 0,
                 ((FclSpriteRecord *)p)->halfWidth, ((FclSpriteRecord *)p)->halfHeight, ((FclSpriteRecord *)p)->animation.value.value,
                 sprite->animation.scaleX.value, sprite->animation.scaleY.value, D_00793E80 + sprite->order.word * 0x30);
         } else {
             color = fclPackRgba(255, ((FclSpriteRecord *)p)->animation.color.c0, ((FclSpriteRecord *)p)->animation.color.c1, ((FclSpriteRecord *)p)->animation.color.c2);
             sdkSpriteDrawQueued(((FclSpriteRecord *)p)->animation.position.x, ((FclSpriteRecord *)p)->animation.position.y, ((FclSpriteRecord *)p)->animation.depth,
-                color, p[0x6E], ((FclSpriteRecord *)p)->id, ((FclSpriteRecord *)p)->resource.pointer, 1,
+                color, p[MEMBER_OFFSET(FclSpriteRecord, animation.alpha)], ((FclSpriteRecord *)p)->id, ((FclSpriteRecord *)p)->resource.pointer, 1,
                 ((FclSpriteRecord *)p)->halfWidth, ((FclSpriteRecord *)p)->halfHeight, ((FclSpriteRecord *)p)->animation.value.value,
                 sprite->animation.scaleX.value, sprite->animation.scaleY.value, D_00793E80 + ((FclSpriteRecord *)p)->order.word * 0x30);
         }
@@ -538,7 +538,7 @@ s32 fclSpriteCreateDrawTask(s32 parent, s16 spriteId, s32 resource) {
     u8 c3;
     f32 zeroValue;
     chkmemAllocSiteTag(&D_0063F178, 0x236);
-    work = D_008873F4[0](1, 0x100, 0x40000);
+    work = D_008873F4[0](1, sizeof(FclSpriteRecord), 0x40000);
     result = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0063F1A0), 0xF, 0, 0, fclSpriteUpdateAndDrawTask, fclSpriteDestroyTask, (u8 *)(work));
     ((FclSpriteRecord *)(work))->id = spriteId;
     ((FclSpriteRecord *)(work))->resource.signedId = resource;
@@ -644,7 +644,7 @@ s16 fclSpriteFlagBit(s16 flags, s16 bit) {
 // Fcl sprite start position (task): starts a position transition on the task's sprite block.
 // FUN_002B69B0
 void fclSpriteStartPositionTask(u8 *task, f2 start, f2 end, u32 mode, u32 duration, s16 delay) {
-    fclSpriteStartPosition(((KwlnTask *)(task))->work + 0x10, start, end, mode, duration, delay);
+    fclSpriteStartPosition(((KwlnTask *)(task))->work + MEMBER_OFFSET(FclSpriteRecord, animation), start, end, mode, duration, delay);
 }
 
 /* measured: opt_propagation off keeps the table-base load right after the global work load,
@@ -656,7 +656,7 @@ void fclSpriteStartPositionTask(u8 *task, f2 start, f2 end, u32 mode, u32 durati
  * shift. */
 void fclSpriteStartPositionAt(s16 index, f2 start, f2 end, u32 mode, u32 duration, s16 delay) {
     u8 *work = ((KwlnTask *)(iGpffffb574))->work;
-    fclSpriteStartPosition(work + ((s32)index << 8) + 0x14, start, end, mode, duration, delay);
+    fclSpriteStartPosition(work + ((s32)index << 8) + MEMBER_OFFSET(FclSpritePool, records[0].animation), start, end, mode, duration, delay);
 }
 #pragma pop
 // Fcl sprite start alpha (task): starts an alpha transition on the task's sprite block.
@@ -664,7 +664,7 @@ void fclSpriteStartPositionAt(s16 index, f2 start, f2 end, u32 mode, u32 duratio
 void fclSpriteStartAlphaTask(u8 *task, u8 startAlpha, u8 endAlpha, u8 mode, s32 duration, s16 delay) {
     u8 *work = ((KwlnTask *)(task))->work;
     s16 narrowedDelay = (s16)delay;
-    fclSpriteStartAlpha(work + 0x10, startAlpha, endAlpha, mode, duration, narrowedDelay);
+    fclSpriteStartAlpha(work + MEMBER_OFFSET(FclSpriteRecord, animation), startAlpha, endAlpha, mode, duration, narrowedDelay);
 }
 
 
@@ -677,7 +677,7 @@ void fclSpriteStartAlphaTask(u8 *task, u8 startAlpha, u8 endAlpha, u8 mode, s32 
  * shift. */
 void fclSpriteStartAlphaAt(s16 index, u8 startAlpha, u8 endAlpha, u8 mode, s32 duration, s16 delay) {
     u8 *work = ((KwlnTask *)(iGpffffb574))->work;
-    fclSpriteStartAlpha(work + ((s32)index << 8) + 0x14, startAlpha, endAlpha, mode, duration, (s16)delay);
+    fclSpriteStartAlpha(work + ((s32)index << 8) + MEMBER_OFFSET(FclSpritePool, records[0].animation), startAlpha, endAlpha, mode, duration, (s16)delay);
 }
 #pragma pop
 // Fcl sprite start reveal scale (task): starts a scale reveal on the task's sprite block.
@@ -685,7 +685,7 @@ void fclSpriteStartAlphaAt(s16 index, u8 startAlpha, u8 endAlpha, u8 mode, s32 d
 void fclSpriteStartRevealScaleTask(u8 *task, f32 startX, f32 endX, f32 startY, f32 endY, u32 mode, u32 duration, s32 delay) {
     u8 *work = ((KwlnTask *)(task))->work;
     s16 narrowedDelay = (s16)delay;
-    fclSpriteStartRevealScale(work + 0x10, startX, endX, startY, endY, mode, duration, narrowedDelay);
+    fclSpriteStartRevealScale(work + MEMBER_OFFSET(FclSpriteRecord, animation), startX, endX, startY, endY, mode, duration, narrowedDelay);
 }
 
 /* measured: retail loads the task work pointer before using the index, which needs copy propagation
@@ -697,21 +697,21 @@ void fclSpriteStartRevealScaleTask(u8 *task, f32 startX, f32 endX, f32 startY, f
  * shift. */
 void fclSpriteStartRevealScaleAt(s16 index, f32 startX, f32 endX, f32 startY, f32 endY, u32 mode, u32 duration, s16 delay) {
     u8 *work = ((KwlnTask *)(iGpffffb574))->work;
-    fclSpriteStartRevealScale(work + ((s32)index * 256) + 0x14, startX, endX, startY, endY, mode, duration, (s16)delay);
+    fclSpriteStartRevealScale(work + ((s32)index * (s32)sizeof(FclSpriteRecord)) + MEMBER_OFFSET(FclSpritePool, records[0].animation), startX, endX, startY, endY, mode, duration, (s16)delay);
 }
 /* Fcl sprite start tween (index): starts a two-float tween on sprite index. */
 // FUN_002B6B40
 /* measured: retail reloads the work base from the task in this wrapper. */
 void fclSpriteStartTweenAt(s16 index, u8 mode, s32 duration, s32 delay, f32 start, f32 end) {
     u8 *work = ((KwlnTask *)(iGpffffb574))->work;
-    fclSpriteStartTween(work + ((s32)index << 8) + 0x14, mode, duration, (s16)delay, start, end);
+    fclSpriteStartTween(work + ((s32)index << 8) + MEMBER_OFFSET(FclSpritePool, records[0].animation), mode, duration, (s16)delay, start, end);
 }
 /* Fcl sprite start color (index): starts a colour fade on sprite index. */
 // FUN_002B6B90
 /* measured: retail reloads the work base from the task in this wrapper. */
 void fclSpriteStartColorAt(s16 index, u4 start, u4 end, u8 mode, s16 duration, s32 delay) {
     u8 *work = ((KwlnTask *)(iGpffffb574))->work;
-    fclSpriteStartColor(work + ((s32)index << 8) + 0x14, start, end, mode, duration, (s16)delay);
+    fclSpriteStartColor(work + ((s32)index << 8) + MEMBER_OFFSET(FclSpritePool, records[0].animation), start, end, mode, duration, (s16)delay);
 }
 #pragma pop
 // Fcl sprite activate (task): marks the task's sprite active and sets its id, scale and position.
@@ -834,8 +834,8 @@ s32 fclSpritePoolUpdate(u8 *task) {
         entryOffset = (u32)((s32)i << 8);
         e += (s32)entryOffset;
         if ((s16)(((FclSpriteRecord *)(e + 4))->animation.flags & 1) == 1) {
-            animation = fclSpriteUpdateTweens(e + 0x14);
-            memcpy(YDRAW_BASE + entryOffset + 0x14, animation, 0xF0);
+            animation = fclSpriteUpdateTweens(e + MEMBER_OFFSET(FclSpritePool, records[0].animation));
+            memcpy(YDRAW_BASE + entryOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), animation, sizeof(FclSpriteAnimation));
             fclSpriteUpdateCulling(task, i, ((FclSpriteRecord *)(YDRAW_BASE + entryOffset + 4))->id);
             base = YDRAW_BASE;
             e = base + (s32)entryOffset;
@@ -845,10 +845,10 @@ s32 fclSpritePoolUpdate(u8 *task) {
                 ((FclDrawQueueNode *)w)->draw.callback = fclSpriteApplySkyPresetB;
                 ((FclDrawQueueNode *)w)->data.word = 0;
                 b2 = YDRAW_BASE;
-                PrimAppendNode(D_00793E80 + ((FclSpriteRecord *)(b2 + (s32)i * 0x100 + 4))->order.word * 0x30, w);
+                PrimAppendNode(D_00793E80 + ((FclSpriteRecord *)(b2 + (s32)i * (s32)sizeof(FclSpriteRecord) + 4))->order.word * 0x30, w);
                 b2 = YDRAW_BASE;
-                if (!(((FclSpriteRecord *)(b2 + (s32)i * 0x100 + 4))->animation.scaleX.value <= 0.1f) && !(((FclSpriteRecord *)(b2 + (s32)entryOffset + 4))->animation.scaleY.value <= 0.1f)) {
-                    s32 rowOffset = (s32)(u32)i * 0x100;
+                if (!(((FclSpriteRecord *)(b2 + (s32)i * (s32)sizeof(FclSpriteRecord) + 4))->animation.scaleX.value <= 0.1f) && !(((FclSpriteRecord *)(b2 + (s32)entryOffset + 4))->animation.scaleY.value <= 0.1f)) {
+                    s32 rowOffset = (s32)(u32)i * (s32)sizeof(FclSpriteRecord);
                     u8 *d;
 
                     color = fclPackRgba(0xFF, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c0, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c1, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c2);
@@ -870,10 +870,10 @@ s32 fclSpritePoolUpdate(u8 *task) {
                 ((FclDrawQueueNode *)w)->draw.callback = fclSpriteApplySkyPresetA;
                 ((FclDrawQueueNode *)w)->data.word = 0;
                 b2 = YDRAW_BASE;
-                PrimAppendNode(D_00793E80 + ((FclSpriteRecord *)(b2 + (s32)i * 0x100 + 4))->order.word * 0x30, w);
+                PrimAppendNode(D_00793E80 + ((FclSpriteRecord *)(b2 + (s32)i * (s32)sizeof(FclSpriteRecord) + 4))->order.word * 0x30, w);
                 b2 = YDRAW_BASE;
-                if (!(((FclSpriteRecord *)(b2 + (s32)i * 0x100 + 4))->animation.scaleX.value <= 0.1f) && !(((FclSpriteRecord *)(b2 + (s32)entryOffset + 4))->animation.scaleY.value <= 0.1f)) {
-                    s32 rowOffset = (s32)(u32)i * 0x100;
+                if (!(((FclSpriteRecord *)(b2 + (s32)i * (s32)sizeof(FclSpriteRecord) + 4))->animation.scaleX.value <= 0.1f) && !(((FclSpriteRecord *)(b2 + (s32)entryOffset + 4))->animation.scaleY.value <= 0.1f)) {
+                    s32 rowOffset = (s32)(u32)i * (s32)sizeof(FclSpriteRecord);
                     u8 *d;
 
                     color = fclPackRgba(0xFF, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c0, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c1, ((FclSpriteRecord *)(b2 + rowOffset + 4))->animation.color.c2);
@@ -893,7 +893,7 @@ s32 fclSpritePoolUpdate(u8 *task) {
             } else if (((FclSpriteRecord *)(e + 4))->animation.alpha > 0 && !(((FclSpriteRecord *)(e + 4))->animation.scaleX.value <= 0.1f) && !(((FclSpriteRecord *)(e + 4))->animation.scaleY.value <= 0.1f)) {
                 u8 *d;
 
-                entryOffset = (s32)(u32)i * 0x100;
+                entryOffset = (s32)(u32)i * (s32)sizeof(FclSpriteRecord);
 
                 color = fclPackRgba(0xFF, ((FclSpriteRecord *)(base + entryOffset + 4))->animation.color.c0, ((FclSpriteRecord *)(base + entryOffset + 4))->animation.color.c1, ((FclSpriteRecord *)(base + entryOffset + 4))->animation.color.c2);
                 d = base;
@@ -958,14 +958,14 @@ u8 *fclSpritePoolCreate(s32 parent, s32 resource) {
     f32 zero;
 
     chkmemAllocSiteTag(&D_0063F178, 0x3F3);
-    data = D_008873F4[0](1, 0x31220, 0x40000);
+    data = D_008873F4[0](1, sizeof(FclSpritePool), 0x40000);
     iGpffffb574 = (u8 *)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0063F1B0), 0xF, 0, 0, fclSpritePoolUpdate, fclSpritePoolDestroy, (u8 *)(data));
     ((FclSpritePool *)data)->resource = resource;
     ((FclSpritePool *)(data))->count = 0;
     record = 0;
     while ((s32)record < 0x30C) {
         component = 0;
-        entryOffset = (s32)record * 0x100;
+        entryOffset = (s32)record * (s32)sizeof(FclSpriteRecord);
         while ((s32)component < 3) {
             entries = ((KwlnTask *)(iGpffffb574))->work;
             index = component;
@@ -990,7 +990,7 @@ u8 *fclSpritePoolCreate(s32 parent, s32 resource) {
         }
         entry = ((KwlnTask *)(iGpffffb574))->work;
         index = record;
-        entryOffset = (s32)index * 0x100;
+        entryOffset = (s32)index * (s32)sizeof(FclSpriteRecord);
         ((FclSpriteRecord *)(entry + entryOffset + 4))->animation.depth = 100.0f;
         entry = ((KwlnTask *)(iGpffffb574))->work;
         ((FclSpriteRecord *)(entry + entryOffset + 4))->order.word = 0x55;
@@ -1086,11 +1086,11 @@ void fclSpriteStartShowHide(s16 index, f2 position, s16 spriteId, FclDrawColor c
         animationRows = ((KwlnTask *)(iGpffffb574))->work;
         delay = (s32)startDelay;
         duration = (s32)hideDuration;
-        fclSpriteStartAlpha(animationRows + recordOffset + 0x14, ((FclSpriteRecord *)(animationRows + recordOffset + 4))->animation.alpha, 0, 0, 0, (s16)(duration + delay));
-        fclSpriteStartRevealScale(((KwlnTask *)(iGpffffb574))->work + recordOffset + 0x14, 1.0f, 1.0f, 1.0f, fGpffff8504, 0, (u32)duration, delay);
+        fclSpriteStartAlpha(animationRows + recordOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), ((FclSpriteRecord *)(animationRows + recordOffset + 4))->animation.alpha, 0, 0, 0, (s16)(duration + delay));
+        fclSpriteStartRevealScale(((KwlnTask *)(iGpffffb574))->work + recordOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), 1.0f, 1.0f, 1.0f, fGpffff8504, 0, (u32)duration, delay);
         hideConstructed = fclMakeVec2(position.x, position.y + sdkSpriteScaledHeight(sprite) / 2.0f);
         fclCopyTransitionPosition(&hidePosition, &hideConstructed);
-        fclSpriteStartPosition(((KwlnTask *)(iGpffffb574))->work + recordOffset + 0x14, position, hidePosition, 0, duration, delay);
+        fclSpriteStartPosition(((KwlnTask *)(iGpffffb574))->work + recordOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), position, hidePosition, 0, duration, delay);
     } else {
         u8 *sample;
         u8 *dimensionRows;
@@ -1124,10 +1124,10 @@ void fclSpriteStartShowHide(s16 index, f2 position, s16 spriteId, FclDrawColor c
         animationRows = ((KwlnTask *)(iGpffffb574))->work;
         delay = (s32)startDelay;
         duration = (s32)showDuration;
-        fclSpriteStartRevealScale(animationRows + recordOffset + 0x14, 1.0f, 1.0f, fGpffff8504, 1.0f, 0, (u32)duration, delay);
+        fclSpriteStartRevealScale(animationRows + recordOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), 1.0f, 1.0f, fGpffff8504, 1.0f, 0, (u32)duration, delay);
         showConstructed = fclMakeVec2(position.x, position.y + sdkSpriteScaledHeight(sprite) / 2.0f);
         fclCopyTransitionPosition(&showPosition, &showConstructed);
-        fclSpriteStartPosition(((KwlnTask *)(iGpffffb574))->work + recordOffset + 0x14, showPosition, position, 0, duration, delay);
+        fclSpriteStartPosition(((KwlnTask *)(iGpffffb574))->work + recordOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), showPosition, position, 0, duration, delay);
     }
     sdkSpriteFreeNode(sprite);
 }
@@ -1171,7 +1171,7 @@ void fclSpriteUpdateCulling(u8 *task, s16 index, s16 spriteId) {
     /* The SDK resource prefix selects its 0x80-byte frame table at +0x204. */
     context = ((KwlnTask *)(task))->work;
     entries = (YDrawCullEntry *)((KwlnTask *)iGpffffb574)->work;
-    entryOffset = (s32)index * 0x100;
+    entryOffset = (s32)index * (s32)sizeof(FclSpriteRecord);
     flags = ((YDrawCullEntry *)((u8 *)entries + entryOffset))->flags;
     for (bit = 1; bit < 13; bit++) {
         if (((flags & (u16)(1 << bit)) >> bit) == 1) {
@@ -1278,7 +1278,7 @@ s32 fclSpriteCreatePanelChild(s32 parent) {
     s32 handle;
     u8 *work;
     chkmemAllocSiteTag(&D_0063F178, 0x4A2);
-    work = D_008873F4[0](1, 0x130, 0x40000);
+    work = D_008873F4[0](1, sizeof(FclSpritePanel), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0063F1D0), 0xF, 0, 0, fclSpriteStartPanelLayout, fclSpriteDestroyPanel, (u8 *)(work));
     ((FclSpritePanel *)(work))->hidden = 1;
     ((FclSpritePanel *)(work))->alpha = 0;
@@ -1738,16 +1738,16 @@ s32 fclSpriteListUpdate(u8 *task) {
     q = ((KwlnTask *)(task))->work;
     p = q;
     for (i = 0; i < ((FclSpriteList *)(p))->count; i++) {
-        q = p + i * 0x220;
-        r = (s16 *)(q + 0x104);
+        q = p + i * (s32)sizeof(FclSpriteListEntry);
+        r = (s16 *)(q + MEMBER_OFFSET(FclSpriteListEntry, animation));
         if ((((FclSpriteListEntry *)(q))->animation.flags & 1) == 1) {
-            memcpy((void *)r, fclSpriteUpdateTweens((u8 *)r), 0xF0);
+            memcpy((void *)r, fclSpriteUpdateTweens((u8 *)r), sizeof(FclSpriteAnimation));
             a = ((FclSpriteListEntry *)(q))->animation.scaleX.value;
             g = fGpffff8504;
             if (!(a <= g) && !(((FclSpriteListEntry *)(q))->animation.scaleY.value <= g) && (((FclSpriteListEntry *)(q))->animation.alpha > 0)) {
                 u8 *res;
                 u8 *e;
-                e = p + (u32)i * 0x220;
+                e = p + (u32)i * (s32)sizeof(FclSpriteListEntry);
                 res = PrimQueueDrawPrimitive(D_00793E80 + ((FclSpriteListEntry *)(e))->order * 0x30, 4, (void *)e, 4);
                 ((FclDrawQueueNode *)res)->draw.pointer = (void *)fclSpriteBuildCornerQuads;
                 ((FclDrawQueueNode *)res)->data.work = e;
@@ -1776,10 +1776,10 @@ s32 fclSpriteListCreateChild(s32 parent, s16 count, s32 resource) {
     u8 *work;
     s32 entryIndex;
     chkmemAllocSiteTag(&D_0063F178, 0x693);
-    work = D_008873F4[0](1, 0x6610, 0x40000);
+    work = D_008873F4[0](1, sizeof(FclSpriteList), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0063F1E0), 0xF, 0, 0, fclSpriteListUpdate, fclSpriteDestroyListTask, (u8 *)(work));
     for (entryIndex = 0; entryIndex < 0x30; entryIndex++) {
-        ((FclSpriteListEntry *)(work + entryIndex * 0x220))->animation.flags = 0;
+        ((FclSpriteListEntry *)(work + entryIndex * (s32)sizeof(FclSpriteListEntry)))->animation.flags = 0;
         ((FclSpriteList *)work)->entries[entryIndex].resource = (u8 *)resource;
     }
     ((FclSpriteList *)(work))->count = count;

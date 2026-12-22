@@ -242,7 +242,7 @@ void sdkPadCookInput(s32 slot) {
     u8 *leftY;
     u8 *rightX;
 
-    recordOffset = slot * 0x4A;
+    recordOffset = slot * (s32)sizeof(SdkPadRecord);
     rawButtons = (u16 *)((u8 *)D_008C02EC + recordOffset);
     cooked = (u16 *)((u8 *)D_008C02F6 + recordOffset);
     *cooked = (u16)(*rawButtons & 0xF0);
@@ -276,7 +276,7 @@ void sdkPadCookInput(s32 slot) {
     }
     /* The second, unsigned offset recomputes the stride after the analog-byte reads, as retail
      * does. */
-    edgeOffset = (unsigned)slot * 0x4A;
+    edgeOffset = (unsigned)slot * (u32)sizeof(SdkPadRecord);
     raw = D_008C02EC[slot].mask;
     edge = (u16 *)(D_008C02EE + edgeOffset);
     *edge = (u16)(raw & (raw ^ D_008C02F0[slot].mask));

@@ -310,7 +310,7 @@ RwImage *tmxDecodeStream(u8 *stream)
     s32 paletteCount;
     s32 paletteFormat;
 
-    source = stream + 0x40;
+    source = stream + (s32)sizeof(TmxHeader);
     if (stream[0] != 2 || stream[1] != 0 ||
         stream[8] != 'T' || stream[9] != 'M' ||
         stream[10] != 'X' || stream[11] != '0') {
@@ -451,11 +451,11 @@ RwImage *tmxLoadFile(const char *name)
     image = 0;
     stream = func_003e2f60(rwSTREAMFILENAME, rwSTREAMREAD, name);
     if (stream != NULL) {
-        func_003e2910(stream, &header, 0x40);
+        func_003e2910(stream, &header, (u32)sizeof(TmxHeader));
         chkmemAllocSiteTag(D_00712688, 0x3BE);
         buffer = jtbl_008873E8[0](header.fileSize, 0x40000);
-        func_003e2910(stream, buffer + 0x40, header.fileSize - 0x40);
-        memcpy(buffer, &header, 0x40);
+        func_003e2910(stream, buffer + (s32)sizeof(TmxHeader), header.fileSize - (s32)sizeof(TmxHeader));
+        memcpy(buffer, &header, (s32)sizeof(TmxHeader));
         image = tmxDecodeStream(buffer);
         jtbl_008873EC[0](buffer);
         func_003e2e40(stream, NULL);
@@ -697,7 +697,7 @@ s32 tmxUploadStream(u8 *stream, s32 useDma)
     }
 
   }
-  paletteData = stream + 0x40;
+  paletteData = stream + (s32)sizeof(TmxHeader);
   paletteEntries = 1 << bitsPerPixel;
   sourceAddressOrBits = (s32) (paletteData + ((sourceAddressOrBits * (paletteCount * paletteEntries)) >> 3));
   width = *((u16 *) (stream + MEMBER_OFFSET(TmxHeader, width)));

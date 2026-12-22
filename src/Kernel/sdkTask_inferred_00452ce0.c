@@ -1,3 +1,4 @@
+#include "sdk_pad_record.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"
@@ -233,7 +234,7 @@ void sdkPadUpdateAll(void) {
     index = 0;
     goto loop_00452ce0_check;
 loop_00452ce0_body:
-    sdkPadUpdateRecord((void *)(D_008C02E0 + index * 0x4A));
+    sdkPadUpdateRecord((void *)(D_008C02E0 + index * (s32)sizeof(SdkPadRecord)));
     sdkPadCookInput(index);
     sdkPadDispatchButtons(index);
     index += 1;

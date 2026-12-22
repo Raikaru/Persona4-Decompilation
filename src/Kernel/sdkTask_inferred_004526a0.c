@@ -285,10 +285,10 @@ void sdkPadInit(void)
     s32 three;
     u8 *ptr;
 
-    memset(D_008C02E0, 0, 0x4A);
-    memset(D_008C032A, 0, 0x4A);
-    memset(D_008C0240, 0, 0x4A);
-    memset(D_008C028A, 0, 0x4A);
+    memset(D_008C02E0, 0, (s32)sizeof(SdkPadRecord));
+    memset(D_008C032A, 0, (s32)sizeof(SdkPadRecord));
+    memset(D_008C0240, 0, (s32)sizeof(SdkPadRecord));
+    memset(D_008C028A, 0, (s32)sizeof(SdkPadRecord));
     func_0042f6f8(0);
     func_0042fb50(0, 0, D_008C0140);
     func_0042fb50(1, 0, D_008C0040);
@@ -296,7 +296,7 @@ void sdkPadInit(void)
     base = D_008C02E0;
     three = 3;
     for (; i < 2; i++) {
-        ptr = base + i * 0x4A;
+        ptr = base + i * (s32)sizeof(SdkPadRecord);
         ((SdkPadRecord *)ptr)->port = i;
         ((SdkPadRecord *)ptr)->slot = 0;
         ((SdkPadRecord *)ptr)->state = 0;

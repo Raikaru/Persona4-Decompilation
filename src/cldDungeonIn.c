@@ -4,7 +4,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
-#include "nmlist_internal.h"
+#include "cld_shape_internal.h"
 #include "btl_effect_internal.h"
 #include "rw/std/stddef.h"
 
@@ -33,30 +33,10 @@ typedef struct DungeonInEntry {
     f32 previous[4];
     f32 target[4];
 } DungeonInEntry;
-typedef struct DungeonInNodeWork {
-    u32 flags;
-    u32 kind;
-    u32 unknown08;
-    u32 mode;
-    f32 unknown10;
-    f32 duration;
-    f32 initial[4];
-    f32 current[4];
-    f32 previous[4];
-    f32 target[4];
-} DungeonInNodeWork;
-typedef struct DungeonInList {
-    u32 unknown00[4];
-    u16 count;
-} DungeonInList;
-typedef struct DungeonInNode {
-    u32 unknown00[5];
-    DungeonInNodeWork *work;
-} DungeonInNode;
 typedef struct DungeonInWork {
     s32 state;
     s32 frame;
-    DungeonInList **list;
+    NmlistManager **list;
 } DungeonInWork;
 
 s32 cldDungeonInTaskUpdate(u8 *task);
@@ -105,11 +85,11 @@ s32 cldDungeonInStart(s32 parentTask) {
     chkmemAllocSiteTag(D_00638FC0, 0x33D);
     work = D_008873F4[0](1, 0xC, 0x40000);
     work->state = 0;
-    list = nmListAllocManager(0x10, 0, 0, 0);
-    /* The list manager's data field holds a self-reference; the rest of its layout is opaque here. */
+    list = nmListAllocManager(sizeof(CldShapeWork), 0, 0, 0);
+    /* The first word of the inline CldShapeWork is the manager self-reference. */
     listReference = (u8 **)((NmlistManager *)list)->data;
     *listReference = list;
-    work->list = (DungeonInList **)listReference;
+    work->list = (NmlistManager **)listReference;
     task = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0063B070), 0xF, 0, 0, cldDungeonInTaskUpdate, cldDungeonInTaskDestroy, (u8 *)(work));
     sdkSndRequestTrack(0x40);
     datSetFlag(0x1470, 1);
@@ -150,7 +130,7 @@ void cldDungeonInDrawFrame(void *unused, void *task)
     f32 t, curve;
     DungeonInEntry *entry;
     DungeonInEntry *copyEntry;
-    DungeonInNodeWork *nodeWork;
+    CldShapeEntry *nodeWork;
     f32 *initial;
     f32 *target;
     u32 kind, mode;
@@ -230,8 +210,8 @@ void cldDungeonInDrawFrame(void *unused, void *task)
                 mode = entry->mode;
                 duration = entry->duration;
                 kind = entry->kind;
-                nodeWork = ((DungeonInNode *)nmListAppendNode((u8 *)*work->list,
-                    (u8 *)(u32)((*work->list)->count + 1), 0x58))->work;
+                nodeWork = (CldShapeEntry *)((NmlistNode *)nmListAppendNode((u8 *)*work->list,
+                    (u8 *)(u32)((*work->list)->list.count + 1), sizeof(CldShapeEntry)))->data;
                 nodeWork->flags |= 1;
                 if (nodeWork == NULL) kAssertFail(D_00638FC0, 86);
                 initial = entry->initial;

@@ -230,7 +230,7 @@ void sdkPadDispatchButtons(s32 slot) {
     u16 *held;
     u16 heldBits;
 
-    recordOffset = slot * 0x4A;
+    recordOffset = slot * (s32)sizeof(SdkPadRecord);
     held = (u16 *)(D_008C0314 + recordOffset);
     *held = (u16)(D_008C02EC[slot].mask | D_008C02F6[slot].mask);
     heldBits = *held;

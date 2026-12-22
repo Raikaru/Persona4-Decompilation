@@ -1,4 +1,5 @@
 #include "list_item_internal.h"
+#include "y_list_item_work_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -55,27 +56,6 @@ extern u32 datEntryCategoryMask(s16 );
 extern u32 datItemMoonGateFirst(s16 );
 extern u32 datItemMoonGateSecond(s16 );
 
-/* The 0x1810-byte item work area stores either paired IDs and quantities
-   or a compact ID list. Compaction reads the paired ID after each move. */
-typedef struct YListItemRow {
-    s16 id;
-    s16 quantity;
-} YListItemRow;
-
-typedef struct YListItemWork {
-    u8 enabled;
-    s8 kind;
-    s16 count;
-    s32 filterA;
-    s32 filterB;
-    s8 order;
-    u8 unknown0D;
-    union {
-        YListItemRow paired[0x600];
-        s16 ids[0x600];
-    } rows;
-} YListItemWork;
-
 /* Slot constructors allocate 0x3014 bytes. Kinds using the roster reserve
    a 12-by-12 availability matrix before their twelve 0x30-byte records;
    other kinds use the full 256-record array at the same union origin. */
@@ -118,12 +98,12 @@ void yListCreate(s32 filterA, s32 filterB, s8 kind, s8 order) {
         yListDestroy();
     }
     chkmemAllocSiteTag(D_0063FC48, 0x67);
-    work = D_008873F4[0](1, 0x1810, 0x40000);
+    work = D_008873F4[0](1, sizeof(YListItemWork), 0x40000);
     iGpffffb58c = (u8 *)(s32)kwlnTaskCreate((const void *)(D_0063FC58), 0xF, 0, 0, comuDataApplyListRebuild, comuDataDestroyListRequest, (u8 *)(work));
     ((YListItemWork *)(work))->filterA = filterA;
     ((YListItemWork *)(work))->filterB = filterB;
     ((YListItemWork *)(work))->kind = kind;
-    ((YListItemWork *)(work))->enabled = 1;
+    ((YListItemWork *)(work))->rebuildPending = 1;
     ((YListItemWork *)(work))->order = order;
 }
 
@@ -134,12 +114,12 @@ void *yListCreateChild(s32 parent, s32 filterA, s32 filterB, s8 kind, s8 order) 
     void *handle;
 
     chkmemAllocSiteTag(D_0063FC48, 0x82);
-    work = D_008873F4[0](1, 0x1810, 0x40000);
+    work = D_008873F4[0](1, sizeof(YListItemWork), 0x40000);
     handle = (void *)(s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0063FC58), 0xF, 0, 0, comuDataApplyOwnedListRebuild, comuDataDestroyListRequest, (u8 *)(work));
     ((YListItemWork *)(work))->filterA = filterA;
     ((YListItemWork *)(work))->filterB = filterB;
     ((YListItemWork *)(work))->kind = kind;
-    ((YListItemWork *)(work))->enabled = 1;
+    ((YListItemWork *)(work))->rebuildPending = 1;
     ((YListItemWork *)(work))->order = order;
     return handle;
 }
@@ -198,19 +178,19 @@ s32 yListValueAt(s32 index) {
     switch (((YListItemWork *)(work))->kind) {
     case 1: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 2: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 3: {
         s32 rowOffset = index * 2;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 4: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     default:
         return -1;
@@ -228,19 +208,19 @@ s32 yListValueAtFor(u8 *task, s32 index) {
     switch (((YListItemWork *)(work))->kind) {
     case 1: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 2: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 3: {
         s32 rowOffset = index * 2;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     case 4: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->id;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->id;
     }
     default:
         return -1;
@@ -258,7 +238,7 @@ s16 yListAuxValueAtFor(u8 *task, s32 index) {
     switch (((YListItemWork *)(work))->kind) {
     case 1: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->quantity;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->quantity;
     }
     case 2:
         return 1;
@@ -266,7 +246,7 @@ s16 yListAuxValueAtFor(u8 *task, s32 index) {
         return 1;
     case 4: {
         s32 rowOffset = index * 4;
-        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + 0xE))->quantity;
+        return ((YListItemRow *)((u8 *)(rowOffset + (u32)work) + MEMBER_OFFSET(YListItemWork, rows)))->quantity;
     }
     default:
         return -1;
@@ -282,20 +262,20 @@ void yListDestroy(void) {
         iGpffffb58c = NULL;
     }
 }
-/* Return the active list kind, using minus one when no active task exists. */
+/* Return the active list rebuild-pending byte, or minus one if no task exists. */
 // FUN_002E29D0
 s8 yListKind(void) {
     u8 *task = iGpffffb58c;
 
     if (task != NULL) {
-        return (s8)((YListItemWork *)(((KwlnTask *)(task))->work))->enabled;
+        return (s8)((YListItemWork *)(((KwlnTask *)(task))->work))->rebuildPending;
     }
     return -1;
 }
 
 // FUN_002E2A00
 s8 yListKindFor(void *task) {
-    return (s8)((YListItemWork *)(((KwlnTask *)((u8 *)task))->work))->enabled;
+    return (s8)((YListItemWork *)(((KwlnTask *)((u8 *)task))->work))->rebuildPending;
 }
 
 
@@ -683,15 +663,15 @@ s32 yListSlotRefresh(u8 *task) {
     switch (kind) {
     case 0:
         for (slotIndex = 1; slotIndex < 0xC; slotIndex++) {
-            datPersonaInitRecord(work + ((slotIndex - 1) * 0x30) + 0x14, (u16)slotIndex);
+            datPersonaInitRecord(work + ((slotIndex - 1) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), (u16)slotIndex);
             MEMBER(s32, work, YListPersonaWork, count.value) += 1;
         }
         break;
     case 1:
         for (slotIndex = 0; slotIndex < (datPersonaRosterCapacity() & 0xFFFF); slotIndex++) {
             if (datPersonaRosterSlotActive(slotIndex) == 1) {
-                memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, 0, 0x30);
-                memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, datPersonaRosterSlot(slotIndex), 0x30);
+                memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), 0, sizeof(DatPersonaRecord));
+                memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), datPersonaRosterSlot(slotIndex), sizeof(DatPersonaRecord));
                 MEMBER(s32, work, YListPersonaWork, count.value) += 1;
             }
         }
@@ -699,8 +679,8 @@ s32 yListSlotRefresh(u8 *task) {
     case 2:
         for (slotIndex = 0; slotIndex < 0x100; slotIndex++) {
             if (datPersonaCachedRecord(slotIndex) != 0) {
-                memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0x14, 0, 0x30);
-                memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0x14, datPersonaCachedRecord(slotIndex), 0x30);
+                memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), 0, sizeof(DatPersonaRecord));
+                memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), datPersonaCachedRecord(slotIndex), sizeof(DatPersonaRecord));
                 MEMBER(s32, work, YListPersonaWork, count.value) += 1;
             }
         }
@@ -710,8 +690,8 @@ s32 yListSlotRefresh(u8 *task) {
             if (datPersonaRosterSlotActive(slotIndex) == 1) {
                 selectedRecord = (u16 *)datPersonaGetRecord(1);
                 if (selectedRecord != (u16 *)datPersonaRosterSlot(slotIndex)) {
-                    memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, 0, 0x30);
-                    memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, datPersonaRosterSlot(slotIndex), 0x30);
+                    memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), 0, sizeof(DatPersonaRecord));
+                    memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), datPersonaRosterSlot(slotIndex), sizeof(DatPersonaRecord));
                     MEMBER(s32, work, YListPersonaWork, count.value) += 1;
                 }
             }
@@ -720,12 +700,12 @@ s32 yListSlotRefresh(u8 *task) {
     case 6:
         for (slotIndex = 0; slotIndex < (datPersonaRosterCapacity() & 0xFFFF); slotIndex++) {
             if (datPersonaRosterSlotActive(slotIndex) == 1) {
-                memcpy(&current, datPersonaRosterSlot(slotIndex), 0x30);
+                memcpy(&current, datPersonaRosterSlot(slotIndex), sizeof(DatPersonaRecord));
                 if (((YListPersonaMetadata *)iGpffffb3d4)[current.id].arcana < 0x16) {
-                    memcpy(&registered, datPersonaCachedRecord(current.id), 0x30);
+                    memcpy(&registered, datPersonaCachedRecord(current.id), sizeof(DatPersonaRecord));
                     if (yListRecordsDiffer((u8 *)&current, (u8 *)&registered) == 1) {
-                        memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, 0, 0x30);
-                        memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * 0x30) + 0xA4, datPersonaRosterSlot(slotIndex), 0x30);
+                        memset(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), 0, sizeof(DatPersonaRecord));
+                        memcpy(work + (MEMBER(s32, work, YListPersonaWork, count.value) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), datPersonaRosterSlot(slotIndex), sizeof(DatPersonaRecord));
                         MEMBER(s32, work, YListPersonaWork, count.value) += 1;
                     }
                 }
@@ -734,14 +714,14 @@ s32 yListSlotRefresh(u8 *task) {
         break;
     case 7:
         for (slotIndex = 1; slotIndex < 0xC0; slotIndex++) {
-            datPersonaInitRecord(work + ((slotIndex - 1) * 0x30) + 0x14, (u16)slotIndex);
+            datPersonaInitRecord(work + ((slotIndex - 1) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), (u16)slotIndex);
             MEMBER(s32, work, YListPersonaWork, count.value) += 1;
         }
         break;
     case 8:
         datPersonaInitAllRecords();
         for (slotIndex = 1; slotIndex < 0xC0; slotIndex++) {
-            datPersonaInitRecord(work + ((slotIndex - 1) * 0x30) + 0x14, (u16)slotIndex);
+            datPersonaInitRecord(work + ((slotIndex - 1) * (s32)sizeof(DatPersonaRecord)) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), (u16)slotIndex);
             MEMBER(s32, work, YListPersonaWork, count.value) += 1;
         }
         break;
@@ -774,7 +754,7 @@ void yListSlotCreate(s32 kind, s8 list) {
         yListSlotRelease(list);
     }
     chkmemAllocSiteTag(D_0063FC48, 0x38F);
-    work = D_008873F4[0](1, 0x3014, 0x40000);
+    work = D_008873F4[0](1, sizeof(YListPersonaWork), 0x40000);
     *slot = (u8 *)(s32)kwlnTaskCreate((const void *)(D_0063FC58), 0xF, 0, 0, yListSlotRefresh, yListSlotDestroy, (u8 *)(work));
     ((YListPersonaWork *)work)->ready = 0;
     ((YListPersonaWork *)(work))->kind.value = kind;
@@ -785,7 +765,7 @@ void yListSlotCreate(s32 kind, s8 list) {
     case 6:
         for (rowIndex = 0; rowIndex < 0xC; rowIndex++) {
             columnIndex = 0;
-            matrixRow = work + rowIndex * 12;
+            matrixRow = work + rowIndex * (s32)sizeof(((YListPersonaWork *)0)->entries.roster.availability[0]);
             while (columnIndex < 0xC) {
                 ((YListPersonaWork *)matrixRow)->entries.roster.availability[0][columnIndex] = 0;
                 columnIndex++;
@@ -839,14 +819,14 @@ u8 *yListSlotEntry(s8 list, s16 index) {
     case 2:
     case 7:
     case 8:
-        return work + ((index * 3) * 0x10) + 0x14;
+        return work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     case 1:
     case 5:
     case 6:
     case 10:
-        return work + ((index * 3) * 0x10) + 0xA4;
+        return work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
     default:
-        return work + ((index * 3) * 0x10) + 0x14;
+        return work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     }
 }
 
@@ -868,8 +848,8 @@ void yListSlotCopyEntry(u8 *destination, s8 list, s16 index) {
         fullWork = work;
         source = fullWork;
         source = (u8 *)(u32)source;
-        source = (u8 *)((s32)index * 0x30) + (u32)source;
-        source += 0x14;
+        source = (u8 *)((s32)index * (s32)sizeof(DatPersonaRecord)) + (u32)source;
+        source += MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         chunks = 6;
         do {
             s32 firstWord = *(s32 *)source;
@@ -888,8 +868,8 @@ void yListSlotCopyEntry(u8 *destination, s8 list, s16 index) {
         rosterWork = work;
         source = rosterWork;
         source = (u8 *)(u32)source;
-        source = (u8 *)((s32)index * 0x30) + (u32)source;
-        source += 0xa4;
+        source = (u8 *)((s32)index * (s32)sizeof(DatPersonaRecord)) + (u32)source;
+        source += MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         chunks = 6;
         do {
             s32 firstWord = *(s32 *)source;
@@ -904,8 +884,8 @@ void yListSlotCopyEntry(u8 *destination, s8 list, s16 index) {
     default:
         defaultSource = work;
         defaultSource = (u8 *)(u32)defaultSource;
-        defaultSource = (u8 *)((s32)index * 0x30) + (u32)defaultSource;
-        defaultSource += 0x14;
+        defaultSource = (u8 *)((s32)index * (s32)sizeof(DatPersonaRecord)) + (u32)defaultSource;
+        defaultSource += MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         defaultChunks = 6;
         do {
             s32 firstWord = *(s32 *)defaultSource;
@@ -935,17 +915,17 @@ static inline u8 *yListEntryInWork(u8 *work, s16 index) {
     case 2:
     case 7:
     case 8:
-        work += index * 0x30;
-        return work + 0x14;
+        work += index * (s32)sizeof(DatPersonaRecord);
+        return work + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     case 1:
     case 5:
     case 6:
     case 10:
-        work += index * 0x30;
-        return work + 0xA4;
+        work += index * (s32)sizeof(DatPersonaRecord);
+        return work + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
     default:
-        work += index * 0x30;
-        return work + 0x14;
+        work += index * (s32)sizeof(DatPersonaRecord);
+        return work + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     }
 }
 
@@ -978,11 +958,11 @@ void yListBuildAvailability(s32 modeOrResult, s32 selectedIndex) {
         mode = (s8)modeOrResult;
         selected = (s8)selectedIndex;
         for (; i < ((YListPersonaWork *)((((KwlnTask *)D_00882F70[(0)])->work)))->count.value; i++) {
-            base[i + 0x2E4] = 0;
+            base[i + MEMBER_OFFSET(YListPersonaWork, entries.roster.available[0])] = 0;
             j = 0;
-            row = base + i * 12;
+            row = base + i * (s32)sizeof(((YListPersonaWork *)0)->entries.roster.availability[0]);
             for (; j < ((YListPersonaWork *)((((KwlnTask *)D_00882F70[(0)])->work)))->count.value; j++) {
-                flag = row + j + 0x14;
+                flag = row + j + MEMBER_OFFSET(YListPersonaWork, entries.roster.availability[0][0]);
                 *flag = 0;
                 if (i != j) {
                     if (mode == 0) {
@@ -1001,8 +981,8 @@ void yListBuildAvailability(s32 modeOrResult, s32 selectedIndex) {
                                 yListEntryInWork(yListWork(0), j));
                         }
                         /* Match the neighboring accessors' EE word-address view. */
-                        mirror = (u8 *)(i * 12 +
-                            (u32)((KwlnTask *)(D_00882F70[i + 1]))->work) + j + 0x14;
+                        mirror = (u8 *)(i * (s32)sizeof(((YListPersonaWork *)0)->entries.roster.availability[0]) +
+                            (u32)((KwlnTask *)(D_00882F70[i + 1]))->work) + j + MEMBER_OFFSET(YListPersonaWork, entries.roster.availability[0][0]);
                         *mirror = 0;
                         if ((s8)modeOrResult != 0) {
                             *mirror = 1;
@@ -1042,9 +1022,9 @@ void yListBuildPairFlags(void) {
     base = (((KwlnTask *)D_00882F70[(0)])->work);
     for (i = 0; i < ((YListPersonaWork *)((((KwlnTask *)D_00882F70[(0)])->work)))->count.value; i++) {
         j = 0;
-        row = base + i * 12;
+        row = base + i * (s32)sizeof(((YListPersonaWork *)0)->entries.roster.availability[0]);
         for (; j < ((YListPersonaWork *)((((KwlnTask *)D_00882F70[(0)])->work)))->count.value; j++) {
-            flag = row + j + 0x14;
+            flag = row + j + MEMBER_OFFSET(YListPersonaWork, entries.roster.availability[0][0]);
             *flag = 0;
             destination = yListEntryInWork((((KwlnTask *)D_00882F70[((s8)(i + 1))])->work), j);
             if (fclFuseSpecialPartner(destination,
@@ -1112,16 +1092,16 @@ s32 yListSlotContainsId(s8 list, s16 id) {
             case 2:
             case 7:
             case 8:
-                record = work + ((rowIndex * 3) * 0x10) + 0x14;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                record = work + ((rowIndex * 3) * 0x10) + 0xA4;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                record = work + ((rowIndex * 3) * 0x10) + 0x14;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             if (key == ((DatPersonaRecord *)(record))->id) {
@@ -1158,16 +1138,16 @@ s16 yListSlotIndexOf(s8 list, s16 id) {
             case 2:
             case 7:
             case 8:
-                record = work + ((rowIndex * 3) * 0x10) + 0x14;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                record = work + ((rowIndex * 3) * 0x10) + 0xA4;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                record = work + ((rowIndex * 3) * 0x10) + 0x14;
+                record = work + ((rowIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             if (key == ((DatPersonaRecord *)(record))->id) {
@@ -1208,16 +1188,16 @@ void yListSlotAppend(s8 list, s32 id, s8 useRoster) {
             case 2:
             case 7:
             case 8:
-                record = work + ((index * 3) * 0x10) + 0x14;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                record = work + ((index * 3) * 0x10) + 0xA4;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                record = work + ((index * 3) * 0x10) + 0x14;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             datPersonaInitRecord(record, id & 0xFFFF);
@@ -1234,16 +1214,16 @@ void yListSlotAppend(s8 list, s32 id, s8 useRoster) {
                 case 2:
                 case 7:
                 case 8:
-                    record = work + ((index * 3) * 0x10) + 0x14;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                     break;
                 case 1:
                 case 5:
                 case 6:
                 case 10:
-                    record = work + ((index * 3) * 0x10) + 0xA4;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                     break;
                 default:
-                    record = work + ((index * 3) * 0x10) + 0x14;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                     break;
                 }
                 datPersonaInitRecord(record, id & 0xFFFF);
@@ -1260,16 +1240,16 @@ void yListSlotAppend(s8 list, s32 id, s8 useRoster) {
                 case 2:
                 case 7:
                 case 8:
-                    record = work + ((index * 3) * 0x10) + 0x14;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                     break;
                 case 1:
                 case 5:
                 case 6:
                 case 10:
-                    record = work + ((index * 3) * 0x10) + 0xA4;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                     break;
                 default:
-                    record = work + ((index * 3) * 0x10) + 0x14;
+                    record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                     break;
                 }
                 ((DatPersonaRecord *)(record))->level = 0;
@@ -1287,20 +1267,20 @@ void yListSlotAppend(s8 list, s32 id, s8 useRoster) {
             case 2:
             case 7:
             case 8:
-                record = work + ((index * 3) * 0x10) + 0x14;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                record = work + ((index * 3) * 0x10) + 0xA4;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                record = work + ((index * 3) * 0x10) + 0x14;
+                record = work + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             rosterRecord = (u16 *)datPersonaFindRosterRecordById((u16)id);
-            memcpy(record, rosterRecord, 0x30);
+            memcpy(record, rosterRecord, sizeof(DatPersonaRecord));
         }
         (((YListPersonaWork *)(((KwlnTask *)(*slot))->work))->count.value)++;
     }
@@ -1327,7 +1307,7 @@ void yListSlotClear(s8 list) {
     case 7:
     case 8:
         for (recordIndex = 0; recordIndex < 0x100; recordIndex++) {
-            memset(work + ((recordIndex * 3) * 0x10) + 0x14, 0, 0x30);
+            memset(work + ((recordIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]), 0, sizeof(DatPersonaRecord));
         }
         break;
     case 1:
@@ -1335,7 +1315,7 @@ void yListSlotClear(s8 list) {
     case 5:
     case 6:
         for (rosterIndex = 0; rosterIndex < 0xC; rosterIndex++) {
-            memset(work + ((rosterIndex * 3) * 0x10) + 0xA4, 0, 0x30);
+            memset(work + ((rosterIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]), 0, sizeof(DatPersonaRecord));
             ((YListPersonaWork *)work)->entries.roster.available[rosterIndex] = 0;
         }
         break;
@@ -1443,19 +1423,19 @@ initialSearchDone:
         case 2:
         case 7:
         case 8:
-            clearDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+            clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
             break;
         case 1:
         case 5:
         case 6:
         case 10:
-            clearDestination = refreshedWork + rowIndex * 0x30 + 0xA4;
+            clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
             break;
         default:
-            clearDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+            clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
             break;
         }
-        memset(clearDestination, 0, 0x30);
+        memset(clearDestination, 0, sizeof(DatPersonaRecord));
         rowIndex = nearLevelList->count.half;
         refreshedWork = ((KwlnTask *)*slotp)->work;
         initializeKind = ((YListPersonaWork *)refreshedWork)->kind.unsignedValue;
@@ -1464,16 +1444,16 @@ initialSearchDone:
         case 2:
         case 7:
         case 8:
-            initializeDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+            initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
             break;
         case 1:
         case 5:
         case 6:
         case 10:
-            initializeDestination = refreshedWork + rowIndex * 0x30 + 0xA4;
+            initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
             break;
         default:
-            initializeDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+            initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
             break;
         }
         datPersonaInitRecord(initializeDestination, id);
@@ -1545,19 +1525,19 @@ expandedSearchDone:
             case 2:
             case 7:
             case 8:
-                clearDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+                clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                clearDestination = refreshedWork + rowIndex * 0x30 + 0xA4;
+                clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                clearDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+                clearDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
-            memset(clearDestination, 0, 0x30);
+            memset(clearDestination, 0, sizeof(DatPersonaRecord));
             rowIndex = nearLevelList->count.half;
             refreshedWork = ((KwlnTask *)*slotp)->work;
             initializeKind = ((YListPersonaWork *)refreshedWork)->kind.unsignedValue;
@@ -1566,16 +1546,16 @@ expandedSearchDone:
             case 2:
             case 7:
             case 8:
-                initializeDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+                initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                initializeDestination = refreshedWork + rowIndex * 0x30 + 0xA4;
+                initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                initializeDestination = refreshedWork + rowIndex * 0x30 + 0x14;
+                initializeDestination = refreshedWork + rowIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             datPersonaInitRecord(initializeDestination, id);
@@ -1618,14 +1598,14 @@ static inline u8 *yListEntry(s8 list, s16 index)
     case 2:
     case 7:
     case 8:
-        return p + ((index * 3) * 0x10) + 0x14;
+        return p + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     case 1:
     case 5:
     case 6:
     case 10:
-        return p + ((index * 3) * 0x10) + 0xA4;
+        return p + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
     default:
-        return p + ((index * 3) * 0x10) + 0x14;
+        return p + ((index * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
     }
 }
 
@@ -1672,7 +1652,7 @@ void yListSlotFillByLevel(s8 list, u16 *exclude, s8 level)
             if (cmmCommunityIsListable((u16)i) != 0 && cmmCommunityPassesFlagGate((u16)i) != 0 && yListExcluded(i, exclude) == 0 &&
                 yListContains(list, i) == 0 && cmmCommunityHasFlagGate((u16)i) == 0 &&
                 limit >= iGpffffb3d4[i * 0xE + 3]) {
-                memset(yListEntry(list, ((YListPersonaWork *)data)->count.value), 0, 0x30);
+                memset(yListEntry(list, ((YListPersonaWork *)data)->count.value), 0, sizeof(DatPersonaRecord));
                 datPersonaInitRecord(yListEntry(list, levelList->count.value), i);
                 levelList->count.value += 1;
             }
@@ -1707,18 +1687,18 @@ s32 yListCompareByWeightedKeyDesc(const void *left, const void *right) {
     case 7:
     case 8:
         leftOffset = (leftIndex * 3) * 0x10;
-        leftRecord = base + leftOffset + 0x14;
+        leftRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
         leftOffset = (leftIndex * 3) * 0x10;
-        leftRecord = base + leftOffset + 0xA4;
+        leftRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     default:
         leftOffset = (leftIndex * 3) * 0x10;
-        leftRecord = base + leftOffset + 0x14;
+        leftRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     switch (((YListPersonaWork *)(base))->kind.unsignedValue) {
@@ -1726,16 +1706,16 @@ s32 yListCompareByWeightedKeyDesc(const void *left, const void *right) {
     case 2:
     case 7:
     case 8:
-        leftIdRecord = base + leftOffset + 0x14;
+        leftIdRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
-        leftIdRecord = base + leftOffset + 0xA4;
+        leftIdRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     default:
-        leftIdRecord = base + leftOffset + 0x14;
+        leftIdRecord = base + leftOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     metadata = iGpffffb3d4 + 2;
@@ -1746,18 +1726,18 @@ s32 yListCompareByWeightedKeyDesc(const void *left, const void *right) {
     case 7:
     case 8:
         rightOffset = (rightIndex * 3) * 0x10;
-        rightRecord = base + rightOffset + 0x14;
+        rightRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
         rightOffset = (rightIndex * 3) * 0x10;
-        rightRecord = base + rightOffset + 0xA4;
+        rightRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     default:
         rightOffset = (rightIndex * 3) * 0x10;
-        rightRecord = base + rightOffset + 0x14;
+        rightRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     switch (((YListPersonaWork *)(base))->kind.unsignedValue) {
@@ -1765,16 +1745,16 @@ s32 yListCompareByWeightedKeyDesc(const void *left, const void *right) {
     case 2:
     case 7:
     case 8:
-        rightIdRecord = base + rightOffset + 0x14;
+        rightIdRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
-        rightIdRecord = base + rightOffset + 0xA4;
+        rightIdRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     default:
-        rightIdRecord = base + rightOffset + 0x14;
+        rightIdRecord = base + rightOffset + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     rightKey = (u16)(rightRecord[4] + 100 * metadata[14 * ((DatPersonaRecord *)(rightIdRecord))->id]);
@@ -1834,26 +1814,26 @@ void yListSlotSortWeighted(s8 list) {
             case 2:
             case 7:
             case 8:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0x14;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0xA4;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0x14;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             sortedIds[readIndex] = ((DatPersonaRecord *)sourceRecord)->id;
         }
     }
     for (writeIndex = 0; writeIndex < ((YListPersonaWork *)((KwlnTask *)(u8 *)*slot)->work)->count.value; writeIndex++) {
-        destination = work + ((writeIndex * 3) * 0x10) + 0x14;
+        destination = work + ((writeIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
 
-        memset(destination, 0, 0x30);
-        memcpy(destination, datPersonaCachedRecord(sortedIds[writeIndex]), 0x30);
+        memset(destination, 0, sizeof(DatPersonaRecord));
+        memcpy(destination, datPersonaCachedRecord(sortedIds[writeIndex]), sizeof(DatPersonaRecord));
     }
 }
 /* measured: loop-invariant motion applies only to yListSlotSortWeighted. */
@@ -1887,19 +1867,19 @@ s32 yListCompareByKeyDesc(const void *left, const void *right) {
     case 2:
     case 7:
     case 8:
-        leftRecord = base + leftIndex * 0x30 + 0x14;
+        leftRecord = base + leftIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
-        leftRecord = base + leftIndex * 0x30 + 0xA4;
+        leftRecord = base + leftIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     case 3:
     case 4:
     case 9:
     default:
-        leftRecord = base + leftIndex * 0x30 + 0x14;
+        leftRecord = base + leftIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     leftKey = ((DatPersonaRecord *)(leftRecord))->level;
@@ -1908,19 +1888,19 @@ s32 yListCompareByKeyDesc(const void *left, const void *right) {
     case 2:
     case 7:
     case 8:
-        rightRecord = base + rightIndex * 0x30 + 0x14;
+        rightRecord = base + rightIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     case 1:
     case 5:
     case 6:
     case 10:
-        rightRecord = base + rightIndex * 0x30 + 0xA4;
+        rightRecord = base + rightIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
         break;
     case 3:
     case 4:
     case 9:
     default:
-        rightRecord = base + rightIndex * 0x30 + 0x14;
+        rightRecord = base + rightIndex * (s32)sizeof(DatPersonaRecord) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
         break;
     }
     rightKey = ((DatPersonaRecord *)(rightRecord))->level;
@@ -1981,26 +1961,26 @@ void yListSlotSortByKey(s8 list) {
             case 2:
             case 7:
             case 8:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0x14;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             case 1:
             case 5:
             case 6:
             case 10:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0xA4;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.roster.records[0]);
                 break;
             default:
-                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + 0x14;
+                sourceRecord = sourceWork + ((sortedIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
                 break;
             }
             sortedIds[readIndex] = ((DatPersonaRecord *)sourceRecord)->id;
         }
     }
     for (writeIndex = 0; writeIndex < ((YListPersonaWork *)((KwlnTask *)(u8 *)*slot)->work)->count.value; writeIndex++) {
-        destination = work + ((writeIndex * 3) * 0x10) + 0x14;
+        destination = work + ((writeIndex * 3) * 0x10) + MEMBER_OFFSET(YListPersonaWork, entries.records[0]);
 
-        memset(destination, 0, 0x30);
-        memcpy(destination, datPersonaCachedRecord(sortedIds[writeIndex]), 0x30);
+        memset(destination, 0, sizeof(DatPersonaRecord));
+        memcpy(destination, datPersonaCachedRecord(sortedIds[writeIndex]), sizeof(DatPersonaRecord));
     }
 }
 /* Allocate forty-eight minus-one indices followed by a zero count. */
