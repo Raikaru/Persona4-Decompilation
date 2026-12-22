@@ -15,7 +15,7 @@
     "H011": 1
   },
   "src/Battle/battle.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Battle/battle_inferred_00191e20.c": {
     "H011": 4
@@ -177,7 +177,7 @@
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlShuffle.c": {
     "H011": 6

@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "runtime_stdio_internal.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -415,7 +416,7 @@ void sdkDbprtDrawText(PackedColor4 color, PackedVec2f position, f32 depth, void 
             vertex->uv[0] = uv->u;
             vertex->uv[1] = uv->v;
         }
-        D_00887310[0](4, vertices, 4);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     }
 }
 

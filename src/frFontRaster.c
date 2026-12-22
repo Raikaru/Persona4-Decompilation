@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Whole-file translation unit (functions contiguous in retail). */
@@ -57,7 +58,6 @@ extern code D_008873e8_abs[]; /* RwMalloc */
 extern code D_008873ec_abs[]; /* RwFree */
 extern u32 DAT_00881750_abs[];
 extern void (*D_00887300[])(u32 state, u32 value); /* device.setRenderState */
-extern s32 (*D_00887310[])(s32, void *, s32);     /* device.fpIm2DRenderPrimitive */
 
 /* Runtime helpers (old-style where retail passes no prototype-driven
  * zero-extension). */
@@ -328,7 +328,7 @@ s32 frFontRasterDrawGlyph(s32 x, s32 y, f32 depth, u8 *glyph,
         vertexIndex += 1;
     }
     D_00887300[0](1, ((FrFontRasterEntry *)raster)->texture);
-    D_00887310[0](4, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     return 0;
 }
 #pragma pop

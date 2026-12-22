@@ -1,3 +1,4 @@
+#include "cmm_date_table_internal.h"
 /* Original translation unit cmmMisc.c (from __FILE__ assert strings). */
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -31,8 +32,6 @@ typedef struct CmmMessageEntry {
 typedef struct CmmLookupValue { s32 key; u16 kind; u8 pad06[2]; s32 value; } CmmLookupValue;
 typedef struct CmmFlaggedValue { s32 flagBit, key; u16 kind, value; } CmmFlaggedValue;
 typedef struct CmmDateRange { s16 threshold[2]; u8 pad04[4]; } CmmDateRange;
-typedef struct CmmDateColumn { u16 itemFirst; s16 deltaFirst; u16 itemSecond; s16 deltaSecond; s32 value; u8 pad0C[4]; } CmmDateColumn;
-typedef struct CmmDateRecord { u8 month, day, specialMonth, specialDay; CmmDateColumn columns[2]; } CmmDateRecord;
 typedef struct CmmFishingRecord { s16 base, span; u8 pad04[2]; s16 effect; u8 pad08[6]; } CmmFishingRecord;
 
 extern u32 RpRandom(void);
@@ -1410,7 +1409,7 @@ s32 cmmDateTableFindIndex(s32 seed) {
         if ((((CmmDateRecord *)p)->month == a0) && (((CmmDateRecord *)p)->day == b0)) {
             return i;
         }
-        p += 0x24;
+        p += (s32)sizeof(CmmDateRecord);
         i++;
     }
     return -1;
@@ -1442,13 +1441,13 @@ u8 *cmmDateTableFindRecord(s32 seed) {
             k = i;
             goto found;
         }
-        p += 0x24;
+        p += (s32)sizeof(CmmDateRecord);
         i++;
     }
     k = -1;
 found:
     if (k != -1) {
-        return records + k * 0x24;
+        return records + k * (s32)sizeof(CmmDateRecord);
     }
     return NULL;
 }
@@ -1462,7 +1461,7 @@ u8 *cmmDateTableFindSpecialRecord(u32 date) {
 
     calSplitDayOfYear(date, &month, &day);
     if (datGetFlag(0xA61) != 0) {
-        record += datGetScriptValue(0x6D) * 0x24;
+        record += datGetScriptValue(0x6D) * (s32)sizeof(CmmDateRecord);
         if (date >= calDayOfYearFromMonthDay(((CmmDateRecord *)record)->specialMonth, ((CmmDateRecord *)record)->specialDay)) {
             return record;
         }
@@ -1477,7 +1476,7 @@ s32 cmmDateTableHasEntry(s32 seed) {
     u8 *p;
 
     if (idx != -1) {
-        p = base8 + idx * 0x24;
+        p = base8 + idx * (s32)sizeof(CmmDateRecord);
     } else {
         p = NULL;
     }
@@ -1502,7 +1501,7 @@ s32 cmmDateTableHasSpecialRecord(u32 date) {
     if (datGetFlag(0xA61) == 0) {
         goto null_p;
     }
-    p += datGetScriptValue(0x6D) * 0x24;
+    p += datGetScriptValue(0x6D) * (s32)sizeof(CmmDateRecord);
     if (date < calDayOfYearFromMonthDay(((CmmDateRecord *)p)->specialMonth, ((CmmDateRecord *)p)->specialDay)) {
         goto null_p;
     }
@@ -1532,7 +1531,7 @@ s32 cmmDateTableReadColumn(s32 special, s32 date, s32 column)
         record = D_008814D0[0] + 8;
         index = cmmDateTableFindIndex(date);
         if (index != -1) {
-            record += index * 36;
+            record += index * (s32)sizeof(CmmDateRecord);
         } else {
             record = NULL;
         }
@@ -1541,7 +1540,7 @@ s32 cmmDateTableReadColumn(s32 special, s32 date, s32 column)
         record = D_008814D0[0] + 8;
         calSplitDayOfYear(date, &month, &day);
         if (datGetFlag(0xA61) == 0) goto null_record;
-        record += datGetScriptValue(0x6D) * 36;
+        record += datGetScriptValue(0x6D) * (s32)sizeof(CmmDateRecord);
         if ((u32)date < calDayOfYearFromMonthDay(((CmmDateRecord *)record)->specialMonth, ((CmmDateRecord *)record)->specialDay)) goto null_record;
         selected = record;
         goto selected_record;
@@ -1554,7 +1553,7 @@ selected_record:
         kAssertFail(D_006359D0, 0x4A0);
     }
     if (selected == NULL) return 0;
-    return ((CmmDateColumn *)(((s32)byteAddressAdd((column * 16), (u8 *)(s32)selected)) + 4))->value;
+    return ((CmmDateColumn *)(((s32)byteAddressAdd((column * (s32)sizeof(CmmDateColumn)), (u8 *)(s32)selected)) + MEMBER_OFFSET(CmmDateRecord, columns)))->value;
 }
 /* Unsigned address sums are kept separate from signed counter deltas. */
 
@@ -1576,7 +1575,7 @@ s32 cmmDateTableApplyColumnDelta(s32 date, s32 column)
     base = D_008814D0[0] + 8;
     calSplitDayOfYear(date, &month, &day);
     if (datGetFlag(0xA61) == 0) goto null_record;
-    record = base + datGetScriptValue(0x6D) * 36;
+    record = base + datGetScriptValue(0x6D) * (s32)sizeof(CmmDateRecord);
     if ((u32)date < (u32)calDayOfYearFromMonthDay(((CmmDateRecord *)record)->specialMonth, ((CmmDateRecord *)record)->specialDay)) goto null_record;
     selected = record;
     goto selected_record;
@@ -1586,21 +1585,21 @@ null_record:
 selected_record:
     if (column != 0 && column != 1) kAssertFail(D_006359D0, 0x4AB);
     if (selected == NULL) kAssertFail(D_006359D0, 0x4AC);
-    offset = column * 16;
-    key = (u16 *)((offset + (s32)selected) + 4);
+    offset = column * (s32)sizeof(CmmDateColumn);
+    key = (u16 *)((offset + (s32)selected) + MEMBER_OFFSET(CmmDateRecord, columns));
     id = *key;
     if (id != 0) {
         value = datItemCount((s16)id) & 0xFF;
-        value = (value + (((CmmDateColumn *)(((u32)offset + (u32)selected) + 4))->deltaFirst));
+        value = (value + (((CmmDateColumn *)(((u32)offset + (u32)selected) + MEMBER_OFFSET(CmmDateRecord, columns)))->deltaFirst));
         if (value > 99) value = 99;
         datItemSetCount((s32)*(s16 *)key, value & 0xFF);
     }
-    key = (u16 *)(((u32)offset + (u32)selected) + 8);
+    key = (u16 *)(((u32)offset + (u32)selected) + (MEMBER_OFFSET(CmmDateRecord, columns) + MEMBER_OFFSET(CmmDateColumn, itemSecond)));
     id = *key;
     if (id != 0) {
         offset = (u32)column << 4;
         value = datItemCount((s16)id) & 0xFF;
-        value = (value + (((CmmDateColumn *)((offset + (s32)selected) + 4))->deltaSecond));
+        value = (value + (((CmmDateColumn *)((offset + (s32)selected) + MEMBER_OFFSET(CmmDateRecord, columns)))->deltaSecond));
         if (value > 99) value = 99;
         datItemSetCount((s32)*(s16 *)key, value & 0xFF);
     }

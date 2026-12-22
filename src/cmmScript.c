@@ -1,3 +1,4 @@
+#include "cmm_date_table_internal.h"
 /* Original translation unit cmmScript.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -205,20 +206,7 @@ typedef struct CmmMonthProfile {
     CmmMonthAttribute attributes[4];
 } CmmMonthProfile;
 
-/* Fixed cmm.bin records: the providers in cmmMisc.c establish 36- and
- * 14-byte strides; the display and fishing readers below establish subfields. */
-typedef struct CmmDateColumn {
-    u16 itemFirst;
-    s16 deltaFirst;
-    u16 itemSecond;
-    s16 deltaSecond;
-    u32 value;
-    u16 extraText, description;
-} CmmDateColumn;
-typedef struct CmmDateRecord {
-    u8 month, day, specialMonth, specialDay;
-    CmmDateColumn columns[2];
-} CmmDateRecord;
+/* The fishing provider establishes a separate 14-byte record stride. */
 typedef struct CmmFishingRecord {
     s16 base, span, biteFrames, effect, targetProgress, decayFrames, roundFrames;
 } CmmFishingRecord;
@@ -785,8 +773,8 @@ s32 cmmItemInfoShow(void)
     itfMesWindowFormatValue(mesMgr, 3, ((CmmDateRecord *)rec)->columns[0].deltaSecond, 0);
     itfMesWindowFormatValue(mesMgr, 5, ((CmmDateRecord *)rec)->columns[1].deltaFirst, 0);
     itfMesWindowFormatValue(mesMgr, 7, ((CmmDateRecord *)rec)->columns[1].deltaSecond, 0);
-    itfMesWindowFormatValue(mesMgr, 8, ((CmmDateRecord *)rec)->columns[0].value, 0);
-    itfMesWindowFormatValue(mesMgr, 9, ((CmmDateRecord *)rec)->columns[1].value, 0);
+    itfMesWindowFormatValue(mesMgr, 8, ((CmmDateRecord *)rec)->columns[0].valueUnsigned, 0);
+    itfMesWindowFormatValue(mesMgr, 9, ((CmmDateRecord *)rec)->columns[1].valueUnsigned, 0);
     p = (u8*)cmmItemDescRecordOrNull(((CmmDateRecord *)rec)->columns[0].description);
     if (p != 0) {
         frFontExCopyString(p, buf, 0x80);

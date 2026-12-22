@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "include_asm.h"
 #include "member_access.h"
@@ -355,7 +356,7 @@ void datCommunityMenuDraw(u8 *work)
         colorBytes[1] = D_0064B2E8[1];
         colorBytes[2] = D_0064B2E8[2];
         colorBytes[3] = opacity;
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         PrimDrawFlatRectangle(colorBytes, rectangle.transport, 0.0f, 0);
         position.x = 212.0f + offsetX;
         position.y = (304.0f + offsetY) - 5.0f;

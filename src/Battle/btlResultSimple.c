@@ -1,3 +1,4 @@
+#include "shd_script_category_internal.h"
 #include "kwln_task_query_internal.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -13,8 +14,6 @@
 void btlShuffleStartOverlay(void);
 void radarAnimateValue(void *work, s32 frame, s32 mode);
 s32 btlMainGetPhase(void);
-void shdScriptCategoryTaskCreate(void *parentTask, s32 categoryIndex, s32 increment);
-s32 shdScriptIsCategoryTaskActive(void);
 u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
 u32 RpRandom(void);
 extern u16 D_008C024C[];
