@@ -1,3 +1,4 @@
+#include "shd_script_category_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "mt_scene_internal.h"
@@ -43,6 +44,7 @@ typedef struct {
     s32 value;
     s32 slot;
 } ShdScriptWork;
+typedef char ShdScriptWorkSizeCheck[sizeof(ShdScriptWork) == 0x10 ? 1 : -1];
 
 
 /* Rank snapshots are kept as separate locals to preserve retail's narrowing points. */
@@ -143,7 +145,7 @@ s32 shdScriptCategoryTaskCreate(u8 *parentTask, s32 categoryIndex, s32 increment
     u8 *mem;
 
     chkmemAllocSiteTag(D_00636838, 0x113);
-    mem = D_008873F4[0](1, 0x10, 0x40000);
+    mem = D_008873F4[0](1, sizeof(ShdScriptWork), 0x40000);
     ((ShdScriptWork *)mem)->index = categoryIndex;
     ((ShdScriptWork *)mem)->value = increment;
     ((ShdScriptWork *)mem)->slot = -1;
@@ -167,7 +169,7 @@ s32 shdScriptCommandIncrementCategory(void) {
         categoryIndex = scrGetParamInt(0);
         increment = scrGetParamInt(1);
         chkmemAllocSiteTag(D_00636838, 0x113);
-        buf = D_008873F4[0](1, 0x10, 0x40000);
+        buf = D_008873F4[0](1, sizeof(ShdScriptWork), 0x40000);
         ((ShdScriptWork *)buf)->index = categoryIndex;
         ((ShdScriptWork *)buf)->value = increment;
         ((ShdScriptWork *)buf)->slot = -1;

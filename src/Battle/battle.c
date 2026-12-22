@@ -1,3 +1,4 @@
+#include "mdl_effect_success_internal.h"
 #include "mt_scene_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -33,7 +34,6 @@ extern void func_003e8110(s32 camera);
 extern u8 D_007940C0[];
 extern u8 D_00794120[];
 
-extern u32 mdlEffectReturnSuccess(void);
 
 typedef BtlBattleState Battle;
 

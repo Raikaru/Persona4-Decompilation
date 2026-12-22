@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 /* Original translation unit evtEffect.c (from __FILE__ assert strings). */
@@ -29,12 +30,12 @@ u8 *evtEffectTableCreate(void)
     u8 *work;
 
     chkmemAllocSiteTag(D_00748340, 0x52);
-    work = D_008873F4[0](1, 0x190, 0x40000);
-    evtMemAccount(0xB, 0x190);
+    work = D_008873F4[0](1, sizeof(EvtEffectTable), 0x40000);
+    evtMemAccount(0xB, sizeof(EvtEffectTable));
     if (work == 0) {
         kAssertFail(D_0063C830, 0x69);
     }
-    memset(work, 0, 0x190);
+    memset(work, 0, sizeof(EvtEffectTable));
     ((EvtEffectTable *)work)->state = 0;
     return work;
 }
@@ -48,14 +49,14 @@ void evtEffectTableDestroy(u8 *table)
 
     if (table != NULL) {
         for (i = 0; i < ((EvtEffectTable *)table)->count; i++) {
-            entryBase = table + i * 0x2C;
-            if (((EvtEffectEntry *)(entryBase + 0x10))->kind == 1) {
-                H_Cdvd_Destroy((struct HCdvd *)(((EvtEffectEntry *)(entryBase + 0x10))->request));
+            entryBase = table + i * (s32)sizeof(EvtEffectEntry);
+            if (((EvtEffectEntry *)(entryBase + MEMBER_OFFSET(EvtEffectTable, entries[0])))->kind == 1) {
+                H_Cdvd_Destroy((struct HCdvd *)(((EvtEffectEntry *)(entryBase + MEMBER_OFFSET(EvtEffectTable, entries[0])))->request));
             }
         }
         mtMiscClearAllSlotRes(table);
         jtbl_008873EC[0](table);
-        evtMemAccount(0xB, -0x190);
+        evtMemAccount(0xB, -(s32)sizeof(EvtEffectTable));
     }
 }
 // Resets an effect sequence record to state 1 with an empty entry count.
@@ -95,7 +96,7 @@ s32 evtEffectLoadStep(s32 *sequence)
         return result;
     }
 
-    kind = sequence[index * 11 + 4];
+    kind = sequence[index * (s32)(sizeof(EvtEffectEntry) / sizeof(s32)) + MEMBER_OFFSET(EvtEffectTable, entries[0].kind) / (s32)sizeof(s32)];
     if (kind == 0) {
         func_00440b68(D_0063C840, index);
         sequence[2] += 1;
@@ -103,19 +104,19 @@ s32 evtEffectLoadStep(s32 *sequence)
         handle = (u8 *)sequence[3];
         if (handle != NULL) {
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)(handle)) == 1) {
-                offset = index * 11;
-                record = (u8 *)(sequence + offset + 5);
-                sequence[offset + 13] = (s32)H_Cdvd_LookupRequest(record, &requestSize);
+                offset = index * (s32)(sizeof(EvtEffectEntry) / sizeof(s32));
+                record = (u8 *)(sequence + offset + MEMBER_OFFSET(EvtEffectTable, entries[0].filename) / (s32)sizeof(s32));
+                sequence[offset + MEMBER_OFFSET(EvtEffectTable, entries[0].lookupResult) / (s32)sizeof(s32)] = (s32)H_Cdvd_LookupRequest(record, &requestSize);
                 func_00440b68(D_0063C870, index, record);
                 sequence[3] = 0;
                 sequence[2] += 1;
             }
         } else {
             func_00440b68(&iGpffffa7b8, D_0063C830, 0xB0);
-            offset = index * 11;
-            record = (u8 *)(sequence + offset + 5);
+            offset = index * (s32)(sizeof(EvtEffectEntry) / sizeof(s32));
+            record = (u8 *)(sequence + offset + MEMBER_OFFSET(EvtEffectTable, entries[0].filename) / (s32)sizeof(s32));
             request = (s32)H_Cdvd_AcquireDirectory(record, 0);
-            sequence[offset + 14] = request;
+            sequence[offset + MEMBER_OFFSET(EvtEffectTable, entries[0].request) / (s32)sizeof(s32)] = request;
             sequence[3] = request;
         }
     }

@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "evt_internal.h"
 #include "include_asm.h"
@@ -14,8 +15,6 @@ extern s32 iGpffffa7c8;
 s32 mtMiscResourceValue(s32);
 
 
-extern void sndPlayAreaCue(void);
-extern s32 sndRequestAreaTrack();
 extern s32 iGpffffb538;
 extern u8 D_00882ED0[];
 extern u8 D_00882EF0[];

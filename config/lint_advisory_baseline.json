@@ -15,7 +15,7 @@
     "H011": 1
   },
   "src/Battle/battle.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Battle/battle_inferred_00191e20.c": {
     "H011": 4
@@ -177,7 +177,7 @@
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlShuffle.c": {
     "H011": 6
@@ -418,9 +418,6 @@
   "src/Event/mt_misc_inferred_00298130.c": {
     "H011": 1
   },
-  "src/Event/mt_misc_inferred_002981f0.c": {
-    "H011": 1
-  },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 3
   },
@@ -613,7 +610,7 @@
     "H011": 2
   },
   "src/Kosaka/Field/k_field.c": {
-    "H011": 24
+    "H011": 23
   },
   "src/Kosaka/Field/k_field_inferred_00155070.c": {
     "H011": 8
@@ -637,7 +634,7 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
@@ -652,7 +649,7 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldLmap.c": {
-    "H011": 15
+    "H011": 14
   },
   "src/Kosaka/Field/k_fldMipmap.c": {
     "H011": 1
@@ -707,7 +704,7 @@
     "H011": 3
   },
   "src/Kosaka/k_command_inferred_00175f70.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Kosaka/k_command_inferred_001768e0.c": {
     "H011": 1

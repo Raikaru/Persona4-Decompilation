@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "list_item_internal.h"
 #include "include_asm.h"
@@ -10,7 +11,6 @@
 #include "radar_menu_internal.h"
 extern s32 nLineIsIdle(void);
 extern u32 datEntryGetFlags(s16);
-extern void (*D_00887300[])(u32 state, u32 value);
 extern void sdkSpriteFreeNode(void *node);
 extern void datClampUnitHpSp(s16);
 extern void radarBeginSlideOut(u8 *);
@@ -467,7 +467,7 @@ void radarDrawItemCard(u8 *work, s64 inputPosition, u8 inputAlpha, u8 *entry)
     rectangle.integer[1] = (s32)initialY;
     rectangle.integer[2] = 470;
     rectangle.integer[3] = 39;
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     PrimDrawFlatRectangle((u8 *)&color, rectangle.words, 0.0f, 0);
     sprite = ((RadarTransferWork *)work)->cardLabelSprite;
     sdkSpriteDrawAt(sprite, 4.0f + position.xy.x,

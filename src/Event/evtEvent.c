@@ -204,7 +204,7 @@ void evtNodeTaskDestroy(u8 *task) {
     taskWork = (EvtEventTask *)kwlnTaskGetWork(task);
     kwlnTaskDestroyWithHierarchy(taskWork->eventTask);
     jtbl_008873EC[0](taskWork);
-    evtMemAccount(0, -0x60);
+    evtMemAccount(0, -(s32)sizeof(EvtEventTask));
 }
 
 
@@ -218,9 +218,9 @@ s32 evtCreateEventTask(s32 majorId, s32 minorId, s32 unusedSubId)
     s32 eventTask;
 
     chkmemAllocSiteTag(&D_00748340, 0x52);
-    taskWork = D_008873F4[0](1, 0x60, 0x40000);
-    evtMemAccount(0, 0x60);
-    memset(taskWork, 0, 0x60);
+    taskWork = D_008873F4[0](1, sizeof(EvtEventTask), 0x40000);
+    evtMemAccount(0, sizeof(EvtEventTask));
+    memset(taskWork, 0, sizeof(EvtEventTask));
     // Task name D_0063C2F8 is "evtEvent"; priority 0xF, with evtNodeTaskUpdate and
     // evtNodeTaskDestroy.
     task = (s32)kwlnTaskCreate((const void *)(&D_0063C2F8), 0xF, 0, 0, evtNodeTaskUpdate, evtNodeTaskDestroy, (u8 *)(taskWork));

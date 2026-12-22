@@ -3,6 +3,7 @@
 #include "type.h"
 #include "rw_atomic_layout_internal.h"
 #include "member_access.h"
+#include "effect_after_command_internal.h"
 
 typedef struct RuntimeVec3
 {
@@ -91,17 +92,6 @@ typedef struct RuntimeDistanceWork
 
 extern s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
 extern f32 RwV3dLength(RuntimeVec3* vector);
-typedef struct RuntimeCommandWork
-{
-    u32 flags;
-    u16* cursor;
-    u8 reserved08[8];
-    RuntimeWork* target;
-    u32 elapsed;
-    u16 delay;
-    u16 reserved1a;
-    u32 duration;
-} RuntimeCommandWork;
 
 extern void (*D_00887300[])(s32 state, s32 value);
 extern void (*D_00887304[])(s32 state, void* value);
@@ -116,7 +106,6 @@ extern void effAfterQueuePush(u8* data, const RuntimeVec3* position,
                           const RuntimeVec3* normal);
 extern void effMiscProgressAdvance(u8* progress, f32* elapsedStep);
 extern void effAfterRebuildTrailMesh(u8* work, u32* pp);
-extern void effAfterRunCommands(RuntimeCommandWork* work, u32* unused);
 extern f32 iGpffff8040;
 
 typedef struct RuntimeVpadWork
@@ -279,14 +268,14 @@ void Vpad_UpdateRenderEntries(u8* workData)
     {
         if (hasField != 0)
         {
-            vectorOffset = i * 0x20;
-            effAfterRunCommands((RuntimeCommandWork*)(work->commands + vectorOffset),
+            vectorOffset = i * (s32)sizeof(EffAfterCommandWork);
+            effAfterRunCommands((EffAfterCommandWork*)(work->commands + vectorOffset),
                           (u32*)locals.unused);
             if ((~work->flags & 8) != 0)
             {
-                if ((((RuntimeCommandWork*)(work->commands + vectorOffset))->flags & 2) != 0)
+                if ((((EffAfterCommandWork*)(work->commands + vectorOffset))->flags & EFF_AFTER_COMMAND_PUSH_TRAIL) != 0)
                 {
-                    if ((((RuntimeCommandWork*)(work->commands + vectorOffset))->flags & 8) != 0)
+                    if ((((EffAfterCommandWork*)(work->commands + vectorOffset))->flags & EFF_AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
                     {
                         vectorOffset = i * 3 * 8;
                         sample = (RuntimeVec3*)(work->vectors + vectorOffset);
@@ -407,7 +396,7 @@ void Vpad_DrawEntries(RuntimeVpadWork* work)
         RpSkyRenderStateSet(2, 0x48);
         RpSkyRenderStateSet(3, 0x71801);
         frame = ((struct RpAtomic*)((RuntimeVpadEntry*)work->entries)[entryIndex].atomic)->frame;
-        if (((s32)((RuntimeCommandWork*)(work->statuses + entryIndex * 0x20))->flags & 8) != 0)
+        if (((s32)((EffAfterCommandWork*)(work->statuses + entryIndex * (s32)sizeof(EffAfterCommandWork)))->flags & EFF_AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
         {
             func_003e9df0(frame);
         }
@@ -532,11 +521,11 @@ f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
 #pragma opt_propagation on
 
 
-// FUN_004BCE30. Check whether the field resource contains any entries.
+// FUN_004BCE30. Check whether the command cursor has reached its terminal opcode.
 s32 Vpad_HasEntries(void* workData)
 {
-    RuntimeWork* work;
+    EffAfterCommandWork* work;
 
-    work = (RuntimeWork*)workData;
-    return ((VpadConfig*)(uintptr_t)work->requestFlags)->entryCount != 0;
+    work = (EffAfterCommandWork*)workData;
+    return *work->cursor != 0;
 }

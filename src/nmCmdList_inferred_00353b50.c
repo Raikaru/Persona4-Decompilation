@@ -1,3 +1,4 @@
+#include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
 #include "cmm_internal.h"
@@ -19,7 +20,6 @@
 extern void datCommunityEntryStep(u8 *);
 extern void nmMesWindowDestroySlot(s64);
 extern void (*D_008873EC[])(void *);
-extern void datTextSlotRelease(u8 *slot);
 extern s32 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 datMemberIsUnlocked(s64 );
@@ -63,13 +63,6 @@ typedef struct DatMemberNotice {
     u8 pad9[7];
 } DatMemberNotice;
 
-typedef struct DatTextSlot {
-    s32 state;
-    s32 resource;
-    RadarSprite request;
-    RadarSprite result;
-    u8 path[0x100];
-} DatTextSlot;
 
 /* The wipe constructor allocates 0x258 bytes, including its inline text slot. */
 typedef struct DatScreenWipe {
@@ -91,6 +84,9 @@ typedef struct DatScreenWipe {
     DatTextSlot textSlot;
     void *module;
 } DatScreenWipe;
+typedef char DatScreenWipeTextSlotOffsetCheck[(MEMBER_OFFSET(DatScreenWipe, textSlot) == 0x144) ? 1 : -1];
+typedef char DatScreenWipeTextSlotWorkSizeCheck[(sizeof(DatScreenWipe) == 0x258) ? 1 : -1];
+
 
 typedef struct DatGridEffectCell {
     MenuAnimValue startX, startY;
@@ -136,6 +132,9 @@ typedef struct DatPortraitLabel {
     DatTextSlot textSlot;
     void *module;
 } DatPortraitLabel;
+typedef char DatPortraitLabelTextSlotOffsetCheck[(MEMBER_OFFSET(DatPortraitLabel, textSlot) == 0x30) ? 1 : -1];
+typedef char DatPortraitLabelTextSlotWorkSizeCheck[(sizeof(DatPortraitLabel) == 0x144) ? 1 : -1];
+
 extern void datScreenWipeInit(u8 *, Float2 *, Float2 *);
 extern void datScreenWipeSetScale(u8 *, u8 *);
 extern void datScreenWipeSetTextureId(u8 *, u16 );
@@ -352,11 +351,12 @@ typedef struct {
     u8 unknown0026[2];
     s32 flags;
     s32 loaded;
-    u8 unknown0030[12];
-    CommunityTexture *texture;
-    u8 unknown0040[0x100];
+    DatTextSlot textSlot;
     const char *module;
 } CommunityPortrait;
+typedef char CommunityPortraitTextSlotOffsetCheck[(MEMBER_OFFSET(CommunityPortrait, textSlot) == 0x30) ? 1 : -1];
+typedef char CommunityPortraitTextSlotWorkSizeCheck[(sizeof(CommunityPortrait) == 0x144) ? 1 : -1];
+
 // Builds the list of party member ids from the first three party slots, with the count in the first
 // entry.
 // FUN_00353B50
@@ -759,7 +759,7 @@ void datTextSlotSetString(s32 *slotWords, u8 *text)
         *slotWords = 3;
         return;
     }
-    strncpy((u8 *)slotWords + 0x10, text, 0x100);
+    strncpy((u8 *)slotWords + MEMBER_OFFSET(DatTextSlot, path), text, sizeof(((DatTextSlot *)0)->path));
     *slotWords = 0;
 }
 
@@ -779,7 +779,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
             func_00440b68(&D_0064B380);
         } else {
             func_00440b68(&iGpffffa960, &D_0064B310, 0x433);
-            handle = H_Cdvd_AcquireDirectory(slot + 0x10, 0);
+            handle = H_Cdvd_AcquireDirectory(slot + MEMBER_OFFSET(DatTextSlot, path), 0);
             ((DatTextSlot *)slot)->request.handle = handle;
             if (handle == 0) {
                 kAssertFail(&D_0064B310, 0x434);
@@ -790,7 +790,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
     case 1:
         if (H_Cdvd_IsFileLoaded(((DatTextSlot *)slot)->request.handle) != 0) {
             ((DatTextSlot *)slot)->resource =
-                filerEnqueueRequest(0, slot + 0x10, 0, 0, 0, 0, 0, 0, 0, 0);
+                filerEnqueueRequest(0, slot + MEMBER_OFFSET(DatTextSlot, path), 0, 0, 0, 0, 0, 0, 0, 0);
             ((DatTextSlot *)slot)->state = 2;
         }
         goto block_15;
@@ -833,7 +833,7 @@ void datTextSlotRelease(u8 *slot)
         typedSlot->request.handle = 0;
     }
     if (((DatTextSlot *)slot)->result.handle != 0) {
-        func_003ef3a0(((DatTextSlot *)slot)->result.node);
+        func_003ef3a0(((DatTextSlot *)slot)->result.texture);
         typedSlot->result.handle = 0;
     }
 }
@@ -1060,11 +1060,11 @@ void datScreenWipeSetTextureId(u8 *task, u16 textureId)
             suffix = 0x62;
         }
         if (id == 0) {
-            datTextSlotRelease((u8 *)(work + 0x144));
+            datTextSlotRelease((u8 *)(work + MEMBER_OFFSET(DatScreenWipe, textSlot)));
             ((DatScreenWipe *)work)->textSlot.state = 3;
         } else {
             sprintf(path, &D_0064B3F0, id, suffix);
-            datTextSlotRelease((u8 *)(work + 0x144));
+            datTextSlotRelease((u8 *)(work + MEMBER_OFFSET(DatScreenWipe, textSlot)));
             if ((u8 *)path == NULL) {
                 ((DatScreenWipe *)work)->textSlot.state = 3;
             } else {
@@ -1183,7 +1183,7 @@ s32 datScreenWipeUpdate(u8 *task)
 
     wipe = ((SdkTask *)task)->work;
     if ((((s32 *)wipe)[16] == 0) && (((DatScreenWipe *)wipe)->textureId != 0)) {
-        ((DatScreenWipe *)wipe)->loaded = datTextSlotLoadStep(wipe + 0x144);
+        ((DatScreenWipe *)wipe)->loaded = datTextSlotLoadStep(wipe + MEMBER_OFFSET(DatScreenWipe, textSlot));
     }
     return 0;
 }
@@ -3053,7 +3053,7 @@ s32 datPortraitUpdate(u8 *task)
 
     portraitWork = ((SdkTask *)task)->work;
     if ((((s32 *)portraitWork)[11] == 0) && (((CommunityPortrait *)portraitWork)->portraitId != 0)) {
-        ((CommunityPortrait *)portraitWork)->loaded = datTextSlotLoadStep(portraitWork + 0x30);
+        ((CommunityPortrait *)portraitWork)->loaded = datTextSlotLoadStep(portraitWork + MEMBER_OFFSET(CommunityPortrait, textSlot));
     }
     return 0;
 }
@@ -3068,7 +3068,7 @@ void datPortraitDestroy(u8 *task)
     u8 *work;
 
     work = ((SdkTask *)task)->work;
-    datTextSlotRelease((u8 *)(work + 0x30));
+    datTextSlotRelease((u8 *)(work + MEMBER_OFFSET(CommunityPortrait, textSlot)));
     (*D_008873EC)(work);
 }
 #pragma pop
@@ -3104,7 +3104,7 @@ s32 datPortraitValue(u8 *task) {
         ready = 1;
     }
     if (ready != 0) {
-        return (s32)(**(s32* *)&((CommunityPortrait *)work)->texture);
+        return (s32)(**(s32* *)&((CommunityPortrait *)work)->textSlot.result.texture);
     }
     return 0;
 }
@@ -3254,7 +3254,7 @@ f32 datCommunityPortraitDraw(u8 *task, u8 opacity)
         s32 (**drawFirst)(s32, void *, s32);
         sdkRenderStateSetDefault();
         stateSet = D_00887300;
-        stateSet[0](1, portrait->texture->raster);
+        stateSet[0](1, ((CommunityTexture *)portrait->textSlot.result.texture)->raster);
         drawFirst = D_00887310;
         drawFirst[0](4, &qs[0], 4);
     }
@@ -3438,14 +3438,14 @@ void datPortraitSetValue(u8 *task, s8 portraitId, s32 flags)
     }
 minus_one_case:
     sprintf(buf, D_0064CCF0);
-    datTextSlotSetString((s32 *)(portraitWork + 0x30), buf);
+    datTextSlotSetString((s32 *)(portraitWork + MEMBER_OFFSET(CommunityPortrait, textSlot)), buf);
     goto done;
 zero_case:
-    datTextSlotSetString((s32 *)(portraitWork + 0x30), NULL);
+    datTextSlotSetString((s32 *)(portraitWork + MEMBER_OFFSET(CommunityPortrait, textSlot)), NULL);
     goto done;
 other_case:
     sprintf(buf, D_0064CD10, (s32)portraitId - 1);
-    datTextSlotSetString((s32 *)(portraitWork + 0x30), buf);
+    datTextSlotSetString((s32 *)(portraitWork + MEMBER_OFFSET(CommunityPortrait, textSlot)), buf);
 done:
     typedPortraitWork->portraitId = portraitId;
     ((CommunityPortrait *)portraitWork)->flags = flags;
@@ -3495,7 +3495,7 @@ s32 datPortraitTextLoadUpdate(u8 *task)
 
     labelWork = ((SdkTask *)task)->work;
     if ((((s32 *)labelWork)[11] == 0) && (((DatPortraitLabel *)labelWork)->id != 0)) {
-        ((DatPortraitLabel *)labelWork)->loaded = datTextSlotLoadStep(labelWork + 0x30);
+        ((DatPortraitLabel *)labelWork)->loaded = datTextSlotLoadStep(labelWork + MEMBER_OFFSET(DatPortraitLabel, textSlot));
     }
     return 0;
 }
@@ -3510,7 +3510,7 @@ void datPortraitTextDestroy(u8 *task)
     u8 *work;
 
     work = ((SdkTask *)task)->work;
-    datTextSlotRelease((u8 *)(work + 0x30));
+    datTextSlotRelease((u8 *)(work + MEMBER_OFFSET(DatPortraitLabel, textSlot)));
     (*D_008873EC)(work);
 }
 #pragma pop
@@ -3662,7 +3662,7 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
     vertices[3].reciprocalDepth = reciprocalDepth;
     shdDrawColourQuad(0.0f, ((DatPortraitLabel *)labelWork)->color | (opacity & 0xFF), typedLabelWork->smoothed.x + -30.0f, typedLabelWork->smoothed.y, *(f32 *)labelWork, typedLabelWork->position.y, 256.0f, 256.0f, *(s32 **)&typedLabelWork->textSlot.result.handle, 1, 0);
     sdkRenderStateSetDefault();
-    D_00887300[0](1, ((CommunityTexture *)((DatPortraitLabel *)labelWork)->textSlot.result.node)->rasterAddress);
+    D_00887300[0](1, ((CommunityTexture *)((DatPortraitLabel *)labelWork)->textSlot.result.texture)->rasterAddress);
     D_00887310[0](4, &vertices[0], 4);
     return blend;
 }
@@ -3710,7 +3710,7 @@ void datPortraitSetLabel(s32 taskAddress, u16 labelId, s32 flags)
             goto nonzero_case;
         }
 zero_case:
-        datTextSlotSetString((s32 *)(work + 0x30), NULL);
+        datTextSlotSetString((s32 *)(work + MEMBER_OFFSET(DatPortraitLabel, textSlot)), NULL);
         goto done;
 nonzero_case:
         if (flags & 1) {
@@ -3760,7 +3760,7 @@ nonzero_case:
             break;
         }
         sprintf(labelPath, D_0064CD60, id, (s8)suffix, daySuffix);
-        datTextSlotSetString((s32 *)(work + 0x30), labelPath);
+        datTextSlotSetString((s32 *)(work + MEMBER_OFFSET(DatPortraitLabel, textSlot)), labelPath);
         goto done;
 done:
         typedWork->id = labelId;

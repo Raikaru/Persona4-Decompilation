@@ -222,17 +222,17 @@ s32 FldEnvOpenFile(s32 room) {
     char path[0x80];
     s32 g;
 
-    if (*(s32 *)iGpffff9db0 == -1) {
+    if (MEMBER(s32, iGpffff9db0, FieldSceneState, field.value) == -1) {
         return 0;
     }
     if (FldRc_GetLoadSource() == 0) {
         strcpy(&directory, D_005EFE78);
-        if (FldMap_IsInBandB(*(u16 *)iGpffff9db0, room & 0xFFFF) != 0) {
-            sprintf(&path, D_005EFE90, *(s32 *)iGpffff9db0 - 0x14, room);
+        if (FldMap_IsInBandB(MEMBER(u16, iGpffff9db0, FieldSceneState, field.half[0]), room & 0xFFFF) != 0) {
+            sprintf(&path, D_005EFE90, MEMBER(s32, iGpffff9db0, FieldSceneState, field.value) - 0x14, room);
         } else {
-            sprintf(&path, D_005EFE90, *(s32 *)iGpffff9db0, room);
+            sprintf(&path, D_005EFE90, MEMBER(s32, iGpffff9db0, FieldSceneState, field.value), room);
         }
-        g = *(s32 *)iGpffff9db0;
+        g = MEMBER(s32, iGpffff9db0, FieldSceneState, field.value);
         if ((g >= 0x33) && (g < 0x3B)) {
             sprintf(&path, D_005EFE90, g - 0x1E, 0);
         }
@@ -301,12 +301,12 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     if (FldRc_GetLoadSource() == 0) {
         data = (u8 *)((HCdvdRequest *)(file))->data;
     } else {
-        sprintf(&path, D_005EFEB0, *(s32 *)iGpffff9db0, room);
-        if (FldMap_IsInBandB(*(u16 *)iGpffff9db0, room & 0xFFFF) != 0) {
-            sprintf(&path, D_005EFEB0, *(s32 *)iGpffff9db0 - 0x14, room);
+        sprintf(&path, D_005EFEB0, MEMBER(s32, iGpffff9db0, FieldSceneState, field.value), room);
+        if (FldMap_IsInBandB(MEMBER(u16, iGpffff9db0, FieldSceneState, field.half[0]), room & 0xFFFF) != 0) {
+            sprintf(&path, D_005EFEB0, MEMBER(s32, iGpffff9db0, FieldSceneState, field.value) - 0x14, room);
         }
         {
-            s32 g = *(s32 *)iGpffff9db0;
+            s32 g = MEMBER(s32, iGpffff9db0, FieldSceneState, field.value);
             if ((g >= 0x33) && (g < 0x3B)) {
                 sprintf(&path, D_005EFEB0, g - 0x1E, 0);
             }
@@ -428,8 +428,8 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     if ((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10000U) {
         s32 i;
         for (i = 0; i < ((FieldSceneState *)(iGpffff9db0))->templateCount; i++) {
-            *(CmrVec3 *)&((FldResource *)(((u8 **)iGpffff9db0)[i + 10]))->scale = ((FldEnvironmentFile *)(data))->clumpVector;
-            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + 10], ((u8 **)iGpffff9db0)[i + 10] + MEMBER_OFFSET(FldResource, scale));
+            *(CmrVec3 *)&((FldResource *)(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)]))->scale = ((FldEnvironmentFile *)(data))->clumpVector;
+            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)], ((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)] + MEMBER_OFFSET(FldResource, scale));
         }
     }
     if (((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10001U) && (primaryLight != NULL)) {
@@ -477,7 +477,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         u8 *npcResource = MT_Scene_GetResListHead(3);
         s32 i;
         for (i = 0; i < ((FieldSceneState *)(iGpffff9db0))->templateCount; i++) {
-            u8 *base = (u8 *)((FieldSceneState *)(iGpffff9db0 + i * 4))->templates[0].resource;
+            u8 *base = (u8 *)((FieldSceneState *)(iGpffff9db0 + i * (s32)sizeof(FieldSceneTemplateResource)))->templates[0].resource;
             *(CmrVec3 *)&((FldResource *)(base))->clumpScale = ((FldEnvironmentFile *)(data))->clumpScale;
         }
         while (characterResource != NULL) {
@@ -494,14 +494,14 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     if ((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10005U) {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (((s32 *)iGpffff9db0)[i + 26] != 0) {
-                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + 26]);
-                ((s32 *)iGpffff9db0)[i + 26] = 0;
+            if (((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)] != 0) {
+                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)]);
+                ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)] = 0;
             }
             {
                 u8 *p = data + i * (s32)sizeof(FldEnvironmentRain);
                 if (((FldEnvironmentFile *)(p))->rain[0].enabled != 0) {
-                    ((s32 *)iGpffff9db0)[i + 26] = FldRainTaskCreate(0, ((FldEnvironmentFile *)(p))->rain[0].kind, ((FldEnvironmentFile *)(p))->rain[0].value08, ((FldEnvironmentFile *)(p))->rain[0].value0c, ((FldEnvironmentFile *)(p))->rain[0].value10, ((FldEnvironmentFile *)(p))->rain[0].value14, ((FldEnvironmentFile *)(p))->rain[0].value18, ((FldEnvironmentFile *)(p))->rain[0].value1c, ((FldEnvironmentFile *)(p))->rain[0].value20);
+                    ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)] = FldRainTaskCreate(0, ((FldEnvironmentFile *)(p))->rain[0].kind, ((FldEnvironmentFile *)(p))->rain[0].value08, ((FldEnvironmentFile *)(p))->rain[0].value0c, ((FldEnvironmentFile *)(p))->rain[0].value10, ((FldEnvironmentFile *)(p))->rain[0].value14, ((FldEnvironmentFile *)(p))->rain[0].value18, ((FldEnvironmentFile *)(p))->rain[0].value1c, ((FldEnvironmentFile *)(p))->rain[0].value20);
                 }
             }
         }
@@ -509,14 +509,14 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     if ((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10006U) {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (((s32 *)iGpffff9db0)[i + 30] != 0) {
-                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + 30]);
-                ((s32 *)iGpffff9db0)[i + 30] = 0;
+            if (((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)] != 0) {
+                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)]);
+                ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)] = 0;
             }
             {
                 u8 *p = data + i * (s32)sizeof(FldEnvironmentFog);
                 if (((FldEnvironmentFile *)(p))->fog[0].enabled != 0) {
-                    ((s32 *)iGpffff9db0)[i + 30] = FldFogTaskCreate(0, ((FldEnvironmentFile *)(p))->fog[0].kind, ((FldEnvironmentFile *)(p))->fog[0].value08, ((FldEnvironmentFile *)(p))->fog[0].value0c, ((FldEnvironmentFile *)(p))->fog[0].value10, ((FldEnvironmentFile *)(p))->fog[0].value14, ((FldEnvironmentFile *)(p))->fog[0].value16, ((FldEnvironmentFile *)(p))->fog[0].value18, ((FldEnvironmentFile *)(p))->fog[0].value1a, ((FldEnvironmentFile *)(p))->fog[0].value1c, p + MEMBER_OFFSET(FldEnvironmentFile, fog[0].parameters));
+                    ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)] = FldFogTaskCreate(0, ((FldEnvironmentFile *)(p))->fog[0].kind, ((FldEnvironmentFile *)(p))->fog[0].value08, ((FldEnvironmentFile *)(p))->fog[0].value0c, ((FldEnvironmentFile *)(p))->fog[0].value10, ((FldEnvironmentFile *)(p))->fog[0].value14, ((FldEnvironmentFile *)(p))->fog[0].value16, ((FldEnvironmentFile *)(p))->fog[0].value18, ((FldEnvironmentFile *)(p))->fog[0].value1a, ((FldEnvironmentFile *)(p))->fog[0].value1c, p + MEMBER_OFFSET(FldEnvironmentFile, fog[0].parameters));
                 }
             }
         }
@@ -684,7 +684,7 @@ s32 FldCamOpenFile(void) {
     char directory[0x80];
     char path[0x80];
 
-    if (*(s32 *)iGpffff9db0 == -1) {
+    if (MEMBER(s32, iGpffff9db0, FieldSceneState, field.value) == -1) {
         return 0;
     }
     if (FldRc_GetLoadSource() == 0) {
@@ -720,7 +720,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         data = (u8 *)((HCdvdRequest *)(file))->data;
     } else {
         sprintf(&path, D_005EFEF0,
-                      *(s32 *)iGpffff9db0, ((FieldSceneState *)(iGpffff9db0))->room.value);
+                      MEMBER(s32, iGpffff9db0, FieldSceneState, field.value), ((FieldSceneState *)(iGpffff9db0))->room.value);
         data = H_Cdvd_LookupRequest(&path, &lookupSize);
         if (data == 0) {
             return 1;

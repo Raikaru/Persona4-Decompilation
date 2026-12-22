@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "member_access.h"
 #include "operand_order_internal.h"
 #include "mt_scene_internal.h"
@@ -123,8 +124,6 @@ extern void fieldSceneRequestSecondaryRoom(s64 roomId);
 extern s32 fieldSceneLoadStep();
 extern u8 *MT_Scene_GetCameraResFirst();
 extern f32 MT_Scene_GetCameraFov();
-extern s32 sndRequestAreaTrack();
-extern void sndPlayAreaCue();
 extern void fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus();
 extern void fadeBeginTransition(s32 mode, s32 duration);

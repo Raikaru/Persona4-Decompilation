@@ -1,3 +1,4 @@
+#include "mdl_effect_success_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"

@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"
@@ -122,7 +123,6 @@ void mdlEffectDrawScreenTexture(f32 scale, u8 *color, s32 blendMode, s32 testMod
     u8 *cam;
     u8 *disp;
     extern u8 *RpSkyGetDisplayBufferRaster(void);
-    extern void (*D_00887310[])(u32 color, void *blendMode, u32 testMode);
     extern f32 fGpffff82e8;
     extern f32 fGpffff82ec;
 
@@ -202,7 +202,7 @@ void mdlEffectDrawScreenTexture(f32 scale, u8 *color, s32 blendMode, s32 testMod
     ((MdlEffectScreenVertex *)work.packet)[3].reciprocalDepth = inv;
     ((MdlEffectScreenVertex *)work.packet)[3].u.value = sx;
     ((MdlEffectScreenVertex *)work.packet)[3].v.value = sy;
-    D_00887310[0](4, work.packet, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work.packet, 4);
     base[0](1, 0);
 }
 
