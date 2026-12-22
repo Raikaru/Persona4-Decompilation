@@ -231,7 +231,7 @@ void sdkPadRepeatButton(s32 slot, u16 button, s32 timerIndex) {
     u16 *repeatMask;
     u8 *timer;
 
-    recordOffset = slot * 0x4A;
+    recordOffset = slot * (s32)sizeof(SdkPadRecord);
     bits = button & 0xFFFF;
     if (bits & D_008C02EE[slot].mask) {
         D_008C0300[recordOffset + timerIndex] = 7;

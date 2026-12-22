@@ -9,6 +9,7 @@
 #include "scene_event_internal.h"
 #include "primitive_queue_internal.h"
 #include "scene_task_internal.h"
+#include "cld_shape_internal.h"
 extern s32 iGpffffb4bc;
 extern s32 iGpffffa730;
 
@@ -363,7 +364,7 @@ s32 cldTimeChangeCreate(s32 parentTask, s32 firstPeriod, s32 secondPeriod, s32 d
     return result;
 }
 
-/* Draw each shape, remove completed entries and grow the shared scale along a cubic curve. */
+/* Traverse from the manager's tail, remove completed entries and grow the shared scale along a cubic curve. */
 // FUN_00267670
 void cldShapeListDraw(u8 **shapeWork)
 {
@@ -385,13 +386,13 @@ void cldShapeListDraw(u8 **shapeWork)
 
     work = (u8 *)shapeWork;
     *(s32 *)&((CldShapeWork *)work)->alpha = 0xFF;
-    node = *(u8 **)&((CldShapeList *)*(u8 **)work)->head;
+    node = *(u8 **)&((NmlistManager *)*(u8 **)work)->list.tail;
     goto loop_test;
 loop_body:
-    nextNode = *(u8 **)&((CldShapeNode *)node)->link0C;
-    if (cldShapeDraw(shapeWork, *(u8 **)&((CldShapeNode *)node)->entry) != 0) {
+    nextNode = *(u8 **)&((NmlistNode *)node)->prev;
+    if (cldShapeDraw(shapeWork, MEMBER(u8 *, node, NmlistNode, data)) != 0) {
         list = *(u8 **)work;
-        comuDataRemoveAndReleaseNode(list, list + 4, node);
+        comuDataRemoveAndReleaseNode(list, list + MEMBER_OFFSET(NmlistManager, list), node);
     }
     node = nextNode;
 loop_test:
@@ -399,7 +400,7 @@ loop_test:
         goto loop_body;
     }
     if ((*(f32 *)&((CldShapeWork *)work)->elapsed > 0.0f) ||
-        (((CldShapeList *)*(u8 **)work)->count != 0)) {
+        (((NmlistManager *)*(u8 **)work)->list.count != 0)) {
         MEMBER(f32, work, CldShapeWork, elapsed) += 1.0f;
         if (*(f32 *)&((CldShapeWork *)work)->scale == 0.0f) {
             MEMBER(f32, work, CldShapeWork, scale) = D_00761514;
@@ -455,7 +456,7 @@ s32 cldShapeDraw(u8 **shapeWork, u8 *entry)
     u32 *scaleDst;
     s32 count;
 
-    memcpy(position, ((CldShapeEntry *)entry)->position, sizeof(position));
+    memcpy(position, ((CldShapeEntry *)entry)->current, sizeof(position));
     position[2] += -136.0f + (150.0f * ((CldShapeWork *)shapeWork)->elapsed) / 120.0f;
     position[0] += 288.0f;
     position[1] += 222.0f;

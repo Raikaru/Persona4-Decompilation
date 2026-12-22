@@ -42,33 +42,4 @@ typedef struct CldDayChangeRequest {
     s32 requestedDay;
 } CldDayChangeRequest;
 
-/* Shape payload read by cldShapeDraw; the list allocator owns the prefix. */
-typedef struct CldShapeEntry {
-    u8 pad00[4];
-    s32 tableIndex;
-    u8 pad08[0x20];
-    f32 position[4];
-} CldShapeEntry;
-
-typedef struct CldShapeNode {
-    u8 pad00[0xC];
-    struct CldShapeNode *link0C;
-    u8 pad10[4];
-    CldShapeEntry *entry;
-} CldShapeNode;
-
-typedef struct CldShapeList {
-    u8 pad00[8];
-    CldShapeNode *head;
-    u8 pad0C[4];
-    u16 count;
-} CldShapeList;
-
-typedef struct CldShapeWork {
-    CldShapeList *list;
-    f32 elapsed;
-    f32 scale;
-    s32 alpha;
-} CldShapeWork;
-
 #endif
