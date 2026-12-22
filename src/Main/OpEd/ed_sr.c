@@ -5,6 +5,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit ed_sr.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "scr_internal.h"
 #include "ed_scroll_internal.h"
@@ -50,7 +51,6 @@ extern char D_007964C0[];
 extern char D_00796340[];
 extern char D_0064F230[];
 extern void (*D_00887300[])(s32, s32);
-extern void (*D_00887304[])(s32, void *);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 
@@ -138,7 +138,7 @@ void edSrOverlayDraw(void) {
     u8 *base;
     s32 previousFogState;
 
-    D_00887304[0](0xE, &previousFogState);
+    rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &previousFogState);
     base = (u8 *)D_00887300;
     (*(void (**)(s32, s32))base)(0xE, 0);
     if (iGpffffb5b8 == NULL) {

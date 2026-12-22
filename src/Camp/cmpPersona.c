@@ -1,5 +1,6 @@
 #include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
+#include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit cmpPersona.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -102,6 +103,14 @@ typedef struct {
     u8 pad1CBC[8];
 } CmpPersonaWork;
 typedef char CmpPersonaWorkSize[sizeof(CmpPersonaWork) == 0x1CC4 ? 1 : -1];
+typedef char CmpPersonaGridEntrySize[sizeof(CmpPersonaGridEntry) == 0x14 ? 1 : -1];
+typedef char CmpPersonaMotionSize[sizeof(CmpPersonaMotion) == 0x30 ? 1 : -1];
+typedef char CmpPersonaPartyIdsOffset[MEMBER_OFFSET(CmpPersonaWork, partyIds) == 0x24 ? 1 : -1];
+typedef char CmpPersonaPrimaryGridOffset[MEMBER_OFFSET(CmpPersonaWork, primaryGrid) == 0x64 ? 1 : -1];
+typedef char CmpPersonaSecondaryGridOffset[MEMBER_OFFSET(CmpPersonaWork, secondaryGrid) == 0x9C4 ? 1 : -1];
+typedef char CmpPersonaMotionOffset[MEMBER_OFFSET(CmpPersonaWork, motion) == 0x1054 ? 1 : -1];
+typedef char CmpPersonaBackgroundCellsOffset[MEMBER_OFFSET(CmpPersonaWork, backgroundCells) == 0x1594 ? 1 : -1];
+typedef char CmpPersonaSpritesOffset[MEMBER_OFFSET(CmpPersonaWork, sprites) == 0x1C54 ? 1 : -1];
 
 /* Twenty-eight-byte transition records supply position, size, opacity and timing. */
 typedef struct {
@@ -196,7 +205,7 @@ void cmpPersonaMenuInit(u8* work) {
    ((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].duration = 10;
   }
  }
- menu->partyCount = datBuildMemberIdList((s16*)(work + 0x24));
+ menu->partyCount = datBuildMemberIdList((s16*)(work + MEMBER_OFFSET(CmpPersonaWork, partyIds)));
  resource0 = resourceFindByName((char*)D_005E5830);
  if (resource0 == 0) {
   kAssertFail(&D_005EB580[0], 0x199);
@@ -213,13 +222,13 @@ void cmpPersonaMenuInit(u8* work) {
   s16 i;
   for (i = 0; i < 23; i++) {
    if (i < 6) {
-    slot = (s32*)(work + i * 4 + 0x1C54);
+    slot = (s32*)(work + i * 4 + MEMBER_OFFSET(CmpPersonaWork, sprites));
     *slot = (s32)sdkSpriteNewNode((u32)resource0, D_005E9FB0[i]);
    } else if (i < 9) {
-    slot = (s32*)(work + i * 4 + 0x1C54);
+    slot = (s32*)(work + i * 4 + MEMBER_OFFSET(CmpPersonaWork, sprites));
     *slot = (s32)sdkSpriteNewNode((u32)resource2, D_005E9FB0[i]);
    } else {
-    slot = (s32*)(work + i * 4 + 0x1C54);
+    slot = (s32*)(work + i * 4 + MEMBER_OFFSET(CmpPersonaWork, sprites));
     *slot = (s32)sdkSpriteNewNode((u32)resource1, D_005E9FB0[i]);
    }
    if (*slot == 0) {
@@ -283,7 +292,7 @@ s32 cmpPersonaMenuUpdate(u8* work) {
     for (i = 0; i < 0x1C; i++) {
         p = (u8*)work + i * 0x30;
         v = ((CmpPersonaWork *)((u8*)work))->timer;
-        radarAnimateValue(p + 0x1054, v, 0);
+        radarAnimateValue(p + MEMBER_OFFSET(CmpPersonaWork, motion), v, 0);
         if (((CmpPersonaWork *)p)->motion[0].alpha != 0) {
             result = 0;
         }
@@ -377,7 +386,7 @@ void cmpPersonaMenuDraw(u8* work)
         /* Each grid row is a 20-byte cell addressed relative to the work base. */
         for (gridIndex = 0; gridIndex < 0x78; gridIndex++) {
             rowBase = work + gridIndex * 0x14;
-            gridCell = (CmpPersonaGridEntry *)(rowBase + 0x64);
+            gridCell = (CmpPersonaGridEntry *)(rowBase + MEMBER_OFFSET(CmpPersonaWork, primaryGrid));
             if (gridCell->kind >= 0) {
                 cellX = position.x + (f32)(((CmpPersonaWork *)rowBase)->primaryGrid[0].column * 44);
                 cellY = position.y + (f32)(((CmpPersonaWork *)rowBase)->primaryGrid[0].row * 37);
@@ -429,7 +438,7 @@ void cmpPersonaMenuDraw(u8* work)
         for (; nodeIndex < 0x54; nodeIndex++) {
             u8 cellAlpha;
             rowBase = work + nodeIndex * 0x14;
-            node = (CmpPersonaGridEntry *)(rowBase + 0x9C4);
+            node = (CmpPersonaGridEntry *)(rowBase + MEMBER_OFFSET(CmpPersonaWork, secondaryGrid));
             if (node->kind >= 0) {
                 cellX = position.x + (f32)(((CmpPersonaWork *)rowBase)->secondaryGrid[0].column * 44);
                 cellY = position.y + (f32)(((CmpPersonaWork *)rowBase)->secondaryGrid[0].row * 37);
@@ -584,13 +593,13 @@ void cmpPersonaMenuStepAnimations(u8* work) {
         menu->visible &= ~0x1000;
     }
     for (i = 0; i < 0x24; i++) {
-        radarAnimateValue(work + i * 0x30 + 0x1594, menu->pulseTimer, 0);
+        radarAnimateValue(work + i * 0x30 + MEMBER_OFFSET(CmpPersonaWork, backgroundCells), menu->pulseTimer, 0);
     }
     for (i = 0; i < 0x78; i++) {
-        datCommunityEntryStep(work + i * 0x14 + 0x64);
+        datCommunityEntryStep(work + i * 0x14 + MEMBER_OFFSET(CmpPersonaWork, primaryGrid));
     }
     for (i = 0; i < 0x54; i++) {
-        datCommunityEntryStep(work + i * 0x14 + 0x9C4);
+        datCommunityEntryStep(work + i * 0x14 + MEMBER_OFFSET(CmpPersonaWork, secondaryGrid));
     }
 }
 
@@ -872,7 +881,7 @@ void cmpPersonaMenuRelease(u8* work) {
     s32 i;
     s32* p;
     for (i = 0; i < 0x17; i++) {
-        p = (s32*)(base + i * 4 + 0x1C54);
+        p = (s32*)(base + i * 4 + MEMBER_OFFSET(CmpPersonaWork, sprites));
         if (*p != 0) {
             sdkSpriteFreeNode((void *)*p);
             *p = 0;

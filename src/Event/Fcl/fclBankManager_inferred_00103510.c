@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "kwln_task_internal.h"
 #include "kwln_view_internal.h"
@@ -203,7 +204,7 @@ void fclBankNoop(void) {}
 // Apply the base render states for a bank slot's sky layer.
 // FUN_001035A0
 void fclBankRenderStateBase(void) {
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     RpSkyRenderStateSet(2, 0x44);
     RpSkyRenderStateSet(3, 0x717FB);
 }

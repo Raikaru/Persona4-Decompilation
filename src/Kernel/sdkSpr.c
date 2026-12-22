@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdk_sprite_loader.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "rw_camera_internal.h"
 #include "h_cdvd.h"
@@ -89,7 +90,6 @@ extern RwMatrix *func_003e0680(RwMatrix *, const RwV3d *, f32, f32, RwOpCombineT
 extern RwV3d *func_003e42e0(RwV3d *, const RwV3d *, s32, const RwMatrix *);
 extern s32 func_003e0f40(RwMatrix *);
 extern void sdkSpriteTransformPoints(u8 *, u8 *);
-extern f32 D_008872F8[];
 extern u8 D_007130D8[];
 extern f32 fGpffff8084;
 extern f32 fGpffff8054, fGpffff8058, fGpffff805c, fGpffff8060;
@@ -763,7 +763,7 @@ void sdkSpriteDraw(u8 *sample, s32 setStates)
             RwRGBA color;
             u8 *record;
 
-            vertex->u.els.screen.z = D_008872F8[0] - ((SdkSpriteSample *)sample)->depth;
+            vertex->u.els.screen.z = rwGlobals.device.zBufferFar - ((SdkSpriteSample *)sample)->depth;
             vertex->u.els.reciprocalZ = reciprocalZ;
             vertex->u.els.u = uv[vertexIndex].x;
             vertex->u.els.v = uv[vertexIndex].y;
