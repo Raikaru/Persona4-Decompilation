@@ -2,31 +2,11 @@
 #define RW_GAME_DEVICE_INTERNAL_H
 
 #include "type.h"
+#include "rw/plcore/barenderstate.h"
+#include "rw_primitive_type_internal.h"
 
 /* Game-side view shared by the first-party primitive translation units. */
 typedef struct P4GameIm2DVertex RwIm2DVertex;
-
-typedef enum
-{
-    rwRENDERSTATETEXTURERASTER = 1,
-    rwRENDERSTATEZTESTENABLE = 6,
-    rwRENDERSTATESHADEMODE = 7,
-    rwRENDERSTATEZWRITEENABLE = 8,
-    rwRENDERSTATEVERTEXALPHAENABLE = 12,
-    rwRENDERSTATEFOGENABLE = 14,
-    rwRENDERSTATECULLMODE = 20,
-} RwRenderState;
-
-typedef enum
-{
-    rwPRIMTYPENAPRIMTYPE,
-    rwPRIMTYPELINELIST,
-    rwPRIMTYPEPOLYLINE,
-    rwPRIMTYPETRILIST,
-    rwPRIMTYPETRISTRIP,
-    rwPRIMTYPETRIFAN,
-    rwPRIMTYPEPOINTLIST,
-} RwPrimitiveType;
 
 typedef int (*RwRenderStateSetFunc)(RwRenderState renderState, void* val);
 typedef int (*RwRenderStateGetFunc)(RwRenderState renderState, void* val);

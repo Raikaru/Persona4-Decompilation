@@ -5,6 +5,7 @@
 #include "rw_types_internal.h"
 #include "rw_camera_internal.h"
 #include "rw/plcore/barenderstate.h"
+#include "rw_primitive_type_internal.h"
 
 typedef RwV3d BtlShuffleVec3;
 
@@ -18,16 +19,7 @@ typedef enum RwOpCombineType {
     rwOPCOMBINETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
 } BtlShuffleCombine;
 
-typedef enum RwPrimitiveType {
-    rwPRIMTYPENAPRIMTYPE = 0,
-    rwPRIMTYPELINELIST,
-    rwPRIMTYPEPOLYLINE,
-    rwPRIMTYPETRILIST,
-    rwPRIMTYPETRISTRIP,
-    rwPRIMTYPETRIFAN,
-    rwPRIMTYPEPOINTLIST,
-    rwPRIMITIVETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
-} BtlShufflePrimitive;
+typedef RwPrimitiveType BtlShufflePrimitive;
 
 typedef struct RwRGBAReal {
     f32 r, g, b, a;
