@@ -262,6 +262,12 @@ jobs:
               for row in data["results"]:
                   if row.get("name") == "cmmScriptSpawnHandle" or row["status"] not in {"MATCH", "ASM", "STUB", "NONMATCHING"}:
                       print({key: row[key] for key in ("name", "status", "object_size", "window", "normalized_diff") if key in row}, flush=True)
+                      if row.get("name") == "cmmScriptSpawnHandle" and row.get("addr") == "0024bb00":
+                          # verify.compare returns function-relative integer offsets, never byte values.
+                          offsets = row.get("first_diffs", [])
+                          if isinstance(offsets, list) and all(type(offset) is int and offset >= 0 for offset in offsets):
+                              print("Scoped cmmScriptSpawnHandle 0x0024BB00 first_diff_offsets:",
+                                    offsets[:16], flush=True)
           else:
               print("Scoped verifier did not produce a report", flush=True)
 
