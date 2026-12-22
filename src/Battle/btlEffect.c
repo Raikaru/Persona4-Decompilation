@@ -1,3 +1,4 @@
+#include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
 #include "h_cdvd_request_internal.h"
 #include "btl_effect_internal.h"
@@ -13,23 +14,7 @@ extern u16 btlSkillClassifyTargets(u8 *action, u8 *selection, u16 skillId, u32 r
 extern void scrSetReturnInt(s32 retVal);
 
 
-typedef struct BtlFormationWork {
-  u32 state;
-  u32 list;
-  u32 argument5;
-  u8 padding0c[4];
-  s32 sentinel;
-  u8 random;
-  u8 padding15[3];
-  u32 argument3;
-  u32 argument4;
-  u8 padding20[0x34];
-  u16 count;
-  u16 padding56;
-  u32 items;
-} BtlFormationWork;
 
-extern void btlFormationResetState(BtlFormationWork* work);
 extern void mdlEffectDestroyWithNodes(u32 effect);
 extern void mdlDestroyModelObject(u32 model);
 
@@ -96,7 +81,7 @@ void btlEffectResetEntry(u16 *node)
 {
     BtlEffectNode *nodeState = (BtlEffectNode *)(node);
   if (*(int *)&((BtlEffectNode *)(node))->formation != 0) {
-    btlFormationResetState((BtlFormationWork *)*(int *)&((BtlEffectNode *)(node))->formation);
+    btlFormationResetState((BtlAttachWork *)*(int *)&((BtlEffectNode *)(node))->formation);
     *(u32 *)&nodeState->formation = 0;
   }
   if (*(int *)&((BtlEffectNode *)(node))->effect != 0) {
@@ -132,7 +117,7 @@ u16 *btlEffectAllocEntry(int pool)
       entry = *(u16 * *)&((BtlEffectNodePool *)pool)->nodes[index];
       entryState = (BtlEffectNode *)(entry);
       if (*(int *)&((BtlEffectNode *)(entry))->formation != 0) {
-        btlFormationResetState((BtlFormationWork *)*(int *)&((BtlEffectNode *)(entry))->formation);
+        btlFormationResetState((BtlAttachWork *)*(int *)&((BtlEffectNode *)(entry))->formation);
         *(u32 *)&entryState->formation = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->effect != 0) {
@@ -170,7 +155,7 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
   while (index < 0x30) {
     if (*(u16 * *)&((BtlEffectNodePool *)pool)->nodes[index] == entry) {
       if (*(int *)&((BtlEffectNode *)(entry))->formation != 0) {
-        btlFormationResetState((BtlFormationWork *)*(int *)&((BtlEffectNode *)(entry))->formation);
+        btlFormationResetState((BtlAttachWork *)*(int *)&((BtlEffectNode *)(entry))->formation);
         *(u32 *)&entryState->formation = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->effect != 0) {

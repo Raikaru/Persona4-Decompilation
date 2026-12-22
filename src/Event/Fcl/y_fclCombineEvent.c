@@ -1,3 +1,4 @@
+#include "fcl_combine_event_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -18,12 +19,6 @@ typedef struct FclCombineEventScene {
     s32 readerTask;
 } FclCombineEventScene;
 
-typedef struct FclCombineEventWork {
-    s8 state;
-    u8 pad01[0xF];
-    s8 mode;
-    u8 pad11[3];
-} FclCombineEventWork;
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern u8 D_0064A400[];
@@ -31,8 +26,6 @@ extern u8 D_0064A420[];
 extern u8 D_0064A440[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
-extern s32 fclCombineEventTaskUpdate(u8 *task);
-extern void fclCombineEventTaskDestroy(u8 *task);
 extern s32 fclCombineEventGate(u8 *task);
 extern s32 fclCombineEventSceneUpdate(u8 *task);
 extern s32 evtGetEventFrame(void);
@@ -49,17 +42,17 @@ extern s32 evtCreateEventTask(s32 a, s32 b, s32 c); /* lint: allow H011 -- calle
 extern void fieldSceneUnload(void);
 
 
-/* Register the combine-event controller and store its signed mode byte. */
+/* Register the combine-event controller and store its signed event index. */
 // FUN_0033DC90
-void fclCombineEventTaskCreate(u8 *parentTask, s8 mode)
+void fclCombineEventTaskCreate(u8 *parentTask, s8 eventIndex)
 {
     FclCombineEventWork *work;
 
     chkmemAllocSiteTag(D_0064A400, 0xAF);
-    work = D_008873F4[0](1, 0x14, 0x40000);
+    work = D_008873F4[0](1, sizeof(FclCombineEventWork), 0x40000);
     (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A420), 0xF, 0, 0, fclCombineEventTaskUpdate, fclCombineEventTaskDestroy, (u8 *)(work));
     work->state = 0;
-    work->mode = mode;
+    work->eventIndex = eventIndex;
 }
 
 

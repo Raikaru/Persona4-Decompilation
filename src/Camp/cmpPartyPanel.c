@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
@@ -36,7 +37,6 @@ extern u8 D_0064E2C0[];
 extern u8 D_00794960[];
 extern f32 D_008872F8[];
 extern void (*D_00887300[])(u32, u32);
-extern s32 (*D_00887310[])(s32, void*, s32);
 extern u8 D_0064E290[];
 extern u8 D_0064E2E0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -166,7 +166,7 @@ void cmpPartyPanelDrawGauge(f32 originX, f32 originY, f32 fillRatio) {
     *(s32 *)&packet.vertices[3].color.a = 0x437F0000;
     packet.vertices[3].recipZ = reciprocalDepth;
     D_00887300[0](1, 0);
-    D_00887310[0](4, &packet, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&packet, 4);
 }
 
 

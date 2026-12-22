@@ -1,3 +1,4 @@
+#include "field_step_board_internal.h"
 #include "scene_resource_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 
@@ -39,7 +40,6 @@ extern u8 D_007EF9B0[];
 extern s32 FldMap_IsCurrentInEitherBand(void);
 extern s32 FldStepGetScriptData(void);
 extern s32 FldStepGetScriptSize(void);
-extern void fldStepSaveBoard(s32);
 extern s32 scrStartProcedureChecked(s32, s32, s32, s32);
 extern u16 D_008C024E[];
 extern void FldPanel2dSetState(s32, s32);

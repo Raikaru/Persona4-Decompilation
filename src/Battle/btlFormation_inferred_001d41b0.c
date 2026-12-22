@@ -1,3 +1,4 @@
+#include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
@@ -85,14 +86,14 @@ u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 
     offset = (u16)tableIndex * 0x314;
     base = (u32)table;
     /* The table consists of 0x314-byte records; only its count is known here. */
-    size = ((BtlFormationResourceBlock *)(u8 *)(((s32)offset) + ((s32)base)))->entryCount * 4 + 0x68;
+    size = ((BtlFormationResourceBlock *)(u8 *)(((s32)offset) + ((s32)base)))->entryCount * 4 + (s32)sizeof(BtlAttachWork);
     chkmemAllocSiteTag(D_00609498, 0x51);
     result = jtbl_008873E8[0](size, 0x40000);
     memset(result, 0, size);
     ((BtlAttachWork *)result)->owner = table;
     ((BtlAttachWork *)result)->table = table + offset + 8;
     ((BtlAttachWork *)result)->count = ((BtlAttachTable *)MEMBER(u8 *, result, BtlAttachWork, table))->count;
-    ((BtlAttachWork *)result)->handles = (u8 **)(result + 0x68);
+    ((BtlAttachWork *)result)->handles = (u8 **)(result + sizeof(BtlAttachWork));
     ((BtlAttachWork *)result)->color = -1;
     ((BtlAttachWork *)result)->unit = (u8 *)unitAddress;
     ((BtlAttachWork *)result)->target = (u8 *)target;

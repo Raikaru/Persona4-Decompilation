@@ -144,6 +144,8 @@ typedef struct {
     union { void *texture; s32 handle; } footer;
 } CmpSkillWork;
 typedef char CmpSkillWorkSize[sizeof(CmpSkillWork) == 0x1338 ? 1 : -1];
+typedef char CmpSkillAnimationSize[sizeof(CmpSkillAnimation) == 0x30 ? 1 : -1];
+typedef char CmpSkillSlotSize[sizeof(((CmpSkillWork *)0)->skills[0]) == 0xC ? 1 : -1];
 typedef char CmpSkillWorkSkillsOffset[MEMBER_OFFSET(CmpSkillWork, skills) == 0x100 ? 1 : -1];
 
 /* Mode tables contain 38 records of 0x1C bytes. */
@@ -153,6 +155,7 @@ typedef struct {
     u8 pad11[3];
     s32 startFrame, endFrame;
 } CmpSkillLayoutRow;
+typedef char CmpSkillLayoutRowSize[sizeof(CmpSkillLayoutRow) == 0x1C ? 1 : -1];
 
 /* measured: the signed 16-bit bitfield keeps retail's sign-extending narrowing, and the s32 loop
  * counters keep its saved-register allocation. */
@@ -178,7 +181,7 @@ void cmpSkillMenuInit(u8 *work)
         s32 half : 16;
     } narrow;
 
-    memset(work, 0, 0x1338);
+    memset(work, 0, (s32)sizeof(CmpSkillWork));
     *(s32 *)&((CmpSkillWork *)work)->x = 0;
     *(s32 *)&((CmpSkillWork *)work)->y = 0;
     *work = 0xFF;
@@ -189,8 +192,8 @@ void cmpSkillMenuInit(u8 *work)
     }
 
     for (motionIndex = 0; motionIndex < 0x26; motionIndex++) {
-        src = D_005EBA00 + motionIndex * 0x1C;
-        dst = work + motionIndex * 0x30;
+        src = D_005EBA00 + motionIndex * (s32)sizeof(CmpSkillLayoutRow);
+        dst = work + motionIndex * (s32)sizeof(CmpSkillAnimation);
         ((CmpSkillWork *)dst)->animation[0].x = ((CmpSkillLayoutRow *)src)->x;
         ((CmpSkillWork *)dst)->animation[0].y = ((CmpSkillLayoutRow *)src)->y;
         ((CmpSkillWork *)dst)->animation[0].alpha = ((CmpSkillLayoutRow *)src)->alpha;
@@ -201,7 +204,7 @@ void cmpSkillMenuInit(u8 *work)
     }
 
     for (decorationIndex = 0; decorationIndex < 0x1C; decorationIndex++) {
-        dst = work + decorationIndex * 0x30;
+        dst = work + decorationIndex * (s32)sizeof(CmpSkillAnimation);
         *(s32 *)&((CmpSkillWork *)dst)->animation[38].x = 0;
         *(s32 *)&((CmpSkillWork *)dst)->animation[38].y = 0;
         ((CmpSkillWork *)dst)->animation[38].alpha = 0;
@@ -230,7 +233,7 @@ void cmpSkillMenuInit(u8 *work)
 loop4_body:
     narrow.half = tabIndex;
     narrowTabIndex = narrow.half;
-    dst = work + narrowTabIndex * 0x30;
+    dst = work + narrowTabIndex * (s32)sizeof(CmpSkillAnimation);
     *(s32 *)&((CmpSkillWork *)dst)->animation[66].x = 0;
     *(s32 *)&((CmpSkillWork *)dst)->animation[66].sourceX = 0;
     *(s32 *)&((CmpSkillWork *)dst)->animation[66].targetY = 0;
@@ -352,7 +355,7 @@ void cmpSkillBuildAbilityList(void *work)
             if (personaAddress != 0) {
                 datPersonaSetLeadSlot((s16)queryIndex);
                 for (skillSlot = 0; skillSlot < 8; skillSlot++) {
-                    outerEntry = workBytes + skillCount * 12;
+                    outerEntry = workBytes + skillCount * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
                     if (datPersonaFillSkillCostRow(1, (struct DatPersonaRecord *)personaAddress, skillSlot, outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)) != 0) {
                         ((CmpSkillWork *)outerEntry)->skills[0].fields.personaSlot = (s16)queryIndex;
                         skillCount++;
@@ -363,7 +366,7 @@ void cmpSkillBuildAbilityList(void *work)
     } else {
         personaAddress = (s32)datPersonaGetRecord((u16)memberId);
         for (queryIndex = 0; queryIndex < 8; queryIndex++) {
-            outerEntry = workBytes + skillCount * 12;
+            outerEntry = workBytes + skillCount * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
             if (datPersonaFillSkillCostRow(memberId, (struct DatPersonaRecord *)personaAddress, queryIndex, outerEntry + MEMBER_OFFSET(CmpSkillWork, skills)) != 0) {
                 ((CmpSkillWork *)outerEntry)->skills[0].fields.personaSlot = -1;
                 skillCount++;
@@ -371,10 +374,10 @@ void cmpSkillBuildAbilityList(void *work)
         }
     }
     for (duplicateOuterIndex = 0; duplicateOuterIndex < skillCount; duplicateOuterIndex++) {
-        outerEntry = workBytes + duplicateOuterIndex * 12;
+        outerEntry = workBytes + duplicateOuterIndex * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
         currentSkill = ((CmpSkillWork *)outerEntry)->skills[0].fields.skillId;
         for (duplicateInnerIndex = duplicateOuterIndex + 1; duplicateInnerIndex < skillCount; duplicateInnerIndex++) {
-            candidateEntry = workBytes + duplicateInnerIndex * 12;
+            candidateEntry = workBytes + duplicateInnerIndex * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
             candidateSkillPtr = (u16 *)(candidateEntry + MEMBER_OFFSET(CmpSkillWork, skills[0].fields.skillId));
             candidateSkill = *candidateSkillPtr;
             if (currentSkill == candidateSkill) {
@@ -397,7 +400,7 @@ void cmpSkillBuildAbilityList(void *work)
                     }
                 }
                 skillCount--;
-                lastEntry = workBytes + skillCount * 12;
+                lastEntry = workBytes + skillCount * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
                 ((CmpSkillWork *)candidateEntry)->skills[0].fields = ((CmpSkillWork *)lastEntry)->skills[0].fields;
                 duplicateInnerIndex--;
                 *(s32 *)&((CmpSkillWork *)lastEntry)->skills[0].fields.hpCostBits = 0;
@@ -410,13 +413,13 @@ void cmpSkillBuildAbilityList(void *work)
     menu->skillCount = (s16)skillCount;
     for (sortOuterIndex = 0; sortOuterIndex < skillCount; sortOuterIndex++) {
         u8 *outer;
-        outer = workBytes + sortOuterIndex * 12;
+        outer = workBytes + sortOuterIndex * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
         outerTmp = ((CmpSkillWork *)outer)->skills[0].fields;
         for (sortInnerIndex = sortOuterIndex + 1; sortInnerIndex < skillCount; sortInnerIndex++) {
             u8 *inner;
             CmpSkillRecord *ip;
 
-            inner = workBytes + sortInnerIndex * 12;
+            inner = workBytes + sortInnerIndex * (s32)sizeof(((CmpSkillWork *)0)->skills[0]);
             ip = (CmpSkillRecord *)(inner + MEMBER_OFFSET(CmpSkillWork, skills));
             innerTmp = ((CmpSkillWork *)inner)->skills[0].fields;
             if (innerTmp.skillId >= 0xC0 && innerTmp.skillId < 0x100) {
@@ -485,7 +488,7 @@ s32 cmpSkillMenuUpdate(u8 *work)
         menu->frame = frame + 1;
     }
     for (i = 0; i < 0x26; i++) {
-        rowBase = work + i * 0x30;
+        rowBase = work + i * (s32)sizeof(CmpSkillAnimation);
         frame = menu->frame;
         radarAnimateValue(rowBase + 0x584, frame, 0);
         if (((CmpSkillWork *)(rowBase))->animation[0].alpha != 0) {
@@ -566,7 +569,7 @@ void cmpSkillMenuDraw(u8 *work)
             u8 *animation;
             CmpSkillDecoration *layout;
             layout = (CmpSkillDecoration *)D_005ED790 + rowIndex;
-            animation = work + rowIndex * 0x30;
+            animation = work + rowIndex * (s32)sizeof(CmpSkillAnimation);
             offset = originX + ((CmpSkillWork *)animation)->animation[38].x;
             position.x = offset + layout->x;
             offset = originY + ((CmpSkillWork *)animation)->animation[38].y;
@@ -709,37 +712,37 @@ void cmpSkillMenuDraw(u8 *work)
                     CmpSkillColor *paletteColor;
                     paletteColor = (void *)D_0064B2E4;
                     iconColor = (void *)D_0064B2E0;
-                    position.x = 255.0f + (originX + ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].x);
-                    value = 0.0f + (originY + ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].y) + 34.0f * (f32)rowIndex;
+                    position.x = 255.0f + (originX + ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].x);
+                    value = 0.0f + (originY + ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].y) + 34.0f * (f32)rowIndex;
                     position.y = 21.0f + value;
-                    value = (f32)((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].alpha;
+                    value = (f32)((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].alpha;
                     value = value * opacity;
                     spriteAlpha = (u8)value;
                     rowSprite = menu->sprites[0];
                     sdkSpriteDrawSized(rowSprite, position.x, position.y, 0.0f, paletteColor->red, paletteColor->green,
-                                  paletteColor->blue, spriteAlpha, 0x1000, ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].scaleY,
+                                  paletteColor->blue, spriteAlpha, 0x1000, ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].scaleY,
                                   0, 0.0f, 0);
                 }
-                payloadIndex = cmpSkillElementLabelId(((CmpSkillWork *)(work + (menu->scrollRow + rowIndex) * 0xC))->skills[0].fields.skillId);
+                payloadIndex = cmpSkillElementLabelId(((CmpSkillWork *)(work + (menu->scrollRow + rowIndex) * (s32)sizeof(((CmpSkillWork *)0)->skills[0])))->skills[0].fields.skillId);
                 if (payloadIndex > 0) {
                     u8 *skillIconSprite;
                     skillIconSprite = (u8 *)((CmpSkillWork *)(work + payloadIndex * 4))->sprites[0];
-                    position.x = 258.0f + (originX + ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].x);
-                    value = 0.0f + (originY + ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].y) + 34.0f * (f32)rowIndex;
+                    position.x = 258.0f + (originX + ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].x);
+                    value = 0.0f + (originY + ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].y) + 34.0f * (f32)rowIndex;
                     position.y = 23.0f + value;
-                    value = (f32)((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].alpha;
+                    value = (f32)((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].alpha;
                     value = value * opacity;
                     spriteAlpha = (u8)value;
                     sdkSpriteDrawSized(skillIconSprite, position.x, position.y, 0.0f, iconColor->red, iconColor->green,
-                                  iconColor->blue, spriteAlpha, 0x1000, ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[18].scaleY, 0,
+                                  iconColor->blue, spriteAlpha, 0x1000, ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[18].scaleY, 0,
                                   0.0f, 0);
                 }
-                position.x = 300.0f + (originX + ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[10].x);
-                offset = ((CmpSkillWork *)(work + rowIndex * 0x30))->animation[10].y;
+                position.x = 300.0f + (originX + ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[10].x);
+                offset = ((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[10].y;
                 value = 0.0f + originY + 34.0f * (f32)rowIndex;
                 value = operandOrderAddFloat(offset, value);
                 position.y = 21.0f + value;
-                value = (f32)((CmpSkillWork *)(work + rowIndex * 0x30))->animation[10].alpha;
+                value = (f32)((CmpSkillWork *)(work + rowIndex * (s32)sizeof(CmpSkillAnimation)))->animation[10].alpha;
                 value = value * opacity;
                 spriteAlpha = (u8)value;
                 datRecordClearHeader(&descriptor.kind);
@@ -750,7 +753,7 @@ void cmpSkillMenuDraw(u8 *work)
                     descriptor.style = 2;
                 }
                 payloadIndex = (s32)menu->scrollRow + rowIndex;
-                descriptor.payload = ((CmpSkillWork *)(work + payloadIndex * 0xC))->skills[0].copy;
+                descriptor.payload = ((CmpSkillWork *)(work + payloadIndex * (s32)sizeof(((CmpSkillWork *)0)->skills[0])))->skills[0].copy;
                 datEntryDrawByKind(position, spriteAlpha, &descriptor.kind, 1, 0.0f);
             }
         }
@@ -854,12 +857,12 @@ void cmpSkillStepDecorations(void *work)
                 }
                 alphaPtr = &((CmpSkillWork *)row)->animation[38].alpha;
                 if (*alphaPtr != 0) {
-                    rowBase = (u8 *)work + i * 0x30;
+                    rowBase = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation);
                     ((CmpSkillWork *)rowBase)->animation[38].sourceX = ((CmpSkillWork *)rowBase)->animation[38].targetX;
                     ((CmpSkillWork *)rowBase)->animation[38].sourceY = ((CmpSkillWork *)rowBase)->animation[38].targetY;
                     *durationPtr = 0x10;
                 } else {
-                    rowBase = (u8 *)work + i * 0x30;
+                    rowBase = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation);
                     x = &((CmpSkillWork *)rowBase)->animation[38].sourceX;
                     random = (u32)RpRandom() % 0x28 - 0x14;
                     *x = (f32)random;
@@ -870,7 +873,7 @@ void cmpSkillStepDecorations(void *work)
                     ((CmpSkillWork *)rowBase)->animation[38].targetY = *y;
                     *durationPtr = 8;
                 }
-                rowBase = (u8 *)work + i * 0x30;
+                rowBase = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation);
                 ((CmpSkillWork *)rowBase)->animation[38].targetAlpha = ((CmpSkillWork *)rowBase)->animation[38].sourceAlpha;
                 ((CmpSkillWork *)rowBase)->animation[38].sourceAlpha = *alphaPtr;
             } else {
@@ -911,7 +914,7 @@ void cmpSkillStepDecorations(void *work)
                     *(s16 *)&((CmpSkillWork *)row)->animation[38].targetScaleY = maximumScale;
                     *durationPtr = 8;
                 }
-                rowBase = (u8 *)work + i * 0x30;
+                rowBase = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation);
                 ((CmpSkillWork *)rowBase)->animation[38].targetAlpha = ((CmpSkillWork *)rowBase)->animation[38].sourceAlpha;
                 ((CmpSkillWork *)rowBase)->animation[38].sourceAlpha = *alphaPtr;
             }
@@ -940,7 +943,7 @@ void cmpSkillStepScrollRows(void *work)
         ((CmpSkillWork *)((u8 *)work))->scrollFrame = frame + 1;
     }
     for (i = 0; i < 2; i++) {
-        motion = (u8 *)work + i * 0x30 + 0x11E4;
+        motion = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation) + MEMBER_OFFSET(CmpSkillWork, animation[66]);
         radarAnimateValue(motion, ((CmpSkillWork *)((u8 *)work))->scrollFrame, 0);
     }
 }
@@ -966,7 +969,7 @@ s32 cmpSkillSetMode(u8 *work, s32 mode)
         return 0;
     }
     for (i = 0; i < 0x26; i++) {
-        rowBase = work + i * 0x30;
+        rowBase = work + i * (s32)sizeof(CmpSkillAnimation);
         ((CmpSkillWork *)(rowBase))->animation[0].sourceX = ((CmpSkillWork *)(rowBase))->animation[0].x;
         ((CmpSkillWork *)(rowBase))->animation[0].sourceY = ((CmpSkillWork *)(rowBase))->animation[0].y;
         ((CmpSkillWork *)(rowBase))->animation[0].sourceScaleX = ((CmpSkillWork *)(rowBase))->animation[0].scaleX;
@@ -1037,8 +1040,8 @@ s32 cmpSkillSetMode(u8 *work, s32 mode)
     }
     if (table != 0) {
         for (j = 0; j < 0x26; j++) {
-            src = table + j * 0x1C;
-            rowBase = work + j * 0x30;
+            src = table + j * (s32)sizeof(CmpSkillLayoutRow);
+            rowBase = work + j * (s32)sizeof(CmpSkillAnimation);
             ((CmpSkillWork *)(rowBase))->animation[0].targetX = ((CmpSkillLayoutRow *)(src))->x;
             ((CmpSkillWork *)(rowBase))->animation[0].targetY = ((CmpSkillLayoutRow *)(src))->y;
             ((CmpSkillWork *)(rowBase))->animation[0].targetAlpha = ((CmpSkillLayoutRow *)(src))->alpha;
@@ -1062,7 +1065,7 @@ void cmpSkillSetPartyCursorMotion(u8 *work)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        u8 *rowBase = work + i * 0x30;
+        u8 *rowBase = work + i * (s32)sizeof(CmpSkillAnimation);
         ((CmpSkillWork *)rowBase)->animation[1].sourceX = ((CmpSkillWork *)rowBase)->animation[1].x;
         ((CmpSkillWork *)rowBase)->animation[1].sourceY = ((CmpSkillWork *)rowBase)->animation[1].y;
         ((CmpSkillWork *)rowBase)->animation[1].sourceAlpha = ((CmpSkillWork *)rowBase)->animation[1].alpha;
@@ -1118,7 +1121,7 @@ void cmpSkillSetScrollCursorMotion(u8 *work)
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        u8 *rowBase = work + i * 0x30;
+        u8 *rowBase = work + i * (s32)sizeof(CmpSkillAnimation);
         ((CmpSkillWork *)rowBase)->animation[24].sourceX = ((CmpSkillWork *)rowBase)->animation[24].x;
         ((CmpSkillWork *)rowBase)->animation[24].sourceY = ((CmpSkillWork *)rowBase)->animation[24].y;
         ((CmpSkillWork *)rowBase)->animation[24].sourceAlpha = ((CmpSkillWork *)rowBase)->animation[24].alpha;
@@ -1144,7 +1147,7 @@ void cmpSkillRandomizeCellMotions(void *work)
     s32 i;
     for (i = 0; i < 6; i++) {
         if (!(RpRandom() & 1)) {
-            u8 *rowBase = (u8 *)work + i * 0x30;
+            u8 *rowBase = (u8 *)work + i * (s32)sizeof(CmpSkillAnimation);
             *(s16 *)&((CmpSkillWork *)rowBase)->animation[38].targetScaleX = 0xFA;
             *(s16 *)&((CmpSkillWork *)rowBase)->animation[38].targetScaleY = 0x190;
             *(u32 *)&((CmpSkillWork *)rowBase)->animation[38].sourceX = 0xC1F00000;

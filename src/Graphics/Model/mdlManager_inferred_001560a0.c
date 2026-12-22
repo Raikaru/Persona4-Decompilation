@@ -1,3 +1,4 @@
+#include "field_step_board_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "h_cdvd.h"
 #include "byte_address_internal.h"
@@ -109,6 +110,10 @@ typedef struct FldStepSavedTables {
     u8 activeCounts[20];
     u8 bandValues[20];
 } FldStepSavedTables;
+typedef char FldSavedCellSizeCheck[sizeof(FldSavedCell) == 8 ? 1 : -1];
+typedef char FldSavedEncounterSizeCheck[sizeof(FldSavedEncounter) == 8 ? 1 : -1];
+typedef char FldStepSavedTablesSizeCheck[sizeof(FldStepSavedTables) == 0xF8FC ? 1 : -1];
+typedef char FldEncounterSlotSizeCheck[sizeof(FldEncounterSlot) == 0x168 ? 1 : -1];
 typedef struct FldUnitVisibilityState {
     u8 unk00[0x48];
     s32 active;
@@ -2451,9 +2456,9 @@ s32 FldStepNotAtBoundary(void) {
 // Clear the step table and fill the two index tables with 0xFF.
 // FUN_0015A630
 void FldStepResetTables(void) {
-    memset(D_007D3E10, 0, 0xF8FC);
-    memset(D_007E36E4, 0xFF, 0x14);
-    memset(D_007E36F8, 0xFF, 0x14);
+    memset(D_007D3E10, 0, sizeof(FldStepSavedTables));
+    memset(D_007E36E4, 0xFF, sizeof(((FldStepSavedTables *)0)->activeCounts));
+    memset(D_007E36F8, 0xFF, sizeof(((FldStepSavedTables *)0)->bandValues));
 }
 
 // Return the step table address.
@@ -2466,7 +2471,7 @@ u8 *FldStepTable(void)
 // FUN_0015A6A0
 s32 FldStepTableSize(void)
 {
-    return 0xF8FC;
+    return (s32)sizeof(FldStepSavedTables);
 }
 
 /* The saved-board and file-loader run uses conditional rebuilding. */
@@ -2565,19 +2570,19 @@ threshold_done:
         goto copy_outer_test;
 copy_outer_body:
         columnIndex = 0;
-        sourceRow = rowIndex * 0x100;
+        sourceRow = rowIndex * (s32)sizeof(((FldFrame *)0)->cells[0]);
         goto copy_inner_test;
 copy_inner_body:
-        sourceColumn = columnIndex * 0x10;
-        destCell = (u8 *)D_007D3E10 + mapIndex * 0xC00 + (rowIndex * 0x80) + (columnIndex * 8);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].occupied = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x54);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].flags = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x55);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].type = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x58);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].kind = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x59);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].shapeX = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x5A);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].shapeZ = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x5B);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].exits = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x5E);
-        ((FldStepSavedTables *)destCell)->grids[0][0][0].attributes = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + 0x5F);
+        sourceColumn = columnIndex * (s32)sizeof(FldFrameCell);
+        destCell = (u8 *)D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->grids[0]) + (rowIndex * (s32)sizeof(((FldStepSavedTables *)0)->grids[0][0])) + (columnIndex * (s32)sizeof(FldSavedCell));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].occupied = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].occupied));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].flags = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].flags));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].type = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].type));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].kind = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].kind));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].shapeX = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].shapeX));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].shapeZ = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].shapeZ));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].exits = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].exits));
+        ((FldStepSavedTables *)destCell)->grids[0][0][0].attributes = (u8) * ((u8 *)MT_Scene_GetFrameState() + sourceRow + sourceColumn + MEMBER_OFFSET(FldFrame, cells[0][0].unk0B));
         columnIndex++;
 copy_inner_test:
         if (columnIndex < 0x10) {
@@ -2591,16 +2596,16 @@ copy_outer_test:
         return 1;
     }
 
-    memcpy(D_007D3E10 + mapIndex * 0x30 + 0xF014, smapRevealTablePtr(), 0x30);
+    memcpy(D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->revealMasks[0]) + MEMBER_OFFSET(FldStepSavedTables, revealMasks), smapRevealTablePtr(), (s32)sizeof(((FldStepSavedTables *)0)->revealMasks[0]));
 
     slotIndex = 0;
     goto slot_test;
 slot_body:
-    slot = D_007E80A0 + slotIndex * 0x168;
+    slot = D_007E80A0 + slotIndex * (s32)sizeof(FldEncounterSlot);
     if (((FldEncounterSlot *)slot)->active == 0) {
-        ((FldStepSavedTables *)(D_007D3E10 + mapIndex * 0x40 + slotIndex * 8))->encounters[0][0].active = 0;
+        ((FldStepSavedTables *)(D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->encounters[0]) + slotIndex * (s32)sizeof(FldSavedEncounter)))->encounters[0][0].active = 0;
     } else {
-        slotEntry = (u8 *)(D_007D3E10 + mapIndex * 0x40 + slotIndex * 8);
+        slotEntry = (u8 *)(D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->encounters[0]) + slotIndex * (s32)sizeof(FldSavedEncounter));
         ((FldStepSavedTables *)slotEntry)->encounters[0][0].active = 1;
         ((FldStepSavedTables *)slotEntry)->encounters[0][0].mode = (s8)(((FldEncounterSlot *)slot)->mode != 0);
         ((FldStepSavedTables *)slotEntry)->encounters[0][0].id = ((FldEncounterSlot *)slot)->id;
@@ -2656,8 +2661,8 @@ done:
         work += column << 4;
         /* D_007D3E2B is the first saved-cell attribute byte; the row offset is added separately
          * from the column index. */
-        ((u8 *)(D_007D3E2B + mapIndex * 0xC00 +
-                (row << 7)))[column << 3] = ((FldFrameCell *)(work + 0x54))->unk0B;
+        ((u8 *)(D_007D3E2B + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->grids[0]) +
+                (row << 7)))[column << 3] = ((FldFrameCell *)(work + MEMBER_OFFSET(FldFrame, cells)))->unk0B;
         return 1;
     }
     kAssertFail(D_005F05E8, 0x8ED);
@@ -2716,7 +2721,7 @@ threshold_done:
     if (mapIndex >= 0x14) {
         kAssertFail(D_005F05E8, 0x906);
     }
-    memset(D_007E80A0, 0, 0xB40);
+    memset(D_007E80A0, 0, 8 * sizeof(FldEncounterSlot));
     iGpffffb2e4 = 0;
     smapClearRevealTable();
     if (D_007D3E10[mapIndex] != 1) {
@@ -2727,33 +2732,33 @@ threshold_done:
     }
 
     rowIndex = 0;
-    sourceBase = D_007D3E10 + mapIndex * 0xC00;
+    sourceBase = D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->grids[0]);
     goto copy_outer_test;
 copy_outer_body:
     columnIndex = 0;
-    sourceRow = sourceBase + rowIndex * 0x80;
-    destRow = rowIndex * 0x100;
+    sourceRow = sourceBase + rowIndex * (s32)sizeof(((FldStepSavedTables *)0)->grids[0][0]);
+    destRow = rowIndex * (s32)sizeof(((FldFrame *)0)->cells[0]);
     goto copy_inner_test;
 copy_inner_body:
-    sourceCell = sourceRow + columnIndex * 8;
-    destColumn = columnIndex * 0x10;
+    sourceCell = sourceRow + columnIndex * (s32)sizeof(FldSavedCell);
+    destColumn = columnIndex * (s32)sizeof(FldFrameCell);
 
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].occupied;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->occupied = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->occupied = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].flags;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->flags = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->flags = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].type;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->type = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->type = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].kind;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->kind = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->kind = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].shapeX;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->shapeX = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->shapeX = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].shapeZ;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->shapeZ = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->shapeZ = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].exits;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->exits = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->exits = value;
     value = ((FldStepSavedTables *)sourceCell)->grids[0][0][0].attributes;
-    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->unk0B = value;
+    ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->unk0B = value;
 
     columnIndex++;
 copy_inner_test:
@@ -2767,28 +2772,28 @@ copy_outer_test:
     }
 
     memcpy(smapRevealTablePtr(),
-                  D_007D3E10 + mapIndex * 0x30 + 0xF014, 0x30);
+                  D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->revealMasks[0]) + MEMBER_OFFSET(FldStepSavedTables, revealMasks), (s32)sizeof(((FldStepSavedTables *)0)->revealMasks[0]));
 
     scanRow = 0;
     goto scan_outer_test;
 scan_outer_body:
     scanColumn = 0;
-    destRow = scanRow * 0x100;
+    destRow = scanRow * (s32)sizeof(((FldFrame *)0)->cells[0]);
     goto scan_inner_test;
 scan_inner_body:
-    destColumn = scanColumn * 0x10;
-    if ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->occupied == 1) &&
-        ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->flags & 0xF) != 0)) {
-        if (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->type == 6) {
+    destColumn = scanColumn * (s32)sizeof(FldFrameCell);
+    if ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->occupied == 1) &&
+        ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->flags & 0xF) != 0)) {
+        if (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->type == 6) {
             ((FldFrame *)MT_Scene_GetFrameState())->spawnColumn = (u8)scanColumn;
             ((FldFrame *)MT_Scene_GetFrameState())->spawnRow = (u8)scanRow;
         }
-        if ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->type == 0xA) ||
-            (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->type == 0xC) ||
-            (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->type == 0xE)) {
+        if ((((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->type == 0xA) ||
+            (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->type == 0xC) ||
+            (((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->type == 0xE)) {
             ((FldFrame *)MT_Scene_GetFrameState())->cellPick[0] = (u8)scanColumn;
             ((FldFrame *)MT_Scene_GetFrameState())->cellPick[1] = (u8)scanRow;
-            value = ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + 0x54))->kind;
+            value = ((FldFrameCell *)((u8 *)(((u32)destRow) + ((u32)MT_Scene_GetFrameState())) + destColumn + MEMBER_OFFSET(FldFrame, cells)))->kind;
             ((FldFrame *)MT_Scene_GetFrameState())->unk48[1] = value;
         }
     }
@@ -2804,16 +2809,16 @@ scan_outer_test:
     }
 
     slotIndex = 0;
-    sourceBase = D_007D3E10 + mapIndex * 0x40;
+    sourceBase = D_007D3E10 + mapIndex * (s32)sizeof(((FldStepSavedTables *)0)->encounters[0]);
     goto slots_test;
 slots_body:
-    slotSource = (s32 *)(sourceBase + slotIndex * 8);
+    slotSource = (s32 *)(sourceBase + slotIndex * (s32)sizeof(FldSavedEncounter));
     if (((FldStepSavedTables *)slotSource)->encounters[0][0].active != 0) {
-        dest = D_007E80A0 + slotIndex * 0x168;
+        dest = D_007E80A0 + slotIndex * (s32)sizeof(FldEncounterSlot);
         ((FldEncounterSlot *)dest)->active = 1;
         ((FldEncounterSlot *)dest)->mode = ((FldStepSavedTables *)slotSource)->encounters[0][0].mode;
         ((FldEncounterSlot *)dest)->id = ((FldStepSavedTables *)slotSource)->encounters[0][0].id;
-        slotSource = (s32 *)((u8 *)slotSource + 0xF3D8);
+        slotSource = (s32 *)((u8 *)slotSource + MEMBER_OFFSET(FldStepSavedTables, encounters[0][0].recordKind));
         mode = *slotSource;
         if (mode == 0) {
             if (D_00764334 == NULL) {
