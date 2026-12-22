@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 /* Whole-file translation unit: src/Main/gameSequence.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
@@ -7,7 +8,6 @@ extern void poolSetAllocationSite(const void *allocationFile, u32 allocationLine
 extern s32 H_Calloc(s32, s32);
 
 extern void kAssertFail(const void *file, u32 line);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern char D_005E51C0[];
 extern char D_005E51D0[];
@@ -33,7 +33,7 @@ void gameSequenceStart(void)
 // FUN_001242C0
 s32 gameSequenceIsRunning(void)
 {
-    return (s32)(kwlnTaskGetTaskByName(D_005E51D0) != 0);
+    return (s32)(kwlnTaskGetTaskByName((const char *)D_005E51D0) != 0);
 }
 
 /* Stops the "gameSequence" task; the caller must have started it. */
@@ -42,7 +42,7 @@ void gameSequenceStop(void)
 {
     s32 task;
 
-    task = kwlnTaskGetTaskByName(D_005E51D0);
+    task = (s32)kwlnTaskGetTaskByName((const char *)D_005E51D0);
     if (task == 0) {
         kAssertFail(D_005E51C0, 0x1CC);
     }

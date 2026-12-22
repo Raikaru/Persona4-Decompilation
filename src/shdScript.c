@@ -1,11 +1,11 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "mt_scene_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit shdScript.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "scr_internal.h"
-extern s32 kwlnTaskIsLinked();
-extern s32 kwlnTaskGetTaskByName();
 extern u8 D_00636A30[];
 
 typedef void (*code)(void *);
@@ -152,7 +152,7 @@ s32 shdScriptCategoryTaskCreate(u8 *parentTask, s32 categoryIndex, s32 increment
 
 // FUN_0025CC70
 s32 shdScriptIsCategoryTaskActive(void) {
-    return kwlnTaskIsLinked(kwlnTaskGetTaskByName(D_00636A30)) != 0;
+    return kwlnTaskIsLinked(kwlnTaskGetTaskByName((const char *)D_00636A30)) != 0;
 }
 
 /* Script command: start once, then suspend until the category task ends. */
@@ -174,7 +174,7 @@ s32 shdScriptCommandIncrementCategory(void) {
         (s32)kwlnTaskCreateChild((void *)(NULL), (const void *)(D_00636A30), 0xF, 0, 0, shdScriptCategoryTaskUpdate, shdScriptCategoryTaskDestroy, (u8 *)(buf));
         goto done;
     }
-    taskActive = kwlnTaskIsLinked(kwlnTaskGetTaskByName(D_00636A30)) != 0;
+    taskActive = kwlnTaskIsLinked(kwlnTaskGetTaskByName((const char *)D_00636A30)) != 0;
     if (taskActive != 0) {
         goto done;
     }

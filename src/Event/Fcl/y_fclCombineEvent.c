@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "evt_internal.h"
 /* Original translation unit y_fclCombineEvent.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -44,8 +46,6 @@ extern void fieldSceneRequestRoom(s64 roomId);
 extern void fieldSceneRequestSecondaryRoom(s64 roomId);
 extern s32 fieldSceneLoadStep(void);
 extern s32 evtCreateEventTask(s32 a, s32 b, s32 c); /* lint: allow H011 -- caller stores the returned handle; the definition takes two arguments and ignores the third */
-extern s32 kwlnTaskIsLinked(s32 target);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void fieldSceneUnload(void);
 
 
@@ -120,7 +120,7 @@ s32 fclCombineEventSceneUpdate(u8 *task)
     s32 sceneVariant;
     s32 roomId;
     s32 entryExtra;
-    s32 readerTask;
+    struct KwlnTask *readerTask;
     s8 state;
     FclCombineEventScene *work;
 
@@ -146,8 +146,8 @@ s32 fclCombineEventSceneUpdate(u8 *task)
             work->eventTask = evtCreateEventTask(work->eventId, work->eventType, 0);
             work->state = (s8)(work->state + 1);
         case 3:
-            if (kwlnTaskIsLinked(work->eventTask) != 1) {
-                readerTask = work->readerTask;
+            if (kwlnTaskIsLinked((void *)work->eventTask) != 1) {
+                readerTask = (struct KwlnTask *)work->readerTask;
                 if (readerTask != 0) {
                     kwlnTaskDestroyWithHierarchy(readerTask);
                 }

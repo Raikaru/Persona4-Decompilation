@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -38,7 +39,6 @@ extern char D_007637A8[6];
 extern s32 D_00764578;
 extern s32 D_00764574;
 typedef struct KwlnTask KwlnTask;
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 
 extern char D_00637348[];
 extern s32 cldSchedulerTaskUpdate(u8 *task);

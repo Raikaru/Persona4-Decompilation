@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -8,7 +9,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00635990[];
 extern u8 D_006359A0[];
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern void kAssertFail(void *file, s32 line);
 extern u8 D_006359B0[];
 extern u8 D_006359C0[];
@@ -36,7 +36,7 @@ void mdlNeckTestStart(void)
 // FUN_00246640
 s32 mdlNeckTestExists(void)
 {
-    return kwlnTaskGetTaskByName(D_006359B0) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_006359B0) != 0;
 }
 
 // Destroys the model_neck_test debug task, asserting it exists (niidaTestMenu.c).
@@ -45,7 +45,7 @@ void mdlNeckTestDestroy(void)
 {
     s32 task;
 
-    task = kwlnTaskGetTaskByName(D_006359B0);
+    task = (s32)kwlnTaskGetTaskByName((const char *)D_006359B0);
     if (task == 0) {
         kAssertFail(D_006359C0, 0x3D);
     }

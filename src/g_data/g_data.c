@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -227,8 +229,6 @@ extern code DAT_008873ec_abs[];
 
 extern char D_005e4308[];
 extern char D_005E4318[];
-extern long kwlnTaskGetTaskByName(void* name);
-extern void kwlnTaskDestroyWithHierarchy(long task);
 
 extern void FUN_0046d730(const char* file, s32 line);
 
@@ -1538,7 +1538,7 @@ void datFreeTaskWork(u8 *unusedTask)
 // FUN_00108D80
 void datDestroyTaskByName(void)
 {
-  long handle;
+  struct KwlnTask *handle;
 
   if ((handle = kwlnTaskGetTaskByName(D_005e4308)) == 0) {
     return;

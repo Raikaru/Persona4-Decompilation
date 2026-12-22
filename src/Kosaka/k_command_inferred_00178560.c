@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "scr_data_internal.h"
 #include "scene_task_internal.h"
 #include "Kosaka/k_field_state_internal.h"
@@ -48,7 +50,6 @@ extern s32 FldStepIndex(void);
 /* Cmd_PickEncounter calls this unprototyped so its u16 arguments are masked in retail's default-
  * promotion order. */
 extern s32 Encount_PickEncounter(s32 field, s32 room, s32 encounter, s32 level);
-extern s32 kwlnTaskIsLinked(s32 target);
 extern s32 iGpffffb284;
 extern s32 iGpffffb300;
 extern s32 iGpffffb304;
@@ -78,7 +79,7 @@ extern s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags);
 extern s32 FldRc_CreateTransitionTask(s32 parent, s32 mode);
 extern s32 scrGetAiState(void);
 extern void scrSetTaskProc(s32 task, s32 proc);
-extern s32 kwlnTaskIsLinked(s32 target);
+
 
 extern u8 *scrGetContext(void);
 extern void fclMiscOrStateFlags(s32 flags);
@@ -167,11 +168,11 @@ s32 Cmd_GetNearestEntryFacing(void) {
 // FUN_001786F0
 s32 K_Cmd_FLD_EFFECT_TRAESTO_START(void)
 {
-    s32 transitionTask;
+    void *transitionTask;
     u8 *context;
 
     context = scrGetContext();
-    transitionTask = scrGetAiState();
+    transitionTask = (void *)scrGetAiState();
     if (transitionTask == 0) {
         scrSetTaskProc(((ScrScriptWork *)context)->taskId, FldRc_CreateTransitionTask(0, 1));
         return 0;

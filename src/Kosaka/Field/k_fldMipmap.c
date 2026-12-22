@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit k_fldMipmap.c (from __FILE__ assert strings). */
@@ -35,11 +36,9 @@ extern void *func_003ef650(void *dictionary, const void *name);
 extern void func_003ef3a0(void *texture);
 extern void func_00440b68(void *context, const void *file, s32 line);
 extern void *H_Cdvd_AcquireDirectory(void *path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(void *cdvd);
 extern s32 filerEnqueueRequest(s32, const void *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *func_003ec590(s32 width, s32 height, s32 depth, s32 flags);
 extern s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
-extern void H_Cdvd_Destroy(void *cdvd);
 extern void func_003ec6a0(void *raster, s32 mipLevel, s32 mode);
 extern void func_003ec180(void *raster, void *image);
 extern void func_003ec2a0(void *raster);
@@ -80,11 +79,11 @@ s32 FldMipmapLoadUpdate(u8 *task)
         work->state += 1;
         break;
     case 1:
-        if (H_Cdvd_IsFileLoaded(work->directories[0]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->directories[1]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->directories[2]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->directories[3]) != 0 &&
-            H_Cdvd_IsFileLoaded(work->directories[4]) != 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[0])) != 0 &&
+            H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[1])) != 0 &&
+            H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[2])) != 0 &&
+            H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[3])) != 0 &&
+            H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[4])) != 0) {
             work->requests[0] =
                 (u8 *)filerEnqueueRequest(0xA, D_005F5380, 0, 0, 0, 0, 0, 0, 0, 0);
             work->requests[1] =
@@ -146,11 +145,11 @@ s32 FldMipmapLoadUpdate(u8 *task)
         func_003ea370(work->images[2]);
         func_003ea370(work->images[3]);
         func_003ea370(work->images[4]);
-        H_Cdvd_Destroy(work->directories[0]);
-        H_Cdvd_Destroy(work->directories[1]);
-        H_Cdvd_Destroy(work->directories[2]);
-        H_Cdvd_Destroy(work->directories[3]);
-        H_Cdvd_Destroy(work->directories[4]);
+        H_Cdvd_Destroy((struct HCdvd *)(work->directories[0]));
+        H_Cdvd_Destroy((struct HCdvd *)(work->directories[1]));
+        H_Cdvd_Destroy((struct HCdvd *)(work->directories[2]));
+        H_Cdvd_Destroy((struct HCdvd *)(work->directories[3]));
+        H_Cdvd_Destroy((struct HCdvd *)(work->directories[4]));
         return -1;
     default:
         break;

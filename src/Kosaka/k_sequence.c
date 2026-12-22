@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "member_access.h"
 #include "Kosaka/k_field_state_internal.h"
 /* Original translation unit k_sequence.c (from __FILE__ assert strings). */
@@ -12,9 +14,7 @@ extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
                          s16 direction, s32 sceneFlags, u8 loadMode, s64 secondaryMode, s64 transitionValue,
                          s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags);
 extern void kAssertFail(const char *file, s32 line);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
-extern s32 kwlnTaskIsLinked(s32 target);
 extern void FldLmapCreate(s32 parent, s32 selectedSlot, s32 enableToggle);
 extern void FldViewerCreate(s32 parentTask);
 extern void K_Viewer_Create(s32 parentTask);
@@ -70,7 +70,7 @@ void K_SeqFieldRecordStop(void)
 // FUN_00170310
 s32 K_SeqFrameTaskLinked(void)
 {
-    return kwlnTaskIsLinked(((FldSceneTasks *)MT_Scene_GetFrameState())->root) == 1;
+    return kwlnTaskIsLinked((void *)((FldSceneTasks *)MT_Scene_GetFrameState())->root) == 1;
 }
 
 /* Create a root field task from the alternate payload words and record its handle. */
@@ -101,7 +101,7 @@ void K_SeqFieldPosStop(void)
 // FUN_00170440
 s32 K_SeqFrameTaskAlive(void)
 {
-    if (kwlnTaskIsLinked(((FldSceneTasks *)MT_Scene_GetFrameState())->root) == 1) {
+    if (kwlnTaskIsLinked((void *)((FldSceneTasks *)MT_Scene_GetFrameState())->root) == 1) {
         return 1;
     }
     ((FldSceneTasks *)MT_Scene_GetFrameState())->root = 0;
@@ -129,7 +129,7 @@ void K_SeqStepTaskStop(void)
 // FUN_00170520
 s32 K_SeqStepTaskAlive(void)
 {
-    if (kwlnTaskIsLinked(D_00764434) == 1) {
+    if (kwlnTaskIsLinked((void *)D_00764434) == 1) {
         return 1;
     }
     D_00764434 = 0;
@@ -145,7 +145,7 @@ void K_SeqFieldViewerStart(void)
 // FUN_001705A0
 s32 K_SeqFieldViewerExists(void)
 {
-    return kwlnTaskGetTaskByName(D_005F1708) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005F1708) != 0;
 }
 
 /* Look up the sequence task by name, assert when absent, and destroy its hierarchy. */
@@ -154,7 +154,7 @@ void K_SeqFieldViewerStop(void)
 {
     s32 temp;
 
-    temp = kwlnTaskGetTaskByName(D_005F1708);
+    temp = (s32)kwlnTaskGetTaskByName((const char *)D_005F1708);
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0xCB);
     }
@@ -170,7 +170,7 @@ void K_SeqDungeonViewerStart(void)
 // FUN_00170660
 s32 K_SeqDungeonViewerExists(void)
 {
-    return kwlnTaskGetTaskByName(D_005F1718) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005F1718) != 0;
 }
 
 /* Look up the sequence task by name, assert when absent, and destroy its hierarchy. */
@@ -179,7 +179,7 @@ void K_SeqDungeonViewerStop(void)
 {
     s32 temp;
 
-    temp = kwlnTaskGetTaskByName(D_005F1718);
+    temp = (s32)kwlnTaskGetTaskByName((const char *)D_005F1718);
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0xE8);
     }
@@ -195,7 +195,7 @@ void K_SeqMapEditStart(void)
 // FUN_00170720
 s32 K_SeqMapEditExists(void)
 {
-    return kwlnTaskGetTaskByName(D_005F1730) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005F1730) != 0;
 }
 
 /* Look up the sequence task by name, assert when absent, and destroy its hierarchy. */
@@ -204,7 +204,7 @@ void K_SeqMapEditStop(void)
 {
     s32 temp;
 
-    temp = kwlnTaskGetTaskByName(D_005F1730);
+    temp = (s32)kwlnTaskGetTaskByName((const char *)D_005F1730);
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x105);
     }
@@ -226,7 +226,7 @@ void K_SeqLmapStartFlagged(void)
 // FUN_00170810
 s32 K_SeqLmapExists(void)
 {
-    return kwlnTaskGetTaskByName(&D_00763028) != 0;
+    return kwlnTaskGetTaskByName((const char *)&D_00763028) != 0;
 }
 
 /* Look up the sequence task by name, assert when absent, and destroy its hierarchy. */
@@ -235,7 +235,7 @@ void K_SeqLmapStop(void)
 {
     s32 temp;
 
-    temp = kwlnTaskGetTaskByName(&D_00763028);
+    temp = (s32)kwlnTaskGetTaskByName((const char *)&D_00763028);
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x12B);
     }
@@ -251,7 +251,7 @@ void K_SeqFoodCourtStart(void)
 // FUN_001708D0
 s32 K_SeqFoodCourtExists(void)
 {
-    return kwlnTaskGetTaskByName(D_005F1748) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_005F1748) != 0;
 }
 
 /* Look up the sequence task by name, assert when absent, and destroy its hierarchy. */
@@ -260,7 +260,7 @@ void K_SeqFoodCourtStop(void)
 {
     s32 temp;
 
-    temp = kwlnTaskGetTaskByName(D_005F1748);
+    temp = (s32)kwlnTaskGetTaskByName((const char *)D_005F1748);
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x14A);
     }

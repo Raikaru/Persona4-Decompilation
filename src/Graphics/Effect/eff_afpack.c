@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 #include "member_access.h"
@@ -86,7 +87,6 @@ extern void func_00440b68(const void* msg, const void* file, s32 line);
 extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 extern void H_Cdvd_ReadSync(void* cdvd);
 extern s32 func_003ef740(u8* param, s32 mode);
-extern void H_Cdvd_Destroy(u8* cdvd);
 
 extern void memset(void* dst, s32 value, u32 size);
 extern u8 D_00764210;
@@ -512,7 +512,7 @@ void AfPackInit(s32 drawList, s32 taskPriority)
     directoryHandle = (s32)H_Cdvd_AcquireDirectory(D_007146C0, 0);
     H_Cdvd_ReadSync((void*)directoryHandle);
     D_00764CA8 = (s32)func_003ef740(D_007146C0, 0);
-    H_Cdvd_Destroy((u8*)directoryHandle);
+    H_Cdvd_Destroy((struct HCdvd *)((u8*)directoryHandle));
     D_00764CA0 = NULL;
     D_00764C9C = NULL;
     D_00764CA4 = (s32)kwlnTaskCreate((const void *)(D_007146D0), taskPriority, 0, 0, AfPackTaskUpdate, 0, (u8 *)(NULL));

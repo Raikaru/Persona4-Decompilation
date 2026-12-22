@@ -6,14 +6,15 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **98 C files and 19 headers** relative to unchanged
+The review stack changes **140 C files and 24 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
-The verified source tip is [`de00ff37`](https://github.com/Raikaru/Persona4-Decompilation/commit/de00ff371bb93420a57c24591690e50445706af8).
-Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50720929314)
+The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
+Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
-previously byte-exact first-party functions. All 14 field-shadow functions
-still match and link from C. The public report changed only at the two
-curated callback names. Nothing was merged into `main`.
+previously byte-exact first-party functions. The December 22 continuation
+combines the separately verified components listed below. Its own protected
+build must preserve those same results before this combined revision is
+accepted. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -42,6 +43,43 @@ curated callback names. Nothing was merged into `main`.
   `0x0017BBE0` and their queue references. Callback bodies, erased
   signatures, casts and dispatch are unchanged.
 
+## December 22 continuation
+
+- [Source continuation](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51066724354):
+  corrected the shadow restore declaration and scheduler state/work contracts;
+  used the verified 256-byte primitive vertex buffer and typed state rows;
+  shared SDK RenderWare enums; named 20 direct callback calls and three far
+  depth reads; named the two packet condition reads and 20 message-window
+  embedded boundaries.
+- [Event/depth continuation](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51069329984):
+  shared the proven 0x40 polygon-movie reader layout and three curated
+  allocator names; named the remaining two direct near-depth reads and
+  the paired far-depth read. The public name-evidence audit accepted all
+  three allocator names. The directory names and word representations
+  are intentionally retained.
+- [Scheduler membership/name](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51069124269),
+  [destroy callers](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51070660441)
+  and [task pointer width](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51070465507):
+  applied the genuine scheduler owner signatures to callers while preserving
+  guest-word casts. The last trial uses a task pointer rather than a
+  target-width `long` for name lookup and destruction.
+- [CDVD handles](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51069629217):
+  corrected 31 calls in seven C files to use existing owner declarations
+  for load completion and destruction. No owner behavior changed.
+- [Narrow render/packet recovery](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51070327275):
+  typed the existing 64-byte vertex and 8-byte point rows, preserving
+  relocation spelling, and used the named packet callback store while
+  retaining its explicit ABI bridge and the original callback bodies.
+
+Every linked component above passed both retail hashes, retained all 6,860
+byte-exact first-party functions, 8,104 C placements and the same literal
+eligible object list. Compared with the December 21 checkpoint, this
+combined source tree changes 52 C files and six headers, reduces H011
+declaration warnings from 2,226 to 2,176 (50 fewer), and reduces counted
+raw direct render-device callback sites from 181 to 161. Counted raw direct
+depth reads are 32, all far-depth. The census has other raw references and
+is not an exhaustive pointer/dataflow audit.
+
 ## What runs automatically
 
 Public CI runs canonical symbol validation, the first-party self-cast
@@ -51,9 +89,10 @@ first-party function names by comparing the exact target base to the
 PR test merge. Local shallow-history cases accepted two evidenced
 renames and an unchanged-name source-file move, and rejected an
 unevidenced rename and a raw topic checkout. No live PR run has
-verified the check yet. This is not a general callback or layout gate. Protected CI
-is unchanged: it checks retail image hashes, the linked-C count floor
-and selected required functions. During this review, each accepted
+verified the check yet. This is not a general callback or layout gate. Protected CI still checks retail image hashes, the linked-C count floor
+and selected required functions. The build now reports public source
+identifiers and a static first rejection reason when the count floor fails;
+it does not change selection or print private compiled bytes. During this review, each accepted
 source batch also kept the same eligible C object list as its verified
 parent.
 
@@ -79,12 +118,12 @@ still uncertain, or the scoped code differs without explanation, leave
 the site unchanged and record what would prove it.
 
 1. **Concrete source batches:** Keep using proven P4 layouts and real caller
-   contracts. Remaining raw render-device sites are leads, not blanket
-   replacements. The two raw near-depth uses need different evidence:
-   `effParticle.c` conflicts with the game device enum header, while
-   `hFadeTaskUpdate` uses an absolute reference and measured argument
-   evaluation order. Prove header compatibility and scoped relocation/
-   generated-code equivalence before rewriting either.
+   contracts. The two previously blocked direct near-depth sites now pass
+   protected verification after the enum-header compatibility work.
+   Remaining raw render-device sites are leads, not blanket replacements.
+   In particular, the broad common-base rewrites of the primitive helpers
+   still fail the exact CodeWarrior check; preserve the original slot
+   relocations until a measured source spelling succeeds.
 2. **Narrow review enforcement:** Keep layout, RenderWare and pragma
    checks advisory beyond their evidenced patterns. The tagged-line
    audit is not a general union-pun or pointer-type-laundering check.
@@ -100,6 +139,13 @@ the site unchanged and record what would prove it.
 
 ## Deferred source changes
 
+- **Broad render callback and packet-signature trials:** The unchanged-floor
+  [diagnostic reproduction](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51068849214)
+  identified 21 differing bytes in each of `PrimDrawRectangle` (0045DB40)
+  and `PrimDrawFlatRectangle` (0045D6E0), and a four-byte oversize
+  `btlColorBlendPacketUpdate` (001BA0E0). Those broad rewrites remain
+  excluded; the narrower typed row and callback-store changes above
+  passed separately. A host-only match did not establish target matching.
 - **Rank-up sparkles:** The [typed-coordinate trial](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50662017224)
   dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
   and is excluded. Require a scoped CodeWarrior mismatch or placement report

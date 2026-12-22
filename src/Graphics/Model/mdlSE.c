@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 /* Original translation unit mdlSE.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -52,8 +53,6 @@ extern MdlSeSlotIdentifier D_00922C14[];
 extern MdlSeSlotIdentifier D_00922C16[];
 extern void memcpy(void *dst, const void *src, u32 size);
 extern s32 sdkSndQueueSlotRequest(s32 slotIndex, void *input, u32 inputSize, void *intermediate, u32 intermediateSize, void *output, u32 outputSize);
-extern s32 H_Cdvd_IsFileLoaded(void *cdvd);
-extern void H_Cdvd_Destroy(void *cdvd);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 extern s32 hsndSlotIsStarting(s16 slotIndex);
 extern u32 RpRandom(void);
@@ -405,11 +404,11 @@ s32 mdlSeUpdateRecord(void **owner)
     mode = ((MdlSeRecord *)current)->base.type;
     switch (mode) {
     case 1:
-        if (H_Cdvd_IsFileLoaded(((MdlSeRecord *)current)->primaryRequest) != 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(((MdlSeRecord *)current)->primaryRequest)) != 0) {
             mdlSeCopyLoadedRequest(owner, 0);
             request = ((MdlSeRecord *)*owner)->primaryRequest;
             if (request != NULL) {
-                H_Cdvd_Destroy(request);
+                H_Cdvd_Destroy((struct HCdvd *)(request));
                 ((MdlSeRecord *)*owner)->primaryRequest = NULL;
             }
             ((MdlSeRecord *)*owner)->base.flags |= 1;
@@ -420,16 +419,16 @@ s32 mdlSeUpdateRecord(void **owner)
     case 2:
         request = ((MdlSeRecord *)current)->secondaryRequest;
         if (request != NULL) {
-            if (H_Cdvd_IsFileLoaded(request) == 0) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) == 0) {
                 return 0;
             }
             mdlSeCopyLoadedRequest(owner, 1);
-            H_Cdvd_Destroy(((MdlSeRecord *)*owner)->secondaryRequest);
+            H_Cdvd_Destroy((struct HCdvd *)(((MdlSeRecord *)*owner)->secondaryRequest));
             ((MdlSeRecord *)*owner)->secondaryRequest = NULL;
         }
         current = *owner;
         if ((((MdlSeRecord *)current)->base.flags & 8) == 0) {
-            if (H_Cdvd_IsFileLoaded(((MdlSeRecord *)current)->primaryRequest) == 0) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(((MdlSeRecord *)current)->primaryRequest)) == 0) {
                 return 0;
             }
             record0 = (void *)H_Cdvd_GetArchiveEntry(((MdlSeRecord *)*owner)->primaryRequest, 0, (s32 *)&size0);
@@ -444,7 +443,7 @@ s32 mdlSeUpdateRecord(void **owner)
         }
         request = ((MdlSeRecord *)*owner)->primaryRequest;
         if (request != NULL) {
-            H_Cdvd_Destroy(request);
+            H_Cdvd_Destroy((struct HCdvd *)(request));
             ((MdlSeRecord *)*owner)->primaryRequest = NULL;
         }
         ((MdlSeRecord *)*owner)->base.flags |= 1;

@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"
@@ -51,7 +52,6 @@ extern u8 iGpffffb468;
 extern u8 iGpffffb469;
 extern s16 iGpffffb46e;
 extern u8 D_006251F0[];
-extern s32 kwlnTaskGetTaskByName(void *name);
 
 extern s32 hFadeTaskUpdate(u8 *work);
 
@@ -88,7 +88,7 @@ extern s32 hFadeTaskUpdate(u8 *work);
 /* Starts the named fade task once, recording the requested fade variant. */
 // FUN_001FC1B0
 void hFadeTaskStart(s16 fadeVariant) {
-    if (kwlnTaskGetTaskByName(&D_006251F0) == 0) {
+    if (kwlnTaskGetTaskByName((const char *)&D_006251F0) == 0) {
         iGpffffb468 = 2;
         iGpffffb46e = fadeVariant;
         iGpffffb469 = 0;

@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 /* Original translation unit sdkFiler.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "sdk_task_registration.h"
@@ -8,7 +9,6 @@ extern void (*jtbl_008873EC[])(void *ptr);
 
 
 extern void strcpy(s8 *, s32 *);
-extern void kwlnTaskDestroyWithHierarchy(u8 *);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
@@ -248,7 +248,7 @@ s32 sdkFilerSelectorPoll(u8 *task, s8 *output)
 
     strcpy(output, (s32 *)((u8 *)selectorWords + 0x10));
     if (*selectorWords == 2) {
-        kwlnTaskDestroyWithHierarchy(task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
         return 1;
     }
     return 0;

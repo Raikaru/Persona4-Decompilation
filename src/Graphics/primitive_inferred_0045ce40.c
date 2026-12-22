@@ -231,46 +231,46 @@ extern s32 kwlnGetCamera(void);
 // FUN_0045CE40
 s32 PrimBuildQuadVertices(f32 *out, u8 *colors, s32 *pos, f32 z)
 {
-    f32 *vertices;
+    Code45Im2DVertex *vertices;
     s32 result;
     f32 inv;
 
-    vertices = out;
+    vertices = (Code45Im2DVertex *)out;
     result = kwlnGetCamera();
     inv = 1.0f / ((RwCamera *)result)->nearPlane;
     z = D_008872F8_abs[0] - z;
-    ((Code45Im2DVertex *)vertices)[0].position[0] = (f32)pos[0];
-    ((Code45Im2DVertex *)vertices)[0].position[1] = (f32)pos[1];
-    ((Code45Im2DVertex *)vertices)[0].position[2] = z;
-    ((Code45Im2DVertex *)vertices)[0].color[0] = (f32)colors[0];
-    ((Code45Im2DVertex *)vertices)[0].color[1] = (f32)colors[1];
-    ((Code45Im2DVertex *)vertices)[0].color[2] = (f32)colors[2];
-    ((Code45Im2DVertex *)vertices)[0].color[3] = (f32)colors[3];
-    ((Code45Im2DVertex *)vertices)[0].reciprocal = inv;
-    ((Code45Im2DVertex *)vertices)[1].position[0] = (f32)(pos[0] + pos[2]);
-    ((Code45Im2DVertex *)vertices)[1].position[1] = (f32)pos[1];
-    ((Code45Im2DVertex *)vertices)[1].position[2] = z;
-    ((Code45Im2DVertex *)vertices)[1].color[0] = (f32)colors[0];
-    ((Code45Im2DVertex *)vertices)[1].color[1] = (f32)colors[1];
-    ((Code45Im2DVertex *)vertices)[1].color[2] = (f32)colors[2];
-    ((Code45Im2DVertex *)vertices)[1].color[3] = (f32)colors[3];
-    ((Code45Im2DVertex *)vertices)[1].reciprocal = inv;
-    ((Code45Im2DVertex *)vertices)[2].position[0] = (f32)pos[0];
-    ((Code45Im2DVertex *)vertices)[2].position[1] = (f32)(pos[1] + pos[3]);
-    ((Code45Im2DVertex *)vertices)[2].position[2] = z;
-    ((Code45Im2DVertex *)vertices)[2].color[0] = (f32)colors[0];
-    ((Code45Im2DVertex *)vertices)[2].color[1] = (f32)colors[1];
-    ((Code45Im2DVertex *)vertices)[2].color[2] = (f32)colors[2];
-    ((Code45Im2DVertex *)vertices)[2].color[3] = (f32)colors[3];
-    ((Code45Im2DVertex *)vertices)[2].reciprocal = inv;
-    ((Code45Im2DVertex *)vertices)[3].position[0] = (f32)(pos[0] + pos[2]);
-    ((Code45Im2DVertex *)vertices)[3].position[1] = (f32)(pos[1] + pos[3]);
-    ((Code45Im2DVertex *)vertices)[3].position[2] = z;
-    ((Code45Im2DVertex *)vertices)[3].color[0] = (f32)colors[0];
-    ((Code45Im2DVertex *)vertices)[3].color[1] = (f32)colors[1];
-    ((Code45Im2DVertex *)vertices)[3].color[2] = (f32)colors[2];
-    ((Code45Im2DVertex *)vertices)[3].color[3] = (f32)colors[3];
-    ((Code45Im2DVertex *)vertices)[3].reciprocal = inv;
+    vertices[0].position[0] = (f32)pos[0];
+    vertices[0].position[1] = (f32)pos[1];
+    vertices[0].position[2] = z;
+    vertices[0].color[0] = (f32)colors[0];
+    vertices[0].color[1] = (f32)colors[1];
+    vertices[0].color[2] = (f32)colors[2];
+    vertices[0].color[3] = (f32)colors[3];
+    vertices[0].reciprocal = inv;
+    vertices[1].position[0] = (f32)(pos[0] + pos[2]);
+    vertices[1].position[1] = (f32)pos[1];
+    vertices[1].position[2] = z;
+    vertices[1].color[0] = (f32)colors[0];
+    vertices[1].color[1] = (f32)colors[1];
+    vertices[1].color[2] = (f32)colors[2];
+    vertices[1].color[3] = (f32)colors[3];
+    vertices[1].reciprocal = inv;
+    vertices[2].position[0] = (f32)pos[0];
+    vertices[2].position[1] = (f32)(pos[1] + pos[3]);
+    vertices[2].position[2] = z;
+    vertices[2].color[0] = (f32)colors[0];
+    vertices[2].color[1] = (f32)colors[1];
+    vertices[2].color[2] = (f32)colors[2];
+    vertices[2].color[3] = (f32)colors[3];
+    vertices[2].reciprocal = inv;
+    vertices[3].position[0] = (f32)(pos[0] + pos[2]);
+    vertices[3].position[1] = (f32)(pos[1] + pos[3]);
+    vertices[3].position[2] = z;
+    vertices[3].color[0] = (f32)colors[0];
+    vertices[3].color[1] = (f32)colors[1];
+    vertices[3].color[2] = (f32)colors[2];
+    vertices[3].color[3] = (f32)colors[3];
+    vertices[3].reciprocal = inv;
     return result;
 }
 
@@ -293,11 +293,11 @@ void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f
     s32 centerY;
     f32 displacement;
     u32 i;
-    f32 *out;
+    Code45Im2DVertex *out;
     u8 *colors;
     s32 *pos;
 
-    out = (f32 *)output;
+    out = (Code45Im2DVertex *)output;
     colors = (u8 *)colorData;
     pos = (s32 *)rectangle;
     inv = 1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
@@ -330,17 +330,17 @@ void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f
     corners[3].y = (f32)centerY + (0.0f + offset.y * cosine + offset.x * negSine);
     for (i = 0; i < 4; i++) {
         QuadPoint *point;
-        f32 *dst;
+        Code45Im2DVertex *dst;
         point = &corners[i];
-        dst = (f32 *)((u8 *)out + i * 64);
-        ((Code45Im2DVertex *)dst)->position[0] = point->x;
-        ((Code45Im2DVertex *)dst)->position[1] = point->y;
-        ((Code45Im2DVertex *)dst)->position[2] = depth;
-        ((Code45Im2DVertex *)dst)->color[0] = (f32)(u32)colors[0];
-        ((Code45Im2DVertex *)dst)->color[1] = (f32)(u32)colors[1];
-        ((Code45Im2DVertex *)dst)->color[2] = (f32)(u32)colors[2];
-        ((Code45Im2DVertex *)dst)->color[3] = (f32)(u32)colors[3];
-        ((Code45Im2DVertex *)dst)->reciprocal = inv;
+        dst = &out[i];
+        dst->position[0] = point->x;
+        dst->position[1] = point->y;
+        dst->position[2] = depth;
+        dst->color[0] = (f32)(u32)colors[0];
+        dst->color[1] = (f32)(u32)colors[1];
+        dst->color[2] = (f32)(u32)colors[2];
+        dst->color[3] = (f32)(u32)colors[3];
+        dst->reciprocal = inv;
     }
 }
 

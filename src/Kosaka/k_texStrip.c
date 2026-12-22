@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -20,7 +21,6 @@ extern void func_003ef5b0(s32 value, s32 other);
 extern s32 sdkFilerTaskCreate(void *parent, const char *path);
 extern s32 sdkFilerPollResult(s32 task, void *resultPath);
 extern void K_Clump_LogCodeCounts(void *path);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern char D_005F6168[];
 extern char D_005F6178[];
 extern char D_005F6190[];
@@ -741,7 +741,7 @@ s32 K_TexStripCodeLogUpdate(u8 *task)
             {
                 K_Clump_LogCodeCounts(path);
             }
-            kwlnTaskDestroyWithHierarchy(work->filerTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)work->filerTask);
             work->state = 0;
         }
         break;

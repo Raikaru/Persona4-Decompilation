@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "field_transition_internal.h"
 /* Original translation unit k_fldFoodCourt.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -54,7 +56,6 @@ extern f32 MT_Scene_GetCameraFov(void);
 extern void K_View_SetFov(u8 *, f32 );
 extern void func_003e9cb0(s32 , u8 *, s32 );
 extern s32 scrStartProcedureChecked(s32 , s32 , s32 , s32 );
-extern s32 kwlnTaskIsLinked(s32 );
 extern s32 sndRequestAreaTrack(void);
 extern void sndPlayAreaCue(void);
 extern void fadeBeginReturnTransition(s32 , s32 );
@@ -145,7 +146,7 @@ s32 K_FldFoodCourt_Update(u8 *task) {
             goto done;
         }
     case 2:
-        if (kwlnTaskIsLinked(((FldFoodCourtWork *)(work))->scriptTask) != 1) {
+        if (kwlnTaskIsLinked((void *)((FldFoodCourtWork *)(work))->scriptTask) != 1) {
             if (sndRequestAreaTrack() == 0) {
                 sndPlayAreaCue();
             }

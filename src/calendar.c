@@ -14,7 +14,6 @@ typedef struct CalendarWork {
     s32 dateIndex;
     s32 childTask;
 } CalendarWork;
-extern s32 kwlnTaskGetTaskByName();
 extern u8 D_005E4FE8[];
 extern u8 D_005E4FD8[];
 
@@ -73,14 +72,14 @@ void calendarOpenFlagClear(void)
 // FUN_00121280
 s32 calendarIsOpen(void)
 {
-    return (s32)(kwlnTaskGetTaskByName(D_005E4FE8) != 0);
+    return (s32)(kwlnTaskGetTaskByName((const char *)D_005E4FE8) != 0);
 }
 
 /* Closes the calendar view task, asserting when it is not open. */
 // FUN_001212B0
 void calendarClose(void)
 {
-    s32 handle = kwlnTaskGetTaskByName(D_005E4FE8);
+    s32 handle = (s32)kwlnTaskGetTaskByName((const char *)D_005E4FE8);
 
     if (handle == 0) {
         kAssertFail(D_005E4FD8, 0xA8);

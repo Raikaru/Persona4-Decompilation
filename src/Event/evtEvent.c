@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "evt_internal.h"
 /* Original translation unit evtEvent.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -12,7 +14,6 @@ extern u32 kwlnTaskGetWork(void *task);
 extern void (*jtbl_008873EC[])(void *);
 void evtMemAccount(s32 slot, s32 byteCount);
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern s32 D_0063C2F8[];
 extern void kAssertFail(u8 *file, s32 line);
 extern u8 D_0063C2C8[];
@@ -84,7 +85,7 @@ void evtUpdateNodeWaitFlags(u8 *eventWork)
         if ((work->waitFlags & 0x2000) && (fadeStatus() != 1)) {
             work->waitFlags &= ~0x2000;
         }
-        if ((work->waitFlags & 0x4000) && (kwlnTaskIsLinked(work->linkedTask) == 0)) {
+        if ((work->waitFlags & 0x4000) && (kwlnTaskIsLinked((void *)work->linkedTask) == 0)) {
             work->waitFlags &= ~0x4000;
             work->linkedTask = 0;
         }
@@ -233,7 +234,7 @@ s32 evtCreateEventTask(s32 majorId, s32 minorId, s32 unusedSubId)
 // Creates the event task through evtLookupTask when no task named "evtEvent" exists.
 // FUN_00285AF0
 s32 evtEnsureEventTask(void) {
-    s32 task = (s32)kwlnTaskGetTaskByName(D_0063C2F8);
+    s32 task = (s32)kwlnTaskGetTaskByName((const char *)D_0063C2F8);
     if (task == 0) {
         task = evtLookupTask();
     }

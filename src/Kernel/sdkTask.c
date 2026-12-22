@@ -1,4 +1,5 @@
 #include "kwln_task_query_internal.h"
+#include "kwln_task_membership_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -84,7 +85,6 @@ extern char iGpffffac68;
 extern char iGpffffac70;
 
 
-extern KwlnTask* kwlnTaskGetTaskByName(const char* name);
 
 
 /* Unlink from the state-selected scheduler list, updating traversal and counts. */
