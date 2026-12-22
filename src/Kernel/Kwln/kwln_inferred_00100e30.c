@@ -1,3 +1,5 @@
+#include "nline_control_internal.h"
+#include "rw_sky_clipper_internal.h"
 #include "runtime_hooks_internal.h"
 #include "kwln_render_state_internal.h"
 #include "sdk_dbprt.h"
@@ -96,9 +98,6 @@ extern void itfMesInitManager(void);
 extern void scrInitPools(void);
 extern void loadingSpinnerTaskCreate(void);
 extern void fclShopLoadMessageResources(void);
-extern void nLineInit(void);
-extern void RpSkySelectTrueTSClipper(s32);
-extern void RpSkySelectTrueTLClipper(s32);
 extern void func_00418b18(s32);
 extern void memset(void *, s32, s32);
 extern void sdkDbprtInit(s32 cameraAddress);

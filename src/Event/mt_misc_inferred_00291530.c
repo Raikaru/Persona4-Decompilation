@@ -1,4 +1,5 @@
 #include "byte_address_internal.h"
+#include "member_access.h"
 #include "h_cdvd_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -8,6 +9,13 @@
 #include "evt_movie_internal.h"
 #include "evt_record_collection_internal.h"
 #include "mdl_attachment_internal.h"
+
+typedef char EvtTypeOneRecordsSize[sizeof(EvtTypeOneRecords) == 0x68 ? 1 : -1];
+typedef char EvtTypeTwoRecordsSize[sizeof(EvtTypeTwoRecords) == 0x38 ? 1 : -1];
+typedef char EvtTypeOneRecordsOffset[MEMBER_OFFSET(EvtEventWork, typeOneRecords) == 0x5D8 ? 1 : -1];
+typedef char EvtTypeOneIdsOffset[MEMBER_OFFSET(EvtEventWork, typeOneRecords.ids) == 0x604 ? 1 : -1];
+typedef char EvtTypeTwoRecordsOffset[MEMBER_OFFSET(EvtEventWork, typeTwoRecords) == 0x640 ? 1 : -1];
+typedef char EvtEventMessageWindowOffset[MEMBER_OFFSET(EvtEventWork, messageWindow) == 0x678 ? 1 : -1];
 typedef char *va_list;
 #define va_start(ap, last) (ap = (va_list)__builtin_args_info(2))
 #define va_end(ap) ((void)0)
@@ -65,7 +73,7 @@ void mtMiscCollectType1Records(u8 *eventWork)
     u8 *record;
     u8 *movie;
 
-    ((EvtTypeOneRecords *)(eventWork + 0x5D8))->count = 0;
+    ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count = 0;
     movie = ((EvtEventWork *)eventWork)->sceneSource;
     recordIndex = 0;
     type = 1;
@@ -75,20 +83,20 @@ void mtMiscCollectType1Records(u8 *eventWork)
         if (((EvtResourceRecord *)record)->kind != type) {
             continue;
         }
-        entryCount = ((EvtTypeOneRecords *)(eventWork + 0x5D8))->count;
+        entryCount = ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count;
         if (entryCount >= 10) {
             break;
         }
         resourceData = (s32)((EvtPolygonMovieWork *)movie)->primary + ((EvtResourceRecord *)record)->offset;
         value = ((EvtResourceRecord *)record)->value;
-        ((EvtTypeOneRecords *)(eventWork + entryCount * 2 + 0x5D8))->ids[0] =
+        ((EvtTypeOneRecords *)(eventWork + entryCount * 2 + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->ids[0] =
             (s16)(entryCount + 0x7530);
-        ((EvtTypeOneRecords *)(eventWork + entryCount * 4 + 0x5D8))->data[0] = resourceData;
-        ((EvtTypeOneRecords *)(eventWork + 0x5D8))->values[entryCount] = value;
-        value = ((EvtTypeOneRecords *)(eventWork + 0x5D8))->count;
-        ((EvtTypeOneRecords *)(eventWork + 0x5D8))->count = value + 1;
+        ((EvtTypeOneRecords *)(eventWork + entryCount * 4 + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->data[0] = resourceData;
+        ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->values[entryCount] = value;
+        value = ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count;
+        ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count = value + 1;
     }
-    func_00440b68(D_0063C8F0, ((EvtTypeOneRecords *)(eventWork + 0x5D8))->count);
+    func_00440b68(D_0063C8F0, ((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count);
 }
 
 /* Attach the model for slotIndex from the selected collection entry. Return 0 when the index is out
@@ -110,7 +118,7 @@ s32 mtMiscAttachSlotModel(u8 *eventWork, u8 *model, s32 slotIndex, s32 entryInde
     u8 *entry;
     u8 work[0x40];
 
-    if (((EvtTypeOneRecords *)(eventWork + 0x5D8))->count <= entryIndex) {
+    if (((EvtTypeOneRecords *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->count <= entryIndex) {
         return 0;
     }
     if (slotIndex >= 3) {
@@ -128,7 +136,7 @@ s32 mtMiscAttachSlotModel(u8 *eventWork, u8 *model, s32 slotIndex, s32 entryInde
     if (mdlCopyIndexedMatrix(model, matrixIndex, work) == 0) {
         return 0;
     }
-    entry = byteAddressAdd(entryIndex * 2, eventWork) + 0x604;
+    entry = byteAddressAdd(entryIndex * 2, eventWork) + MEMBER_OFFSET(EvtEventWork, typeOneRecords.ids);
     lookupType = 5;
     if (mdlFindModelObject(lookupType, *(u16 *)entry, 0) == 0) {
         u16 weapon;
@@ -137,7 +145,7 @@ s32 mtMiscAttachSlotModel(u8 *eventWork, u8 *model, s32 slotIndex, s32 entryInde
         idx4 = entryIndex * 4;
         weapon = (u16)slotIndex;
         data = (u8 *)(idx4 + (u32)eventWork);
-        mdlAttachSlotModelFromPair(model, weapon, 5, *(u16 *)entry, ((EvtTypeOneRecords *)(data + 0x5D8))->data[0], ((EvtTypeOneRecords *)(data + 0x5D8))->values[0], 1);
+        mdlAttachSlotModelFromPair(model, weapon, 5, *(u16 *)entry, ((EvtTypeOneRecords *)(data + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->data[0], ((EvtTypeOneRecords *)(data + MEMBER_OFFSET(EvtEventWork, typeOneRecords)))->values[0], 1);
     } else {
         mdlAttachSlotModelFindOrCreate(model, (u16)slotIndex, 5, *(u16 *)entry, 0);
     }
@@ -181,7 +189,7 @@ void mtMiscCollectType2Records(u8 *eventWork)
     u8 *record;
     u8 *movie;
 
-    type2Records = (s32 *)(eventWork + 0x640);
+    type2Records = (s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, typeTwoRecords));
     memset(type2Records, 0, 0x38);
     movie = ((EvtEventWork *)eventWork)->sceneSource;
     recordIndex = 0;

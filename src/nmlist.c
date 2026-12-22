@@ -1,3 +1,4 @@
+#include "nmlist_default_callbacks_internal.h"
 #include "include_asm.h"
 /* Original translation unit nmlist.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -35,9 +36,6 @@ u8 *nmListAllocNode(s32 payloadSize) {
     return node;
 }
 
-void comuDataInsertNoop(void);
-void comuDataRemoveNoop(void);
-void comuDataUpdateNoop(void);
 
 /* Allocate a list manager and install supplied callbacks or the default callbacks. */
 // FUN_002E1DB0

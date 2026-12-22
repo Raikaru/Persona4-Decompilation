@@ -6,14 +6,14 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **174 C files and 30 headers** relative to unchanged
+The review stack changes **190 C files and 36 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
 previously byte-exact first-party functions. The December 22 [140-C-file, 24-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/7879312d08c8ea128769dcc80bd9ad04c639a9f3)
 passed the [combined protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51073223658)
-with the same hashes, placements and matches. The subsequent [156-C-file, 26-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/56cf62cff71dea21e6c537f7edeb0e208d133d1f) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076296561) with those same results. The [173-C-file, 30-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/1163c21024e7c9a17bf8d9b5e71a883268a99cf4) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51081055504), all 8,104 C placements and all 6,860 matches. This next review combines additional components and requires its own exact protected build before acceptance. Nothing was merged into `main`.
+with the same hashes, placements and matches. The subsequent [156-C-file, 26-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/56cf62cff71dea21e6c537f7edeb0e208d133d1f) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51076296561) with those same results. The [173-C-file, 30-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/1163c21024e7c9a17bf8d9b5e71a883268a99cf4) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51081055504), all 8,104 C placements and all 6,860 matches. The [174-C-file, 30-header script/map checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/2c98aa0c1c06e6a13b025c6c977e95897704a6a6) also passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51083582807) with the same results. This next review combines additional components and requires its own exact protected build before acceptance. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -124,8 +124,15 @@ and raw depth reads 31 far and zero near.
 
 These four changed C translation units retain the same H011 budget and
 both individual protected runs preserved both hashes, 8,104 C placements
-and 6,860 matches. The combined candidate changes 96 C files and 13
-headers since December 21 and requires its own exact protected verification.
+and 6,860 matches. The verified 2c98aa0 combined checkpoint changes 96 C files and 13 headers since December 21.
+
+### Message, model, effect and event contracts
+
+- [Message/model contracts](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51083784243): four actual message transition return types and model item-slot preparation return type; no changed call operands or discard behavior. Six fewer declaration warnings.
+- [Effect, viewer, message and startup contracts](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51084537376): use existing geometry and TLP allocation extents, embedded node boundary, material/triangle/index strides; signed viewer handles and default list callback returns; startup return contracts for nLine and the clipper; named message selection, row and binding boundaries. Keeps existing byte-address arithmetic, argument representations and callback slots. Eight fewer declaration warnings.
+- [Animation and event records](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51084613901): uses established material-animation and effect-helper allocation/stream/list extents and names the two previously opaque event record collections, with guards for size, following fields and parallel data/ID boundaries. Does not change movie binding, allocation ordering or field layouts.
+
+All three components independently passed protected retail CI on the 1163c21 parent, preserving both hashes, 8,104 C placements, 6,860 exact matches and the same literal eligible object set. This combined candidate changes 115 C files and 19 headers since December 21, with 2,121 H011 (-14 versus the 173-file checkpoint); it still requires its own protected build.
 
 ## What runs automatically
 

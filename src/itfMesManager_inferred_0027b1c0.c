@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "type.h"
 #include "itf_mes_objects.h"
+#include "member_access.h"
 #include "message_frame_internal.h"
 #include "message_handle.h"
 #include "message_procedure_api.h"
@@ -50,7 +51,7 @@ s32 itfMesWindowFindPressedEntry(s16 *selection)
     mask = D_008C024E[0];
     count = ((ItfMesSelection *)(u8 *)selection)->bindingCount;
     for (; i < count; i++) {
-        p = (s16 *)((u8 *)selection + i * 4 + 0x18);
+        p = (s16 *)((u8 *)selection + i * 4 + MEMBER_OFFSET(ItfMesSelection, bindings));
         bit = *p;
         if ((1 << bit) & mask) {
             return ((ItfMesInputBinding *)(u8 *)p)->entry;
@@ -67,7 +68,7 @@ void itfMesWindowStepTransition(u8 *window)
     u8 *node;
     s32 value;
 
-    state = (s16 *)(window + 0x34);
+    state = (s16 *)(window + MEMBER_OFFSET(ItfMesWindow, row.transition));
     node = D_008817EC[0];
     goto node_check;
 node_body:
@@ -173,7 +174,7 @@ node_done:
                 u8 *state;
                 s32 current;
 
-                state = window + 0x3C;
+                state = window + MEMBER_OFFSET(ItfMesWindow, selection);
                 if (((ItfMesWindow *)window)->selection.cursor == -1) {
                     ((ItfMesSelection *)state)->cursor = 0;
                     ((ItfMesSelection *)state)->selected = 0;

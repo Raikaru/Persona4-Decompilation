@@ -1,3 +1,4 @@
+#include "mdl_item_slots_internal.h"
 #include "member_access.h"
 #include "field_frame_internal.h"
 #include "resrc_manager_internal.h"
@@ -78,7 +79,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern void *mdlGetMatrix(void *model);
 extern void mdlScale(void *model, void *scale, s32 combineOp);
 extern void mdlUpdateModelMatrix(void *model);
-extern void mdlPrepareItemSlots(void *model);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
 extern u8 D_007EFA00[];

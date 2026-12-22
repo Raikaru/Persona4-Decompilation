@@ -38,7 +38,7 @@ void itfMesWindowCommitSelection(u8 *window)
     s32 *cursor;
     s32 i;
 
-    state = window + 0x3C;
+    state = window + MEMBER_OFFSET(ItfMesWindow, selection);
     flags = ((ItfMesWindow *)window)->flags.value;
     switch (((ItfMesWindow *)window)->selection.state)
     {
@@ -88,7 +88,7 @@ void itfMesWindowCommitSelection(u8 *window)
             entry = ((ItfMesRecord *)((u8 *)((u32)byteAddressAdd(((u32)(((ItfMesSelection *)state)->recordIndex.value * 8)), (u8 *)(u32)entry))))->entries[0].data.bytes;
             index = MEMBER(s16, state, ItfMesSelection, cursor);
             count = ((ItfMesChoiceRecord *)entry)->count;
-            cursor = (s32 *)(entry + 0x20);
+            cursor = (s32 *)(entry + MEMBER_OFFSET(ItfMesChoiceRecord, texts));
             i = 0;
             while (i < count) {
                 if (i == index)

@@ -1,6 +1,7 @@
 #include "include_asm.h"
 #include "type.h"
 #include "itf_mes_objects.h"
+#include "member_access.h"
 #include "message_frame_internal.h"
 #include "message_handle.h"
 #include "message_procedure_api.h"
@@ -32,11 +33,11 @@ s32 itfMesWindowPollSelection(u8 *window)
     extern u16 D_008C0252[];
     extern u16 D_008C0274[];
     extern u16 D_008C027A[];
-    extern s32 itfMesWindowFindPressedEntry(u8 *selection);
+    extern s32 itfMesWindowFindPressedEntry(s16 *selection);
     u8 *state;
     s32 result;
 
-    state = window + 0x3C;
+    state = window + MEMBER_OFFSET(ItfMesWindow, selection);
     result = 0;
     if ((D_008C0252[0] & 0x1000) || (D_008C027A[0] & 0x1000)) {
         if (((ItfMesSelection *)state)->cursor == 0) {
@@ -85,7 +86,7 @@ s32 itfMesWindowPollSelection(u8 *window)
         s32 i;
         s32 count;
 
-        selected = itfMesWindowFindPressedEntry(state);
+        selected = itfMesWindowFindPressedEntry((s16 *)state);
         if (selected >= 0) {
             sdkSndStartStream(0, 0, 0, 2);
             bits = ((ItfMesSelection *)state)->hiddenMask.bits;

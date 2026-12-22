@@ -1,5 +1,6 @@
 /* Original translation unit mdlMatAnim.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "member_access.h"
 #include "include_asm.h"
 #include "Kosaka/k_clump_internal.h"
 #include "rw_atomic_layout_internal.h"
@@ -87,8 +88,8 @@ s32 *mdlMatAnimCreateList(void)
     s32 *anim;
 
     chkmemAllocSiteTag(D_00713260, 0x22C);
-    anim = (s32 *)jtbl_008873E8[0](4, 0x40000);
-    memset(anim, 0, 4);
+    anim = (s32 *)jtbl_008873E8[0](sizeof(*anim), 0x40000);
+    memset(anim, 0, sizeof(*anim));
     *anim = 0;
     return anim;
 }
@@ -106,7 +107,7 @@ void mdlMatAnimFreeList(s32 list)
   while (node != 0) {
     nextNode = ((MdlMatAnimNode *)node)->next.signedWord;
     for (channelIndex = 0; channelIndex < 4; channelIndex = channelIndex + 1) {
-      channel = (MdlMatAnimChannel *)(node + channelIndex * 0x10);
+      channel = (MdlMatAnimChannel *)(node + channelIndex * sizeof(MdlMatAnimChannel));
       if (channel->data.word != 0) {
         ((void (*)())DAT_008873ec_abs[0])(channel->data.word);
         channel->data.word = 0;
@@ -146,7 +147,7 @@ u8 *mdlMatAnimFindNodeByTable(u8 **list, s32 *table)
         if (((MdlMatAnimCollector *)nodeTable)->count == entryCount) {
             entryIndex = 0;
             while (entryIndex < entryCount) {
-                entryOffset = (entryIndex & 0xFFFF) * 4;
+                entryOffset = (entryIndex & 0xFFFF) * (s32)sizeof(u32);
                 /* measured: retail indexes entries by byte offset, not by word index. */
                 leftEntry = (u32 *)(*(u8 **)nodeTable + entryOffset);
                 rightEntry = (u32 *)(*(u8 **)table + entryOffset);
@@ -185,11 +186,11 @@ void mdlMatAnimApplyScaled(u8 **list, f32 scale)
         tbl = ((MdlMatAnimNode *)node)->table.bytes;
         count = ((MdlMatAnimCollector *)tbl)->count;
         for (i = 0; i < 4; i++) {
-            if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_C == 0) continue;
-            if (((MdlMatAnimChannel *)(node + i * 0x10))->data.word == 0) continue;
-            init = (u8 *(*)(u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_0;
-            work = init(node + i * 0x10, scale);
-            entry = (u8 *)D_00713220 + i * 0x10;
+            if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_C == 0) continue;
+            if (((MdlMatAnimChannel *)(node + i * sizeof(MdlMatAnimChannel)))->data.word == 0) continue;
+            init = (u8 *(*)(u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_0;
+            work = init(node + i * sizeof(MdlMatAnimChannel), scale);
+            entry = (u8 *)D_00713220 + i * sizeof(MdlFrameDispatch);
             for (j = 0; j < count; j++) {
                 apply = (void (*)(u8 *, u32))((MdlFrameDispatch *)entry)->field_C;
                 apply(work, ((u32 *)*(u8 **)tbl)[j]);
@@ -227,11 +228,11 @@ void mdlMatAnimUpdateList(u8 **list, f32 scale1, u8 **referenceList, f32 scale2,
             tbl = materialNode->table.bytes;
             count = ((MdlMatAnimCollector *)tbl)->count;
             for (i = 0; i < 4; i++) {
-                if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_C == 0) continue;
-                if (((MdlMatAnimChannel *)(node + i * 0x10))->data.word == 0) continue;
-                init = (u8 *(*)(u8 *, f32, u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_8;
-                work = init(node + i * 0x10, scale1, node + 0x40, scale3);
-                entry = (u8 *)D_00713220 + i * 0x10;
+                if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_C == 0) continue;
+                if (((MdlMatAnimChannel *)(node + i * sizeof(MdlMatAnimChannel)))->data.word == 0) continue;
+                init = (u8 *(*)(u8 *, f32, u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_8;
+                work = init(node + i * sizeof(MdlMatAnimChannel), scale1, node + MEMBER_OFFSET(MdlMatAnimNode, color), scale3);
+                entry = (u8 *)D_00713220 + i * sizeof(MdlFrameDispatch);
                 for (j = 0; j < count; j++) {
                     apply = (void (*)(u8 *, u32))((MdlFrameDispatch *)entry)->field_C;
                     apply(work, ((u32 *)*(u8 **)tbl)[j]);
@@ -263,11 +264,11 @@ void mdlMatAnimApplyWithPivot(u8 **list, f32 scale1, f32 scale2)
         tbl = ((MdlMatAnimNode *)node)->table.bytes;
         count = ((MdlMatAnimCollector *)tbl)->count;
         for (i = 0; i < 4; i++) {
-            if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_C == 0) continue;
-            if (((MdlMatAnimChannel *)(node + i * 0x10))->data.word == 0) continue;
-            init = (u8 *(*)(u8 *, f32, u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * 0x10))->field_8;
-            work = init(node + i * 0x10, scale1, node + 0x40, scale2);
-            entry = (u8 *)D_00713220 + i * 0x10;
+            if (((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_C == 0) continue;
+            if (((MdlMatAnimChannel *)(node + i * sizeof(MdlMatAnimChannel)))->data.word == 0) continue;
+            init = (u8 *(*)(u8 *, f32, u8 *, f32))((MdlFrameDispatch *)((u8 *)D_00713220 + i * sizeof(MdlFrameDispatch)))->field_8;
+            work = init(node + i * sizeof(MdlMatAnimChannel), scale1, node + MEMBER_OFFSET(MdlMatAnimNode, color), scale2);
+            entry = (u8 *)D_00713220 + i * sizeof(MdlFrameDispatch);
             for (j = 0; j < count; j++) {
                 apply = (void (*)(u8 *, u32))((MdlFrameDispatch *)entry)->field_C;
                 apply(work, ((u32 *)*(u8 **)tbl)[j]);
@@ -355,8 +356,8 @@ f32 mdlMatAnimMaxDuration(u8 **list)
     while (node != NULL) {
         channelIndex = 0;
         while (channelIndex < 4U) {
-            if (((MdlMatAnimChannel *)(node + channelIndex * 0x10))->data.signedWord != 0) {
-                duration = ((MdlMatAnimChannel *)(node + channelIndex * 0x10))->duration.value;
+            if (((MdlMatAnimChannel *)(node + channelIndex * sizeof(MdlMatAnimChannel)))->data.signedWord != 0) {
+                duration = ((MdlMatAnimChannel *)(node + channelIndex * sizeof(MdlMatAnimChannel)))->duration.value;
                 if (duration > maximumDuration) {
                     maximumDuration = duration;
                 }
@@ -400,7 +401,7 @@ s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump)
     extern void *mdlMatAnimFlagClumpMatches(void *object, void *context);
     extern u32 mdlRetainU16Ref(s32 wrapper);
 
-    func_003e2910(stream, &header, 0x14);
+    func_003e2910(stream, &header, sizeof(header));
     if (header.nameLength < 0x80U) {
         name = nameBuf;
         allocated = 0;
@@ -429,12 +430,12 @@ s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump)
 found:
     if (node == NULL) {
         chkmemAllocSiteTag(D_00713260, 0x19C);
-        node = jtbl_008873E8[0](0x58, 0x40000);
-        memset(node, 0, 0x58);
+        node = jtbl_008873E8[0](sizeof(MdlMatAnimNode), 0x40000);
+        memset(node, 0, sizeof(MdlMatAnimNode));
         i = 0;
         goto looptest2;
 loop2:
-        tmp = node + (i * 0x10);
+        tmp = node + (i * sizeof(MdlMatAnimChannel));
         ((MdlMatAnimChannel *)tmp)->count = 0;
         ((MdlMatAnimChannel *)tmp)->duration.word = 0;
         ((MdlMatAnimChannel *)tmp)->stride = 0;
@@ -468,13 +469,13 @@ looptest2:
         channel = node;
         break;
     case 0xF0F00081:
-        channel = node + 0x10;
+        channel = node + MEMBER_OFFSET(MdlMatAnimNode, channels[1]);
         break;
     case 0xF0F00082:
-        channel = node + 0x20;
+        channel = node + MEMBER_OFFSET(MdlMatAnimNode, channels[2]);
         break;
     case 0xF0F00083:
-        channel = node + 0x30;
+        channel = node + MEMBER_OFFSET(MdlMatAnimNode, channels[3]);
         break;
     }
     {
@@ -642,8 +643,8 @@ u8 *mdlMatAnimAllocCollector(s32 capacity)
     u8 *anim;
 
     chkmemAllocSiteTag(D_00713260, 0x3E1);
-    anim = (u8 *)jtbl_008873E8[0]((u16)capacity * 4 + 0xC, 0x40000);
-    *(s32 *)anim = (s32)(anim + 0xC);
+    anim = (u8 *)jtbl_008873E8[0]((u16)capacity * (s32)sizeof(u32) + (s32)sizeof(MdlMatAnimCollector), 0x40000);
+    *(s32 *)anim = (s32)(anim + sizeof(MdlMatAnimCollector));
     ((MdlMatAnimCollector *)anim)->count = 0;
     ((MdlMatAnimCollector *)anim)->references = 1;
     ((MdlMatAnimCollector *)anim)->capacity = capacity;

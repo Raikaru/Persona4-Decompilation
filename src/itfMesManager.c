@@ -1168,7 +1168,7 @@ u32 itfMesWindowSetParam(int handle, int button, int entryIndex)
     while (i < count) {
         u8 *entry = base + i * 4;
         if (((ItfMesSelection *)base)->bindings[i].button == button) {
-            slot = entry + 0x18;
+            slot = entry + MEMBER_OFFSET(ItfMesSelection, bindings);
             break;
         }
         i += 1;
@@ -1176,7 +1176,7 @@ u32 itfMesWindowSetParam(int handle, int button, int entryIndex)
     if (slot == NULL) {
         if (count >= 0xF)
             return 0;
-        slot = base + count * 4 + 0x18;
+        slot = base + count * 4 + MEMBER_OFFSET(ItfMesSelection, bindings);
         MEMBER(s16, base, ItfMesSelection, bindingCount) += 1;
     }
     *(s16 *)slot = (s16)button;

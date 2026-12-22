@@ -4,6 +4,7 @@
 #include "include_asm.h"
 /* Original translation unit effGeometry.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "member_access.h"
 /* RenderWare's public RwFrame typedef carries the SDK's 16-byte alignment. */
 typedef struct RwFrame RwFrame __attribute__((aligned(16)));
 typedef struct RpAtomic RpAtomic;
@@ -167,7 +168,7 @@ u8 *GeometryBlockCreate(s32 vertexCount, s32 triangleCount, s32 flags) {
     s32 material;
 
     chkmemAllocSiteTag(D_00713448, 0x1B);
-    block = jtbl_008873E8[0](0x48, 0x40000);
+    block = jtbl_008873E8[0](sizeof(EffGeometryBlock), 0x40000);
     frame = (s32)func_003e9320();
     atomic = (s32)func_003c00e0();
     material = (s32)func_003c4140();
@@ -191,7 +192,7 @@ u8 *GeometryBlockCreate(s32 vertexCount, s32 triangleCount, s32 flags) {
     ((EffGeometryBlock *)block)->frameData.signedValue = frame;
     ((EffGeometryBlock *)block)->atomicData.signedValue = atomic;
     ((EffGeometryBlock *)block)->materialData.signedValue = material;
-    memset((u8 *)block + 0x18, 0, 0x30);
+    memset((u8 *)block + MEMBER_OFFSET(EffGeometryBlock, nodeNext), 0, sizeof(EffGeometryBlock) - MEMBER_OFFSET(EffGeometryBlock, nodeNext));
     ((EffGeometryBlock *)block)->tag = 0x15;
     ((EffGeometryBlock *)block)->drawOwner.pointer = block;
     return block;
@@ -235,13 +236,13 @@ u8 *GeometryCreateStripGrid(u16 rowCount, void *indices, s32 verticesPerRow, s32
         indexOffset = 0;
         firstVertex = vertexOffset & 0xFFFF;
         while (indexOffset < indicesPerRow) {
-            indexTriple = (u8 *)indices + (indexOffset * 2);
+            indexTriple = (u8 *)indices + (indexOffset * (s32)sizeof(u16));
             func_003c2130(geometry, triangle,
                           (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[0]) & 0xFFFF,
                           (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[1]) & 0xFFFF,
                           (firstVertex + ((EffGeometryIndices *)indexTriple)->unk04) & 0xFFFF);
             func_003c2150(geometry, triangle, material);
-            triangle += 8;
+            triangle += sizeof(EffGeometryTriangle);
             indexOffset += 3;
         }
         vertexOffset = (vertexOffset + verticesPerRow) & 0xFFFF;
@@ -286,10 +287,10 @@ u8 *GeometryCreateTableGrid(s32 rowCount, s32 trianglesPerRow, s32 verticesPerRo
         indexOffset = 0;
         firstVertex = vertexOffset & 0xFFFF;
         while (indexOffset < indicesPerRow) {
-            indexTriple = (u8 *)indices + (indexOffset * 2);
+            indexTriple = (u8 *)indices + (indexOffset * (s32)sizeof(u16));
             func_003c2130(geometry, triangle, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[0]) & 0xFFFF, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[1]) & 0xFFFF, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk04) & 0xFFFF);
             func_003c2150(geometry, triangle, material);
-            triangle += 8;
+            triangle += sizeof(EffGeometryTriangle);
             indexOffset += 3;
         }
         vertexOffset = (vertexOffset + verticesPerRow) & 0xFFFF;
@@ -307,7 +308,7 @@ u8 *GeometryCreateAtomicFromResource(u16 resourceId, s32 flags) {
     EffGeometryBlock *geometryBlock;
 
     chkmemAllocSiteTag(D_00713448, 0xA6);
-    block = jtbl_008873E8[0](0x48, 0x40000);
+    block = jtbl_008873E8[0](sizeof(EffGeometryBlock), 0x40000);
     geometryBlock = (EffGeometryBlock *)block;
     ((EffGeometryBlock *)block)->kindData.signedHalf[0] = 3;
     ((EffGeometryBlock *)block)->flags = flags;
@@ -326,7 +327,7 @@ u8 *GeometryCreateAtomicFromResource(u16 resourceId, s32 flags) {
     }
     ((EffGeometryAtomicPlugin **)(geometryBlock->atomicData.bytes + iGpffffb610))[0]->flags |= 0x800000;
     ((EffGeometryAtomicPlugin **)(geometryBlock->atomicData.bytes + iGpffffb610))[0]->unk04 = 0;
-    memset(block + 0x18, 0, 0x30);
+    memset(block + MEMBER_OFFSET(EffGeometryBlock, nodeNext), 0, sizeof(EffGeometryBlock) - MEMBER_OFFSET(EffGeometryBlock, nodeNext));
     ((EffGeometryBlock *)block)->tag = 0x15;
     ((EffGeometryBlock *)block)->drawOwner.bytes = block;
     return block;
@@ -376,8 +377,8 @@ u8 *GeometryCloneBlock(u8 *source) {
             ((EffGeometryTriangle *)copyTriangle)->firstVertex.half[1] = ((EffGeometryTriangle *)sourceTriangle)->firstVertex.half[1];
             ((EffGeometryTriangle *)copyTriangle)->thirdVertex = ((EffGeometryTriangle *)sourceTriangle)->thirdVertex;
             func_003c2150(copyGeometry, copyTriangle, material);
-            sourceTriangle += 8;
-            copyTriangle += 8;
+            sourceTriangle += sizeof(EffGeometryTriangle);
+            copyTriangle += sizeof(EffGeometryTriangle);
             triangleIndex += 1;
         }
         func_003c22f0(sourceGeometry);
@@ -414,7 +415,7 @@ void GeometryBlockBindResource(u8 *block, s32 resourceId) {
 
     ((EffGeometryBlock *)block)->nodeNext = 0;
     ((EffGeometryBlock *)block)->nodePrevious = 0;
-    PrimAppendNode(nodeList, block + 0x18);
+    PrimAppendNode(nodeList, block + MEMBER_OFFSET(EffGeometryBlock, nodeNext));
 }
 
 // Selects the atomic's paired material settings for states zero through six; other states assert.
@@ -615,13 +616,13 @@ u8 *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s32 trianglesPer
         u16 index;
         RpMorphTarget *morphTarget;
 
-        effect = jtbl_008873E8[0](count * 4 + 0x58, 0x40000);
+        effect = jtbl_008873E8[0](count * (s32)sizeof(RpMaterial *) + (s32)sizeof(EffGeometryMultiPart), 0x40000);
         frame = func_003e9320();
         atomic = func_003c00e0();
         geometry = func_003c2630(
             (s32)((u32)(verticesPerPart & 0xFFFF) * (partCount & 0xFFFF)),
             (s32)((u32)(trianglesPerPart & 0xFFFF) * (s32)count), flags);
-        materials = (RpMaterial **)(effect + 0x58);
+        materials = (RpMaterial **)(effect + sizeof(EffGeometryMultiPart));
         index = 0;
         while (index < count) {
             materials[index] = func_003c4140();
@@ -651,7 +652,7 @@ u8 *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s32 trianglesPer
         ((EffGeometryMultiPart *)effect)->materials = (s32)materials;
         ((EffGeometryMultiPart *)effect)->unk50.byte[1] = ((EffGeometryMultiPart *)effect)->unk50.byte[0] =
             ((EffGeometryMultiPart *)effect)->totalTriangles.byte[3] = ((EffGeometryMultiPart *)effect)->totalTriangles.byte[2] = 0xFF;
-        memset(effect + 0x18, 0, 0x30);
+        memset(effect + MEMBER_OFFSET(EffGeometryBlock, nodeNext), 0, sizeof(EffGeometryBlock) - MEMBER_OFFSET(EffGeometryBlock, nodeNext));
         ((EffGeometryBlock *)effect)->tag = 0x15;
         ((EffGeometryBlock *)effect)->drawOwner.bytes = effect;
         return effect;
@@ -697,15 +698,15 @@ u8 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 trianglesP
     parts = partCount & 0xFFFF;
     while (partIndex < parts) {
         rowIndex = 0;
-        materialSlot = (u8 *)(materials + (partIndex * 4));
+        materialSlot = (u8 *)(materials + (partIndex * (s32)sizeof(RpMaterial *)));
         while (rowIndex < rows) {
             indexOffset = 0;
             firstVertex = vertexOffset & 0xFFFF;
             while (indexOffset < indicesPerRow) {
-                indexTriple = (u8 *)(indexTable + (indexOffset * 2));
+                indexTriple = (u8 *)(indexTable + (indexOffset * (s32)sizeof(u16)));
                 func_003c2130(geometry, triangle, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[0]) & 0xFFFF, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[1]) & 0xFFFF, (firstVertex + ((EffGeometryIndices *)indexTriple)->unk04) & 0xFFFF);
                 func_003c2150(geometry, triangle, *(s32 *)materialSlot);
-                triangle += 8;
+                triangle += sizeof(EffGeometryTriangle);
                 indexOffset += 3;
             }
             vertexOffset = (vertexOffset + verticesPerRow) & 0xFFFF;
@@ -759,18 +760,18 @@ u8 *GeometryCreateStripGridMultiPart(s32 partCount, s32 rowCount, s32 indices, s
     parts = partCount & 0xFFFF;
     while (partIndex < parts) {
         rowIndex = 0;
-        materialSlot = (u8 *)(materials + (partIndex * 4));
+        materialSlot = (u8 *)(materials + (partIndex * (s32)sizeof(RpMaterial *)));
         while (rowIndex < rows) {
             indexOffset = 0;
             firstVertex = vertexOffset & 0xFFFF;
             while (indexOffset < indicesPerRow) {
-                indexTriple = (u8 *)(indices + (indexOffset * 2));
+                indexTriple = (u8 *)(indices + (indexOffset * (s32)sizeof(u16)));
                 func_003c2130(geometry, triangle,
                               (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[0]) & 0xFFFF,
                               (firstVertex + ((EffGeometryIndices *)indexTriple)->unk00.half[1]) & 0xFFFF,
                               (firstVertex + ((EffGeometryIndices *)indexTriple)->unk04) & 0xFFFF);
                 func_003c2150(geometry, triangle, *(s32 *)materialSlot);
-                triangle += 8;
+                triangle += sizeof(EffGeometryTriangle);
                 indexOffset += 3;
             }
             vertexOffset = (vertexOffset + verticesPerRow) & 0xFFFF;

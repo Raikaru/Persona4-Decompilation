@@ -1,3 +1,4 @@
+#include "Kosaka/k_viewer_create_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "member_access.h"
@@ -16,8 +17,6 @@ extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
 extern void kAssertFail(const char *file, s32 line);
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void FldLmapCreate(s32 parent, s32 selectedSlot, s32 enableToggle);
-extern void FldViewerCreate(s32 parentTask);
-extern void K_Viewer_Create(s32 parentTask);
 extern void K_MapEdit_Create(s32 parent);
 extern void K_FldFoodCourt_Create(s32 parent);
 

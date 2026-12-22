@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "type.h"
 #include "itf_mes_objects.h"
+#include "member_access.h"
 #include "message_frame_internal.h"
 #include "message_handle.h"
 #include "message_procedure_api.h"
@@ -153,7 +154,7 @@ void itfMesWindowAdvanceRow(u8 *window)
     u8 *iter;
     u32 count;
 
-    state = window + 0x1C;
+    state = window + MEMBER_OFFSET(ItfMesWindow, row);
     if (((ItfMesWindow *)window)->row.state.value == 1) {
         if ((((ItfMesWindow *)window)->flags.value & 7) == 4) {
             ((ItfMesRow *)state)->elapsed.value += 1;
