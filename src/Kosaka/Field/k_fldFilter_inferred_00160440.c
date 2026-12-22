@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 
 #include "mt_scene_internal.h"
@@ -19,7 +20,6 @@ extern s32* MT_Scene_GetFrameState(void);
 extern void (*DAT_008873EC[])(void *);
 extern u8 D_007E4320[];
 extern void func_00440b68(char *, const char *, s32 , ...);
-extern u8 *H_Cdvd_AcquireDirectory(void *, s32 );
 extern u8 *iGpffffb2b0;
 extern s32 iGpffffb2b8;
 extern s32 D_007643A4;
@@ -124,7 +124,7 @@ void FldFilterLoadFile(void)
         iGpffffb2b0 = (u8 *)D_008873F4[0](1, 0x12400, 0x40000);
     }
     func_00440b68((char *)&iGpffff9f00, D_005F11E8, 0xF4);
-    file = H_Cdvd_AcquireDirectory(D_005F1200, 0);
+    file = H_Cdvd_AcquireDirectory((u8 *)(D_005F1200), 0);
     H_Cdvd_ReadSync(file);
     memcpy(iGpffffb2b0, ((HCdvdRequest *)(file))->data, 0x12400);
     H_Cdvd_Destroy((struct HCdvd *)file);

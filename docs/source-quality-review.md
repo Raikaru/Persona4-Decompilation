@@ -6,15 +6,16 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **140 C files and 24 headers** relative to unchanged
+The review stack changes **156 C files and 26 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
 preserved both retail checksums, 8,104 functions linked from C, and all 6,860
-previously byte-exact first-party functions. The December 22 continuation
-combines the separately verified components listed below. Its own protected
-build must preserve those same results before this combined revision is
-accepted. Nothing was merged into `main`.
+previously byte-exact first-party functions. The December 22 [140-C-file, 24-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/7879312d08c8ea128769dcc80bd9ad04c639a9f3)
+passed the [combined protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51073223658)
+with the same hashes, placements and matches. This next review combines
+the additional components below and requires its own exact protected
+build before acceptance. Nothing was merged into `main`.
 
 - **Battle, field and rendering:** Named P4 RenderWare depth and callback
   slots in the ring, axis, line and quad renderers. Typed the atomic and
@@ -55,7 +56,9 @@ accepted. Nothing was merged into `main`.
   shared the proven 0x40 polygon-movie reader layout and three curated
   allocator names; named the remaining two direct near-depth reads and
   the paired far-depth read. The public name-evidence audit accepted all
-  three allocator names. The directory names and word representations
+  three allocator names. The particle unit's public report retains its
+  17 matching functions but remains incomplete/unlinked; the unchanged
+  aggregate placement count does not prove an individual relocation. The directory names and word representations
   are intentionally retained.
 - [Scheduler membership/name](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51069124269),
   [destroy callers](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51070660441)
@@ -73,12 +76,40 @@ accepted. Nothing was merged into `main`.
 
 Every linked component above passed both retail hashes, retained all 6,860
 byte-exact first-party functions, 8,104 C placements and the same literal
-eligible object list. Compared with the December 21 checkpoint, this
-combined source tree changes 52 C files and six headers, reduces H011
+eligible object list. Compared with the December 21 checkpoint, the verified 7879312
+source tree changes 52 C files and six headers, reduces H011
 declaration warnings from 2,226 to 2,176 (50 fewer), and reduces counted
 raw direct render-device callback sites from 181 to 161. Counted raw direct
 depth reads are 32, all far-depth. The census has other raw references and
 is not an exhaustive pointer/dataflow audit.
+
+### Additional continuation beyond the 140-file checkpoint
+
+- [CDVD-II](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51072592656):
+  seven more caller translation units reuse the existing load/destroy
+  owner declarations, preserving 19 original call arguments and guest-word
+  conversions. The movie-reader adaptation retains the already verified
+  section-role declarations.
+- [Field/render/directory](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51073649213):
+  named six existing Camp/minimap reads and two isolated movie/list-box
+  callbacks; repaired the 256-byte screen packet extent; aligned two
+  curated boss sequence names; shared the directory and signed-word
+  request lookup interfaces at 12 caller sites without changing the
+  sentinel or result width.
+- [Scene/path and fade](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51074172590):
+  uses existing path count and three-point stride definitions at six
+  sites, with two curated animation/sampling names and shared sampler
+  declaration. The fade owner and seven callers use its authoritative
+  transition signatures; callers still discard the results, and the
+  status-query declarations remain untouched.
+
+The additional tree changes 73 C files and nine headers from the December 21
+review; the total source counts above are relative to main. The per-file
+H011 budget in this combined candidate decreases from the verified 2,176 to
+2,156 (-20); no other rule budget increases. The direct raw callback census
+is 159 (35 named); directly counted raw depth reads are still 32 far and no
+near. The scene/path renames and field/boss names require exact provenance,
+and the combined tree still requires protected verification.
 
 ## What runs automatically
 

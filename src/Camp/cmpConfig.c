@@ -2,6 +2,7 @@
 #include "sdktask.h"
 /* Original translation unit cmpConfig.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "member_access.h"
 #include "sdk_snd_internal.h"
 
 typedef struct { f32 x, y; } Vec2f;
@@ -756,7 +757,7 @@ void cmpConfigDrawOnOff(u8 *work, s32 optionIndex, s32 drawMode)
             phase = sinf((iGpffff8094 * (f32)counter) / 5.0f);
         else
             phase = 1.0f;
-        if (((s32 *)(work + 0x48))[optionIndex] != 0)
+        if (((s32 *)(work + MEMBER_OFFSET(CmpConfigWork, options)))[optionIndex] != 0)
             angle = (90.0f + 180.0f * phase) - 180.0f;
         else
             angle = (-90.0f + 180.0f * phase) - 180.0f;
@@ -778,7 +779,7 @@ void cmpConfigDrawOnOff(u8 *work, s32 optionIndex, s32 drawMode)
             phase = sinf((iGpffff8094 * (f32)counter) / 5.0f);
         else
             phase = 1.0f;
-        if (((s32 *)(work + 0x48))[optionIndex] != 0)
+        if (((s32 *)(work + MEMBER_OFFSET(CmpConfigWork, options)))[optionIndex] != 0)
             angle = (90.0f + 180.0f * phase) - 180.0f;
         else
             angle = (-90.0f + 180.0f * phase) - 180.0f;
@@ -788,7 +789,7 @@ void cmpConfigDrawOnOff(u8 *work, s32 optionIndex, s32 drawMode)
         RpSkyRenderStateSet(3, 0x2D801);
         RpSkyRenderStateSet(2, 0x44);
     }
-    rowOpacity = (f32)work[optionIndex * 0x30 + 0xC2];
+    rowOpacity = (f32)work[optionIndex * 0x30 + MEMBER_OFFSET(CmpConfigWork, motion[1].opacity)];
     rowOpacity *= opacity;
     alpha = (u8)rowOpacity;
     if (drawMode == 1) {
@@ -804,10 +805,10 @@ void cmpConfigDrawOnOff(u8 *work, s32 optionIndex, s32 drawMode)
             color[0] = 0x80; color[1] = 0x80; color[2] = 0x80; otherColor = 0xFF;
         }
     }
-    rowXField = &((f32 *)(work + 0x208))[optionIndex * 12];
+    rowXField = &((f32 *)(work + MEMBER_OFFSET(CmpConfigWork, motion[8].position.x)))[optionIndex * 12];
     x = (f32)0x1DD;
     x = x + (baseX + *rowXField);
-    rowYField = (f32 *)(optionIndex * 0x30 + work + 0x20C);
+    rowYField = (f32 *)(optionIndex * 0x30 + work + MEMBER_OFFSET(CmpConfigWork, motion[8].position.y));
     rowY = 32.0f * (f32)optionIndex;
     sdkSpriteDrawAt(((CmpConfigWork *)work)->sprites[3], x,
                   rowY + (121.0f + (baseY + *rowYField)),

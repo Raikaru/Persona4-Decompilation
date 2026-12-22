@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit evtPMFileReader.c (from __FILE__ assert strings). */
@@ -45,7 +46,6 @@ extern u8 D_0063C990[];
 extern char iGpffffa7c0;
 extern void evtPolygonMovieFormatNames(s32 frame, s32 variant, u8 *primaryName, u8 *secondaryName, u8 *overlayName, u8 *extraName);
 extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern s32 H_Cdvd_LookupRequest(u8 *pathAddress, s32 *slot);
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern void evtMemAccount(s32 slot, s32 byteCount);
@@ -57,7 +57,6 @@ extern u8 D_0063CAA0[];
 extern s32 evtPMFileReaderTaskUpdate(u8 *task);
 extern void evtPMFileReaderTaskDestroy(u8 *task);
 extern void datSetFlag(s32 flagId, s32 enabled);
-extern void H_Cdvd_Destroy(s32 cdvd);
 extern void func_00440b68(char *fmt, ...);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 D_0063C9B0[];
@@ -101,7 +100,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             reader->state = 1;
             break;
         case 1:
-            if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryA) == 1) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryA)) == 1) {
                 requestA = H_Cdvd_LookupRequest(tableNameA, &fileSize);
                 reader->primaryTable = requestA;
                 if (requestA == 0) {
@@ -135,7 +134,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             reader->state = 1;
             break;
         case 1:
-            if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryA) == 1) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryA)) == 1) {
                 reader->ownedPrimaryTable = 0;
                 reader->primaryTable = H_Cdvd_LookupRequest(tableNameA, &fileSize);
                 evtMemAccount(4, fileSize);
@@ -157,7 +156,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             }
             break;
         case 3:
-            if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryB) == 1) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryB)) == 1) {
                 reader->state = 4;
                 reader->ownedSecondaryTable = 0;
                 reader->secondaryTable = H_Cdvd_LookupRequest(tableNameB, &fileSize);
@@ -179,7 +178,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             }
             break;
         case 5:
-            if (H_Cdvd_IsFileLoaded((u8 *)reader->directoryC) == 1) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryC)) == 1) {
                 reader->state = 6;
                 reader->ownedOverlayTable = 0;
                 reader->overlayTable = H_Cdvd_LookupRequest(tableNameC, &fileSize);
@@ -215,7 +214,7 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         datSetFlag(completionFlag, 0);
     }
     if (reader->directoryA != 0) {
-        H_Cdvd_Destroy(reader->directoryA);
+        H_Cdvd_Destroy((struct HCdvd *)(reader->directoryA));
         reader->directoryA = 0;
         func_00440b68((char *)D_0063C9B0);
     }
@@ -226,7 +225,7 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         func_00440b68((char *)D_0063C9D0);
     }
     if (reader->directoryB != 0) {
-        H_Cdvd_Destroy(reader->directoryB);
+        H_Cdvd_Destroy((struct HCdvd *)(reader->directoryB));
         reader->directoryB = 0;
         func_00440b68((char *)D_0063CA00);
     }
@@ -237,7 +236,7 @@ void evtPMFileReaderTaskDestroy(u8 *task) {
         func_00440b68((char *)D_0063CA20);
     }
     if (reader->directoryC != 0) {
-        H_Cdvd_Destroy(reader->directoryC);
+        H_Cdvd_Destroy((struct HCdvd *)(reader->directoryC));
         reader->directoryC = 0;
         func_00440b68((char *)D_0063CA50);
     }

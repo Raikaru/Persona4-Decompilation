@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "field_transition_internal.h"
@@ -58,7 +59,6 @@ extern void func_003e9cb0(s32 , u8 *, s32 );
 extern s32 scrStartProcedureChecked(s32 , s32 , s32 , s32 );
 extern s32 sndRequestAreaTrack(void);
 extern void sndPlayAreaCue(void);
-extern void fadeBeginReturnTransition(s32 , s32 );
 extern s32 fadeStatus(void);
 
 

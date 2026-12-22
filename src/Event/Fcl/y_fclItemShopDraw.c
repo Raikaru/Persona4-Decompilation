@@ -1,3 +1,5 @@
+#include "fade_transition_internal.h"
+#include "h_cdvd.h"
 /* Original translation unit y_fclItemShopDraw.c (from __FILE__ assert strings). */
 
 #include "list_item_internal.h"
@@ -115,7 +117,6 @@ extern s32 fclItemShopPanelUpdate(u8 *task);
 void chkmemAllocSiteTag(const void *, u32);
 
 void yListDestroy(void);
-void H_Cdvd_Destroy(void *);
 void sdkSpriteRelease(void *);
 s32 datItemPrice(s16);
 void *sdkSpriteNewNode(void *, s32, ...);
@@ -156,7 +157,6 @@ extern s32 sdkSpriteRequestLoad(void *);
 extern void func_00440b68(void *, void *, s32);
 extern void *H_Cdvd_AcquireDirectory(void *, s32);
 extern s32 hMaestroDecodeIsReady(s32);
-extern s32 H_Cdvd_IsFileLoaded(void *);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
 extern s32 nmMesWindowSlotStatus(s8 slotIndex);
@@ -170,7 +170,6 @@ extern s32 calGetDayEntryForMonthDay(s32 month, s32 day);
 extern s32 kwlnTaskGetTaskByName(void *name);
 extern u8 D_0064A3C0[];
 extern f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 alpha, s8 highlight);
-extern void fadeBeginTransition(s32 mode, s32 duration);
 extern f32 iGpffff8424;
 extern f32 iGpffff851c;
 extern f32 iGpffff84cc;
@@ -263,7 +262,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         if (hMaestroDecodeIsReady(((FclItemShopWork *)work)->spriteFile) == 0) {
             break;
         }
-        if (H_Cdvd_IsFileLoaded(((FclItemShopWork *)work)->directory) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(((FclItemShopWork *)work)->directory)) == 0) {
             break;
         }
         ((FclItemShopWork *)work)->state = 2;
@@ -1715,7 +1714,7 @@ void fclItemShopDestroy(u8 *shopTask) {
 
     yListDestroy();
     if ((s32)((FclItemShopWork *)work)->directory != 0) {
-        H_Cdvd_Destroy((void *)(s32)((FclItemShopWork *)work)->directory);
+        H_Cdvd_Destroy((struct HCdvd *)((void *)(s32)((FclItemShopWork *)work)->directory));
     }
     if (((FclItemShopWork *)work)->spriteFile != 0) {
         sdkSpriteRelease((void *)((FclItemShopWork *)work)->spriteFile);

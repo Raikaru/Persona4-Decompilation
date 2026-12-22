@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "include_asm.h"
 #include "type.h"
 #include "model_callbacks_internal.h"
@@ -12,7 +13,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffa5f0;
 extern void sdkSndResetChannel(s32 value, s32 option);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void sdkSndStartMonoBuffer(s32 channelIndex, s32 source, s32 sourceSize);
 extern s32 btlBossLoadEndBgmStep(u8 *work);
 
@@ -70,7 +70,7 @@ s32 btlBossReleaseEndBgmHandle(void)
 
     handle = (u8 *)((BtlBattleState *)iGpffffb3ac)->bossEndBgmHandle;
     if (handle != NULL) {
-        H_Cdvd_Destroy(handle);
+        H_Cdvd_Destroy((struct HCdvd *)(handle));
         ((BtlBattleState *)iGpffffb3ac)->bossEndBgmHandle = 0;
     }
     return 1;

@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "h_cdvd_request_internal.h"
 #include "btl_effect_internal.h"
 /* Original translation unit btlCutin.c (from __FILE__ assert strings). */
@@ -19,8 +20,6 @@ extern s32 btlCutinPoll();
 extern void memcpy();
 extern void btlCutinLoad(u8 *request);
 extern s32 btlCutinLoadStatus();
-extern s32 H_Cdvd_IsFileLoaded();
-extern void H_Cdvd_Destroy();
 extern s32 mdlEffectIsFinished();
 extern void mdlEffectCommitTreeFrame();
 extern void mdlEffectFlushTreeFrame();
@@ -110,27 +109,27 @@ s32 btlCutinLoadStatus(void) {
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         u8 *handle = ((BtlBattleState *)((u32)slotIndex * 4 + (u32)iGpffffb3ac))->cutinHandles[0];
         if (handle != NULL) {
-            if (H_Cdvd_IsFileLoaded(handle) != 0) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(handle)) != 0) {
                 if (!(*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinFlags & 1)) {
                     slotOffset = slotIndex * 4;
                     ((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0] = mdlEffectBuildFromResource(*(u8 * *)&((HCdvdRequest *)(((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinHandles[0]))->data);
                 }
                 slotOffset = slotIndex * 4;
-                H_Cdvd_Destroy(((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinHandles[0]);
+                H_Cdvd_Destroy((struct HCdvd *)(((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinHandles[0]));
                 ((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinHandles[0] = 0;
             } else {
                 allLoaded = 0;
             }
         }
     }
-    if (allLoaded != 0 && H_Cdvd_IsFileLoaded(((BtlBattleState *)(iGpffffb3ac))->cutinHandle) != 0) {
+    if (allLoaded != 0 && H_Cdvd_IsFileLoaded((struct HCdvd *)(((BtlBattleState *)(iGpffffb3ac))->cutinHandle)) != 0) {
         s32 flags = *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinFlags;
         if (!(flags & 1)) {
             ((BtlBattleState *)(iGpffffb3ac))->cutinEffect = mdlEffectBuildFromResource(*(u8 * *)&((HCdvdRequest *)(((BtlBattleState *)(iGpffffb3ac))->cutinHandle))->data);
         } else {
             *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinFlags = flags & ~1;
         }
-        H_Cdvd_Destroy(((BtlBattleState *)(iGpffffb3ac))->cutinHandle);
+        H_Cdvd_Destroy((struct HCdvd *)(((BtlBattleState *)(iGpffffb3ac))->cutinHandle));
         ((BtlBattleState *)(iGpffffb3ac))->cutinHandle = 0;
         return 1;
     }

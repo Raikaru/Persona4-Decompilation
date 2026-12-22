@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkSndcom.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "include_asm.h"
@@ -106,7 +107,6 @@ extern s32 func_0043c180(s32 command, ...);
 extern s32 func_0043c230(s32 command, ...);
 extern s32 func_0043c3b0(s32 command, ...);
 extern void memcpy(void *destination, const void *source, u32 size);
-extern HCdvd *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern u32 H_Cdvd_Destroy(HCdvd *cdvd);
 extern u32 H_Cdvd_IsFileLoaded(const HCdvd *cdvd);
 /* The existing file-cache API encodes both paths/sentinels and returned EE addresses as s32. */
@@ -189,7 +189,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot = &sSfdDecodeSlots_abs[i];
             fileIndex = slot->fileIndex;
             fileEntry = &D_00712390[fileIndex];
-            slot->request = H_Cdvd_AcquireDirectory(fileEntry->path[0], 0);
+            slot->request = (HCdvd *)H_Cdvd_AcquireDirectory((u8 *)(fileEntry->path[0]), 0);
             slot->state = 3;
             break;
         case 3:
@@ -221,7 +221,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot = &sSfdDecodeSlots_abs[i];
             fileIndex = slot->fileIndex;
             fileEntry = &D_00712390[fileIndex];
-            slot->request = H_Cdvd_AcquireDirectory(fileEntry->path[1], 0);
+            slot->request = (HCdvd *)H_Cdvd_AcquireDirectory((u8 *)(fileEntry->path[1]), 0);
             slot->state = 5;
             break;
         case 5:
@@ -271,7 +271,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot = &sSfdDecodeSlots_abs[i];
             fileIndex = slot->fileIndex;
             fileEntry = &D_00712390[fileIndex];
-            slot->request = H_Cdvd_AcquireDirectory(fileEntry->path[2], 0);
+            slot->request = (HCdvd *)H_Cdvd_AcquireDirectory((u8 *)(fileEntry->path[2]), 0);
             slot->state = 7;
             break;
         case 7:

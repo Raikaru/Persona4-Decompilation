@@ -1,3 +1,4 @@
+#include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "list_item_internal.h"
@@ -50,8 +51,6 @@ extern f32 iGpffff82fc;
 extern void fieldSceneLoad(s32 fieldId, s32 roomId);
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
-extern void fadeBeginTransition(s32 mode, s32 duration);
-extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern s32 fclShopDrawIsReady(s32 task);
 extern void fclShopDrawSetMode(s32 task, s32 state);

@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 /* Whole-file translation unit: src/Event/Fcl/y_fclShop.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "list_item_internal.h"
@@ -40,9 +42,7 @@ s32 datItemMoonGateSecond(s16);
 void chkmemAllocSiteTag(const void *, u32);
 void sdkSndFadeOutChannelFrames(s16, s32, s32);
 void func_00440b68();
-s32 H_Cdvd_AcquireDirectory();
 void H_Cdvd_ReadSync();
-s32 H_Cdvd_LookupRequest();
 void nmMesWindowInstallHandle();
 void datLoadEntryTable();
 s32 fclShopMainUpdate(u8 *task);
@@ -139,7 +139,7 @@ void fclShopLoadMessageResources(void)
         destination++;
     } while (count > 0);
     func_00440b68(&iGpffffa870, D_0063F3C8, 0x179);
-    H_Cdvd_ReadSync(H_Cdvd_AcquireDirectory(D_0063F550, 1));
+    H_Cdvd_ReadSync((s32)H_Cdvd_AcquireDirectory((u8 *)(D_0063F550), 1));
     for (slot = 0; slot < 9; slot++) {
         nmMesWindowInstallHandle(slot, H_Cdvd_LookupRequest(resourceIds[slot], &requestSize));
     }

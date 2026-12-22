@@ -7,6 +7,7 @@
 #include "sdk_task_registration.h"
 #include "sdk_lbox_internal.h"
 #include "type.h"
+#include "rw_game_device_internal.h"
 #include "primitive_queue_internal.h"
 #include "mdl_effect_internal.h"
 #include "kwln_task_internal.h"
@@ -371,7 +372,6 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
     extern u8 D_00713050[];
     extern u8 D_00713068[];
     extern f32 D_008872F8[];
-    extern s32 (*D_00887310[])(s32, void *, s32);
     extern void *(*D_008873F4[])(size_t, size_t, u32);
     extern void *(*jtbl_008873E8[])(size_t, u32);
     extern u16 D_008C024E[];
@@ -714,7 +714,7 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
             ((MovieEnginePrefix *)ourGlobals)->device.setState((RwRenderState)(0xC), (void *)(1));
             ((MovieEnginePrefix *)ourGlobals)->device.setState((RwRenderState)(2), (void *)(3));
             ((MovieEnginePrefix *)ourGlobals)->device.setState((RwRenderState)(1), work->raster);
-            D_00887310[0](4, (void *)work->vertices, 4);
+            rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work->vertices, 4);
         }
         RpSkyTexCacheRasterLock(work->raster, 0);
         ((MovieEnginePrefix *)ourGlobals)->device.setState((RwRenderState)(0xE), (void *)(savedRenderState));
