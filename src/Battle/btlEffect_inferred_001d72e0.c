@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "btl_formation_attach_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_skill_target_internal.h"
@@ -13,7 +14,6 @@ extern u8 *D_0076449C;
 extern void (*jtbl_008873EC[])(void *);
 extern void btlFormationSetPlacement(s32 formation);
 extern void btlEffectReleaseAllPlacements(u8 *unused);
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern u32 iGpffffb3b8;
 
 extern u8 D_005DC7D0[];
@@ -195,7 +195,7 @@ void btlEffectReleaseAllPlacements(u8 *unused)
             }
         }
         if (*(int *)&((BtlBattleState *)(iGpffffb3ac))->formationHandle != 0) {
-            H_Cdvd_Destroy((u8 *)(u32)*(u32 *)&((BtlBattleState *)(iGpffffb3ac))->formationHandle);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)(u32)*(u32 *)&((BtlBattleState *)(iGpffffb3ac))->formationHandle));
             *(u32 *)&((BtlBattleState *)(iGpffffb3ac))->formationHandle = 0;
         }
     }
@@ -225,7 +225,7 @@ void btlEffectReleaseCdvdHandle(void)
     if ((*(s32 *)&((BtlBattleState *)(state))->resourceFlags & 0x4000000) == 0) {
         handle = ((BtlBattleState *)(state))->formationHandle;
         if (handle != NULL) {
-            H_Cdvd_Destroy(handle);
+            H_Cdvd_Destroy((struct HCdvd *)(handle));
         }
         ((BtlBattleState *)iGpffffb3ac)->formationHandle = NULL;
         return;
