@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import contextlib
+import io
 import importlib.util
 import json
 import subprocess
@@ -124,6 +126,110 @@ class LinkFloorIdentityTests(unittest.TestCase):
             with self.subTest(required=required):
                 with self.assertRaisesRegex(SystemExit, "required_c_functions"):
                     build.check_required_c_functions(required, [self.owner()])
+
+
+class EligibilityDiagnosticTests(unittest.TestCase):
+    """Synthetic code bytes only; new diagnostics never disclose an object."""
+    address = 0x00100000
+    marker = {"name": "public_function", "addr": address,
+              "stub": False, "nonmatching": False, "asm": False}
+    source = "src/fixture.c"
+    sentinel = "/private/retail/DO_NOT_PRINT"
+    # A mock marks a real source-defined function as emitted.
+    def run_candidate(self, body, retail, rels=(), *, include_diagnostics=True):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / self.source
+            source.parent.mkdir()
+            source.write_text("/* synthetic */")
+            obj = mock.Mock()
+            obj.symbols = [{"name": self.marker["name"], "info": 2,
+                            "shndx": 1, "size": len(body)}]
+            obj.function.return_value = (body, list(rels))
+            elf = mock.Mock()
+            elf.bytes_at.return_value = retail
+            diagnostics = [] if include_diagnostics else None
+            with mock.patch.object(build, "REPO", root), \
+                    mock.patch.object(build.V, "is_generated", return_value=False), \
+                    mock.patch.object(build.V, "is_gcc_unit", return_value=False), \
+                    mock.patch.object(build.V, "scan_markers", return_value=[self.marker]), \
+                    mock.patch.object(build.V, "RetailElf", return_value=elf), \
+                    mock.patch.object(build.V, "code_origin", return_value="main"), \
+                    mock.patch.object(build, "compile_eligibility", return_value=obj), \
+                    mock.patch.object(build, "plan_data_sections", return_value=(True, {})), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                owners = build.eligible_c_objects(
+                    {"retail_elf": self.sentinel}, set(),
+                    [self.address, self.address + 8], 0, None, rejections=diagnostics)
+            return owners, diagnostics, out.getvalue()
+
+    def test_failure_classifies_mismatch_size_and_nonzero_tail(self):
+        for body, retail, expected in (
+                (b"ABCD", b"ZBCD\0\0\0\0", "function-byte-mismatch (differing=1, size=4, window=8)"),
+                (b"ABCDWXYZ!", b"ABCDWXYZ", "function-overlong (size=9, window=8)"),
+                (b"ABCD", b"ABCDWXYZ", "nonzero-retail-tail (size=4, window=8)")):
+            with self.subTest(expected=expected):
+                owners, diagnostics, stdout = self.run_candidate(body, retail)
+                self.assertEqual(owners, [])
+                self.assertEqual(stdout, "")
+                self.assertEqual(diagnostics,
+                    [f"{self.source} 00100000 public_function: {expected} (owner markers=1)"])
+                self.assertNotIn(self.sentinel, diagnostics[0])
+                self.assertNotIn(body.hex(), diagnostics[0])
+                self.assertNotIn(retail.hex(), diagnostics[0])
+
+    def test_unresolved_relocation_does_not_print_object_symbol(self):
+        # Exact synthetic body, unknown relocation target is the only failure.
+        owners, diagnostics, stdout = self.run_candidate(
+            b"ABCD", b"ABCD\0\0\0\0",
+            [{"offset": 0, "r_type": 4, "symbol": self.sentinel}])
+        self.assertEqual((owners, stdout), ([], ""))
+        self.assertEqual(diagnostics,
+            [f"{self.source} 00100000 public_function: "
+             "function-relocation-unresolved (owner markers=1)"])
+        self.assertNotIn(self.sentinel, diagnostics[0])
+
+    def test_accepted_owner_retains_selection_and_output(self):
+        body = b"ABCD"
+        no_diag = self.run_candidate(body, body + bytes(4), include_diagnostics=False)
+        yes_diag = self.run_candidate(body, body + bytes(4))
+        for owners, diagnostics, stdout in (no_diag, yes_diag):
+            self.assertEqual(len(owners), 1)
+            self.assertEqual(stdout, "")
+            self.assertEqual(owners[0]["ranges"], [(self.address, self.address+8)])
+            self.assertEqual(owners[0]["funcs"], [self.marker])
+        self.assertEqual(yes_diag[1], [])
+        self.assertEqual({k: v for k,v in no_diag[0][0].items() if k != "src"},
+                         {k: v for k,v in yes_diag[0][0].items() if k != "src"})
+
+    def test_only_count_floor_failure_emits_rejection_rows(self):
+        rows = [f"{self.source} 00100000 public_function: function-relocation-unresolved"]
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "floor.json"
+            path.write_text(json.dumps({"linked_function_count": 1}))
+            with mock.patch.object(build, "LINK_FLOOR", path), \
+                    contextlib.redirect_stdout(io.StringIO()) as out, \
+                    contextlib.redirect_stderr(io.StringIO()) as err:
+                build.check_link_floor(1, rejections=rows)
+                self.assertEqual((out.getvalue(), err.getvalue()), ("", ""))
+                with self.assertRaisesRegex(SystemExit, "below the recorded floor") as caught:
+                    build.check_link_floor(0, rejections=rows)
+                self.assertIn(rows[0], str(caught.exception))
+                self.assertIn("includes existing debt", str(caught.exception))
+                self.assertNotIn(self.sentinel, str(caught.exception))
+
+    def test_data_placement_reason_is_status_only_and_selection_unchanged(self):
+        obj = mock.Mock()
+        obj.symbols = []
+        obj.sh = [{"name": ".data", "idx": 1, "size": 4, "addralign": 4}]
+        rejection = []
+        with mock.patch.object(build, "recover_section_bases", return_value={}):
+            without = build.plan_data_sections(obj, [], mock.Mock(), 0, set())
+            with_diag = build.plan_data_sections(obj, [], mock.Mock(), 0, set(),
+                                                rejection=rejection)
+        self.assertEqual(without, (False, {}))
+        self.assertEqual(with_diag, without)
+        self.assertEqual(rejection, ["concatenated-layout-unplaceable"])
 
 
 class FieldLinkFloorTests(unittest.TestCase):
