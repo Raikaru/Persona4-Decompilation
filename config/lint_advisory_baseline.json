@@ -383,7 +383,7 @@
     "H011": 8
   },
   "src/Event/evtEffect.c": {
-    "H011": 5
+    "H011": 3
   },
   "src/Event/evtEvent.c": {
     "H011": 3
@@ -472,7 +472,7 @@
     "H011": 1
   },
   "src/Graphics/Effect/eff_afpack.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Graphics/Effect/tnEffect.c": {
     "H011": 3
@@ -558,7 +558,7 @@
   },
   "src/Graphics/Model/mdlSE.c": {
     "H003": 1,
-    "H011": 3
+    "H011": 1
   },
   "src/Graphics/Primitive/sdkPrimitive.c": {
     "H011": 1
@@ -664,7 +664,7 @@
     "H011": 15
   },
   "src/Kosaka/Field/k_fldMipmap.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Kosaka/Field/k_fldNpcTable.c": {
     "H011": 9
@@ -758,7 +758,7 @@
     "H011": 1
   },
   "src/Kosaka/k_readtex.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Kosaka/k_sequence.c": {
     "H011": 8
@@ -817,7 +817,7 @@
     "H011": 2
   },
   "src/Main/OpEd/ed_res.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Main/OpEd/ed_scroll.c": {
     "H011": 8
@@ -1212,9 +1212,6 @@
   "src/promoted/k_texStrip.c": {
     "H003": 2,
     "H011": 4
-  },
-  "src/sdkDbprt.c": {
-    "H011": 1
   },
   "src/sdkFiler.c": {
     "H011": 1

@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "include_asm.h"
 /* Original translation unit evtEffect.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -7,7 +8,6 @@
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern void kAssertFail(u8 *file, s32 line);
 extern void evtMemAccount(s32 slot, s32 byteCount);
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void mtMiscClearAllSlotRes(u8 *tableAddress);
 extern void (*jtbl_008873EC[])(void *);
 extern void memset(void *dest, s32 value, s32 size);
@@ -18,7 +18,6 @@ extern u8 D_0063C840[];
 extern u8 D_0063C870[];
 extern u8 iGpffffa7b8;
 extern void func_00440b68();
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern u8 *H_Cdvd_LookupRequest(u8 *pathAddress, u32 *slot);
 extern s32 H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 
@@ -51,7 +50,7 @@ void evtEffectTableDestroy(u8 *table)
         for (i = 0; i < ((EvtEffectTable *)table)->count; i++) {
             entryBase = table + i * 0x2C;
             if (((EvtEffectEntry *)(entryBase + 0x10))->kind == 1) {
-                H_Cdvd_Destroy(((EvtEffectEntry *)(entryBase + 0x10))->request);
+                H_Cdvd_Destroy((struct HCdvd *)(((EvtEffectEntry *)(entryBase + 0x10))->request));
             }
         }
         mtMiscClearAllSlotRes(table);
@@ -103,7 +102,7 @@ s32 evtEffectLoadStep(s32 *sequence)
     } else if (kind == 1) {
         handle = (u8 *)sequence[3];
         if (handle != NULL) {
-            if (H_Cdvd_IsFileLoaded(handle) == 1) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(handle)) == 1) {
                 offset = index * 11;
                 record = (u8 *)(sequence + offset + 5);
                 sequence[offset + 13] = (s32)H_Cdvd_LookupRequest(record, &requestSize);

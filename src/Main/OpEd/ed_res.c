@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "include_asm.h"
 /* Original translation unit ed_res.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -15,9 +16,7 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 /* Defined below in this file; called at line 33, above its definition. */
 extern void edResFreeText(void);
 extern void *(*jtbl_008873E8[])(u32 size, u32 hint);
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void frFontSlotLoadData(s32 slot, u8 *fontData);
@@ -50,7 +49,7 @@ void edResLoadStep(void)
         kAssertFail(D_0064F250, 0x28);
     }
     work = sOpTailC;
-    if ((work[0] & 1) != 0 && H_Cdvd_IsFileLoaded((u8 *)(uintptr_t)work[2]) != 0) {
+    if ((work[0] & 1) != 0 && H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)(uintptr_t)work[2])) != 0) {
         for (i = 0; i < 2; i++) {
             data = H_Cdvd_GetArchiveEntry((u8 *)(uintptr_t)work[2], i, &size);
             switch (i) {
@@ -66,7 +65,7 @@ void edResLoadStep(void)
             }
         }
         work[1] |= 1;
-        H_Cdvd_Destroy((u8 *)(uintptr_t)work[2]);
+        H_Cdvd_Destroy((struct HCdvd *)((u8 *)(uintptr_t)work[2]));
         work[0] &= ~1u;
     }
 }

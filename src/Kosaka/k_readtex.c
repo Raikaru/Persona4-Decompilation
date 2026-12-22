@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "kwln_task_internal.h"
 /* Original translation unit k_readtex.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -26,7 +27,6 @@ extern s32 func_003ef6d0(void);
 extern void *func_003ef650(s32 owner, const void *name);
 extern void func_00440b68(const void *file, const void *message, s32 line);
 extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
-extern void H_Cdvd_Destroy(void *cdvd);
 extern s32 filerEnqueueRequest(s32, const void *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 extern s32 iGpffffa030;
@@ -78,16 +78,16 @@ s32 K_ReadTexUpdate(u8 *task)
         state->state += 1;
         /* fall through */
     case 1:
-        if (H_Cdvd_IsFileLoaded(state->handles[0]) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(state->handles[0])) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(state->handles[1]) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(state->handles[1])) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(state->handles[2]) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(state->handles[2])) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(state->handles[3]) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)(state->handles[3])) == 0) {
             return 0;
         }
         state->tasks[0] = filerEnqueueRequest(0, D_005F6040, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -108,10 +108,10 @@ s32 K_ReadTexUpdate(u8 *task)
                 return 0;
             }
         }
-        H_Cdvd_Destroy(state->handles[0]);
-        H_Cdvd_Destroy(state->handles[1]);
-        H_Cdvd_Destroy(state->handles[2]);
-        H_Cdvd_Destroy(state->handles[3]);
+        H_Cdvd_Destroy((struct HCdvd *)(state->handles[0]));
+        H_Cdvd_Destroy((struct HCdvd *)(state->handles[1]));
+        H_Cdvd_Destroy((struct HCdvd *)(state->handles[2]));
+        H_Cdvd_Destroy((struct HCdvd *)(state->handles[3]));
         return -1;
     default:
         return 0;
