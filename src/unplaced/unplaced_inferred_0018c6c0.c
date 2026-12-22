@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "sdk_snd_internal.h"
 
 #include "field_transition_internal.h"

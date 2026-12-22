@@ -418,9 +418,6 @@
   "src/Event/mt_misc_inferred_00298130.c": {
     "H011": 1
   },
-  "src/Event/mt_misc_inferred_002981f0.c": {
-    "H011": 1
-  },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 3
   },
@@ -637,7 +634,7 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
@@ -707,7 +704,7 @@
     "H011": 3
   },
   "src/Kosaka/k_command_inferred_00175f70.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Kosaka/k_command_inferred_001768e0.c": {
     "H011": 1

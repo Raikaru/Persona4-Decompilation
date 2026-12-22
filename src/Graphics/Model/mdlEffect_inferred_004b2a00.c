@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "mdl_effect_drawable_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
@@ -49,7 +50,6 @@ extern void *(*jtbl_008873E8[])(u32 input, u32 value);
 extern s32 RpSkyRenderStateSet(s32 command, void *value);
 extern u8 D_008872FC_abs[];
 extern BtlShuffleRenderStateSet D_00887300[];
-extern BtlShuffleRenderPrimitive D_00887310_abs[];
 
 extern void (*jtbl_008873EC[])(void *);
 /* The six framed tail-jump wrappers listed above are intentionally retained
@@ -153,7 +153,7 @@ void mdlEffectDrawCameraFade(u8 *fade) {
     vertices[3].u.els.u = colorValue;
     vertices[3].u.els.v = colorValue;
     vertexCount = 4;
-    D_00887310_abs[0](rwPRIMTYPETRISTRIP, vertices, vertexCount);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, vertexCount);
     (*(BtlShuffleRenderStateSet *)stateInterface)((RwRenderState)1, (void *)0);
 }
 #pragma pop

@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -57,8 +58,6 @@ extern f32 MT_Scene_GetCameraFov(void);
 extern void K_View_SetFov(u8 *, f32 );
 extern void func_003e9cb0(s32 , u8 *, s32 );
 extern s32 scrStartProcedureChecked(s32 , s32 , s32 , s32 );
-extern s32 sndRequestAreaTrack(void);
-extern void sndPlayAreaCue(void);
 extern s32 fadeStatus(void);
 
 

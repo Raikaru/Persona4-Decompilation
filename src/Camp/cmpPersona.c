@@ -119,6 +119,7 @@ typedef struct {
     u8 pad11[3];
     s32 startFrame, endFrame;
 } CmpPersonaLayoutRow;
+typedef char CmpPersonaLayoutRowSize[sizeof(CmpPersonaLayoutRow) == 0x1C ? 1 : -1];
 
 // FUN_001356D0
 void cmpPersonaMenuInit(u8* work) {
@@ -146,7 +147,7 @@ void cmpPersonaMenuInit(u8* work) {
  u8* p;
  u8* src;
 
- memset(work, 0, 0x1CC4);
+ memset(work, 0, sizeof(CmpPersonaWork));
  *(s32 *)&menu->x = 0;
  *(s32 *)&menu->y = 0;
  menu->alpha = 0xFF;
@@ -163,8 +164,8 @@ void cmpPersonaMenuInit(u8* work) {
  {
   s16 i;
   for (i = 0; i < 28; i++) {
-   src = D_005EA2E0 + i * 0x1C;
-   p = work + i * 0x30;
+   src = D_005EA2E0 + i * (s32)sizeof(CmpPersonaLayoutRow);
+   p = work + i * (s32)sizeof(CmpPersonaMotion);
    ((CmpPersonaWork *)(p))->motion[0].x = ((CmpPersonaLayoutRow *)(src))->x;
    ((CmpPersonaWork *)(p))->motion[0].y = ((CmpPersonaLayoutRow *)(src))->y;
    ((CmpPersonaWork *)(p))->motion[0].scaleX = (u16)((CmpPersonaLayoutRow *)(src))->width;
@@ -175,7 +176,7 @@ void cmpPersonaMenuInit(u8* work) {
  {
   s16 i;
   for (i = 0; i < 120; i++) {
-   p = work + i * 0x14;
+   p = work + i * (s32)sizeof(CmpPersonaGridEntry);
    ((CmpPersonaWork *)(p))->primaryGrid[0].column = i % 10;
    ((CmpPersonaWork *)(p))->primaryGrid[0].columns = 10;
    ((CmpPersonaWork *)(p))->primaryGrid[0].row = i / 10;
@@ -185,7 +186,7 @@ void cmpPersonaMenuInit(u8* work) {
  {
   s16 i;
   for (i = 0; i < 84; i++) {
-   p = work + i * 0x14;
+   p = work + i * (s32)sizeof(CmpPersonaGridEntry);
    ((CmpPersonaWork *)(p))->secondaryGrid[0].column = i % 7;
    ((CmpPersonaWork *)(p))->secondaryGrid[0].columns = 7;
    ((CmpPersonaWork *)(p))->secondaryGrid[0].row = i / 7;
@@ -195,14 +196,14 @@ void cmpPersonaMenuInit(u8* work) {
  {
   s16 i;
   for (i = 0; i < 36; i++) {
-   *(s32 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].x = 0;
-   *(s32 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].sourceX = 0;
-   *(s32 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].targetY = (s32)0xC2C80000;
-   *(s32 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].sourceY = (s32)0xC2C80000;
-   *(s8 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].targetAlpha = 0x7F;
-   *(s8 *)&((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].sourceAlpha = 0x7F;
-   ((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].mode = 0;
-   ((CmpPersonaWork *)(work + i * 0x30))->backgroundCells[0].duration = 10;
+   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].x = 0;
+   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceX = 0;
+   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].targetY = (s32)0xC2C80000;
+   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceY = (s32)0xC2C80000;
+   *(s8 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].targetAlpha = 0x7F;
+   *(s8 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceAlpha = 0x7F;
+   ((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].mode = 0;
+   ((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].duration = 10;
   }
  }
  menu->partyCount = datBuildMemberIdList((s16*)(work + MEMBER_OFFSET(CmpPersonaWork, partyIds)));
@@ -290,7 +291,7 @@ s32 cmpPersonaMenuUpdate(u8* work) {
         ((CmpPersonaWork *)((u8*)work))->timer = v + 1;
     }
     for (i = 0; i < 0x1C; i++) {
-        p = (u8*)work + i * 0x30;
+        p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
         v = ((CmpPersonaWork *)((u8*)work))->timer;
         radarAnimateValue(p + MEMBER_OFFSET(CmpPersonaWork, motion), v, 0);
         if (((CmpPersonaWork *)p)->motion[0].alpha != 0) {
@@ -385,7 +386,7 @@ void cmpPersonaMenuDraw(u8* work)
         gridSprite = menu->sprites[7];
         /* Each grid row is a 20-byte cell addressed relative to the work base. */
         for (gridIndex = 0; gridIndex < 0x78; gridIndex++) {
-            rowBase = work + gridIndex * 0x14;
+            rowBase = work + gridIndex * (s32)sizeof(CmpPersonaGridEntry);
             gridCell = (CmpPersonaGridEntry *)(rowBase + MEMBER_OFFSET(CmpPersonaWork, primaryGrid));
             if (gridCell->kind >= 0) {
                 cellX = position.x + (f32)(((CmpPersonaWork *)rowBase)->primaryGrid[0].column * 44);
@@ -421,7 +422,7 @@ void cmpPersonaMenuDraw(u8* work)
             backdropBlue = tint.blue;
             backdropGreen = tint.green;
             for (; backgroundIndex < 0x24; backgroundIndex++) {
-                rowBase = work + backgroundIndex * 0x30;
+                rowBase = work + backgroundIndex * (s32)sizeof(CmpPersonaMotion);
                 sdkSpriteDrawAt(nodeSprite, position.x + ((CmpPersonaWork *)rowBase)->backgroundCells[0].x,
                               position.y + ((CmpPersonaWork *)rowBase)->backgroundCells[0].y, tint.red, backdropGreen, backdropBlue,
                               backdropOpacity);
@@ -437,7 +438,7 @@ void cmpPersonaMenuDraw(u8* work)
         opaqueOpacity = 255.0f * opacity;
         for (; nodeIndex < 0x54; nodeIndex++) {
             u8 cellAlpha;
-            rowBase = work + nodeIndex * 0x14;
+            rowBase = work + nodeIndex * (s32)sizeof(CmpPersonaGridEntry);
             node = (CmpPersonaGridEntry *)(rowBase + MEMBER_OFFSET(CmpPersonaWork, secondaryGrid));
             if (node->kind >= 0) {
                 cellX = position.x + (f32)(((CmpPersonaWork *)rowBase)->secondaryGrid[0].column * 44);
@@ -469,7 +470,7 @@ void cmpPersonaMenuDraw(u8* work)
         s32 rowIndex;
         u8 *rowSprite;
         for (rowIndex = 0; rowIndex < menu->partyCount; rowIndex++) {
-            rowBase = work + rowIndex * 0x30;
+            rowBase = work + rowIndex * (s32)sizeof(CmpPersonaMotion);
             position.x = 82.0f + (originX + ((CmpPersonaWork *)rowBase)->motion[14].x);
             position.y = 20.0f + (0.0f + (originY + ((CmpPersonaWork *)rowBase)->motion[14].y) + 33.0f * (f32)rowIndex);
             value = (f32)((CmpPersonaWork *)rowBase)->motion[14].alpha * opacity;
@@ -593,13 +594,13 @@ void cmpPersonaMenuStepAnimations(u8* work) {
         menu->visible &= ~0x1000;
     }
     for (i = 0; i < 0x24; i++) {
-        radarAnimateValue(work + i * 0x30 + MEMBER_OFFSET(CmpPersonaWork, backgroundCells), menu->pulseTimer, 0);
+        radarAnimateValue(work + i * (s32)sizeof(CmpPersonaMotion) + MEMBER_OFFSET(CmpPersonaWork, backgroundCells), menu->pulseTimer, 0);
     }
     for (i = 0; i < 0x78; i++) {
-        datCommunityEntryStep(work + i * 0x14 + MEMBER_OFFSET(CmpPersonaWork, primaryGrid));
+        datCommunityEntryStep(work + i * (s32)sizeof(CmpPersonaGridEntry) + MEMBER_OFFSET(CmpPersonaWork, primaryGrid));
     }
     for (i = 0; i < 0x54; i++) {
-        datCommunityEntryStep(work + i * 0x14 + MEMBER_OFFSET(CmpPersonaWork, secondaryGrid));
+        datCommunityEntryStep(work + i * (s32)sizeof(CmpPersonaGridEntry) + MEMBER_OFFSET(CmpPersonaWork, secondaryGrid));
     }
 }
 
@@ -633,7 +634,7 @@ void cmpPersonaScatterGridCells(u8* work) {
         offset = i * 2;
         value = (s16*)((u8*)&values[0] + offset);
         idx = *value;
-        p = work + idx * 0x14;
+        p = work + idx * (s32)sizeof(CmpPersonaGridEntry);
         ((CmpPersonaWork *)p)->secondaryGrid[0].kind = 3;
         ((CmpPersonaWork *)p)->secondaryGrid[0].reserved = (s16)(RpRandom() % 0x19 + 0xF);
     }
@@ -660,7 +661,7 @@ s32 cmpPersonaSetMode(u8* work, s32 mode) {
         return 0;
     }
     for (i = 0; i < 0x1C; i++) {
-        dst = work + i * 0x30;
+        dst = work + i * (s32)sizeof(CmpPersonaMotion);
         ((CmpPersonaWork *)(dst))->motion[0].sourceX = ((CmpPersonaWork *)(dst))->motion[0].x;
         ((CmpPersonaWork *)(dst))->motion[0].sourceY = ((CmpPersonaWork *)(dst))->motion[0].y;
         ((CmpPersonaWork *)(dst))->motion[0].sourceScaleX = ((CmpPersonaWork *)(dst))->motion[0].scaleX;
@@ -727,8 +728,8 @@ s32 cmpPersonaSetMode(u8* work, s32 mode) {
 /* measured: retail hoists the table/dst stride multiplies out of the j loop. */
     if (table != 0) {
         for (j = 0; j < 0x1C; j++) {
-            src = table + j * 0x1C;
-            dst = work + j * 0x30;
+            src = table + j * (s32)sizeof(CmpPersonaLayoutRow);
+            dst = work + j * (s32)sizeof(CmpPersonaMotion);
             ((CmpPersonaWork *)(dst))->motion[0].targetX = ((CmpPersonaLayoutRow *)(src))->x;
             ((CmpPersonaWork *)(dst))->motion[0].targetY = ((CmpPersonaLayoutRow *)(src))->y;
             value = ((CmpPersonaLayoutRow *)(src))->width;
@@ -757,7 +758,7 @@ void cmpPersonaSetPartyCursor(u8* work) {
     for (i = 0; i < 8; i++) {
         cur = ((CmpPersonaWork *)((u8*)work))->selected[0];
         if (i == cur) {
-            p = (u8*)work + i * 0x30;
+            p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
             *(s32 *)&((CmpPersonaWork *)p)->motion[14].targetX = 0x44480000;
             *(s32 *)&((CmpPersonaWork *)p)->motion[14].targetY = 0;
             ((CmpPersonaWork *)p)->motion[14].targetAlpha = 0xFF;
@@ -766,7 +767,7 @@ void cmpPersonaSetPartyCursor(u8* work) {
             if (i < cur) {
                 f = -f;
             }
-            p = (u8*)work + i * 0x30;
+            p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
             *(s32 *)&((CmpPersonaWork *)p)->motion[14].targetX = 0;
             ((CmpPersonaWork *)p)->motion[14].targetY = f;
             ((CmpPersonaWork *)p)->motion[14].targetAlpha = 0;
@@ -783,7 +784,7 @@ void cmpPersonaResetRosterCursor(u8* work) {
     u8* p;
     s32 c = 0x41F00000;
     for (i = 0; i < 0xC; i++) {
-        p = (u8*)work + i * 0x30;
+        p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
         ((CmpPersonaWork *)p)->motion[2].sourceX = ((CmpPersonaWork *)p)->motion[2].x;
         ((CmpPersonaWork *)p)->motion[2].sourceY = ((CmpPersonaWork *)p)->motion[2].y;
         ((CmpPersonaWork *)p)->motion[2].sourceAlpha = ((CmpPersonaWork *)p)->motion[2].alpha;
@@ -813,7 +814,7 @@ void cmpPersonaRandomizeBackgroundCells(u8 *work)
 
     for (i = 0; i < 0x24; i++) {
         if (RpRandom() & 3) {
-            p = work + i * 0x30;
+            p = work + i * (s32)sizeof(CmpPersonaMotion);
             val = (RpRandom() % 7U) * 0x2C;
             if (val >= 0) {
                 f = (f32)val;
@@ -832,7 +833,7 @@ void cmpPersonaRandomizeBackgroundCells(u8 *work)
             *q = random;
             ((CmpPersonaWork *)p)->backgroundCells[0].duration = random + 0xA;
         } else {
-            p = work + i * 0x30;
+            p = work + i * (s32)sizeof(CmpPersonaMotion);
             ((CmpPersonaWork *)p)->backgroundCells[0].sourceY = ((CmpPersonaWork *)p)->backgroundCells[0].targetY;
         }
     }
@@ -856,7 +857,7 @@ void cmpPersonaSetRosterCursorMotion(u8* work) {
     for (i = 0; i < 0xC; i++) {
         cur = ((CmpPersonaWork *)((u8*)work))->selected[1];
         if (i == cur) {
-            p = (u8*)work + i * 0x30;
+            p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
             *(s32 *)&((CmpPersonaWork *)p)->motion[2].targetX = 0x44480000;
             *(s32 *)&((CmpPersonaWork *)p)->motion[2].targetY = 0;
             ((CmpPersonaWork *)p)->motion[2].targetAlpha = 0xFF;
@@ -865,7 +866,7 @@ void cmpPersonaSetRosterCursorMotion(u8* work) {
             if (i < cur) {
                 f = -f;
             }
-            p = (u8*)work + i * 0x30;
+            p = (u8*)work + i * (s32)sizeof(CmpPersonaMotion);
             *(s32 *)&((CmpPersonaWork *)p)->motion[2].targetX = 0;
             ((CmpPersonaWork *)p)->motion[2].targetY = f;
             ((CmpPersonaWork *)p)->motion[2].targetAlpha = 0;
@@ -1056,7 +1057,7 @@ s32 cmpPersonaRowsSettled(u8* work) {
     s32 i = 0;
     s32 cmp = ((CmpPersonaWork *)((u8*)work))->timer;
     for (; i < 0x1C; i++) {
-        if (cmp < ((CmpPersonaWork *)((u8*)work + i * 0x30))->motion[0].duration) {
+        if (cmp < ((CmpPersonaWork *)((u8*)work + i * (s32)sizeof(CmpPersonaMotion)))->motion[0].duration) {
             result = 0;
         }
     }

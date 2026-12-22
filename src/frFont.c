@@ -126,23 +126,39 @@ extern char D_0063BB80[];
     struct GslListNode *prev;
     struct GslListNode *next;
   } GslListNode;
+/* Pointer-shaped views for measured list walks. The owner records are
+ * FrFontGlyphData and FrFontTextRun; keep their integer EE links unchanged. */
 typedef struct FrFontGlyph {
     u8 unknown_00[0xc];
     int advance;
-    u8 unknown_10[0x18];
+    u8 unknown_10[4];
+    u8 palette;
+    u8 unknown_15[0x13];
     struct FrFontGlyph *next;
 } FrFontGlyph;
 
 typedef struct FrFontNode {
-    u8 unknown_00[3];
-    s8 line_height;
+    u8 unknown_00[2];
+    u8 intensity;
+    s8 spacing;
     u8 unknown_04[0x18];
     FrFontGlyph *glyphs;
     u8 unknown_20[4];
-    struct FrFontNode *next;
+    struct FrFontNode *previous;
     u8 unknown_28[0x18];
     int enabled;
 } FrFontNode;
+typedef char FrFontGlyphPaletteViewCheck[
+    MEMBER_OFFSET(FrFontGlyph, palette) == MEMBER_OFFSET(FrFontGlyphData, palette) ? 1 : -1];
+typedef char FrFontGlyphNextViewCheck[
+    MEMBER_OFFSET(FrFontGlyph, next) == MEMBER_OFFSET(FrFontGlyphData, next) ? 1 : -1];
+typedef char FrFontNodeSpacingViewCheck[
+    MEMBER_OFFSET(FrFontNode, spacing) == MEMBER_OFFSET(FrFontTextRun, spacing) ? 1 : -1];
+typedef char FrFontNodeIntensityViewCheck[
+    MEMBER_OFFSET(FrFontNode, intensity) == MEMBER_OFFSET(FrFontTextRun, intensity) ? 1 : -1];
+typedef char FrFontNodePreviousViewCheck[
+    MEMBER_OFFSET(FrFontNode, previous) == MEMBER_OFFSET(FrFontTextRun, previous) ? 1 : -1];
+
 typedef struct FrFontScript {
     u8 unknown_00[0x10];
     u8 *data;
@@ -1101,8 +1117,8 @@ void frFontEnableList(FrFontNode *node)
     if (node == NULL) {
         kAssertFail(D_0063BAE8, 0x69B);
     }
-    for (; iter != NULL; iter = iter->next) {
-        iter->unknown_00[2] = 0xff;
+    for (; iter != NULL; iter = iter->previous) {
+        iter->intensity = 0xff;
     }
 }
 
@@ -1178,7 +1194,7 @@ void frFontMoveListToFloat(int list, float x, float y)
     }
 }
 
-/* Sets the aux byte of every glyph in each run, walking the run chain toward its previous links. */
+/* Sets the palette byte of every glyph in each run, walking the run chain toward its previous links. */
 // FUN_00272B00
 void frFontSetGlyphAux(int list, u8 palette)
 {
@@ -1187,14 +1203,14 @@ void frFontSetGlyphAux(int list, u8 palette)
     while (list != 0) {
         glyph = (FrFontGlyph *)((FrFontTextRun *)list)->firstGlyph;
         while (glyph != NULL) {
-            glyph->unknown_10[4] = palette;
+            glyph->palette = palette;
             glyph = glyph->next;
         }
         list = ((FrFontTextRun *)list)->previous;
     }
 }
 
-/* Replaces the aux byte of every glyph equal to key with value. */
+/* Replaces the palette byte of every glyph equal to key with value. */
 // FUN_00272B50
 void frFontReplaceGlyphAux(int list, u8 oldPalette, u8 newPalette)
 {
@@ -1204,8 +1220,8 @@ void frFontReplaceGlyphAux(int list, u8 oldPalette, u8 newPalette)
     while (list != 0) {
         glyph = (FrFontGlyph *)((FrFontTextRun *)list)->firstGlyph;
         while (glyph != NULL) {
-            if (glyph->unknown_10[4] == key) {
-                glyph->unknown_10[4] = newPalette;
+            if (glyph->palette == key) {
+                glyph->palette = newPalette;
             }
             glyph = glyph->next;
         }
@@ -1696,7 +1712,7 @@ body:
 extern int frFontCountRuns(int node);
 
 
-/* Detaches the run of same-type nodes at index arg1 from *arg0 and returns the run's last node;
+/* Detaches the run of nodes on the same y coordinate at index arg1 from *arg0 and returns the run's last node;
  * *arg0 is updated to the remaining head. ) ( measured: retail is built at optimization_level 1
  * with common subexpression elimination on; the local declaration order and forward count guard
  * reproduce its register allocation. */
@@ -1711,13 +1727,15 @@ u8 *frFontSplitRun(u8 **listAddress, s32 runIndex)
 {
     struct FrFontTreeNode {
         u8 unknown_00[8];
-        s32 type;
+        s32 y;
         u8 unknown_0C[0x18];
         struct FrFontTreeNode *prev;
         struct FrFontTreeNode *next;
         struct FrFontTreeNode *root;
     };
-    s32 runType;
+    /* The split groups adjacent runs by their y coordinate and traverses
+     * the next link, unlike the backward style/enable walks above. */
+    s32 rowY;
     s32 remainingRuns;
     struct FrFontTreeNode *list;
     struct FrFontTreeNode *runStart;
@@ -1748,12 +1766,12 @@ count_ok:
     runStart = list->root;
     goto outer_check;
 outer_body:
-    runType = runStart->type;
+    rowY = runStart->y;
     runStart = runStart->next;
     goto inner_check;
 inner_body:
-    previous = (struct FrFontTreeNode *)runStart->type;
-    if ((s32)previous != runType) {
+    previous = (struct FrFontTreeNode *)runStart->y;
+    if ((s32)previous != rowY) {
         goto outer_decrement;
     }
     runStart = runStart->next;
@@ -1773,7 +1791,7 @@ outer_check:
     runEnd = runStart;
     goto result_check;
 result_body:
-    if (next->type != runStart->type) {
+    if (next->y != runStart->y) {
         goto result_done;
     }
     runEnd = next;
@@ -1837,7 +1855,7 @@ void frFontLoadSystemSlot(u8 *fontData)
 }
 
 
-/* Returns a node's total width: each glyph's advance plus the node's line height. */
+/* Returns a node's total width: each glyph's advance plus the node's spacing. */
 // FUN_002738D0
 int frFontNodeWidth(FrFontNode *node)
 {
@@ -1846,7 +1864,7 @@ int frFontNodeWidth(FrFontNode *node)
 
     for (glyph = node->glyphs; glyph != NULL; glyph = glyph->next) {
         total += glyph->advance;
-        total += node->line_height;
+        total += node->spacing;
     }
     return total;
 }
@@ -2016,8 +2034,8 @@ apply_attribute:
                     kAssertFail(&D_0063BAE8, 0x69B);
                 }
                 while (attributeNode != NULL) {
-                    attributeNode->unknown_00[2] = attribute;
-                    attributeNode = attributeNode->next;
+                    attributeNode->intensity = attribute;
+                    attributeNode = attributeNode->previous;
                 }
                 previousStyle = (s8)style;
             }
@@ -2074,9 +2092,9 @@ void frFontLayoutText(u8 *text, u8 *context)
     extern s8 iGpffffa748;
     struct FrFontNode3 {
         u8 unknown_00[0x1C];
-        s32 flag_1C;
+        s32 firstGlyph;
         u8 unknown_20[4];
-        struct FrFontNode3 *next;
+        struct FrFontNode3 *previous;
     };
     struct FrFontChild3 {
         u8 unknown_00[0x28];
@@ -2137,7 +2155,7 @@ loop_body_30:
                 if (node == NULL) {
                     goto null_node_1;
                 }
-                if (node->flag_1C == 0) {
+                if (node->firstGlyph == 0) {
                     goto common_node_1;
                 }
                 allocated = (character = ((FrFontContext *)context)->palette, frFontCreateTextList((u8 *)&iGpffffa748, 0, character, ((FrFontContext *)context)->effect, NULL));
@@ -2176,7 +2194,7 @@ common_node_1:
                 }
                 while (attributeNode != NULL) {
                     ((FrFontTextRun *)attributeNode)->intensity = intensity;
-                    attributeNode = attributeNode->next;
+                    attributeNode = attributeNode->previous;
                 }
                 previousStyle = (s8)style;
             }
@@ -2216,30 +2234,32 @@ void frFontUpdateTextWork(u8 *context)
     s8 character;
     extern u8 iGpffffa748;
     struct FrFontNode2 {
-        u16 value_00;
-        u8 code_02;
+        u16 code;
+        u8 intensity;
         u8 unknown_03;
-        u32 value_04;
-        u32 value_08;
+        u32 xBits;
+        u32 yBits;
         u8 unknown_0C[0x10];
-        u32 flag_1C;
+        u32 firstGlyph;
         u8 unknown_20[4];
-        struct FrFontNode2 *next;
+        struct FrFontNode2 *previous;
     };
     struct FrFontWork2 {
-        u32 value_00;
-        u32 value_04;
+        u32 xBits;
+        u32 yBits;
         u8 unknown_08[5];
-        s8 code_0D;
-        s8 code_0E;
-        u8 code_0F;
+        s8 palette;
+        s8 effect;
+        u8 intensity;
         u8 unknown_10[4];
-        struct FrFontNode2 *list_14;
+        struct FrFontNode2 *list;
         u8 unknown_18[4];
-        s8 active_1C;
-        s8 pending_1D;
-        s16 height_1E;
+        s8 active;
+        s8 pendingPosition;
+        s16 height;
     };
+    /* The pending-work descriptor is FrFontContext. This local view keeps
+     * its original unsigned coordinate transport and pointer call order. */
     struct FrFontWork2 *work;
     s16 height;
     struct FrFontNode2 *node;
@@ -2251,16 +2271,16 @@ void frFontUpdateTextWork(u8 *context)
 
     work = (struct FrFontWork2 *)context;
     {
-        struct FrFontNode2 *pendingList = work->list_14;
-        if ((pendingList != NULL) && (pendingList->flag_1C == 0)) {
-            work->active_1C = 0;
+        struct FrFontNode2 *pendingList = work->list;
+        if ((pendingList != NULL) && (pendingList->firstGlyph == 0)) {
+            work->active = 0;
         }
     }
-    if (work->active_1C == 0) {
+    if (work->active == 0) {
         goto done;
     }
-    list = work->list_14;
-    result = (u8 *)(character = work->code_0D, frFontCreateTextList(&iGpffffa748, 0, character, work->code_0E, NULL));
+    list = work->list;
+    result = (u8 *)(character = work->palette, frFontCreateTextList(&iGpffffa748, 0, character, work->effect, NULL));
     if (result == NULL) {
         updated = list;
         goto call_after;
@@ -2269,38 +2289,38 @@ void frFontUpdateTextWork(u8 *context)
     goto call_after;
 call_after:
     list = updated;
-    work->list_14 = list;
-    code = work->code_0F;
+    work->list = list;
+    code = work->intensity;
     if (list != NULL) {
         goto loop_check;
     }
     kAssertFail(&D_0063BAE8, 0x69B);
     goto loop_check;
 loop_body:
-    list->code_02 = code;
-    list = list->next;
+    list->intensity = code;
+    list = list->previous;
 loop_check:
     if (list != NULL) {
         goto loop_body;
     }
-    height = work->height_1E;
-    node = work->list_14;
+    height = work->height;
+    node = work->list;
     if (node == NULL) {
         kAssertFail(&D_0063BAE8, 0x6A7);
     }
-    node->value_00 = (u32)(s32)height;
-    work->active_1C = 0;
+    node->code = (u32)(s32)height;
+    work->active = 0;
 done:
-    if (work->pending_1D == 0) {
+    if (work->pendingPosition == 0) {
         goto return_point;
     }
-    pendingValue = work->value_00;
-    node = work->list_14;
-    node->value_04 = pendingValue;
-    pendingValue = work->value_04;
-    node = work->list_14;
-    node->value_08 = pendingValue;
-    work->pending_1D = 0;
+    pendingValue = work->xBits;
+    node = work->list;
+    node->xBits = pendingValue;
+    pendingValue = work->yBits;
+    node = work->list;
+    node->yBits = pendingValue;
+    work->pendingPosition = 0;
 return_point:
     return;
 }
@@ -2447,12 +2467,12 @@ store_node:
             if (node == NULL) {
                 kAssertFail(D_0063BAE8, 0x6C3);
             }
-            node->line_height = spacing;
+            node->spacing = spacing;
             width = 0;
             child = node->glyphs;
             while (child != NULL) {
                 width += child->advance;
-                width += node->line_height;
+                width += node->spacing;
                 child = child->next;
             }
             ((FrFontTextRun *)node)->width = width;

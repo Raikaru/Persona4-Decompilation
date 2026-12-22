@@ -1,3 +1,4 @@
+#include "snd_area_internal.h"
 #include "field_scene_internal.h"
 #include "Kosaka/k_field_state_internal.h"
 #include "kwln_task_internal.h"
@@ -81,8 +82,6 @@ extern u8 D_00794E70[];
 
 extern s32 calRestoreStateImage(void);
 extern s32 sdlSchedulerTeardown(void);
-extern s32 sndRequestAreaTrack(void);
-extern void sndPlayAreaCue(void);
 extern s32 FldStepAdvance(s32 stepDelta);
 
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,

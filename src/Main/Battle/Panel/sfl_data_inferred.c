@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "operand_order_internal.h"
 #include "dat_panel_internal.h"
@@ -108,7 +109,6 @@ extern void RpSkyRenderStateSet(s32, s32);
 extern s32 D_0064E440[];
 extern f32 D_008872F8[];
 extern P4RenderState66C70 D_00887300[];
-extern s32 (*D_00887310[])(s32 arg0, void *arg1, s32 arg2);
 extern f32 iGpffff8040;
 extern f32 fGpffff8198;
 
@@ -520,7 +520,7 @@ s32 sflDataDrawTexturedQuad(s32 x, s32 y, f32 z, s32 width, s32 height, s32 rgb,
     }
     table = (u8 *)D_00887300;
     (*(P4RenderState66C70 *)table)(1, texture);
-    D_00887310[0](4, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     (*(P4RenderState66C70 *)table)(1, 0);
     return 1;
 }
