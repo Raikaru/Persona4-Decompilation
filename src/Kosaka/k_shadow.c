@@ -862,7 +862,7 @@ s32 FldShadow_CasterStep(u8 *task)
     extern void sdkOtFlushBuckets(void *);
     extern void mdlQueueModelForDraw(void *, void *);
     extern void fldShadowSaveLightFlags(u8 *, u8 *);
-    extern void fldShadowRestoreLightFlags(u8 *);
+    extern void fldShadowRestoreLightFlags(u8 *, u8 *);
     extern void FldShadow_DrawBlobPacket(u8 *, s32, void *);
 
     extern void FldShadow_UpdateModelShadow(u8 *, u8 *);
