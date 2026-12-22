@@ -1,8 +1,8 @@
+#include "kwln_task_query_internal.h"
 #include "message_procedure_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "type.h"
 
-extern void kwlnTaskGetWork(void* task);
 
 
 extern void yTimeLimitDraw(void* task);

@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -22,7 +23,6 @@ extern s32 fadeStatus(void);
 extern s32 titleFileLoadStep(u8 *unusedTask);
 extern void titleLoaderDestroy(u8 *unusedTask);
 extern void titleDrawChildImage(void);
-extern void *kwlnTaskGetWork(void* task);
 extern void (*jtbl_008873EC[])(void *);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
@@ -188,9 +188,9 @@ void logoTaskDestroy(u8 *unusedTask)
     s32 firstChildReady;
     s32 secondChildReady;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (LogoWork *)kwlnTaskGetWork((void*)(unusedTask));
     firstChildTask = work->task10;
-    firstChildWork = kwlnTaskGetWork((void*)(firstChildTask));
+    firstChildWork = (s32 *)kwlnTaskGetWork((void*)(firstChildTask));
     if (kwlnTaskIsLinked(firstChildTask) == 0) {
         firstChildReady = 0;
     } else if (*firstChildWork == 3) {
@@ -202,7 +202,7 @@ void logoTaskDestroy(u8 *unusedTask)
         kAssertFail(&D_005E5730, 0xF8);
     }
     secondChildTask = work->task14;
-    secondChildWork = kwlnTaskGetWork((void*)(secondChildTask));
+    secondChildWork = (s32 *)kwlnTaskGetWork((void*)(secondChildTask));
     if (kwlnTaskIsLinked(secondChildTask) == 0) {
         secondChildReady = 0;
     } else if (*secondChildWork == 3) {

@@ -1,0 +1,11 @@
+#ifndef KWLN_TASK_QUERY_INTERNAL_H
+#define KWLN_TASK_QUERY_INTERNAL_H
+
+#include "type.h"
+
+/* Implemented in Kernel/sdkTask.c. A task handle refers to the scheduler
+ * object; GetWork returns its guest-width work address as a word. */
+s32 kwlnTaskGetState(void *task);
+u32 kwlnTaskGetWork(void *task);
+
+#endif

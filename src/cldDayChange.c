@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
 #include "sdk_sprite_loader.h"
@@ -24,10 +25,8 @@ extern u8 D_006376B0[];
 extern u8 D_006376C0[];
 extern u8 D_006376D0[];
 extern u8 D_00638EF0[];
-extern u8 *kwlnTaskGetWork(void* task);
 extern u8 *PrimAllocQueueNode();
 extern void PrimAppendNode(void *, void *);
-extern u8 *kwlnTaskGetWork(void* task);
 extern void sdkSpriteRelease(void *);
 void kAssertFail(const void *file, s32 line);
 void chkmemAllocSiteTag(const void *file, s32 line);
@@ -661,7 +660,7 @@ void cldDayChangeDrawFrame(s32 unused, s32 task)
     f32 ratio;
     f32 value;
 
-    work = kwlnTaskGetWork((void*)(task));
+    work = (u8 *)kwlnTaskGetWork((void*)(task));
     state = ((CldDayChangeWork *)work)->state - 4;
     switch (state) {
     case 0:
@@ -708,7 +707,7 @@ void cldDayChangeTaskDestroy(u8 *task) {
     u8 *work;
     s32 sprites;
 
-    work = kwlnTaskGetWork((void*)(task));
+    work = (u8 *)kwlnTaskGetWork((void*)(task));
     sprites = ((CldDayChangeWork *)work)->sprites;
     if (sprites != 0) {
         sdkSpriteRelease((void *)sprites);

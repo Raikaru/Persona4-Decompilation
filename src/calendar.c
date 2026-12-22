@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "calendar_fade_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -41,7 +42,6 @@ extern void fadeBeginTransition(s32 mode, s32 duration);
 extern void datSetDateIndex(s32 date);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern void calendarSyncFromDate(void);
-extern s32 kwlnTaskGetState(s32 task);
 extern void datSetTimeSlot(s32 timeSlot);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calGetWeekOfYear(s32 dateIndex);
@@ -167,7 +167,7 @@ s32 calendarInputUpdate(u8 *task)
         }
         break;
     case 4:
-        if (kwlnTaskGetState(work->childTask) == 3) {
+        if (kwlnTaskGetState((void *)work->childTask) == 3) {
             work->state = 1;
         }
         break;

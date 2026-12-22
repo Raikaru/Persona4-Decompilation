@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
 #include "member_access.h"
@@ -10,7 +11,6 @@
 #include "btl_result_ui_internal.h"
 
 void btlShuffleStartOverlay(void);
-extern u16 *kwlnTaskGetWork(void* task);
 void radarAnimateValue(void *work, s32 frame, s32 mode);
 s32 btlMainGetPhase(void);
 void shdScriptCategoryTaskCreate(void *parentTask, s32 categoryIndex, s32 increment);
@@ -1119,7 +1119,7 @@ s32 btlResultSimpleCreateTask(s32 parentTask) {
     result = (BtlResultSimpleWork *)work;
     memset(work, 0, 0x578);
     task = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_006290F0), 0xF, 0, 0, btlResultSimpleUpdate, btlResultSimpleTaskDestroy, (u8 *)(work));
-    parentWork = kwlnTaskGetWork((void*)(parentTask));
+    parentWork = (u16 *)kwlnTaskGetWork((void*)(parentTask));
     *(s32 *)&result->state = 0;
     *(u16 * *)&result->field570 = parentWork;
     memset(work + 8, 0, 0x30);
@@ -1132,7 +1132,7 @@ s32 btlResultSimpleCreateTask(s32 parentTask) {
 void btlResultSimpleSetDoneFlag(u8 *object) {
     u16 *work;
 
-    work = kwlnTaskGetWork((void*)(object));
+    work = (u16 *)kwlnTaskGetWork((void*)(object));
     *work |= 1;
 }
 
@@ -1142,7 +1142,7 @@ void btlResultSimpleSetDoneFlag(u8 *object) {
 void btlResultSimpleOnConfirm(u8 *object) {
     u16 *work;
 
-    work = kwlnTaskGetWork((void*)(object));
+    work = (u16 *)kwlnTaskGetWork((void*)(object));
     if (work[0] & 0x80) {
         btlShuffleStartOverlay();
         *(s32 *)&((BtlResultSimpleWork *)work)->state = 5;
@@ -1156,7 +1156,7 @@ void btlResultSimpleOnConfirm(u8 *object) {
 u16 btlResultSimpleIsDone(u8 *object) {
     u16 *work;
 
-    work = kwlnTaskGetWork((void*)(object));
+    work = (u16 *)kwlnTaskGetWork((void*)(object));
     return work[0] & 1;
 }
 

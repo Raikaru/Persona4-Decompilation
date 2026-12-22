@@ -177,7 +177,7 @@
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
-    "H011": 7
+    "H011": 6
   },
   "src/Battle/btlShuffle.c": {
     "H011": 6
@@ -573,7 +573,7 @@
     "H011": 2
   },
   "src/Kernel/Kwln/kwln.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Kernel/Kwln/kwln_inferred_00100218.c": {
     "H011": 3
@@ -841,10 +841,10 @@
     "H011": 4
   },
   "src/Main/init.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Main/logoDraw.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Main/mainDraw.c": {
     "H011": 5
@@ -936,10 +936,10 @@
     "H011": 1
   },
   "src/calendar.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/cldDayChange.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/cldDungeonIn.c": {
     "H011": 3
@@ -1060,7 +1060,7 @@
     "H011": 1
   },
   "src/nEntry.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/nmCmdList.c": {
     "H011": 1

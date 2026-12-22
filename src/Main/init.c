@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 /* Whole-file translation unit: src/Main/init.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
@@ -29,7 +30,6 @@ extern void datEntryTableUseBuiltin(void);
 extern s32 calendarStartTasks(s32);
 extern void loadingSpinnerRequestShow(void);
 extern void loadingSpinnerRequestHide(void);
-extern s32 kwlnTaskGetState(s32);
 extern s32 hsndSlotIsStarting();
 extern void sequenceRequest(s32, s32, s32, s32);
 extern void datInitDefaultGameState(void);
@@ -157,7 +157,7 @@ s32 initBootChainStep(u8 *task)
         ((InitBootChainWork *)work)->state = 2;
         break;
     case 2:
-        if (kwlnTaskGetState(((InitBootChainWork *)work)->childTask) == 3) {
+        if (kwlnTaskGetState((void *)((InitBootChainWork *)work)->childTask) == 3) {
             ((InitBootChainWork *)work)->stepIndex += 1;
             ((InitBootChainWork *)work)->state = 1;
         }

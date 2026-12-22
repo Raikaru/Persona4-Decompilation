@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "h_snd_internal.h"
 #include "sdktask.h"
 #include "include_asm.h"
@@ -13,7 +14,6 @@ extern u8 D_0063E918[];
 extern void yTimeLimitReset(void);
 extern s32 sdkSpriteRequestLoad(u8 *name);
 extern s32 hMaestroDecodeIsReady(s32 state);
-extern s32 kwlnTaskGetState(s32 task);
 extern s32 yTimeLimitTaskUpdate(u8 *task);
 extern void yTimeLimitTaskDestroy(u8 *task);
 extern u8 D_0063E900[];
@@ -73,8 +73,8 @@ s32 timeLimitEntryUpdate(u8 *task) {
         work->state = 5;
         break;
     case 5:
-        if (kwlnTaskGetState(work->childTask) != 3) {
-            if (kwlnTaskGetState(work->childTask) != 0) {
+        if (kwlnTaskGetState((void *)work->childTask) != 3) {
+            if (kwlnTaskGetState((void *)work->childTask) != 0) {
                 break;
             }
         }
