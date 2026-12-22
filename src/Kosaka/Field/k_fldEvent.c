@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "member_access.h"
 #include "mt_scene_internal.h"
 #include "field_transition_internal.h"
@@ -898,7 +899,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     s32 FldCharacterAnimSelect(s32);
     s32 FldEvent_PartyHasSkill(void);
     u32 RpRandom(void);
-    u32 datGetFlag(s32);
     s32 FldStepIndex(void);
     s32 fldStepSaveBoard(s32);
     void FldResource_Destroy(u8 *);
@@ -1834,7 +1834,6 @@ s32 FldEvent_StepMoveToward(u8 *task)
     f32 KDraw_MatrixYawDeg(const MovementMatrix *);
     f32 KDraw_RoundYawDeg(f32);
     s32 FldFrame_GetStatus(u8 *);
-    u32 datGetFlag(s32);
     void FldCameraSetDistance(u8 *, f32);
     u8 *FldFrameRotateTaskCreate(u8 *, s32, s32);
     u8 *FldFrame_RotateTaskCreate(u8 *, s32, s32);
