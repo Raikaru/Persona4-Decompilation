@@ -246,7 +246,7 @@ jobs:
               # Run the ordinary protected build unchanged after this diagnostic.
               diag_dir=$(mktemp -d)
               diag_rc=0
-              python tools/verify.py --json "$diag_dir/scoped.json" src/cmmScript.c >"$diag_dir/scoped.log" 2>&1 || diag_rc=$?
+              python tools/verify.py --fishing-stack-diagnostic --json "$diag_dir/scoped.json" src/cmmScript.c >"$diag_dir/scoped.log" 2>&1 || diag_rc=$?
               DIAG_DIR="$diag_dir" DIAG_RC="$diag_rc" PYTHONPATH=tools python - << "PY"
           import json
           import os
@@ -262,6 +262,19 @@ jobs:
               for row in data["results"]:
                   if row.get("name") == "cmmScriptSpawnHandle" or row["status"] not in {"MATCH", "ASM", "STUB", "NONMATCHING"}:
                       print({key: row[key] for key in ("name", "status", "object_size", "window", "normalized_diff") if key in row}, flush=True)
+                      if row.get("name") == "cmmScriptSpawnHandle" and row.get("addr") == "0024bb00":
+                          summary = row.get("fishing_stack_layout", {})
+                          if not isinstance(summary, dict):
+                              summary = {}
+                          keys = ("available", "same_instruction_forms", "frame_adjust_pair",
+                                  "repeated_stack_address", "all_second_argument_addresses",
+                                  "inverse_frame_adjustments", "frame_grew",
+                                  "uniform_address_delta", "address_delta_matches_frame_growth",
+                                  "address_delta_opposes_frame_growth")
+                          safe = {key: summary[key] for key in keys
+                                  if key in summary and type(summary[key]) is bool}
+                          print("Scoped cmmScriptSpawnHandle 0x0024BB00 stack_layout:",
+                                safe if safe.get("available") is True else {"available": False}, flush=True)
           else:
               print("Scoped verifier did not produce a report", flush=True)
 
