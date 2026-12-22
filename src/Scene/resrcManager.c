@@ -1,3 +1,4 @@
+#include "resrc_list_manager_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -51,10 +52,7 @@ struct Resrc
     Resrc* prev;        /* 0x13c */
 };
 
-typedef struct ResrcManager
-{
-    Resrc* resLists[RESRC_TYPE_MAX]; /* 0x00. Head of list for every type of resource */
-} ResrcManager;
+typedef char ResrcListManagerCountCheck[(RESRC_TYPE_MAX == RESRC_LIST_MANAGER_COUNT) ? 1 : -1];
 
 typedef int (*code)();
 extern code DAT_008873ec_abs[];

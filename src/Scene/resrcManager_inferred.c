@@ -12,6 +12,7 @@
 #include "model_matrix_internal.h"
 #include "field_light_internal.h"
 #include "resrc_manager_internal.h"
+#include "resrc_list_manager_internal.h"
 #include "mdl_file_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 #include "rw/plcore/barenderstate.h"
@@ -279,10 +280,10 @@ u8 *resrcMngFindResById(u8 *manager, u16 resourceId) {
     if (resourceType == 0) {
         return NULL;
     }
-    if (resourceType >= 0x16) {
+    if (resourceType >= RESRC_LIST_MANAGER_COUNT) {
         return NULL;
     }
-    resource = ((u8 **)manager)[resourceType];
+    resource = ((u8 **)(manager + MEMBER_OFFSET(ResrcManager, byteLists)))[resourceType];
     while (resource != NULL) {
         if (((ResrcHeader *)resource)->id == packedId) {
             return resource;
@@ -302,10 +303,10 @@ u32 resrcMngGetTotalResInList(u8 *resLists, u8 resType)
     u8 *currRes;
 
     total = 0;
-    if (resType >= 0x16) {
+    if (resType >= RESRC_LIST_MANAGER_COUNT) {
         return total;
     }
-    currRes = ((u8 **)resLists)[resType];
+    currRes = ((u8 **)(resLists + MEMBER_OFFSET(ResrcManager, byteLists)))[resType];
     while (currRes != NULL) {
         total++;
         currRes = *(u8 * *)&((ResrcHeader *)currRes)->next;

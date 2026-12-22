@@ -10,6 +10,7 @@
 #include "sdk_snd_internal.h"
 
 #include "resrc_manager_internal.h"
+#include "resrc_list_manager_internal.h"
 
 /* Camera accessors below and kwlnGetCamera users agree on these three floats. */
 typedef struct KwlnCamera {
@@ -19,10 +20,6 @@ typedef struct KwlnCamera {
     f32 unk88;
 } KwlnCamera;
 
-typedef struct ResrcManager {
-    u8 pad00[4];
-    u8 *head;
-} ResrcManager;
 
 /* Defaults copied into kind-0x18's payload; the 0x20-byte temporary is cleared
    before the individually narrowed stores into the 0x54-byte child key. */
@@ -1085,7 +1082,7 @@ void evtSyncResManagerNodes(s32 frame, u8 *event) {
 
     manager = (u8 *)MT_Scene_GetResManager();
     if (manager != NULL) {
-        resource = ((ResrcManager *)manager)->head;
+        resource = ((ResrcManager *)manager)->byteLists[RESRC_TYPE_MODELCHAR];
         while (resource != NULL) {
             found = NULL;
             node = ((EvtEventWork *)event)->nodeList;

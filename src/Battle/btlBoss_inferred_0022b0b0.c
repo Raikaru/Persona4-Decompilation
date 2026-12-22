@@ -15,13 +15,10 @@
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
 #include "resrc_manager_internal.h"
+#include "scene_task_internal.h"
 #include "model_battle_internal.h"
 #include "kwln_task_internal.h"
 #include "btl_sound_internal.h"
-/* resrcMngCreate allocates RESRC_TYPE_MAX list heads (resrcManager.c). */
-typedef struct ResrcManager {
-    u8 *resLists[RESRC_TYPE_MAX];
-} ResrcManager;
 
 /* scrScriptProcess.c sets up this context; scrGetMessageManager and the status-window setup below
  * read its messageWindow word. */
@@ -1279,7 +1276,7 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
         break;
     case 0x103:
-        resource = resrcMngFindResById(((ResrcManager *)iGpffff9db0)->resLists[2], 0x2804);
+        resource = resrcMngFindResById(((SceneContext *)iGpffff9db0)->manager.pointer, 0x2804);
         if (resource == NULL || ((ResrcRecord *)resource)->slotHandle[1] == NULL)
             break;
         hp = ((DatUnit *)(u8*)((BtlUnit *)MEMBER(u8 *, packet, BtlAction, unit))->datUnit)->hp;
