@@ -40,25 +40,35 @@ struct ScrPool
 };
 
 
+/* Script-preview child allocated by scrCreateScriptChildTask. The outer task phase
+ * owns the filer and directory lifetime; the inner load phase selects a script
+ * procedure, creates its work and runs the script. */
 typedef struct ScrTaskData
 {
-    u32 flags;        // 0x00
-    u8* unk_04;       // 0x04. Filer task pointer.
-    s32 state;        // 0x08
-    s32 unk_0C;       // 0x0C
-    char text[0x200]; // 0x10
-    s32 unk_210;      // 0x210
-    ScrScriptWork* unk_214; // 0x214
-    s32 unk_218;      // 0x218
+    u32 flags;                    // 0x00
+    u8* filerTask;                 // 0x04
+    s32 loadPhase;                 // 0x08
+    s32 taskPhase;                 // 0x0C
+    char text[0x200];              // 0x10
+    s32 directoryHandle;           // 0x210
+    ScrScriptWork* procedureWork;  // 0x214
+    s32 procedureIndex;            // 0x218
     union {
         struct {
-            f32 unk_21C;
-            f32 unk_220;
+            f32 previewColumn;
+            f32 previewRow;
         };
         s64 coordinates __attribute__((aligned(4)));
-    } __attribute__((packed));
-    s32 unk_224;      // 0x224
+    } __attribute__((packed));     // 0x21C
+    s32 scriptDataAddress;         // 0x224
 } ScrTaskData;
+typedef char ScrTaskDataSize[sizeof(ScrTaskData) == 0x228 ? 1 : -1];
+typedef char ScrTaskDataFilerOffset[MEMBER_OFFSET(ScrTaskData, filerTask) == 0x04 ? 1 : -1];
+typedef char ScrTaskDataDirectoryOffset[MEMBER_OFFSET(ScrTaskData, directoryHandle) == 0x210 ? 1 : -1];
+typedef char ScrTaskDataProcedureOffset[MEMBER_OFFSET(ScrTaskData, procedureWork) == 0x214 ? 1 : -1];
+typedef char ScrTaskDataCoordinatesOffset[MEMBER_OFFSET(ScrTaskData, coordinates) == 0x21C ? 1 : -1];
+typedef char ScrTaskDataPreviewRowOffset[MEMBER_OFFSET(ScrTaskData, previewRow) == 0x220 ? 1 : -1];
+typedef char ScrTaskDataScriptAddressOffset[MEMBER_OFFSET(ScrTaskData, scriptDataAddress) == 0x224 ? 1 : -1];
 typedef unsigned int ScrE040U128 __attribute__((mode(TI)));
 
 extern f32 iGpffffa7cc;
@@ -752,8 +762,8 @@ s32 scrLoadScriptStep(u8 *sdkTask)
     char *prefix;
 
     task = (ScrTaskData *)((KwlnTask *)sdkTask)->work;
-    if (sdkFilerPollResult(task->unk_04, (s8 *)task->text) == 1) {
-        switch (task->state) {
+    if (sdkFilerPollResult(task->filerTask, (s8 *)task->text) == 1) {
+        switch (task->loadPhase) {
         case 0:
             selectionText = (s8 *)task->text;
             prefix = D_0063E5F0;
@@ -762,58 +772,58 @@ s32 scrLoadScriptStep(u8 *sdkTask)
             }
             strcpy(task->text + 0x100, (u8 *)selectionText + strlen(prefix));
             func_00440b68(&iGpffffa7d0, D_0063E3D0, 0x417);
-            task->unk_210 = H_Cdvd_AcquireDirectory(task->text + 0x100, 0);
-            task->state = 1;
+            task->directoryHandle = H_Cdvd_AcquireDirectory(task->text + 0x100, 0);
+            task->loadPhase = 1;
             break;
         case 1:
-            if (H_Cdvd_IsFileLoaded(task->unk_210) != 0) {
-                task->unk_224 = H_Cdvd_LookupRequest((s32)(task->text + 0x100), &loadedSize);
-                task->state = 2;
-                task->unk_218 = 0;
-                task->unk_21C = 30.0f;
-                task->unk_220 = 8.0f;
+            if (H_Cdvd_IsFileLoaded(task->directoryHandle) != 0) {
+                task->scriptDataAddress = H_Cdvd_LookupRequest((s32)(task->text + 0x100), &loadedSize);
+                task->loadPhase = 2;
+                task->procedureIndex = 0;
+                task->previewColumn = 30.0f;
+                task->previewRow = 8.0f;
             }
             break;
         case 2:
             /* Linker interior alias of SdkPadRecord.directionPressed; the distinct address forms
              * keep retail's reloads. */
             if (D_008C0256[0].mask & 0x1000) {
-                coordinate = task->unk_220;
+                coordinate = task->previewRow;
                 if (coordinate >= 2.0f) {
-                    task->unk_220 = coordinate - 1.0f;
+                    task->previewRow = coordinate - 1.0f;
                 }
             }
             if (((SdkPadMaskColumn *)((u8 *)D_008C0256 + 0))->mask & 0x4000) {
-                coordinate = task->unk_220;
+                coordinate = task->previewRow;
                 if (coordinate < 30.0f) {
                     coordinate += 1.0f;
-                    task->unk_220 = coordinate;
+                    task->previewRow = coordinate;
                 }
             }
             if (((SdkPadMaskColumn *)((u32)&D_008C0256[0]))->mask & 0x8000) {
-                coordinate = task->unk_21C;
+                coordinate = task->previewColumn;
                 if (coordinate >= 2.0f) {
-                    task->unk_21C = coordinate - 1.0f;
+                    task->previewColumn = coordinate - 1.0f;
                 }
             }
             if (((SdkPadMaskColumn *)((s32)&D_008C0256[0]))->mask & 0x2000) {
-                coordinate = task->unk_21C;
+                coordinate = task->previewColumn;
                 if (coordinate < 45.0f) {
                     coordinate += 1.0f;
-                    task->unk_21C = coordinate;
+                    task->previewColumn = coordinate;
                 }
             }
             if (D_008C0252[0] & 0x4000) {
-                task->unk_218++;
+                task->procedureIndex++;
             } else if (D_008C0252[0] & 0x1000) {
-                task->unk_218--;
+                task->procedureIndex--;
             }
             if (D_008C024E[0] & 0x40) {
-                task->state = 3;
+                task->loadPhase = 3;
             } else if (D_008C024E[0] & 0x20) {
                 return 2;
             }
-            scriptBytes = (u8 *)task->unk_224;
+            scriptBytes = (u8 *)task->scriptDataAddress;
             procedureBytes = NULL;
             if (scriptBytes == NULL) {
                 procedureCount = 0;
@@ -842,16 +852,16 @@ s32 scrLoadScriptStep(u8 *sdkTask)
                     procedureCount = ((ScrContentEntry *)(entryOffset + (u32)entries))->elementCount;
                 }
             }
-            if (task->unk_218 < 0) {
-                task->unk_218 = 0;
-            } else if (task->unk_218 >= procedureCount) {
-                task->unk_218 = procedureCount - 1;
+            if (task->procedureIndex < 0) {
+                task->procedureIndex = 0;
+            } else if (task->procedureIndex >= procedureCount) {
+                task->procedureIndex = procedureCount - 1;
             }
-            procedureRecord = scrFindContentEntry((u8 *)task->unk_224, task->unk_218);
+            procedureRecord = scrFindContentEntry((u8 *)task->scriptDataAddress, task->procedureIndex);
             /* Packed record: transport the adjacent floats at 0x21C/0x220 as one unaligned 64-bit argument. */
-            H_Dbprt_FmtAt(task->coordinates, &iGpffffa7d8, task->unk_218, procedureRecord);
-            pixelX = 12.0f * task->unk_21C;
-            pixelY = 12.0f * task->unk_220;
+            H_Dbprt_FmtAt(task->coordinates, &iGpffffa7d8, task->procedureIndex, procedureRecord);
+            pixelX = 12.0f * task->previewColumn;
+            pixelY = 12.0f * task->previewRow;
             color = scrPreviewColorValue(iGpffffa7cc);
             rectangle.packed = D_0063E5E0;
             rectangle.coordinates[0] = (s32)pixelX;
@@ -860,18 +870,18 @@ s32 scrLoadScriptStep(u8 *sdkTask)
             PrimDrawFlatRectangle((u8 *)&color, drawRectangle.transport, 0.0f, 1);
             break;
         case 3:
-            task->unk_214 = scrCreateProcedureWork((ScrHeader *)(void *)task->unk_224, task->unk_218);
-            if (task->unk_214 == NULL) {
+            task->procedureWork = scrCreateProcedureWork((ScrHeader *)(void *)task->scriptDataAddress, task->procedureIndex);
+            if (task->procedureWork == NULL) {
                 kAssertFail(D_0063E3D0, 0x44C);
             }
-            task->state = 4;
+            task->loadPhase = 4;
             task->flags |= 1;
             break;
         case 4:
             {
                 s32 ret;
 
-                ret = scrRunCodeLoop((void *)task->unk_214);
+                ret = scrRunCodeLoop((void *)task->procedureWork);
                 switch (ret) {
                 case 0:  // unreachable: scrRunCodeLoop returns only 1 or 2 (see above)
                     kAssertFailAt(D_0063E520, D_0063E3D0, 0x457);
@@ -903,7 +913,7 @@ s32 scrStartScriptTask(u8 *sdkTask)
     s32 handle;
 
     task = (ScrTaskData*)((KwlnTask*)sdkTask)->work;
-    switch (task->unk_0C) {
+    switch (task->taskPhase) {
     case 0:
         sprintf(task->text, &D_007638D0, D_0063E5F0,
                       byteAddressAdd(strlen(D_0063E5F0), (u8 *)task) + MEMBER_OFFSET(ScrTaskData, text));
@@ -915,18 +925,18 @@ s32 scrStartScriptTask(u8 *sdkTask)
             }
             n--;
         }
-        task->unk_04 = sdkFilerTaskCreate(sdkTask, task->text);
-        task->unk_0C = 1;
-        task->state = 0;
+        task->filerTask = sdkFilerTaskCreate(sdkTask, task->text);
+        task->taskPhase = 1;
+        task->loadPhase = 0;
         break;
     case 1:
         ret = scrLoadScriptStep(sdkTask);
         switch (ret) {
         case 1:
-            task->unk_0C = 3;
+            task->taskPhase = 3;
             break;
         case 2:
-            child = task->unk_214;
+            child = task->procedureWork;
             if (child != NULL) {
                 func_00440b68(D_0063E548,
                               child->procedure + (child->index << 5));
@@ -944,16 +954,16 @@ s32 scrStartScriptTask(u8 *sdkTask)
                 }
                 scrScriptWorkUnlink(child);
                 scrPoolFree(D_00764610, child);
-                task->unk_214 = 0;
+                task->procedureWork = 0;
             }
-            handle = task->unk_210;
+            handle = task->directoryHandle;
             if (handle != 0) {
                 H_Cdvd_Destroy(handle);
-                task->unk_210 = 0;
+                task->directoryHandle = 0;
             }
-            kwlnTaskDestroyWithHierarchy((KwlnTask*)task->unk_04);
-            task->unk_04 = 0;
-            task->unk_0C = 0;
+            kwlnTaskDestroyWithHierarchy((KwlnTask*)task->filerTask);
+            task->filerTask = 0;
+            task->taskPhase = 0;
             break;
         }
         break;
@@ -976,7 +986,7 @@ void scrTaskDestroyWork(u8* sdkTask)
     s32 handle;
 
     task = (ScrTaskData*)((KwlnTask*)sdkTask)->work;
-    work = task->unk_214;
+    work = task->procedureWork;
     if (work != NULL)
     {
         func_00440b68(D_0063E548, (work->index << 5) + work->procedure);
@@ -996,13 +1006,13 @@ void scrTaskDestroyWork(u8* sdkTask)
         }
         scrScriptWorkUnlink(work);
         scrPoolFree(D_00764610, (u8*)work);
-        task->unk_214 = 0;
+        task->procedureWork = 0;
     }
-    handle = task->unk_210;
+    handle = task->directoryHandle;
     if (handle != 0)
     {
         H_Cdvd_Destroy(handle);
-        task->unk_210 = 0;
+        task->directoryHandle = 0;
     }
     jtbl_008873EC[0](task);
 }
