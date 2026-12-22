@@ -112,13 +112,13 @@ u8 *evtPolygonMovieAlloc(void)
     u8 *work;
 
     chkmemAllocSiteTag(D_00748340, 0x52);
-    work = D_008873F4[0](1, 0x114, 0x40000);
-    evtMemAccount(1, 0x114);
+    work = D_008873F4[0](1, sizeof(EvtPolygonMovieWork), 0x40000);
+    evtMemAccount(1, sizeof(EvtPolygonMovieWork));
     if (work == NULL) {
         kAssertFail(D_0063C6A0, 0x12D);
         return NULL;
     }
-    memset(work, 0, 0x114);
+    memset(work, 0, sizeof(EvtPolygonMovieWork));
     return work;
 }
 
@@ -153,7 +153,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     }
     ((EvtPolygonMovieWork *)work)->flags = 0;
     movie->primary = primary;
-    movie->primaryRecords = primary + 0x20;
+    movie->primaryRecords = primary + sizeof(EvtMovieFileHeader);
     ((EvtPolygonMovieWork *)work)->unk18 = NULL;
     movie->count1C = 0;
     ((EvtPolygonMovieWork *)work)->unk20 = NULL;
@@ -174,7 +174,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     ((EvtPolygonMovieWork *)work)->unk5C = NULL;
     for (recordIndex = 0; recordIndex < ((EvtMovieFileHeader *)((EvtPolygonMovieWork *)work)->primary)->recordCount; recordIndex++) {
         primaryRecords = movie->primaryRecords;
-        entry = primaryRecords + recordIndex * 0x10;
+        entry = primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection);
         code = ((EvtMovieSection *)entry)->code;
         if (code == 0x1B) {
             continue;
@@ -182,7 +182,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
         switch (code) {
         case 2:
             movie->unk20 = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count24 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count24 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 10:
             movie->unk28 = primary + ((EvtMovieSection *)entry)->offset;
@@ -195,29 +195,29 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
             break;
         case 3:
             movie->unk34 = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count38 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count38 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 9:
             movie->unk3C = primary + ((EvtMovieSection *)entry)->offset;
             break;
         case 1:
             movie->unk18 = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count1C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count1C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 6:
             ((EvtPolygonMovieWork *)work)->message = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count50 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count50 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 7:
             movie->unk40 = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count44 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count44 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 8:
             movie->unk48 = primary + ((EvtMovieSection *)entry)->offset;
             break;
         case 22:
             movie->unk54 = primary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count58 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count58 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->primaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 23:
             movie->unk5C = primary + ((EvtMovieSection *)entry)->offset;
@@ -229,7 +229,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     }
     movie->secondary = secondary;
     if (secondary != NULL) {
-        movie->secondaryRecords = secondary + 0x20;
+        movie->secondaryRecords = secondary + sizeof(EvtMovieFileHeader);
     } else {
         ((EvtPolygonMovieWork *)work)->secondaryRecords = NULL;
     }
@@ -270,7 +270,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     func_00440b68(D_0063C6C0, ((EvtMovieFileHeader *)((EvtPolygonMovieWork *)work)->secondary)->recordCount);
     for (recordIndex = 0; recordIndex < ((EvtMovieFileHeader *)movie->secondary)->recordCount; recordIndex++) {
         secondaryRecords = movie->secondaryRecords;
-        entry = secondaryRecords + recordIndex * 0x10;
+        entry = secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection);
         code = ((EvtMovieSection *)entry)->code;
         switch (code) {
         case 0:
@@ -284,64 +284,64 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
                 ((EvtPolygonMovieWork *)work)->unk98 = secondary + ((EvtMovieSection *)entry)->offset;
                 ((EvtPolygonMovieWork *)work)->unk94 = NULL;
             }
-            ((EvtPolygonMovieWork *)work)->countAC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countAC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 1:
             movie->unk88 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count8C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count8C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 5:
             movie->unkB0 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countB4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countB4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 13:
             movie->unkB8 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countBC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countBC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 14:
             movie->unkC0 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countC4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countC4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 15:
             movie->unkC8 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countCC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countCC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 16:
             movie->unkD0 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countD4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countD4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 17:
             movie->unkD8 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countDC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countDC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 18:
             movie->unkE0 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countE4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countE4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 19:
             movie->unkE8 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countEC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countEC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 20:
             movie->unkF0 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countF4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countF4 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 24:
             movie->unkF8 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countFC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countFC = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 21:
             movie->unk100 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count104 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count104 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             func_00440b68(D_0063C6E0);
             break;
         case 25:
             movie->unk108 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count10C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count10C = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         case 26:
             movie->unk60 = secondary + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->count64 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->count64 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->secondaryRecords + recordIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         default:
             kAssertFail(D_0063C6A0, 0x24D);
@@ -355,7 +355,7 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     }
     movie->overlay = overlay;
     if (overlay != NULL) {
-        movie->overlayRecords = overlay + 0x20;
+        movie->overlayRecords = overlay + sizeof(EvtMovieFileHeader);
     } else {
         ((EvtPolygonMovieWork *)work)->overlayRecords = NULL;
     }
@@ -366,12 +366,12 @@ u8 *evtPolygonMovieBind(u8 *messageContext, u8 *work, u8 *primary, u8 *secondary
     }
     for (overlayIndex = 0; overlayIndex < ((EvtMovieFileHeader *)((EvtPolygonMovieWork *)work)->overlay)->recordCount; overlayIndex++) {
         overlayRecords = movie->overlayRecords;
-        entry = overlayRecords + overlayIndex * 0x10;
+        entry = overlayRecords + overlayIndex * (s32)sizeof(EvtMovieSection);
         code = ((EvtMovieSection *)entry)->code;
         switch (code) {
         case 4:
             movie->unkA4 = overlay + ((EvtMovieSection *)entry)->offset;
-            ((EvtPolygonMovieWork *)work)->countA8 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->overlayRecords + overlayIndex * 0x10))->count;
+            ((EvtPolygonMovieWork *)work)->countA8 = ((EvtMovieSection *)(((EvtPolygonMovieWork *)work)->overlayRecords + overlayIndex * (s32)sizeof(EvtMovieSection)))->count;
             break;
         default:
             break;
@@ -390,7 +390,7 @@ void evtPolygonMovieFree(s32 *movie, u32 *messageWindow)
             evtMessageWindowClose(messageWindow);
         }
         jtbl_008873EC[0](movie);
-        evtMemAccount(1, -0x114);
+        evtMemAccount(1, -(s32)sizeof(EvtPolygonMovieWork));
     }
 }
 
@@ -403,9 +403,9 @@ s32 *evtPolygonMovieAllocDefaultPrimary(s32 **outTable)
 
     tableCopy = *(s2x128 *)&D_0063C700;
     chkmemAllocSiteTag(D_00748340, 0x52);
-    table = (s32 *)D_008873F4[0](1, 0x20, 0x40000);
-    evtMemAccount(4, 0x20);
-    memcpy(table, &tableCopy, 0x20);
+    table = (s32 *)D_008873F4[0](1, sizeof(tableCopy), 0x40000);
+    evtMemAccount(4, sizeof(tableCopy));
+    memcpy(table, &tableCopy, sizeof(tableCopy));
     *outTable = table;
     return table;
 }
@@ -434,9 +434,9 @@ s32 *evtPolygonMovieAllocDefaultSecondary(s32 **outTable)
     } while (count > 0);
     *(f32 *)dst = *(f32 *)src;
     chkmemAllocSiteTag(D_00748340, 0x52);
-    table = (s32 *)D_008873F4[0](1, 0x54, 0x40000);
-    evtMemAccount(5, 0x54);
-    memcpy(table, &tableCopy[0], 0x54);
+    table = (s32 *)D_008873F4[0](1, sizeof(tableCopy), 0x40000);
+    evtMemAccount(5, sizeof(tableCopy));
+    memcpy(table, &tableCopy[0], sizeof(tableCopy));
     *outTable = table;
     return table;
 }
@@ -450,9 +450,9 @@ s32 *evtPolygonMovieAllocDefaultOverlay(s32 **outTable)
 
     tableCopy = *(s2x128 *)&D_0063C780;
     chkmemAllocSiteTag(D_00748340, 0x52);
-    table = (s32 *)D_008873F4[0](1, 0x20, 0x40000);
-    evtMemAccount(6, 0x20);
-    memcpy(table, &tableCopy, 0x20);
+    table = (s32 *)D_008873F4[0](1, sizeof(tableCopy), 0x40000);
+    evtMemAccount(6, sizeof(tableCopy));
+    memcpy(table, &tableCopy, sizeof(tableCopy));
     *outTable = table;
     return table;
 }

@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "dat_calc_status_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
@@ -17,15 +18,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct RwV3d RwV3d;
 typedef struct RwMatrixTag RwMatrix;
 
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-typedef struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; } P4CameraFrame;
-typedef struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-} P4CameraBlend;
-typedef struct P4CameraVec2 { f32 x, y; } P4CameraVec2;
 
 
 struct RwMatrixTag {
@@ -45,8 +37,6 @@ extern void btlCameraFrameRotatedWide(u8 *camera, f32 pitch, f32 yawStep, f32 di
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 extern void CrossfadeRequest(s32 frameLimit);
 extern void btlMainCurveReset(u16 *curve, f32 *pose);
-extern u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
-                          P4CameraFrame *firstOut, P4CameraFrame *secondOut);
 extern void btlCameraFrameStatusRoll(u8 *camera, f32 firstFactor, f32 secondFactor);
 extern f32 fGpffff809c;
 extern f32 fGpffff8198;
@@ -471,7 +461,7 @@ void btlCameraFrameEnd(void) {
 /* Build the alternate endpoint and reset the camera curve to that pose. */
 // FUN_001CF020
 void btlCameraFrameBuildPair(u8 *camera) {
-    P4CameraFrame frame;
+    BtlCameraFrame frame;
 
     btlCameraBuildFramePair(camera, 0, 0, NULL, &frame);
     btlMainCurveReset((u16 *)(camera), (f32 *)(&frame));

@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
 #include "btl_action_internal.h"
@@ -18,15 +19,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct RwV3d RwV3d;
 typedef struct RwMatrixTag RwMatrix;
 
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-typedef struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; } P4CameraFrame;
-typedef struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-} P4CameraBlend;
-typedef struct P4CameraVec2 { f32 x, y; } P4CameraVec2;
 
 
 struct RwMatrixTag {
@@ -42,8 +34,6 @@ struct RwMatrixTag {
 
 extern void btlCameraUpdateEffectList(u8 *camera);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
-extern u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
-                          P4CameraFrame *firstOut, P4CameraFrame *secondOut);
 extern f32 fGpffff809c;
 extern f32 fGpffff8198;
 extern f32 fGpffff8110;
@@ -123,10 +113,10 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
         f32 perp[2];
         f32 horiz[2];
     } horizontal;
-    P4Vec4Holder_001EC2B0 secondRotation;
-    P4Vec4Holder_001EC2B0 firstRotation;
+    BtlFrameQuaternion secondRotation;
+    BtlFrameQuaternion firstRotation;
     RwMatrix matrix;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     u8 *action;
     u8 *actorUnit;
     u8 *targetUnit;
@@ -151,7 +141,7 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 RwV2dLength(f32 *in);
     extern f32 fabsf(f32 x);
-    extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0* right, P4Vec4Holder_001EC2B0* left);
+    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern f32 tanf(f32 angle);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
 
@@ -680,7 +670,7 @@ void btlCameraApplyPreset(u8 *camera, f32 duration, s32 initialize)
         f32 focusXZ[2];
         f32 eyeXZ[2];
     } geometry;
-    P4CameraFrame poses[2];
+    BtlCameraFrame poses[2];
     u8 *actor;
     u8 *target;
     u8 *selectedUnit;
@@ -700,7 +690,7 @@ void btlCameraApplyPreset(u8 *camera, f32 duration, s32 initialize)
     u8 *action;
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 func_003e41e0(f32 *out, f32 *in);
-    extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0 *right, P4Vec4Holder_001EC2B0 *left);
+    extern f32 btlTargetQuatAngle(BtlFrameQuaternion *right, BtlFrameQuaternion *left);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
     extern f32 tanf(f32 angle);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);

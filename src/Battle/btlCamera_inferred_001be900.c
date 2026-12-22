@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
 #include "btl_action_internal.h"
@@ -93,9 +94,7 @@ extern void func_003dcc70(f32 *first, f32 *second, f32 *third);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern void btlCameraUpdateUnitInRangeFlags(void);
 struct RwV3d;
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0 *, P4Vec4Holder_001EC2B0 *);
+extern f32 btlTargetQuatAngle(BtlFrameQuaternion *, BtlFrameQuaternion *);
 extern RwV3d *RtQuatTransformVectors(RwV3d *, const RwV3d *, s32, const RtQuat *);
 extern void btlMainCurveSetPoses(u16 *, f32 *, f32 *, u16);
 /* measured: opt_rebuildconditionals is off because func_001b19c0 feeds a scalar through a branch.
@@ -141,7 +140,7 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
 
     typedef struct RwMatrixTag { RwV3d right; u32 flags; RwV3d up; u32 pad1; RwV3d at; u32 pad2; RwV3d pos; u32 pad3; } RwMatrix;
     typedef enum RwOpCombineType { rwCOMBINEREPLACE, rwCOMBINEPRECONCAT, rwCOMBINEPOSTCONCAT, rwOPCOMBINETYPEFORCEENUMSIZEINT = 0x7FFFFFFF } RwOpCombineType;
-    typedef P4Vec4Holder_001EC2B0 ActionQuat;
+    typedef BtlFrameQuaternion ActionQuat;
     typedef struct { RwV3d pos; ActionQuat rot; } ActionFrame;
     typedef struct { ActionQuat first, second; f32 scalar; s32 flag; } ActionBlend;
     struct BtlTarget;
@@ -493,7 +492,7 @@ void btlCameraFrameActionPair(u8 *camera)
 
 
     typedef RwV3d PairVec3;
-    typedef P4Vec4Holder_001EC2B0 PairQuat;
+    typedef BtlFrameQuaternion PairQuat;
     typedef struct { PairVec3 pos; PairQuat rot; } PairFrame;
     typedef struct { PairQuat first, second; f32 scalar; s32 flag; } PairBlend;
     extern f32 RwV3dLength(f32 *);
@@ -673,7 +672,7 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
 
 
     typedef RwV3d DuelVec3;
-    typedef P4Vec4Holder_001EC2B0 DuelQuat;
+    typedef BtlFrameQuaternion DuelQuat;
     typedef struct { DuelVec3 pos; DuelQuat rot; } DuelFrame;
     typedef struct { DuelQuat first, second; f32 scalar; s32 flag; } DuelBlend;
     extern f32 RwV2dLength(f32 *);

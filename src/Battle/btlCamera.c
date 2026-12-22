@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "btl_camera_internal.h"
 #include "btl_unit_internal.h"
 #include "datCalc_internal.h"
@@ -12,15 +13,6 @@
 #include "btl_effect_internal.h"
 #include "member_access.h"
 
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-typedef struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; } P4CameraFrame;
-typedef struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-} P4CameraBlend;
-typedef struct P4CameraVec2 { f32 x, y; } P4CameraVec2;
 
 
 extern f32 fabsf(f32 x);
@@ -98,7 +90,7 @@ void btlMainCurveSetPoses(u16* curve, f32* firstPose, f32* lastPose, u16 mode);
 void btlCameraCopyPose(f32 *destination, f32 *source);
 void btlCameraFrameSlerpTarget(u8 *camera, f32 *out);
 void btlCameraStartEffect(u8* camera, void* script, s32 options);
-extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0* right, P4Vec4Holder_001EC2B0* left);
+extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
 extern void func_003dcc70(f32* first, f32* second, void* result);
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fGpffff8104;
@@ -156,7 +148,6 @@ extern f32 fGpffff8180;
 extern f32 fGpffff8170;
 extern void btlMainApplyUnitBaseColors();
 extern u8 *btlActionGetQueueSecond(void);
-extern u32 btlCameraBuildFramePair(u8 *, s32, s32, P4CameraFrame *, P4CameraFrame *);
 
 
 typedef struct BtlCameraKeyFrame
@@ -471,7 +462,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     BtlCamera *cameraData = (BtlCamera *)camera;
     typedef RwV3d Vec3;
     typedef struct { f32 x, y; } Vec2;
-    typedef P4Vec4Holder_001EC2B0 Quat;
+    typedef BtlFrameQuaternion Quat;
     typedef struct { Vec3 pos; Quat rot; } Pose;
     typedef struct { Quat first, second; f32 scalar; s32 flag; } Blend;
     extern void btlUnitGetSphereWorldCenter(BtlUnit *, Vec3 *);
@@ -673,7 +664,7 @@ void btlCameraFrameActionTarget(u8* camera)
     extern void btlCameraCopyPose(f32*, f32*);
     extern RwV3d D_0060A100;
     extern void btlUnitGetAnchorPose(u8*, u8*, f32*, f32*);
-    extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0* right, P4Vec4Holder_001EC2B0* left);
+    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void func_003dcc70(f32*, f32*, void*);
     extern f32 tanf(f32);
     extern f32 func_003e41e0(f32*, f32*);
@@ -684,9 +675,9 @@ void btlCameraFrameActionTarget(u8* camera)
     f32 horiz[2];
     RwV3d eyeAdj;
     RwV3d center;
-    P4Vec4Holder_001EC2B0 blended;
-    P4CameraBlend blend;
-    P4CameraFrame frames[2];
+    BtlFrameQuaternion blended;
+    BtlCameraRotationBlend blend;
+    BtlCameraFrame frames[2];
     u8* unit;
     f32 height;
     f32 angle;
@@ -1101,7 +1092,7 @@ static inline f32 btlCameraChooseDistance(f32 current, f32 minimum)
  * func_002add10. */
 // FUN_001C6F40
 u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
-                 P4CameraFrame *firstOut, P4CameraFrame *secondOut)
+                 BtlCameraFrame *firstOut, BtlCameraFrame *secondOut)
 {
     extern RwV3d D_0060A0D0;
     extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
@@ -1111,7 +1102,7 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
     RwV3d candidate;
     RwV3d unitPosition;
     RwV3d target;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     RtQuat position;
     BtlUnit *unit;
     BtlCamera *cam;
@@ -1203,7 +1194,7 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
 void btlCameraApplyFrameTransition(u8 *camera)
 {
     BtlCamera *cameraData = (BtlCamera *)camera;
-    P4CameraFrame frames[2];
+    BtlCameraFrame frames[2];
     s32 resetImmediately;
     u16 previousState;
 
@@ -1595,7 +1586,7 @@ void btlCameraFrameSlerpTarget(u8 *camera, f32 *out)
     work.position[1] = work.distance;
     work.position[2] = -value;
     btlCameraLookAtQuat(out + 3, work.position, work.target, &D_0060A0E0);
-    blend = btlTargetQuatAngle((P4Vec4Holder_001EC2B0*)(camera + 0xA8), (P4Vec4Holder_001EC2B0*)(out + 3));
+    blend = btlTargetQuatAngle((BtlFrameQuaternion*)(camera + 0xA8), (BtlFrameQuaternion*)(out + 3));
     if (blend > fGpffff80d8[1]) {
         blend = fGpffff80d8[1] / blend;
         func_003dcc70((f32 *)(camera + 0xA8), out + 3, &work.result);
@@ -1825,7 +1816,7 @@ void btlAct_NOP(u8 *camera)
     RwV3d unitCenter;
     RwV3d groupCenter;
     RwV3d direction;
-    P4CameraFrame frames[3];
+    BtlCameraFrame frames[3];
     u8 *unit;
     f32 distance;
     f32 duration;
@@ -2128,7 +2119,7 @@ void btlAct_CONDITION(u8 *camera)
     btlCameraLookAtQuat(work.targetRotation, &work.currentPosition,
                   work.unitPosition, &D_0060A0E0);
     work.targetPosition = work.currentPosition;
-    blend = btlTargetQuatAngle((P4Vec4Holder_001EC2B0*)(&work.currentRotation), (P4Vec4Holder_001EC2B0*)(work.targetRotation));
+    blend = btlTargetQuatAngle((BtlFrameQuaternion*)(&work.currentRotation), (BtlFrameQuaternion*)(work.targetRotation));
     if (blend > fGpffff8184)
     {
         blend = fGpffff8184 / blend;
@@ -2207,7 +2198,7 @@ void btlCameraFrameActionFocus(u8* camera)
 {
     BtlCamera *cameraData = (BtlCamera *)camera;
     extern void btlCameraCopyPose(f32*, f32*);
-    extern f32 btlTargetQuatAngle(P4Vec4Holder_001EC2B0* right, P4Vec4Holder_001EC2B0* left);
+    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void func_003dcc70(f32*, f32*, void*);
     extern f32 tanf(f32);
     extern f32 func_003e41e0(f32*, f32*);
@@ -2219,10 +2210,10 @@ void btlCameraFrameActionFocus(u8* camera)
     RwV3d delta;
     RwV3d pointNear;
     RwV3d center;
-    P4CameraVec2 horizontal;
-    P4Vec4Holder_001EC2B0 blendedRot;
-    P4CameraBlend blend;
-    P4CameraFrame frames[2];
+    BtlCameraPlanePoint horizontal;
+    BtlFrameQuaternion blendedRot;
+    BtlCameraRotationBlend blend;
+    BtlCameraFrame frames[2];
     u8* unit;
     f32 halfDistance;
     f32 desiredDistance;
@@ -2496,7 +2487,7 @@ s32 btlCameraFrameActionStart(u8 *camera, u8 *work)
     RwV3d up;
     RwV3d centerA;
     RwV3d centerB;
-    P4CameraFrame poses[2];
+    BtlCameraFrame poses[2];
     RwMatrix matrix;
     RtQuat rotationA;
     RtQuat rotationB;

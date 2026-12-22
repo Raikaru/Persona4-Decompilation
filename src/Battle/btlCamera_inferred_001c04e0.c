@@ -1,3 +1,4 @@
+#include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
 #include "btl_action_internal.h"
@@ -15,15 +16,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct RwV3d RwV3d;
 typedef struct RwMatrixTag RwMatrix;
 
-typedef struct P4Vec4_001EC2B0 { f32 x, y, z, w; } P4Vec4_001EC2B0;
-typedef struct P4Vec4Holder_001EC2B0 { P4Vec4_001EC2B0 quat; } P4Vec4Holder_001EC2B0;
-typedef struct P4CameraFrame { RwV3d pos; P4Vec4Holder_001EC2B0 rot; } P4CameraFrame;
-typedef struct P4CameraBlend {
-    P4Vec4Holder_001EC2B0 first, second;
-    f32 scalar;
-    s32 flag;
-} P4CameraBlend;
-typedef struct P4CameraVec2 { f32 x, y; } P4CameraVec2;
 
 
 struct RwMatrixTag {
@@ -38,8 +30,6 @@ struct RwMatrixTag {
 };
 
 extern void btlMainCurveReset(u16 *curve, f32 *pose);
-extern u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
-                          P4CameraFrame *firstOut, P4CameraFrame *secondOut);
 extern f32 fGpffff809c;
 extern f32 fGpffff8198;
 extern f32 fGpffff8110;
@@ -53,7 +43,6 @@ extern u8 *iGpffffb3ac; /* battle-state allocation */
 extern u8 *iGpffffb3e0;
 extern f32 fGpffff811c;
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
-extern void btlCameraBuildPosePair(u8 *camera, P4CameraFrame *first, P4CameraFrame *second);
 extern u8 D_005F7CA0[];
 extern u8 D_005F91A0[];
 extern u8 D_005FA2D0[];
@@ -113,8 +102,8 @@ void btlCameraFrameActionSide(u8 *camera)
     f32 rayTo[2];
     f32 rayFrom[2];
     f32 horizontal[4];
-    P4CameraFrame frame;
-    P4CameraFrame adjusted;
+    BtlCameraFrame frame;
+    BtlCameraFrame adjusted;
     u8 *action;
     u8 *unit;
     u8 *unit2;
