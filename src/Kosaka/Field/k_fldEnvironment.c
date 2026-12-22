@@ -163,7 +163,7 @@ s32 FldFilterCreate(s32 parent) {
     s32 result;
 
     chkmemAllocSiteTag(&D_005EFE50[0], 0x58);
-    p = D_008873F4[0](1, 0x14, 0x40000);
+    p = D_008873F4[0](1, sizeof(FldFilterWork), 0x40000);
     if (p == NULL) {
         return 0;
     }
@@ -371,7 +371,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     }
     {
         u8 *dst = resrcMngGetTransform();
-        s32 *src = (s32 *)(data + 0x40);
+        s32 *src = (s32 *)(data + MEMBER_OFFSET(FldEnvironmentFile, transform));
         s32 count = 8;
         s32 first;
         s32 second;
@@ -389,8 +389,8 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         *(F4 *)&((ResrcRecord *)(secondaryLight))->lightColor = ((FldEnvironmentFile *)(data))->secondaryColor;
         *(F4 *)&((ResrcRecord *)(secondaryLight))->lightTarget = ((FldEnvironmentFile *)(data))->secondaryTarget;
         {
-            s32 *src = (s32 *)(data + 0xA0);
-            u8 *dst = secondaryLight + 0x160;
+            s32 *src = (s32 *)(data + MEMBER_OFFSET(FldEnvironmentFile, secondaryTransform));
+            u8 *dst = secondaryLight + MEMBER_OFFSET(ResrcRecord, lightTransform);
             s32 count = 8;
             s32 first;
             s32 second;
@@ -406,8 +406,8 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         }
         *(F4 *)&((ResrcRecord *)(secondaryLight))->lightValue = ((FldEnvironmentFile *)(data))->secondaryLight;
         {
-            s32 *src = (s32 *)(data + 0xF0);
-            u8 *dst = secondaryLight + 0x1B0;
+            s32 *src = (s32 *)(data + MEMBER_OFFSET(FldEnvironmentFile, secondaryLightMatrix));
+            u8 *dst = secondaryLight + MEMBER_OFFSET(ResrcRecord, lightMatrix);
             s32 count = 8;
             s32 first;
             s32 second;
@@ -429,15 +429,15 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         s32 i;
         for (i = 0; i < ((FieldSceneState *)(iGpffff9db0))->templateCount; i++) {
             *(CmrVec3 *)&((FldResource *)(((u8 **)iGpffff9db0)[i + 10]))->scale = ((FldEnvironmentFile *)(data))->clumpVector;
-            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + 10], ((u8 **)iGpffff9db0)[i + 10] + 0xA24);
+            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + 10], ((u8 **)iGpffff9db0)[i + 10] + MEMBER_OFFSET(FldResource, scale));
         }
     }
     if (((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10001U) && (primaryLight != NULL)) {
         *(F4 *)&((ResrcRecord *)(primaryLight))->lightColor = ((FldEnvironmentFile *)(data))->primaryColor;
         *(F4 *)&((ResrcRecord *)(primaryLight))->lightTarget = ((FldEnvironmentFile *)(data))->primaryTarget;
         {
-            s32 *src = (s32 *)(data + 0x160);
-            u8 *dst = primaryLight + 0x160;
+            s32 *src = (s32 *)(data + MEMBER_OFFSET(FldEnvironmentFile, primaryTransform));
+            u8 *dst = primaryLight + MEMBER_OFFSET(ResrcRecord, lightTransform);
             s32 count = 8;
             s32 first;
             s32 second;
@@ -453,8 +453,8 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         }
         *(F4 *)&((ResrcRecord *)(primaryLight))->lightValue = ((FldEnvironmentFile *)(data))->primaryLight;
         {
-            s32 *src = (s32 *)(data + 0x1B0);
-            u8 *dst = primaryLight + 0x1B0;
+            s32 *src = (s32 *)(data + MEMBER_OFFSET(FldEnvironmentFile, primaryLightMatrix));
+            u8 *dst = primaryLight + MEMBER_OFFSET(ResrcRecord, lightMatrix);
             s32 count = 8;
             s32 first;
             s32 second;
@@ -481,12 +481,12 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
             *(CmrVec3 *)&((FldResource *)(base))->clumpScale = ((FldEnvironmentFile *)(data))->clumpScale;
         }
         while (characterResource != NULL) {
-            FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(characterResource))->modelHandle164Value), data + 0x1F0);
+            FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(characterResource))->modelHandle164Value), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
             characterResource = (u8 *)((ResrcRecord *)(characterResource))->next;
         }
         while (npcResource != NULL) {
             if ((((ResrcRecord *)(npcResource))->unk28 & 0x10000000) != 0) {
-                FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(npcResource))->modelHandle164Value), data + 0x1F0);
+                FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(npcResource))->modelHandle164Value), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
             }
             npcResource = (u8 *)((ResrcRecord *)(npcResource))->next;
         }
@@ -499,7 +499,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
                 ((s32 *)iGpffff9db0)[i + 26] = 0;
             }
             {
-                u8 *p = data + i * 0x24;
+                u8 *p = data + i * (s32)sizeof(FldEnvironmentRain);
                 if (((FldEnvironmentFile *)(p))->rain[0].enabled != 0) {
                     ((s32 *)iGpffff9db0)[i + 26] = FldRainTaskCreate(0, ((FldEnvironmentFile *)(p))->rain[0].kind, ((FldEnvironmentFile *)(p))->rain[0].value08, ((FldEnvironmentFile *)(p))->rain[0].value0c, ((FldEnvironmentFile *)(p))->rain[0].value10, ((FldEnvironmentFile *)(p))->rain[0].value14, ((FldEnvironmentFile *)(p))->rain[0].value18, ((FldEnvironmentFile *)(p))->rain[0].value1c, ((FldEnvironmentFile *)(p))->rain[0].value20);
                 }
@@ -514,9 +514,9 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
                 ((s32 *)iGpffff9db0)[i + 30] = 0;
             }
             {
-                u8 *p = data + i * 0x38;
+                u8 *p = data + i * (s32)sizeof(FldEnvironmentFog);
                 if (((FldEnvironmentFile *)(p))->fog[0].enabled != 0) {
-                    ((s32 *)iGpffff9db0)[i + 30] = FldFogTaskCreate(0, ((FldEnvironmentFile *)(p))->fog[0].kind, ((FldEnvironmentFile *)(p))->fog[0].value08, ((FldEnvironmentFile *)(p))->fog[0].value0c, ((FldEnvironmentFile *)(p))->fog[0].value10, ((FldEnvironmentFile *)(p))->fog[0].value14, ((FldEnvironmentFile *)(p))->fog[0].value16, ((FldEnvironmentFile *)(p))->fog[0].value18, ((FldEnvironmentFile *)(p))->fog[0].value1a, ((FldEnvironmentFile *)(p))->fog[0].value1c, p + 0x2B4);
+                    ((s32 *)iGpffff9db0)[i + 30] = FldFogTaskCreate(0, ((FldEnvironmentFile *)(p))->fog[0].kind, ((FldEnvironmentFile *)(p))->fog[0].value08, ((FldEnvironmentFile *)(p))->fog[0].value0c, ((FldEnvironmentFile *)(p))->fog[0].value10, ((FldEnvironmentFile *)(p))->fog[0].value14, ((FldEnvironmentFile *)(p))->fog[0].value16, ((FldEnvironmentFile *)(p))->fog[0].value18, ((FldEnvironmentFile *)(p))->fog[0].value1a, ((FldEnvironmentFile *)(p))->fog[0].value1c, p + MEMBER_OFFSET(FldEnvironmentFile, fog[0].parameters));
                 }
             }
         }
@@ -735,7 +735,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         s32 first;
         s32 second;
 
-        src = (s32 *)(data + 0x10);
+        src = (s32 *)(data + MEMBER_OFFSET(FldCameraFile, cameraMatrix));
         count = 8;
         do {
             first = src[0];
@@ -752,14 +752,14 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         *viewDistanceOut = ((FldCameraFile *)(data))->viewDistance;
         *cameraValueOut = ((FldCameraFile *)(data))->followHeight;
         if (((FldCameraFile *)(data))->version > 0x10000U) {
-            memcpy(slotIdsOut, data + 0x68, 0x20);
-            memcpy(slotVectorsOut, data + 0x88, 0x180);
+            memcpy(slotIdsOut, data + MEMBER_OFFSET(FldCameraFile, slotIds), sizeof(((FldCameraFile *)data)->slotIds));
+            memcpy(slotVectorsOut, data + MEMBER_OFFSET(FldCameraFile, slotVectors), sizeof(((FldCameraFile *)data)->slotVectors));
         } else {
-            memset(slotIdsOut, 0, 0x20);
-            memset(slotVectorsOut, 0, 0x180);
+            memset(slotIdsOut, 0, sizeof(((FldCameraFile *)data)->slotIds));
+            memset(slotVectorsOut, 0, sizeof(((FldCameraFile *)data)->slotVectors));
         }
         if (MEMBER(u32, data, FldCameraFile, version) > 0x10001U) {
-            src = (s32 *)(data + 0x210);
+            src = (s32 *)(data + MEMBER_OFFSET(FldCameraFile, slotMatrix));
             count = 8;
             do {
                 first = src[0];
@@ -796,9 +796,9 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
 
         K_View_SetFov(kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
         func_003e9cb0((void *)(s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent,
-                      data + 0x10, 0);
+                      data + MEMBER_OFFSET(FldCameraFile, cameraMatrix), 0);
         FldCameraAdvanceCurve(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->curve);
-        FldFrame_SetViewOffset(MT_Scene_GetFrameState()[1], data + 0x54);
+        FldFrame_SetViewOffset(MT_Scene_GetFrameState()[1], data + MEMBER_OFFSET(FldCameraFile, viewOffset));
         FldFrame_SetViewDistance(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->viewDistance);
         fldCameraSetFollowHeight(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->followHeight);
         for (i = 0; i < 0x20; i++) {
@@ -807,7 +807,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
                 goto CMR_loop_skip;
             }
             FldFrame_SetSlotVector(MT_Scene_GetFrameState()[1], id,
-                          data + i * 0xC + 0x88);
+                          data + i * (s32)sizeof(CmrVec3) + MEMBER_OFFSET(FldCameraFile, slotVectors));
 CMR_loop_skip:
             ;
         }
@@ -827,7 +827,7 @@ CMR_loop_skip:
             ((RwMatrixTag *)(slotMatrixOut))->flags |= 0x20003;
         }
         dst = FldFrame_GetSlotBuffer(MT_Scene_GetFrameState()[1]);
-        src = (s32 *)(data + 0x210);
+        src = (s32 *)(data + MEMBER_OFFSET(FldCameraFile, slotMatrix));
         count = 8;
         do {
             first = src[0];

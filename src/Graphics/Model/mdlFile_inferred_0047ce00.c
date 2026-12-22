@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "h_cdvd_internal.h"
 #include "mdl_file_internal.h"
 #include "sdk_lbox_internal.h"
@@ -72,7 +73,7 @@ s32 mdlAdvanceAuxLoad(u8 *model)
             ((MdlFileAuxiliary *)obj)->state = 2;
         }
         if (((MdlFileAuxiliary *)obj)->reader == 0) {
-            ((MdlFileAuxiliary *)obj)->reader = func_003e2f60(3, 1, (s32 *)(obj + 0x2C));
+            ((MdlFileAuxiliary *)obj)->reader = func_003e2f60(3, 1, (s32 *)(obj + MEMBER_OFFSET(MdlFileAuxiliary, data)));
             ((MdlFileAuxiliary *)obj)->state = 2;
         }
     case 1:
@@ -107,7 +108,7 @@ L_after_c3:
         if ((s32)((MdlFileAuxiliary *)obj)->textureNames != 0) {
             K_Clump_FreeTextureNameList(((MdlFileAuxiliary *)obj)->textureNames);
         }
-        func_003e2e40(((MdlFileAuxiliary *)obj)->reader, (s32 *)(obj + 0x2C));
+        func_003e2e40(((MdlFileAuxiliary *)obj)->reader, (s32 *)(obj + MEMBER_OFFSET(MdlFileAuxiliary, data)));
         if (((MdlFileAuxiliary *)obj)->file != NULL) {
             H_Cdvd_Destroy((HCdvd *)((MdlFileAuxiliary *)obj)->file);
         }

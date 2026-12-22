@@ -3,26 +3,32 @@
 
 #include "type.h"
 #include "primitive_queue_internal.h"
+#include "sfl_persona_internal.h"
 
 /* The title constructor allocates 0x74 bytes. DrawTitle/Draw share the two
  * counters, sprite handles, wipe pointer, and trailing SFL descriptor. */
 typedef struct BtlLogoWork {
     u16 flags;
     u8 pad02[2];
-    s32 state;
+    union { s32 state; u32 stateBits; };
     s32 frame;
-    u8 drawNode[0x30];
+    union {
+        u8 drawNode[0x30];
+        struct { s32 queueNext, queueTail; u8 drawNodePayload[0x28]; };
+    };
     u8 *parentWork;
-    u8 pad40[4];
-    u8 stage;
+    u32 messagePhase;
+    union { u8 stage; s8 signedStage; };
     u8 pad45;
     u16 animationFrame;
     u16 waveFrame;
     u8 pad4A[2];
-    u8 *wipe;
-    s32 sprite;
-    s32 titleSprite;
-    s16 descriptor[14];
+    union { u8 *wipe; s32 wipeHandle; };
+    union {
+        struct { s32 sprite, titleSprite; };
+        s32 spriteBanks[2];
+    };
+    union { s16 descriptor[14]; SflPersonaState personaState; };
 } BtlLogoWork;
 
 /* Overlay constructor: 0x54 bytes; Tick walks the roster and holds the

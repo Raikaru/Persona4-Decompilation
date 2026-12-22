@@ -1,3 +1,4 @@
+#include "fr_font_mode_internal.h"
 #include "fcl_bank_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -10,7 +11,6 @@ extern s32 D_0063BF80[];
 extern u16 D_008C024E[];
 
 
-extern s32 frFontGetMode(void);
 extern void fclBankMarkSettled(void);
 extern void frFontUpdateTextWork(u8 *context);
 extern void frFontLayoutText(u8 *text, u8 *context);

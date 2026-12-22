@@ -689,7 +689,7 @@
     "H011": 1
   },
   "src/Kosaka/Field/sequenceList.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Kosaka/k_clump/k_clump.c": {
     "H011": 5
@@ -799,7 +799,7 @@
     "H011": 1
   },
   "src/Main/OpEd/ed_scroll.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Main/OpEd/ed_sr.c": {
     "H011": 2
@@ -975,7 +975,7 @@
     "H011": 2
   },
   "src/frFont_inferred_00270100.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/g_data/g_data.c": {
     "H003": 1,
@@ -993,7 +993,7 @@
     "H011": 2
   },
   "src/h_cdvd/h_cdvd_inferred_00456c30.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/h_cdvd/h_cdvd_inferred_00456e40.c": {
     "H011": 2

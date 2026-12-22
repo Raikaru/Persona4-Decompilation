@@ -1,3 +1,4 @@
+#include "admini_exit_test_internal.h"
 #include "type.h"
 
 s32 func_004244c8(const char* format, ...);

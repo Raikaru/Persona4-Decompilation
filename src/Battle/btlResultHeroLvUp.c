@@ -5,25 +5,19 @@
 #include "nm_message_window_api_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_result_ui_internal.h"
+#include "member_access.h"
 
-typedef struct BtlResultHeroWork BtlResultHeroWork;
-struct BtlResultHeroWork
-{
-    u16 flags;          // 0x00
-    u8 pad2[2];
-    u32 state;          // 0x04
-    s32 count;          // 0x08
-    s32 field0C;        // 0x0C
-    s32 field10;        // 0x10
-    u8 pad14[0x28];
-    u8* field3C;        // 0x3C
-    u32 state40;        // 0x40
-    s8 field44;         // 0x44
-    u8 pad45[7];
-    s32 field4C;        // 0x4C
-    s32 slots50[2];     // 0x50
-    u8 field58;         // 0x58
-};
+/* btlLogoTitleCreate allocates this same work; its draw and unlock callbacks
+ * consume the other views of the fields used by the hero update. */
+typedef char BtlLogoQueueNextOffset[MEMBER_OFFSET(BtlLogoWork, queueNext) == 0x0C ? 1 : -1];
+typedef char BtlLogoQueueTailOffset[MEMBER_OFFSET(BtlLogoWork, queueTail) == 0x10 ? 1 : -1];
+typedef char BtlLogoParentOffset[MEMBER_OFFSET(BtlLogoWork, parentWork) == 0x3C ? 1 : -1];
+typedef char BtlLogoMessagePhaseOffset[MEMBER_OFFSET(BtlLogoWork, messagePhase) == 0x40 ? 1 : -1];
+typedef char BtlLogoStageOffset[MEMBER_OFFSET(BtlLogoWork, signedStage) == 0x44 ? 1 : -1];
+typedef char BtlLogoWipeOffset[MEMBER_OFFSET(BtlLogoWork, wipeHandle) == 0x4C ? 1 : -1];
+typedef char BtlLogoSpritesOffset[MEMBER_OFFSET(BtlLogoWork, spriteBanks) == 0x50 ? 1 : -1];
+typedef char BtlLogoPersonaOffset[MEMBER_OFFSET(BtlLogoWork, personaState) == 0x58 ? 1 : -1];
+typedef char BtlLogoPersonaSize[sizeof(SflPersonaState) == 0x1C ? 1 : -1];
 
 s16 datGetPartyId(s32 idx);
 u32 datCalcIsDeadById(s16 unitId);
@@ -138,54 +132,54 @@ void btlResultHeroLvUpInit(void)
  * read from the shared result parent. */
 // FUN_00221CF0
 #pragma tailcall off
-s32 btlResultHeroLvUpStep(BtlResultHeroWork* work)
+s32 btlResultHeroLvUpStep(BtlLogoWork* work)
 {
-    BtlResultHeroWork* result = work;
+    BtlLogoWork* result = work;
     u32 levelText[4];
     u32 unlockText[4];
 
-    switch (result->state40) {
+    switch (result->messagePhase) {
     case 0:
         if ((work->flags & 8) || (D_008C024E[0] & 0x50) ||
-            ((D_008C024C[0] & 0x10) && ((work->count = result->count + 1) > 4))) {
-            nmMesWindowOpenCurrent((u8 *)((s32)H_Cdvd_GetArchiveEntry(*(u8 **)&((BtlResultWork *)result->field3C)->file, 0, 0)));
+            ((D_008C024C[0] & 0x10) && ((work->frame = result->frame + 1) > 4))) {
+            nmMesWindowOpenCurrent((u8 *)((s32)H_Cdvd_GetArchiveEntry(*(u8 **)&((BtlResultWork *)result->parentWork)->file, 0, 0)));
             sprintf(levelText, &iGpffffa5C8, datCalcGetLevelById(1) & 0xFF);
             nmMesWindowSetCurrentString(0, levelText);
             nmMesWindowShowCurrentRecord(3);
-            work->state40 = 1;
+            work->messagePhase = 1;
         }
         break;
     case 1:
         if (datMemberNoticeTryBegin(1) == 0) {
             if (btlLogoUnlockStage((u8*)result) != 0) {
                 nmMesWindowShowCurrentRecord(4);
-                result->state40 = 2;
+                result->messagePhase = 2;
             } else {
-                work->state40 = 4;
+                work->messagePhase = 4;
             }
         }
         break;
     case 2:
         if (datMemberNoticeTryBegin(1) == 0) {
             sdkSndStartStream(1, 0, 3, 0);
-            sprintf(unlockText, &iGpffffa5C8, work->field44);
+            sprintf(unlockText, &iGpffffa5C8, work->signedStage);
             nmMesWindowSetCurrentString(0, unlockText);
             nmMesWindowShowCurrentRecord(5);
-            work->state40 = 3;
+            work->messagePhase = 3;
         }
         break;
     case 3:
         if (datMemberNoticeTryBegin(1) == 0) {
-            work->state40 = 4;
+            work->messagePhase = 4;
         }
         break;
     case 4:
         nmMesWindowResetCurrent();
-        result->count = 0;
-        work->state40 = 5;
+        result->frame = 0;
+        work->messagePhase = 5;
         /* fallthrough */
     case 5:
-        if ((work->count = 1 + result->count) <= 4) {
+        if ((work->frame = 1 + result->frame) <= 4) {
             break;
         }
         return 1;
@@ -202,25 +196,25 @@ s32 btlResultHeroLvUpStep(BtlResultHeroWork* work)
 // FUN_00221F40
 s32 btlResultHeroLvUpRun(u8* task)
 {
-    BtlResultHeroWork* work = (BtlResultHeroWork*)kwlnTaskGetWork((u32)task);
+    BtlLogoWork* work = (BtlLogoWork*)kwlnTaskGetWork((u32)task);
     s32 i;
 
-    work->field0C = 0;
-    work->field10 = 0;
-    PrimAppendNode(D_00795F20, &work->field0C);
-    switch (work->state) {
+    work->queueNext = 0;
+    work->queueTail = 0;
+    PrimAppendNode(D_00795F20, &work->queueNext);
+    switch (work->stateBits) {
     case 0:
-        sflDataResetPersonaState(&work->field58);
-        sflDataLoadPersonaState(&work->field58, 1);
-        work->field4C = datScreenWipeTaskCreate(task, 1);
-        radarDrawEdge(work->field4C, 2, 1, 0);
-        datScreenWipeSetColor(work->field4C, 0);
+        sflDataResetPersonaState(&work->personaState);
+        sflDataLoadPersonaState(&work->personaState, 1);
+        work->wipeHandle = datScreenWipeTaskCreate(task, 1);
+        radarDrawEdge(work->wipeHandle, 2, 1, 0);
+        datScreenWipeSetColor(work->wipeHandle, 0);
         work->flags |= 2;
-        work->state = 1;
+        work->stateBits = 1;
         /* fallthrough */
     case 1:
         for (i = 0; i < 2; i++) {
-            s32* slot = &work->slots50[i];
+            s32* slot = &work->spriteBanks[i];
 
             *slot = resourceFindByName(iGpffffa5C0[i]);
             if (*slot == 0) {
@@ -228,22 +222,22 @@ s32 btlResultHeroLvUpRun(u8* task)
             }
         }
         btlResultHeroLvUpInit();
-        work->state = 2;
+        work->stateBits = 2;
         break;
     case 2:
         if (btlResultHeroLvUpStep(work) != 0) {
-            s32 f = *(s32 *)&((BtlResultWork *)work->field3C)->awards.flags;
+            s32 f = *(s32 *)&((BtlResultWork *)work->parentWork)->awards.flags;
 
             if (f & 8) {
-                work->state = 3;
-                nmMesWindowOpenCurrent((u8 *)((s32)H_Cdvd_GetArchiveEntry(*(u8 **)&((BtlResultWork *)work->field3C)->file, 0, 0)));
+                work->stateBits = 3;
+                nmMesWindowOpenCurrent((u8 *)((s32)H_Cdvd_GetArchiveEntry(*(u8 **)&((BtlResultWork *)work->parentWork)->file, 0, 0)));
                 nmMesWindowShowCurrentRecord(1);
             } else if (f & 0x10) {
                 work->flags &= 0xFFFE;
-                work->state = 6;
+                work->stateBits = 6;
             } else {
                 work->flags &= 0xFFFE;
-                work->state = 6;
+                work->stateBits = 6;
                 work->flags |= 4;
             }
         }
@@ -252,16 +246,16 @@ s32 btlResultHeroLvUpRun(u8* task)
         if (datMemberNoticeTryBegin(1) == 0) {
             nmMesWindowResetCurrent();
             work->flags &= 0xFFFE;
-            work->state = 6;
+            work->stateBits = 6;
         }
         break;
     case 4:
         if (btlShuffleOverlayIdle() != 0) {
-            work->state = 5;
+            work->stateBits = 5;
         case 5:
-            if ((work->flags & 4) || (++work->count >= 5)) {
+            if ((work->flags & 4) || (++work->frame >= 5)) {
                 work->flags &= 0xFFFD;
-                radarDrawEdge(work->field4C, 2, 0, 1);
+                radarDrawEdge(work->wipeHandle, 2, 0, 1);
                 return -1;
             }
             break;
