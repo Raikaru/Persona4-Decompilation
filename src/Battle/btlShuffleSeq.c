@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit btlShuffleSeq.c (from __FILE__ assert strings). */
 
@@ -17,7 +18,6 @@ typedef struct ShuffleUnit {
 
 extern void kAssertFail(const void *file, u32 line);
 extern u32 RpRandom();
-extern s32 datGetFlag(s32 bit);
 extern s32 btlShuffleDrawStateB(u8 *record);
 extern s32 btlShuffleDrawStateC(u8 *record);
 extern s32 btlShuffleDrawStateD(u8 *record);

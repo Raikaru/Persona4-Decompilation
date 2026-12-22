@@ -1,3 +1,4 @@
+#include "Kosaka/k_fld_predicate_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "Kosaka/k_fldFrame_internal.h"

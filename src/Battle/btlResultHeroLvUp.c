@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlResultHeroLvUp.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -26,7 +27,6 @@ struct BtlResultHeroWork
 
 s16 datGetPartyId(s32 idx);
 u32 datCalcIsDeadById(s16 unitId);
-s32 datGetFlag(s32 bit);
 void btlSoundPlayIndexed(u16 voiceIndex);
 void btlSoundStopBank3(void);
 void btlVoicePlayIdCue(u16 context, s32 value);

@@ -1,3 +1,4 @@
+#include "Kosaka/k_clump_material_query_internal.h"
 #include "rw_object_internal.h"
 #include "rw_texture_internal.h"
 #include "rw_atomic_layout_internal.h"

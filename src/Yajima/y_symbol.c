@@ -1,3 +1,4 @@
+#include "Kosaka/k_fld_predicate_internal.h"
 #include "mt_scene_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -62,7 +63,6 @@ extern u8 *D_007EFA04[];
 
 extern void chkmemAllocSiteTag(void *file, s32 line);
 
-extern s32 K_FldEvent_ArePosWithinDist(u8 *posA, u8 *posB, f32 maxDist);
 extern f32 KDraw_MatrixYawDeg(u8 *matrix);
 extern void *mdlGetMatrix(void *model);
 extern s32 smapGetSpriteHandle(void);
@@ -220,8 +220,8 @@ s32 mapSymbolPointUpdate(u8 *task)
         return 0;
     }
     if (((MapSymbolPoint *)point)->mode == 0) {
-        if (K_FldEvent_ArePosWithinDist(point + 0xC,
-                          (u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0]) + 0x30,
+        if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)(point + 0xC),
+                          (const struct RwV3d *)((u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0]) + 0x30),
                           4800.0f) == 1 &&
             (s8)smapRevealTestBit(((MapSymbolPoint *)point)->column, ((MapSymbolPoint *)point)->row) == 1) {
             columnDelta = (s8)(pointData->column -
@@ -334,12 +334,12 @@ s32 mapSymbolEntityUpdate(u8 *task)
         playerPosition = (u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0]) + 0x30;
         actorPosition = (u8 *)mdlGetMatrix((void *)(u32)D_007E8C50[((MapSymbolEntity *)entity)->actorIndex].model) + 0x30;
         if (datGetFlag(0x1012) == 0) {
-            if (K_FldEvent_ArePosWithinDist(actorPosition, playerPosition, 2400.0f) == 1) {
+            if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)actorPosition, (const struct RwV3d *)playerPosition, 2400.0f) == 1) {
                 visible = 1;
                 goto vtest1;
             }
         } else {
-            if (K_FldEvent_ArePosWithinDist(actorPosition, playerPosition, (f32)0x1770) == 1) {
+            if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)actorPosition, (const struct RwV3d *)playerPosition, (f32)0x1770) == 1) {
                 visible = 1;
                 goto vtest1;
             }
@@ -383,12 +383,12 @@ vtest2:
         playerPosition = (u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0]) + 0x30;
         actorPosition = (u8 *)mdlGetMatrix((void *)(u32)D_007E8C50[((MapSymbolEntity *)entity)->actorIndex].model) + 0x30;
         if (datGetFlag(0x1012) == 0) {
-            if (K_FldEvent_ArePosWithinDist(actorPosition, playerPosition, 2400.0f) == 1) {
+            if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)actorPosition, (const struct RwV3d *)playerPosition, 2400.0f) == 1) {
                 visible = 1;
                 goto vtest3;
             }
         } else {
-            if (K_FldEvent_ArePosWithinDist(actorPosition, playerPosition, (f32)0x1770) == 1) {
+            if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)actorPosition, (const struct RwV3d *)playerPosition, (f32)0x1770) == 1) {
                 visible = 1;
                 goto vtest3;
             }

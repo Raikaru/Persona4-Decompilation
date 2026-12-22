@@ -161,7 +161,7 @@
     "H011": 1
   },
   "src/Battle/btlPanel.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlPanelAnalyze.c": {
     "H011": 3
@@ -173,7 +173,7 @@
     "H011": 1
   },
   "src/Battle/btlResultHeroLvUp.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Battle/btlResultSimple.c": {
     "H003": 2,
@@ -199,13 +199,10 @@
   },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,
-    "H011": 18
+    "H011": 17
   },
   "src/Battle/btlShuffleSeqShuffle4.c": {
     "H003": 1,
-    "H011": 2
-  },
-  "src/Battle/btlShuffleSeqShuffle5.c": {
     "H011": 1
   },
   "src/Battle/btlSound.c": {
@@ -380,7 +377,7 @@
     "H011": 3
   },
   "src/Event/Fcl/y_fclTalk.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Event/evtEffect.c": {
     "H011": 3
@@ -481,7 +478,7 @@
     "H011": 5
   },
   "src/Graphics/Model/mdlApp.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Graphics/Model/mdlEffect.c": {
     "H003": 8,
@@ -700,9 +697,6 @@
   "src/Kosaka/k_clump/k_clump.c": {
     "H011": 5
   },
-  "src/Kosaka/k_clump/k_clumpInstance.c": {
-    "H011": 1
-  },
   "src/Kosaka/k_clump/k_clump_inferred.c": {
     "H011": 2
   },
@@ -903,7 +897,7 @@
     "H011": 4
   },
   "src/Yajima/y_symbol.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Yajima/y_symbol_inferred_002ac360.c": {
     "H003": 1

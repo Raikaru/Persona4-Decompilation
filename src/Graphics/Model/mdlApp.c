@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 #include "model_callbacks_internal.h"
@@ -24,7 +25,6 @@ typedef struct MdlAppBc
 extern s32 mdlSeIsLoaded(u32 type, u16 id);
 extern void *mdlSeCreateRecord(u32 type, u16 id, s32 kind);
 extern s32 mdlSeAcquireSlot(u32 type, u16 id);
-extern s32 datGetFlag(s32 bit);
 extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);

@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlPanel.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -15,7 +16,6 @@ struct BtlPanel
 };
 
 extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
-s32 datGetFlag(s32 bit);
 s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 s32 sdkSpriteCreateFromName(u32 name);
 s32 hMaestroDecodeIsReady(s32 state);

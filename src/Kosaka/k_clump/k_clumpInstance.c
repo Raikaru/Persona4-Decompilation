@@ -1,3 +1,4 @@
+#include "Kosaka/k_clump_material_query_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_internal.h"
 #include "kwln_task_internal.h"
@@ -27,7 +28,6 @@ extern void *func_003e6a90(void *);
 extern void func_003e6870(void *, void *);
 extern void func_003ef1b0(void *);
 extern void *func_003c0f20(void *);
-extern s32 K_Clump_ClumpHasMatUsrData(void *clump, const char *name);
 extern void func_003c0960(void *, void *);
 extern void kAssertFail(const char *file, s32 line);
 extern void chkmemAllocSiteTag(const char *file, s32 line);
