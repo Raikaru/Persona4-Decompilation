@@ -104,7 +104,7 @@
     "H011": 9
   },
   "src/Battle/btlEffect_inferred_001d6910.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Battle/btlEffect_inferred_001d7140.c": {
     "H011": 4
@@ -1251,7 +1251,7 @@
     "H011": 3
   },
   "src/unplaced/unplaced_inferred_00170960.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/unplaced/unplaced_inferred_0017cd60.c": {
     "H003": 2,

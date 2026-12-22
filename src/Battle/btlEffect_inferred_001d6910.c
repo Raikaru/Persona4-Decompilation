@@ -1,3 +1,4 @@
+#include "btl_formation_attach_lifetime_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
@@ -10,7 +11,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern s32 btlEffectStepFormationPlacement(u8 *work);
-extern void btlFormationResetState(s32 work);
 extern void mdlEffectDestroyWithNodes(s32 effect);
 extern void mdlDestroyModelObject(s32 model);
 extern void (*jtbl_008873EC[])(void *);
@@ -79,7 +79,7 @@ void btlEffectReleaseNode(u8 *node)
 {
     BtlEffectNode *nodeState = (BtlEffectNode *)(node);
     if (*(s32 *)&((BtlEffectNode *)(node))->formation != 0) {
-        btlFormationResetState(*(s32 *)&((BtlEffectNode *)(node))->formation);
+        btlFormationResetState((BtlAttachWork *)*(s32 *)&((BtlEffectNode *)(node))->formation);
         *(s32 *)&nodeState->formation = 0;
     }
     if (*(s32 *)&((BtlEffectNode *)(node))->effect != 0) {

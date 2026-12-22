@@ -1,3 +1,4 @@
+#include "btl_formation_attach_lifetime_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "include_asm.h"
@@ -8,7 +9,6 @@ extern void btlFormationSetPlacement(u32 formation);
 extern u8* DAT_0076449c;
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 extern char D_00609558[];
-extern void btlFormationResetState(u8* work);
 extern void btlFormationCopyDefault(u8* formation);
 extern u8* btlFormationAllocEntry(u8* table, s32 tableIndex, s32 unit, s32 target, s32 flags);
 extern void mdlEffectDestroyWithNodes(u32 effect);
@@ -42,7 +42,7 @@ void btlEffectRefreshPlacementState(u8* placement)
             formationOrState = *(s32 *)&((BtlEffectNode *)(node))->formation;
             if (formationOrState != 0)
             {
-                btlFormationResetState((u8*)formationOrState);
+                btlFormationResetState((BtlAttachWork *)formationOrState);
                 *(s32 *)&nodeState->formation = 0;
             }
             effect = *(s32 *)&((BtlEffectNode *)(node))->effect;

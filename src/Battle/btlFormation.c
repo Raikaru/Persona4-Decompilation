@@ -1,3 +1,4 @@
+#include "btl_formation_attach_lifetime_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "btl_unit_internal.h"
 #include "btl_formation_attach_internal.h"
@@ -89,22 +90,6 @@ extern u64 mdlEffectDestroyWithNodes(u32 effect);
 
 extern void btlFormationCopyRecord(int destination, u32 source);
 
-typedef struct BtlFormationWork
-{
-    u32 state;
-    u32 list;
-    u32 argument5;
-    u8 padding0c[4];
-    s32 sentinel;
-    u8 random;
-    u8 padding15[3];
-    u32 argument3;
-    u32 argument4;
-    u8 padding20[0x34];
-    u16 count;
-    u16 padding56;
-    u32 items;
-} BtlFormationWork;
 
 // Counterpart of P3 global fGpffff8398.
 extern float fGpffff8354;
@@ -1273,14 +1258,14 @@ u32 btlFormationGetEntry(void* formation, u32 index)
 
 /* Destroy an allocated formation entry's effect instances, then release its work. */
 // FUN_001D42E0
-void btlFormationResetState(BtlFormationWork *work)
+void btlFormationResetState(BtlAttachWork *work)
 {
     s32 count;
     u16 index;
     u32 *items;
 
     count = work->count;
-    items = (u32 *)(uintptr_t)work->items;
+    items = (u32 *)(uintptr_t)work->handles;
     index = 0;
     while (index < count) {
         if (*items != 0) {
