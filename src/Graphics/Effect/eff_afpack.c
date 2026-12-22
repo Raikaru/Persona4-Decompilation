@@ -151,7 +151,7 @@ u8 *AfPackBindResource(void *resource)
 
     p = resource;
     header = p;
-    p += 0x10;
+    p += sizeof(AfPackResourceHeader);
     for (parameterIndex = 0; parameterIndex < MEMBER(u16, header, AfPackResourceHeader, parameterCount); parameterIndex++) {
         parameterRecords[parameterIndex] = p;
         p += 0x38;
@@ -160,7 +160,7 @@ u8 *AfPackBindResource(void *resource)
         u8 *cur;
 
         materialRecords[recordIndex] = p;
-        p += 8;
+        p += sizeof(AfPackMaterialRecord);
         cur = materialRecords[recordIndex];
         switch (((AfPackMaterialRecord *)cur)->textureKind) {
         case 0:
@@ -173,7 +173,7 @@ u8 *AfPackBindResource(void *resource)
         materialColors[(u32)recordIndex] = p;
         switch (((AfPackMaterialRecord *)cur)->colorKind) {
         case 0:
-            p += 0x10;
+            p += sizeof(((EffAfterMaterial *)0)->colors);
             break;
         default:
             kAssertFail(D_007146B0, 0x1BA);
@@ -184,10 +184,10 @@ u8 *AfPackBindResource(void *resource)
         sectionRecords[recordIndex] = p;
         switch (((AfPackResourceHeader *)header)->kind) {
         case 0x64:
-            p += 0x18;
+            p += sizeof(AfPackSectionRecord64);
             break;
         case 0x65:
-            p += 0x20;
+            p += sizeof(AfPackSectionRecord65);
             break;
         default:
             kAssertFail(D_007146B0, 0x1C8);
@@ -204,11 +204,11 @@ u8 *AfPackBindResource(void *resource)
         }
     }
     size = 0;
-    size = size + 0x24;
-    size = size + MEMBER(u16, header, AfPackResourceHeader, sectionCount) * 0x18;
-    size = size + MEMBER(u16, header, AfPackResourceHeader, parameterCount) * 0x34;
-    size = size + MEMBER(u16, header, AfPackResourceHeader, materialCount) * 0x18;
-    size = size + MEMBER(u16, header, AfPackResourceHeader, sectionCount) * 4;
+    size = size + (s32)sizeof(RuntimeWork);
+    size = size + MEMBER(u16, header, AfPackResourceHeader, sectionCount) * (s32)sizeof(EffAfterConfig);
+    size = size + MEMBER(u16, header, AfPackResourceHeader, parameterCount) * (s32)sizeof(EffAfterParam);
+    size = size + MEMBER(u16, header, AfPackResourceHeader, materialCount) * (s32)sizeof(EffAfterMaterial);
+    size = size + MEMBER(u16, header, AfPackResourceHeader, sectionCount) * (s32)sizeof(u8 *);
     for (sizeIndex = 0; sizeIndex < MEMBER(u16, header, AfPackResourceHeader, sectionCount); sizeIndex++) {
         switch (((AfPackResourceHeader *)header)->kind) {
         case 0x64:
@@ -219,19 +219,19 @@ u8 *AfPackBindResource(void *resource)
             break;
         }
     }
-    size += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * 8;
+    size += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * (s32)sizeof(AfPackTiming);
     chkmemAllocSiteTag(D_007146B0, 0x1E4);
     base = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     node = base;
-    base = base + 0x24;
+    base = base + sizeof(RuntimeWork);
     MEMBER(u8 *, node, RuntimeWork, sections) = base;
-    base += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * 0x18;
+    base += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * (s32)sizeof(EffAfterConfig);
     MEMBER(u8 *, node, RuntimeWork, parameters) = base;
-    base += MEMBER(u16, header, AfPackResourceHeader, parameterCount) * 0x34;
+    base += MEMBER(u16, header, AfPackResourceHeader, parameterCount) * (s32)sizeof(EffAfterParam);
     MEMBER(u8 *, node, RuntimeWork, materials) = base;
-    base += MEMBER(u16, header, AfPackResourceHeader, materialCount) * 0x18;
+    base += MEMBER(u16, header, AfPackResourceHeader, materialCount) * (s32)sizeof(EffAfterMaterial);
     MEMBER(u8 *, node, RuntimeWork, commands.bytes) = base;
-    base += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * 4;
+    base += MEMBER(u16, header, AfPackResourceHeader, sectionCount) * (s32)sizeof(u8 *);
     for (commandIndex = 0; commandIndex < MEMBER(u16, header, AfPackResourceHeader, sectionCount); commandIndex++) {
         (((RuntimeWork *)node)->commands.byteTable)[commandIndex] = base;
         switch (((AfPackResourceHeader *)header)->kind) {
@@ -249,7 +249,7 @@ u8 *AfPackBindResource(void *resource)
     ((RuntimeWork *)node)->parameterCount = MEMBER(u16, header, AfPackResourceHeader, parameterCount);
     ((RuntimeWork *)node)->materialCount = ((AfPackResourceHeader *)header)->materialCount;
     for (copyParameterIndex = 0; copyParameterIndex < ((AfPackResourceHeader *)header)->parameterCount; copyParameterIndex++) {
-        f32 *dst = (f32 *)(((RuntimeWork *)node)->parameters + copyParameterIndex * 0x34);
+        f32 *dst = (f32 *)(((RuntimeWork *)node)->parameters + copyParameterIndex * (s32)sizeof(EffAfterParam));
         f32 *src = (f32 *)parameterRecords[copyParameterIndex];
 
         dst[0] = src[1];
@@ -267,7 +267,7 @@ u8 *AfPackBindResource(void *resource)
         dst[12] = src[13];
     }
     for (materialIndex = 0; materialIndex < MEMBER(u16, header, AfPackResourceHeader, materialCount); materialIndex++) {
-        u8 *dst = ((RuntimeWork *)node)->materials + materialIndex * 0x18;
+        u8 *dst = ((RuntimeWork *)node)->materials + materialIndex * (s32)sizeof(EffAfterMaterial);
         u8 *src = materialRecords[materialIndex];
         u8 *colors = materialColors[materialIndex];
         u16 id = ((AfPackMaterialRecord *)src)->flags;
@@ -299,7 +299,7 @@ u8 *AfPackBindResource(void *resource)
         }
     }
     for (sectionIndex = 0; sectionIndex < ((AfPackResourceHeader *)header)->sectionCount; sectionIndex++) {
-        u8 *dst = ((RuntimeWork *)node)->sections + sectionIndex * 0x18;
+        u8 *dst = ((RuntimeWork *)node)->sections + sectionIndex * (s32)sizeof(EffAfterConfig);
         u8 *src = sectionRecords[sectionIndex];
         u32 id;
         s32 j;
@@ -320,7 +320,7 @@ u8 *AfPackBindResource(void *resource)
                 break;
             }
         }
-        ((EffAfterConfig *)dst)->param = (EffAfterParam *)(((RuntimeWork *)node)->parameters + j * 0x34);
+        ((EffAfterConfig *)dst)->param = (EffAfterParam *)(((RuntimeWork *)node)->parameters + j * (s32)sizeof(EffAfterParam));
         switch (((AfPackResourceHeader *)header)->kind) {
         case 0x64:
             id = ((AfPackSectionRecord *)src)->material;
@@ -336,7 +336,7 @@ u8 *AfPackBindResource(void *resource)
                 break;
             }
         }
-        ((EffAfterConfig *)dst)->material = ((RuntimeWork *)node)->materials + j * 0x18;
+        ((EffAfterConfig *)dst)->material = ((RuntimeWork *)node)->materials + j * (s32)sizeof(EffAfterMaterial);
         switch (((AfPackResourceHeader *)header)->kind) {
         case 0x64:
             ((EffAfterConfig *)dst)->capacity = ((AfPackSectionRecord *)src)->capacity;
@@ -410,28 +410,28 @@ u8* AfPackCreateInstance(u8* resource)
 
     pack = (RuntimeWork *)resource;
     size = 0;
-    size += 0x24;
-    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 0x3C;
-    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 8;
+    size += (s32)sizeof(RuntimeListNode);
+    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * (s32)sizeof(EffAfterQueue);
+    size += ((RuntimeWork *)resource)->sectionCount.signedHalf * (s32)sizeof(AfPackRenderEntry);
     size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 0x20;
     size += ((RuntimeWork *)resource)->sectionCount.signedHalf * 0x18;
     chkmemAllocSiteTag(D_007146B0, 0x287);
     node = (u8*)(*jtbl_008873E8)(size, 0x40000);
     instance = (RuntimeListNode *)node;
-    base = node + 0x24;
+    base = node + sizeof(RuntimeListNode);
     ((RuntimeListNode *)node)->vertices = base;
-    base += pack->sectionCount.signedHalf * 0x3C;
+    base += pack->sectionCount.signedHalf * (s32)sizeof(EffAfterQueue);
     ((RuntimeListNode *)node)->renderObjects = base;
-    base += pack->sectionCount.signedHalf * 8;
+    base += pack->sectionCount.signedHalf * (s32)sizeof(AfPackRenderEntry);
     ((RuntimeListNode *)node)->commands = base;
     base += pack->sectionCount.signedHalf * 0x20;
     ((RuntimeListNode *)node)->entries = base;
     ((RuntimeListNode *)node)->flags = 0;
     ((RuntimeListNode *)node)->work = (RuntimeWork *)(resource);
-    node[0x20] = 0xFF;
-    node[0x21] = 0xFF;
-    node[0x22] = 0xFF;
-    node[0x23] = 0xFE;
+    node[MEMBER_OFFSET(RuntimeListNode, color[0])] = 0xFF;
+    node[MEMBER_OFFSET(RuntimeListNode, color[1])] = 0xFF;
+    node[MEMBER_OFFSET(RuntimeListNode, color[2])] = 0xFF;
+    node[MEMBER_OFFSET(RuntimeListNode, color[3])] = 0xFE;
 
     i = 0;
     if (pack->sectionCount.signedHalf > 0)
@@ -442,9 +442,9 @@ u8* AfPackCreateInstance(u8* resource)
         color.c[3] = 0xFE;
         while (i < pack->sectionCount.signedHalf)
         {
-            effAfterAllocVectorBuffers(instance->vertices + i * 0x3C,
-                          ((RuntimeWork *)resource)->sections + i * 0x18);
-            ((AfPackRenderEntry *)(instance->renderObjects + i*8))->material.value = func_003c4140();
+            effAfterAllocVectorBuffers(instance->vertices + i * (s32)sizeof(EffAfterQueue),
+                          ((RuntimeWork *)resource)->sections + i * (s32)sizeof(EffAfterConfig));
+            ((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->material.value = func_003c4140();
             {
                 u8* obj;
                 u8* material;
@@ -452,19 +452,19 @@ u8* AfPackCreateInstance(u8* resource)
                 material = ((EffAfterConfig *)obj)->material;
                 if ((((EffAfterMaterial *)material)->flags & 1) != 0)
                 {
-                    func_003c42b0(((AfPackRenderEntry *)(instance->renderObjects + i*8))->material.pointer,
+                    func_003c42b0(((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->material.pointer,
                                   (u8 *)((EffAfterMaterial *)material)->texture);
                 }
             }
             *(Color4 *)&((RpMaterial *)(((AfPackRenderEntry *)instance->renderObjects)[i].material.pointer))->color = color;
-            temp = effAfterCreateRibbon(instance->vertices + i * 0x3C,
-                                 ((AfPackRenderEntry *)(instance->renderObjects + i*8))->material.rpMaterial);
-            ((AfPackRenderEntry *)(instance->renderObjects + i*8))->atomic.value = func_003c00e0();
-            func_003c0210(((AfPackRenderEntry *)(instance->renderObjects + i*8))->atomic.pointer, temp, 0);
-            RpAtomicSetFrame(((AfPackRenderEntry *)(instance->renderObjects + i*8))->atomic.pointer,
+            temp = effAfterCreateRibbon(instance->vertices + i * (s32)sizeof(EffAfterQueue),
+                                 ((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->material.rpMaterial);
+            ((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.value = func_003c00e0();
+            func_003c0210(((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.pointer, temp, 0);
+            RpAtomicSetFrame(((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.pointer,
                           (void*)func_003e9320());
             func_003c2a80(temp);
-            effMiscProgressResetWork(instance->vertices + i * 0x3C, temp);
+            effMiscProgressResetWork(instance->vertices + i * (s32)sizeof(EffAfterQueue), temp);
             func_003c22f0(temp);
             i++;
         }
@@ -488,7 +488,7 @@ void AfPackStartSections(RuntimeListNode* node)
         work = (u8*)node->work;
         out = (u8 *)node->commands + i * 0x20;
         ((AfPackCommand *)out)->start = ((RuntimeWork *)work)->commands.signedWords[i];
-        off = i * 0x3C;
+        off = i * (s32)sizeof(EffAfterQueue);
         ((AfPackCommand *)out)->target = (s32)((u8*)node->vertices + off);
         effAfterResetCommand(out);
         i++;
@@ -640,8 +640,8 @@ void AfPackRunList(void) {
                 work = MEMBER(u8 *, temp, RuntimeListNode, work);
                 i = 0;
                 while (i < ((RuntimeWork *)MEMBER(u8 *, temp, RuntimeListNode, work))->sectionCount.signedHalf) {
-                    effAfterFreeVectorBuffers(((RuntimeListNode *)temp)->vertices + i * 0x3C);
-                    off = i * 8;
+                    effAfterFreeVectorBuffers(((RuntimeListNode *)temp)->vertices + i * (s32)sizeof(EffAfterQueue));
+                    off = i * (s32)sizeof(AfPackRenderEntry);
                     func_003e9390((u8 *)((RpAtomic *)(((AfPackRenderEntry *)(((RuntimeListNode *)temp)->renderObjects + off))->atomic.pointer))->frame);
                     func_003c02e0(((AfPackRenderEntry *)(MEMBER(u8 *, temp, RuntimeListNode, renderObjects) + off))->atomic.pointer);
                     func_003c4220(((AfPackRenderEntry *)(MEMBER(u8 *, temp, RuntimeListNode, renderObjects) + off))->material.pointer);
@@ -716,8 +716,8 @@ void AfPackReleaseByOwner(s32 owner)
             sectionIndex = 0;
             while (sectionIndex < ((RuntimeWork *)MEMBER(u8 *, node, RuntimeListNode, work))->sectionCount.signedHalf)
             {
-                effAfterFreeVectorBuffers(((RuntimeListNode *)node)->vertices + sectionIndex * 0x3C);
-                renderOffset = sectionIndex * 8;
+                effAfterFreeVectorBuffers(((RuntimeListNode *)node)->vertices + sectionIndex * (s32)sizeof(EffAfterQueue));
+                renderOffset = sectionIndex * (s32)sizeof(AfPackRenderEntry);
                 func_003e9390(((RpAtomic *)(((AfPackRenderEntry *)(((RuntimeListNode *)node)->renderObjects + renderOffset))->atomic.pointer))->frame);
                 func_003c02e0(((AfPackRenderEntry *)(MEMBER(u8 *, node, RuntimeListNode, renderObjects) + renderOffset))->atomic.pointer);
                 func_003c4220(((AfPackRenderEntry *)(MEMBER(u8 *, node, RuntimeListNode, renderObjects) + renderOffset))->material.pointer);

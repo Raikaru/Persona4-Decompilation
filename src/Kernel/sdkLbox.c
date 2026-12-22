@@ -5,38 +5,7 @@
 #include "sdk_task_registration.h"
 #include "type.h"
 #include "kwln_task_internal.h"
-/* Allocated sizes are 0x190 for the listbox and 0x22C for each entry. */
-typedef struct SdkLboxEntry {
-    s32 id, type;
-    u8 name[0x100];
-    u8 text[0x100];
-    u8 *unk208;
-    f32 floatValue;
-    u8 pad210[8];
-    s32 valueFormat;
-    u8 pad21C[8];
-    s32 previousAddress;
-    u8 *next;
-} SdkLboxEntry;
-
-typedef struct SdkLboxWork {
-    s32 unk00, state, mode, selection, refresh, unk14;
-    s32 x, y, width, height;
-    s32 cellWidth, lineHeight;
-    u8 pad30[0x100];
-    u8 *window;
-    u8 pad134[8];
-    s32 visibleRows, count;
-    u8 *entries;
-    s32 nextId;
-    u8 pad14C[8];
-    s32 useMeasure;
-    s32 (*measure)(u8 *);
-    u8 pad15C[8];
-    u8 list[0x2C];
-} SdkLboxWork;
-typedef char SdkLboxEntrySizeCheck[sizeof(SdkLboxEntry) == 0x22C ? 1 : -1];
-typedef char SdkLboxWorkSizeCheck[sizeof(SdkLboxWork) == 0x190 ? 1 : -1];
+#include "sdk_lbox_work_internal.h"
 
 extern void sdkListStateSetVisible(u8 *state, s32 value);
 extern s32 sdkListStateGetVisible(u8 *state);
@@ -186,12 +155,12 @@ loop_29_body:
         case 3:
             if (((SdkLboxEntry *)entry)->valueFormat == 0) {
                 sprintf(text, &iGpffffb0c0,
-                              ((SdkLboxEntry *)entry)->unk208);
+                              ((SdkLboxEntry *)entry)->valuePointerBits);
                 entryWidth += ((SdkLboxWork *)work)->cellWidth +
                          (listbox->measure)(text);
             } else {
                 sprintf(text, &iGpffffb090,
-                              ((SdkLboxEntry *)entry)->unk208);
+                              ((SdkLboxEntry *)entry)->valuePointerBits);
                 entryWidth += ((SdkLboxWork *)work)->cellWidth +
                          (listbox->measure)(text);
             }

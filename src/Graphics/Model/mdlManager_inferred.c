@@ -7,28 +7,8 @@
 #include "sdk_snd_internal.h"
 #include "kwln_task_internal.h"
 
-/* Entry links and value slots are shared by the setters and list traversal. */
-typedef struct SdkLboxEntry {
-    s32 id;                         /* 0x000 */
-    s32 kind;                       /* 0x004 */
-    u8 pad008[0x200];
-    s32 referenceValue;             /* 0x208 */
-    f32 floatValue;                 /* 0x20c */
-    s32 minimum;                    /* 0x210 */
-    s32 maximum;                    /* 0x214 */
-    u8 pad218[0x10];
-    u8 *next;                       /* 0x228 */
-} SdkLboxEntry;
+#include "sdk_lbox_work_internal.h"
 
-typedef struct SdkLboxWork {
-    u8 pad000[0x134];
-    s32 cursor;                     /* 0x134 */
-    s32 scroll;                     /* 0x138 */
-    u8 pad13C[4];
-    s32 count;                      /* 0x140 */
-    u8 *head;                       /* 0x144 */
-    s32 unk148;
-} SdkLboxWork;
 extern MdlNameCallback iGpffffbb2c;
 extern MdlTypeCallback iGpffffbb30;
 extern MdlNameCallback iGpffffbb34;
@@ -61,7 +41,7 @@ void sdkLboxSetRefValue(u8 *task, s32 entryId, s32 value)
 
     node = sdkLboxFindEntry(task, entryId);
     if (node != NULL) {
-        ((SdkLboxEntry *)node)->kind = 2;
+        ((SdkLboxEntry *)node)->type = 2;
         ((SdkLboxEntry *)node)->referenceValue = value;
         ((SdkLboxEntry *)node)->minimum = 0;
         ((SdkLboxEntry *)node)->maximum = 1;
@@ -77,7 +57,7 @@ void sdkLboxSetFloatRange(u8 *task, s32 entryId, s32 value, s32 minimum, s32 max
 
     node = sdkLboxFindEntry(task, entryId);
     if (node != NULL) {
-        ((SdkLboxEntry *)node)->kind = 4;
+        ((SdkLboxEntry *)node)->type = 4;
         ((SdkLboxEntry *)node)->floatValue = (f32)value;
         ((SdkLboxEntry *)node)->minimum = minimum;
         ((SdkLboxEntry *)node)->maximum = maximum;
@@ -91,7 +71,7 @@ u8 *sdkLboxFindEntry(u8 *task, s32 key)
 {
     u8 *node;
 
-    node = ((SdkLboxWork *)((KwlnTask *)task)->work)->head;
+    node = ((SdkLboxWork *)((KwlnTask *)task)->work)->entries;
     if (key == -1) {
         return NULL;
     }
@@ -121,7 +101,7 @@ void sdkLboxClear(u8 *task)
 
     work = ((KwlnTask *)task)->work;
     listWork = (SdkLboxWork *)work;
-    node = ((SdkLboxWork *)work)->head;
+    node = ((SdkLboxWork *)work)->entries;
     while (node != NULL) {
         u8 *next;
 
@@ -129,16 +109,16 @@ void sdkLboxClear(u8 *task)
         jtbl_008873EC[0](node);
         node = next;
     }
-    listWork->head = NULL;
-    ((SdkLboxWork *)work)->unk148 = 0;
+    listWork->entries = NULL;
+    ((SdkLboxWork *)work)->nextId = 0;
     ((SdkLboxWork *)work)->count = 0;
     ((SdkLboxWork *)work)->cursor = 0;
     ((SdkLboxWork *)work)->scroll = 0;
-    /* The embedded sdkListState extent is unknown; pass its proven +0x164 start. */
-    sdkListStateSetCount(work + 0x164, 0);
-    listWork->count = sdkListStateGetCount(work + 0x164);
-    listWork->scroll = sdkListStateGetScroll(work + 0x164);
-    listWork->cursor = sdkListStateGetCursor(work + 0x164);
+    /* Keep the byte-addressed list-state ABI at the proven embedded boundary. */
+    sdkListStateSetCount(work + MEMBER_OFFSET(SdkLboxWork, list), 0);
+    listWork->count = sdkListStateGetCount(work + MEMBER_OFFSET(SdkLboxWork, list));
+    listWork->scroll = sdkListStateGetScroll(work + MEMBER_OFFSET(SdkLboxWork, list));
+    listWork->cursor = sdkListStateGetCursor(work + MEMBER_OFFSET(SdkLboxWork, list));
 }
 
 /* Returns the entry ID at scroll + cursor, or -1 beyond the list count. */
@@ -151,7 +131,7 @@ s32 sdkLboxGetSelectedId(u8 *task)
     u8 *node;
 
     work = ((KwlnTask *)task)->work;
-    node = ((SdkLboxWork *)work)->head;
+    node = ((SdkLboxWork *)work)->entries;
     target = ((SdkLboxWork *)work)->scroll;
     target = operandOrderAddReversed(target, ((SdkLboxWork *)work)->cursor);
     if (target >= ((SdkLboxWork *)work)->count) {
