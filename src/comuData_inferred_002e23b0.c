@@ -1,4 +1,5 @@
 #include "list_item_internal.h"
+#include "y_list_item_work_internal.h"
 #include "fcl_scale_transition.h"
 #include "fcl_animation_internal.h"
 #include "fcl_color.h"
@@ -32,28 +33,18 @@ extern u8 D_0063F560[];
 /* measured: retail loads each pair before storing it, in source order. */
 #pragma push
 #pragma pop
-/* Rebuild requests carry signed kind/order bytes and two word filters. */
-typedef struct ComuListRebuild {
-    s8 pending;
-    s8 kind;
-    u8 pad02[2];
-    s32 filterA;
-    s32 filterB;
-    s8 order;
-} ComuListRebuild;
-
 /* Consume one pending list-rebuild request and clear its pending byte. */
 // FUN_002E23B0
 s32 comuDataApplyListRebuild(u8 *task)
 {
-    ComuListRebuild *request;
+    YListItemWork *request;
 
-    request = (ComuListRebuild *)((struct KwlnTask *)task)->work;
-    if (request->pending == 0) {
+    request = (YListItemWork *)((struct KwlnTask *)task)->work;
+    if (request->rebuildPendingSigned == 0) {
         return 0;
     }
     yListRebuild(request->filterA, request->filterB, request->kind, (s32)request->order);
-    request->pending = 0;
+    request->rebuildPendingSigned = 0;
     return 0;
 }
 
@@ -61,14 +52,14 @@ s32 comuDataApplyListRebuild(u8 *task)
 // FUN_002E2410
 s32 comuDataApplyOwnedListRebuild(u8 *task)
 {
-    ComuListRebuild *request;
+    YListItemWork *request;
 
-    request = (ComuListRebuild *)((struct KwlnTask *)task)->work;
-    if (request->pending == 0) {
+    request = (YListItemWork *)((struct KwlnTask *)task)->work;
+    if (request->rebuildPendingSigned == 0) {
         return 0;
     }
     yListRebuildFor(task, request->filterA, request->filterB, request->kind, request->order);
-    request->pending = 0;
+    request->rebuildPendingSigned = 0;
     return 0;
 }
 

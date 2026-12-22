@@ -137,7 +137,7 @@ static void chkmemUntrackBlock(u8 *block)
         classPool = (u8 *)((u32)byteAddressAdd(classIndex * 4, (u8 *)((u32)classPool)));
         ((ChkMemPool *)classPool)->classBytes[0] =
             ((ChkMemPool *)classPool)->classBytes[0] - ((ChkMemEntry *)block)->size;
-        bytes = ((ChkMemEntry *)block)->size - (((ChkMemEntry *)block)->alignment + 0x18);
+        bytes = ((ChkMemEntry *)block)->size - (((ChkMemEntry *)block)->alignment + (s32)sizeof(ChkMemEntry));
         classPayload = (u8 *)((u32)byteAddressAdd(header->classInfo.bytes.index * 4, (u8 *)((u32)D_00763D1C)));
         ((ChkMemPool *)classPayload)->classPayloadBytes[0] = ((ChkMemPool *)classPayload)->classPayloadBytes[0] - bytes;
     }
@@ -171,10 +171,10 @@ s32 chkmemRegisterBlock(s32 blockAddress, s32 size, u16 alignment, s16 flags)
     block->size = size;
     block->alignment = alignment;
     block->flags = flags;
-    payloadAddress = (s32)block + 24 +
+    payloadAddress = (s32)block + (s32)sizeof(ChkMemEntry) +
               ((block->alignment - 1) &
                (block->alignment -
-                (((s32)block + 24) & (block->alignment - 1))));
+                (((s32)block + (s32)sizeof(ChkMemEntry)) & (block->alignment - 1))));
     if (((u32)payloadAddress & 3) != 0) {
         kAssertFail(D_007104E0, 0x4C0);
     }
@@ -189,7 +189,7 @@ s32 chkmemRegisterBlock(s32 blockAddress, s32 size, u16 alignment, s16 flags)
                           (s32)D_00763D1C);
         classBytes = block->size;
         ((ChkMemPool *)classPool)->classBytes[0] = ((ChkMemPool *)classPool)->classBytes[0] + classBytes;
-        classBytes = block->size - (block->alignment + 24);
+        classBytes = block->size - (block->alignment + (s32)sizeof(ChkMemEntry));
         D_00763D1C->classPayloadBytes[(u8)D_00763D1C->classes] += classBytes;
     }
     chkmemPoolAppend(&block->link);
@@ -231,7 +231,7 @@ s32 chkmemAllocate(u32 size)
     if (size == 0) {
         kAssertFail(D_007104E0, 0x653);
     }
-    allocationAddressOrSize = (size + 0x37) & -0x10;
+    allocationAddressOrSize = (size + ((s32)sizeof(ChkMemEntry) + 2 * 0x10 - 1)) & -0x10;
     block = (ChkMemEntry *)malloc(allocationAddressOrSize);
     if (block == NULL) {
         kAssertFailMsg(D_007104E0, 0x65F, D_007104F0, D_00763D1C->bytes,
@@ -246,10 +246,10 @@ s32 chkmemAllocate(u32 size)
     block->size = allocationAddressOrSize;
     block->alignment = 0x10;
     block->flags = 0;
-    allocationAddressOrSize = (s32)block + 24 +
+    allocationAddressOrSize = (s32)block + (s32)sizeof(ChkMemEntry) +
               ((block->alignment - 1) &
                (block->alignment -
-                (((s32)block + 24) & (block->alignment - 1))));
+                (((s32)block + (s32)sizeof(ChkMemEntry)) & (block->alignment - 1))));
     if (((u32)allocationAddressOrSize & 3) != 0) {
         kAssertFail(D_007104E0, 0x4C0);
     }
@@ -264,7 +264,7 @@ s32 chkmemAllocate(u32 size)
                           (s32)D_00763D1C);
         classBytes = block->size;
         ((ChkMemPool *)classPool)->classBytes[0] += classBytes;
-        classBytes = block->size - (block->alignment + 24);
+        classBytes = block->size - (block->alignment + (s32)sizeof(ChkMemEntry));
         D_00763D1C->classPayloadBytes[(u8)D_00763D1C->classes] += classBytes;
     }
     chkmemPoolAppend(&block->link);
@@ -309,7 +309,7 @@ void chkmemFree(u8 *allocation)
         ((ChkMemPool *)pool2)->classBytes[0] =
             ((ChkMemPool *)pool2)->classBytes[0] - ((ChkMemEntry *)block)->size;
         payload = ((ChkMemEntry *)block)->alignment;
-        size = payload + 0x18;
+        size = payload + (s32)sizeof(ChkMemEntry);
         blockSize = ((ChkMemEntry *)block)->size;
         size = blockSize - size;
         offset = header->classInfo.bytes.index * 4;
@@ -343,7 +343,7 @@ s32 chkmemAllocAligned(s32 size, s32 alignment, s32 flags)
     s32 *classPool;
 
     blockAlignment = alignment;
-    sizeOrClassBytes = 2 * blockAlignment + 24;
+    sizeOrClassBytes = 2 * blockAlignment + (s32)sizeof(ChkMemEntry);
     sizeOrClassBytes += size;
     roundingSize = sizeOrClassBytes - 1;
     allocationSize = (-blockAlignment) & roundingSize;
@@ -361,10 +361,10 @@ s32 chkmemAllocAligned(s32 size, s32 alignment, s32 flags)
     block->size = allocationSize;
     block->alignment = blockAlignment;
     block->flags = 0;
-    payloadAddress = (s32)block + 24 +
+    payloadAddress = (s32)block + (s32)sizeof(ChkMemEntry) +
               ((block->alignment - 1) &
                (block->alignment -
-                (((s32)block + 24) & (block->alignment - 1))));
+                (((s32)block + (s32)sizeof(ChkMemEntry)) & (block->alignment - 1))));
     if (((u32)payloadAddress & 3) != 0) {
         kAssertFail(D_007104E0, 0x4C0);
     }
@@ -379,7 +379,7 @@ s32 chkmemAllocAligned(s32 size, s32 alignment, s32 flags)
                           (s32)D_00763D1C);
         sizeOrClassBytes = block->size;
         ((ChkMemPool *)classPool)->classBytes[0] += sizeOrClassBytes;
-        sizeOrClassBytes = block->size - (block->alignment + 24);
+        sizeOrClassBytes = block->size - (block->alignment + (s32)sizeof(ChkMemEntry));
         D_00763D1C->classPayloadBytes[(u8)D_00763D1C->classes] += sizeOrClassBytes;
     }
     chkmemPoolAppend(&block->link);
@@ -417,7 +417,7 @@ s32 chkmemReallocate(void *allocationPointer, u32 size)
         if (size == 0) {
             kAssertFail(D_007104E0, 0x653);
         }
-        allocationSize = (size + 0x37) & ~0xF;
+        allocationSize = (size + ((s32)sizeof(ChkMemEntry) + 2 * 0x10 - 1)) & ~0xF;
         block = (s32)malloc(allocationSize);
         if (block == 0) {
             kAssertFailMsg(D_007104E0, 0x65F, D_007104F0,
@@ -438,7 +438,7 @@ s32 chkmemReallocate(void *allocationPointer, u32 size)
         if (size == 0) {
             kAssertFail(D_007104E0, 0x653);
         }
-        newAllocationSize = (size + 0x37) & ~0xF;
+        newAllocationSize = (size + ((s32)sizeof(ChkMemEntry) + 2 * 0x10 - 1)) & ~0xF;
         newBlock = (s32)malloc(newAllocationSize);
         if (newBlock == 0) {
             kAssertFailMsg(D_007104E0, 0x65F, D_007104F0,
@@ -483,7 +483,7 @@ s32 chkmemAllocZeroed(s32 count, s32 elementSize)
     if (size == 0) {
         kAssertFail(D_007104E0, 0x653);
     }
-    allocationAddressOrSize = (size + 0x37) & ~0xF;
+    allocationAddressOrSize = (size + ((s32)sizeof(ChkMemEntry) + 2 * 0x10 - 1)) & ~0xF;
     block = (s32)malloc(allocationAddressOrSize);
     if (block == 0) {
         kAssertFailMsg(D_007104E0, 0x65F, D_007104F0, D_00763D1C->bytes, size);
