@@ -498,7 +498,7 @@ loop_test:
 // FUN_00374910
 void btlShuffleDrawViewReset(u8 *context) {
     pscCameraReset();
-    K_View_SetFov((struct RwCamera *)u32kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
+    K_View_SetFov((struct RwCamera *)(u32)kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
 }
 
 
@@ -507,7 +507,7 @@ void btlShuffleDrawViewReset(u8 *context) {
 void btlShuffleDrawViewRestore(u8 *context) {
     BtlShuffleContext *state = (BtlShuffleContext *)context;
     pscCameraReset();
-    K_View_SetFov((struct RwCamera *)u32kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
+    K_View_SetFov((struct RwCamera *)(u32)kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
     *(s32 *)&state->cardTask = btlShuffleDrawCardCreate((void *)state->parentTask);
     *(s32 *)&state->viewTask = btlShuffleDrawViewCreate((void *)state->parentTask);
     *(s32 *)&state->trailTask = btlShuffleEffSpawn((void *)state->parentTask);
