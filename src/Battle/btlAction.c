@@ -1,3 +1,4 @@
+#include "btl_packet_enqueue_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "btl_unit_motion_query_internal.h"
@@ -8,7 +9,6 @@
 #include "btl_effect_internal.h"
 
 extern BtlPacket* btlUnitCreateRotatePacket(void* unit, const RwV3d* rot, u32 flags);
-extern void btlPacketEnqueue(BtlPacket* context, u32 value);
 extern void btlActionSetState(BtlAction* action, u16 state);
 
 #define BTL_UIDMAX 0x3FFFFFFFFFFFFFFF
@@ -30,7 +30,7 @@ void btlActionStartHomeUpdate(BtlAction* action)
 
         packet = btlUnitCreateRotatePacket(action->unit, &rot, 0);
         packet->actionUID = action->uid;
-        btlPacketEnqueue(packet, 1);
+        btlPacketEnqueue((u8 *)(packet), 1);
 
         btlActionSetState(action, action->state);
     }
@@ -62,14 +62,14 @@ void btlActionChangeFormationInit(BtlAction* action)
 
     rootPacket = btlFormationCreateReturnPacket(1);
     rootPacket->actionUID = action->uid;
-    btlPacketEnqueue(rootPacket, 0);
+    btlPacketEnqueue((u8 *)(rootPacket), 0);
 
     if (action->unk_28 == 0)
     {
         BtlPacket* packet;
 
         packet = func_001f99c0(action, 19, 0, 0, 0);
-        btlPacketEnqueue(packet, 1);
+        btlPacketEnqueue((u8 *)(packet), 1);
     }
 
     unit = (BtlUnit *)((BtlBattleState *)D_0076449C)->unitLists[0];
@@ -84,7 +84,7 @@ void btlActionChangeFormationInit(BtlAction* action)
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;
-            btlPacketEnqueue(packet, 1);
+            btlPacketEnqueue((u8 *)(packet), 1);
         }
 
         unit = unit->nextUnit;
@@ -97,7 +97,7 @@ void btlActionChangeFormationInit(BtlAction* action)
         packet->dependencyKind = 4;
         packet->dependencyUID = rootPacket->uid;
         packet->actionUID = action->uid;
-        btlPacketEnqueue(packet, 0);
+        btlPacketEnqueue((u8 *)(packet), 0);
     }
 
     unit = (BtlUnit *)((BtlBattleState *)D_0076449C)->unitLists[2];
@@ -111,7 +111,7 @@ void btlActionChangeFormationInit(BtlAction* action)
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;
-            btlPacketEnqueue(packet, 0);
+            btlPacketEnqueue((u8 *)(packet), 0);
         }
         else
         {
@@ -122,7 +122,7 @@ void btlActionChangeFormationInit(BtlAction* action)
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;
-            btlPacketEnqueue(packet, 0);
+            btlPacketEnqueue((u8 *)(packet), 0);
         }
 
         unit = unit->nextUnit;
@@ -135,7 +135,7 @@ void btlActionChangeFormationInit(BtlAction* action)
         packet->dependencyKind = 4;
         packet->dependencyUID = rootPacket->uid;
         packet->actionUID = action->uid;
-        btlPacketEnqueue(packet, 0);
+        btlPacketEnqueue((u8 *)(packet), 0);
     }
 }
 /* Resume the start phase after every packet owned by this action completes. */

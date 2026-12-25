@@ -1,3 +1,4 @@
+#include "k_clump_look_at_api.h"
 #include "k_view_fov_api.h"
 #include "kwln_camera_query_internal.h"
 
@@ -15,7 +16,6 @@ extern void pscResUpdate(void);
 extern s32 pscResAnySlotInUse(void);
 extern void func_003e8180(void *object, f32 value);
 
-extern void K_ClumpLookAtBasis(void *object, void *position, void *target, s32 referenceUp);
 /* Unit settings: scene wrappers use common subexpressions and propagation, without invariant hoisting. */
 #pragma opt_common_subs on
 #pragma opt_loop_invariants off
@@ -59,7 +59,7 @@ void pscCameraReset(void)
     /* 0x43480000 is 200.0f; preserve the original integer transport store. */
     vectors.targetZBits = 0x43480000;
     K_View_SetFov((struct RwCamera *)camera, 100.0f);
-    K_ClumpLookAtBasis((void *)camera, &vectors.positionXBits, &vectors.targetXBits, 0);
+    K_ClumpLookAtBasis((u8 *)((void *)camera), (u8 *)(&vectors.positionXBits), (u8 *)(&vectors.targetXBits), 0);
 }
 
 /* Task teardown callback: release the scene resource set. */

@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
@@ -16,7 +17,6 @@ extern char D_0063BC78[];
 /* Font lock / busy flag. */
 extern s16 D_00763810;
 
-extern void frFontMoveListToFloat(int list, float x, float y);
 
 extern u32 frFontFadeNodes(int list);
 extern u32 frFontListRelease(int list);

@@ -5,6 +5,7 @@
 #include "include_asm.h"
 #include "member_access.h"
 #include "type.h"
+#include "cmm_record_query_internal.h"
 #include "fcl_persona_draw_work_internal.h"
 #include "g_data_internal.h"
 #include "operand_order_internal.h"
@@ -47,7 +48,6 @@ extern u8 *yListSlotWork(s8 );
 extern void yListSlotAppend(s8 , s32 , s8 );
 extern u8 *yListSlotEntry();
 extern s32 datItemCount(s16 itemId);
-extern u16 cmmCommunityRecordValue(u16 );
 extern u8 D_006432B0[];
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);

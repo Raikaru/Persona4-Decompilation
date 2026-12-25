@@ -1,3 +1,4 @@
+#include "mdl_layer_time_api.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -64,7 +65,7 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
 
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
-extern void mdlSetLayerTime(void *model, s32 layer, f32 frameValue);
+
 
 extern u8 iGpffffa4d8;
 extern void btlUnitApplyModelState(u8 *unit, s32 mode);

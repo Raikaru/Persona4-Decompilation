@@ -2,6 +2,7 @@
 #include "fcl_bank_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "cmm_record_query_internal.h"
 #include "fr_font_copy_internal.h"
 #include "fr_font_objects.h"
 #include "message_frame_internal.h"
@@ -22,7 +23,6 @@ extern void MT_Scene_SetResMotionSlot(u32 resourceId, s16 firstAnimation, s16 fi
 extern s32 cmmCommunityFindActiveSlotInGroup(s32 group);
 extern u8 *cmmSlotNameRecord(s32 slotId);
 extern s32 cmmCommunityGetCurrentId(void);
-extern u8 *cmmNameRecord(s32 nameId);
 
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
 extern s32 calGetDayWindowFlags(s32 day);
@@ -523,9 +523,9 @@ s32 itfMesSetCommunityNameText(s32 unusedCommand, u8 *context) {
         return 0;
     }
     if (communityId == 0) {
-        secondDecodedHigh = cmmNameRecord(cmmCommunityGetCurrentId() & 0xFFFF);
+        secondDecodedHigh = cmmNameRecord((u32)(cmmCommunityGetCurrentId() & 0xFFFF));
     } else {
-        secondDecodedHigh = cmmNameRecord((u16)communityId);
+        secondDecodedHigh = cmmNameRecord((u32)(u16)communityId);
     }
     frFontExCopyString((char *)secondDecodedHigh, (char *)nameBuffer, 0x40);
     frFontUpdateTextWork(context);

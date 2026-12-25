@@ -1,3 +1,4 @@
+#include "resrc_list_head_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -70,7 +71,6 @@ extern char D_005EFA40[];
 extern char D_005EFA50[];
 extern char D_005EFA70[];
 
-extern Resrc* resrcMngGetListHead(ResrcManager* resManager, u8 resType);
 extern void resrcMngDestroyRes(ResrcManager* resManager, Resrc* res);
 
 /* Matches P3FES func_003b5020. */

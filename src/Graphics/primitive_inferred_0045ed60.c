@@ -224,7 +224,6 @@ typedef struct Code45Im2DVertex {
 #pragma push
 #pragma pop
 
-extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, f32 *referenceUp);
 extern void mdlRenderInitializeBuffers(void);
 #pragma push
 #pragma pop

@@ -1103,7 +1103,6 @@ extern f32 sinf(f32 angle);
 
 extern int KMisc_CreateRmdFade(int, int, int, int, int);
 extern int KDraw_IsEffectDone(unsigned char *);
-extern unsigned int FldEvent_HasLineOfSight(void *, void *, float, float);
 extern s32 KDraw_CreateAxesTask(void *, void *);
 extern void FldRc_SetAxesTargeted(unsigned char *, int);
 extern void FldRc_SetAxesColor(unsigned char *, unsigned char *);
@@ -1622,8 +1621,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model)),
+                         (const struct RwV3d *)(&((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos),
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1753,8 +1752,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model)),
+                         (const struct RwV3d *)(&((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos),
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1858,8 +1857,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model)),
+                         (const struct RwV3d *)(&((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos),
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1917,8 +1916,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model)),
+                         (const struct RwV3d *)(&((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos),
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1975,8 +1974,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model)),
+                         (const struct RwV3d *)(&((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos),
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }

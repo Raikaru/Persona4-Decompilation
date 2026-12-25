@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "model_matrix_color_api.h"
 #include "operand_order_internal.h"
 #include "list_item_internal.h"

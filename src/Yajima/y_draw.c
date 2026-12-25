@@ -1,3 +1,5 @@
+#include "fcl_sprite_tween_api.h"
+#include "fcl_clamp_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
@@ -133,14 +135,11 @@ extern u8 *sdkSpriteNewNode(u32 , u32 );
 extern void sdkSpriteFreeNode(void *node);
 extern void fclSpriteUpdateCulling(u8 *, s16, s16);
 extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
-extern s32 fclAddClamped(s32, s32, s32, s32, s8);
-extern s16 fclSubClamped(s32, s32, s32, s32, s8);
 extern void fclSpriteApplySkyPresetA(void);
 extern void fclSpriteApplySkyPresetB(void);
 extern s32 fclSpriteUpdateAndDrawTask(u8 *);
 extern void fclSpriteDestroyTask(u8 *);
 extern s32 fclSpriteStartPanelLayout(u8 *);
-extern s32 fclSpriteUpdateTweens(u8 *);
 extern s8 fclSpriteTestRecordFlag(u8 *, u32 );
 extern s32 fclSpriteListUpdate(u8 *);
 extern void fclSpriteBuildCornerQuads(u8 *, u8 *);
@@ -365,7 +364,7 @@ s32 fclSpriteUpdateAndDrawTask(u8 *task) {
     f32 g;
     p = ((KwlnTask *)(task))->work;
     sprite = (FclSpriteRecord *)p;
-    memcpy(p + MEMBER_OFFSET(FclSpriteRecord, animation), fclSpriteUpdateTweens(p + MEMBER_OFFSET(FclSpriteRecord, animation)), sizeof(FclSpriteAnimation));
+    memcpy(p + MEMBER_OFFSET(FclSpriteRecord, animation), (s32)fclSpriteUpdateTweens(p + MEMBER_OFFSET(FclSpriteRecord, animation)), sizeof(FclSpriteAnimation));
     if (((FclSpriteRecord *)p)->animation.alpha <= 0) return 0;
     a = ((FclSpriteRecord *)p)->animation.scaleX.value;
     g = iGpffff84f4;
@@ -711,7 +710,7 @@ s32 fclSpritePoolUpdate(u8 *task) {
     s16 i;
     s32 count;
     s32 color;
-    s32 animation;
+    u8 *animation;
     u8 *w;
     u8 *e;
     u8 *base;
@@ -728,7 +727,7 @@ s32 fclSpritePoolUpdate(u8 *task) {
         e += (s32)entryOffset;
         if ((s16)(((FclSpriteRecord *)(e + 4))->animation.flags & 1) == 1) {
             animation = fclSpriteUpdateTweens(e + MEMBER_OFFSET(FclSpritePool, records[0].animation));
-            memcpy(YDRAW_BASE + entryOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), animation, sizeof(FclSpriteAnimation));
+            memcpy(YDRAW_BASE + entryOffset + MEMBER_OFFSET(FclSpritePool, records[0].animation), (s32)animation, sizeof(FclSpriteAnimation));
             fclSpriteUpdateCulling(task, i, ((FclSpriteRecord *)(YDRAW_BASE + entryOffset + 4))->id);
             base = YDRAW_BASE;
             e = base + (s32)entryOffset;
@@ -1384,7 +1383,7 @@ void fclSpriteStartEntrance(u8 *animation, FclVec2 position, u4 startColor, u4 e
  * pulse) by one frame, easing each after its delay. Byte channels use plain (f32)(u32) and (u8)
  * casts so the compiler emits retail's unsigned conversion sequences. */
 // FUN_002B89A0
-s32 fclSpriteUpdateTweens(u8 *animation) {
+u8 *fclSpriteUpdateTweens(u8 *animation) {
     FclSpriteAnimation *spriteAnimation = (FclSpriteAnimation *)animation;
     if (((((FclSpriteAnimation *)(animation))->flags & 2) >> 1) == 1) {
         if (((FclSpriteAnimation *)animation)->positionDelay == 0) {
@@ -1411,7 +1410,7 @@ s32 fclSpriteUpdateTweens(u8 *animation) {
                 }
             }
         } else {
-            spriteAnimation->positionDelay = fclSubClamped((s32)((FclSpriteAnimation *)animation)->positionDelay, 1, 0, 0, 1);
+            spriteAnimation->positionDelay = (s16)fclSubClamped((s32)((FclSpriteAnimation *)animation)->positionDelay, 1, 0, 0, 1);
         }
     } else if (((((FclSpriteAnimation *)(animation))->flags & 0x80) >> 7) == 1) {
         ((FclSpriteAnimation *)animation)->position.y = fclEaseInterpolate(1, ((FclSpriteAnimation *)animation)->positionEnd.y, ((FclSpriteAnimation *)animation)->positionEnd.y - ((FclSpriteAnimation *)animation)->bounceHeight, (f32)((FclSpriteAnimation *)animation)->bounceElapsed, (f32)(((FclSpriteAnimation *)animation)->bounceDuration / 2));
@@ -1444,7 +1443,7 @@ s32 fclSpriteUpdateTweens(u8 *animation) {
                 }
             }
         } else {
-            spriteAnimation->alphaDelay = fclSubClamped((s32)((FclSpriteAnimation *)animation)->alphaDelay, 1, 0, 0, 1);
+            spriteAnimation->alphaDelay = (s16)fclSubClamped((s32)((FclSpriteAnimation *)animation)->alphaDelay, 1, 0, 0, 1);
         }
     }
     if (((((FclSpriteAnimation *)(animation))->flags & 0x200) >> 9) == 1) {
@@ -1474,7 +1473,7 @@ s32 fclSpriteUpdateTweens(u8 *animation) {
                 ((FclSpriteAnimation *)(animation))->flags &= ~0x200;
             }
         } else {
-            spriteAnimation->colorDelay = fclSubClamped((s32)((FclSpriteAnimation *)animation)->colorDelay, 1, 0, 0, 1);
+            spriteAnimation->colorDelay = (s16)fclSubClamped((s32)((FclSpriteAnimation *)animation)->colorDelay, 1, 0, 0, 1);
         }
     }
     if (((((FclSpriteAnimation *)(animation))->flags & 0x10) >> 4) == 1) {
@@ -1500,7 +1499,7 @@ s32 fclSpriteUpdateTweens(u8 *animation) {
                 ((FclSpriteAnimation *)(animation))->flags &= ~0x10;
             }
         } else {
-            spriteAnimation->scaleDelay = fclSubClamped((s32)((FclSpriteAnimation *)animation)->scaleDelay, 1, 0, 0, 1);
+            spriteAnimation->scaleDelay = (s16)fclSubClamped((s32)((FclSpriteAnimation *)animation)->scaleDelay, 1, 0, 0, 1);
         }
     }
     if (((((FclSpriteAnimation *)(animation))->flags & 8) >> 3) == 1) {
@@ -1530,10 +1529,10 @@ s32 fclSpriteUpdateTweens(u8 *animation) {
                 ((FclSpriteAnimation *)(animation))->flags &= ~8;
             }
         } else {
-            spriteAnimation->valueDelay = fclSubClamped((s32)((FclSpriteAnimation *)animation)->valueDelay, 1, 0, 0, 1);
+            spriteAnimation->valueDelay = (s16)fclSubClamped((s32)((FclSpriteAnimation *)animation)->valueDelay, 1, 0, 0, 1);
         }
     }
-    return (s32)animation;
+    return animation;
 }
 
 #pragma push
@@ -1634,7 +1633,7 @@ s32 fclSpriteListUpdate(u8 *task) {
         q = p + i * (s32)sizeof(FclSpriteListEntry);
         r = (s16 *)(q + MEMBER_OFFSET(FclSpriteListEntry, animation));
         if ((((FclSpriteListEntry *)(q))->animation.flags & 1) == 1) {
-            memcpy((void *)r, fclSpriteUpdateTweens((u8 *)r), sizeof(FclSpriteAnimation));
+            memcpy((void *)r, (s32)fclSpriteUpdateTweens((u8 *)r), sizeof(FclSpriteAnimation));
             a = ((FclSpriteListEntry *)(q))->animation.scaleX.value;
             g = fGpffff8504;
             if (!(a <= g) && !(((FclSpriteListEntry *)(q))->animation.scaleY.value <= g) && (((FclSpriteListEntry *)(q))->animation.alpha > 0)) {

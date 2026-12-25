@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "kwln_task_membership_internal.h"
 #include "runtime_debug_site_internal.h"
 
@@ -39,8 +40,6 @@ extern u8 D_0063EEB0[];
 extern u16 D_008C024E[];
 extern u16 D_008C027A[];
 extern s8 iGpffffb54c;
-extern s32 fclAddClamped(s32 , s32 , s32 , s32 , s32 );
-extern s32 fclSubClamped(s32 , s32 , s32 , s32 , s32 );
 extern s32 fclShopCreate(s32 , s8 );
 extern void fclClearMoonFlagEntries(void);
 extern s32 shopSystemCreate(s32 );

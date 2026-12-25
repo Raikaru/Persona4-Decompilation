@@ -97,8 +97,6 @@ extern s32 mtMiscResourceValue(u32 resourceId);
 // retail.
 extern void *MT_Scene_GetRes(u32 resTypeId);
 
-extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
-extern u8 *nmListAppendNode(void *manager, s32 owner, s32 payloadSize);
 extern f32 RwV3dNormalize(void *a, void *b);
 extern void memcpy(void *dst, void *src, s32 size);
 extern void memset(void *dst, s32 value, s32 size);
@@ -808,7 +806,7 @@ void evtModelQueueMotion(u16 resourceId, s32 motion, f32 speed) {
         }
     }
     queue = (u8 *)*work;
-    queuedEntry = (u8 *)((EvtModelQueueNode *)nmListAppendNode(queue, ((EvtModelQueue *)queue)->count + 1, 0x4C))->entry;
+    queuedEntry = (u8 *)((EvtModelQueueNode *)nmListAppendNode((u8 *)(queue), (u8 *)(((EvtModelQueue *)queue)->count + 1), 0x4C))->entry;
     memcpy(queuedEntry, &parameters, 0x2C);
     ((EvtModelRec *)queuedEntry)->step = (s32 (*)(u8 **, u8 *))D_0063C930[parameters.motion];
 }
@@ -861,7 +859,7 @@ void evtModelQueueTimedMotion(u16 resourceId, u16 duration, s32 motion, f32 spee
         }
     }
     queue = (u8 *)*work;
-    queuedEntry = (u8 *)((EvtModelQueueNode *)nmListAppendNode(queue, ((EvtModelQueue *)queue)->count + 1, 0x4C))->entry;
+    queuedEntry = (u8 *)((EvtModelQueueNode *)nmListAppendNode((u8 *)(queue), (u8 *)(((EvtModelQueue *)queue)->count + 1), 0x4C))->entry;
     memcpy(queuedEntry, &parameters, 0x2C);
     ((EvtModelRec *)queuedEntry)->step = (s32 (*)(u8 **, u8 *))D_0063C930[parameters.motion];
 }

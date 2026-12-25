@@ -1,3 +1,4 @@
+#include "btl_unit_motion_request_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "dat_calc_death_internal.h"
 #include "list_item_internal.h"
@@ -37,7 +38,6 @@ BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 extern u8 *iGpffffb3b8; /* skill table, DatSkillEntry rows */
 u8 datCalcGetCharacterTableKind(u8 *unit);
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
-u8 *btlUnitCreateMotionRequestPacket(u8 *unit, u16 value);
 extern f32 fGpffff811c;
 BtlPacket *btlMainCreateColorSetPacket(s32 arg);
 BtlPacket *btlEffectCreateReleasePacket(u16 mode);
@@ -204,7 +204,7 @@ void btlActionFinishPresentation(BtlAction *action)
             while (listUnit != NULL) {
                 if ((((BtlAction *)listUnit)->unk_1a & 1) &&
                     datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)listUnit)->unit))->datUnit), 0) == 0) {
-                    unitPacket = btlUnitCreateMotionRequestPacket(*(u8 * *)&typedListUnit->unit, 0);
+                    unitPacket = (u8 *)(btlUnitCreateMotionRequestPacket((struct BtlUnit *)(*(u8 * *)&typedListUnit->unit), 0));
                     *(s64 *)&((BtlPacket *)unitPacket)->actionUID = *(s64 *)action;
                     btlPacketEnqueue(unitPacket, 0);
                 }

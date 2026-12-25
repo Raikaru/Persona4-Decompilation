@@ -1,3 +1,4 @@
+#include "mdl_effect_scalar_sample_api.h"
 #include "member_access.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
@@ -414,7 +415,7 @@ void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 
     MdlEffectEmitterParameters *sizeParameters;
 
     s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-    f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
+
     f32 mdlEffectProjectAnchorDepth(void);
     u_long128 projectedDelta;
     s32 size;

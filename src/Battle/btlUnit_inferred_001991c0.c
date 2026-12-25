@@ -1,3 +1,4 @@
+#include "mdl_layer_time_api.h"
 #include "dat_calc_skill_element_internal.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
@@ -78,7 +79,7 @@ static inline s64 btlUnitExtendSignedHalfword(s16 value)
 }
 
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
-extern void mdlSetLayerTime(void *model, s32 layer, f32 frameValue);
+
 extern u8 iGpffffa4d8;
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];

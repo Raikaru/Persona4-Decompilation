@@ -13,7 +13,6 @@ extern code DAT_008873ec_abs[];
 extern u64 Vpad_Activate();
 extern u32 func_0047de90_wide(u32 *wrapper);
 extern u32 func_004b57a0_u32(u32 wrapper, u32 value);
-extern u32 K_Clump_MatUsrDataGetInt();
 extern u32 func_004578b0_ptr(u32 wrapper,u8 *value);
 extern u8 DAT_00713200[];
 extern u8 DAT_00713200_abs[];

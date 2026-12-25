@@ -1,3 +1,5 @@
+#include "dat_calc_enemy_table_flag_internal.h"
+#include "btl_packet_enqueue_internal.h"
 #include "btl_formation_release_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "byte_address_internal.h"
@@ -37,7 +39,6 @@ extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
 extern u8 *btlEffectFindUnitByIdAndStatus();
 
 
-extern void btlPacketEnqueue(u8 *, s32);
 extern s32 btlUnitRecordFindByUID(s64, s64);
 extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
@@ -162,7 +163,6 @@ s32 btlEffectScriptFormationMoveUnit(void) {
     extern s32 btlFormationAllocWork(u32);
     extern void btlFormationCopyRecord(u8 *, u8 *);
     extern BtlPacket *btlFormationCreatePacket(u32, u32, u32, u16, u32);
-    extern s32 datCalcEnemyHasTableFlag(s32);
     u8 *actor;
     u8 *candidate;
     u8 *packet;
@@ -181,7 +181,7 @@ loop_body:
     value = (s32)(((BtlUnit *)candidate)->datUnit);
     if (value == 0)
         goto loop_advance;
-    if (datCalcEnemyHasTableFlag(value) == 0)
+    if (datCalcEnemyHasTableFlag((struct DatUnit *)(value)) == 0)
         goto loop_advance;
     unitId = ((BtlUnit *)candidate)->charId;
     switch (unitId) {

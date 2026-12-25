@@ -1,3 +1,4 @@
+#include "kwln_task_hierarchy_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_source_internal.h"
@@ -177,7 +178,6 @@ extern void memset(void *, s32, s32);
 extern void func_00440b68(s32 fmt, ...);
 extern s32 sprintf(void *buf, void *fmt, ...);
 extern void strcpy();
-extern void kwlnTaskAddChild(void *parent, void *child);
 extern void H_Cdvd_StreamOpenHandle(void*, const char*);
 extern s32 H_Cdvd_StartStreamLoad(s32 channel, void *path, s32 flags, void *completion);
 extern void H_Cdvd_StreamOpenByPath(void*, const char*);
@@ -1125,7 +1125,7 @@ s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *
     {
         return 0;
     }
-    kwlnTaskAddChild(parent, (void *)h);
+    kwlnTaskAddChild((struct KwlnTask *)(parent), (struct KwlnTask *)((void *)h));
     ((SdkSndStreamWork *)p)->stream = stream;
     ((SdkSndStreamWork *)p)->callbackAddress = callbackAddress;
     strcpy((s32)(p + MEMBER_OFFSET(SdkSndStreamWork, path)), (s32)path);

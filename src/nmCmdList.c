@@ -1,3 +1,4 @@
+#include "nm_message_current_api.h"
 #include "nm_message_record.h"
 #include "include_asm.h"
 #include "type.h"
@@ -10,7 +11,6 @@ extern u32 DAT_00882F68_abs[];
 extern u8 DAT_00882F6C_abs[];
 extern u8 DAT_00882F6D_abs[];
 extern u8 *D_00882F40[];
-extern u8 *nmMesWindowCurrent(void);
 extern s32 nmMesWindowApplyStyle(s32* record, s32 style);
 extern void nmMesWindowSetCurrentRunning(int running);
 extern s32 itfMesWindowSetStyle(s32 handle, s32 kind);
@@ -505,7 +505,6 @@ void nmMesWindowSetCurrentRunning(int running)
 
 {
 
-  extern u8 *nmMesWindowCurrent(void);
   u32 recordAddress;
 
   u32 *recordWords;

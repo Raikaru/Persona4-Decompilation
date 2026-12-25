@@ -1,3 +1,5 @@
+#include "dat_calc_random_internal.h"
+#include "btl_ai_action_code_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
 #include "btl_equipment_count_internal.h"
@@ -24,7 +26,6 @@ extern s32 btlCurrentUnitId(void);
 extern s32 D_00724504;
 extern void btlTargetEndDamagePhase(void);
 extern s32 btlTargetCanControlDamagePhase(void);
-extern u32 datCalcRandomBelow(u32);
 
 
 extern f32 fGpffff8048;
@@ -38,10 +39,8 @@ extern f32 fGpffff8060;
 extern f32 D_00761438;
 
 
-extern u32 datCalcRandomBelow(u32);
 
 
-extern void btlAICommandSetActionCode(u8 *, u8 *, u16);
 extern void *D_00609CE0[];
 extern void *D_00609D20[];
 extern f32 D_00881400[];
@@ -84,8 +83,6 @@ void btlAiSelectStatusCommand(u8 *action, u8 *command, u32 status) {
     BtlAction *statusAction = (BtlAction *)action;
 
     extern s32 datGetMoney();
-    extern void btlAICommandSetActionCode(u8 *action, u8 *command, u16);
-    extern s32 datCalcRandomBelow(u32 limit);
     extern void memset(void *action, s32 command, s32);
     extern void *D_006098BC[];
     extern void *D_00609934[];
@@ -174,7 +171,7 @@ eb4a0_sum_test:
         if ((index & 0xFFFF) < 5)
             goto eb4a0_sum_body;
         entry = NULL;
-        threshold = (s32)(datCalcRandomBelow(sum & 0xFFFF) & 0xFFFF);
+        threshold = (s32)((s32)(datCalcRandomBelow(sum & 0xFFFF)) & 0xFFFF);
         cumulative = 0;
         for (scanIndex = 0; (scanIndex & 0xFFFF) < 5;
              scanIndex = (scanIndex + 1) & 0xFFFF) {
@@ -187,7 +184,7 @@ eb4a0_sum_test:
             }
         }
     }
-    btlAICommandSetActionCode(action, command, ((BtlAiWeightedCommand *)entry)->command);
+    btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(command), ((BtlAiWeightedCommand *)entry)->command);
     actionWord = ((BtlAiWeightedCommand *)entry)->targetCondition;
     callback = *(s32 (**)(u8 *, s64))((u8 *)D_00609CE0 +
                                       (((actionWord & 0xFF000000) >> 24) * 8));

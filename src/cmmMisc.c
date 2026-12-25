@@ -8,6 +8,8 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_script_value_internal.h"
+#include "cmm_record_query_internal.h"
 #include "g_data_date_internal.h"
 #include "cmm_internal.h"
 #include "datPersona_internal.h"
@@ -48,7 +50,6 @@ extern void kAssertFailMsg(const char *file, s32 line, char *fmt, s32 value);
 extern u32 datGetFlag(s32 bit);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u32 datGetScriptValue(s32 index);
-extern s32 datSetScriptValue(s32 index, s32 value);
 extern s32 datItemCount(s16 itemId);
 extern s32 cmmCommunityTestMarked(s32 communityId);
 extern s32 cmmCommunityTestReversed(s32 communityId);
@@ -60,7 +61,6 @@ extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calIsCurrentMonthDay(s32 unused, s32 month, s32 day);
 extern s32 calIsDayInRange(s32 dateIndex, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 extern s32 cmmCommunityCounterpart(s64 communityId); /* lint: allow H011 -- s64 parameter keeps retail's key move at the call site. */
-extern s32 cmmCommunityRecordValue(s32 communityId);
 extern s32 cmmCommunityTestRecordFlags(s32 communityId, s32 mask);
 extern u16 cmmCommunityGetTableHead(void);
 extern s64 cmmCommunityArcana(s32 communityId);

@@ -1,3 +1,6 @@
+#include "tlp_owner_internal.h"
+#include "mdl_layer_time_api.h"
+#include "mdl_effect_destroy_api.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
@@ -38,7 +41,7 @@ extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
 
 extern void mdlEffectSetUniformScale(u8 *data, float value);
 extern void mdlEffectListReleaseHandles(u32 *list);
-extern void mdlEffectDestroy(int model);
+
 extern u32 mdlEffectCreateFromResource(u32 resource);
 extern u32 mdlEffectClone();
 
@@ -534,7 +537,7 @@ void mdlEffectListRefreshHandles(u32 *list)
             if (current[2] == ((MdlEffectListData *)*current)->handle) {
                 ((MdlEffectListData *)*current)->handle = 0;
             }
-            mdlEffectDestroy(current[2]);
+            mdlEffectDestroy((u8 *)(current[2]));
         }
         if (((u32*)*current)[1] == 0) {
             value = mdlEffectCreateFromResource(*(u32*)*current);
@@ -564,7 +567,7 @@ void mdlEffectListReleaseHandles(u32 *list)
 
       }
 
-      mdlEffectDestroy(node[2]);
+      mdlEffectDestroy((u8 *)(node[2]));
 
       node[2] = 0;
 
@@ -2159,7 +2162,7 @@ extern u8 D_00714018[];
 extern u8 D_00714144[];
 extern u8 *func_003e9c10(u8 *input, const f32 *translation, s32 combineOp);
 extern void mdlEffectApplyShakeEnvelope(u8 *record, s32 elapsed);
-extern void mdlSetLayerTime(u8 *model, s32 layer, f32 frameValue);
+
 extern f32 fGpffff80f4;
 extern void mdlEffectCopyReferences(u8 *destination, u8 *source);
 extern u8 *GeometryCloneBlock(s32 source);
@@ -2374,7 +2377,6 @@ void WindSetVec3(u8 *instance, f32 *scale) {
 extern void primQuad3D(f32 *pos, u8 *col, f32 saveAndRestoreRenderState, s32 size);
 extern void primAxisLine3D(f32 *mat, f32 saveAndRestoreRenderState, s32 length);
 extern s32 mdlEffectShareTrackInstance(s32 source);
-extern void TlpRelease(s32 work);
 extern s32 TlpAddRef(s32 work);
 // Destroys an instance: releases its +0xCC table handle and +0xD0 record reference, destroys its geometry block, and frees the instance.
 // FUN_004A5DE0
@@ -2384,7 +2386,7 @@ void mdlEffectDestroyInstance(u8 *instance) {
 
     tlpRef = (s32)(((MdlEffectSpriteInstance *)instance)->tlpRef);
     if (tlpRef != 0) {
-        TlpRelease(tlpRef);
+        TlpRelease((TLP *)tlpRef);
     }
     trackInstance = (s32)(((MdlEffectSpriteInstance *)instance)->tracks);
     if (trackInstance != 0) {
@@ -2436,7 +2438,7 @@ void mdlEffectCopyReferences(u8 *destination, u8 *source)
     if (((MdlEffectSpriteInstance *)source)->tlpRef != 0) {
         oldTlpRef = ((MdlEffectSpriteInstance *)destination)->tlpRef;
         if (oldTlpRef != 0) {
-            TlpRelease(oldTlpRef);
+            TlpRelease((TLP *)oldTlpRef);
         }
         MEMBER(s32, destination, MdlEffectSpriteInstance, tlpRef) = TlpAddRef(MEMBER(s32, source, MdlEffectSpriteInstance, tlpRef));
     }

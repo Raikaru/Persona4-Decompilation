@@ -1,3 +1,4 @@
+#include "kwln_color_internal.h"
 #include "evt_node_alloc_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "k_view_fov_api.h"
@@ -43,7 +44,6 @@ extern u32 DAT_007645D8; /* event main flag */
 // lint: allow H011 -- measured: u16 prototype regresses evtCmdResPlace (andi on wide id args)
 u8 *MT_Scene_GetRes(s32 resTypeId);
 
-extern u8 *kwlnGetColorRgb(void);
 void func_003e8180(void *, float);
 void func_003e81c0(void *, float);
 extern u8 D_0063C3B0[];
@@ -306,9 +306,9 @@ u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event) {
         child->payload.envSlot.unk04 = DAT_00764B3C;
         child->payload.envSlot.unk05 = DAT_00764B40;
         child->payload.envSlot.unk06 = DAT_00764B44;
-        child->payload.envSlot.unk08 = *kwlnGetColorRgb();
-        child->payload.envSlot.unk09 = *(kwlnGetColorRgb() + 1);
-        child->payload.envSlot.unk0A = *(kwlnGetColorRgb() + 2);
+        child->payload.envSlot.unk08 = *((u8 *)kwlnGetColorRgb());
+        child->payload.envSlot.unk09 = *(((u8 *)kwlnGetColorRgb()) + 1);
+        child->payload.envSlot.unk0A = *(((u8 *)kwlnGetColorRgb()) + 2);
         child->payload.envSlot.unk0C = ((KwlnCamera *)kwlnGetCamera())->unk88;
         child->payload.envSlot.unk10 = D_00764B5C;
         child->unk02 = 0;
@@ -2813,7 +2813,7 @@ void evtEnvSlotSave(s32 eventAddress, s32 slotIndex) {
         ((EvtEnvironmentSlot *)slot)->flags |= 1;
     }
     ((EvtEnvironmentSlot *)slot)->lightColor = (DAT_00764B3C << 16) | (DAT_00764B40 << 8) | DAT_00764B44;
-    ((EvtEnvironmentSlot *)slot)->ambientColor = (*kwlnGetColorRgb() << 16) | (kwlnGetColorRgb()[1] << 8) | kwlnGetColorRgb()[2];
+    ((EvtEnvironmentSlot *)slot)->ambientColor = (*((u8 *)kwlnGetColorRgb()) << 16) | (((u8 *)kwlnGetColorRgb())[1] << 8) | ((u8 *)kwlnGetColorRgb())[2];
     ((EvtEnvironmentSlot *)slot)->cameraValue = ((KwlnCamera *)kwlnGetCamera())->unk88;
     ((EvtEnvironmentSlot *)slot)->value = D_00764B5C;
 }

@@ -1,3 +1,6 @@
+#include "dat_calc_enemy_table_flag_internal.h"
+#include "btl_unit_motion_request_internal.h"
+#include "btl_unit_anim_packet_internal.h"
 #include "dat_calc_clear_buffs_internal.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_formation_release_internal.h"
@@ -56,7 +59,6 @@ extern u8 iGpffffa4d8[4];
 
 extern u8 D_00629640[];
 extern u8 D_00629738[];
-extern s32 datCalcEnemyHasTableFlag(u8 *unit);
 extern void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration);
 extern u16 btlTargetGetUnitIndex(BtlTarget *target);
 extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
@@ -144,7 +146,6 @@ extern void btlFormationCopyRecord(int destination, u32 source);
 extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
 extern void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
-extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mode, s32 speed);
 extern BtlPacket *btlUnitCreateMotionSettlePacket(BtlUnit *unit);
 extern BtlPacket *btlSoundCreateStreamPacket(u16 channel, const char *streamName);
 extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
@@ -339,7 +340,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
             specialPose = 1;
         }
     } else {
-        if (datCalcEnemyHasTableFlag((u8 *)((BtlUnit *)unit)->datUnit) != 0) {
+        if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 0) {
             if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&unitOwner->datUnit), 0x100000) == 0) {
                 record = ((BtlBattleState *)iGpffffb3ac)->boss.recordTable + 0x718;
                 btlCameraLookAtQuat(&selectedPresetPose.firstRotation, record + 4, record + 0x10, D_0060A0E0);
@@ -376,7 +377,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
     len = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&poses.firstRotation), (struct BtlTargetQuaternionHolder *)(&poses.secondRotation));
     if (specialPose != 0 || (!(len <= fGpffff80e4) && allowCut == 1)) {
         btlMainApplyUnitBaseColors(NULL);
-        if (unitOwner->genus == 1 && datCalcEnemyHasTableFlag((u8 *)((BtlUnit *)unit)->datUnit) != 0) {
+        if (unitOwner->genus == 1 && datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 0) {
             btlCameraFrameStatusRoll(camera, 2.25f, 2.0f);
         } else {
             btlAct_ENEMY_ALL(camera);
@@ -742,7 +743,7 @@ void btlCameraApplyMode(u8 *camera)
         }
     case 4:
         if (((u16)targetFlags & 2) == 0) {
-            if (datCalcEnemyHasTableFlag(*(u8 **)&((BtlUnit *)(*(u8 **)&((BtlAction *)((u8 *)cameraWork->action))->unit))->datUnit) != 0 &&
+            if (datCalcEnemyHasTableFlag((struct DatUnit *)(*(u8 **)&((BtlUnit *)(*(u8 **)&((BtlAction *)((u8 *)cameraWork->action))->unit))->datUnit)) != 0 &&
                 btlActionSkillReachesTargets((u8 *)cameraWork->action) != 0) {
                 btlCameraFrameTarget(camera, 0.0f, 0.75f);
                 break;
@@ -1101,7 +1102,7 @@ void btlCameraSetRandomSkillPose(u8 *camera)
     extern void btlCameraFrameActionPair(u8 *camera);
 
     if (datCalcEnemyHasTableFlag(
-            (u8 *)*(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)(*(u8 **)&((BtlCamera *)camera)->action))->unit))->datUnit) != 0) {
+            (struct DatUnit *)((u8 *)*(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)(*(u8 **)&((BtlCamera *)camera)->action))->unit))->datUnit)) != 0) {
         btlMainApplyUnitBaseColors(0);
         index = (u32)(datCalcRandomBelow(2) & 0xFFFF);
         base = ((BtlBattleState *)DAT_0076449c)->boss.recordTable;
@@ -1134,7 +1135,7 @@ void btlCameraSetRandomSkillPose(u8 *camera)
 // Tick the skill pose while the unit is free.
 // FUN_00228480
 void btlCameraTickUnitPose(u8 *camera) {
-    if (datCalcEnemyHasTableFlag((u8 *)((BtlCamera *)camera)->action->unit->datUnit) == 0) {
+    if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlCamera *)camera)->action->unit->datUnit)) == 0) {
         btlCameraFrameUnitTight(camera);
     }
 }
@@ -1828,8 +1829,8 @@ void btlEncounterStartSequence(u8 *action)
             ((BtlPacket *)pairedPacket)->delay = 0x20;
             *(s64 *)&((BtlPacket *)pairedPacket)->actionUID = *(s64 *)&((BtlAction *)sequenceAction)->uid;
             btlPacketEnqueue(pairedPacket, 1);
-            pairedPacket = btlUnitCreateAnimPacket(*(u8 **)&((BtlAction *)pairedAction)->unit, 
-                                     9,  0,  1.0f,  0);
+            pairedPacket = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)(*(u8 **)&((BtlAction *)pairedAction)->unit),
+                                     (s16)(9),  (u16)(0),  1.0f,  (u16)(0)));
             ((BtlPacket *)pairedPacket)->delay = 0x20;
             *(s64 *)&((BtlPacket *)pairedPacket)->actionUID = *(s64 *)&((BtlAction *)sequenceAction)->uid;
             btlPacketEnqueue(pairedPacket, 0);
@@ -1949,7 +1950,7 @@ void btlActionRunPresentation(u8 *action)
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 0);
 
-    initialAnimation = btlUnitCreateAnimPacket((u8 *)sequenceActionWork->unit,  0xF,  0,  1.0f,  2);
+    initialAnimation = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)((u8 *)sequenceActionWork->unit),  (s16)(0xF),  (u16)(0),  1.0f,  (u16)(2)));
     ((BtlPacket *)initialAnimation)->actionUID = ((BtlAction *)action)->uid;
     ((BtlPacket *)initialAnimation)->duration = 0xC8;
     btlPacketEnqueue(initialAnimation, 0);
@@ -2034,8 +2035,8 @@ void btlActionRunPresentation(u8 *action)
 
         if (datCalcChkBadStatus((struct DatUnit *)((s32)*(u8 **)&((BtlUnit *)((u8 *)((BtlAction *)target)->unit))->datUnit),
                           0x100000) != 0) {
-            statusAnimation = btlUnitCreateAnimPacket((u8 *)targetOwner->unit, 
-                                            0xB,  0,  1.0f,  0);
+            statusAnimation = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)((u8 *)targetOwner->unit),
+                                            (s16)(0xB),  (u16)(0),  1.0f,  (u16)(0)));
             ((BtlPacket *)statusAnimation)->dependencyKind = 0xB;
             ((BtlPacket *)statusAnimation)->dependencyUID = ((BtlPacket *)formationPacket)->uid;
             ((BtlPacket *)statusAnimation)->actionUID = ((BtlAction *)action)->uid;
@@ -2123,7 +2124,7 @@ void btlActionRunPresentation(u8 *action)
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 0);
 
-    packet = btlUnitCreateAnimPacket((u8 *)sequenceActionWork->unit,  0xB,  0,  1.0f,  0);
+    packet = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)((u8 *)sequenceActionWork->unit),  (s16)(0xB),  (u16)(0),  1.0f,  (u16)(0)));
     ((BtlPacket *)packet)->dependencyKind = 4;
     ((BtlPacket *)packet)->dependencyUID = finishPacketOwner->uid;
     ((BtlPacket *)packet)->duration = 0x60;
@@ -2194,7 +2195,6 @@ void btlActionRunMotionSequence(u8 *action)
     BtlAction *otherOwner;
     BtlUnit *unitOwner;
     /* measured: retail reloads the later action and unit fields instead of caching them. */
-    extern u8 *btlUnitCreateMotionRequestPacket(u8 *unit, u16 value);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern BtlPacket *btlUnitCreateLookAtDeactivatePacket(BtlUnit *unit, u16 flags);
     extern u8 D_00635530[];
@@ -2226,7 +2226,7 @@ void btlActionRunMotionSequence(u8 *action)
             continue;
         }
         if (datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit), 0) == 0) {
-            packet = btlUnitCreateMotionRequestPacket(unit, 0);
+            packet = (u8 *)(btlUnitCreateMotionRequestPacket((struct BtlUnit *)(unit), 0));
             *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
             btlPacketEnqueue(packet, 0);
         }
@@ -2421,8 +2421,8 @@ void btlEncounterResetSlots(u8 *action)
     }
     {
         u8 *animationPacket;
-        animationPacket = btlUnitCreateAnimPacket((u8 *)sequenceActionWork->unit, 
-                                 0xC,  0,  1.0f,  0);
+        animationPacket = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)((u8 *)sequenceActionWork->unit),
+                                 (s16)(0xC),  (u16)(0),  1.0f,  (u16)(0)));
         *(s64 *)&((BtlPacket *)animationPacket)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
         btlPacketEnqueue(animationPacket, 0);
     }

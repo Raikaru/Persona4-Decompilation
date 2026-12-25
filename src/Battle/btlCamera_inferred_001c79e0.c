@@ -1,3 +1,5 @@
+#include "btl_target_projection_internal.h"
+#include "btl_effect_genus_mask_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "btl_target_quat_internal.h"
@@ -61,7 +63,6 @@ extern u8 *iGpffffb3ac; /* battle-state allocation */
 extern u8 *iGpffffb3e0;
 extern f32 fGpffff811c;
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
-extern s32 btlEffectCollectGenusMask(u8 *selection);
 extern u32 btlFormationCurrentEntry(void *formation);
 extern void btlCameraFrameStatus(u8 *camera, s32 unused);
 extern void btlCameraFrameSideView(u8 *camera, s32 immediate);
@@ -82,7 +83,6 @@ extern u8 D_0060A0D0[];
 extern u8 D_0060A0E0[];
 extern RwV3d D_0060A0F0;
 extern u8 D_0060A100[];
-extern s32 btlTargetFindInRange(f32 *position, f32 *output);
 extern f32 btlTargetVectorDistance(f32 *first, u8 *second);
 extern s32 fptodp(f32 first);
 extern s32 func_0044b310(s32 first);
@@ -501,9 +501,9 @@ s32 btlCameraFindOccluder(u8 *unit, s32 *rectangle, f32 *depth, u8 *cameraMatrix
     frame.value80 = frame.valueA0 + frame.value70;
     frame.value84 = frame.valueA4 + frame.value74;
     frame.value88 = frame.valueA8 + frame.value78;
-    if ((btlTargetFindInRange(&frame.valueA0, &frame.value68) != 0) &&
-        (btlTargetFindInRange(&frame.value90, &frame.value60) != 0) &&
-        (btlTargetFindInRange(&frame.value80, &frame.value58) != 0)) {
+    if ((btlTargetFindInRange((const struct RwV3d *)(&frame.valueA0), &frame.value68) != 0) &&
+        (btlTargetFindInRange((const struct RwV3d *)(&frame.value90), &frame.value60) != 0) &&
+        (btlTargetFindInRange((const struct RwV3d *)(&frame.value80), &frame.value58) != 0)) {
         *depth = btlTargetVectorDistance(&frame.valueA0, cameraMatrix + 0x30);
         distance1 = dptofp(
             func_0044b310(fptodp(frame.value64 - frame.value6C)));
@@ -612,7 +612,7 @@ void btlCameraReleaseOcclusion(u8 *camera)
     targetArgument = 0;
     entryIndex = ((BtlAction *)action)->unk_6e;
     ((BtlCameraStatusWork *)(camera + 0x100))->groupMode = btlSkillClassifyTargets(actionArgument, (u8 *)targetArgument, (u16)entryIndex, 0);
-    ((BtlCameraStatusWork *)(camera + 0x100))->genusMask = btlEffectCollectGenusMask(action + 0x98);
+    ((BtlCameraStatusWork *)(camera + 0x100))->genusMask = (s32)(btlEffectCollectGenusMask((struct BtlTargetSelection *)(action + 0x98)));
     ((BtlCameraStatusWork *)(camera + 0x100))->action = NULL;
 }
 

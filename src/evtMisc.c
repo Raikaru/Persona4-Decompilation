@@ -1,3 +1,4 @@
+#include "kwln_color_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "kwln_task_query_internal.h"
@@ -20,7 +21,6 @@ s32 strcpy(s32 *input, s32 secondInput);
 s32 evtMemAccount(s32 slot, s32 byteCount);
 void func_00440b68(const void *input, const void *secondInput, s32 thirdInput);
 s32 scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
-u8 *kwlnGetColorRgb(void);
 
 s32 evtTintTaskUpdate(u8 *unusedTask);
 void evtTintTaskDestroy(u8 *unusedTask);
@@ -1033,9 +1033,9 @@ void evtCreateTintTask(s32 parentTask, s32 *parameters, s32 duration) {
     ((EvtTintWork *)p)->duration = duration;
     ((EvtTintWork *)p)->unk18 = 1;
     ((EvtTintWork *)p)->startLight = ((D_00764B3C << 16) | (D_00764B40 << 8)) | D_00764B44;
-    acc = kwlnGetColorRgb()[0] << 16;
-    acc |= kwlnGetColorRgb()[1] << 8;
-    t = kwlnGetColorRgb()[2];
+    acc = ((u8 *)kwlnGetColorRgb())[0] << 16;
+    acc |= ((u8 *)kwlnGetColorRgb())[1] << 8;
+    t = ((u8 *)kwlnGetColorRgb())[2];
     ((EvtTintWork *)p)->startColor = t | acc;
     ((EvtTintWork *)p)->startFog = ((RwCamera *)kwlnGetCamera())->fogPlane;
     ((EvtTintWork *)p)->startValue = D_00764B5C;

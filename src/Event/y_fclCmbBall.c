@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "fcl_color.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -20,8 +21,6 @@ extern char D_0064A770[];
 extern s32 fclCmbBallUpdate(u8 *);
 extern u8 *PrimQueueDrawPrimitive(void *, s32, void *, s32);
 extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
-extern s32 fclAddClamped(s32, s32, s32, s32, s8);
-extern s32 fclSubClamped(s32, s32, s32, s32, s8);
 extern u8 D_00793E80[];
 extern void (*D_00887300[])(u32, u32);
 extern s32 kwlnGetCamera(void);

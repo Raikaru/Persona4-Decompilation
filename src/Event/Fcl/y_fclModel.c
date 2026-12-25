@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "kwln_camera_query_internal.h"
@@ -58,7 +59,6 @@ extern u8 *datScreenPointToWorldPosition(u8 *, s32, s32, f32);
 extern s32 evtGetEventFrame(void);
 
 
-extern s16 fclAddClamped(s32, s32, s32, s32, s32);
 
 extern u8 D_00793E80[];
 extern u8 D_005DCA70[];
@@ -553,7 +553,7 @@ s32 cmbEffModelUpdate(u8 *task)
             {
                 s16 drawDelay = ((FclModelWork *)obj)->drawDelay;
                 if (drawDelay < 3) {
-                    modelWork->drawDelay = fclAddClamped(drawDelay, 1, 3, 0, 1);
+                    modelWork->drawDelay = (s16)fclAddClamped(drawDelay, 1, 3, 0, 1);
                 } else {
                     mdlQueueModelForDraw(&D_00793E80[(modelWork->drawLayer) * 0x30], ((FclModelWork *)obj)->model);
                     if (modelWork->previewMode == 0) {

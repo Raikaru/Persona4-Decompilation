@@ -1,3 +1,5 @@
+#include "fcl_clamp_api.h"
+#include "mdl_effect_destroy_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
@@ -29,7 +31,7 @@ struct HCdvd;
 s32 func_00440b68(const char *format, ...);
 s32 cmbCardEffSpriteTaskUpdate(u8 *task);
 s32 cmbFiveSpriteTask(u8 *task);
-void mdlEffectDestroy(u8 *model);
+
 void pscResTeardown(void *unusedTask);
 void pscResInitScene(u8 *work, s32 resetCamera);
 void pscResBuildMiscCardW00(u8 *container);
@@ -51,7 +53,6 @@ void btlShuffleCardBindPacket(u8 *card, void *rotation);
 void btlShuffleCardApplyScale(u8 *unit, f32 *src, f32 scale);
 s32 evtGetEventFrame(void);
 f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
-s32 fclAddClamped(s32, s32, s32, s32, s8);
 s32 kwlnGetCamera(void);
 u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
 extern f32 iGpffff8360;
@@ -63,7 +64,6 @@ u32 datGetFlag(s32 bit);
 void datSetFlag(s32, s32);
 s32 kwlnTaskIsLinked(void *target);
 extern u8 D_0064A5B0[];
-s32 fclSubClamped(s32, s32, s32, s32, s8);
 u8 *mdlEffectCreateFromResource(s32);
 u8 *mdlEffectClone(u8 *);
 

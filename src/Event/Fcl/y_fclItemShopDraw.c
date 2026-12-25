@@ -1,3 +1,5 @@
+#include "fcl_sprite_tween_api.h"
+#include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_sprite_release_api.h"
@@ -150,10 +152,7 @@ extern f32 D_0064A2B0[];
 extern f32 D_0064A2B8[];
 extern u8 D_00795E60[];
 extern u32 fclItemShopDiscountedPrice(void *task, s32 itemId);
-s32 fclAddClamped(s32, s32, s32, s32, s8);
-s32 fclSubClamped(s32, s32, s32, s32, s8);
 void memcpy(void *, s32, s32);
-s32 fclSpriteUpdateTweens(void *);
 
 
 s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
@@ -167,7 +166,6 @@ extern void func_00440b68(void *, void *, s32);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
 extern void nmMesWindowStepSlotRelease(s32 slotIndex);
-extern s64 nmMesWindowAcquire(void *message);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
@@ -1998,7 +1996,7 @@ s32 fclItemShopPanelUpdate(u8 *task) {
     u8 *panelWork;
 
     panelWork = ((SdkTask *)task)->work;
-    memcpy(panelWork + 4, fclSpriteUpdateTweens(panelWork + 4), 0xF0);
+    memcpy(panelWork + 4, (s32)fclSpriteUpdateTweens(panelWork + 4), 0xF0);
     if (fclBustupObjTestFlagBit((u8 *)task, 0xA) == 1) {
         delay = ((FclObject *)panelWork)->positionDelay;
         if (delay == 0) {

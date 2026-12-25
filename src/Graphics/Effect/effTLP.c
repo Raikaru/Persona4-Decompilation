@@ -1,3 +1,4 @@
+#include "tlp_owner_internal.h"
 #include "tn_texture_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effTLP.c */
@@ -21,7 +22,7 @@ typedef struct TlpEntry
     u8 pad[8];   // 0x08
 } TlpEntry;      // 0x10
 
-typedef struct TLP
+struct TLP
 {
     u32 magic;        // 0x00
     u32 count;        // 0x04
@@ -33,17 +34,17 @@ typedef struct TLP
     s32 refCount;     // 0x1C
     s32 lastTex;      // 0x20
     void *self;       // 0x24
-} TLP;                // 0x28
+};                // 0x28
 
 /* Header of the creation description; 0x10-byte entries and the texId
  * pointer array follow it inline in memory. */
-typedef struct TlpDesc
+struct TlpDesc
 {
     u32 magic; // 0x00
     u32 count; // 0x04
     u32 flags; // 0x08
     u32 pad;   // 0x0C
-} TlpDesc;
+};
 
 typedef struct TlpSel
 {

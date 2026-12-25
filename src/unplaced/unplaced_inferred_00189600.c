@@ -1,3 +1,4 @@
+#include "k_clump_look_at_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
@@ -58,7 +59,7 @@ extern f32 fGpffff8218;
 extern s16 mdlGetLayerAnimation(s32 model, s32 layer);
 
 extern f32 RwV3dNormalize(RainVector *dst, const RainVector *src);
-extern u8 *K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
+
 extern f32 D_005F2190[];
 extern f32 D_005F2194[];
 extern f32 D_005F2198[];

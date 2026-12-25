@@ -1,3 +1,4 @@
+#include "mdl_effect_destroy_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"

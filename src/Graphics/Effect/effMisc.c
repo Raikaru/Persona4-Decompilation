@@ -1,3 +1,4 @@
+#include "eff_axis_angle_api.h"
 #include "eff_screen_color_api.h"
 #include "rw_game_device_slot_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effMisc.c */

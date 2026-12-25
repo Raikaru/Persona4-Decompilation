@@ -1,3 +1,5 @@
+#include "mdl_model_matrix_update_api.h"
+#include "mdl_layer_time_api.h"
 #include "k_clump_material_query_internal.h"
 #include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
@@ -207,7 +209,6 @@ extern void mdlSetAuxResource(void* model, void* path);
 extern void mdlSetAuxPair(void* model, void* pairData);
 typedef void (*FnVoidPtr)(void*);
 
-extern s32 K_Clump_MatUsrDataGetInt(const RpMaterial* material, const char* name);
 
 typedef struct RwRGBA
 {
@@ -3446,7 +3447,7 @@ typedef struct MdlDrawState {
 
 extern void RpSkyRenderStateSet(s32 a, s32 b);
 extern void mdlClumpApplyMatColorScale(void* clump, u32* color, u16 flags);
-extern void mdlUpdateModelMatrix(Model* model);
+
 extern s32 RtQuatConvertFromMatrix(RtQuat* out, const RwMatrix* in);
 extern RwV3d* RtQuatTransformVectors(RwV3d* out, const RwV3d* in, s32 count, const RtQuat* quat);
 extern void func_003dcc70(f32* first, f32* second, void* result);
@@ -4178,7 +4179,6 @@ void *mdlSetFrameColorIfNamed(void *atomic, void *context)
 {
     extern s32 strlen(s32 packedColor);
     extern s32 strncmp(s32 a, s32 b, s32 c);
-    extern u32 K_Clump_MatUsrDataGetInt(void* material, void* name);
     extern void K_ClumpMatColorStore(void* material, void* color);
     u8 color[4];
     u8 *namedColor;
@@ -4196,7 +4196,7 @@ void *mdlSetFrameColorIfNamed(void *atomic, void *context)
     while (materialIndex < materialCount) {
         material = (u8*)(u32)((MdlGeometry *)geometry)->materials[materialIndex];
         if (strncmp(*(s32 *)&((MdlNamedColor *)namedColor)->name, (s32)mdlGetFrameNameUserData(material), nameLength) == 0) {
-            packedColor = K_Clump_MatUsrDataGetInt(material, D_00713160);
+            packedColor = (u32)K_Clump_MatUsrDataGetInt((const struct RpMaterial *)material, (const char *)D_00713160);
             color[2] = (u8)packedColor;
             color[1] = (u8)(packedColor >> 8);
             color[0] = (u8)(packedColor >> 16);

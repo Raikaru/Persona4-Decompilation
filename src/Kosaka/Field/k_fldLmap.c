@@ -1,3 +1,4 @@
+#include "k_clump_look_at_api.h"
 #include "kwln_task_membership_internal.h"
 #include "g_data_internal.h"
 #include "prim_queue_alloc_api.h"
@@ -17,6 +18,7 @@
 #include "field_transition_internal.h"
 /* Original translation unit k_fldLmap.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "calendar_day_entry_internal.h"
 #include "g_data_time_internal.h"
 #include "sdk_sprite_loader.h"
 #include "sdk_task_registration.h"
@@ -119,11 +121,10 @@ extern f32 RwV3dNormalize(f32 *param, f32 *out);
 
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 #include "kwln_camera_query_internal.h"
-extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
+
 extern f32 sinf(f32 param);
 extern f32 cosf(f32 param);
 extern s16 datGetDateIndex(void);
-extern s64 calGetDayEntryByPhase(s64 day, s32 phase);
 extern u8 *func_003e0f80();
 extern void fieldSceneLoad(s32 fieldId, s32 roomId);
 extern void fieldSceneRequestSecondaryRoom(s64 roomId);
@@ -216,7 +217,7 @@ s32 FldLmapLoadUpdate(u8 *task)
     u8 directoryPath[0x4C];
     s32 timeSlot;
     s32 state;
-    s64 dateIndex;
+    s32 dateIndex;
     s64 dayEntry;
     s64 dayPhase;
     u8 *work;
@@ -228,7 +229,7 @@ s32 FldLmapLoadUpdate(u8 *task)
     switch (state) {
     case 0:
         dateIndex = (s16)datGetDateIndex();
-        dayEntry = (s8)calGetDayEntryByPhase(dateIndex, (s32)datGetTimeSlot() & 0xFF);
+        dayEntry = (s8)calGetDayEntryByPhase(dateIndex, datGetTimeSlot());
         timeSlot = (s32)datGetTimeSlot() & 0xFF;
         if (datGetFlag(0x8A) == 1) {
             if ((s8)dayEntry == 1) {

@@ -1,3 +1,4 @@
+#include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
 #include "k_draw_yaw_internal.h"
 #include "prim_queue_alloc_api.h"

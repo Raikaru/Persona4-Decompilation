@@ -1,3 +1,7 @@
+#include "k_clump_material_query_internal.h"
+#include "field_resource_destroy_internal.h"
+#include "mdl_effect_destroy_api.h"
+#include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
 #include "k_clump_texture_list_internal.h"
 #include "k_draw_yaw_internal.h"
@@ -63,7 +67,6 @@ extern void func_003c9d40(void *);
 extern void func_003c0700(void *);
 extern void hMaestroFreeListSet(void *listSet);
 
-extern void mdlEffectDestroy(s32 model);
 extern void func_003bbb60(void *);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 *sdkOtQueueClump(u8 *list, s32 stateId);
@@ -103,7 +106,6 @@ extern u8 iGpffffba50;
 extern u8 iGpffffba54;
 extern u8 iGpffffba58;
 extern s32 K_Clump_GeometryHasMatUsrData(u8 *geometry, char *name);
-extern s32 K_Clump_ClumpHasMatUsrData(u8 *clump, char *name);
 extern void *sdkClumpCreateBuckets(void *sourceClump);
 extern void func_003db550(u8 *, u8 *);
 extern char D_005EFCE0[];
@@ -397,7 +399,6 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
     extern void FldResource_RequestEntryLoads(u8 *resource);
     extern s32 FldResource_TryInstallEntries(u8 *resource);
 
-    extern f32 KDraw_MatrixRollDeg(u8 *matrix);
     extern s32 FldMap_IsCurrentInBandB(void);
     extern s32 FldMap_IsCurrentInBandA(void);
     extern void resrcMngResetRenderSlots(void);
@@ -863,7 +864,7 @@ publishResources:
                         }
                         angles.x = KDraw_MatrixPitchDeg((const struct RwMatrix *)(frameMatrix));
                         angles.y = KDraw_MatrixYawDeg((const struct RwMatrix *)(frameMatrix));
-                        angles.z = KDraw_MatrixRollDeg(frameMatrix);
+                        angles.z = KDraw_MatrixRollDeg((const struct RwMatrix *)(frameMatrix));
                         MT_Scene_SetResPlacement(modelId, frameMatrix + 0x30, (u8 *)&angles);
                         mipmapWork = (u8 *)(iGpffff9db0);
                         if ((((FldResourceWork *)mipmapWork)->majorId != 0x14) || (((FldResourceWork *)mipmapWork)->minorId != 1)) {
@@ -1389,9 +1390,9 @@ s32 FldResource_PollLoads(u8 *resource)
                 if (clump == NULL) {
                     kAssertFail((const char *)D_005EFC80, 0x5B4);
                 }
-                if (K_Clump_ClumpHasMatUsrData(clump, D_005EFCE0) != 0) {
+                if (K_Clump_ClumpHasMatUsrData((void *)(clump), (const char *)(D_005EFCE0)) != 0) {
                     ((FldResource *)resource)->alternateObject = (s32)clump;
-                } else if (K_Clump_ClumpHasMatUsrData(clump, D_005EFD00) != 0) {
+                } else if (K_Clump_ClumpHasMatUsrData((void *)(clump), (const char *)(D_005EFD00)) != 0) {
                     ((FldResource *)resource)->secondaryObject = (s32)clump;
                 } else if (!(((FldResource *)resource)->flags & 1) && fieldResource->primaryObject == 0) {
                     ((FldResource *)resource)->primaryObject = (s32)clump;
@@ -1688,7 +1689,7 @@ void FldResource_Destroy(u8 *resource)
         if (((FldResource *)entryCursor)->entries[0].type == 0 || ((FldResource *)entryCursor)->entries[0].type == 2) {
             mdlDestroyModelObject((u8 *)(((FldResource *)entryCursor)->entries[0].model));
         } else if (((FldResource *)entryCursor)->entries[0].type == 1) {
-            mdlEffectDestroy(((FldResource *)entryCursor)->entries[0].effect);
+            mdlEffectDestroy((u8 *)(((FldResource *)entryCursor)->entries[0].effect));
         }
     }
     if (((FldResource *)resource)->animation != 0) {

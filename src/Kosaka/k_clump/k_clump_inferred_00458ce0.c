@@ -211,7 +211,6 @@ typedef struct Code45Im2DVertex {
     f32 pad2;
 } Code45Im2DVertex;
 
-extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, f32 *referenceUp);
 /* Scale a material's surface properties by data's x/y/z, clamped to 1. The first call
    saves the original ambient/specular/diffuse in a three-float user-data array so that
    later scales always start from the authored values. */

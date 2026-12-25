@@ -1,3 +1,5 @@
+#include "mdl_effect_scalar_sample_api.h"
+#include "mdl_layer_time_api.h"
 #include "mdl_attached_owner_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
@@ -61,11 +63,10 @@ typedef struct MdlEffectInstance {
 typedef char MdlEffectInstanceSizeCheck[sizeof(MdlEffectInstance) == 0x9C ? 1 : -1];
 typedef char MdlDrawableEffectSizeCheck[sizeof(MdlDrawableEffect) == 0xBC ? 1 : -1];
 
-extern void mdlSetLayerTime(u8 *model, s32 layer, f32 frameValue);
 
 extern void TnInvokeCallback(void);
 extern void EffModelResetCallback(void);
-extern s32 TnGetOffset1C(s32 slotIndex);
+extern s32 TnGetOffset1C(u16 slotIndex);
 extern void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
 extern void kAssertFail(const char *file, s32 line);
 extern void mdlInitIdentityMatrix(void *matrixWords);
@@ -239,7 +240,6 @@ extern char D_007144B8[];
 extern void mdlSetAlphaBlend(void *model);
 extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
-extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
@@ -321,7 +321,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
             : "$2", "$vf2", "$vf10", "$vf11", "memory");
         outputColor = *(s32 *)&combinedColor;
         mdlSetColor((struct Model *)(((MdlEffectInstance *)effect)->model.bytes), (const struct RwRGBA *)(&outputColor));
-        keyScale = mdlEffectSampleScalarKeys(effect + 0x60, elapsed, duration) / 10.0f;
+        keyScale = mdlEffectSampleScalarKeys(effect + 0x60, (s32)(elapsed), (s32)(duration)) / 10.0f;
         mdlEffectBuildBasisRows(matrix, effect + 0x10);
         mdlApplyModelMatrix(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), matrix, 0);
         uniformScale = ((MdlEffectInstance *)effect)->scale * keyScale;

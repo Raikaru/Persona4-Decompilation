@@ -1,3 +1,4 @@
+#include "btl_ai_action_code_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "scr_ai_state_api.h"
@@ -55,7 +56,6 @@ extern f32 D_00761438;
 extern u32 datCalcRandomBelow(u32 limit);
 
 
-extern void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode);
 extern void *D_00609CE0[];
 extern void *D_00609D20[];
 extern f32 D_00881400[];
@@ -666,9 +666,9 @@ outer_test:
     }
     if (bestSkill != -1) {
         if (bestSkill == 0) {
-            btlAICommandSetActionCode(work, work + 0x38, 0x8000);
+            btlAICommandSetActionCode((struct BtlAction *)(work), (struct BtlAiCommandWork *)(work + 0x38), 0x8000);
         } else {
-            btlAICommandSetActionCode(work, work + 0x38, bestSkill & 0xFFFF);
+            btlAICommandSetActionCode((struct BtlAction *)(work), (struct BtlAiCommandWork *)(work + 0x38), bestSkill & 0xFFFF);
         }
         if (bestTarget != 0) {
             ((u8 **)((BtlAiCommandWork *)((BtlAction *)work)->unk_38)->targets)[0] = btlActionFindById(bestTarget);

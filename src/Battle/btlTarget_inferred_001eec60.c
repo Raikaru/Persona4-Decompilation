@@ -11,6 +11,7 @@
 #include "btl_motion_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_script_value_internal.h"
 #include "btl_skill_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_cond_internal.h"
@@ -67,7 +68,6 @@ extern u8 D_00609E40[];
 extern s32 datCalcGetBattleStat(s32, s32);
 extern u8 *iGpffffb428;
 extern u16 cmmCommunityRecordValue(s32);
-extern void datSetScriptValue(s32, s32);
 extern s32 datCalcIsGuarding(u16 *);
 extern u16 cmmCommunityForArcana(s64);
 extern u8 *iGpffffb42c;

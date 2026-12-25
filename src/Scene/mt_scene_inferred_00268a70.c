@@ -1,3 +1,4 @@
+#include "mdl_effect_destroy_api.h"
 #include "include_asm.h"
 #include "list_item_internal.h"
 #include "sdk_task_registration.h"
@@ -95,7 +96,7 @@ s32 MT_Scene_IconTaskUpdate(u8 *task)
     remainingFrames = ((SceneIconWork *)work)->remainingFrames - 1;
     ((SceneIconWork *)work)->remainingFrames = remainingFrames;
     if (remainingFrames < 0) {
-        mdlEffectDestroy((u8 *)*(s32 *)&((SceneIconWork *)work)->value.handle);
+        mdlEffectDestroy((u8 *)((u8 *)*(s32 *)&((SceneIconWork *)work)->value.handle));
         MEMBER(s32, work, SceneIconWork, value.handle) = 0;
         return -1;
     }
@@ -112,7 +113,7 @@ void MT_Scene_IconTaskDestroy(u8 *task)
     work = ((struct KwlnTask *)task)->work;
     effect = *(u8 **)&((SceneIconWork *)work)->value.effect;
     if (effect != NULL) {
-        mdlEffectDestroy(effect);
+        mdlEffectDestroy((u8 *)(effect));
         MEMBER(u8 *, work, SceneIconWork, value.effect) = NULL;
     }
     jtbl_008873EC[0](work);

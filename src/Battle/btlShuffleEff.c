@@ -1,3 +1,4 @@
+#include "mdl_effect_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -19,7 +20,7 @@ extern void btlShuffleEffRelease(u8 *task);
 extern void btlShuffleEffInitTrail(u8 *task, s32 slotIndex);
 
 extern u8 *mdlEffectCreateFromResource();
-extern void mdlEffectDestroy(u8 *model);
+
 extern void mdlEffectStart(u8 *object);
 extern void mdlEffectSetChildPositionVec(void *object, void *position);
 extern void mdlEffectSetEulerRotation(u8 *object, f32 angleX, f32 angleY, f32 angleZ);

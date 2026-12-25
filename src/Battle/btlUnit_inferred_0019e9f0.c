@@ -1,3 +1,5 @@
+#include "btl_unit_motion_query_internal.h"
+#include "btl_unit_anim_packet_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_status_internal.h"
@@ -13,6 +15,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_persona_name_internal.h"
 #include "btl_packet_create_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_skill_internal.h"
@@ -109,14 +112,10 @@ extern u8 *btlUnitCreate(s32 genus);
 extern void btlUnitInitFromRecord(u8 *unit, s32 characterId);
 
 
-extern s32 datPersonaNamePart1(s16 unitId);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern s32 datPersonaNamePart1Alt(s16 unitId);
 extern s32 iGpffffb444;
-extern s32 btlUnitIsMoving(u8 *unit);
 extern s32 btlUnitIdleAnimTick(u8 *action);
 extern u8 *btlUnitCreateLookAtPacket(u8 *unit, f32 *targetPos, s32 flags);
-extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mode, s32 speed);
 extern s32 datPersonaGetRosterSlot(s32 unitId);
 extern void btlActionSetState(u8 *action, u32 state);
 extern void func_001b08d0(void *);
@@ -366,7 +365,7 @@ s32 btlUnitGetDataRow(u8 *unit)
     genus = ((BtlUnit *)unit)->genus;
     switch (genus) {
     case 0:
-        result = datPersonaNamePart1Alt((s16)id);
+        result = (s32)datPersonaNamePart1Alt((s16)id);
         break;
     case 1:
         result = operandOrderAddReversed((u32)id * 0x15, (s32)iGpffffb444);
@@ -394,14 +393,14 @@ s32 btlUnitGetDataRowAlt(u8 *unit)
     genus = ((BtlUnit *)unit)->genus;
     switch (genus) {
     case 0:
-        result = datPersonaNamePart1((s16)id);
+        result = (s32)datPersonaNamePart1((s16)id);
         break;
     case 1:
     case 2:
         result = 0;
         switch (genus) {
         case 0:
-            result = datPersonaNamePart1Alt((s16)id);
+            result = (s32)datPersonaNamePart1Alt((s16)id);
             break;
         case 1:
             result = operandOrderAddReversed((u32)id * 0x15, (s32)iGpffffb444);
@@ -681,8 +680,8 @@ s32 btlUnitIdleAnimTick(u8 *action)
             return 0;
         }
         if ((s16)btlUnitModelAnimFrame(*(u8 * *)&typedAction->unit) < 4) {
-            btlPacketEnqueue(btlUnitCreateAnimPacket(*(u8 * *)&typedAction->unit, 
-                                         0x11,  4,  1.0f,  0),
+            btlPacketEnqueue((u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)(*(u8 * *)&typedAction->unit),
+                                         (s16)(0x11),  (u16)(4),  1.0f,  (u16)(0))),
                           0);
             typedAction->idleWeaponAnimTimer = -1;
         }
@@ -707,7 +706,7 @@ void btlUnitTickIdleAnims(void)
         if ((flags & 0x200) != 0 && (flags & 1) != 0) {
             unit = *(u8 **)&((BtlAction *)action)->unit;
             if ((*(s32 *)&((BtlUnit *)unit)->flags3 & 8) != 0 &&
-                btlUnitIsMoving(unit) == 0) {
+                (s32)(btlUnitIsMoving((struct BtlUnit *)(unit))) == 0) {
                 state = ((BtlAction *)action)->currState;
                 switch (state) {
                 case 1:
@@ -740,7 +739,7 @@ void btlUnitRequestLookAtOthers(u8 *excludedAction)
             typedUnit = (BtlUnit *)unit;
             if ((*(s32 *)&((BtlUnit *)unit)->flags3 & 8) != 0 &&
                 btlUnitIsAtRestMotion(unit) != 0 &&
-                btlUnitIsMoving(unit) == 0 &&
+                (s32)(btlUnitIsMoving((struct BtlUnit *)(unit))) == 0 &&
                 datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x100000) == 0 &&
                 datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&typedUnit->datUnit), 0xFFFFF) == 0 &&
                 datCalcIsLowHp((struct DatUnit *)(*(u8 * *)&typedUnit->datUnit)) == 0 &&

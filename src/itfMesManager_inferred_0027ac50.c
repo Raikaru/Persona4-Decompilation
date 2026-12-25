@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -27,7 +28,6 @@ extern s32 itfMesWindowPollSelection(u8 *window);
 // FUN_0027AC50
 void itfMesWindowCommitSelection(u8 *window)
 {
-    extern s32 frFontListKeepOrRelease(s32 list);
     extern s8 frFontRunCommand(s32 stream, s32 mode, s32 command);
     extern s32 itfMesReleaseTagRun();
     extern s32 itfMesWindowPollSelection(u8 *window);

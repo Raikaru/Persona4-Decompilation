@@ -1,3 +1,4 @@
+#include "field_resource_destroy_internal.h"
 #include "snd_area_internal.h"
 #include "evt_internal.h"
 #include "scr_context_internal.h"
@@ -37,7 +38,6 @@ extern void fclMiscStopAndClose(void);
 extern void fclMiscPruneGlobal(void);
 extern void resrcMngSelectDrawSet(s32);
 #include "kwln_task_destroy_internal.h"
-extern void FldResource_Destroy(u8 *resource);
 extern s32 kwlnGetCurrentWorkValue(void);
 extern void FldSlotTablesReset(void);
 extern void FldUnit_ReleaseGroupSlots(void);

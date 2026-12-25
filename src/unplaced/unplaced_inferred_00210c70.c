@@ -1,3 +1,7 @@
+#include "btl_ui_scale_api.h"
+#include "fr_font_list_api.h"
+#include "dat_calc_enemy_table_flag_internal.h"
+#include "btl_target_projection_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
 #include "dat_calc_status_without_down_internal.h"
@@ -42,7 +46,6 @@ extern f32 D_008872F8[];
 extern BtlShuffleRenderStateSet D_00887300[];
 extern void sprintf(u8 *dst, const char *fmt, s32 arg);
 extern void itfMesWindowSetString(u8 *, s32, u8 *);
-extern s32 frFontListKeepOrRelease(s32);
 extern void itfMesWindowClear(s32, s32);
 extern void btlUiSetRenderStates(void);
 extern void btlDamageDrawGaugeBar(u8 *, u8 *);
@@ -55,7 +58,6 @@ extern s32 btlDamageIsIdle(s32);
 extern void btlPanelSetCountdown(s32, s32);
 extern void btlSoundFadeChannel(s16 channel, s32 fadeFrames);
 extern u32 datGetFlag(s32);
-extern s32 datCalcEnemyHasTableFlag(u8 *);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void chkmemAllocSiteTag(const void *, s32);
 
@@ -69,7 +71,6 @@ extern void btlEncounterDrawTransition(u8 *drawPayload, s32 workAddress, void *c
 extern void (*jtbl_008873EC[])(void *);
 extern s32 btlEncounterIsActive(void);
 extern u8 D_00626C80[];
-extern void btlUiSetScale(void *, f32, f32);
 extern void btlUiSetRect(s32 *, f32, f32, f32, f32);
 extern void btlUiSetTileOffset(u8 *, s16, s32, f32);
 extern void btlUiSetFactorXY(u8 *, f32, f32);
@@ -96,7 +97,6 @@ typedef struct {
 // FUN_00210C70
 void btlDamageDrawPanel(u8 *drawState, u8 *entry)
 {
-    extern s32 btlTargetFindInRange(s32 position, u8 *output);
     extern f32 btlSelectionEaseCurve(s32 drawState, s32 entry, s32, s32);
     extern void btlUnitGetHudAnchor(BtlUnit *unit, RwV3d *outPosition);
     extern void btlTransitionStepStretch(u8 *drawState, u8 *entry, u8 *, u8 *);
@@ -141,7 +141,7 @@ void btlDamageDrawPanel(u8 *drawState, u8 *entry)
         if (MEMBER(u16, transition, BtlDamageEntry, flags) & 8) {
             btlUnitGetHudAnchor((BtlUnit *)((BtlDamageEntry *)transition)->unit, (RwV3d *)(transition + 4));
         }
-        if (btlTargetFindInRange((s32)(transition + 4), (u8 *)pos) != 0) {
+        if (btlTargetFindInRange((const struct RwV3d *)((s32)(transition + 4)), (f32 *)((u8 *)pos)) != 0) {
             work = ((BtlDamageEntry *)transition)->unit + 0xA3C;
             info.drawGauge = 0;
             btlUiSetRect(panel, pos[0] - 86.0f, pos[1] - 86.0f, 172.0f, 172.0f);
@@ -500,7 +500,6 @@ void btlDamageDrawList(u8 *drawContext, u8 *state)
 void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
 {
     extern void btlUnitGetStatusMarkerPoint(u8 *unit, f32 *outPosition);
-    extern s32 btlTargetFindInRange(f32 *position, f32 *output);
     extern void btlUiSetOrigin(u8 *drawContext, f32, f32);
     extern f32 btlSelectionEaseCurve(s32 drawContext, s32 state, s32, s32);
     extern void btlPanelDrawGauge(u8 *work, u8 *state);
@@ -535,7 +534,7 @@ void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
                         continue;
                     }
                     btlUnitGetStatusMarkerPoint(unit, world);
-                    if (!btlTargetFindInRange(world, screen)) {
+                    if (!btlTargetFindInRange((const struct RwV3d *)(world), screen)) {
                         continue;
                     }
                     btlUiSetOrigin(context, screen[0] - 86.0f, screen[1] - 86.0f);
@@ -2196,9 +2195,9 @@ void btlPortraitDrawFlash(s32 *hudContext, u8 *panelUnit, f32 originX, f32 origi
         height = btlUiSpriteHeight((u8 *)hud, 8, 0xE);
         halfSize = 0.5f * height;
         spriteOffset = 27.0f + spriteOffset * halfSize;
-        btlUiSetScale(hud, flashScale, flashScale);
+        btlUiSetScale((u8 *)(hud), flashScale, flashScale);
         btlUiDrawSpriteFaded((u8 *)hud, 8, 0xE, originY, spriteOffset, 0xFE, 0xFF, 0x22, 0xFF);
-        btlUiSetScale(hud, 1.0f, 1.0f);
+        btlUiSetScale((u8 *)(hud), 1.0f, 1.0f);
     }
 }
 
@@ -2571,7 +2570,6 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
     extern void btlUiSetRenderStates(void);
     extern s32 itfMesWindowMeasureText(s32 drawContext, s32 panel, s32, s32);
     extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 opacity);
-    extern void btlUiSetScale(void *drawContext, f32 panel, f32);
     extern u16 D_008C024E[];
     extern BtlShuffleRenderStateSet D_00887300[];
     extern s32 iGpffffb4b0;
@@ -2702,7 +2700,7 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
                     PrimDrawFlatRectangle(colorBytes, (f32 *)&box, 51.0f, 0);
                     (*(BtlShuffleRenderStateSet *)renderStates)(rwRENDERSTATEZWRITEENABLE, 0);
                 }
-                btlUiSetScale((u8 *)hud, 1.0f, fade);
+                btlUiSetScale((u8 *)((u8 *)hud), 1.0f, fade);
                 fade = 18.5f * (1.0f - fade);
                 statusX = 0.0f;
                 colorBytes[3] = 0;
@@ -2717,12 +2715,12 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
                 btlUiSetOrigin((u8 *)hud, 0.0f, 81.0f);
                 btlUiDrawSpriteEntry((u8 *)hud, 10, 44, 186.0f, fade);
                 btlUiDrawSpriteEntry((u8 *)hud, 10, 41, 402.0f, fade);
-                btlUiSetScale((u8 *)hud, 1.0f, 1.0f);
+                btlUiSetScale((u8 *)((u8 *)hud), 1.0f, 1.0f);
             } else {
                 btlUiSetOrigin((u8 *)hud, 94.0f, 81.0f);
                 btlUiDrawSpriteEntry((u8 *)hud, 10, 40, 0.0f, fade);
                 btlUiDrawSpriteEntry((u8 *)hud, 10, 41, 400.0f, fade);
-                btlUiSetScale((u8 *)hud, 1.0f, 1.0f);
+                btlUiSetScale((u8 *)((u8 *)hud), 1.0f, 1.0f);
                 if ((MEMBER(u16, panel, BtlMessagePanel, flags) & 4) && colorBytes[3] > 0) {
                     DatUnit *bits;
                     s32 allAttacks;
@@ -2874,7 +2872,7 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
             fade = 2.0f * progress - progress * progress;
         }
         btlUiSetOrigin((u8 *)hud, 0.0f, -8.0f);
-        btlUiSetScale((u8 *)hud, 1.0f, 1.0f);
+        btlUiSetScale((u8 *)((u8 *)hud), 1.0f, 1.0f);
         btlUiDrawSpriteFaded((u8 *)hud, 9, 0x52, operandOrderAddFloat(379.0f, operandOrderMultiply(-400.0f, 1.0f - fade)),
                       303.0f, 0x21, 0x21, 0x21, 0xFF);
         progress = (f32)(MEMBER(s32, panel, BtlMessagePanel, choiceFrame) - 4) / 6.0f;
@@ -2886,12 +2884,12 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
             fade = 2.0f * progress - progress * progress;
         }
         if (fade > 0.0f) {
-            btlUiSetScale((u8 *)hud, 1.0f, fade);
+            btlUiSetScale((u8 *)((u8 *)hud), 1.0f, fade);
             btlUiDrawSpriteFaded((u8 *)hud, 9, 0x50, 170.0f, 367.0f + 17.0f * (1.0f - fade),
                           0xFF, 0xF1, 0, 0xFF);
             btlUiDrawSpriteFaded((u8 *)hud, 9, 0x51, 473.0f, 367.0f + 17.0f * (1.0f - fade),
                           0xFF, 0xF1, 0, 0xFF);
-            btlUiSetScale((u8 *)hud, 1.0f, 1.0f);
+            btlUiSetScale((u8 *)((u8 *)hud), 1.0f, 1.0f);
         }
         if (fade == 1.0f) {
             btlUiDrawSpriteFaded((u8 *)hud, 9, 0x53, 211.0f, 371.0f,
@@ -3087,7 +3085,7 @@ void btlMessageSetup(u8 *task, u8 *action)
     } else {
         *(u16 *)message &= 0xFFFB;
     }
-    if (datCalcEnemyHasTableFlag((u8 *)((BtlAction *)action)->unit->datUnit) != 0) {
+    if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit)) != 0) {
         *(u16 *)message |= 8;
     } else {
         *(u16 *)message &= 0xFFF7;

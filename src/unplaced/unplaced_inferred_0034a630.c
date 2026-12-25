@@ -1,3 +1,4 @@
+#include "fcl_sprite_tween_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "model_lifetime_layer_api.h"
 #include "rw_game_device_internal.h"
@@ -31,7 +32,6 @@ extern s32 (*D_00887300[])(RwRenderState, void *);
 extern s32 RpSkyRenderStateSet(s32 command, void *value);
 extern void (*jtbl_008873EC[])(void *);
 extern u8 D_00793E80[];
-extern s32 fclSpriteUpdateTweens(void *animation);
 extern void memcpy(void *object, s32 value, s32 mode);
 extern s32 kwlnGetCamera(void);
 extern u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
@@ -259,7 +259,7 @@ s32 fclCmbBallSlotsUpdate(u8 *task)
     while ((s64)(s16)counter < ((FclCmbBallSlots *)base)->count) {
         entry = base + ((s32)(s64)(s16)(s64)counter << 9);
         sub = entry + 0x104;
-        memcpy(sub, fclSpriteUpdateTweens(sub), 0xF0);
+        memcpy(sub, (s32)fclSpriteUpdateTweens(sub), 0xF0);
         if ((((FclCmbBallSlot *)entry)->state.flags & 1) == 1) {
             f32 field;
             f32 global;

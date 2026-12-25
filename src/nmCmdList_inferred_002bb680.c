@@ -1,3 +1,4 @@
+#include "nm_message_slot_api.h"
 #include "nm_message_record.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"

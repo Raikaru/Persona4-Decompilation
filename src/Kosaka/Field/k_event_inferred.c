@@ -1,3 +1,4 @@
+#include "Kosaka/k_fld_predicate_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
 #include "field_object_internal.h"
@@ -131,7 +132,6 @@ extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
 
 
-extern s32 FldEvent_HasLineOfSight(void *, void *, f32 , f32 );
 
 extern u8 D_005EF7D0[];
 extern u8 D_005EF800[];
@@ -186,7 +186,7 @@ extern s32 iGpffff9dd0;
 extern s32 iGpffffb1f8;
 extern s32 iGpffffb1fc;
 extern u8 D_005EFAA0[];
-extern u8 *MT_Scene_GetFrameState(void);
+extern s32 *MT_Scene_GetFrameState(void);
 extern u8 D_007E80A0[];
 extern u8 D_007E8C00[];
 extern u16 D_007D24B0[];
@@ -397,8 +397,8 @@ s32 *FldEvent_FindFirstRegionActor(u8 *actor, f32 distance, f32 fieldOfView) {
     goto loop_test_0014c850;
 loop_body_0014c850:
     if (*(s32 *)candidate != 0) {
-        if (FldEvent_HasLineOfSight((u8 *)mdlGetMatrix((void *)((FldEventActor *)actor)->model),
-                          candidate + 0x150, fieldOfView, distance) != 0) {
+        if (FldEvent_HasLineOfSight((const struct RwMatrix *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)actor)->model)),
+                          (const struct RwV3d *)(candidate + 0x150), fieldOfView, distance) != 0) {
             return *(s32 **)entrySlot;
         }
     }
@@ -443,15 +443,15 @@ s32 FldEvent_NextGridCell(s32 *columnOut, s32 *rowOut)
             cellOffset = x << 4;
             /* measured: named offsets keep retail's pointer-add operand order; typed cell cursors
              * swap it. */
-            if (*(MT_Scene_GetFrameState() + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].occupied)) != 1) {
+            if (*(((u8 *)MT_Scene_GetFrameState()) + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].occupied)) != 1) {
                 continue;
             }
-            if (*(MT_Scene_GetFrameState() + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 9 &&
-                *(MT_Scene_GetFrameState() + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 11 &&
-                *(MT_Scene_GetFrameState() + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 13) {
+            if (*(((u8 *)MT_Scene_GetFrameState()) + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 9 &&
+                *(((u8 *)MT_Scene_GetFrameState()) + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 11 &&
+                *(((u8 *)MT_Scene_GetFrameState()) + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].type)) != 13) {
                 continue;
             }
-            if ((*(MT_Scene_GetFrameState() + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].flags)) & 0xF0) != 0x20) {
+            if ((*(((u8 *)MT_Scene_GetFrameState()) + rowOffset + cellOffset + MEMBER_OFFSET(FldFrame, cells[0][0].flags)) & 0xF0) != 0x20) {
                 continue;
             }
             if (((1 << x) & row[0]) != 0) {
@@ -587,7 +587,7 @@ s32 FldEvent_IsCellOccupied(u8 *position)
     s32 objectX;
     s32 objectZ;
     u8 *entry;
-    extern u8 *MT_Scene_GetFrameState(void);
+    extern s32 *MT_Scene_GetFrameState(void);
     {
         f32 centeredX;
 
@@ -598,23 +598,23 @@ s32 FldEvent_IsCellOccupied(u8 *position)
     cellZ = (s32)((600.0f + ((RwV3d *)(position))->z) / 1200.0f);
     rowOffset = cellZ << 8;
     columnOffset = cellX << 4;
-    cellResourceId = ((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][0].resourceId;
-    if ((((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][0].type != 9) &&
-        (((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][0].type != 0xB) &&
-        (((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][0].type != 0xD)) {
+    cellResourceId = ((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][0].resourceId;
+    if ((((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][0].type != 9) &&
+        (((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][0].type != 0xB) &&
+        (((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][0].type != 0xD)) {
         return 0;
     }
-    if ((((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][0].flags & 0x20) == 0) {
+    if ((((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][0].flags & 0x20) == 0) {
         return 0;
     }
     resourceId = cellResourceId;
-    if ((resourceId == ((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][-1].resourceId) &&
-        ((((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + columnOffset))->cells[0][-1].flags & 0x20) != 0)) {
+    if ((resourceId == ((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][-1].resourceId) &&
+        ((((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + columnOffset))->cells[0][-1].flags & 0x20) != 0)) {
         cellX -= 1;
     }
     adjustedColumnOffset = cellX * 0x10;
-    if ((resourceId == ((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + adjustedColumnOffset))->cells[-1][0].resourceId) &&
-        ((((FldFrame *)(MT_Scene_GetFrameState() + rowOffset + adjustedColumnOffset))->cells[-1][0].flags & 0x20) != 0)) {
+    if ((resourceId == ((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + adjustedColumnOffset))->cells[-1][0].resourceId) &&
+        ((((FldFrame *)(((u8 *)MT_Scene_GetFrameState()) + rowOffset + adjustedColumnOffset))->cells[-1][0].flags & 0x20) != 0)) {
         cellZ -= 1;
     }
     entry = MT_Scene_GetResListHead(3);

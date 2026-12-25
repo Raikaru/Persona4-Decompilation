@@ -37,7 +37,7 @@ extern void btlCameraUpdateEffectList(u8 *camera);
 extern void btlCameraFrameRotated(u8 *camera, f32 pitch, f32 yawStep, f32 distanceFactor);
 extern void btlCameraFrameRotatedWide(u8 *camera, f32 pitch, f32 yawStep, f32 distanceFactor);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
-extern void CrossfadeRequest(s32 frameLimit);
+extern s32 CrossfadeRequest(s16 frameLimit);
 extern void btlMainCurveReset(u16 *curve, f32 *pose);
 extern void btlCameraFrameStatusRoll(u8 *camera, f32 firstFactor, f32 secondFactor);
 extern f32 fGpffff809c;

@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
@@ -59,9 +60,7 @@ extern u8 *frFontBuildTextSimple(u32, u32, u32, u32, u32, u32, u32, u32);
 extern s32 frFontCountRuns(u8 *);
 extern u8 *frFontSplitRun(u8 **, s32);
 
-extern void frFontMoveListToFloat(u8 *, f32, f32);
 
-extern void frFontListKeepOrRelease(u8 *);
 extern f32 iGpffff8094;
 extern f32 sinf(f32);
 extern void sflDataDrawWideRoundedFrame(s32, s32, f32, s32, s32, s32, s32, s32, s32,
@@ -110,15 +109,15 @@ s32 shdDrawTextBlock(f32 x, f32 y, s32 unusedColor, s32 color, s32 entryIndex,
             glyph = (u8 *)((FrFontTextRun *)glyph)->previous;
         }
         if (centered != 0) {
-            frFontMoveListToFloat(run,
+            frFontMoveListToFloat((s32)(run),
                           x - (f32)runWidth / 2.0f,
                           y + 28.0f * (f32)runIndex - (f32)textOrHeight / 2.0f);
         } else {
-            frFontMoveListToFloat(run, x, y);
+            frFontMoveListToFloat((s32)(run), x, y);
         }
         frFontSetGlyphColor((s32)(run), color);
         frFontDrawList(run, 1, 0);
-        frFontListKeepOrRelease(run);
+        frFontListKeepOrRelease((s32)(run));
         runIndex++;
     }
     return runIndex * 0x1C;

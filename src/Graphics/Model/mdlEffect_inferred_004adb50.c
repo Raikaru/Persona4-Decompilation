@@ -1,3 +1,4 @@
+#include "mdl_effect_scalar_sample_api.h"
 #include "model_advance_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_lifetime_layer_api.h"
@@ -104,7 +105,7 @@ u8 *instance;
 
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-    extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
+
     extern void mdlEffectSetChildPositions(void *effect, f32 *value);
     extern void effMiscMatrixToQuatVU(f32 *matrix);
     extern void mdlEffectSetChildRotations(void *effect, void *value);
@@ -196,7 +197,7 @@ u8 *instance;
                 : "r"(&sampledColor), "f"(scale)
                 : "$2", "$vf2", "$vf10", "$vf11", "memory");
             color = *(s32 *)&packedColor;
-            t = mdlEffectSampleScalarKeys(instance + 0x64, count, total) / 10.0f;
+            t = mdlEffectSampleScalarKeys(instance + 0x64, (s32)(count), (s32)(total)) / 10.0f;
             speed = t * ((MdlEffectSpriteInstance *)instance)->scale;
             i = 0;
             zero = 0.0f;

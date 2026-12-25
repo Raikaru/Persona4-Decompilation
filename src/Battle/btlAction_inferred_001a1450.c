@@ -1,3 +1,7 @@
+#include "dat_calc_buff_status_internal.h"
+#include "btl_unit_motion_query_internal.h"
+#include "btl_unit_motion_request_internal.h"
+#include "btl_effect_genus_mask_internal.h"
 #include "dat_calc_clear_buff_level_internal.h"
 #include "btl_unit_motion_state_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -111,7 +115,6 @@ void btlTargetResetCommandRecord(u8 *record);
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
 void btlEffectSelectNearestEntry(void *action, void *targets);
 
-s32 btlUnitIsMoving(u8 *unit);
 
 void btlAICommandPickAiTarget(void *action, s32 value);
 BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
@@ -140,7 +143,6 @@ extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *unit, u32 targetColor, s16 s
 extern u8 *btlUnitCreateShowPacket(u8 *unit);
 extern u8 *btlUnitCreateHidePacket(u8 *unit);
 extern u16 btlSelectionGetTargetMark(s32 task);
-extern u32 btlEffectCollectGenusMask(s32 selection);
 extern void btlSelectionResetUnitFlags(s32 task);
 extern u32 btlSelectionGetFormationEntryAlt(s32 task);
 extern u32 btlSelectionGetFormationEntry(s32 task);
@@ -163,7 +165,6 @@ void btlUnitRequestLookAtOthers(u8 *excludedAction);
 u8 datCalcGetCharacterTableKind(u8 *unit);
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
 
-u8 *btlUnitCreateMotionRequestPacket(u8 *unit, u16 value);
 extern void btlTargetResetRecordCounter(u8 *record);
 extern BtlPacket *btlUnitCreateMoveToUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, f32 param, f32 speed, u32 flags);
 extern BtlPacket *btlFormationCreateWaitPacket(u32 actor, u32 target, u16 mode);
@@ -316,7 +317,6 @@ void btlActionCommandInit(s64 *action)
     u8 *listUnit2;
 
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
-    extern s32 btlUnitIsMoving(u8 *unit);
 
     extern void btlPanelInit(s32 unused, u8 *actionAddress);
     extern void btlEncounterEntrySetEmphasis(s32 task);
@@ -354,7 +354,7 @@ loop_14_test:
         listUnit2 = ((BtlBattleState *)iGpffffb3ac)->unitLists[3];
         goto loop_19_test;
 loop_19_body:
-        if (btlUnitIsMoving(listUnit2) == 0) {
+        if ((s32)(btlUnitIsMoving((struct BtlUnit *)(listUnit2))) == 0) {
             btlUnitGetAnchorPose((struct BtlUnit *)(listUnit2), NULL, 0, (struct RwV3d *)((f32 *)&sourceRotation));
             rotatePacketB = ((u8 *)btlUnitCreateRotatePacket((BtlUnit *)(listUnit2), (const RwV3d *)(&sourceRotation), (u32)(2)));
             ((BtlPacket *)rotatePacketB)->actionUID = *action;
@@ -662,7 +662,7 @@ void btlActionTargetUpdate(u8 *action) {
     if ((D_008C024C[0] & 8) && !(selectionState & 0xFFFF)) {
         battleFlags = (((BtlBattleState *)iGpffffb3ac)->flags);
         if (battleFlags & 0x20000) {
-            if (!(battleFlags & 0x10000) && ((btlEffectCollectGenusMask((s32)(action + 0x98)) & 0xFFFF) != 1)) {
+            if (!(battleFlags & 0x10000) && ((btlEffectCollectGenusMask((struct BtlTargetSelection *)((s32)(action + 0x98))) & 0xFFFF) != 1)) {
                 btlSelectionSetTargetFlag((s32)((u8 *)((BtlBattleState *)iGpffffb3ac)->uiTask));
                 enteredBattle = iGpffffb3ac;
                 (((BtlBattleState *)enteredBattle)->flags) = (s32) ((((BtlBattleState *)enteredBattle)->flags) | 0x10000);
@@ -1758,7 +1758,6 @@ void btlActionPursuitUpdate(u8 *action)
     BtlUnit *workspaceRecord;
     BtlAction *actionRecord = (BtlAction *)(action);
 
-    extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
     extern BtlPacket *btlVoiceCreatePacket(BtlAction *action, u16 callbackIndex, s32 argument, s32 extraArgument, s32 flags);
     struct {
         s16 element;
@@ -1799,7 +1798,7 @@ void btlActionPursuitUpdate(u8 *action)
         if (datCalcIsDead((struct DatUnit *)((s32)(workspaceRecord->datUnit)), 0) != 0) {
             continue;
         }
-        if (datCalcGetBuffStatus(MEMBER(u8 *, workspace, BtlUnit, datUnit), 0x10) > 0) {
+        if (datCalcGetBuffStatus((struct DatUnit *)(MEMBER(u8 *, workspace, BtlUnit, datUnit)), 0x10) > 0) {
             continue;
         }
         {
@@ -2324,7 +2323,7 @@ range_done:
 void btlActionMoveTargetUpdate(BtlAction *action) {
     u16 actionState;
 
-    if (btlUnitIsMoving((u8 *)((BtlAction *)action)->unit) == 0) {
+    if ((s32)(btlUnitIsMoving((struct BtlUnit *)((u8 *)((BtlAction *)action)->unit))) == 0) {
         switch (((BtlAction *)action)->unk_6c) {
         case 1:
             actionState = 0x12;
@@ -2451,7 +2450,7 @@ void btlActionMoveHomeInit(s64 *action)
 void btlActionMoveHomeUpdate(BtlAction *action) {
     u16 actionState;
 
-    if (btlUnitIsMoving((u8 *)((BtlAction *)action)->unit) == 0) {
+    if ((s32)(btlUnitIsMoving((struct BtlUnit *)((u8 *)((BtlAction *)action)->unit))) == 0) {
         switch (((BtlAction *)action)->unk_6c) {
         case 1:
             actionState = 0x12;
@@ -4705,7 +4704,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                     }
                     if (skipMotionRecovery == 0) {
                         if (restoreMotionSpeed == 0) {
-                            earlyMotionRecoveryPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                            earlyMotionRecoveryPacket = (BtlPacket *)((u8 *)(btlUnitCreateMotionRequestPacket((struct BtlUnit *)(act->unit), windupFrames)));
                         } else {
                             /* Retail passes a speed of 1.0f here. */
                             earlyMotionRecoveryPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
@@ -5189,7 +5188,7 @@ reactionPacket:
         if (skipMotionRecovery == 0) {
             if (settleMotion == 0) {
                 if (restoreMotionSpeed == 0) {
-                    animPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                    animPacket = (BtlPacket *)((u8 *)(btlUnitCreateMotionRequestPacket((struct BtlUnit *)(act->unit), windupFrames)));
                 } else {
                     animPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
                 }
@@ -5237,7 +5236,7 @@ reactionPacket:
     } else if (skipMotionRecovery == 0) {
         if (settleMotion == 0) {
             if (restoreMotionSpeed == 0) {
-                animPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                animPacket = (BtlPacket *)((u8 *)(btlUnitCreateMotionRequestPacket((struct BtlUnit *)(act->unit), windupFrames)));
             } else {
                 animPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
             }

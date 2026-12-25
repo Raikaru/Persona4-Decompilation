@@ -10,4 +10,6 @@ struct RwMatrix;
 u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *viewerMat, const struct RwV3d *targetPos, f32 fov);
 u32 K_FldEvent_ArePosWithinDist(const struct RwV3d *posA, const struct RwV3d *posB, f32 maxDist);
 
+u32 FldEvent_HasLineOfSight(const struct RwMatrix *viewerMat, const struct RwV3d *targetPos, f32 fov, f32 maxDist);
+
 #endif

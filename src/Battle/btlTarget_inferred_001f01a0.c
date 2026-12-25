@@ -1,3 +1,4 @@
+#include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -24,7 +25,6 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern s32 datCalcEnemyHasTableFlag(s32);
 extern u8 *iGpffffb3c4;
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
@@ -76,7 +76,7 @@ s32 btlTargetGetStatusEffectMsgCode(u8 *action, u8 *target)
         return 0x104;
     case 3:
         if ((target != NULL) &&
-            (datCalcEnemyHasTableFlag((s32)(((BtlUnit *)((u8 *)(((BtlAction *)target)->unit)))->datUnit)) != 0)) {
+            (datCalcEnemyHasTableFlag((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)target)->unit)))->datUnit))) != 0)) {
             return 0x10A;
         }
         return 0x105;

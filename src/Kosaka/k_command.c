@@ -1,3 +1,5 @@
+#include "mdl_layer_time_api.h"
+#include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
 #include "model_advance_internal.h"
 #include "k_draw_yaw_internal.h"
@@ -54,11 +56,9 @@ extern void FldFrame_RotateTaskCreate(s32 parentTask, s32 duration, s32 relative
 extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteAngle);
 extern void* mdlCloneModelObject(s32 source);
 
-extern void mdlSetLayerTime(s32 model, s32 layer, f32 frameValue);
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 
-extern f32 KDraw_MatrixRollDeg(u8* matrix);
 extern s32 FldResource_FindFrameForId(s32 resource, s32 entryId, s32* flagsOut);
 extern s32 func_003e9700(s32);
 extern f32 RwV3dNormalize(f32* a, f32* b);
@@ -77,7 +77,7 @@ extern void FldStepUpdateBandRes(void);
 extern void FldCameraUpdateOrbit(s32 task);
 extern void FldAI_ChaserDisable(s32 task);
 extern void FldShadow_SetRingParticles(s32 task, f32 radius);
-extern u8* MT_Scene_GetFrameState(void);
+extern s32 *MT_Scene_GetFrameState(void);
 
 typedef RwV3d Vec3f;
 
@@ -255,7 +255,7 @@ s32 Cmd_SetModelFloatParam(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlSetLayerTime((s32)((ResrcRecord *)resource)->modelHandle164, 0, time);
+            mdlSetLayerTime((void *)((s32)((ResrcRecord *)resource)->modelHandle164), 0, time);
         }
         break;
     }
@@ -264,7 +264,7 @@ s32 Cmd_SetModelFloatParam(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlSetLayerTime((s32)((ResrcRecord *)resource)->modelHandle164, 0, time);
+            mdlSetLayerTime((void *)((s32)((ResrcRecord *)resource)->modelHandle164), 0, time);
         }
         break;
     }
@@ -273,7 +273,7 @@ s32 Cmd_SetModelFloatParam(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlSetLayerTime((s32)((ResrcRecord *)resource)->slotHandle[1], 0, time);
+            mdlSetLayerTime((void *)((s32)((ResrcRecord *)resource)->slotHandle[1]), 0, time);
         }
         break;
     }
@@ -477,9 +477,9 @@ s32 Cmd_PlaceFieldResource(void)
                         FldAI_ChaserDisable(((FldPartySlot *)entry)[1].chaser);
                     }
                 }
-                fieldState = MT_Scene_GetFrameState();
+                fieldState = ((u8 *)MT_Scene_GetFrameState());
                 if (((FldSceneTasks *)fieldState)->camera != 0) {
-                    FldCameraUpdateOrbit(((FldSceneTasks *)MT_Scene_GetFrameState())->camera);
+                    FldCameraUpdateOrbit(((FldSceneTasks *)((u8 *)MT_Scene_GetFrameState()))->camera);
                 }
             }
             break;
@@ -622,7 +622,7 @@ s32 Cmd_CreateFieldModel(void)
             placementFrame = (u8*)func_003e9700((s32)placementFrame);
             rotation[0] = KDraw_MatrixPitchDeg((const struct RwMatrix *)(placementFrame));
             rotation[1] = KDraw_MatrixYawDeg((const struct RwMatrix *)(placementFrame));
-            rotation[2] = KDraw_MatrixRollDeg(placementFrame);
+            rotation[2] = KDraw_MatrixRollDeg((const struct RwMatrix *)(placementFrame));
             MT_Scene_SetResPlacement(resourceId & 0xFFFF, (u8*)(placementFrame + 0x30), (u8 *)&rotation);
             mdlApplyModelMatrix(model, placementFrame, 0);
             mdlDispatchAnimIfPresent((u8*)model, 0, 0, 8, 1);

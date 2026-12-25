@@ -1,3 +1,4 @@
+#include "mdl_layer_time_api.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -63,8 +64,6 @@ extern u8 D_0060A0E0[];
 extern RwV3d D_0060A100;
 extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
-
-extern void mdlSetLayerTime(void *model, s32 layer, f32 frameValue);
 extern u8 iGpffffa4d8;
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];

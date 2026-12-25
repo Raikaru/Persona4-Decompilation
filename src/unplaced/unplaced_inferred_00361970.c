@@ -1,3 +1,4 @@
+#include "nm_message_slot_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "sequence_request_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -50,7 +51,6 @@ extern void nmMesWindowSetSlotFlag(s64 slotIndex, s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern s32 nmMesWindowSlotResult(s64 slotIndex);
 extern s32 nmMesWindowCloseSlot(s64 slotIndex, s32 release);
-extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern void nmMesWindowStepSlot(s32 slotIndex, s32 release);
 
 extern s32 fadeBeginTransition(s32 mode, s32 duration);
@@ -526,7 +526,7 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
         goto finish;
     case 10:
         nmMesWindowStepSlot(((RadarMenuWork *)(work))->messageSlot, resultFlag);
-        if (nmMesWindowSlotStatus(MEMBER(s8, work, RadarMenuWork, messageSlot)) == 0) {
+        if (nmMesWindowSlotStatus((s32)(MEMBER(s8, work, RadarMenuWork, messageSlot))) == 0) {
             switch (nmMesWindowSlotResult(MEMBER(s8, work, RadarMenuWork, messageSlot))) {
             case 0:
                 fadeBeginTransition(1, 0x1E);

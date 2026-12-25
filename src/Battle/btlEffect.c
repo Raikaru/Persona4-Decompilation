@@ -1,3 +1,5 @@
+#include "btl_effect_genus_mask_internal.h"
+#include "btl_ai_action_code_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "kwln_task_query_internal.h"
 #include "scr_ai_state_api.h"
@@ -382,7 +384,7 @@ void btlFormationEntryCopySelected(s32 destination, s32 source)
 #pragma opt_loop_invariants on
 /* Combine the genus bits of every action in the target selection; the result is kept to sixteen bits. */
 // FUN_001D8DF0
-u32 btlEffectCollectGenusMask(int selection)
+u32 btlEffectCollectGenusMask(struct BtlTargetSelection * selection)
 {
   u32 result;
   u16 count;
@@ -421,7 +423,6 @@ extern s32 btlAICommandCollectSkillCandidates();
 extern s32 btlAICommandCollectCommandsOfType();
 extern u32 datCalcRandomBelow(u32 limit);
 extern void btlUnitInitChild(u8 *unit, u64 characterId);
-extern void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode);
 extern void *D_00609CE0[];
 /* Decode the packed condition argument and invoke its table predicate, returning the predicate result to the script. */
 // FUN_001E6B90
@@ -618,7 +619,7 @@ s32 btlAICommandScriptSpawnChild(void) {
     childKey = scrGetParamInt(0);
     actionCode = scrGetParamInt(1);
     btlUnitInitChild((u8 *)((BtlAction *)action)->unit, childKey);
-    btlAICommandSetActionCode(action, action + 0x38, actionCode & 0xFFFF);
+    btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + 0x38), actionCode & 0xFFFF);
     return 1;
 }
 

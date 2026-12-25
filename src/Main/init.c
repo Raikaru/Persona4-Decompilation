@@ -32,7 +32,7 @@ extern void datEntryTableUseBuiltin(void);
 extern s32 calendarStartTasks(s32);
 extern void loadingSpinnerRequestShow(void);
 extern void loadingSpinnerRequestHide(void);
-extern s32 hsndSlotIsStarting();
+extern u32 hsndSlotIsStarting(s32 slotIndex);
 
 extern void datInitDefaultGameState(void);
 extern void (*jtbl_008873EC[])(void *);
@@ -143,7 +143,7 @@ s32 initBootChainStep(u8 *task)
     state = ((InitBootChainWork *)work)->state;
     switch (state) {
     case 0:
-        if ((hsndSlotIsStarting(0, pairsRemaining, copiedCallbacks, sourceCallbacks) != 0) && (hsndSlotIsStarting(1) != 0)) {
+        if ((hsndSlotIsStarting(0) != 0) && (hsndSlotIsStarting(1) != 0)) {
             ((InitBootChainWork *)work)->stepIndex = 0;
             ((InitBootChainWork *)work)->state = 1;
             loadingSpinnerRequestShow();

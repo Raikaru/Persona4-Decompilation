@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **531 C files and 178 headers** relative to unchanged
+The review stack changes **556 C files and 210 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -461,6 +461,11 @@ Do not copy layout, typedef or ABI assumptions merely to remove a warning.
 
 ### Additional evidence-backed data, battle and middleware interfaces
 
+The [531-C-file, 178-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/aed578d0d18a453f299798cf0efd2b691835c1ab)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51733613273),
+with both retail hashes, all 8,104 placements, 6,860 exact first-party
+matches and the unchanged literal eligible list.
+
 This pass shares actual model and attached-child owner pointers,
 screen-color four-byte reads, tree flush and track-path parameters,
 full-matrix pitch queries, Tn table and stream texture contracts,
@@ -490,6 +495,45 @@ owner or increased disagreement count was introduced compared with
 either December 22 or the prior checkpoint. The separate first-party
 lexical H011 count is 1,240, with zero errors. These measures identify
 where further evidence is needed; they do not establish P3FES parity.
+
+### Model, lifetime, UI and data owner continuation
+
+Additional source corrections align matrix roll, model/effect lifetime
+and track owners, scalar animation keys, true field/list/material
+contracts, TLP descriptors, audio transition and resource state,
+actual AI work and battle packet factories, target projection and
+genus selection, font/list lifetimes and message slots, tween results,
+calendar and CMM names, and script data setters. One duplicate material
+query header is removed after consolidating its declarations and
+consumers; one unused stale declaration in an unmarked promoted file
+is removed rather than raising a per-file advisory allowance. Target
+proof retains the previous angle-first VU caller, legacy narrow scene
+resource/audio/date/experience cases and RandomBelow variants where
+instruction bytes or relocation metadata differed.
+
+Full control and candidate checks cover 196 active affected default-
+compiler translation units and all 3,648 first-party functions match.
+The complete matching metadata agrees except 23 compiler-local label
+renumberings with unchanged relocation targets. All 33,828 direct
+relocations resolve correctly on each side, zero unknown or wrong.
+Local public source-quality and test checks pass. The protected retail
+image build remains required. The narrow existing plausibility audit
+reports zero literal-offset or equivalent-layout cast sites, but 15
+erased-callback cast review sites remain; the bound is not a general
+source correctness proof. The bounded RenderWare slot census continues
+to show zero straightforward raw direct or raw depth uses (145 and
+31 respectively at December 22); raw declaration/address transports
+are not counted as direct calls.
+
+Compared to December 22, the same 707 parsed/preprocessed units now
+contain 782 conflicting owner names and 1,002 disagreeing declaration
+sites, down from 1,083/2,626 (1,624 fewer sites, or 61.8%). No new
+owner disagreements and no increases in surviving owner counts were
+introduced relative to either earlier checkpoint. The separate lexical
+H011 count is 1,131 and there are zero errors. Most remaining owner
+groups now have one or two sites, and the larger groups include several
+concretely measured compiler-sensitive cases. Avoid claiming parity
+from these counts or changing unproved ABI cases to satisfy a parser.
 
 ## What runs automatically
 

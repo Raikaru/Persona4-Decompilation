@@ -1,3 +1,5 @@
+#include "btl_target_projection_internal.h"
+#include "btl_ai_action_code_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "scr_ai_state_api.h"
 #include "btl_target_yaw_internal.h"
@@ -45,7 +47,6 @@ extern u8 *btlTargetCreateSimplePacket(s32, s64); /* lint: allow H011 -- raw s64
 extern s64 scrGetParamInt(); /* lint: allow H011 -- raw s64 call result feeds s64 temporaries, as in code1_001e */
 extern s32 scrGetParamIntS32(s32 index);
 extern s64 btlPacketEnqueue(u8 *, u32);
-extern void btlAICommandSetActionCode(u8 *, u8 *, u16);
 extern s32 btlAICommandPickTableAction(u8 *); /* lint: allow H011 -- s32 view of the u8 definition, as in code1_001e; the u8 view changes the caller's extension */
 extern u8 *btlAISelectWeightedEntry(u8 *, u32);
 extern void *D_00609CE0[];
@@ -110,7 +111,7 @@ s32 btlTargetAIPickAction(void) {
 
     action = scrGetAiState();
     entry = btlAISelectWeightedEntry(action, (u32)btlAICommandPickTableAction(action) & 0xFFFF);
-    btlAICommandSetActionCode(action, action + 0x38, ((BtlAiWeightedCommand *)entry)->command);
+    btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + 0x38), ((BtlAiWeightedCommand *)entry)->command);
     targetCondition = (s32)(((BtlAiWeightedCommand *)entry)->targetCondition);
     index = ((u32)targetCondition & 0xFF000000) >> 24;
     callback = *(s32 (**)(u8 *, s64))((u8 *)D_00609CE0 + index * 8);
@@ -303,7 +304,7 @@ f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection)
 
 // FUN_001EC4A0
 /* Project through the active camera; reject clipped depth and the expanded screen rectangle. */
-s32 btlTargetFindInRange(s32 position, u8 *output)
+s32 btlTargetFindInRange(const struct RwV3d * position, f32 * output)
 {
     extern void func_003e42a0();
     f32 cameraPosition[3];

@@ -1,3 +1,5 @@
+#include "btl_ui_scale_api.h"
+#include "btl_target_projection_internal.h"
 #include "rw_game_device_internal.h"
 
 #include "btl_skill_target_internal.h"
@@ -47,7 +49,6 @@ extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
 extern void btlUiSetRect(s32 *work, f32 x, f32 y, f32 width, f32 height);
 extern void btlUiSetRenderStates(void);
 extern void btlUiSetTileOffset(u8 *work, s16 x, s32 y, f32 factor);
-extern void btlUiSetScale(u8 *work, f32 x, f32 y);
 extern void btlUiSetFactorXY(u8 *work, f32 x, f32 y);
 typedef struct BattleRenderDispatch {
     void (*setState)(u32 state, u32 value);
@@ -112,7 +113,6 @@ typedef struct BtlPanelGaugeState {
 void btlSelectionDispatchTargetMode(s32 mode, u8 *row, u8 *unit)
 {
     extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
-    extern s32 btlTargetFindInRange(f32 *position, f32 *output);
     extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
     extern void btlPanelCursorDrawA(s32 task, u8 *cursor, u8 *panel, f32 *position);
     extern void btlPanelCursorDrawB(s32 task, u8 *cursor, u8 *panel, f32 *position);
@@ -154,7 +154,7 @@ flag_clear:
     ((BtlUnit *)(unit))->portrait.flags &= ~0x200;
 flags_done:
     btlUnitGetAttachedSphereCenter(unit, (f32 *)work.vector);
-    if (btlTargetFindInRange((f32 *)work.vector, (f32 *)work.value) != 0) {
+    if (btlTargetFindInRange((const struct RwV3d *)((f32 *)work.vector), (f32 *)work.value) != 0) {
         btlUiSetOrigin(drawWork, 0.0f, 0.0f);
         drawMode = ((BtlSelectionRow *)row)->drawMode;
         switch (drawMode) {

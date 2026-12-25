@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "scr_param_int_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
@@ -136,7 +137,6 @@ void itfMesObjectFree(u8 *window);
 s32 itfMesRecordIsValid(u8 *record);
 u8 *itfMesObjectCreate(u8 *record);
 extern u8 DAT_008817E0_abs[];
-s32 frFontListKeepOrRelease(s32 list);
 void itfMesWindowSendRelease(s32 handle);
 void itfMesWindowClearObject(u8 *window, s32 clearLabel);
 void frFontMoveListTo(s32 list, s32 x, s32 y);

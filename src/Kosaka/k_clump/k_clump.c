@@ -3,7 +3,6 @@
 #include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
-#include "Kosaka/k_clump_material_query_internal.h"
 #include "rw_object_internal.h"
 #include "rw_texture_internal.h"
 #include "rw_atomic_layout_internal.h"

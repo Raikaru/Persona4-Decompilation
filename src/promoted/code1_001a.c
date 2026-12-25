@@ -102,7 +102,6 @@ extern u8 *btlUnitCreateColorPacket(u8 *arg0, u32 arg1, s16 arg2, s16 arg3, u8 a
 extern u8 *btlUnitCreateShowPacket(u8 *arg0);
 extern u8 *btlUnitCreateHidePacket(u8 *arg0);
 extern u16 btlSelectionGetTargetMark(s32 task);
-extern u32 btlEffectCollectGenusMask(s32 formation);
 extern void btlSelectionResetUnitFlags(s32 arg0);
 extern u32 btlSelectionGetFormationEntryAlt(s32 task);
 extern u32 btlSelectionGetFormationEntry(s32 task);

@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "comu_data_list_internal.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
@@ -41,7 +42,6 @@ extern s32 iGpffffb57c;
 extern s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 extern s32 itfMesWindowQueueEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex, u8 *queue);
 extern u32 datEntryGetFlags(s16 itemId);
-extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
 
 extern char D_0063F340[];
@@ -335,7 +335,7 @@ loop_done:
         if (owner == NULL) {
             ((FclAssistSlot *)slot)->index = slotIndex;
             list = (u8 *)managerFields->pending;
-            newNode = nmListAppendNode(list, ((FclAssistList *)list)->count + 1, 0);
+            newNode = nmListAppendNode((u8 *)(list), (u8 *)(((FclAssistList *)list)->count + 1), 0);
             if (newNode == NULL) kAssertFail(&D_007488E8, 0x52);
             ((FclAssistNode *)newNode)->data = slot;
             return 1;

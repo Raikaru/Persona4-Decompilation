@@ -1,4 +1,5 @@
 
+#include "tlp_owner_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"
@@ -9,7 +10,6 @@
 #include "effect_vu0_internal.h"
 #include "mdl_effect_drawable_internal.h"
 extern void mdlEffectReleaseTrackInstance(s32 instance);
-extern void TlpRelease(s32 work);
 extern void (*jtbl_008873EC[])(void *);
 /* Release optional TLP and track resources, geometry and the screen-sprite allocation. */
 // FUN_004B18E0
@@ -20,7 +20,7 @@ void mdlEffectScreenSpriteRelease(u8 *sprite)
 
     handle = ((MdlEffectScreenSprite *)sprite)->tlp;
     if (handle != 0) {
-        TlpRelease(handle);
+        TlpRelease((TLP *)handle);
     }
     handle = ((MdlEffectScreenSprite *)sprite)->tracks;
     if (handle != 0) {

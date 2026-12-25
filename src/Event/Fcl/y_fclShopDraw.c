@@ -1,3 +1,6 @@
+#include "fcl_sprite_tween_api.h"
+#include "fcl_clamp_api.h"
+#include "nm_message_slot_api.h"
 #include "sdk_sprite_request_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_sprite_release_api.h"
@@ -23,6 +26,7 @@
 #include "fcl_draw_task.h"
 /* Original translation unit y_fclShopDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_persona_name_internal.h"
 #include "fcl_shop_object_api.h"
 #include "g_data_internal.h"
 #include "fcl_item_gate_internal.h"
@@ -138,13 +142,11 @@ extern u8 D_0063FB50[];
 
 s32 fclShopStateUpdate(u8 *task);
 void fclMiscInitRenderStates(void);
-s32 datPersonaNamePart1(s16);
 void datClampUnitHpSp(s32);
 
 
 s32 fclShopItemPanelUpdate(u8 *task);
 void memcpy(void *, s32, s32);
-s32 fclSpriteUpdateTweens(void *);
 
 
 /* measured: the second parameter is u8 so retail loads the byte argument after the constant, in
@@ -168,7 +170,6 @@ f32 sdkSpriteScaledHeight(u8 *);
 void sdkSpriteFreeNode(void *);
 
 void yListDestroy(void);
-s64 nmMesWindowAcquire(void *);
 void nmMesWindowSetSlotString(s8, s32, void *);
 s32 nmMesWindowShowSlotRecord(s8, s32);
 void nmMesWindowSetSlotParam(s32, s32);
@@ -209,8 +210,6 @@ void fclShopSlideIndicator(void *, s8);
 void fclShopDrawSwingCursor(void *);
 s32 yListCount(void);
 s32 yListLastIndex(void);
-s32 fclAddClamped(s32, s32, s32, s32, s8);
-s32 fclSubClamped(s32, s32, s32, s32, s8);
 s16 yListStepIndex(s16, s16, s16, s16, s16);
 void yListAdvanceCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 void yListRetreatCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
@@ -288,7 +287,6 @@ s32 fclShopStateUpdate(u8 *task)
     extern s32 nmMesWindowShowSlotRecordStyle1(s64, s32);
     extern s32 nmMesWindowGetSlotState(s8);
     extern s32 nmMesWindowDestroySlot(s64 slotIndex);
-    extern s32 nmMesWindowSlotStatus(s32 slotIndex);
     extern void nmMesWindowStepSlotRelease(s32);
     extern void yListCreate(s32, s32, s32, s32);
     extern s32 yListAuxValueAtFor(void *, s32);
@@ -6535,7 +6533,7 @@ void fclShopDrawItemText(void *task, s8 unitId, Vec2f position, void *color) {
 s32 fclShopItemPanelUpdate(u8 *task) {
     FclShopItemPanel *work = (FclShopItemPanel*)((struct KwlnTask *)task)->work;
 
-    memcpy((u8 *)work + 4, fclSpriteUpdateTweens(&work->object.spriteFlags), 0xF0);
+    memcpy((u8 *)work + 4, (s32)fclSpriteUpdateTweens((u8 *)&work->object.spriteFlags), 0xF0);
     if (fclObjTestFlagBit(task, 0) == 1) {
         if (fclObjTestFlagBit(task, 0xD) == 1) {
             void *drawNode = PrimAllocQueueNode();

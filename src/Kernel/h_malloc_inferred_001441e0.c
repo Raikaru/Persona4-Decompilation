@@ -1,3 +1,4 @@
+#include "resrc_list_head_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "calendar_fade_internal.h"
@@ -111,7 +112,6 @@ extern f32 fGpffff8110;
 
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern void resrcMngDestroy(u8 *resManager);
-extern u8 *resrcMngGetListHead(u8 *resManager, s32 resType);
 extern void NpcTable_ReleaseSceneTable(void);
 extern void NpcTable_ReleaseSecondaryTable(void);
 extern void FldHbnFreeEntryTable(void);
@@ -756,7 +756,7 @@ loop_13_test:
         listIndex = 0;
         goto loop_20_test;
 loop_20_body:
-        resource = resrcMngGetListHead(resourceManager, listIndex & 0xFF);
+        resource = (u8 *)resrcMngGetListHead((struct ResrcManager *)(resourceManager), listIndex & 0xFF);
         goto loop_18_test;
 loop_18_body:
         nextResource = (u8 *)((ResrcRecord *)resource)->next;

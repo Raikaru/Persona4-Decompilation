@@ -1,3 +1,4 @@
+#include "btl_packet_enqueue_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"

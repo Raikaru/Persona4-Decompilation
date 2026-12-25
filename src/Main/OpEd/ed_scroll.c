@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "runtime_debug_site_internal.h"
 #include "ed_scroll_hold_internal.h"
@@ -8,7 +9,6 @@
 #include "ed_staff_internal.h"
 #include "ed_scroll_internal.h"
 
-extern void frFontListKeepOrRelease(u32 list);
 
 extern void frFontMoveListTo(u32 list, s32 x, s32 y);
 extern void frFontExSetScale(u32 font, f32 scale);
@@ -317,7 +317,7 @@ void edScrollFreeRecord(u32* record)
     s32 i;
 
     for (i = 0; i < (s32)record[0x21]; i++) {
-        frFontListKeepOrRelease(((EdScrollRecord *)record)->glyphs[i].handle);
+        frFontListKeepOrRelease((s32)(((EdScrollRecord *)record)->glyphs[i].handle));
     }
     record[0] &= ~1u;
 }

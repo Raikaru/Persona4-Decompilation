@@ -57,7 +57,7 @@ extern u8 *D_0076449C;
 extern void func_00440b68(const char* fmt, const char* file, s32 line);
 extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
 extern s32 sdkSndQueueSlotRequest(s32 slotIndex, void* input, u32 inputSize, void* intermediate, u32 intermediateSize, void* output, u32 outputSize);
-extern s32 hsndSlotIsStarting(s32 slotIndex);
+extern u32 hsndSlotIsStarting(s32 slotIndex);
 
 extern u32 strlen(const char* text);
 extern u32 btlSoundLoadStream(u16* work);

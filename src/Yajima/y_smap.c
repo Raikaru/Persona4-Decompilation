@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_filer_request_api.h"
@@ -190,7 +191,6 @@ extern u8 D_00794C30[];
 extern u8 D_00794E10[];
 
 extern void smapUpdateItems(u8 *);
-extern s32 fclAddClamped(s32, s32, s32, s32, s8);
 extern s32 fclSpriteHasDisplayFlags(u8 *);
 extern void fclSpriteSetRecordFlag(u8 *, u32, s8);
 extern s32 mapSymbolEntityCreate(s32, s32);
@@ -322,7 +322,6 @@ static inline s32 smapPrepareRoomReveal(u8 column, u8 row, s32 extent,
                                       s32 cellRowOffset, s32 cellColumnOffset,
                                       s32 *rowSnapshot, s32 *columnSnapshot,
                                       s32 *anchorColumn, s32 *anchorRow) {
-    extern s32 fclSubClamped(s32, s32, s32, s32, s8);
     s32 rowCounter;
     s32 rowStep;
     s32 columnCounter;
@@ -423,7 +422,6 @@ static inline void smapRevealRoomFootprint(u8 column, u8 row, s32 extent,
 /* Visibility rows are packed halfword bitmaps addressed by byte offset, not object fields. */
 // FUN_002AC750
 void smapRevealCell(u8 column, u8 row) {
-    extern s32 fclSubClamped(s32, s32, s32, s32, s8);
     extern s64 smapCellKind(u8);
     s32 savedRoomRow3;
     s32 savedRoomColumn3;

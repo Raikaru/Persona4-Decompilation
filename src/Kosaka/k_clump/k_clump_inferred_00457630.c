@@ -1,3 +1,4 @@
+#include "k_clump_look_at_api.h"
 #include "rw_matrix_optimize_internal.h"
 #include "rw_atomic_layout_internal.h"
 #include "include_asm.h"

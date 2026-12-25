@@ -1,3 +1,4 @@
+#include "dat_calc_random_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
@@ -27,7 +28,6 @@ extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, struct RwV3d
 
 extern u8 *(*jtbl_008873E8[])(s32 arg0, s32 arg1);
 extern void memset(u8 *, s32, s32);
-extern s8 datCalcRandomBelow(s32 limit);
 extern u8 D_00609498[];
 extern f32 D_006094B0[];
 extern f32 D_006094D0[];
@@ -100,7 +100,7 @@ u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 
     ((BtlAttachWork *)result)->target = (u8 *)target;
     ((BtlAttachWork *)result)->flags = flags;
     if ((tableIndex & 0xFFFF) == 1) {
-        ((BtlAttachWork *)result)->level = datCalcRandomBelow(0x64);
+        ((BtlAttachWork *)result)->level = (s8)(datCalcRandomBelow(0x64));
     }
     return result;
 }

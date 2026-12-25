@@ -1,3 +1,4 @@
+#include "field_resource_destroy_internal.h"
 #include "k_clump_texture_list_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -78,7 +79,6 @@ extern s32 func_00427338(s32 fd, void *buf, s32 n);
 extern s32 func_004275a8(s32 fd, void *buf, s32 n);
 extern void func_00426f80(s32 fd);
 extern void func_00428f08(void *a, s32 b);
-extern void FldResource_Destroy(void *resource);
 extern char D_005F61D0[];
 extern char D_005F61F8[];
 extern char D_005F6210[];
@@ -452,7 +452,7 @@ s32 K_TexStripBuildUpdate(u8 *task)
                 work->textureIndex++;
             }
         } else {
-            FldResource_Destroy((void *)work->resource);
+            FldResource_Destroy((u8 *)((void *)work->resource));
             hdr = (s32 *)work->resource;
             hdr = (s32 *)((FldResource *)hdr)->textureNames;
             K_Clump_FreeTextureNameList((u32 *)(void *)((FldResourceTextureNames *)hdr)->names);

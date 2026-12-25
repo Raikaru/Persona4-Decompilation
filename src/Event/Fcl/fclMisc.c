@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "comu_data_list_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Event/Fcl/fclMisc.c */
@@ -32,7 +33,6 @@ extern s32 itfMesWindowInstall(u8 *);
 extern s32 itfMesWindowSetStyle(s32, s32);
 extern void itfMesWindowSetFlagBits(s32, s32);
 extern s32 itfMesWindowBindRecord(s32, s32, s32);
-extern u8 *nmListAllocManager(s32, int (*)(), int (*)(), int (*)());
 
 extern u8 D_0063F398[];
 extern u8 D_00882F30[];

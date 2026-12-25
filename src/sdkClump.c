@@ -42,7 +42,6 @@ extern u8 D_00712518[];
 extern u32 D_00712530[];
 extern u8 D_00712558[];
 extern u8 D_00712568[];
-extern s32 K_Clump_MatUsrDataGetInt(void *material, const char *name);
 extern void memset(void *dst, s32 value, u32 size);
 extern s32 func_003c21e0(void *, s32 (*cb)(s32, void *), void *);
 extern void sdkClumpAddAtomicCategory(u8 *, u32 , u8 *, s32 );
@@ -76,7 +75,7 @@ s32 sdkClumpCollectMaterialFlags(s32 materialAddress, void *materialInfo) {
     s32 categoryRank;
     s32 currentRank;
 
-    category = K_Clump_MatUsrDataGetInt((void *)materialAddress, (const char *)D_00712558);
+    category = K_Clump_MatUsrDataGetInt((const struct RpMaterial *)((void *)materialAddress), (const char *)D_00712558);
     currentRank = 0;
     while (currentRank < 0xA) {
         if (((SdkClumpMaterialInfo *)materialInfo)->category == (s32)D_00712530[currentRank]) {

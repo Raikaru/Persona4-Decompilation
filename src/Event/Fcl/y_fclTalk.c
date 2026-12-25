@@ -17,7 +17,6 @@ extern char D_0064A030[];
 extern char D_0064A050[];
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 
-extern s64 nmMesWindowAcquire(void *message);
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
 extern void *datGetItemNameId(s16);

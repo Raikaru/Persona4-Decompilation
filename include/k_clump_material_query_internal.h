@@ -7,4 +7,7 @@
 struct RpMaterial;
 u32 K_Clump_MatUsrDataHasData(const struct RpMaterial *material, const char *name);
 
+s32 K_Clump_MatUsrDataGetInt(const struct RpMaterial *material, const char *name);
+u32 K_Clump_ClumpHasMatUsrData(void *clump, const char *name);
+
 #endif

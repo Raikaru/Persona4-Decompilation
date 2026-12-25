@@ -16,6 +16,8 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_persona_name_internal.h"
+#include "dat_script_value_internal.h"
 #include "dat_record_queries_internal.h"
 #include "g_data_time_internal.h"
 #include "fcl_item_gate_internal.h"

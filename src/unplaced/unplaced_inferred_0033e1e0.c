@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -43,8 +44,6 @@ extern s32 fclBustupUpdate(u8 *);
 extern void fclBustupDraw(u8 *);
 extern s32 fclPackRgba(u8, u8, u8, u8);
 extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
-extern s32 fclAddClamped(s32 , s32 , s32 , s32 , s8 );
-extern s16 fclSubClamped(s32 , s32 , s32 , s32 , s8 );
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern u8 D_007955C0[];
 /* Unit setting: portrait task code uses propagation throughout. */
@@ -86,7 +85,7 @@ s32 fclBustupUpdate(u8 *task)
             (f32)MEMBER(s16, p, FclBustupWork, frame), (f32)MEMBER(s16, p, FclBustupWork, duration));
         value = ((FclBustupWork *)p)->delay;
         if (value > 0) {
-            MEMBER(s16, p, FclBustupWork, delay) = fclSubClamped(value, 1, 0, 0, 1);
+            MEMBER(s16, p, FclBustupWork, delay) = (s16)fclSubClamped(value, 1, 0, 0, 1);
         } else {
             MEMBER(s16, p, FclBustupWork, frame) = fclAddClamped(
                 MEMBER(s16, p, FclBustupWork, frame), 1, MEMBER(s16, p, FclBustupWork, duration), 0, 1);

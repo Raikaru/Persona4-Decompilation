@@ -1,3 +1,4 @@
+#include "mdl_effect_destroy_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -26,7 +27,6 @@ void mdlEffectUpdate(u8 *object);
 
 extern void (*jtbl_008873EC[])(void *ptr);
 
-void mdlEffectDestroy();
 
 extern char D_005E4FC8[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -130,7 +130,7 @@ void cutinDrawTaskDestroy(u8 *task)
 
     work = (CutinDrawWork *)((struct KwlnTask *)task)->work;
     if (work->effect.handle != 0) {
-        mdlEffectDestroy(work->effect.handle);
+        mdlEffectDestroy((u8 *)(work->effect.handle));
     }
     if (work->directory != 0) {
         H_Cdvd_Destroy((struct HCdvd *)(work->directory));

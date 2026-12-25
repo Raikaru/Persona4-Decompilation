@@ -1,3 +1,4 @@
+#include "btl_ui_scale_api.h"
 #include "dat_calc_max_sp_internal.h"
 #include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
@@ -550,7 +551,6 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
     f32 sinf(f32);
     void btlUiSetRenderStates(void);
     void btlUiSetOrigin(u8 *, f32, f32);
-    void btlUiSetScale(u8 *, f32, f32);
     f32 btlUiSpriteWidth(u8 *, s32, s32);
     u8 *datCalcGetIdRecord(s32);
     s32 btlTargetTestUnitFlag(s32, s32);

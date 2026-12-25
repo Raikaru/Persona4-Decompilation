@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -54,8 +55,6 @@ extern void mtMiscCollectType2Records(u8 *);
 void evtModelQueueMotionAt(u16 resourceId, s32 motion, f32 positionX, f32 positionY,
                    f32 positionZ, f32 angle, s32 flags, u8 *settings)
 {
-    extern u8 *nmListAllocManager();
-    extern u8 *nmListAppendNode();
 extern s32 evtModelUpdateTask(u8 *unusedTask);
 extern void evtModelTaskDestroy(u8 *unusedTask);
 
@@ -123,7 +122,7 @@ extern void evtModelTaskDestroy(u8 *unusedTask);
         data.settingFourth = settingFourth;
     }
     list = *(u8 **)manager;
-    record = nmListAppendNode(list, ((NmlistManager *)list)->list.count + 1, 0x4C);
+    record = nmListAppendNode((u8 *)(list), (u8 *)(((NmlistManager *)list)->list.count + 1), 0x4C);
     manager = ((NmlistNode *)record)->data;
     memcpy(manager, &data, 0x2C);
     ((EvtModelMotionRecord *)manager)->stepAddress =

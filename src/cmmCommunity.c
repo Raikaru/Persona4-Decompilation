@@ -4,6 +4,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit cmmCommunity.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "cmm_record_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "cmm_internal.h"
 
@@ -31,7 +32,6 @@ extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 cmmFindCommunityOfCategory(s32 value);
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
 extern s32 cmmCommunityHasRecord(s32 communityId);
-extern u16 cmmCommunityRecordValue(s32 communityId);
 extern s32 cmmCommunityTestReversed(s32 communityId);
 extern s32 cmmCommunityTestBroken(s32 communityId);
 extern CmmCommunityRecord *cmmCommunityFindRecord(s32 value);

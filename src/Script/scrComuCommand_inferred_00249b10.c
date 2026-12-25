@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "cmm_record_query_internal.h"
 #include "g_data_date_internal.h"
 #include "datScript_internal.h"
 
@@ -13,7 +14,6 @@ extern u8 D_006359C0[];
 extern void cmmCommunityAllocRecord(s32 communityId);
 extern s32 cmmCommunityHasRecord(s32 communityId);
 extern s32 cmmCommunityGetCurrentId(void);
-extern s32 cmmCommunityRecordValue(s32 communityId);
 extern s32 cmmCommunityTryRankUp(s32 communityId);
 extern s32 cmmCommunityCanRankUp(s32 communityId);
 extern s32 cmmCommunityTestReversed(s32 communityId);

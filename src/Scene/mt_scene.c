@@ -1,3 +1,4 @@
+#include "resrc_list_head_internal.h"
 #include "type.h"
 #include "scene_event_internal.h"
 
@@ -7,7 +8,6 @@ typedef struct Resrc Resrc;
 typedef struct ResrcManager ResrcManager;
 extern u8* PTR_DAT_00762ea0;
 extern u8 *iGpffff9db0;
-extern u8 *resrcMngGetListHead(u8 *resManager, s32 resType);
 
 typedef struct MtScene
 {
@@ -84,7 +84,7 @@ u8 *MT_Scene_GetResListHead(s32 resourceType)
     if (resManager == NULL) {
         return NULL;
     }
-    return resrcMngGetListHead(resManager, (u8)(resourceType & 0xFF));
+    return (u8 *)resrcMngGetListHead((struct ResrcManager *)(resManager), (u8)(resourceType & 0xFF));
 }
 /* Count resources of the requested type; out-of-range types contribute nothing. */
 // FUN_00145300

@@ -3,6 +3,7 @@
 #include "list_item_internal.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_persona_name_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "primitive_point_buffer.h"
 #include "scene_event_internal.h"
@@ -15,7 +16,6 @@
 extern u32 frFontGetMode(void);
 extern void frFontLayoutText(u8 *text, u8 *context);
 extern s64 datPersonaNamePart0(s32 unitId);
-extern s64 datPersonaNamePart1(s32 unitId);
 extern s32 sprintf(char *dst, const char *fmt, ...);
 extern void frFontUpdateTextWork(u8 *context);
 extern u8 iGpffffa734;

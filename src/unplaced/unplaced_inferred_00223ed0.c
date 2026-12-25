@@ -1,3 +1,5 @@
+#include "dat_calc_enemy_table_flag_internal.h"
+#include "btl_effect_genus_mask_internal.h"
 #include "kwln_task_query_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
@@ -53,7 +55,6 @@ extern s32 btlUnitMotionClassValue(u8 *, s32);
 extern s32 btlUnitIsUnavailable(u8 *, s32, s32);
 extern void btlCameraWaitMotionFrames(u8 *);
 extern void btlCameraSelectPreset(int);
-extern s32 datCalcEnemyHasTableFlag(u8 *);
 extern void btlCameraFrameTarget(u8 *, f32, f32);
 extern void btlCameraFrameWrapTargetWalk(u8 *, f32, f32);
 extern u16 btlTargetGetUnitIndex(BtlTarget *target);
@@ -317,7 +318,6 @@ void btlCameraSelectSkillPreset(u8 *camera)
     } poses;
     extern s32 datCalcIsGuarding(u16 *unitFlags);
     extern s32 btlCurrentUnitId(void);
-    extern u32 btlEffectCollectGenusMask(s32 selection);
     extern void btlCameraReleaseOcclusion(u8 *camera);
     extern u8 D_00634890[];
     extern u8 D_0063489C[];
@@ -403,7 +403,7 @@ void btlCameraSelectSkillPreset(u8 *camera)
     }
     action = (u8 *)((BtlCamera *)camera)->action;
     skill = ((BtlAction *)action)->unk_6e;
-    targetGroups = btlEffectCollectGenusMask((s32)(action + 0x98)) & 0xFFFF;
+    targetGroups = btlEffectCollectGenusMask((struct BtlTargetSelection *)((s32)(action + 0x98))) & 0xFFFF;
     classification = btlSkillClassifyTargets(MEMBER(u8 *, camera, BtlCamera, action), 0, skill, 0) & 0xFFFF;
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
     targetMask = targetGroups & 0xFFFF;
@@ -814,7 +814,6 @@ void btlCameraFrameUnitPair(u8 *camera)
     u8 *action;
     u8 *actor;
     u8 *base;
-    extern s32 datCalcEnemyHasTableFlag(u8 *unit);
     base = camera;
     ((BtlCameraControl *)(DAT_0076449c + 0xC00))->aimMode = 0;
     action = (u8 *)((BtlCamera *)base)->action;
@@ -830,7 +829,7 @@ void btlCameraFrameUnitPair(u8 *camera)
             ((BtlCameraControl *)(DAT_0076449c + 0xC00))->aimMode = 1;
         }
     } else if ((targetGroups & 0xFFFF & 2) == 0) {
-        if (datCalcEnemyHasTableFlag((u8 *)(s32)((BtlUnit *)actor)->datUnit) != 0) {
+        if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)(s32)((BtlUnit *)actor)->datUnit)) != 0) {
             btlCameraFrameTarget(base, 0.0f, 1.0f);
             return;
         }
@@ -992,7 +991,7 @@ void btlCameraTickTargetWait(u8 *cameraOrMotion)
     self = cameraOrMotion;
     action = (u8 *)((BtlCamera *)self)->action;
     if (action != NULL) {
-        if (datCalcEnemyHasTableFlag((u8 *)((BtlAction *)action)->unit->datUnit) != 0) {
+        if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit)) != 0) {
             if (btlUnitIsUnavailable(MEMBER(u8 *, self, BtlCamera, action), 0, 0) != 0) {
                 btlCameraFrameWrapTargetWalk(self, 0.0f, 0.75f);
             } else {
@@ -1020,14 +1019,13 @@ void btlCameraTickSelectPreset(u8 *camera)
     u32 waitFrames;
     s32 elapsed;
     u8 *action;
-    extern s32 datCalcEnemyHasTableFlag(u8 *unit);
 
     action = (u8 *)((BtlCamera *)camera)->action;
     if ((action != NULL) &&
         (((BtlAction *)action)->unk_6a == 1) &&
         (((BtlCamera *)camera)->presetTarget == (s32)((BtlTarget *)(action + 0x38))->targetedActions[0]) &&
         ((((BtlAction *)action)->unk_1a & 1) != 0)) {
-        if (datCalcEnemyHasTableFlag((u8 *)((BtlAction *)action)->unit->datUnit) == 0) {
+        if (datCalcEnemyHasTableFlag((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit)) == 0) {
             btlCameraSelectPreset((int)camera);
             return;
         }

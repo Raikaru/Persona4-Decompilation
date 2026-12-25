@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -58,7 +59,6 @@ extern void itfMesWindowSetFlagBits(void *handle, u32 flags);
 extern void itfMesWindowClearFlagBits(void *handle, u32 flags);
 extern s32 itfMesWindowGetBodyList(void *handle);
 extern s32 itfMesWindowGetTextList(void *handle);
-extern void frFontMoveListToFloat(void *list, f32 x, f32 y);
 extern void frFontSetListSlot(void *list, s32 slot);
 extern void frFontSetGlyphAux(void *list, s32 palette);
 extern void frFontReplaceGlyphAux(void *list, s32 oldPalette, s32 newPalette);
@@ -718,13 +718,13 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
         void *bodyList;
         void *textList;
         if ((bodyList = (void *)itfMesWindowGetBodyList((void *)window)) != (void *)0) {
-            frFontMoveListToFloat(bodyList, 44.0f, 306.0f);
+            frFontMoveListToFloat((s32)(bodyList), 44.0f, 306.0f);
             frFontSetListSlot(bodyList, 0);
             frFontSetGlyphAux(bodyList, 0);
             frFontSetGlyphColor((s32)(bodyList), 0x1B1B1BFF);
         }
         if ((textList = (void *)itfMesWindowGetTextList((void *)window)) != (void *)0) {
-            frFontMoveListToFloat(textList, 57.0f, 338.0f);
+            frFontMoveListToFloat((s32)(textList), 57.0f, 338.0f);
             frFontSetListSlot(textList, 0);
             frFontReplaceGlyphAux(textList, 0, 0);
         }
@@ -1615,12 +1615,12 @@ s32 msgWinDrawSelection(s32 window, u32 operation)
         break;
     case 8:
         if ((bodyList = (void *)itfMesWindowGetBodyList((void *)window)) != (void *)0) {
-            frFontMoveListToFloat(bodyList, 400.0f, 145.0f);
+            frFontMoveListToFloat((s32)(bodyList), 400.0f, 145.0f);
             frFontSetListSlot(bodyList, 0);
             frFontSetGlyphAux(bodyList, 0);
         }
         if ((textList = (void *)itfMesWindowGetTextList((void *)window)) != (void *)0) {
-            frFontMoveListToFloat(textList, 57.0f, 169.0f);
+            frFontMoveListToFloat((s32)(textList), 57.0f, 169.0f);
             frFontSetListSlot(textList, 0);
             frFontReplaceGlyphAux(textList, 0, 0);
             frFontSetListFlag(textList, 0xFF);
@@ -1939,12 +1939,12 @@ s32 msgWinRunPhase(u8 *window, s32 operation)
         void *textList;
 
         if ((bodyList = (void *)itfMesWindowGetBodyList(window)) != NULL) {
-            frFontMoveListToFloat(bodyList, 10.0f, 90.0f);
+            frFontMoveListToFloat((s32)(bodyList), 10.0f, 90.0f);
             frFontSetListSlot(bodyList, 0);
             frFontSetGlyphAux(bodyList, 2);
         }
         if ((textList = (void *)itfMesWindowGetTextList(window)) != NULL) {
-            frFontMoveListToFloat(textList, 141.0f, 25.0f);
+            frFontMoveListToFloat((s32)(textList), 141.0f, 25.0f);
             frFontSetListSlot(textList, 1);
             frFontReplaceGlyphAux(textList, 0, 0);
             frFontSetListFlag(textList, 0x20);
@@ -2052,12 +2052,12 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
         void *fontList;
         void *textList;
         if ((fontList = (void *)itfMesWindowGetBodyList(window)) != NULL) {
-            frFontMoveListToFloat(fontList, 44.0f, 306.0f);
+            frFontMoveListToFloat((s32)(fontList), 44.0f, 306.0f);
             frFontSetListSlot(fontList, 0);
             frFontSetGlyphAux(fontList, 5);
         }
         if ((textList = (void *)itfMesWindowGetTextList(window)) != NULL) {
-            frFontMoveListToFloat(textList, 650.0f, 0.0f);
+            frFontMoveListToFloat((s32)(textList), 650.0f, 0.0f);
             frFontSetListFlag(textList, 0xFF);
             frFontSetNodeId(textList, 0xFF);
         }
@@ -2118,7 +2118,7 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
             sflDataDrawNarrowRoundedFrame((s32)(-5.0f - (1.0f - progress) * 500.0f), backgroundY, 0.0f, 0x1C0, (rowCount - 4) * 0x1E + 0xB3, 0x1B1811, 0xE5, 1, 0, 0, (void *)D_00796490, 0.0f, 1.0f, 1.0f);
             if ((fontList = (void *)itfMesWindowGetTextList(window)) != NULL) {
                 textWidth = frFontNodeWidth((struct FrFontNode *)(fontList));
-                frFontMoveListToFloat(fontList, (progress * 443.0f - 4.0f) - (float)textWidth, 351.0f);
+                frFontMoveListToFloat((s32)(fontList), (progress * 443.0f - 4.0f) - (float)textWidth, 351.0f);
             }
             if ((textList = (void *)itfMesWindowGetFontList(window)) != NULL) {
                 frFontSetGlyphAux(textList, 0);
@@ -2787,12 +2787,12 @@ s32 msgWinRunPhaseAux(void *window, s32 operation)
         break;
     case 8:
         if ((bodyList = (void *)itfMesWindowGetBodyList(window)) != NULL) {
-            frFontMoveListToFloat(bodyList, 400.0f, 170.0f);
+            frFontMoveListToFloat((s32)(bodyList), 400.0f, 170.0f);
             frFontSetListSlot(bodyList, 0);
             frFontSetGlyphAux(bodyList, 0);
         }
         if ((textList = (void *)itfMesWindowGetTextList(window)) != NULL) {
-            frFontMoveListToFloat(textList, 202.0f, (f32)281);
+            frFontMoveListToFloat((s32)(textList), 202.0f, (f32)281);
             frFontSetListSlot(textList, 0);
             frFontReplaceGlyphAux(textList, 0, 0);
             frFontSetListFlag(textList, 255);

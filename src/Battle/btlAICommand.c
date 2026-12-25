@@ -1,3 +1,6 @@
+#include "dat_calc_buff_status_internal.h"
+#include "btl_ai_action_code_internal.h"
+#include "kwln_task_hierarchy_internal.h"
 #include "dat_calc_clear_buff_level_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_task_query_internal.h"
@@ -19,6 +22,7 @@
 #include "datCalc_unit_internal.h"
 #include "datUnit_internal.h"
 #include "type.h"
+#include "dat_persona_name_internal.h"
 #include "include_asm.h"
 #include "btl_cond_internal.h"
 #include "btl_action_internal.h"
@@ -66,7 +70,6 @@ extern void datCalcClearField18(u32 object);
 extern s32 btlEffectSelectNearestEntry(u32 action, u8 *targets);
 extern u32 btlFormationCurrentEntry(u8 *formation);
 extern s32 datCalcElementBit(s16 element);
-extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
 extern u32 datCalcUnderlyingSkillId(s64 personaSkillId);
 extern u32 *btlEffectFindUnitByIdAndStatus();
 extern u32 datTestBitmapBit(u32 entryIndex, u32 bitIndex);
@@ -77,7 +80,6 @@ extern u32 D_00609600[];
 extern u32 btlActionGetQueueEntry(u16 index);
 extern u32 datCalcRandomBelow(u32 limit);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
-extern void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode);
 
 extern void *D_00609934[];
 extern void *D_00609940[];
@@ -119,9 +121,7 @@ extern void sprintf(u8 *a, u8 *b, u32 c, u8 d);
 extern s32 scrFindPrcdIdxByName(u32 header, u8 *name);
 extern s32 scrStartProcedureIndex(u8 *priority, u32 header, s32 procedureIndex);
 extern void scrSetTaskProc(u32 task, u8 *proc);
-extern s32 datPersonaNamePart1Alt(s32 unitId);
 extern void itfMesWindowSetString(s32 handle, s32 slotIndex, u32 text);
-extern void kwlnTaskAddChild(u8 *parent, u32 child);
 extern u8 D_00609E20[];
 extern u8 *iGpffffb428;
 extern u8 *iGpffffb42c;
@@ -284,10 +284,10 @@ s32 btlAICommandNomalCheck(u8 *formation, s32 index, s32 enabled)
     flags = datCalcElementBit((s16)index);
     if (enabled == 1 && !(flags & 0xE0001)) {
         if (flags & 2) {
-            if (datCalcGetBuffStatus((u8 *)((BtlUnit *)unit)->datUnit, 0x10) > 0)
+            if (datCalcGetBuffStatus((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0x10) > 0)
                 return 0;
         } else if (!(flags & 0x40) &&
-                   datCalcGetBuffStatus((u8 *)((BtlUnit *)unit)->datUnit, 0x11) > 0) {
+                   datCalcGetBuffStatus((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0x11) > 0) {
             return 0;
         }
     }
@@ -1721,7 +1721,7 @@ u32 btlAICommandPickUnitByHpWeight(u8 *action)
 /* measured: retail rebuilds the conditionals in the action-code decoder. */
 #pragma opt_rebuildconditionals on
 // FUN_001DE640
-void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode)
+void btlAICommandSetActionCode(struct BtlAction * action, struct BtlAiCommandWork * work, u16 actionCode)
 {
     u16 kindCode;
 
@@ -1759,7 +1759,7 @@ void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode)
         ((BtlAiCommandWork *)work)->kind = 0xC;
         break;
     case 0x8009:
-        btlAiChooseUsableAttackSkill(action, work);
+        btlAiChooseUsableAttackSkill((u8 *)action, (u8 *)work);
         break;
     case 0x8004:
         actionCode = (u16)(datCalcPickSpecialItem((u8 *)(((BtlAction *)action))->unit->datUnit) & 0xFFFF);
@@ -1892,7 +1892,7 @@ s32 btlAICommandSpawnActionProc(u8 *action, u8 *work, u32 scriptData, u32 proced
         }
         itfMesWindowSetString(procedureContext->messageManager, 0, speakerName);
     }
-    kwlnTaskAddChild((u8 *)((u32)((BtlBattleState *)(iGpffffb3ac))->cutinTaskParent), procedureTask);
+    kwlnTaskAddChild((struct KwlnTask *)((u8 *)((u32)((BtlBattleState *)(iGpffffb3ac))->cutinTaskParent)), (struct KwlnTask *)(procedureTask));
     ((BtlAiCommandWork *)work)->procedureTask = procedureTask;
     return 1;
 }
@@ -1941,7 +1941,7 @@ void btlAICommandSetUnitAction(s32 action, s32 work)
         extern u32 btlAICommandPickTableAction(u8 *);
         actionId = btlAICommandPickTableAction((u8 *)action) & 0xFFFF;
         weightedCommand = (s32)btlAISelectWeightedEntry((u8 *)action, actionId);
-        btlAICommandSetActionCode((u8 *)action, (u8 *)work, ((BtlAiWeightedCommand *)weightedCommand)->command);
+        btlAICommandSetActionCode((struct BtlAction *)((u8 *)action), (struct BtlAiCommandWork *)((u8 *)work), ((BtlAiWeightedCommand *)weightedCommand)->command);
         packedCondition = ((BtlAiWeightedCommand *)weightedCommand)->targetCondition;
         conditionResult = ((s32 (*)(u8 *, u32))D_00609CE0[((packedCondition & 0xff000000) >> 0x18) * 2])((u8 *)action, packedCondition & 0xffffff);
         if (conditionResult == 0) {
@@ -1987,10 +1987,9 @@ u32 btlAICommandTryReleaseProc(s32 work)
 // FUN_001DEF60
 u32 btlAICommandScriptSetDefaultAction(void)
 {
-  extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = (char *)scrGetAiState();
 
-  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8000);
+  btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8000);
   return 1;
 }
 
@@ -2002,11 +2001,11 @@ s32 btlAICommandScriptSetActionParam(void) {
     u8 *action = scrGetAiState();
     s32 actionCode = scrGetParamInt(0);
     if (actionCode == 0)
-        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8000);
+        btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8000);
     else if (actionCode > 0)
-        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), (u16)actionCode);
+        btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), (u16)actionCode);
     else
-        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
+        btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8002);
     return 1;
 }
 
@@ -2021,7 +2020,7 @@ s32 btlAICommandScriptSetSkillAction(void) {
         ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->skill = skillId;
         ((BtlAction *)action)->unk_6e = datCalcUnderlyingSkillId((u16)skillId);
     } else {
-        btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
+        btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8002);
     }
     return 1;
 }
@@ -2030,11 +2029,10 @@ s32 btlAICommandScriptSetSkillAction(void) {
 // FUN_001DF0C0
 u32 btlAICommandScriptSetAction8001(void)
 {
-  extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8001);
+  btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8001);
   return 1;
 }
 
@@ -2043,11 +2041,10 @@ u32 btlAICommandScriptSetAction8001(void)
 // FUN_001DF100
 u32 btlAICommandScriptSetAction8002(void)
 {
-  extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
+  btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8002);
   return 1;
 }
 
@@ -2058,7 +2055,7 @@ u32 btlAICommandScriptSetAction8002(void)
 s32 btlAICommandScriptSetActionSubword(void) {
     u8 *action = scrGetAiState();
     ((u16 *)((BtlAction *)action)->targetBlock.unk_e8)[2] = scrGetParamInt(0);
-    btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8002);
+    btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8002);
     return 1;
 }
 
@@ -2093,11 +2090,10 @@ s32 btlAICommandScriptSetAiPlanWithArg(void) {
 // FUN_001DF2D0
 u32 btlAICommandScriptSetAction8007(void)
 {
-  extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 
   action = (char *)scrGetAiState();
-  btlAICommandSetActionCode(action, action + MEMBER_OFFSET(BtlAction, targets), 0x8007);
+  btlAICommandSetActionCode((struct BtlAction *)(action), (struct BtlAiCommandWork *)(action + MEMBER_OFFSET(BtlAction, targets)), 0x8007);
   return 1;
 }
 

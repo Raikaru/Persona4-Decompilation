@@ -1,3 +1,4 @@
+#include "eff_axis_angle_api.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"
@@ -48,7 +49,6 @@ extern f32 fGpffff8044;
 
 extern void (*jtbl_008873EC[])(void *);
 
-extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
 extern void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 *previousPosition);
 extern void mdlEffectUpdateParticleTrail(u8 *emitter, u8 *particle);
 extern void EffMotionEmitterUpdate(u8 *emitterData);
@@ -111,7 +111,7 @@ void EffBezierEmitterUpdate(u8 *emitterData)
     } BezierParticleWork;
     extern f32 cosf(f32 emitterData);
     extern f32 sinf(f32 emitterData);
-    extern void effMiscAxisAngleVU(void *axis, f32 angle);
+
     extern void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 *previousPosition);
     extern void memcpy(void *dst, void *src, u32 size);
     extern void mdlEffectUpdateParticleTrail(u8 *emitter, u8 *particle);
@@ -349,7 +349,7 @@ skip_clear:
         c = two * (b - half);
         rotationDegrees = (f32)((MdlEffectBezierParameters *)parameters)->rotationSpan * c;
         scaledValue = half * rotationDegrees;
-        effMiscAxisAngleVU(axis, degreeScale * scaledValue);
+        effMiscAxisAngleVU((const struct RwV3d *)(axis), degreeScale * scaledValue);
     }
     {
         angle = ((MdlEffectBezierParameters *)parameters)->firstVariation;
@@ -483,7 +483,7 @@ skip_clear:
         __asm__ volatile("lqc2 $vf10, 0(%0)" : : "r"(prerollPosition), "m"(*(u_long128 *)prerollPosition) : "$vf10", "memory");
         if (zero != rotationDistance) {
             __asm__ volatile("sqc2 $vf10, 0(%0)" : "=m"(*(u_long128 *)direction) : "r"(direction) : "$vf10", "memory");
-            effMiscAxisAngleVU(axis, rotationDistance);
+            effMiscAxisAngleVU((const struct RwV3d *)(axis), rotationDistance);
             __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(axis), "m"(*(u_long128 *)axis) : "$vf11", "memory");
             __asm__ volatile("qmtc2.ni %0, $vf2" : : "r"(state->length.value * angle) : "$vf2", "memory");
             __asm__ volatile("vmulx.xyzw $vf11, $vf11, $vf2x \n" : : : "$vf11", "$vf2", "memory");
@@ -582,7 +582,7 @@ else_branch:
         __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(controlVector), "m"(*(u_long128 *)controlVector) : "$vf11", "memory");
         __asm__ volatile("vsub.xyzw $vf10, $vf10, $vf11 \n vmul.xyz $vf2, $vf10, $vf10 \n vmulax.w $ACC, $vf0, $vf2x \n vmadday.w $ACC, $vf0, $vf2y \n vmaddz.w $vf2, $vf0, $vf2z \n vrsqrt $Q, $vf0w, $vf2w \n vwaitq \n vmulq.xyz $vf10, $vf10, $Q \n" : : : "$vf2", "$vf10", "$vf11", "ACC", "Q", "memory");
         __asm__ volatile("sqc2 $vf10, 0(%0)" : : "r"(axis) : "memory");
-        effMiscAxisAngleVU(axis, spinDistance);
+        effMiscAxisAngleVU((const struct RwV3d *)(axis), spinDistance);
         __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(axis), "m"(*(u_long128 *)axis) : "$vf11", "memory");
         __asm__ volatile("qmtc2.ni %0, $vf2" : : "r"(state->length.value * angle) : "$vf2", "memory");
         __asm__ volatile("vmulx.xyzw $vf11, $vf11, $vf2x \n" : : : "$vf11", "$vf2", "memory");

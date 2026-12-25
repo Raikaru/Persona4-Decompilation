@@ -1,3 +1,4 @@
+#include "mdl_effect_scalar_sample_api.h"
 #include "sdk_ot_append_api.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
@@ -79,7 +80,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
     MdlEffectScreenSprite *spriteGeometryOwner;
 
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-    extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
+
     extern void mdlEffectWrapTrackFrames(s32 instance, u32 frame);
     extern void mdlEffectEvalSubPose(s32 instance, f32 *output);
     extern void TlpSelectFrame(void *work, u32 index, f32 *out);

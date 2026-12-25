@@ -23,7 +23,6 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
-extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
 extern u8 D_00638FC0[];
 extern u8 D_0063B070[];
 
@@ -104,7 +103,6 @@ s32 cldDungeonInStart(s32 parentTask) {
 extern void PrimDrawContour(f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 sdkSpriteDrawNow(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32);
 
-extern u8 *nmListAppendNode(u8 *, u8 *, s32);
 extern void kAssertFail(const void *, s32);
 extern void *memcpy(void *, const void *, u32);
 extern void cldShapeListDraw(u8 **);

@@ -1,3 +1,5 @@
+#include "btl_unit_anim_packet_internal.h"
+#include "kwln_task_hierarchy_internal.h"
 #include "dat_calc_clear_buff_level_internal.h"
 #include "btl_formation_release_internal.h"
 #include "g_data_internal.h"
@@ -20,6 +22,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_persona_name_internal.h"
 #include "btl_skill_internal.h"
 #include "btl_cond_internal.h"
 #include "effect_instance_internal.h"
@@ -181,16 +184,13 @@ extern void btlFormationCopyRecord(int destination, u32 source);
 extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
 extern void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
-extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mode, s32 speed);
 extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
 extern u8 D_006354B0[];
 extern u8 *iGpffffb444;
 extern u8 *iGpffffb3ac; /* active battle state, GP-relative alias */
 extern u8 *scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
 extern void scrSetTaskProc(u8 *task, u8 *proc);
-extern u8 *datPersonaNamePart1Alt(s16 unitId);
 extern void itfMesWindowSetString(u8 *handle, s32 slotIndex, u8 *text);
-extern void kwlnTaskAddChild(u8 *parent, u8 *child);
 extern u8 D_00629750[], D_00629EA0[], D_0062CA80[], D_0062D1D0[];
 extern u8 D_0062E7C0[], D_0062EF10[], D_0062F660[], D_0062FDB0[];
 extern u8 D_00630500[], D_00630C50[], D_006313A0[], D_00631AF0[];
@@ -278,7 +278,7 @@ void btlActionRunFormationSequence(u8 *action)
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 1);
 
-    packet = btlUnitCreateAnimPacket(actor,  0x13,  0,  1.0f,  2);
+    packet = (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)(actor),  (s16)(0x13),  (u16)(0),  1.0f,  (u16)(2)));
     ((BtlPacket *)packet)->dependencyKind = 4;
     ((BtlPacket *)packet)->dependencyUID = MEMBER(u64, anchor, BtlPacket, uid);
     ((BtlPacket *)packet)->delay = 2;
@@ -580,14 +580,14 @@ changed:
         if (((BtlUnit *)unit)->genus == 0) {
             itfMesWindowSetString(
                 MEMBER(u8 *, state, ScrScriptWork, messageWindow), 0,
-                datPersonaNamePart1Alt((s16)((BtlUnit *)unit)->charId));
+                (u8 *)datPersonaNamePart1Alt((s16)((BtlUnit *)unit)->charId));
         } else {
             itfMesWindowSetString(
                 (u8*)((ScrScriptWork *)state)->messageWindow, 0,
                 iGpffffb444 + (u16)(((BtlUnit *)unit)->charId) * 0x15);
         }
     }
-    kwlnTaskAddChild((u8*)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent, handle);
+    kwlnTaskAddChild((struct KwlnTask *)((u8*)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent), (struct KwlnTask *)(handle));
     ((BtlBattleState *)iGpffffb3ac)->boss.statusTask = handle;
     ((BtlBattleState *)iGpffffb3ac)->boss.statusSlot = slotIndex;
     *(s32 *)&((BtlBattleState *)(&((u8 *)(((u32)slotIndex & 0xFFFF) * 4))
@@ -2087,7 +2087,7 @@ firstActionBody:
                                             (void *)&result, 1, 1),
                         1);
                     btlPacketEnqueue(
-                        btlUnitCreateAnimPacket(firstUnit,  2,  0,  1.0f,  0),
+                        (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)(firstUnit),  (s16)(2),  (u16)(0),  1.0f,  (u16)(0))),
                         1);
                 }
             }
@@ -2121,7 +2121,7 @@ secondActionBody:
                                             (void *)&result, 1, 1),
                         1);
                     btlPacketEnqueue(
-                        btlUnitCreateAnimPacket(secondUnit,  2,  0,  1.0f,  0),
+                        (u8 *)(btlUnitCreateAnimPacket((struct BtlUnit *)(secondUnit),  (s16)(2),  (u16)(0),  1.0f,  (u16)(0))),
                         1);
                 }
             }

@@ -1,3 +1,4 @@
+#include "mdl_effect_track_create_api.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"

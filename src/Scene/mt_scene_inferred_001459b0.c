@@ -1,3 +1,5 @@
+#include "field_resource_destroy_internal.h"
+#include "mdl_effect_destroy_api.h"
 #include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "kwln_task_destroy_internal.h"
@@ -115,7 +117,6 @@ extern void Vpad_BuildRotatedQuad(u8 *vertices, const u8 *translation, f32 width
 extern u8 *func_003e0f80(void);
 extern void memcpy(void *dest, const void *src, s32 size);
 extern void resrcMngDestroyRes();
-extern void FldResource_Destroy(void *resource);
 extern void MT_Scene_SpawnIconTask(void *effectHandle);
 extern void func_003bbb60(s32);
 extern void func_003e0f40(s32);
@@ -132,7 +133,7 @@ extern u8 D_005EF870[];
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
-extern void mdlEffectDestroy(s32 model);
+
 
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
@@ -730,7 +731,7 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
                 slotHandleAddr = (void **)slotAddr;
                 slotHandle = *slotHandleAddr;
                 if (slotHandle != NULL) {
-                    mdlEffectDestroy((s32)slotHandle);
+                    mdlEffectDestroy((u8 *)((s32)slotHandle));
                     *slotHandleAddr = NULL;
                 }
                 slotValue += 1;
@@ -770,7 +771,7 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
                 slotHandleAddr = (void **)slotAddrB;
                 slotHandleB = *slotHandleAddr;
                 if (slotHandleB != NULL) {
-                    mdlEffectDestroy((s32)slotHandleB);
+                    mdlEffectDestroy((u8 *)((s32)slotHandleB));
                     *slotHandleAddr = NULL;
                 }
                 slotIndex += 1;
@@ -811,7 +812,7 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
         case RESRC_TYPE_11:
             handle144Case11 = resourceRecord->slotHandle[1];
             if (handle144Case11 != NULL) {
-                mdlEffectDestroy((s32)handle144Case11);
+                mdlEffectDestroy((u8 *)((s32)handle144Case11));
                 resourceRecord->slotHandle[1] = NULL;
                 func_00440b68(&D_005EF8F0, resourceRecord);
             }
@@ -819,7 +820,7 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
         case RESRC_TYPE_FLD:
             value1A0 = resourceRecord->handle1A0;
             if (value1A0 != 0) {
-                FldResource_Destroy((void *)value1A0);
+                FldResource_Destroy((u8 *)((void *)value1A0));
                 resourceRecord->handle1A0 = 0;
                 func_00440b68(&D_005EF910, resourceRecord);
             }

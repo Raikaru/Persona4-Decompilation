@@ -1,3 +1,4 @@
+#include "btl_ui_scale_api.h"
 #include "eff_screen_color_api.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -105,7 +106,6 @@ extern s32 btlShuffleTaskIsLoading(KwlnTask *task);
 extern void btlShuffleTaskRequestCancel(u8 *object);
 extern void btlResultSimpleSetupEntries(u8 *object);
 extern void btlShuffleDrawSweep(s32 unusedTask, s32 *frameState);
-extern void btlUiSetScale(void *work, f32 x, f32 y);
 extern void btlGaugeDrawSegment(s32 task, u8 *gauge, f32 x, f32 y, f32 fill);
 extern s32 datCalcMaxHp(s32 unit);
 extern f32 fGpffff8498;
@@ -516,15 +516,15 @@ void btlGaugeDrawSegment(s32 task, u8 *gauge, f32 x, f32 y, f32 fill)
     }
     if (amount != 0.0f) {
         y = (1.0f - amount) * 5.5f + y + 0.0f;
-        btlUiSetScale(context, 1.0f, amount);
+        btlUiSetScale((u8 *)(context), 1.0f, amount);
         btlUiDrawSpriteFaded(context, 10, 0, x, y, 0x19, 0x19, 0x19, 0xFF);
         if (!(fill <= fGpffff849c)) {
-            btlUiSetScale(context, fill, amount);
+            btlUiSetScale((u8 *)(context), fill, amount);
             btlUiDrawSpriteFaded(context, 10, 1,
                           (1.0f - fill) * 5.0f + x + 0.0f,
                           y, 0xFF, 0xFF, 0x51, 0xFF);
         }
-        btlUiSetScale(context, 1.0f, 1.0f);
+        btlUiSetScale((u8 *)(context), 1.0f, 1.0f);
     }
 }
 

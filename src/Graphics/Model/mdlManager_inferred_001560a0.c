@@ -1,3 +1,5 @@
+#include "k_clump_material_query_internal.h"
+#include "field_resource_destroy_internal.h"
 #include "k_draw_yaw_internal.h"
 #include "model_clump_color_api.h"
 #include "model_prepare_internal.h"
@@ -197,7 +199,6 @@ extern s32 D_007E8060[];
 extern u8 *iGpffff9db0;
 extern s32 FldMap_IsCurrentInBandA();
 extern s32 FldMap_IsCurrentInBandB(void);
-extern void FldResource_Destroy(s32 resource);
 extern s32 FldRc_FileLoadIsReady();
 extern void kAssertFail();
 extern void memcpy();
@@ -231,7 +232,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
 extern s32 *MT_Scene_GetFrameState(void);
 
-extern s32 K_Clump_ClumpHasMatUsrData(s32 clump, const void *name);
 extern u8 D_005F0690[];
 extern u8 D_005F06A0[];
 extern s32 FldFrameTask_GetTileX(s32 task);
@@ -2177,7 +2177,7 @@ loop_14_body:
     resourceSlot = (s32 *)((u8 *)D_007E8060 + resourceOffset);
     resource = *resourceSlot;
     if (resource != 0) {
-        FldResource_Destroy(resource);
+        FldResource_Destroy((u8 *)(resource));
         *resourceSlot = 0;
         ((FieldSceneState *)(iGpffff9db0 + resourceOffset))->templates[0].signedAddress = 0;
     }
@@ -2248,7 +2248,7 @@ void FldStepAdvance(s32 stepDelta)
             while (index < 0x10) {
                 entry = &D_007E8060[index];
                 if (*entry != 0) {
-                    FldResource_Destroy(*entry);
+                    FldResource_Destroy((u8 *)(*entry));
                     *entry = 0;
                 }
                 index += 1;
@@ -2909,13 +2909,13 @@ body:
             }
             if (flag == 1) {
                 if (K_Clump_ClumpHasMatUsrData(
-                        (s32)mdlGetClump((void *)(modelResource->modelAddress)),
-                        D_005F0690) != 0) {
+                        (void *)((s32)mdlGetClump((void *)(modelResource->modelAddress))),
+                        (const char *)(D_005F0690)) != 0) {
                     mdlDispatchAnimIfPresent((u8*)modelResource->modelAddress, 0, 2, 0, 0);
                 }
                 if (K_Clump_ClumpHasMatUsrData(
-                        (s32)mdlGetClump((void *)(modelResource->modelAddress)),
-                        D_005F06A0) != 0) {
+                        (void *)((s32)mdlGetClump((void *)(modelResource->modelAddress))),
+                        (const char *)(D_005F06A0)) != 0) {
                     ((SceneFieldModelResource *)entry)->unk150 = 0;
                 }
             }

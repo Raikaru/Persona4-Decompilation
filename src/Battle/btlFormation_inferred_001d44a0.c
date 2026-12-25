@@ -1,3 +1,4 @@
+#include "mdl_model_matrix_update_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "model_battle_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -17,7 +18,7 @@ extern u8 *D_0076449C;
 extern u32 iGpffffb3b8;
 
 extern s32 mdlComputeIndexedAttachMatrix();
-extern void mdlUpdateModelMatrix(u8 *model);
+
 extern void mdlPrepareItemSlots(u8 *model);
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
 extern u8 D_005DC7D0[];
@@ -290,7 +291,7 @@ void btlFormationApplyModelMatrix(u8 *work, u8 *unit, u8 *attachment, f32 *posit
         if (attachedModel == NULL) {
             attachedModel = model;
         }
-        mdlUpdateModelMatrix(attachedModel);
+        mdlUpdateModelMatrix((struct Model *)(attachedModel));
         mdlPrepareItemSlots(attachedModel);
         if (mdlComputeIndexedAttachMatrix(attachedModel, ((BtlAttachMode *)attachmentMode)->matrixIndex, &frame.value70) == 0) {
             frame.value60 = ((BtlAttachWork *)work)->scale.x * ((BtlAttachWork *)work)->size;
@@ -336,7 +337,7 @@ void btlFormationApplyModelMatrixAlt(u8 *work, u8 *unit, u8 *attachment, f32 *po
         if (attachedModel == NULL) {
             attachedModel = model;
         }
-        mdlUpdateModelMatrix(attachedModel);
+        mdlUpdateModelMatrix((struct Model *)(attachedModel));
         mdlPrepareItemSlots(attachedModel);
         if (mdlComputeIndexedAttachMatrix(attachedModel, ((BtlAttachMode *)attachmentMode)->matrixIndex, &frame.value70) == 0) {
             frame.value60 = ((BtlAttachWork *)work)->scale.x * ((BtlAttachWork *)work)->size;

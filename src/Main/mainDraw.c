@@ -1,3 +1,4 @@
+#include "kwln_color_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_render_state_internal.h"
@@ -31,7 +32,6 @@ extern void func_003e8110(s32 camera);
 extern s32 func_003e8120(s32 camera);
 extern void RwCameraClear(s32, s32, s32);
 extern s32 kwlnGetCamera(void);
-extern s32 kwlnGetColorRgb(void);
 extern void H_Dbprt_Flush(void);
 extern void PrimClearNodes(void *nodes, s32 count);
 
@@ -242,7 +242,7 @@ void mainDrawClearCameraAndSky(void) {
 
     func_003e8110(kwlnGetCamera());
     camera = kwlnGetCamera();
-    RwCameraClear(camera, kwlnGetColorRgb(), 2);
+    RwCameraClear(camera, (s32)kwlnGetColorRgb(), 2);
     if (func_003e8120(kwlnGetCamera()) != 0) {
         base = D_00887300;
         base[0](6, 1);
@@ -370,7 +370,7 @@ s32 mainDrawClearOtUpdate(u8 *task) {
     work = ((KwlnTask *)task)->work;
     H_Dbprt_Flush();
     camera = kwlnGetCamera();
-    RwCameraClear(camera, kwlnGetColorRgb(), 3);
+    RwCameraClear(camera, (s32)kwlnGetColorRgb(), 3);
     PrimClearNodes(&D_00793E80, 0xD8);
     ((MainDrawClearWork *)work)->nodes[0].next = 0;
     ((MainDrawClearWork *)work)->nodes[0].previous = 0;

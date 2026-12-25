@@ -1,3 +1,4 @@
+#include "mdl_effect_scalar_sample_api.h"
 #include "tn_texture_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -264,7 +265,7 @@ extern s64 fGpffff8010;
 extern s64 fGpffff8020;
 
 extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
+
 extern f32 mdlEffectAnchorScreenScale(f32 inputScale);
 extern f32 fGpffff8044;
 extern f32 fGpffff80f0;

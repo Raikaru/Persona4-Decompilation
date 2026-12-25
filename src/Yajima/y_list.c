@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "list_item_internal.h"
@@ -28,7 +29,6 @@ extern s32 fclFuseTripleByte(u16 *, u8 *, u8 *, u8 *);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);
 
-extern s32 fclSubClamped(s32 , s32 , s32 , s32 , s8 );
 
 
 
@@ -48,7 +48,6 @@ extern u8 *datPersonaCachedRecord(s32 );
 
 extern void datPersonaInitAllRecords(void);
 extern s32 yListRecordsDiffer(u8 *, u8 *);
-extern s32 fclAddClamped(s32 , s32 , s32 , s32 , s8 );
 extern s64 cmmCommunityIsListable(s32 community);
 extern s32 cmmCommunityPassesFlagGate(s32 community);
 extern s32 cmmCommunityHasFlagGate(s32 community);

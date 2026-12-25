@@ -1,3 +1,4 @@
+#include "nm_message_slot_api.h"
 #include "runtime_debug_site_internal.h"
 #include "shd_script_category_internal.h"
 #include "kwln_task_query_internal.h"
@@ -20,13 +21,11 @@ extern u8 D_00636838[];
 extern u8 D_00636850[];
 typedef struct Resrc Resrc;
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
-extern s64 nmMesWindowAcquire(void *message);
 extern void strcpy(u8 *, u8 *);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
 extern s32 cmmDateTableRangeKind(s32 entryId, s32 value);
 
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
-extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern s32 nmMesWindowRestartSlot(s64 slotIndex);
 extern s16 datCategoryRank(s16 category);
 extern s16 datGetCategoryValueById(s16 unitId, s16 category);
@@ -88,7 +87,7 @@ s32 shdScriptCategoryTaskUpdate(u8 *task)
         work->state = 1;
         break;
     case 1:
-        if (nmMesWindowSlotStatus((s8)work->slot) == 0) {
+        if (nmMesWindowSlotStatus((s32)((s8)work->slot)) == 0) {
             nmMesWindowRestartSlot((s8)work->slot);
             oldRank = datCategoryRank((s16)work->index);
             increment = work->value;
@@ -118,7 +117,7 @@ s32 shdScriptCategoryTaskUpdate(u8 *task)
         }
         break;
     case 2:
-        if (nmMesWindowSlotStatus((s8)work->slot) == 0) {
+        if (nmMesWindowSlotStatus((s32)((s8)work->slot)) == 0) {
             nmMesWindowRestartSlot((s8)work->slot);
             nmMesWindowDestroySlot((s8)work->slot);
             return -1;

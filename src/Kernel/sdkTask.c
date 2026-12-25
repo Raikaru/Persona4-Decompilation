@@ -1,3 +1,4 @@
+#include "kwln_task_hierarchy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_internal.h"
 #include "kwln_task_query_internal.h"
@@ -24,7 +25,6 @@ extern void* iGpffffb9f8;
 extern KwlnTask* iGpffffba04;
 
 
-void kwlnTaskAddChild(KwlnTask* parent, KwlnTask* child);
 void kwlnTaskRemoveFromParent(KwlnTask* childTask);
 void kwlnTaskUnlinkFromList(KwlnTask* task);
 void kwlnTaskLinkToList(KwlnTask* task);

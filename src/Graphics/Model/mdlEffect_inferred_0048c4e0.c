@@ -46,7 +46,6 @@ extern f32 fGpffff8044;
 
 extern void (*jtbl_008873EC[])(void *);
 
-extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
 extern void mdlEffectSampleKeyState(u8 *particle, u8 *parameters, s32 frame, u_long128 *previousPosition);
 extern void mdlEffectUpdateParticleTrail(u8 *emitter, u8 *particle);
 /* measured: retail leaves the copied quadword as the return value, which callers discard; the vf0

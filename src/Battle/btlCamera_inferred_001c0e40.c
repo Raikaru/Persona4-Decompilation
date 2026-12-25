@@ -39,7 +39,7 @@ struct RwMatrixTag {
     u32 pad3;
 };
 
-extern void CrossfadeRequest(s32 frameLimit);
+extern s32 CrossfadeRequest(s16 frameLimit);
 extern f32 fGpffff809c;
 extern f32 fGpffff8198;
 extern f32 fGpffff8110;
@@ -924,7 +924,7 @@ void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses)
     extern u32 btlCameraClampOffsetToLimit(f32 *pose, f32 *clampedPosition);
     extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
     extern void btlCameraSetDuration(u8 *work, f32 value);
-    extern void CrossfadeRequest(s32 frameLimit);
+    extern s32 CrossfadeRequest(s16 frameLimit);
     f32 top;
     RwV3d direction;
     RwV3d delta;
@@ -1295,7 +1295,7 @@ void btlCameraFrameSplit(u8 *camera, s32 notify, s32 distinctPoses)
     extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
     extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
     extern void btlCameraSetDuration(u8 *work, f32 value);
-    extern void CrossfadeRequest(s32 frameLimit);
+    extern s32 CrossfadeRequest(s16 frameLimit);
     extern f32 fGpffff8030;
     extern f32 fGpffff803c;
     extern f32 fGpffff80f0;

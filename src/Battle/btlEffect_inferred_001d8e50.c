@@ -1,3 +1,4 @@
+#include "dat_calc_buff_status_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
 #include "btl_predicate_dispatch_internal.h"
@@ -364,7 +365,6 @@ s32 btlEffectFindUnitMatchingCallback(s32 action, s32 conditionValue, s32 sideMa
     s32 effects;
 
     extern s32 datCalcElementBit(s16 element);
-    extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
     extern s32 datTestBitmapBit(u16 entryIndex, u16 bitIndex);
 
     (void)action;
@@ -393,11 +393,11 @@ loop:
                 status = datCalcElementBit((s16)conditionValue);
                 if ((status & 0xE0001) == 0) {
                     if ((status & 2) != 0) {
-                        effects = datCalcGetBuffStatus((u8 *)((BtlUnit *)(work))->datUnit, 0x10);
+                        effects = datCalcGetBuffStatus((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit), 0x10);
                         if (effects > 0)
                             goto next;
                     } else if ((status & 0x40) == 0) {
-                        effects = datCalcGetBuffStatus((u8 *)((BtlUnit *)(work))->datUnit, 0x11);
+                        effects = datCalcGetBuffStatus((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit), 0x11);
                         if (effects > 0)
                             goto next;
                     }

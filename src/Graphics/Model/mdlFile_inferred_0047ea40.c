@@ -23,7 +23,7 @@ struct MdlFlags78ec0;
 
 extern s32 mdlSeUpdateRecord(void **owner);
 extern s32 mdlSeFillEntryState(u8 *state, s16 column, s16 rowIndex, u16 baseSlot);
-extern s32 hsndSlotIsStarting(s16 slotIndex);
+extern u32 hsndSlotIsStarting(s32 slotIndex);
 extern f32 fGpffffbb4c;
 extern f32 fGpffffbb48;
 extern f32 fGpffffbb50;

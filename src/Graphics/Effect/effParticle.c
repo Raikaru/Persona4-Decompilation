@@ -1,3 +1,5 @@
+#include "tlp_owner_internal.h"
+#include "mdl_effect_track_create_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_track_alloc_api.h"
 #include "mdl_effect_tree_flush_api.h"
@@ -22,11 +24,9 @@ void GeometryBlockDestroy(s32 block);
 s32 GeometryCreateAtomicFromResource(s32 resourceId, s32 flags);
 
 void mdlEffectReleaseTrackInstance(s32 instance);
-s32 mdlEffectCreateTrackInstance(s32 *source);
+
 extern s32 mdlEffectShareTrackInstance(s32 source);
 
-void TlpRelease(s32 work);
-s32 TlpCreate(s32 *desc);
 extern s32 TlpAddRef(s32 work);
 
 extern void mdlEffectResetEmitterTicks(s32 instance);
@@ -215,7 +215,7 @@ void ParticleFree(u8 *particle)
         mdlEffectReleaseTrackInstance(instance->animation.handle);
     }
     if (instance->tlpRef != 0) {
-        TlpRelease(instance->tlpRef);
+        TlpRelease((TLP *)instance->tlpRef);
     }
     if (instance->flags & 1) {
         mdlEffectFreeEmitterAllocation((u8 *)instance->emitter.handle);
@@ -384,7 +384,7 @@ void ParticleCopyModeFromSource(u8 *particle, u8 *source)
             kAssertFail(D_00713CD0, 0x156);
         }
         if (instance->tlpRef != 0) {
-            TlpRelease(instance->tlpRef);
+            TlpRelease((TLP *)instance->tlpRef);
         }
         instance->tlpRef = TlpAddRef(sourceInstance->tlpRef);
         if (instance->link != NULL) {
@@ -482,7 +482,7 @@ void ParticleSetLinkedGroup(u8 *particle, s32 *source)
     if (previousHandle != 0) {
         mdlEffectReleaseTrackInstance(previousHandle);
     }
-    instance->animation.handle = mdlEffectCreateTrackInstance(source);
+    instance->animation.handle = (s32)mdlEffectCreateTrackInstance((s32)(source));
 }
 
 // Rebuilds the subtype chain: releases the old chain, then builds count entries from the resource (entry 0 from the resource, the rest linked).
@@ -564,9 +564,9 @@ void ParticleSetAuxResource(u8 *particle, s32 *source)
     s32 previousHandle = instance->tlpRef;
 
     if (previousHandle != 0) {
-        TlpRelease(previousHandle);
+        TlpRelease((TLP *)previousHandle);
     }
-    instance->tlpRef = TlpCreate(source);
+    instance->tlpRef = (s32)TlpCreate((TlpDesc *)source);
 }
 
 

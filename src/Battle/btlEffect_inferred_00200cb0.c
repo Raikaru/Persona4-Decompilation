@@ -1,3 +1,4 @@
+#include "btl_ui_scale_api.h"
 #include "sdk_sprite_release_api.h"
 #include "dat_calc_skill_element_internal.h"
 #include "sdk_ot_append_api.h"

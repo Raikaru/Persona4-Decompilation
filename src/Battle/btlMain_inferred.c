@@ -1,3 +1,4 @@
+#include "kwln_color_internal.h"
 #include "member_access.h"
 #include "rw_camera_internal.h"
 #include "list_item_internal.h"
@@ -119,7 +120,6 @@ struct RwV3d;
 u32 btlColorBlendPacketUpdate(void *workData)
 {
     ColorBlendWork *work = (ColorBlendWork *)workData;
-    extern u8 *kwlnGetColorRgb(void);
     extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
     f32 t;
     f32 inv;

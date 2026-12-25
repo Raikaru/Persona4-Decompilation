@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "comu_data_list_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit fclBankManager.c (from __FILE__ assert strings). */
@@ -13,7 +14,6 @@ extern char iGpffffa890[8];
 extern int iGpffffa898;
 
 extern s32 vprintf(u8 *, s32 *);
-extern u8 *nmListAppendNode(u8 *manager, u8 *owner, s32 payloadSize);
 typedef struct NmlistNode NmlistNode;
 typedef struct NmlistList NmlistList;
 extern s32 func_00440b68(const char *, ...);

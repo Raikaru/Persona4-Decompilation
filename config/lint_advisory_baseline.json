@@ -1,7 +1,4 @@
 {
-  "include/Kosaka/k_command_internal.h": {
-    "H011": 1
-  },
   "include/h_cdvd_internal.h": {
     "H011": 1
   },
@@ -28,13 +25,10 @@
   },
   "src/Battle/btlAICommand.c": {
     "H003": 2,
-    "H011": 14
-  },
-  "src/Battle/btlAction.c": {
-    "H011": 1
+    "H011": 12
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
-    "H011": 8
+    "H011": 6
   },
   "src/Battle/btlAction_inferred_001ade90.c": {
     "H011": 3
@@ -53,7 +47,7 @@
     "H011": 1
   },
   "src/Battle/btlBoss_inferred_0022b0b0.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
     "H011": 2
@@ -68,16 +62,16 @@
     "H011": 2
   },
   "src/Battle/btlCamera_inferred_001c0e40.c": {
-    "H011": 5
+    "H011": 2
   },
   "src/Battle/btlCamera_inferred_001c79e0.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Battle/btlCamera_inferred_001ca590.c": {
     "H011": 1
   },
   "src/Battle/btlCamera_inferred_001ce470.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlCutin.c": {
     "H011": 1
@@ -95,7 +89,7 @@
     "H011": 2
   },
   "src/Battle/btlEffect_inferred_001d7c60.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlEffect_inferred_001d8e50.c": {
     "H011": 1
@@ -119,16 +113,13 @@
     "H011": 2
   },
   "src/Battle/btlEffect_inferred_00202c60.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Battle/btlFormation.c": {
     "H011": 7
   },
   "src/Battle/btlFormation_inferred.c": {
     "H011": 2
-  },
-  "src/Battle/btlFormation_inferred_001d41b0.c": {
-    "H011": 1
   },
   "src/Battle/btlFormation_inferred_001d44a0.c": {
     "H011": 1
@@ -176,7 +167,7 @@
     "H011": 1
   },
   "src/Battle/btlSound.c": {
-    "H011": 10
+    "H011": 9
   },
   "src/Battle/btlSound_inferred_001f6100.c": {
     "H011": 1
@@ -185,13 +176,13 @@
     "H011": 7
   },
   "src/Battle/btlTarget_inferred_001ea360.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Battle/btlTarget_inferred_001eaa80.c": {
-    "H011": 9
+    "H011": 7
   },
   "src/Battle/btlTarget_inferred_001eb4a0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlTarget_inferred_001ebb00.c": {
     "H011": 1
@@ -200,9 +191,6 @@
     "H011": 2
   },
   "src/Battle/btlTarget_inferred_001eec60.c": {
-    "H011": 2
-  },
-  "src/Battle/btlTarget_inferred_001f01a0.c": {
     "H011": 1
   },
   "src/Battle/btlTarget_inferred_001f0620.c": {
@@ -251,10 +239,10 @@
     "H011": 2
   },
   "src/Battle/btlUnit_inferred_0019e9f0.c": {
-    "H011": 8
+    "H011": 4
   },
   "src/Battle/btlVoice_inferred.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Camp/cmpEquip.c": {
     "H003": 1
@@ -278,12 +266,6 @@
     "H003": 1,
     "H011": 1
   },
-  "src/Event/Fcl/fclMisc_inferred_002bc0b0.c": {
-    "H011": 1
-  },
-  "src/Event/Fcl/fclMisc_inferred_002bd280.c": {
-    "H011": 1
-  },
   "src/Event/Fcl/fclMisc_inferred_002bd7b0.c": {
     "H011": 2
   },
@@ -303,13 +285,13 @@
     "H011": 5
   },
   "src/Event/Fcl/y_fclModel.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Event/Fcl/y_fclShopDraw.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/Event/Fcl/y_fclShopDraw_inferred_002e04e0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Event/Fcl/y_fclTalk.c": {
     "H011": 2
@@ -321,7 +303,7 @@
     "H011": 1
   },
   "src/Event/evtLoadSave.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Event/evtMain.c": {
     "H011": 7
@@ -330,7 +312,7 @@
     "H011": 1
   },
   "src/Event/evtModel.c": {
-    "H011": 9
+    "H011": 7
   },
   "src/Event/evtPolygonMovie.c": {
     "H003": 1
@@ -357,10 +339,10 @@
     "H011": 3
   },
   "src/Graphics/Effect/effLineNova.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Effect/effParticle.c": {
-    "H011": 10
+    "H011": 7
   },
   "src/Graphics/Effect/effPolygonFlash.c": {
     "H003": 1,
@@ -382,12 +364,9 @@
   "src/Graphics/Effect/eff_afpack.c": {
     "H011": 5
   },
-  "src/Graphics/Model/effModel.c": {
-    "H011": 2
-  },
   "src/Graphics/Model/mdlEffect.c": {
     "H003": 8,
-    "H011": 16
+    "H011": 14
   },
   "src/Graphics/Model/mdlEffect_inferred_001fb480.c": {
     "H011": 1
@@ -398,16 +377,10 @@
   "src/Graphics/Model/mdlEffect_inferred_00484010.c": {
     "H011": 2
   },
-  "src/Graphics/Model/mdlEffect_inferred_004a5bb0.c": {
-    "H011": 2
-  },
   "src/Graphics/Model/mdlEffect_inferred_004a7e30.c": {
     "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_004acb50.c": {
-    "H011": 3
-  },
-  "src/Graphics/Model/mdlEffect_inferred_004adb50.c": {
     "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_004b11d0.c": {
@@ -416,33 +389,29 @@
   "src/Graphics/Model/mdlEffect_inferred_004b1420.c": {
     "H011": 1
   },
-  "src/Graphics/Model/mdlEffect_inferred_004b1680.c": {
-    "H011": 2
-  },
   "src/Graphics/Model/mdlEffect_inferred_004b3250.c": {
     "H011": 1
   },
   "src/Graphics/Model/mdlFile.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Graphics/Model/mdlFile_inferred_0047ea40.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Model/mdlManager.c": {
     "H003": 4,
-    "H011": 10
+    "H011": 9
   },
   "src/Graphics/Model/mdlManager_inferred_001560a0.c": {
     "H003": 2,
-    "H011": 9
+    "H011": 7
   },
   "src/Graphics/Model/mdlManager_inferred_00230c00.c": {
     "H003": 1,
     "H011": 1
   },
   "src/Graphics/Model/mdlSE.c": {
-    "H003": 1,
-    "H011": 1
+    "H003": 1
   },
   "src/Graphics/primitive_inferred_0045fbe0.c": {
     "H001": 1
@@ -466,7 +435,7 @@
     "H011": 3
   },
   "src/Kernel/h_malloc_inferred_001441e0.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Kernel/h_memcard_inferred_00466600.c": {
     "H011": 3
@@ -506,31 +475,31 @@
     "H011": 4
   },
   "src/Kosaka/Field/k_fldEvent.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
   },
   "src/Kosaka/Field/k_fldFrame_inferred_0016b8a0.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Kosaka/Field/k_fldLmap.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Kosaka/Field/k_fldNpcTable.c": {
     "H011": 1
   },
   "src/Kosaka/Field/k_fldResource.c": {
-    "H011": 8
+    "H011": 6
   },
   "src/Kosaka/Field/k_fldUnit.c": {
     "H011": 11
   },
   "src/Kosaka/Field/k_fldrc_inferred.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Kosaka/Field/k_fldrc_inferred_002e6f90.c": {
     "H011": 1
@@ -564,7 +533,7 @@
     "H011": 1
   },
   "src/Kosaka/k_command.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/Kosaka/k_command_inferred_0015f600.c": {
     "H011": 2
@@ -631,7 +600,7 @@
     "H011": 1
   },
   "src/Main/OpEd/ed_scroll.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Main/OpEd/ed_sr.c": {
     "H011": 1
@@ -639,20 +608,14 @@
   "src/Main/gameSequence.c": {
     "H011": 2
   },
-  "src/Main/init.c": {
-    "H011": 1
-  },
   "src/Main/logoDraw.c": {
     "H011": 1
   },
   "src/Main/mainDraw.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Main/titleVisual.c": {
     "H011": 3
-  },
-  "src/Scene/mt_scene.c": {
-    "H011": 1
   },
   "src/Scene/mt_sceneFunc.c": {
     "H011": 5
@@ -664,7 +627,7 @@
     "H011": 2
   },
   "src/Scene/mt_scene_inferred_001459b0.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Scene/mt_scene_inferred_00266a40.c": {
     "H011": 2
@@ -676,7 +639,7 @@
     "H011": 2
   },
   "src/Script/scrComuCommand_inferred_00249b10.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Script/scrComuCommand_inferred_0024a0e0.c": {
     "H011": 1
@@ -689,8 +652,7 @@
     "H011": 1
   },
   "src/Yajima/y_draw.c": {
-    "H003": 3,
-    "H011": 1
+    "H003": 3
   },
   "src/Yajima/y_list.c": {
     "H003": 3
@@ -723,9 +685,6 @@
   "src/calendar.c": {
     "H011": 2
   },
-  "src/cldDungeonIn.c": {
-    "H011": 1
-  },
   "src/cldScheduler.c": {
     "H011": 1
   },
@@ -734,11 +693,11 @@
   },
   "src/cmmMisc.c": {
     "H003": 1,
-    "H011": 4
+    "H011": 3
   },
   "src/cmmRankUp.c": {
     "H003": 2,
-    "H011": 17
+    "H011": 14
   },
   "src/cmmScript.c": {
     "H003": 1
@@ -756,7 +715,7 @@
     "H011": 1
   },
   "src/evtScript.c": {
-    "H011": 5
+    "H011": 3
   },
   "src/fmGslCont_inferred_0026e350.c": {
     "H011": 3
@@ -770,10 +729,10 @@
   },
   "src/frFont_inferred_0026fba0.c": {
     "H003": 1,
-    "H011": 2
+    "H011": 1
   },
   "src/frFont_inferred_00270100.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/g_data/g_data.c": {
     "H003": 1,
@@ -809,7 +768,7 @@
     "H003": 1
   },
   "src/itfMsgProcedure_Window.c": {
-    "H011": 14
+    "H011": 13
   },
   "src/itfMsgProcedure_Window_inferred_0027bec0.c": {
     "H003": 1
@@ -831,7 +790,7 @@
   },
   "src/nmCmdList_inferred_00353b50.c": {
     "H003": 4,
-    "H011": 5
+    "H011": 3
   },
   "src/promoted/code1_0010.c": {
     "H003": 3,
@@ -856,7 +815,7 @@
   },
   "src/promoted/code1_001c.c": {
     "H003": 4,
-    "H011": 7
+    "H011": 6
   },
   "src/promoted/code1_001d.c": {
     "H003": 4,
@@ -977,14 +936,11 @@
   "src/shdPersona.c": {
     "H011": 4
   },
-  "src/shdScript.c": {
-    "H011": 1
-  },
   "src/shdSkill.c": {
     "H011": 1
   },
   "src/shdWindow.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_00110850.c": {
     "H003": 3
@@ -1019,8 +975,7 @@
     "H003": 1
   },
   "src/unplaced/unplaced_inferred_00162120.c": {
-    "H003": 2,
-    "H011": 1
+    "H003": 2
   },
   "src/unplaced/unplaced_inferred_00170960.c": {
     "H011": 4
@@ -1033,7 +988,7 @@
   },
   "src/unplaced/unplaced_inferred_00189600.c": {
     "H003": 2,
-    "H011": 2
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_0018c610.c": {
     "H003": 1
@@ -1058,12 +1013,11 @@
     "H003": 2
   },
   "src/unplaced/unplaced_inferred_0020e010.c": {
-    "H003": 1,
-    "H011": 1
+    "H003": 1
   },
   "src/unplaced/unplaced_inferred_00210c70.c": {
     "H003": 1,
-    "H011": 6
+    "H011": 5
   },
   "src/unplaced/unplaced_inferred_0021dda0.c": {
     "H003": 1
@@ -1101,29 +1055,24 @@
     "H003": 1
   },
   "src/unplaced/unplaced_inferred_002abf70.c": {
-    "H003": 1,
-    "H011": 2
+    "H003": 1
   },
   "src/unplaced/unplaced_inferred_002b5100.c": {
     "H003": 2
   },
   "src/unplaced/unplaced_inferred_002e78a0.c": {
     "H003": 1,
-    "H011": 3
+    "H011": 2
   },
   "src/unplaced/unplaced_inferred_00311900.c": {
     "H003": 2,
-    "H011": 2
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_003136b0.c": {
-    "H003": 3,
-    "H011": 1
+    "H003": 3
   },
   "src/unplaced/unplaced_inferred_00331980.c": {
     "H003": 1,
-    "H011": 3
-  },
-  "src/unplaced/unplaced_inferred_0033e1e0.c": {
     "H011": 1
   },
   "src/unplaced/unplaced_inferred_0034a630.c": {
@@ -1137,19 +1086,18 @@
     "H003": 1
   },
   "src/unplaced/unplaced_inferred_00361970.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/unplaced/unplaced_inferred_0036d860.c": {
-    "H003": 1,
-    "H011": 1
+    "H003": 1
   },
   "src/unplaced/unplaced_inferred_00383c00.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_004b18e0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_004b1a00.c": {
-    "H011": 4
+    "H011": 3
   }
 }

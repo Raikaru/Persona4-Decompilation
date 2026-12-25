@@ -1,3 +1,4 @@
+#include "btl_packet_enqueue_internal.h"
 #include "scr_ai_state_api.h"
 #include "btl_action_presentation_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -31,7 +32,6 @@ extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
 extern u8 *btlCameraCreateSetStatePacket(s32, s32);
 
 
-extern void btlPacketEnqueue(u8 *, s32);
 extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
 extern u8 D_0060A0F0[];

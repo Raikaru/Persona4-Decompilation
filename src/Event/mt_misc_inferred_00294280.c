@@ -1,3 +1,4 @@
+#include "resrc_list_head_internal.h"
 #include "evt_node_alloc_internal.h"
 #include "model_clump_color_api.h"
 #include "mt_scene_internal.h"
@@ -57,7 +58,6 @@ void mtMiscBuildSceneNodes(u8 *eventWork)
     typedef struct ResrcManager ResrcManager;
     extern u32 MT_Scene_GetResManager(void);
 
-    extern Resrc *resrcMngGetListHead(ResrcManager *eventWork, u8);
     extern u32 resrcMngGetTotalResInList(u8 *eventWork, u8);
     extern void evtNodeSetRes(s32 eventWork, s32, s32);
     extern void *evtNodeAllocWithRes(s32 eventWork, u8 *, u16, s32);

@@ -1,3 +1,8 @@
+#include "btl_ui_scale_api.h"
+#include "fr_font_list_api.h"
+#include "dat_calc_buff_status_internal.h"
+#include "btl_target_projection_internal.h"
+#include "btl_effect_genus_mask_internal.h"
 #include "eff_screen_color_api.h"
 #include "g_data_internal.h"
 #include "fr_font_node_measure_api.h"
@@ -169,7 +174,6 @@ extern u8 D_006253B0[];
 extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
 extern void btlUiSetRenderStates(void);
 extern void btlUiDrawSpriteEntry(u8 *work, s32 slot, s32 segment, f32 x, f32 y);
-extern void btlUiSetScale(u8 *work, f32 x, f32 y);
 extern void btlUiSetRenderMode(s32 mode);
 extern void btlUiSetAlpha(u8 *work, f32 alpha);
 extern void btlUiSelectEffect(s32 unit, u32 entryId);
@@ -3305,7 +3309,6 @@ void btlSelectionDrawCurrentLabel(u8 *selection, s32 workAddress, u8 *drawState)
     extern u32 datPersonaNamePart1(s16 unitId);
 
     extern void frFontMoveListTo(s32 list, s32 x, s32 y);
-    extern s32 frFontListKeepOrRelease(s32 list);
     BtlPanelRenderDispatch *renderer;
     s32 rect[4];
     Color4 color;
@@ -3896,10 +3899,8 @@ void btlPanelDrawSkyFrame(s32 unused, u8 *panel)
 /* measured: btlSelectionMarkTargets and btlSelectionResetUnitFlags need constant propagation
  * enabled to match retail. */
 #pragma opt_propagation on
-extern u32 btlEffectCollectGenusMask(u8 *selection);
 extern u16 datGetSkillPropertyByte(s32 skillId);
 extern s32 datCalcElementBit(s16 element);
-extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 extern s32 btlTargetTestUnitFlag(s32 unitId, s32 bitIndex);
 extern void btlSelectionSetRowState(u8 *row, s16 state);
@@ -3943,7 +3944,7 @@ void btlSelectionMarkTargets(s32 task, u8 *action, u8 *targets, s16 skill)
     MEMBER(s16, taskWork, BtlUiTaskWork, targetSelection.skill) = skill;
     ((BtlSelectionTransition *)transition)->delay = 1;
     ((BtlTargetSelection *)targets)->flags |= 1;
-    if ((btlEffectCollectGenusMask(targets) & 0xFFFF) == 1) {
+    if ((btlEffectCollectGenusMask((struct BtlTargetSelection *)(targets)) & 0xFFFF) == 1) {
         *(u16 *)transition |= 2;
     } else {
         *(u16 *)transition &= 0xFFFD;
@@ -3987,11 +3988,11 @@ loop_body:
         elementMask = datCalcElementBit((s64)(s16)element);
         if (!(elementMask & 0xE0001)) {
             if (elementMask & 2) {
-                if ((s8)datCalcGetBuffStatus((u8 *)battleUnit->datUnit, 0x10) > 0) {
+                if ((s8)datCalcGetBuffStatus((struct DatUnit *)((u8 *)battleUnit->datUnit), 0x10) > 0) {
                     rowState = 1;
                 }
             } else if (!(elementMask & 0x40) &&
-                       (s8)datCalcGetBuffStatus((u8 *)battleUnit->datUnit, 0x11) > 0) {
+                       (s8)datCalcGetBuffStatus((struct DatUnit *)((u8 *)battleUnit->datUnit), 0x11) > 0) {
                 rowState = 1;
             }
         }
@@ -4145,7 +4146,6 @@ void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition)
     extern void btlUiSetRenderStates(void);
     extern u8 *btlActionGetQueueSecond(void);
     extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
-    extern s32 btlTargetFindInRange(f32 *position, f32 *output);
     extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
     extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x,
                                f32 y, s32 red, s32 green, s32 blue,
@@ -4180,7 +4180,7 @@ void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition)
             action = btlActionGetQueueSecond();
             if (action != NULL) {
                 btlUnitGetAttachedSphereCenter((u8 *)((BtlAction *)action)->unit, frame.sphereCenter);
-                if (btlTargetFindInRange(frame.sphereCenter, frame.screenPosition) != 0) {
+                if (btlTargetFindInRange((const struct RwV3d *)(frame.sphereCenter), frame.screenPosition) != 0) {
                     btlUiSetOrigin(glyphs, frame.screenPosition[0] - 46.0f,
                                   frame.screenPosition[1] - 17.0f);
                     btlUiSetRenderMode(2);

@@ -1,3 +1,4 @@
+#include "nm_message_slot_api.h"
 #include "kwln_task_query_internal.h"
 
 #include "fcl_object_internal.h"
@@ -34,10 +35,8 @@ extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8 );
 extern u16 cmmCommunityRecordValue(s32 );
-extern s8 nmMesWindowAcquire(void *);
 extern s32 nmMesWindowShowSlotRecord(s8 , s32 );
 extern s32 datItemCount(s16 );
-extern s32 nmMesWindowSlotStatus(s8 );
 extern void nmMesWindowStepSlotRelease(s32 );
 extern s32 nmMesWindowDestroySlot(s64);
 extern void wshopMaterialTalkCreate(u8 *);
@@ -86,7 +85,7 @@ s32 weaponShopTalkUpdate(u8 *task)
     switch (((WeaponShopTalkWork *)work)->state) {
     case 0:
         if (datGetFlag(0x1C0) == 0) {
-            ((WeaponShopTalkWork *)work)->slot = nmMesWindowAcquire(D_00645240);
+            ((WeaponShopTalkWork *)work)->slot = (s8)nmMesWindowAcquire(D_00645240);
             nmMesWindowShowSlotRecord(work[1], 0);
             (((WeaponShopTalkWork *)work)->state)++;
             datSetFlag(0x1C0, 1);
@@ -95,7 +94,7 @@ s32 weaponShopTalkUpdate(u8 *task)
         if ((cmmCommunityRecordValue(0x13) & 0xFFFF) == 6 || (cmmCommunityRecordValue(0x13) & 0xFFFF) == 7) {
             gift = D_00645090 + ((cmmCommunityRecordValue(0x13) & 0xFFFF) - 6) * 0x10;
             if (datGetFlag(((WeaponShopGift *)(gift))->requiredFlag) != 0 || MEMBER(s32, gift, WeaponShopGift, requiredFlag) == 0) {
-                ((WeaponShopTalkWork *)work)->slot = nmMesWindowAcquire(D_00645240);
+                ((WeaponShopTalkWork *)work)->slot = (s8)nmMesWindowAcquire(D_00645240);
                 nmMesWindowShowSlotRecord(work[1], *(s16 *)gift);
                 datItemSetCount(((WeaponShopGift *)(gift))->item, ((datItemCount(MEMBER(s16, gift, WeaponShopGift, item)) & 0xFF) + 1) & 0xFF);
                 datSetFlag(((WeaponShopGift *)gift)->setFlag, 1);
@@ -112,7 +111,7 @@ s32 weaponShopTalkUpdate(u8 *task)
             if (*(s16 *)entry != -1 && datGetFlag(MEMBER(s32, entry, WeaponShopTalk, seenFlag)) == 0 &&
                 (datGetFlag(((WeaponShopTalk *)(entry))->requiredFlag) != 0 || MEMBER(s32, entry, WeaponShopTalk, requiredFlag) == 0) && !(startDate > dateCode) &&
                 !(endDate < dateCode)) {
-                ((WeaponShopTalkWork *)work)->slot = nmMesWindowAcquire(D_00645240);
+                ((WeaponShopTalkWork *)work)->slot = (s8)nmMesWindowAcquire(D_00645240);
                 nmMesWindowShowSlotRecord(work[1], *(s16 *)entry);
                 datSetFlag(((WeaponShopTalk *)entry)->seenFlag, 1);
                 (((WeaponShopTalkWork *)work)->state)++;
@@ -132,7 +131,7 @@ s32 weaponShopTalkUpdate(u8 *task)
             endDate = (s16)(((WeaponShopTalk *)entry)->endDay + 100 * (fclCalendarMonthOrder(((WeaponShopTalk *)entry)->endMonth) & 0xFF));
             if (*(s16 *)entry != -1 && (datGetFlag(((WeaponShopTalk *)(entry))->requiredFlag) != 0 || MEMBER(s32, entry, WeaponShopTalk, requiredFlag) == 0) &&
                 !(startDate > dateCode) && !(endDate < dateCode)) {
-                ((WeaponShopTalkWork *)work)->slot = nmMesWindowAcquire(D_00645240);
+                ((WeaponShopTalkWork *)work)->slot = (s8)nmMesWindowAcquire(D_00645240);
                 nmMesWindowShowSlotRecord(work[1], *(s16 *)entry);
                 (((WeaponShopTalkWork *)work)->state)++;
                 return 0;
@@ -141,7 +140,7 @@ s32 weaponShopTalkUpdate(u8 *task)
         } while (*(s16 *)entry != -1);
         return -1;
     case 1:
-        if (nmMesWindowSlotStatus(((WeaponShopTalkWork *)work)->slot) != 0) {
+        if (nmMesWindowSlotStatus((s32)(((WeaponShopTalkWork *)work)->slot)) != 0) {
             nmMesWindowStepSlotRelease(work[1]);
             break;
         }

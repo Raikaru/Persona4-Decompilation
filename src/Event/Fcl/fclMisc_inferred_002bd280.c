@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
@@ -30,7 +31,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s8 iGpffffb578;
 extern s32 iGpffffb55c;
 extern s32 iGpffffb57c;
-extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern char D_0063F340[];
 extern char D_0063F360[];
 extern char D_0063F380[];
@@ -91,7 +91,7 @@ s32 fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s16 entryFlags)
     }
     source = manager->source;
     list = manager->entries;
-    node = (FclAssistNode *)nmListAppendNode((u8 *)list, list->count + 1, 0x30);
+    node = (FclAssistNode *)nmListAppendNode((u8 *)((u8 *)list), (u8 *)(list->count + 1), 0x30);
     entry = (FclAssistEntry *)node->data;
     entry->node = node;
     entry->slotIndex = slotIndex;

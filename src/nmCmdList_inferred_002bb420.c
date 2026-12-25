@@ -1,3 +1,4 @@
+#include "nm_message_current_api.h"
 #include "nm_message_window_transition_internal.h"
 #include "nm_message_record.h"
 #include "nm_message_window_api_internal.h"
@@ -31,7 +32,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s8 iGpffffb578;
 extern s32 iGpffffb55c;
 extern s32 iGpffffb57c;
-extern s32 *nmMesWindowCurrent();
 extern void (*D_00887300[])(s32 slotIndex, s32 arg1);
 extern void itfMesWindowSetState(s32 handle, s8 state);
 extern void itfMesWindowRelease(s32 handle);

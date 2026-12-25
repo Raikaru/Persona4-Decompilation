@@ -1,3 +1,4 @@
+#include "btl_unit_motion_request_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
 #include "dat_calc_clear_buffs_internal.h"
@@ -810,7 +811,6 @@ s32 btlMainUnitCreateUpdate(void)
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern void btlTargetAddRadiusNode(u8 *, u8 *);
     extern BtlPacket *btlUnitCreateModelFramePacket(BtlUnit *unit, s16 value);
-    extern BtlPacket *btlUnitCreateMotionRequestPacket(BtlUnit *unit, u16 value);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
     extern BtlPacket *btlUnitCreateRotateTowardUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u32 flags);
     extern void btlFadeStartImmediate(void);

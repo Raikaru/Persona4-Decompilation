@@ -1,3 +1,4 @@
+#include "fr_font_list_api.h"
 #include "model_clump_color_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
@@ -54,14 +55,12 @@ extern u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color,
                          s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 extern u8 *frFontSplitRun(u8 **listAddress, s32 runIndex);
 
-extern void frFontMoveListToFloat(u8 *list, f32 x, f32 y);
 
 
 /* measured: passing the operands through this helper's parameters keeps retail's offset-first add
  * order; expand it at each use. */
 
 
-extern void frFontListKeepOrRelease(u8 *list);
 extern f32 sinf(f32 floatInput);
 extern f32 iGpffff8094;
 /* INCLUDE_ASM fallback below; address taken by evtCmdNpcModelLoad. */
@@ -229,14 +228,14 @@ void evtDrawCenteredWindowText(f32 x, f32 y, f32 depth, s32 color, s32 alpha,
             sum += frFontNodeWidth((struct FrFontNode *)(node));
             node = *(u8 * *)&((FrFontTextRun *)(node))->previous;
         }
-        frFontMoveListToFloat(p, x - (f32)sum / 2.0f, y);
+        frFontMoveListToFloat((s32)(p), x - (f32)sum / 2.0f, y);
         frFontSetGlyphColor((s32)(p), alpha | ~0xFF);
         if (remainingText != NULL) {
             frFontDrawList(p, 1, 0);
         }
-        frFontListKeepOrRelease(p);
+        frFontListKeepOrRelease((s32)(p));
         if (remainingText != NULL) {
-            frFontListKeepOrRelease(remainingText);
+            frFontListKeepOrRelease((s32)(remainingText));
         }
     }
 }

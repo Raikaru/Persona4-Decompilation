@@ -1,3 +1,4 @@
+#include "btl_effect_genus_mask_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -199,7 +200,6 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     extern void func_003e42a0(f32 *dst, f32 *src, u8 *cam);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(f32 *first, f32 *second, f32 *point, f32 *projection);
-    extern s32 btlEffectCollectGenusMask(u8 *selection);
     extern u8 *btlFormationCurrentEntry(u8 *formation);
     extern u16 D_008C027A[];
     extern u16 D_008C0276[];
@@ -245,7 +245,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     } else {
         return;
     }
-    if ((btlEffectCollectGenusMask(selection) & 0xFFFF) == 1) {
+    if (((s32)(btlEffectCollectGenusMask((struct BtlTargetSelection *)(selection))) & 0xFFFF) == 1) {
         switch (mode) {
         case 0:
         case 4:
@@ -349,7 +349,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     case 0:
     case 1: {
         btlUnitGetSphereWorldCenter((struct BtlUnit *)(*(u8 * *)&((BtlAction *)(action))->unit), (struct RwV3d *)(POS));
-        btlUnitGetGroupBounds(btlEffectCollectGenusMask(selection) & 0xFFFF, 0, (RwV3d *)CENTER, 0, 0, 1);
+        btlUnitGetGroupBounds((s32)(btlEffectCollectGenusMask((struct BtlTargetSelection *)(selection))) & 0xFFFF, 0, (RwV3d *)CENTER, 0, 0, 1);
         BASEXZ[0] = POS[0];
         BASEXZ[1] = POS[2];
         CENTERXZ[0] = CENTER[0];

@@ -1,3 +1,5 @@
+#include "fcl_clamp_api.h"
+#include "nm_message_slot_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "k_view_fov_api.h"
@@ -204,15 +206,12 @@ extern void yListSlotFillByLevel(s8, u16 *, s8);
 extern s32 datPersonaFindSkillSlot(u8 *, u16);
 extern s32 datPersonaCountSkills(DatPersonaRecord *);
 extern s32 datPersonaAddSkill(u8 *, u16);
-extern s32 nmMesWindowSlotStatus(s32);
 extern s32 fadeStatus(void);
 extern s32 fadeBeginTransition(s32, s32);
 extern s16 cmmTopCommunityOfArcana(s32);
 extern s32 fclRollRareChance(s8);
 extern void fclDrawSetPlacementEx(u8 *, s32, s8, s32, s32);
 extern s32 cmmCommunityExpRemaining(s32,  u8 *,  s8);
-extern s32 fclAddClamped(s32, s32, s32, s32, s8);
-extern s32 fclSubClamped(s32, s32, s32, s32, s8);
 extern f32 D_00640C10[];
 extern f32 D_00640C18[];
 extern u8 D_00795E60[];
@@ -241,7 +240,6 @@ extern s32 datPersonaReplaceSkill(u8 *, s16, u16);
 extern u16 datPersonaCountValidMembers(void);
 extern u8 *datStagedRecord(void);
 extern void nmMesWindowSetNumberColor(u8 *, s16, FclDrawColor);
-extern s64 nmMesWindowAcquire(void *);
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern s32 nmMesWindowSetSlotParam(s64, s32);
 extern void nmMesWindowSetSlotFlag(s64, s8);

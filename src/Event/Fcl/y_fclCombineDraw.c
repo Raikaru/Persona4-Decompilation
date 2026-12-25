@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_filer_request_api.h"
 #include "sdk_sprite_release_api.h"
@@ -145,8 +146,6 @@ extern f32 D_007495C0[];
 extern f32 D_00749600[];
 extern s32 datGetPersonaCacheCompletionPercent(void);
 extern void fclSpriteResetScale(s16);
-extern s32 fclAddClamped(s32, s32, s32, s32, s8);
-extern s32 fclSubClamped(s32, s32, s32, s32, s8);
 extern s16 yListStepIndex(s16, s16, s16, s16, s16);
 extern void yListAdvanceCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 extern void yListRetreatCursorScroll(s32, s32, s32, s32, s16 *, s16 *);

@@ -1,3 +1,5 @@
+#include "nm_message_slot_api.h"
+#include "fr_font_list_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "kwln_camera_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -307,9 +309,7 @@ extern u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color,
                          s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 extern u8 *frFontSplitRun(u8 **listAddress, s32 runIndex);
 
-extern void frFontMoveListToFloat(u8 *list, f32 x, f32 y);
 
-extern void frFontListKeepOrRelease(u8 *list);
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern s32 MT_Scene_IsResEnabled(u8 *resource);
 extern void MT_Scene_SetResEnabledById(s32 resTypeId, s32 enabled);
@@ -1612,12 +1612,12 @@ void cmmRankUpDrawCenteredText(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha,
             width += frFontNodeWidth((struct FrFontNode *)(node));
             node = (u8 *)((FrFontNode *)node)->next;
         }
-        frFontMoveListToFloat(line, x - ((f32)width / 2.0f), y);
+        frFontMoveListToFloat((s32)(line), x - ((f32)width / 2.0f), y);
         frFontSetGlyphColor((s32)(line), alpha | ~0xFF);
         frFontDrawList(line, 1, 0);
-        frFontListKeepOrRelease(line);
+        frFontListKeepOrRelease((s32)(line));
         if (remainingRuns != NULL) {
-            frFontListKeepOrRelease(remainingRuns);
+            frFontListKeepOrRelease((s32)(remainingRuns));
         }
     }
 }
@@ -3138,11 +3138,9 @@ extern void cmmRankUpPlayRankSound();
 extern s32 FldPanel2dRelease();
 extern s32 itfMesWindowInstall(u8 *record);
 extern void itfMesWindowReleaseIfActive();
-extern s32 nmMesWindowSlotStatus();
 extern void nmMesWindowRestartSlot();
 extern void nmMesWindowDestroySlot();
 extern void nmMesWindowStepSlotRelease(s32);
-extern s8 nmMesWindowAcquire();
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern void nmMesWindowShowSlotRecordStyle1();
 extern s32 cmmRankUpSelectDisplayIndex();
@@ -3358,7 +3356,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         goto tail;
     case 13:
         context->relation = 0xE;
-        context->pulse120.low = nmMesWindowAcquire((void *)context->messageData);
+        context->pulse120.low = (s8)nmMesWindowAcquire((void *)context->messageData);
         rankOrFlags = context->animationMode;
         if (rankOrFlags == 0) {
             nmMesWindowSetSlotString(context->pulse120.low, 0, (char *)func_002438b0((u8)cmmCommunityArcana(context->slot18.communityId)));

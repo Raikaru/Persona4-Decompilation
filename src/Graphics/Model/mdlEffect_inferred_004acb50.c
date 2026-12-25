@@ -1,3 +1,6 @@
+#include "mdl_model_matrix_update_api.h"
+#include "mdl_effect_scalar_sample_api.h"
+#include "mdl_layer_time_api.h"
 #include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "mdl_draw_submit_api.h"
@@ -58,8 +61,6 @@ extern u8 D_00714018[];
 
 extern u8 D_00714144[];
 
-
-extern void mdlSetLayerTime(u8 *model, s32 layer, f32 frameValue);
 
 extern u8 D_00714368[];
 extern f32 D_008872F8[];
@@ -164,13 +165,13 @@ void EffModelDrawCallback(u8 *drawable)
     extern union BasisConst D_007144D8[];
     extern union BasisConst D_007144E8[];
     extern f32 mdlGetLayerWeight(s32 model, s32 layer);
-    extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
+
     extern u8 *func_003e9700(s32 drawable);
 
     extern void RwMatrixRotate(void *drawable, void *state, f32 fparg0, s32 count);
     extern void RwMatrixScale(void *drawable, void *state, s32 count);
     extern void func_003e4320(void *drawable, void *state, void *count);
-    extern void mdlUpdateModelMatrix(s32 model);
+
     extern void mdlPrepareItemSlots(s32 model);
     s32 frame_count;
     u32 frame_index;
@@ -191,7 +192,7 @@ void EffModelDrawCallback(u8 *drawable)
     frame_index = (u32)mdlGetLayerWeight(MEMBER(s32, drawable, MdlEffectModelDrawable, model), 0);
     frame_count = (s32)((MdlEffectModelDrawable *)drawable)->duration;
     if (frame_count >= (s32)frame_index || frame_count == 0) {
-        scale = mdlEffectSampleScalarKeys(drawable + 0x44, frame_index, frame_count) / 10.0f;
+        scale = mdlEffectSampleScalarKeys(drawable + 0x44, (s32)(frame_index), (s32)(frame_count)) / 10.0f;
         node = ((u8 *)(u32)kwlnGetCamera()) + 0x68;
         camera = ((u8 *)(u32)kwlnGetCamera());
         near_height = ((RwCamera *)camera)->nearPlane;
@@ -240,7 +241,7 @@ void EffModelDrawCallback(u8 *drawable)
         scale = ((RwMatrixTag *)matrix)->pos.z + frame.transformed.z;
         object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         ((RwMatrixTag *)object)->pos.z = scale;
-        mdlUpdateModelMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
+        mdlUpdateModelMatrix((struct Model *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         mdlPrepareItemSlots((s32)((MdlEffectModelDrawable *)drawable)->model);
     }
 }
@@ -253,7 +254,6 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
     extern f32 mdlGetLayerWeight(s32 model, s32 layer);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
-    extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
 
     extern s32 TnGetTableBase(void);
 
@@ -313,7 +313,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
             : "$2", "$vf2", "$vf10", "$vf11", "memory");
         appliedColor = *(s32 *)&packedColor;
         mdlSetColor((struct Model *)(MEMBER(u8 *, state, MdlEffectModelDrawable, model)), (const struct RwRGBA *)(&appliedColor));
-        mdlEffectSampleScalarKeys(state + 0x44, frame_index, frame_count);
+        mdlEffectSampleScalarKeys(state + 0x44, (s32)(frame_index), (s32)(frame_count));
         ((MdlFileModel *)MEMBER(u8 *, state, MdlEffectModelDrawable, model))->flags &= ~0x100;
         if ((((MdlEffectModelDrawable *)state)->blend != 0) && (((MdlEffectModelDrawable *)state)->blendMode == 0)) {
             ((MdlFileModel *)*(u8 * *)&((MdlEffectModelDrawable *)state)->model)->flags |= 0x18;

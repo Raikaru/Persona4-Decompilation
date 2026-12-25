@@ -1,3 +1,4 @@
+#include "k_clump_look_at_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
@@ -132,7 +133,7 @@ extern void (*D_00887300[])(u32, u32);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 #include "kwln_camera_query_internal.h"
 extern void func_003e9d50(u8 *, void *, f32, s32);
-extern void K_ClumpLookAtBasis(u8 *object, void *position, void *target, s32 referenceUp);
+
 extern void RwMatrixTranslate(void *, void *, s32);
 extern void func_003e0e20(void *, void *, s32);
 extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
@@ -792,7 +793,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           *(FldCopyVec *)followCameraPosition = *(FldCopyVec *)&((RwFrame *)(followCameraHandle))->modelling.pos;
           lookAtCamera = (u8 *)kwlnGetCamera();
           targetPositionBytes = (u8 *)FldCameraGetRecord(task);
-          K_ClumpLookAtBasis(lookAtCamera,(u8 *)((s32 *)&followCameraPosition[0]),targetPositionBytes,0);
+          K_ClumpLookAtBasis((u8 *)(lookAtCamera),(u8 *)((u8 *)((s32 *)&followCameraPosition[0])),(u8 *)(targetPositionBytes),0);
         }
         goto LAB_0016e0c0;
       case 3:
@@ -1019,7 +1020,7 @@ s32 FldCameraTaskUpdate(u8 *task)
             pathLookDirection[2] = targetZ34 - ((RwFrame *)(frame))->modelling.pos.z;
           }
           pathCamera = (u8 *)kwlnGetCamera();
-          K_ClumpLookAtBasis(pathCamera,(u8 *)((s32 *)&pathCameraPosition[0]),(u8 *)&pathLookDirection[0],0);
+          K_ClumpLookAtBasis((u8 *)(pathCamera),(u8 *)((u8 *)((s32 *)&pathCameraPosition[0])),(u8 *)((u8 *)&pathLookDirection[0]),0);
           *(FldCopyVec *)&((RwFrame *)(lookAtFrame))->modelling.pos = *(FldCopyVec *)&((FldCameraData *)cameraData)->pathPosition;
           RwEngineGetMatrixTolerances(&tolerance4);
           RwMatrixOptimize((RwMatrix *)(lookAtFrame + 0x10),&tolerance4);
@@ -1387,7 +1388,7 @@ s32 FldCameraTaskUpdate(u8 *task)
             orbitMatrixOrResult = ((FldCameraData *)cameraData)->matrix;
             *(FldCopyVec *)orbitCameraPosition = *(FldCopyVec *)&((RwMatrixTag *)(orbitMatrixOrResult))->pos;
             nearWallCamera = (u8 *)kwlnGetCamera();
-            K_ClumpLookAtBasis(nearWallCamera,(u8 *)((s32 *)&orbitCameraPosition[0]),D_007F1710,0);
+            K_ClumpLookAtBasis((u8 *)(nearWallCamera),(u8 *)((u8 *)((s32 *)&orbitCameraPosition[0])),(u8 *)(D_007F1710),0);
             ((FldCameraData *)cameraData)->currentDistance = collisionDistance;
           }
           else if ((0.0f == ((FldCameraData *)cameraData)->remainingYaw) && ((((FldCameraData *)cameraData)->flags & 2U) == 0)) {
@@ -1431,7 +1432,7 @@ s32 FldCameraTaskUpdate(u8 *task)
               if (orbitMatrixOrResult == 0) {
                 *(FldCopyVec *)&((FldCameraData *)cameraData)->wallNormal.x = *(FldCopyVec *)&wallNormal;
                 resumingCamera = (u8 *)kwlnGetCamera();
-                K_ClumpLookAtBasis(resumingCamera,(u8 *)((s32 *)&orbitCameraPosition[0]),D_007F1710,0);
+                K_ClumpLookAtBasis((u8 *)(resumingCamera),(u8 *)((u8 *)((s32 *)&orbitCameraPosition[0])),(u8 *)(D_007F1710),0);
               }
               else {
                 ((FldCameraData *)cameraData)->currentDistance = (((FldCameraData *)cameraData)->currentDistance - orbitMoveAmount);
@@ -1489,7 +1490,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           orbitMatrixOrResult = FldFrame_CollideSphereSelected((const RwV3d *)((u8 *)((FldCameraData *)cameraData)->matrix + 0x30),55.0f,(RwV3d *)&wallNormal[0],(RwV3d *)&wallHit[0]);
           if (orbitMatrixOrResult == 0) {
             orbitCamera = (u8 *)kwlnGetCamera();
-            K_ClumpLookAtBasis(orbitCamera,(u8 *)((s32 *)&orbitCameraPosition[0]),D_007F1710,0);
+            K_ClumpLookAtBasis((u8 *)(orbitCamera),(u8 *)((u8 *)((s32 *)&orbitCameraPosition[0])),(u8 *)(D_007F1710),0);
           }
           else {
             ((FldCameraData *)cameraData)->currentDistance = (((FldCameraData *)cameraData)->currentDistance - orbitMoveAmount);
@@ -1646,7 +1647,7 @@ s32 FldCameraTaskUpdate(u8 *task)
         if (chaseMoved == 1) {
           if (chaseDistance < ((FldCameraData *)cameraData)->currentDistance) {
             chaseCamera = (u8 *)kwlnGetCamera();
-            K_ClumpLookAtBasis(chaseCamera,(u8 *)((s32 *)&chaseCameraPosition[0]),D_007F1720,0);
+            K_ClumpLookAtBasis((u8 *)(chaseCamera),(u8 *)((u8 *)((s32 *)&chaseCameraPosition[0])),(u8 *)(D_007F1720),0);
             ((FldCameraData *)cameraData)->currentDistance = chaseDistance;
           }
         }
@@ -1685,7 +1686,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           *(FldCopyVec *)chaseCameraPosition = *(FldCopyVec *)&((RwMatrixTag *)((FldCameraData *)cameraData)->matrix)->pos;
           chaseCameraPosition[1] = ((FldCameraData *)cameraData)->anchor.y;
           chaseCamera = (u8 *)kwlnGetCamera();
-          K_ClumpLookAtBasis(chaseCamera,(u8 *)((s32 *)&chaseCameraPosition[0]),D_007F1720,0);
+          K_ClumpLookAtBasis((u8 *)(chaseCamera),(u8 *)((u8 *)((s32 *)&chaseCameraPosition[0])),(u8 *)(D_007F1720),0);
         }
         goto LAB_0016e0c0;
       default:
@@ -1987,7 +1988,7 @@ process:
     rotationAngle = angle;
     func_003e9d50(cameraFrame, axis, rotationAngle, 2);
     rotation.position = *(RwV3d *)&((RwFrame *)(cameraFrame))->modelling.pos;
-    K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), &rotation.position, &rotation.zeroPosition[0], 0);
+    K_ClumpLookAtBasis((u8 *)((u8 *)kwlnGetCamera()), (u8 *)(&rotation.position), (u8 *)(&rotation.zeroPosition[0]), 0);
 done:
     ;
 }
@@ -2096,14 +2097,14 @@ void FldCameraUpdateLookAt(u8 *task)
             rotation.axisZ = axisZ;
             func_003e9d50(cameraFrame, frameOrAxis, 0.0f, 2);
             rotation.position = *(RwV3d *)&((RwFrame *)(cameraFrame))->modelling.pos;
-            K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), &rotation.position, &rotation.zeroPosition[0], 0);
+            K_ClumpLookAtBasis((u8 *)((u8 *)kwlnGetCamera()), (u8 *)(&rotation.position), (u8 *)(&rotation.zeroPosition[0]), 0);
         }
         break;
     case 2:
         lookAtFrame = (u8 *)((RwObject *)(kwlnGetCamera()))->parent;
         targetPosition = (u8 *)(((FldCameraData *)(((FldCameraTask *)task)->data))->targetFrame + 0x40);
         frameOrAxis = (u8 *)kwlnGetCamera();
-        K_ClumpLookAtBasis(frameOrAxis, lookAtFrame + 0x40, targetPosition, 0);
+        K_ClumpLookAtBasis((u8 *)(frameOrAxis), (u8 *)(lookAtFrame + 0x40), (u8 *)(targetPosition), 0);
         break;
     case 1:
     case 3:
@@ -2172,7 +2173,7 @@ void FldCameraUpdateOrbit(u8 *task)
         positionMatrix = (u8 *)((FldCameraData *)cameraData)->matrix;
         *(RwV3d *)&cameraPosition[0] = *(RwV3d *)&((RwMatrixTag *)(positionMatrix))->pos;
         func_003e0e20((u8 *)((FldCameraData *)cameraData)->matrix, parentMatrix, 2);
-        K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), &cameraPosition[0], &D_007F1730[0], 0);
+        K_ClumpLookAtBasis((u8 *)((u8 *)kwlnGetCamera()), (u8 *)(&cameraPosition[0]), (u8 *)(&D_007F1730[0]), 0);
     }
 }
 
@@ -2238,7 +2239,7 @@ process0:
         angle = initialAngle;
         func_003e9d50(initialFrame, initialAxis, angle, 2);
         rotation.initialPosition = *(RwV3d *)&((RwFrame *)(initialFrame))->modelling.pos;
-        K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), &rotation.initialPosition, &rotation.initialZero[0], 0);
+        K_ClumpLookAtBasis((u8 *)((u8 *)kwlnGetCamera()), (u8 *)(&rotation.initialPosition), (u8 *)(&rotation.initialZero[0]), 0);
 skip_process0:
         ((FldCameraRotation *)rotationData)->state += 1;
         /* fallthrough */
@@ -2282,8 +2283,7 @@ process1:
                 angle = stepAngle;
                 func_003e9d50(stepFrame, stepAxis, angle, 2);
                 rotation.stepPosition = *(RwV3d *)&((RwFrame *)(stepFrame))->modelling.pos;
-                K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), &rotation.stepPosition,
-                              &rotation.stepZero[0], 0);
+                K_ClumpLookAtBasis((u8 *)((u8 *)kwlnGetCamera()), (u8 *)(&rotation.stepPosition),(u8 *)(&rotation.stepZero[0]), 0);
 skip_process1:
                 ;
             }
@@ -2518,8 +2518,7 @@ void FldCameraApplyRecord(u8 *task, u8 *record)
         targetPosition = (s32)((u8 *)((FldCameraData *)(((FldCameraTask *)task)->data))->targetFrame + 0x40);
         cameraPosition = (u8 *)cameraFrame + 0x40;
         frameOrCamera = (u8 *)kwlnGetCamera();
-        K_ClumpLookAtBasis(frameOrCamera, (void *)cameraPosition,
-                      (void *)targetPosition, 0);
+        K_ClumpLookAtBasis((u8 *)(frameOrCamera), (u8 *)((void *)cameraPosition),(u8 *)((void *)targetPosition), 0);
     }
         return;
     case 1:

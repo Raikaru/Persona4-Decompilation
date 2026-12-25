@@ -1,3 +1,4 @@
+#include "fcl_clamp_api.h"
 #include "kwln_task_destroy_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
@@ -25,7 +26,6 @@ extern void (*jtbl_008873EC[])(void *);
 extern u32 datGetMoney(void);
 s16 datGetDateIndex(void);
 void calSplitDayOfYear(s32, s32 *, s32 *);
-s32 fclAddClamped(s32 , s32 , s32 , s32 , s32 );
 void datSetMoney(s32 );
 /* Split the current calendar date and return its month byte. */
 // FUN_002E78A0
@@ -54,7 +54,6 @@ s32 fclCalendarDay(void)
 void fclCalGetNextDate(s32 *month, s32 *day)
 {
     s32 calGetMonthLength(s32 month);
-    s32 fclAddClamped(s32 month, s32 day, s32 , s32 , s8 );
     s32 *out0;
     u8 count;
     s32 *out1;

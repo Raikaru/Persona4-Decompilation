@@ -1,3 +1,4 @@
+#include "mdl_effect_destroy_api.h"
 #include "h_fade_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -129,7 +130,7 @@ extern u8 D_005EF870[];
 extern void kAssertFail(const void *file, s32 line);
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
-extern void mdlEffectDestroy(s32 model);
+
 extern u8 D_007EF9B0[];
 extern s32 kwlnGetCamera(void);
 extern u8 D_007E8020[];
@@ -521,7 +522,7 @@ s32 FldRc_FileLoadStep(u8 *task) {
     FldRcEffectWork *effectWork;
 
     extern void mdlEffectFlushWithTable();
-    extern void mdlEffectDestroy();
+
     extern u8 D_005DC7D0[];
     s32 resourceSize;
     u8 *work;
@@ -600,7 +601,7 @@ loop_body:
                             *effectSlot);
                         *elapsedSlot = *elapsedSlot + 1;
                     } else {
-                        mdlEffectDestroy(effect);
+                        mdlEffectDestroy((u8 *)(effect));
                         *effectSlot = 0;
                         ((FldRcEffectWork *)work)->cloneCount =
                             ((FldRcEffectWork *)work)->cloneCount - 1;
@@ -636,12 +637,12 @@ void FldRc_FileLoadDestroy(u8 *task) {
     for (i = 0; i < 8; i++) {
         effect = ((FldRcEffectWork *)work)->effects[i];
         if (effect != 0) {
-            mdlEffectDestroy(effect);
+            mdlEffectDestroy((u8 *)(effect));
         }
     }
     effect = ((FldRcEffectWork *)work)->templateEffect;
     if (effect != 0) {
-        mdlEffectDestroy(effect);
+        mdlEffectDestroy((u8 *)(effect));
     }
     jtbl_008873EC[0](((KwlnTask *)task)->work);
 }

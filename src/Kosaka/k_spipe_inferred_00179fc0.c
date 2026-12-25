@@ -1,3 +1,4 @@
+#include "mdl_model_matrix_update_api.h"
 #include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "rw_game_device_internal.h"
@@ -79,8 +80,6 @@ extern u8 D_00794E70[];
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
-
-extern void mdlUpdateModelMatrix(void *model);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
 extern u8 D_007EFA00[];
@@ -548,7 +547,7 @@ loop_11_cond:
                      (RwMatrixTolerance *)(scratch + MEMBER_OFFSET(FldShadowMirrorScratch, tolerances)));
     RwMatrixUpdate((RwMatrixTag *)mdlGetMatrix(shadow->model));
     ((Model *)shadow->model)->flags |= 0x40;
-    mdlUpdateModelMatrix(shadow->model);
+    mdlUpdateModelMatrix((struct Model *)(shadow->model));
     mdlPrepareItemSlots(shadow->model);
 }
 
@@ -588,7 +587,7 @@ void FldShadow_CmdEndFlip(u8 *unused, u8 *caster)
     restoredModel = shadow->model;
     shadowModel = (Model *)restoredModel;
     shadowModel->flags &= ~4;
-    mdlUpdateModelMatrix(shadow->model);
+    mdlUpdateModelMatrix((struct Model *)(shadow->model));
     mdlPrepareItemSlots(shadow->model);
     index = 0;
     goto loop_4_cond;

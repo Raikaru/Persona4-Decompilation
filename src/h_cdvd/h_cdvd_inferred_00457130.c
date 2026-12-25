@@ -1,3 +1,4 @@
+#include "kwln_color_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"

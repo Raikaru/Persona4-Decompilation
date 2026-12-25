@@ -40,7 +40,7 @@ extern s32 mtMiscReadSlotValues(s32, s32, s32 *, s32 *);
 extern void *mdlCreateModelObjectFromMemory(u32, u16, void *, u32, u32);
 
 extern s32 evtCustomEventResId(s32);
-extern void MT_Scene_SetResActiveById(u16, s32);
+extern s32 MT_Scene_SetResActiveById(u32 resourceId, s32 enabled);
 
 extern void evtNodeSetRes(u8 *, u16, u16 *);
 

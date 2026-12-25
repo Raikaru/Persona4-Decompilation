@@ -8,6 +8,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "calendar_day_entry_internal.h"
 #include "calendar_date_range_internal.h"
 #include "g_data_time_internal.h"
 #include "sdktask.h"
@@ -52,7 +53,6 @@ extern void fieldSceneRequestSecondaryRoom(s64 );
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
 extern s16 datGetDateIndex(void);
-extern s64 calGetDayEntryByPhase(s64 , s32 );
 extern u8 *MT_Scene_GetCameraResSecond(void);
 extern u8 *MT_Scene_GetCameraResFirst(void);
 #include "kwln_camera_query_internal.h"
@@ -71,7 +71,7 @@ s32 K_FldFoodCourt_Update(u8 *task) {
     s32 alternateSecondWord;
     s32 firstWord;
     s32 state;
-    s64 date;
+    s32 date;
     u8 *work;
     u8 *camera;
     u8 *startupScript;
@@ -108,7 +108,7 @@ s32 K_FldFoodCourt_Update(u8 *task) {
                 return 0;
             }
             date = (s16)(s64)datGetDateIndex();
-            if ((s8)calGetDayEntryByPhase(date, (s32)datGetTimeSlot() & 0xFF) == 1) {
+            if ((s8)calGetDayEntryByPhase(date, datGetTimeSlot()) == 1) {
                 secondaryMatrix = (u8 *)MT_Scene_GetCameraResSecond();
                 matrixDestination = ((FldFoodCourtWork *)(work))->cameraMatrix;
                 pairsRemaining = 8;

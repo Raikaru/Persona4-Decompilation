@@ -1,3 +1,4 @@
+#include "nmlist_lifecycle_api.h"
 #include "sdk_sprite_lookup_internal.h"
 
 #include "list_item_internal.h"
@@ -22,7 +23,6 @@ typedef struct NmlistManager {
 
 extern void fclSpriteStartPosition(u8 *animation, FclVec2 start, FclVec2 end, u32 mode, s32 duration, s32 delay);
 extern u8 *iGpffffb588;
-extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 
 extern u8 D_0063FB50[];

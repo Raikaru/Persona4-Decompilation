@@ -1,3 +1,5 @@
+#include "tlp_owner_internal.h"
+#include "mdl_effect_track_create_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
@@ -52,10 +54,9 @@ extern u8 D_00713408[];
 extern void *(*jtbl_008873E8[])(u32 sourceBytes, u32 sequenceId);
 extern void memset(void *sourceBytes, s32 sequenceId, s32 firstValue);
 extern void GeometryBlockSetTextureFromHandle(u8 *block, u16 *handle);
-extern s32 mdlEffectCreateTrackInstance(u16 *source);
+
 extern s32 TnSlotObject(u16 slotIndex);
 extern void func_003c42b0(s32 sourceBytes, s32 sequenceId);
-extern s32 TlpCreate(u16 *desc);
 extern u8 D_008872FC_abs[];
 extern BtlShuffleRenderStateSet D_00887300[];
 extern BtlShuffleRenderPrimitive D_00887310_abs[];
@@ -120,14 +121,14 @@ void *mdlEffectCreateScreenSprite(void *opaqueSource) {
             GeometryBlockSetTextureFromHandle(((MdlEffectScreenSprite *)instance)->geometry, textureSource);
             break;
         case 2:
-            ((MdlEffectScreenSprite *)instance)->tracks = mdlEffectCreateTrackInstance(textureSource);
+            ((MdlEffectScreenSprite *)instance)->tracks = (s32)mdlEffectCreateTrackInstance((s32)(textureSource));
             break;
         case 4:
             func_003c42b0((s32)((EffGeometryBlock *)((MdlEffectScreenSprite *)instance)->geometry)->material,
                           TnSlotObject(*textureSource));
             break;
         case 7:
-            ((MdlEffectScreenSprite *)instance)->tlp = TlpCreate(textureSource);
+            ((MdlEffectScreenSprite *)instance)->tlp = (s32)TlpCreate((TlpDesc *)textureSource);
             break;
         default:
             kAssertFail(&iGpffffb118, 0x5C);

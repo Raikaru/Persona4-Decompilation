@@ -1,3 +1,4 @@
+#include "nm_message_current_api.h"
 #include "nm_message_record.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
@@ -30,7 +31,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s8 iGpffffb578;
 extern s32 iGpffffb55c;
 extern s32 iGpffffb57c;
-extern s32 *nmMesWindowCurrent();
 extern void itfMesWindowSetState(s32 handle, s8 state);
 extern void itfMesWindowRelease(s32 handle);
 extern void itfMesWindowClear(s32 handle, s32 clearLabel);
@@ -123,7 +123,7 @@ void nmMesWindowStepCurrent(s32 release)
                 record->pendingRecord = -1;
             }
             if (record->paused == 0) {
-                currentWords = nmMesWindowCurrent();
+                currentWords = (s32 *)nmMesWindowCurrent();
                 if (currentWords == NULL) {
                     latched = 0;
                 } else {
@@ -133,7 +133,7 @@ void nmMesWindowStepCurrent(s32 release)
                     } else if (itfMesWindowGetAnim(animationHandle) < 0) {
                         latched = 0;
                     } else {
-                        resultWords = nmMesWindowCurrent();
+                        resultWords = (s32 *)nmMesWindowCurrent();
                         if (resultWords == NULL) {
                             result = -1;
                         } else {

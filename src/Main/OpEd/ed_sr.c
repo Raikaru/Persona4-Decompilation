@@ -1,3 +1,4 @@
+#include "kwln_task_hierarchy_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -45,7 +46,6 @@ extern void edScrollWorkInit(u8 *work);
 
 extern s32 fadeStatus(void);
 extern s32 fadeState(void);
-extern void kwlnTaskAddChild(void *parent, void *child);
 extern s32 mwPlayerCreateReset(s32 parent, s16 movieIndex, void *queueName);
 extern s32 mwPlayerGetCurrent(void);
 
@@ -207,7 +207,7 @@ s32 K_Cmd_CALL_STAFF_ROLL(void) {
         w = (u8 *)jtbl_008873E8[0](0x1258, 0x40000);
         state = (s32)kwlnTaskCreateChild((void *)(0), (const void *)(&iGpffffa9f8), 0xF, 0, 0, edSrTaskUpdate, edSrTaskDestroy, (u8 *)(w));
         ((EdSrWork *)w)->overlayTask = (s32)kwlnTaskCreate((const void *)(&D_0064F230), 0x97, 1, 2, edSrOverlayTaskUpdate, 0, (u8 *)(0));
-        kwlnTaskAddChild((void *)state, (void *)MEMBER(s32, w, EdSrWork, overlayTask));
+        kwlnTaskAddChild((struct KwlnTask *)((void *)state), (struct KwlnTask *)((void *)MEMBER(s32, w, EdSrWork, overlayTask)));
         ((EdSrWork *)w)->flags = 0;
         brpParamSetCurrent(w + 0xC);
         edScrollWorkInit(w + 0x1C);

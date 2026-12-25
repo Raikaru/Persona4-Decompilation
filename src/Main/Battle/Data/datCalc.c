@@ -1,3 +1,6 @@
+#include "dat_calc_random_internal.h"
+#include "dat_calc_buff_status_internal.h"
+#include "dat_calc_enemy_table_flag_internal.h"
 #include "dat_calc_clear_buff_level_internal.h"
 #include "dat_calc_clear_buffs_internal.h"
 #include "dat_calc_unit_class_internal.h"
@@ -1422,7 +1425,7 @@ void datCalcApplyBuffMask(DatUnit *unit, s32 mask, s64 delta)
 void datCalcClearFlaggedBuffs(u8 *unit)
 {
     DatCalcUnitState *calcState = (DatCalcUnitState *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     u32 i;
     s32 i8;
     u32 mask;
@@ -1516,7 +1519,7 @@ void datCalcAdvanceSecondaryBuffs(DatUnit *unit)
 s64 datCalcFindStrongBuff(u8 *unit)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     s32 checked;
     s8 threshold;
     u32 index;
@@ -1630,7 +1633,7 @@ u8 channel;
 {
     DatUnit *sourceRecord = (DatUnit *)source;
     DatUnit *targetRecord = (DatUnit *)target;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     extern s32 datCalcElementBit(s16 element);
     extern f32 iGpffff8170;
     extern f32 fGpffff82c0;
@@ -2792,7 +2795,7 @@ extern s32 datCalcIsGuarding(u16 *unitFlags);
 s32 datCalcGetAffinity(u8 *unit, s32 elementIndex)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     s32 element;
     s32 found;
     u32 affinity;
@@ -3594,7 +3597,7 @@ u16 datCalcPrimaryPersonaId(DatUnit *unit)
 s32 datCalcSkillValueBase(u8 *unit, s32 slotFlags)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     u8 *b;
     u16 v;
     s32 idx;
@@ -3770,7 +3773,7 @@ u16 skillId;
 s32 options;
 {
     DatUnit *targetRecord = (DatUnit *)target;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     extern f32 iGpffff8170;
     extern f32 fGpffff80cc;
     s32 result;
@@ -4335,7 +4338,7 @@ s32 datCalcSkillAllowedForMode(DatUnit *source, DatUnit *target, s32 skillId, s3
 s32 datCalcRollSupportSkillHit(u8 *source, u8 *target, s32 skillId, s32 outcome, s32 unusedMode, s32 unusedFlags)
 {
     DatUnit *sourceRecord = (DatUnit *)source;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     u16 sourceFlags;
     u8 tactic;
     s32 tacticValue;
@@ -4459,7 +4462,7 @@ s32 datCalcRollSkillChance(u8 *source, u8 *target, s32 skillIdArg, s32 channel, 
 {
     DatUnit *sourceRecord = (DatUnit *)source;
     DatUnit *targetRecord = (DatUnit *)(target);
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     f32 scaledChance;
     f32 boostedChance;
     f32 baseChanceFloat;
@@ -4958,7 +4961,7 @@ tail:
 u8 datCalcRollSkillValue(u8 *unit, s32 skillId, s32 slotFlags)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     s32 value;
     s32 maximumValue;
     s32 rowOffset;
@@ -5054,7 +5057,7 @@ u16 datCalcUnderlyingSkillId(s64 personaSkillId)
 u16 datCalcEnemyExp(u8 *unit)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     if (((DatUnit *)unit)->id >= 0x150) {
         kAssertFail(D_00635938, 0x1515);
     }
@@ -5066,7 +5069,7 @@ u16 datCalcEnemyExp(u8 *unit)
 u16 datCalcEnemyMoney(u8 *unit)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     if (((DatUnit *)unit)->id >= 0x150) {
         kAssertFail(D_00635938, 0x152A);
     }
@@ -5081,7 +5084,7 @@ u16 datCalcPickWeightedSkill(u8 *unit, s32 *usedFlaggedSkill)
 {
     DatEnemyUnitInit *enemyEntry;
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     u8 *entry;
     u16 result;
     s32 total;
@@ -5161,10 +5164,10 @@ done:
 
 /* Test enemy-row flag 4; its gameplay meaning is not established here. */
 // FUN_00243CE0
-s32 datCalcEnemyHasTableFlag(u8 *unit)
+s32 datCalcEnemyHasTableFlag(struct DatUnit * unit)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
-    /* Byte-pointer transport is retained; the field expressions name the established unit and table layouts. */
+    /* Preserve the measured halfword flag load and established unit/table layout. */
     if (!(*(u16 *)unit & 4)) {
         return 0;
     }

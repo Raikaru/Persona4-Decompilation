@@ -1,3 +1,7 @@
+#include "k_clump_material_query_internal.h"
+#include "field_resource_destroy_internal.h"
+#include "kwln_color_internal.h"
+#include "mdl_layer_time_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -120,7 +124,6 @@ extern char D_005F1770[];
 extern char D_005F1780[];
 extern u32 D_007EFA04[];
 
-extern s32 K_Clump_ClumpHasMatUsrData(u8 *, char *);
 extern u32 K_FldEvent_ArePosWithinDist(const struct RwV3d *, const struct RwV3d *, f32);
 extern s32 FldMap_IsCurrentInBandA(void);
 extern s32 FldMap_IsCurrentInBandB(void);
@@ -246,8 +249,8 @@ s32 FldEvent_ScanNearbyEntries(u8 *task)
     while (p != 0) {
         nearbyResource = (ResrcRecord *)p;
     if ((((ResrcRecord *)(p))->unk28 & 2) != 0 &&
-            K_Clump_ClumpHasMatUsrData((u8 *)(u8 *)mdlGetClump((void *)(nearbyResource->slotHandleValue[1])),
-                          D_005F1770) != 0) {
+            K_Clump_ClumpHasMatUsrData((void *)((u8 *)(u8 *)mdlGetClump((void *)(nearbyResource->slotHandleValue[1]))),
+                          (const char *)(D_005F1770)) != 0) {
             cx = (s32)((600.0f + ((RwMatrixTag *)((u8 *)(u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, slotHandleValue[1])))))->pos.x) /
                        1200.0f);
             cy = (s32)((600.0f + ((RwMatrixTag *)((u8 *)(u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, slotHandleValue[1])))))->pos.z) /
@@ -283,8 +286,8 @@ s32 FldEvent_ScanNearbyEntries(u8 *task)
 found:
     q = (u8 *)MT_Scene_GetResListHead(0xA);
     while (q != 0) {
-        if (K_Clump_ClumpHasMatUsrData((u8 *)(u8 *)mdlGetClump((void *)(MEMBER(s32, q, ResrcRecord, slotHandleValue[1]))),
-                          D_005F1780) != 0) {
+        if (K_Clump_ClumpHasMatUsrData((void *)((u8 *)(u8 *)mdlGetClump((void *)(MEMBER(s32, q, ResrcRecord, slotHandleValue[1])))),
+                          (const char *)(D_005F1780)) != 0) {
             cx2 = (s32)((600.0f +
                          ((RwMatrixTag *)((u8 *)(u8 *)mdlGetMatrix((void *)(MEMBER(s32, q, ResrcRecord, slotHandleValue[1])))))->pos.x) /
                          1200.0f);
@@ -887,7 +890,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
     extern u8 iGpffffba54;
     extern u8 iGpffffba58;
     extern f32 iGpffffba6c;
-    void mdlSetLayerTime(void *, s32, f32);
+
     f32 mdlGetLayerWeight(s32, s32);
     s32 sdkSndStartStream(s16, s16, s16, s16);
     u8 *FldEvent_FindNearestVisibleActor(u8 *, f32, f32);
@@ -906,7 +909,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     u32 RpRandom(void);
     s32 FldStepIndex(void);
     s32 fldStepSaveBoard(s32);
-    void FldResource_Destroy(u8 *);
     s32 FldMap_IsCurrentInBandA(void);
     s32 FldMap_IsCurrentInBandB(void);
     void fieldSceneUnload(void);
@@ -969,7 +971,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     void *mdlCreateModelObjectFromData(u32, u16, void *, u32);
     s32 mdlPrepareModel(u8 *);
     void kwlnSetColorRgba(u8, u8, u8, u8);
-    s8 *kwlnGetColorRgb(void);
     s32 kwlnGetCamera(void);
     void *memset(void *, s32, size_t);
     void datEntryDrawGatedByFlag39(s32, s32, s32, s32);

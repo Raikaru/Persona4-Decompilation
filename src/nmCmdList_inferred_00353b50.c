@@ -1,3 +1,4 @@
+#include "nm_message_slot_api.h"
 #include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "kwln_camera_query_internal.h"
@@ -191,7 +192,6 @@ extern void nmMesWindowStepCurrent(s32 );
 extern s32 nmMesWindowCurrentOpenState(void);
 extern u32 nmMesWindowCloseCurrent(s32 );
 extern void nmMesWindowStepSlot(s32 , s32 );
-extern s32 nmMesWindowSlotStatus(s8 );
 extern s32 nmMesWindowCloseSlot(s64, s32);
 extern s32 nmMesWindowResetCurrent(void);
 extern s32 fclMiscEnsureMesWindow(u8 *object);
@@ -579,7 +579,7 @@ s32 datMemberNoticeStep(u8 *task)
         break;
     case 1:
         nmMesWindowStepSlot(((DatMemberNotice *)work)->messageSlot, 1);
-        if (nmMesWindowSlotStatus(typedWork->messageSlot) == 0) {
+        if (nmMesWindowSlotStatus((s32)(typedWork->messageSlot)) == 0) {
             nmMesWindowCloseSlot(typedWork->messageSlot, 1);
             if ((*(u16 *)work & 1) != 0) {
                 fclMiscEnsureMesWindow(D_0064A790);
@@ -630,7 +630,6 @@ void datMemberNoticeSetup(u8 *notice, s32 memberId, s32 modeFlags)
     s32 i;
     s32 msgId;
     s32 flagId;
-    extern s8 nmMesWindowAcquire(void *);
     extern void datSetFlag(s32, s32);
     extern s32 nmMesWindowShowSlotRecord(s8, s32);
     extern void nmMesWindowSetSlotString(s8, s32, void *);
@@ -638,7 +637,7 @@ void datMemberNoticeSetup(u8 *notice, s32 memberId, s32 modeFlags)
     extern char iGpffffa958;
     extern u32 datMemberNameLabel(s32);
 
-    ((DatMemberNotice *)notice)->messageSlot = nmMesWindowAcquire(D_0064A790);
+    ((DatMemberNotice *)notice)->messageSlot = (s8)nmMesWindowAcquire(D_0064A790);
     if (modeFlags == 0) {
         flagId = memberId + 0x100;
         if (datGetFlag(flagId) != 0)

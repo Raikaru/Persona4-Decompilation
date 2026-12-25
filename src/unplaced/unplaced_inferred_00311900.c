@@ -1,6 +1,7 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "cmm_name_record_internal.h"
 #include "g_data_internal.h"
 #include "shdPersona_internal.h"
 #include "datPersona_internal.h"
@@ -8,14 +9,13 @@
 typedef struct CmmCommunityRecord { u16 flags; u8 category; u8 pad03[11]; } CmmCommunityRecord;
 typedef struct CmmFlagGate { s32 flag; s16 community; s16 mode; } CmmFlagGate;
 
-extern s32 cmmNameRecord();
 extern u8 *iGpffffb3d4;
 extern s16 D_006420A0[];
 extern u16 cmmCommunityRecordValue(u16 );
 // FUN_00311900
 s32 cmmCommunityName(s64 community)
 {
-    return cmmNameRecord(community & 0xFFFF);
+    return (s32)cmmNameRecord((u16)community);
 }
 
 /* Compute the community-scaled Persona experience amount, including fractional-level interpolation and the optional multiplier. */

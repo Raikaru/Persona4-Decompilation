@@ -1,3 +1,6 @@
+#include "btl_unit_anim_packet_internal.h"
+#include "mdl_model_matrix_update_api.h"
+#include "mdl_layer_time_api.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "model_clump_color_api.h"
@@ -1057,7 +1060,7 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
     BtlUnitModelLoadPacket *packetDataFields = (BtlUnitModelLoadPacket *)packetData;
     extern f32 mdlGetLayerKeyTime(void *model, s32 layer, s64 animationIndex);
     extern u8 *iGpffffb3cc;
-    extern void mdlSetLayerTime(void *model, s32 layer, f32 frameValue);
+
     extern u32 datCalcRandomBelow(u32 limit);
     u8 *unitData;
     BtlUnit *unit;
@@ -1228,7 +1231,7 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
             transformVector[1] = unit->pos.y + unit->posOffset.y;
             transformVector[2] = unit->pos.z + unit->posOffset.z;
             mdlTranslateMatrix(unit->layerHandle, transformVector, 2);
-            mdlUpdateModelMatrix(unit->layerHandle);
+            mdlUpdateModelMatrix((struct Model *)(unit->layerHandle));
             mdlPrepareItemSlots(unit->layerHandle);
         } break;
         }

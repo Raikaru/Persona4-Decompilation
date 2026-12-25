@@ -1,3 +1,5 @@
+#include "tlp_owner_internal.h"
+#include "mdl_effect_track_create_api.h"
 #include "runtime_debug_site_internal.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -62,8 +64,7 @@ extern u16 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 tr
                           void *indices, s32 flags);
 extern void func_003c42b0(void *sourceBytes, s32 value);
 extern s32 TnSlotObject(u16 slotIndex);
-extern s32 mdlEffectCreateTrackInstance(u16 *source);
-extern s32 TlpCreate(u16 *desc);
+
 extern void GeometryBlockSetTextureFromHandle(u8 *block, u16 *handle);
 extern u8 D_00713408[];
 extern u8 D_007141A0[];
@@ -131,7 +132,7 @@ void *mdlEffectCreateInstance(void *source)
             GeometryBlockSetTextureFromHandle(((MdlEffectAnimatedSprite *)instance)->geometry, textureSource);
             break;
         case 2:
-            ((MdlEffectAnimatedSprite *)instance)->tracks = mdlEffectCreateTrackInstance(textureSource);
+            ((MdlEffectAnimatedSprite *)instance)->tracks = (s32)mdlEffectCreateTrackInstance((s32)(textureSource));
             break;
         case 4:
             func_003c42b0(
@@ -139,7 +140,7 @@ void *mdlEffectCreateInstance(void *source)
                 TnSlotObject(*textureSource));
             break;
         case 7:
-            ((MdlEffectAnimatedSprite *)instance)->tlp = TlpCreate(textureSource);
+            ((MdlEffectAnimatedSprite *)instance)->tlp = (s32)TlpCreate((TlpDesc *)textureSource);
             break;
         default:
             kAssertFail(D_007141A0, 0x5D);
