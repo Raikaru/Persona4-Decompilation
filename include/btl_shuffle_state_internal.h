@@ -3,6 +3,7 @@
 
 #include "type.h"
 #include "rw_types_internal.h"
+#include "btl_shuffle_card_internal.h"
 
 /* Thirty card records fill 0x1D6A0..0x1F1CF at a verified 0xE8-byte stride.
  * The sequence runners snapshot the position and the three pose vectors. */
@@ -27,7 +28,7 @@ typedef struct BtlShuffleCardPose {
 /* Partial shuffle context: the sequence runners agree on these offsets and
  * the draw consumers use the same task/resource slots. Unknown spans are opaque. */
 typedef struct BtlShuffleContext {
-    u8 pad0[0x1D6A0];
+    BtlShuffleCard modelCards[30]; /* 0x00000: 30 x 0xFB0 model records */
     BtlShuffleCardPose cards[30];
     u16 sequenceFlags;
     u16 sequenceFrames;
@@ -40,7 +41,8 @@ typedef struct BtlShuffleContext {
     s32 fadeCardCount;
     u8 pad1F238[0x10];
     s32 unk1F248;
-    u8 pad1F24C[0x44];
+    struct BtlShuffleDrawNode *drawList; /* 0x1F24C: sorted render-list head */
+    BtlShuffleCardSpec cardSpecs[8];    /* 0x1F250: eight selector records */
     u8 *rosterTask;
     u8 *viewTask;
     u8 *cardTask;
@@ -67,6 +69,13 @@ typedef struct BtlShuffleContext {
     s32 revealCard;
     s32 unk1F30C;
 } BtlShuffleContext;
+
+/* Shared card producer/consumer boundaries. */
+typedef char BtlShuffleCardStrideCheck[sizeof(BtlShuffleCard) == 0xFB0 ? 1 : -1];
+typedef char BtlShuffleCardSpecStrideCheck[sizeof(BtlShuffleCardSpec) == 8 ? 1 : -1];
+typedef char BtlShuffleCardPoseBaseCheck[(u32)&((BtlShuffleContext *)0)->cards == 0x1D6A0 ? 1 : -1];
+typedef char BtlShuffleCardSpecBaseCheck[(u32)&((BtlShuffleContext *)0)->cardSpecs == 0x1F250 ? 1 : -1];
+typedef char BtlShuffleRosterTaskBaseCheck[(u32)&((BtlShuffleContext *)0)->rosterTask == 0x1F290 ? 1 : -1];
 
 /* The sequence-local cursor starts at context + 0x1F1D0. */
 typedef struct BtlShuffleSequence {

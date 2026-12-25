@@ -1,3 +1,8 @@
+#include "btl_shuffle_create_internal.h"
+#include "btl_shuffle_task_is_cancel_requested_internal.h"
+#include "btl_shuffle_task_is_busy_internal.h"
+#include "btl_shuffle_task_create_internal.h"
+#include "btl_result_simple_set_done_flag_internal.h"
 #include "btl_ui_scale_api.h"
 #include "eff_screen_color_api.h"
 #include "h_cdvd.h"
@@ -93,7 +98,6 @@ extern u8 D_006290C0[];
 extern u8 D_006290D0[];
 
 extern void memcpy(void *dst, void *src, u32 size);
-extern s32 btlShuffleTaskCreate(s32 parent, void *selection);
 extern s32 btlResultSimpleCreateTask(s32 parentTask);
 
 extern s32 fadeBeginTransition(s32 mode, s32 duration);
@@ -1011,12 +1015,9 @@ s32 btlShuffleUpdateTask(u8 *sdkTaskBytes)
     BtlResultWork *resultState;
     BtlResultWork *resultWork;
     s32 task = (s32)sdkTaskBytes;
-    extern s32 btlShuffleTaskIsCancelRequested(u8 *object);
     extern s32 btlShuffleTaskIsCancelRequestedFor(KwlnTask *task);
     extern void btlShuffleTaskSetBusy(u8 *object);
     extern void btlXpPrepareAwards(u8 *awards, u8 *reward);
-    extern s32 btlResultSimpleSetDoneFlag(u8 *object);
-    extern s32 btlShuffleTaskIsBusy(u8 *object);
     extern void btlShuffleTaskResetPhase(u8 *object);
     extern s32 btlResultSimpleIsDone(u8 *object);
     extern void btlResultSimpleOnConfirm(u8 *object);
@@ -1050,7 +1051,7 @@ s32 btlShuffleUpdateTask(u8 *sdkTaskBytes)
             if ((flags & 2) != 0) {
                 ready = 1;
                 if ((((BtlResultWork *)(work))->awardFlags & 1) != 0 &&
-                    btlShuffleTaskIsCancelRequested((u8 *)(((BtlResultWork *)(work))->shuffleTask)) != 0) {
+                    (s32)(btlShuffleTaskIsCancelRequested((u8 *)(((BtlResultWork *)(work))->shuffleTask))) != 0) {
                     ready = 0;
                 }
                 if (btlShuffleTaskIsCancelRequestedFor((KwlnTask *)((BtlResultWork *)(work))->resultTask) != 0) {
@@ -1078,7 +1079,7 @@ s32 btlShuffleUpdateTask(u8 *sdkTaskBytes)
         }
         break;
     case 4:
-        if (btlShuffleTaskIsBusy((u8 *)(((BtlResultWork *)(work))->shuffleTask)) == 0) {
+        if ((s32)(btlShuffleTaskIsBusy((u8 *)(((BtlResultWork *)(work))->shuffleTask))) == 0) {
             btlShuffleTaskResetPhase((u8 *)(resultWork->shuffleTask));
             resultWork->shuffleTask = 0;
             btlXpPrepareAwards(work + 0x60, work + 8);
@@ -1199,7 +1200,7 @@ s32 btlShuffleCreate(s32 parentTask, u16 *parameters)
     }
     ((BtlResultWork *)work)->phase = 1;
     if ((((BtlResultWork *)work)->awardFlags & 1) != 0) {
-        ((BtlResultWork *)work)->shuffleTask = btlShuffleTaskCreate(result, work + 0x48);
+        ((BtlResultWork *)work)->shuffleTask = btlShuffleTaskCreate((u8 *)(result), (u8 *)(work + 0x48));
     }
     ((BtlResultWork *)work)->resultTask = btlResultSimpleCreateTask(result);
     return result;

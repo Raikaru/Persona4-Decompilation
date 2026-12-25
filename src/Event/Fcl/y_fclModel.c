@@ -123,12 +123,6 @@ typedef struct FclModelWork {
 
 /* The cloned block owns 0x20-byte model entries and 0x10-byte quaternions,
  * as fixed up by datCloneEntryBlock before the draw callback consumes it. */
-typedef struct DatEntryBlock {
-    u32 largeCount;
-    u32 smallCount;
-    void *largeRecords;
-    u8 *smallRecords;
-} DatEntryBlock;
 
 
 /* Apply camera-relative model transforms, lighting and view offsets for context, saving the

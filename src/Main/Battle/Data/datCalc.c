@@ -1,3 +1,9 @@
+#include "dat_calc_get_slot_record_internal.h"
+#include "dat_calc_get_armor_property_internal.h"
+#include "dat_calc_is_standard_unit_internal.h"
+#include "dat_calc_clear_flagged_buffs_internal.h"
+#include "dat_calc_clear_field18_internal.h"
+#include "dat_unit_get_record_internal.h"
 #include "dat_calc_set_status_blocked_internal.h"
 #include "dat_calc_add_sp_internal.h"
 #include "dat_calc_add_hp_internal.h"
@@ -119,7 +125,6 @@ extern void datCalcClearBadStatusById(s16 unitId, u32 mask);
 extern u8 *datPersonaGetSkillsByPcId(u16 pcId);
 extern u32 datGetMoney(void);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern u8 *datUnitGetRecord(s32 unitId);
 extern u8 datCalcGetBattleStat(DatUnit *unit, s32 statIndex);
 /* Defined below in this file; used before its definition. */
 extern u16 datCalcEnemyMoney(u8 *unit);
@@ -2214,7 +2219,7 @@ s32 datCalcSkillRoll(s32 skillId, DatUnit *unitArg, DatUnit *targetUnit, s32 unu
         luckFloat = (f32)luck;
         amount = moneyScale / (luckFloat / amount);
     } else {
-        leadUnit = datUnitGetRecord(1);
+        leadUnit = datUnitGetRecord((s16)(1));
         if ((((DatUnit *)leadUnit)->flags & 4) || (leadId = ((DatUnit *)leadUnit)->id, leadId == 1)) {
             leadLevel = ((DatUnit *)leadUnit)->level;
         } else {

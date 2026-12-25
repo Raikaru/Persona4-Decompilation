@@ -1,3 +1,4 @@
+#include "shd_colour_quad_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit shdMisc.c (from __FILE__ assert strings). */

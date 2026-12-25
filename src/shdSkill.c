@@ -8,12 +8,7 @@
 #include "shd_skill_internal.h"
 #include "shd_skill_draw_api.h"
 typedef FclVec2 Vec2f;
-typedef struct {
-    u8 b0;
-    u8 b1;
-    u8 b2;
-    u8 b3;
-} Color4;
+typedef FclDrawColor Color4;
 
 
 u16 ShdSkill_GetPendingSkill(u8 *pool);
@@ -28,7 +23,6 @@ extern char D_005E5830[];
 extern char D_005E5850[];
 void itfMesWindowDrawDefaultEntry(f32 x, f32 y, f32 depth, s32 color, s32 font, s32 mode, s32 item);
 u8 *resourceFindByName(char *name);
-void ShdSkill_DrawIcon(Vec2f position, f32 scale, Color4 color, u16 skill, s32 texture);
 
 /* Flag, ID and style are re-read after each draw callback, and costs are sampled after the text
  * call. */
@@ -121,10 +115,10 @@ void ShdSkill_DrawDescriptor(Vec2f position, f32 scale, u8 alpha, void *descript
         if (data->flags & 1) {
             iconPosition.x = 3.0f + position.x;
             iconPosition.y = 2.0f + position.y;
-            iconColor.b0 = numberRed;
-            iconColor.b1 = numberGreen;
-            iconColor.b2 = numberBlue;
-            iconColor.b3 = alpha;
+            iconColor.c0 = numberRed;
+            iconColor.c1 = numberGreen;
+            iconColor.c2 = numberBlue;
+            iconColor.c3 = alpha;
             ShdSkill_DrawIcon(iconPosition, scale, iconColor, data->data.fields.id, (s32)helpTexture);
         }
         position.x += 45.0f;
@@ -510,10 +504,10 @@ void ShdSkill_DrawIcon(Vec2f position, f32 scale, Color4 color, u16 skill, s32 t
                       icon,
                       position.x,
                       position.y,
-                      (0xFF - color.b3) & 0xFF,
-                      color.b0,
-                      color.b1,
-                      color.b2,
+                      (0xFF - color.c3) & 0xFF,
+                      color.c0,
+                      color.c1,
+                      color.c2,
                       scale,
                       0);
     }

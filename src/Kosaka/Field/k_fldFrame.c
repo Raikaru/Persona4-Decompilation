@@ -112,6 +112,9 @@ typedef struct FldFrameCollisionCollector
     RpIntersection intersection;
     RpAtomic *atomic;
 } FldFrameCollisionCollector;
+typedef char FldCollectorNormalsOffsetCheck[MEMBER_OFFSET(FldFrameCollisionCollector, normals) == 0x300 ? 1 : -1];
+typedef char FldCollectorDistancesOffsetCheck[MEMBER_OFFSET(FldFrameCollisionCollector, distances) == 0x600 ? 1 : -1];
+typedef char FldCollectorFlagsOffsetCheck[MEMBER_OFFSET(FldFrameCollisionCollector, flags) == 0xA00 ? 1 : -1];
 typedef RpCollisionTriangle *(*FldFrameWorldTriangleCallback)(
     RpIntersection *, RpWorldSector *, RpCollisionTriangle *, f32, void *);
 
@@ -248,7 +251,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
     projected.x += point->x;
     projected.y += point->y;
     projected.z += point->z;
-    if (K_FldFrame_IsPointInTriangle(&projected.x, (f32 **)((u8 *)collision + 0x1C), &triangle->x) != 0)
+    if (K_FldFrame_IsPointInTriangle(&projected.x, (f32 **)((u8 *)collision + MEMBER_OFFSET(RpCollisionTriangle, vertices)), &triangle->x) != 0)
     {
         distance = fabsf(projection);
         {
@@ -260,7 +263,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
         count = MEMBER(s32, context, FldFrameCollisionCollector, count);
         if (index >= 0)
         {
-            fraction = (f32*)((u8*)(4 * index) + (u32)context + 0x600);
+            fraction = (f32*)((u8*)(4 * index) + (u32)context + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
             if (distance < *fraction)
             {
                 record = (f32*)(context + 12 * index);
@@ -271,7 +274,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
         }
         else
         {
-            fraction = (f32*)((u8*)(4 * count) + (u32)context + 0x600);
+            fraction = (f32*)((u8*)(4 * count) + (u32)context + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
             if (distance < *fraction)
             {
                 record = (f32*)(context + 12 * count);
@@ -279,7 +282,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
                 record = (f32*)((u8*)(12 * ((FldFrameCollisionCollector *)(context))->count) + (u32)context);
                 normalRecord = (FldFrameCollisionCollector *)record;
     normalRecord->normals[0] = *triangle;
-                fraction = (f32*)((u8*)(4 * ((FldFrameCollisionCollector *)(context))->count) + (u32)context + 0x600);
+                fraction = (f32*)((u8*)(4 * ((FldFrameCollisionCollector *)(context))->count) + (u32)context + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 *fraction = distance;
                 (((FldFrameCollisionCollector *)(context))->count)++;
             }
@@ -304,7 +307,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
             count = MEMBER(s32, context, FldFrameCollisionCollector, count);
             if (index >= 0)
             {
-                fraction = (f32*)(context + 4 * index + 0x600);
+                fraction = (f32*)(context + 4 * index + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 if (edgeDistance < *fraction)
                 {
                     record = (f32*)(context + 12 * index);
@@ -315,14 +318,14 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
             }
             else
             {
-                fraction = (f32*)(context + 4 * count + 0x600);
+                fraction = (f32*)(context + 4 * count + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 if (edgeDistance < *fraction)
                 {
                     record = (f32*)(context + 12 * count);
                     *(RwV3d*)record = projected;
                     record = (f32*)(context + 12 * ((FldFrameCollisionCollector *)(context))->count);
                     ((FldFrameCollisionCollector *)context)->normals[((FldFrameCollisionCollector *)context)->count] = *triangle;
-                    fraction = (f32*)(context + 4 * ((FldFrameCollisionCollector *)(context))->count + 0x600);
+                    fraction = (f32*)(context + 4 * ((FldFrameCollisionCollector *)(context))->count + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                     *fraction = edgeDistance;
                     (((FldFrameCollisionCollector *)(context))->count)++;
                 }
@@ -571,7 +574,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
         if (index >= 0)
         {
             fbase = byteAddressAdd(4 * index, (u8 *)collector);
-            fraction = (f32 *)(fbase + 0x600);
+            fraction = (f32 *)(fbase + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
             if (distance < *fraction)
             {
                 record = (u8 *)collector + 12 * index;
@@ -580,7 +583,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
                 *fraction = distance;
                 if (collector->mode == 1)
                 {
-                    flag = (s32 *)(fbase + 0xA00);
+                    flag = (s32 *)(fbase + MEMBER_OFFSET(FldFrameCollisionCollector, flags));
                     if (*flag == 0)
                     {
                         collector->hitCount++;
@@ -591,14 +594,14 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
         }
         else
         {
-            fraction = (f32 *)(byteAddressAdd(4 * count, (u8 *)collector) + 0x600);
+            fraction = (f32 *)(byteAddressAdd(4 * count, (u8 *)collector) + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
             if (distance < *fraction)
             {
                 record = (u8 *)collector + 12 * count;
                 *(RwV3d *)record = projected;
                 record = ((u8 *)collector + (12 * collector->count));
                 collector->normals[collector->count] = normal;
-                fraction = (f32 *)(byteAddressAdd(4 * collector->count, (u8 *)collector) + 0x600);
+                fraction = (f32 *)(byteAddressAdd(4 * collector->count, (u8 *)collector) + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 *fraction = distance;
                 if (collector->mode == 1)
                 {
@@ -636,7 +639,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
             if (index >= 0)
             {
                 fbase = (u8 *)collector + 4 * index;
-                fraction = (f32 *)(fbase + 0x600);
+                fraction = (f32 *)(fbase + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 if (edgeDistance < *fraction)
                 {
                     record = (u8 *)collector + 12 * index;
@@ -645,7 +648,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
                     *fraction = edgeDistance;
                     if (collector->mode == 1)
                     {
-                        flag = (s32 *)(fbase + 0xA00);
+                        flag = (s32 *)(fbase + MEMBER_OFFSET(FldFrameCollisionCollector, flags));
                         if (*flag == 0)
                         {
                             collector->hitCount++;
@@ -656,14 +659,14 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
             }
             else
             {
-                fraction = (f32 *)((u8 *)collector + 4 * count + 0x600);
+                fraction = (f32 *)((u8 *)collector + 4 * count + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                 if (edgeDistance < *fraction)
                 {
                     record = (u8 *)collector + 12 * count;
                     *(RwV3d *)record = projected;
                     record = (u8 *)collector + 12 * collector->count;
                     collector->normals[collector->count] = normal;
-                    fraction = (f32 *)((u8 *)collector + 4 * collector->count + 0x600);
+                    fraction = (f32 *)((u8 *)collector + 4 * collector->count + MEMBER_OFFSET(FldFrameCollisionCollector, distances));
                     *fraction = edgeDistance;
                     if (collector->mode == 1)
                     {
@@ -896,7 +899,7 @@ s32 FldFrame_RaycastFieldObjects(s32 collisionWorld, f32 *origin, f32 *vector, f
                     {
                         const f32 dz = delta.vector.z;
                         scaled.z = dz * scale;
-                        flag = (s32 *)(fbase + 0xA00);
+                        flag = (s32 *)(fbase + MEMBER_OFFSET(FldFrameCollisionCollector, flags));
                         if (*flag == 1)
                         {
                             correctionRecord = (FldFrameCollisionCollector *)rec;
@@ -1006,14 +1009,14 @@ s32 FldFrame_RaycastFieldWorlds(f32* origin, f32* vector, f32 fraction, s32 fiel
             if (((fieldFlags & 0xffc00) >> 10) == 1)
             {
                 s32* coordinate;
-                coordinate = (s32*)(field + 0x220);
+                coordinate = (s32*)(field + MEMBER_OFFSET(ResrcRecord, handle220));
                 fieldX = FldFrameTask_GetTileX(*coordinate);
                 fieldY = FldFrameTask_GetTileZ(*coordinate);
             }
             else
             {
                 s32* coordinate;
-                coordinate = (s32*)(field + 0x228);
+                coordinate = (s32*)(field + MEMBER_OFFSET(ResrcRecord, handle228));
                 fieldX = FldFrameTask_GetTileX(*coordinate);
                 fieldY = FldFrameTask_GetTileZ(*coordinate);
             }
@@ -1095,8 +1098,8 @@ s32 FldFrame_CollideWorldSphere(void* collisionWorld, const RwV3d* point, f32 ra
     for (i = 0; i < 64; i++)
     {
         u8* rec = ((u8 *)&work.collector) + 12 * i;
-        memset(rec, 0, 12);
-        memset(rec + 0x300, 0, 12);
+        memset(rec, 0, sizeof(RwV3d));
+        memset(rec + MEMBER_OFFSET(FldFrameCollisionCollector, normals), 0, sizeof(RwV3d));
         work.collector.distances[i] = D_007615DC;
         work.collector.flags[i] = 0;
     }

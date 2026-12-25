@@ -2,6 +2,7 @@
 #define H_CDVD_SLOT_INTERNAL_H
 
 #include "type.h"
+#include "member_access.h"
 
 /* File-device slots are allocated with a 0x90 stride. Open/read/write/seek
  * establish the 64-bit length and position and the descriptor at 0x74. */
@@ -43,5 +44,44 @@ typedef struct HCdvdMemorySlot {
     s32 fileOffset;
     u8 pad104[0xC];
 } HCdvdMemorySlot;
+
+typedef char HCdvdFileSlotSizeCheck[(sizeof(HCdvdFileSlot) == 0x90) ? 1 : -1];
+typedef char HCdvdMemorySlotSizeCheck[(sizeof(HCdvdMemorySlot) == 0x110) ? 1 : -1];
+#define H_CDVD_SLOT_OFFSET_CHECK(type, field, offset) \
+    typedef char type##_##field##_OffsetCheck[(MEMBER_OFFSET(type, field) == (offset)) ? 1 : -1]
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, length, 0x0);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, position, 0x10);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, operation, 0x38);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, active, 0x3c);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, context, 0x50);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, buffer, 0x68);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, bufferSize, 0x6c);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdFileSlot, descriptor, 0x74);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, length, 0x0);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, position, 0x10);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, operation, 0x38);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, active, 0x3c);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, fileMemory, 0xf8);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, fileSize, 0xfc);
+H_CDVD_SLOT_OFFSET_CHECK(HCdvdMemorySlot, fileOffset, 0x100);
+#undef H_CDVD_SLOT_OFFSET_CHECK
+
+/* Stream callbacks address the cache attachment starting at slot +0x70.
+ * Retain that interior base because direct full-slot accesses change retail.
+ * Its file triple is shared by read and seek. */
+enum { H_CDVD_STREAM_PAYLOAD_OFFSET = 0x70 };
+typedef struct HCdvdStreamData {
+    u8 reserved[0x88];
+    u8 *fileMemory;
+    s32 fileSize;
+    s32 fileOffset;
+} HCdvdStreamData;
+
+#define H_CDVD_STREAM_MEMBER_CHECK(field) \
+    typedef char HCdvdStream_##field##_OffsetCheck[(H_CDVD_STREAM_PAYLOAD_OFFSET + MEMBER_OFFSET(HCdvdStreamData, field) == MEMBER_OFFSET(HCdvdMemorySlot, field)) ? 1 : -1]
+H_CDVD_STREAM_MEMBER_CHECK(fileMemory);
+H_CDVD_STREAM_MEMBER_CHECK(fileSize);
+H_CDVD_STREAM_MEMBER_CHECK(fileOffset);
+#undef H_CDVD_STREAM_MEMBER_CHECK
 
 #endif

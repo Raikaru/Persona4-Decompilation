@@ -1,3 +1,7 @@
+#include "btl_main_get_scene_rgba_block_internal.h"
+#include "btl_main_get_scene_list4_saved_block_internal.h"
+#include "btl_main_get_scene_list4_block_internal.h"
+#include "btl_main_get_scene_color_block_internal.h"
 #include "k_clump_lighting_api.h"
 #include "rw_game_device_internal.h"
 #include "btl_unit_sphere_internal.h"

@@ -1,3 +1,4 @@
+#include "eff_geometry_multipart_internal.h"
 #include "mdl_ribbon_material_api.h"
 #include "mdl_effect_geometry_api.h"
 #include "mdl_effect_track_alloc_api.h"
@@ -11,12 +12,7 @@
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
-/* Multipart geometry extends the 0x48-byte block with counts and its material table. */
-typedef struct EffGeometryMultiPart {
-    EffGeometryBlock base;
-    u8 pad48[0xC];
-    u8 *materials; /* one material pointer per part */
-} EffGeometryMultiPart;
+
 
 /* Source resources concatenate the copied 0x1C-byte track record and emitter parameters. */
 typedef struct EffTrackSourceRecord {

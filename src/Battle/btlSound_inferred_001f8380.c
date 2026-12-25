@@ -1,3 +1,4 @@
+#include "btl_sound_play_indexed_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "sdk_snd_source_internal.h"

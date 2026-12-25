@@ -1,3 +1,4 @@
+#include "dat_calc_clear_flagged_buffs_internal.h"
 #include "btl_action_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -49,7 +50,6 @@ extern u16 D_00624FD8[];
 extern u8 D_00624B20[];
 extern u8 D_00624B22[];
 
-extern void datCalcClearFlaggedBuffs(DatUnit *unit);
 
 
 extern u8 iGpffffb468;
@@ -85,7 +85,7 @@ extern s32 btlTargetGroupStateMatches(u8 *context);
 // FUN_001F3900
 /* Clear flagged buffs on the unit held by this action packet. */
 s32 btlTargetClearFlaggedBuffs(u8 **actionPacket) {
-    datCalcClearFlaggedBuffs(((BtlAction *)*actionPacket)->unit->datUnit);
+    datCalcClearFlaggedBuffs((u8 *)(((BtlAction *)*actionPacket)->unit->datUnit));
     return 1;
 }
 

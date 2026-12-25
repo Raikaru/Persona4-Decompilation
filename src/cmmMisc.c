@@ -1,3 +1,4 @@
+#include "cmm_persona_name_record.h"
 #include "cmm_profile_records.h"
 #include "dat_persona_base_record.h"
 #include "h_cdvd_directory_internal.h"
@@ -314,7 +315,7 @@ u8 *cmmPersonaRecord(s32 personaId) {
     if ((u32)(personaId & 0xFFFF) >= ((CmmChunkHeader *)table)->count) {
         kAssertFail(D_006359D0, 0x15B);
     }
-    off = (u16)personaId * 66;
+    off = (u16)personaId * (s32)sizeof(CmmPersonaNameRecord);
     return (u8 *)(off + (u32)table + 8);
 }
 

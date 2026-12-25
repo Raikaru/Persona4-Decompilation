@@ -43,4 +43,9 @@ u32 btlActionCachedDispatch(void *workData);
 void btlBedCopyRecord(void *workData);
 u32 btlBedLoad(void *workData);
 
+u32 btlEffectApplyFadeCustomColor(void *workData);
+u32 btlFormationDispatchArgs(void *workData);
+u32 btlUnitOverridePacketUpdate(void *workData);
+u32 btlBossLoadEndBgmStep(void *workData);
+
 #endif

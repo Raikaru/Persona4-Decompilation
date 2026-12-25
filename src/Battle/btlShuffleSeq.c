@@ -1,3 +1,15 @@
+#include "member_access.h"
+#include "dat_calc_get_slot_record_internal.h"
+#include "btl_shuffle_roster_request_result_internal.h"
+#include "btl_shuffle_roster_has_result_internal.h"
+#include "btl_shuffle_eff_release_internal.h"
+#include "btl_shuffle_draw_view_is_step_idle_internal.h"
+#include "btl_shuffle_draw_view_is_fade_done_internal.h"
+#include "btl_shuffle_draw_view_clear_flags_internal.h"
+#include "btl_shuffle_draw_view_clear_fade_internal.h"
+#include "btl_shuffle_draw_init_card_internal.h"
+#include "btl_shuffle_draw_card_reset_internal.h"
+#include "btl_shuffle_card_get_kind_internal.h"
 #include "nm_message_current_state_api.h"
 #include "runtime_debug_site_internal.h"
 #include "nm_message_window_transition_internal.h"
@@ -27,11 +39,9 @@ extern s32 btlShuffleDrawStateD(u8 *record);
 extern void btlShuffleCardScaleVec(u8 *unit, f32 *src, f32 dst, f32 *scale);
 extern void btlShuffleDrawMoveCard(u8 *context, s32 cardIndex, f32 delay, f32 duration, f32 *start, f32 *target);
 extern void btlShuffleDrawMoveCardB(u8 *context, s32 cardIndex, f32 *start, f32 *target, f32 delay, f32 duration);
-extern void btlShuffleDrawInitCard(u8 *a, s32 b, s32 c, f32 *d, f32 *e, f32 *f, f32 g, f32 h);
 extern void btlShuffleDrawSetQuat(u8 *context, s32 cardIndex, u16 delay, u16 duration, f32 *start, f32 *target);
 extern void btlShuffleDrawSetFrames(u8 *context, s32 cardIndex, s32 delay, s32 duration, s32 start);
 extern void func_003dc740(void *dst, void *src, s32 c, f32 d);
-extern s32 btlShuffleCardGetKind(u8 *work);
 extern u16 btlShuffleCardStateFlags(u8 *card);
 extern s32 btlShuffleDrawTableLookup(s32 cardCount, s32 pattern);
 
@@ -45,13 +55,8 @@ extern s32 btlShuffleSeq3Run(u8 *context);
 extern s32 btlShuffleSeq4Run(u8 *context);
 extern s32 btlShuffleSeq5Run(u8 *work);
 extern s32 btlShuffleResultSpawn(s32 parentTask, s32 cardKind, s32 personaId, s32 rate);
-extern s32 btlShuffleRosterHasResult(s32 drawWork);
-extern s32 btlShuffleRosterRequestResult(s32 drawWork);
 extern void btlShuffleDrawReset(u8 *context);
 extern void btlShuffleDrawFrame(u8 *context);
-extern void btlShuffleDrawViewClearFlags(s32 drawWork);
-extern void btlShuffleEffRelease(s32 task);
-extern void btlShuffleDrawCardReset(s32 drawWork);
 extern s32 fclMiscEnsureMesWindow(u8 *object);
 extern s32 fclMesWindowShowItemRecord(s32 record);
 extern void nmMesWindowStepCurrent(s32 release);
@@ -61,13 +66,9 @@ extern void memset(void *dst, s32 c, s32 n);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
 extern void nmMesWindowRequestRefresh(void);
 extern void strcpy(char *dst, s32 value);
-extern char *datCalcGetSlotRecord(s32 slotIndex);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);
 extern void btlShuffleDrawViewSetFade(s32 drawWork, s32 input, s32 green, s32 blue);
-extern s32 btlShuffleDrawViewIsFadeDone(s32 drawWork);
-extern s32 btlShuffleDrawViewIsStepIdle(s32 drawWork);
 extern void btlShuffleDrawViewRequestStep(s32 drawWork, s32 input, s32 green, s32 blue);
-extern void btlShuffleDrawViewClearFade(s32 drawWork);
 extern void btlShuffleCardInit(u8 *card, u8 *specification);
 extern void btlShuffleCardReset(u8 *card);
 
@@ -119,10 +120,10 @@ void btlShuffleSeqCardSetup(u8 *context)
     n = btlShuffleDrawTableLookup(((BtlShuffleContext *)context)->cardCount, mode);
     i = 0;
     while (i < n - 1) {
-        desc = context + (i % ((BtlShuffleContext *)context)->cardCount) * 8 + 0x1F250;
-        card = context + i * 0xFB0;
+        desc = context + (i % ((BtlShuffleContext *)context)->cardCount) * (s32)sizeof(BtlShuffleCardSpec) + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs);
+        card = context + i * (s32)sizeof(BtlShuffleCard);
         genus = ((BtlShuffleCardSpec *)desc)->kind;
-        if (genus == btlShuffleCardGetKind(card)) {
+        if (genus == (s32)(btlShuffleCardGetKind((s32)(card)))) {
             if ((genus == 0) && (((BtlShuffleCardSpec *)desc)->id != (btlShuffleCardStateFlags(card) & 0xFFFF))) {
                 ok = 0;
             } else {
@@ -134,10 +135,10 @@ void btlShuffleSeqCardSetup(u8 *context)
         if (ok == 0) {
             j = i + 1;
             while (j < n - 1) {
-                desc = context + (i % shuffleContext->cardCount) * 8 + 0x1F250;
-                card = context + j * 0xFB0;
+                desc = context + (i % shuffleContext->cardCount) * (s32)sizeof(BtlShuffleCardSpec) + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs);
+                card = context + j * (s32)sizeof(BtlShuffleCard);
                 genus2 = ((BtlShuffleCardSpec *)desc)->kind;
-                if (genus2 == btlShuffleCardGetKind(card)) {
+                if (genus2 == (s32)(btlShuffleCardGetKind((s32)(card)))) {
                     if ((genus2 == 0) && (((BtlShuffleCardSpec *)desc)->id != (btlShuffleCardStateFlags(card) & 0xFFFF))) {
                         ok = 0;
                     } else {
@@ -154,7 +155,7 @@ void btlShuffleSeqCardSetup(u8 *context)
             if (j >= n) {
                 kAssertFail(D_0064EAA0, 0x56);
             }
-            pi = context + i * 0xFB0;
+            pi = context + i * (s32)sizeof(BtlShuffleCard);
             pd = (u8 *)buf;
             k = 0x1F6;
             ps = pi;
@@ -167,7 +168,7 @@ void btlShuffleSeqCardSetup(u8 *context)
                 ((BtlShuffleCopyPair *)pd)->second = t2;
                 pd += 8;
             } while (k > 0);
-            ps = context + j * 0xFB0;
+            ps = context + j * (s32)sizeof(BtlShuffleCard);
             k = 0x1F6;
             pd = ps;
             do {
@@ -311,7 +312,7 @@ s32 btlShuffleSeqRecord(u8 *context, s32 cardIndex, s32 frames)
         if (!(angle <= 360.0f)) {
             angle = angle - 360.0f;
         }
-        btlShuffleDrawInitCard(context, cardIndex, frames, &axis[0], &eye[0], &origin[0], angle,
+        btlShuffleDrawInitCard(context, cardIndex, frames, (u8 *)(&axis[0]), (u8 *)(&eye[0]), (u8 *)(&origin[0]), angle,
                       angle + (360.0f / (f32)((BtlShuffleContext *)context)->cardCount));
         return 1;
     }
@@ -327,7 +328,7 @@ void btlShuffleSeqMoveA(u8 *context, s32 cardIndex) {
 
     screen[0] = 316.0f;
     screen[1] = 211.0f;
-    btlShuffleCardScaleVec(context + cardIndex * 0xFB0,  screen,  160.0f,  position);
+    btlShuffleCardScaleVec(context + cardIndex * (s32)sizeof(BtlShuffleCard),  screen,  160.0f,  position);
     btlShuffleDrawMoveCard(context, cardIndex, 0.0f, 15.0f, NULL, position);
     rotation[3] = 0.0f;
     rotation[0] = 0.0f;
@@ -345,7 +346,7 @@ void btlShuffleSeqMoveB(u8 *context, s32 cardIndex) {
 
     screen[0] = 316.0f;
     screen[1] = 211.0f;
-    btlShuffleCardScaleVec(context + cardIndex * 0xFB0,  screen,  160.0f,  position);
+    btlShuffleCardScaleVec(context + cardIndex * (s32)sizeof(BtlShuffleCard),  screen,  160.0f,  position);
     btlShuffleDrawMoveCard(context, cardIndex, 0.0f, 0.0f, position, position);
     rotation[3] = 0.0f;
     rotation[0] = 0.0f;
@@ -420,10 +421,10 @@ s32 btlShuffleSeqCheck(u8 *context, s32 firstIndex, s32 secondIndex) {
     u16 firstId;
     u16 secondId;
 
-    firstCard = context + firstIndex * 0xFB0;
-    kind = btlShuffleCardGetKind(firstCard);
-    secondCard = context + secondIndex * 0xFB0;
-    if (kind == btlShuffleCardGetKind(secondCard)) {
+    firstCard = context + firstIndex * (s32)sizeof(BtlShuffleCard);
+    kind = (s32)(btlShuffleCardGetKind((s32)(firstCard)));
+    secondCard = context + secondIndex * (s32)sizeof(BtlShuffleCard);
+    if (kind == (s32)(btlShuffleCardGetKind((s32)(secondCard)))) {
         if (kind == 0) {
             firstId = btlShuffleCardStateFlags(firstCard);
             secondId = btlShuffleCardStateFlags(secondCard);
@@ -457,7 +458,7 @@ s32 btlShuffleSeqLoadRecord(u8 *context) {
     i = 0;
     type = 2;
     while (i < ((BtlShuffleContext *)context)->cardCount) {
-        if (((BtlShuffleCardSpec *)(context + i * 8 + 0x1F250))->kind == type) {
+        if (((BtlShuffleCardSpec *)(context + i * (s32)sizeof(BtlShuffleCardSpec) + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs)))->kind == type) {
             count = ((BtlShuffleReplacementState *)base)->cardCount;
             ((BtlShuffleReplacementState *)base)->cardCount = count + 1;
             ((BtlShuffleReplacementState *)base)->cards[count] = i;
@@ -470,7 +471,7 @@ s32 btlShuffleSeqLoadRecord(u8 *context) {
             strcpy(textBuffer, D_00763AD0);
             /* Keep the archive selector in its signed word representation. */
             nmMesWindowOpenCurrent((u8 *)(((BtlShuffleContext *)context)->textureBlobs[0]));
-            text = datCalcGetSlotRecord(0x14);
+            text = (char *)(datCalcGetSlotRecord(0x14));
             nmMesWindowSetCurrentString(0, text);
             nmMesWindowSetCurrentString(1, textBuffer);
             nmMesWindowShowCurrentRecord(0xF);
@@ -480,7 +481,7 @@ s32 btlShuffleSeqLoadRecord(u8 *context) {
         if (datGetFlag(0x142B) != 0) {
             strcpy(textBuffer, D_00763AD4);
             nmMesWindowOpenCurrent((u8 *)(((BtlShuffleContext *)context)->textureBlobs[0]));
-            text = datCalcGetSlotRecord(0x14);
+            text = (char *)(datCalcGetSlotRecord(0x14));
             nmMesWindowSetCurrentString(0, text);
             nmMesWindowSetCurrentString(1, textBuffer);
             nmMesWindowShowCurrentRecord(0xF);
@@ -531,7 +532,7 @@ s32 btlShuffleSeqStep(u8 *context) {
         goto done;
 
     case 1:
-        if (btlShuffleDrawViewIsFadeDone(*(s32 *)&shuffleContext->viewTask) == 0) {
+        if (btlShuffleDrawViewIsFadeDone((u8 *)(*(s32 *)&shuffleContext->viewTask)) == 0) {
             goto done;
         }
         sdkSndStartStream(1, 5, 2, 0);
@@ -549,31 +550,31 @@ s32 btlShuffleSeqStep(u8 *context) {
                 fraction = (f32)random / 4096.0f;
                 fraction = (scale = fraction, (f32)*(s32 *)source * scale);
                 index = (s32)fraction;
-            } while (btlShuffleCardGetKind(context + index * 0xFB0) != 0);
+            } while ((s32)(btlShuffleCardGetKind((s32)(context + index * (s32)sizeof(BtlShuffleCard)))) != 0);
             source = context + index * 8;
             entry1 = (u8 *)(seq + i1 + 1);
-            srcPair = (ShufflePair *)(source + 0x1F250);
-            dstPair = (ShufflePair *)(context + *(s32 *)entry1 * 8 + 0x1F250);
+            srcPair = (ShufflePair *)(source + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs));
+            dstPair = (ShufflePair *)(context + *(s32 *)entry1 * (s32)sizeof(BtlShuffleCardSpec) + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs));
             *dstPair = *srcPair;
 
             total1 = btlShuffleDrawTableLookup(((BtlShuffleContext *)context)->cardCount,
                                    ((BtlShuffleContext *)context)->pattern);
             k1 = *(s32 *)entry1;
-            sourceRecord = source + 0x1F250;
+            sourceRecord = source + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs);
             step1 = (s32 *)(context + 0x1F304);
             while (k1 < total1) {
-                btlShuffleCardInit(context + k1 * 0xFB0, sourceRecord);
+                btlShuffleCardInit(context + k1 * (s32)sizeof(BtlShuffleCard), sourceRecord);
                 k1 += *step1;
             }
             i1++;
         }
-        btlShuffleDrawViewClearFade(*(s32 *)&shuffleContext->viewTask);
+        btlShuffleDrawViewClearFade((u8 *)(*(s32 *)&shuffleContext->viewTask));
         btlShuffleDrawViewRequestStep(*(s32 *)&((BtlShuffleContext *)context)->viewTask, 0xFF, 0xFF, 0xFF);
         *seq = 2;
         /* fallthrough */
 
     case 2:
-        if (btlShuffleDrawViewIsStepIdle(*(s32 *)&((BtlShuffleContext *)context)->viewTask) != 0) {
+        if (btlShuffleDrawViewIsStepIdle((u8 *)(*(s32 *)&((BtlShuffleContext *)context)->viewTask)) != 0) {
             return 1;
         }
         goto done;
@@ -588,31 +589,31 @@ s32 btlShuffleSeqStep(u8 *context) {
         goto done;
 
     case 4:
-        if (btlShuffleDrawViewIsFadeDone(*(s32 *)&shuffleContext->viewTask) == 0) {
+        if (btlShuffleDrawViewIsFadeDone((u8 *)(*(s32 *)&shuffleContext->viewTask)) == 0) {
             goto done;
         }
         sdkSndStartStream(1, 5, 2, 1);
         i4 = 0;
         while (i4 < ((BtlShuffleReplacementState *)seq)->cardCount) {
             entry4 = (u8 *)(seq + i4 + 1);
-            ((BtlShuffleCardSpec *)(context + *(s32 *)entry4 * 8 + 0x1F250))->kind = 3;
+            ((BtlShuffleCardSpec *)(context + *(s32 *)entry4 * (s32)sizeof(BtlShuffleCardSpec) + (s32)MEMBER_OFFSET(BtlShuffleContext, cardSpecs)))->kind = 3;
             total4 = btlShuffleDrawTableLookup(((BtlShuffleContext *)context)->cardCount,
                                    ((BtlShuffleContext *)context)->pattern);
             k4 = *(s32 *)entry4;
             step4 = (s32 *)(context + 0x1F304);
             while (k4 < total4) {
-                btlShuffleCardReset(context + k4 * 0xFB0);
+                btlShuffleCardReset(context + k4 * (s32)sizeof(BtlShuffleCard));
                 k4 += *step4;
             }
             i4++;
         }
-        btlShuffleDrawViewClearFade(*(s32 *)&shuffleContext->viewTask);
+        btlShuffleDrawViewClearFade((u8 *)(*(s32 *)&shuffleContext->viewTask));
         btlShuffleDrawViewRequestStep(*(s32 *)&((BtlShuffleContext *)context)->viewTask, 0, 0, 0);
         *seq = 5;
         /* fallthrough */
 
     case 5:
-        if (btlShuffleDrawViewIsStepIdle(*(s32 *)&((BtlShuffleContext *)context)->viewTask) != 0) {
+        if (btlShuffleDrawViewIsStepIdle((u8 *)(*(s32 *)&((BtlShuffleContext *)context)->viewTask)) != 0) {
             return 1;
         }
         goto done;
@@ -743,8 +744,8 @@ s32 btlShuffleSeqCardCount(u8 *context, s32 cardIndex) {
     if (cardIndex < 0) {
         cardKind = -1;
     } else {
-        u8 *p = context + cardIndex * 0xFB0;
-        cardKind = btlShuffleCardGetKind(p);
+        u8 *p = context + cardIndex * (s32)sizeof(BtlShuffleCard);
+        cardKind = (s32)(btlShuffleCardGetKind((s32)(p)));
         if (cardKind == 0) {
             personaId = btlShuffleCardStateFlags(p) & 0xFFFF;
         }
@@ -761,8 +762,8 @@ s32 btlShuffleSeqCardCount(u8 *context, s32 cardIndex) {
 s32 btlShuffleSeqDispatch(u8 *context) {
     BtlShuffleContext *shuffleContext = (BtlShuffleContext *)(context);
     /* measured: the separate context alias preserves the task-result saved-register set. */
-    if (btlShuffleRosterHasResult(*(s32 *)&shuffleContext->rosterTask) != 0) {
-        s32 r = btlShuffleRosterRequestResult(*(s32 *)&shuffleContext->rosterTask);
+    if (btlShuffleRosterHasResult((u8 *)(*(s32 *)&shuffleContext->rosterTask)) != 0) {
+        s32 r = (s32)(btlShuffleRosterRequestResult((u8 *)(*(s32 *)&shuffleContext->rosterTask)));
         *(s32 *)&((BtlShuffleContext *)context)->rosterTask = 0;
         switch (r) {
         case 1:
@@ -771,9 +772,9 @@ s32 btlShuffleSeqDispatch(u8 *context) {
             btlShuffleSeqCardSetup(context);
             btlShuffleDrawReset(context);
             btlShuffleDrawFrame(context);
-            btlShuffleDrawViewClearFlags(*(s32 *)&((BtlShuffleContext *)context)->viewTask);
-            btlShuffleEffRelease(*(s32 *)&((BtlShuffleContext *)context)->trailTask);
-            btlShuffleDrawCardReset(*(s32 *)&((BtlShuffleContext *)context)->cardTask);
+            btlShuffleDrawViewClearFlags((u8 *)(*(s32 *)&((BtlShuffleContext *)context)->viewTask));
+            btlShuffleEffRelease((u8 *)(*(s32 *)&((BtlShuffleContext *)context)->trailTask));
+            btlShuffleDrawCardReset((u8 *)(*(s32 *)&((BtlShuffleContext *)context)->cardTask));
             return 0;
         default:
             kAssertFail(D_0064EAA0, 0x296);

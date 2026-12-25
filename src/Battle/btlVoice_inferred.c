@@ -1,3 +1,4 @@
+#include "btl_packet_create_effect_counter_internal.h"
 #include "btl_unit_group_bounds_internal.h"
 #include "btl_unit_side_find_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
@@ -137,7 +138,6 @@ extern u8 *iGpffffb3e0; /* child visual records, stride 0x58 */
 extern s32 btlActionHasNoTargetClass(u32 action);
 
 extern s64 btlPacketEnqueue(u8 *context, u32 value);
-extern u8 *btlPacketCreateEffectCounter(s32 effect, s32 limit);
 extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 D_00632240[];
@@ -2240,7 +2240,7 @@ void btlActionRunMotionSequence(u8 *action)
     *(s16 *)&((BtlPacket *)packet)->delay = 8;
     *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 0);
-    packet = btlPacketCreateEffectCounter(*(s32 *)&((BtlAction *)last)->unit, count == 1 ? 0xAC : 0xAD);
+    packet = (u8 *)(btlPacketCreateEffectCounter(*(s32 *)&((BtlAction *)last)->unit, count == 1 ? 0xAC : 0xAD));
     *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 3);
     btlTargetClearResultBuffer(params.bytes);
@@ -2339,7 +2339,7 @@ void btlEncounterStartCameraState(u8 *action)
     cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(action), (u16)(0x2C)));
     *(s64 *)&((BtlPacket *)cameraPacket)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
     btlPacketEnqueue(cameraPacket, 0);
-    messagePacket = btlPacketCreateEffectCounter(*(s32 *)&((BtlAction *)action)->unit, 0xAF);
+    messagePacket = (u8 *)(btlPacketCreateEffectCounter(*(s32 *)&((BtlAction *)action)->unit, 0xAF));
     *(s64 *)&((BtlPacket *)messagePacket)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
     btlPacketEnqueue(messagePacket, 3);
 }

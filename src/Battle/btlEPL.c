@@ -1,3 +1,8 @@
+#include "btl_unit_set_model_anim_frame_internal.h"
+#include "btl_main_get_scene_rgba_block_internal.h"
+#include "btl_main_get_scene_list4_saved_block_internal.h"
+#include "btl_main_get_scene_list4_block_internal.h"
+#include "btl_main_get_scene_color_block_internal.h"
 #include "btl_target_normalize_vector_internal.h"
 #include "btl_unit_clear_model_internal.h"
 #include "mdl_render_pass_api.h"
@@ -45,12 +50,7 @@ extern void RwMatrixScale(void *input, f32 *value, s32 options);
 
 extern void RtQuatConvertFromMatrix(void *input, void *value);
 
-extern void btlUnitSetModelAnimFrame(void *unit, s32 frame);
 
-extern u8 *btlMainGetSceneColorBlock(void);
-extern u8 *btlMainGetSceneList4Block(void);
-extern u8 *btlMainGetSceneList4SavedBlock(void);
-extern u8 *btlMainGetSceneRgbaBlock(void);
 extern void resrcMngApplyColorFactors(void *value);
 extern u8 *resrcMngGetColorValue(void);
 extern u8 *resrcMngGetColorTarget(void);
@@ -483,8 +483,8 @@ void btlEplStepColorPairFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    dst = (V4 *)btlMainGetSceneList4Block();
-    src = (V4 *)btlMainGetSceneList4SavedBlock();
+    dst = (V4 *)(u8 *)(btlMainGetSceneList4Block());
+    src = (V4 *)(u8 *)(btlMainGetSceneList4SavedBlock());
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {
@@ -772,7 +772,7 @@ void btlEplStepColorValueTargetFade(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    mul = (V4 *)btlMainGetSceneColorBlock();
+    mul = (V4 *)(u8 *)(btlMainGetSceneColorBlock());
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {
@@ -966,7 +966,7 @@ void btlEplStepColorFade(u8 *effect)
             mode = 2;
         }
     }
-    heap = (V4 *)btlMainGetSceneRgbaBlock();
+    heap = (V4 *)(u8 *)(btlMainGetSceneRgbaBlock());
     switch (mode) {
     case 0:
         if (count != 0) {
@@ -1114,7 +1114,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
     if (total < count && total != 0) {
         return;
     }
-    src = (V4 *)btlMainGetSceneColorBlock();
+    src = (V4 *)(u8 *)(btlMainGetSceneColorBlock());
     mode = 0;
     if (total != 0) {
         if (count <= param->fadeIn) {
@@ -1290,7 +1290,7 @@ void btlEplUnitApplyMotion(u8 *effect)
                     btlUnitSetMotion((u8 *)node, (s16)value, param->frame, param->rate, param->option);
                     value = param->unk10;
                     if (value != 0) {
-                        btlUnitSetModelAnimFrame(node, (s16)value);
+                        btlUnitSetModelAnimFrame((u8 *)(node), (s16)value);
                     }
                     btlUnitApplyModelState((u8 *)(node), 4);
                 }

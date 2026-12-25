@@ -1,3 +1,7 @@
+#include "btl_portrait_draw_roster_internal.h"
+#include "btl_panel_load_models_internal.h"
+#include "btl_panel_animate_internal.h"
+#include "btl_damage_draw_bad_status_internal.h"
 #include "btl_ui_callback_api.h"
 #include "btl_entry_list_prune_internal.h"
 #include "btl_encounter_update_entries_internal.h"
@@ -98,7 +102,6 @@ extern void btlPanelUpdate(void *panel);
 extern f32 fGpffff8478;
 extern f32 fGpffffb478;
 extern void btlSelectionUpdateTransition(u8 *transition);
-extern void btlPanelLoadModels(void *panel);
 
 extern u8 D_00794810[];
 extern u8 D_00794870[];
@@ -116,13 +119,10 @@ extern void btlSelectionInitTransition(u8 *transition, s32 task);
 extern void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition);
 extern void btlEntryInit(u8 *entry, s32 owner);
 extern void btlDamageDrawList(u8 *drawContext, u8 *state);
-extern void btlDamageDrawBadStatus(void);
 extern void btlDamageDrawBars(s32 drawContext, u8 *state);
 extern void btlEncounterInitEntry(u8 *entry, s32 task);
-extern void btlPortraitDrawRoster(void);
 extern void btlPanelInitRecord(u8 *panel, s32 task);
 extern void btlPanelClear(u8 *panel, s32 task);
-extern void btlPanelAnimate(void);
 extern void btlPanelDrawFlourish(u8 *task, u8 *state);
 extern void btlGaugeInitValue(u8 *valueState, s32 value);
 extern void btlGaugeStepAll(s32 unusedTask, s32 *taskPointer);
@@ -207,7 +207,7 @@ s32 btlUiTaskInit(u8 *unusedTask)
     ((BtlUiTaskWork *)work)->selectionNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->selectionNode.unk04 = 0;
     PrimAppendNode(D_00795020, work + 0x72C);
-    btlPanelLoadModels(((BtlUiTaskWork *)work)->models);
+    btlPanelLoadModels((u8 *)(((BtlUiTaskWork *)work)->models));
     ((BtlUiTaskWork *)work)->flourishNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->flourishNode.unk04 = 0;
     PrimAppendNode(D_00794FF0, work + 0x980);

@@ -1,3 +1,9 @@
+#include "btl_target_create_target_packet_internal.h"
+#include "btl_target_angle_between_internal.h"
+#include "btl_sound_clear_status_counters_internal.h"
+#include "btl_panel_start_ring_effect_internal.h"
+#include "btl_panel_start_pulse_effect_internal.h"
+#include "btl_action_run_target_callback_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_target_vector_distance_internal.h"
 #include "dat_calc_set_status_blocked_internal.h"
@@ -153,10 +159,6 @@ s32 btlTargetApplyHpSpChange(u8* work);
 extern u8* iGpffffb3ac;
 extern s32 datAddMoney(s32 delta);
 extern void datEntryDrawGatedByFlag39(s32, s32, s32, s32);
-extern void btlSoundClearStatusCounters(void* action, s32 previousStatuses);
-extern void btlActionRunTargetCallback(void* action, s32 effect, s32, s32, s32);
-extern void btlPanelStartRingEffect(void* unit);
-extern void btlPanelStartPulseEffect(void* unit);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);
@@ -786,15 +788,15 @@ s32 btlTargetApplyHpSpChange(u8* work)
     }
     hpDelta = ((BtlTargetPacketWork *)work)->result.hpDelta;
     if ((hpDelta < 0) || (spDelta = ((BtlTargetPacketWork *)work)->result.spDelta, spDelta < 0)) {
-        btlPanelStartRingEffect(unit);
+        btlPanelStartRingEffect((u8 *)(unit));
         if ((packetWork->result.flags & 0x300) == 0) {
             datCalcClearStatusBlocked((u16 *)((u8*)(((BtlUnit *)unit)->datUnit)));
         }
     } else if ((hpDelta > 0) || (spDelta > 0)) {
-        btlPanelStartPulseEffect(unit);
+        btlPanelStartPulseEffect((u8 *)(unit));
     }
     if ((s32)(((BtlBattleState *)iGpffffb3ac)->flags) & 0x20) {
-        btlSoundClearStatusCounters(action, MEMBER(s32, work, BtlTargetPacketWork, result.addedStatus));
+        btlSoundClearStatusCounters((u8 *)(action), MEMBER(s32, work, BtlTargetPacketWork, result.addedStatus));
         datCalcSetBadStatus((u8 *)((BtlUnit *)unit)->datUnit, MEMBER(s32, work, BtlTargetPacketWork, result.addedStatus));
         datCalcClearBadStatus((u8 *)targetUnit->datUnit, MEMBER(s32, work, BtlTargetPacketWork, result.removedStatus));
     }
@@ -839,22 +841,22 @@ s32 btlTargetApplyHpSpChange(u8* work)
         if (datCalcIsDead((struct DatUnit *)((u8 *)targetUnit->datUnit), 0) != 0) {
             if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
                 datEntryDrawGatedByFlag39(0x19, 0x96, 0x19, 0);
-                btlActionRunTargetCallback(action, 0x10, ((s32)packetWork->result.addedStatus & 0x80000) != 0, 0, 2);
+                btlActionRunTargetCallback((s32)(action), (u16)(0x10), ((s32)packetWork->result.addedStatus & 0x80000) != 0, 0, 2);
             } else {
-                btlActionRunTargetCallback(action, 0x1c, 0, 0, 0);
+                btlActionRunTargetCallback((s32)(action), (u16)(0x1c), 0, 0, 0);
             }
         }
     } else if ((datCalcIsLowHp((struct DatUnit *)((u8 *)targetUnit->datUnit)) != 0) && (wasLowHp == 0)) {
-        btlActionRunTargetCallback(action, 0x1b, 0, 0, 0);
+        btlActionRunTargetCallback((s32)(action), (u16)(0x1b), 0, 0, 0);
     } else {
         targetGenus = targetAction->unit->genus;
         if ((targetGenus == 0) && (targetGenus != ((BtlTargetPacketWork *)work)->source->unit->genus)) {
             if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 1) != 0) && (wasStatusOne == 0)) {
-                btlActionRunTargetCallback(action, 0x16, 0, 0, 0);
+                btlActionRunTargetCallback((s32)(action), (u16)(0x16), 0, 0, 0);
             } else if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000) != 0) && (wasStatusHigh == 0)) {
-                btlActionRunTargetCallback(action, 0x17, 0, 0, 0);
+                btlActionRunTargetCallback((s32)(action), (u16)(0x17), 0, 0, 0);
             } else if (((BtlTargetPacketWork *)work)->effect & 6) {
-                btlActionRunTargetCallback(action, 0x1a, 0, 0, 0);
+                btlActionRunTargetCallback((s32)(action), (u16)(0x1a), 0, 0, 0);
             }
         } else if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000) == 0) || (wasStatusHigh == 1)) {
             source = (u8*)(((BtlTargetPacketWork *)work)->source);
@@ -867,9 +869,9 @@ s32 btlTargetApplyHpSpChange(u8* work)
                  (s32)packetWork->result.field10 != 0)) {
                 hitFlags = packetWork->targetFlags;
                 if (hitFlags & 2) {
-                    btlActionRunTargetCallback(source, 0x14, 0, 0, 0);
+                    btlActionRunTargetCallback((s32)(source), (u16)(0x14), 0, 0, 0);
                 } else if (hitFlags & 4) {
-                    btlActionRunTargetCallback(source, 0x15, 0, 0, 0);
+                    btlActionRunTargetCallback((s32)(source), (u16)(0x15), 0, 0, 0);
                 }
             }
         }

@@ -1,3 +1,4 @@
+#include "btl_unit_set_model_anim_frame_internal.h"
 #include "btl_unit_random_frame_internal.h"
 #include "btl_unit_model_visible_internal.h"
 #include "btl_unit_status_marker_internal.h"
@@ -1343,8 +1344,9 @@ void btlUnitClearFlags(BtlUnit* unit, u16 flags)
 }
 /* Apply the requested position, rotation, and color overrides and mark the unit dirty. */
 // FUN_00195630
-u32 btlUnitOverridePacketUpdate(BtlUnitPacketPosRotCol* packet)
+u32 btlUnitOverridePacketUpdate(void *workData)
 {
+    BtlUnitPacketPosRotCol *packet = (BtlUnitPacketPosRotCol *)workData;
     BtlUnit* unit;
 
     if (packet->flags & 0x1)
@@ -1726,7 +1728,6 @@ struct BtlUnitPacket00284900
 
 s16 btlUnitGetMotionState(BtlUnit* unit);
 u16 datCalcRandomBelow(u32 limit);
-void btlUnitSetModelAnimFrame(BtlUnit* unit, s32 frame);
 extern RwV3d D_0060a0d0;
 extern f32 DAT_007613f8;
 
@@ -1850,7 +1851,7 @@ void btlUnitSetRandomAnimFrame(BtlUnit* unit)
     animation = (s16)btlUnitMotionModelFrames(
         (u8 *)unit, (u16)(s32)btlUnitGetMotionState(unit), 1.0f);
     animation = (s16)datCalcRandomBelow(animation);
-    btlUnitSetModelAnimFrame(unit, animation);
+    btlUnitSetModelAnimFrame((u8 *)(unit), animation);
 }
 
 /* Advance the temporary arc displacement and restore/offset the saved position unless movement is locked. */

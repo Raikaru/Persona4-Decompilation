@@ -1,3 +1,5 @@
+#include "radar_draw_edge_api.h"
+#include "sfl_data_draw_entry_api.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_screen_wipe_api.h"
 #include "dat_wipe_texture_api.h"
@@ -190,7 +192,7 @@ extern void resrcMngSuppressRender(void);
 extern s32 datCommunityRequestExit(void);
 extern void sflDataResetPersonaState(void *state);
 extern void sflDataLoadPersonaState(void *work, s16 pcId);
-extern void radarDrawEdge(u8 *work, s32 value, s32 context, s32 option);
+
 
 
 extern s32 iGpffff9dd0;
@@ -222,7 +224,7 @@ extern RwV3d D_005EFB98;
 #pragma push
 /* measured: radarDrawFrame needs loop-invariant hoisting enabled to match retail's code layout. */
 #pragma opt_loop_invariants on
-typedef struct { s32 lo, hi; } CampDisplayWords;
+typedef SflEntryPosition CampDisplayWords;
 typedef union {
     Float2_0014 xy;
     CampDisplayWords words;
@@ -252,7 +254,6 @@ extern f32 cmpGridCellFade(u8 *cell, f32 xFraction, f32 yFraction, f32 amount);
 extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
 extern void sdkSpriteDrawSized(u8 *sprite, f32 x, f32 y, f32 depth, u8 red, u8 green, u8 blue, u8 alpha, u16 scaleX, u16 scaleY, s16 pivotX, f32 angle, s16 pivotY);
 extern void datScreenWipeSetAlpha(u8 *task, u8 alpha);
-extern void sflDataDrawEntry(CampDisplayWords position, f32 depth, s32 opacity, s16 *state);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern u32 datPersonaNamePart1(s16 unitId);
 extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id, const char *str, s32 flags, s32 unused);

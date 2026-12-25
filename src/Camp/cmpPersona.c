@@ -1,3 +1,4 @@
+#include "shd_colour_quad_api.h"
 #include "camp_grid_entry_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_screen_wipe_api.h"
@@ -324,8 +325,7 @@ void cmpPersonaMenuDraw(u8* work)
     extern void shdPersonaDispCtlGetPosition(u8 *work, u8 *);
     extern s32 shdPersonaDispCtlGetLoadedValue(u8 *task);
     extern f32 cosf(f32 angle);
-    extern void shdDrawColourQuad(f32 depth, s32 color, f32 x, f32 y, f32 maskX, f32 maskY, f32 width, f32 height,
-                              u8 *texture, s32 drawMask, s32 blendMode);
+
 
     extern CmpPersonaColor D_005EB540[8];
     extern u8 D_0064B2E0[];

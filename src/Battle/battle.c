@@ -1,3 +1,4 @@
+#include "btl_packet_step_side_internal.h"
 #include "btl_uid_internal.h"
 #include "sdk_ot_append_api.h"
 #include "mdl_effect_success_internal.h"
@@ -12,7 +13,6 @@ static u64 iGpffffa090 = 1;
 
 static u16 iGpffffa098 = 0x100;
 
-extern void btlPacketStepSide(u32 side);
 extern void btlMainDrawSkyOverlay(void);
 extern void btlMainUpdate(void);
 extern void btlActionListUpdate(void);

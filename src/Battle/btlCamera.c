@@ -1,3 +1,5 @@
+#include "btl_unit_model_anim_frame_internal.h"
+#include "btl_camera_select_mode_internal.h"
 #include "btl_camera_start_effect_internal.h"
 #include "btl_camera_frame_random_orbit_internal.h"
 #include "btl_camera_frame_flagged_internal.h"
@@ -35,7 +37,6 @@ RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
 typedef struct BtlCamera BtlCamera;
 
 s16 btlUnitGetMotionState(BtlUnit* unit);
-s16 btlUnitModelAnimFrame(BtlUnit* unit);
 
 typedef struct BtlUnitStateWork BtlUnitStateWork;
 
@@ -54,7 +55,6 @@ u32 btlCameraUpdateSetStatePacket(void* work);
 void btlCameraBuildLookAtFrame(float *matrix,float *target,float *eye,float *up);
 void RtQuatConvertFromMatrix(void* out, void* in);
 
-u16 btlCameraSelectMode(void* camera);
 void btlCameraFrameActionDegrees(u8* camera, f32 nearDegrees, f32 farDegrees);
 void btlCameraFrameTargetPose(u8* camera, s32 first);
 void btlCameraSetLimitFrame(u8* camera, f32 suppliedLimit, s32 reverse, s32 preserveSide);
@@ -234,7 +234,7 @@ s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit *unit)
   else {
     frameCount = btlUnitMotionFrames(
       (u8 *)unitPtr, (u16)(s32)btlUnitGetMotionState(unitPtr), 1.0f);
-    animFrame = btlUnitModelAnimFrame(unitPtr);
+    animFrame = (s16)(btlUnitModelAnimFrame((u8 *)(unitPtr)));
     result = animFrame < frameCount;
     result = result ^ 1;
   }
@@ -789,7 +789,7 @@ void btlCameraDispatchFrameMode(void* camera)
 {
   u16 frameMode;
 
-  frameMode = btlCameraSelectMode(camera);
+  frameMode = (u16)(btlCameraSelectMode((u8 *)(camera)));
   ((BtlCamera *)(int)camera)->frameMode = frameMode;
   switch(((BtlCamera *)(int)camera)->frameMode) {
   case 1:

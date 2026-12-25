@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **600 C files and 397 headers** relative to unchanged
+The review stack changes **606 C files and 489 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -727,6 +727,11 @@ full curated P3FES parity from these directional counts.
 
 ### Real shared records and packet callback ownership
 
+The [600-C-file, 397-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/fb4eb8ec83233441bb876334edd0691d1600858e)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51740664492)
+with both retail hashes, 8,104 C placements, all 6,860 exact first-party
+matches and the same literal eligible list.
+
 This source continuation standardizes the actual allocated effect-list
 head, 0x14 node,0x10 primary payload, separate eight-byte wrapper and
 secondary payload with reference count. Model attachments and effect
@@ -775,6 +780,81 @@ The raw lexical subset shows 926 numeric offset and 2,471 sum-
 dereference sites, versus 946 and 2,557 at December 22. Typed bridges
 and compiler-sensitive remaining sites still need honest individual
 proof, not a claim that all curated P3FES standards are reached.
+
+### Final broad source recovery and verified cleanup boundary
+
+The final Battle owner sweep accepts 81 real owner/callback families
+and 88 disagreeing declaration sites, with 96 local declarations
+removed in that independently verified batch. Four actual final
+packet registrations are tied to their proven dispatch and owning
+allocation. The Shuffle context uses actual thirty-card records
+(0xFB0 each), eight descriptor records (eight bytes each) and the
+measured list-head/pose/roster anchors. Thirty-seven original byte
+and stride reads become named owner-derived expressions. Four
+untested giant battle-action caller families are exact; earlier
+width-sensitive families remain original. [Battle holdbacks](source-quality-battle-holds.md)
+describes the concrete measured exclusions, including grouped trials
+where individual attribution would overstate the evidence.
+
+The remaining field-frame/map pass names forty collision/triangle,
+resource, marker and interleaved pose accesses; the renderer removes
+actual duplicate draw state/layer/hierarchy and four independently
+spelled multipart layout types. The data pass shares the real
+ordinary/party growth row and learn-event layouts, the entry block,
+CMM name record and 0x114 event script-loader work. The UI recovers
+actual position/color shapes, full nLine table, font free-list slot
+and radar parent-word records. The CDVD and sound producer/consumer
+pass preserves the actual interior payload and absolute relocation
+views. Twelve unused declarations are removed from five promoted
+source units with unchanged complete C/ASM results; an additional
+unit with a preexisting local relocation-audit ambiguity was held.
+Six genuinely unnecessary goto statements in three source files
+are replaced by ordinary structured traversal/skip flow. Other
+apparently equivalent restructuring trials changed target code and
+were restored. One final sequence-task return declaration and the
+save-table byte-pointer reset interface are corrected independently.
+
+The new aggregate initially introduced a shared declaration of an
+old volatile SmoothStep owner. A natural nonvolatile owner attempt
+differed by six target bytes. The new header and additional caller
+volatile casts were removed, and the historical documented owner
+form was preserved rather than spreading the qualifier or increasing
+the advisory ceiling.
+
+The final affected scope has 184 default-compiler translation units
+with 3,802 recorded function windows on each side: 3,390 exact
+first-party C matches, 95 exact vendor matches and 317 unchanged
+SDK/vendor ASM windows. All address, object, status and normalized
+metadata agrees, apart from 59 compiler-local labels/static-symbol
+renumberings with identical other relocation metadata. All 19,964
+direct relocations on each side resolve to the correct retail target,
+zero unknown/wrong. Source quality and all 941 tests pass (22 local
+skips); protected whole-image CI on this exact integration is the
+final acceptance gate.
+
+On the same 707 clean preprocessed units the residual inventory is
+313 conflicting owner names and 398 declaration sites, compared
+with 1,083 and 2,626 at December 22 (2,228 fewer sites, or 84.8%).
+No new or increased owner count exists relative to either December
+22 or the prior checkpoint. Lexical H011 decreased from 2,108 to
+721, H003 from 212 to 195 with actual scopes retained, and the one
+historical H001 remains. There are zero source-quality errors and
+no increased advisory allowance. The unchanged raw comparison
+subset reports 922 numeric offset sites, 2,465 sum-dereference sites
+and 3,014 goto sites, down from 946, 2,557 and 3,020 respectively.
+The equivalent local source representations are neither hidden by
+fake types nor inferred from P3FES.
+
+The repository-wide evidence-backed source cleanup has exhausted
+the currently defensible small owner, record and ordinary-flow
+corrections in the reviewed domains. [Remaining contract review leads
+and held constraints](source-contract-residuals.md) records the
+distinct unresolved target/ABI evidence and a per-site inventory.
+Further curated parity requires new reverse-engineering evidence
+for those remaining cases and any still-opaque records. This is
+review readiness for the actual cleanup, not a claim of full
+P3FES curated parity or a change to the retail decompilation
+coverage floor.
 
 ## What runs automatically
 

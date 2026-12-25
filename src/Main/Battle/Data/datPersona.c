@@ -1,3 +1,4 @@
+#include "dat_persona_growth_records.h"
 #include "dat_persona_base_record.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit datPersona.c (from __FILE__ assert strings). */
@@ -14,14 +15,6 @@
 #pragma opt_propagation on
 #pragma opt_common_subs on
 
-/* Level-learning rows have a byte level, signed event kind and halfword skill.
- * Both fixed (32 rows) and ordinary (16 rows) growth tables use this stride. */
-typedef struct DatPersonaLearnEvent
-{
-    u8 level;
-    s8 kind;
-    u16 skill;
-} DatPersonaLearnEvent;
 
 /* Cleared as 0x88 bytes by the preview, then consumed by ApplyLevelUp. */
 typedef struct DatPersonaGrowthDelta
@@ -61,8 +54,8 @@ extern u8 *DAT_007644cc;
 extern u8 *DAT_007644d4;
 extern u8 *iGpffffb3d8; /* gp -0x4C28 */
 extern u8 *iGpffffb3d4; /* gp -0x4C2C */
-extern u8 *iGpffffb3dc; /* gp -0x4C24 */
-extern u16 (*iGpffffb3e4)[311]; /* gp -0x4C1C */
+extern DatPersonaGrowthRow *iGpffffb3dc; /* gp -0x4C24 */
+extern DatPersonaPartyGrowthRow *iGpffffb3e4; /* gp -0x4C1C */
 
 extern void memcpy(void *dst, void *src, u32 size);
 extern u8 *datPersonaResolveRecord(u8 *record);
@@ -193,7 +186,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
     }
     if (datPersonaUsesFixedGrowth(persona) != 0)
     {
-        table = (u8 *)iGpffffb3e4 + (persona->id - 0xC0) * 0x26E + 4;
+        table = (u8 *)iGpffffb3e4[persona->id - 0xC0].events;
         maximum = 0x20;
         baseLevel = 0;
         lowerLevel = persona->level;
@@ -204,7 +197,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
         u16 id = persona->id;
         u8 *baseRecord;
         u32 recordAddress;
-        table = iGpffffb3dc + id * 0x46 + 6;
+        table = (u8 *)iGpffffb3dc[id].events;
         maximum = 0x10;
         baseRecord = iGpffffb3d4;
         recordAddress = id * 0xE;
@@ -225,7 +218,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
         {
             break;
         }
-        if (lowerLevel < *(u8 *)entry)
+        if (lowerLevel < ((DatPersonaLearnEvent *)entry)->level)
         {
             if (foundFirst == 0)
             {
@@ -233,7 +226,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
                 first = i;
                 last = i;
             }
-            if (*(u8 *)entry <= upperLevel)
+            if (((DatPersonaLearnEvent *)entry)->level <= upperLevel)
             {
                 foundLast = 1;
                 last = i;
@@ -481,7 +474,7 @@ s8 datPersonaGetEquipStatBonus(DatPersonaRecord *persona, s32 statIndex)
         if (persona->id < 0xC0 || persona->id > 0xD7) {
             kAssertFail(D_005E4318, 0x2D4);
         }
-        party = iGpffffb3e4[persona->id - 0xC0][0];
+        party = iGpffffb3e4[persona->id - 0xC0].curveId;
     } else {
         party = 1;
     }
@@ -1356,7 +1349,7 @@ void datPersonaPreviewLevelUp(u8 *persona, u8 *delta, s32 addedExp)
     }
     level = persona[4] + 1;
     expsum = (u32)((DatPersonaRecord *)persona)->exp + (u32)addedExp;
-    pidoff = (pid & 0xFFFF) * 0x46;
+    pidoff = (pid & 0xFFFF) * (s32)sizeof(DatPersonaGrowthRow);
     while (datPersonaGetExpForLevel(persona, level) <= expsum && level <= 99) {
         if (!datPersonaGrowthIsParty(persona)) {
             for (roll = 0; (roll & 0xFFFF) < 3; roll = (roll + 1) & 0xFFFF) {
@@ -1391,7 +1384,7 @@ void datPersonaPreviewLevelUp(u8 *persona, u8 *delta, s32 addedExp)
             if (MEMBER(u16, persona, DatPersonaRecord, id) < 0xC0 || MEMBER(u16, persona, DatPersonaRecord, id) > 0xD7) {
                 kAssertFail(D_005E4318, 0x59F);
             }
-            table = (u8 *)iGpffffb3e4 + (personaRecord->id - 0xC0) * 0x26E;
+            table = (u8 *)iGpffffb3e4 + (personaRecord->id - 0xC0) * (s32)sizeof(DatPersonaPartyGrowthRow);
             if (level >= 2) {
                 partyIndex = 0;
                 table += (u16)level * 5;
@@ -1413,12 +1406,12 @@ void datPersonaPreviewLevelUp(u8 *persona, u8 *delta, s32 addedExp)
         delta[0] += 1;
     }
     if (datPersonaGrowthIsParty(persona)) {
-        entry = (u8 *)iGpffffb3e4 + (MEMBER(u16, persona, DatPersonaRecord, id) - 0xC0) * 0x26E + 4;
+        entry = (u8 *)iGpffffb3e4 + (MEMBER(u16, persona, DatPersonaRecord, id) - 0xC0) * (s32)sizeof(DatPersonaPartyGrowthRow) + MEMBER_OFFSET(DatPersonaPartyGrowthRow, events);
         limit = 32;
         oldLevel = persona[4];
     } else {
         pid = (u16)MEMBER(s16, persona, DatPersonaRecord, id);
-        entry = (u8 *)iGpffffb3dc + pid * 0x46 + 6;
+        entry = (u8 *)iGpffffb3dc + pid * (s32)sizeof(DatPersonaGrowthRow) + MEMBER_OFFSET(DatPersonaGrowthRow, events);
         limit = 16;
         oldLevel = persona[4] - (iGpffffb3d4[(u32)(u16)pid * sizeof(DatPersonaBaseRow) + MEMBER_OFFSET(DatPersonaBaseRow, level)]);
     }
@@ -1578,7 +1571,7 @@ u32 datPersonaGetExpForLevel(void *persona, u16 level)
                 (work->id > 0xD7)) {
                 kAssertFail(D_005E4318, 0x67B);
             }
-            curveId = iGpffffb3e4[work->id - 0xC0][0];
+            curveId = iGpffffb3e4[work->id - 0xC0].curveId;
             if ((curveId <= 1) || (curveId >= 0xB)) {
                 kAssertFail(D_005E4318, 0x67D);
             }
@@ -1881,7 +1874,7 @@ void datPersonaLearnFixedSkills(u8 *persona)
         b = 0;
     }
     if (b) {
-        entry = (u8 *)iGpffffb3e4 + (id - 0xC0) * 0x26E + 4;
+        entry = (u8 *)iGpffffb3e4[id - 0xC0].events;
         for (i = 0; i < 0x20; i++) {
             if (((DatPersonaLearnEvent *)entry)[i].level == 0 && ((DatPersonaLearnEvent *)entry)[i].kind == 1) {
                 n = ((DatPersonaLearnEvent *)entry)[i].skill;
@@ -1897,7 +1890,7 @@ void datPersonaLearnFixedSkills(u8 *persona)
             }
         }
     } else {
-        entry = (u8 *)iGpffffb3dc + (id & 0xFFFF) * 0x46 + 6;
+        entry = (u8 *)iGpffffb3dc[id & 0xFFFF].events;
         for (i = 0; i < 0x10; i++) {
             if (((DatPersonaLearnEvent *)entry)[i].level == 0 && ((DatPersonaLearnEvent *)entry)[i].kind == 1) {
                 n = ((DatPersonaLearnEvent *)entry)[i].skill;

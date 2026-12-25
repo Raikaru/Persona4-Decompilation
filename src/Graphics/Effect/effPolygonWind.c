@@ -1,3 +1,4 @@
+#include "eff_geometry_multipart_internal.h"
 #include "mdl_effect_geometry_api.h"
 #include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
@@ -34,15 +35,7 @@ typedef struct {
 /* Wind layouts follow the 0xC-byte block header, allocator sizes and strip strides.
  * Subtypes give different meanings to the remaining scalar fields. */
 
-typedef struct WindGeometryInstance {
-    u16 flags;
-    u8 pad2[0x6];
-    s16 vertexCount; /* +0x8 */
-    u8 padA[0x6];
-    u8 * atomic; /* +0x10 */
-    u8 pad14[0x40];
-    u8 * materials; /* +0x54 */
-} WindGeometryInstance;
+
 
 typedef struct WindConfig {
     u8 pad0[0x28];
@@ -284,7 +277,7 @@ void FunnelWindUpdateStrip(u8 *effect)
     u32 index;
     s32 segmentCount;
     u8 *instance;
-    WindGeometryInstance *geometryInstance;
+    EffGeometryMultiPart *geometryInstance;
     u32 lifetime;
     u8 *particle;
     WindParticle *entry;
@@ -324,14 +317,14 @@ void FunnelWindUpdateStrip(u8 *effect)
     list = ((WindEffect *)effect)->block.bytes;
     particle = ((WindBlock *)list)->particles.bytes;
     instance = ((WindBlock *)list)->instance.bytes;
-    geometryInstance = (WindGeometryInstance *)instance;
+    geometryInstance = (EffGeometryMultiPart *)instance;
     respawn = ((WindConfig *)config)->respawn;
     accel = ((WindConfig *)config)->unkF4;
-    RpGeometryLock(((RpAtomic *)geometryInstance->atomic)->geometry, 0xFF2);
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    RpGeometryLock(((RpAtomic *)geometryInstance->base.atomic)->geometry, 0xFF2);
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     vertices = (u8*)((RpMorphTarget *)(u8 *)((RpGeometry *)geometry)->morphTarget)->vertices;
     texCoords = (u8 *)((RpGeometry *)geometry)->texCoords[0];
-    segmentCount = geometryInstance->vertexCount;
+    segmentCount = geometryInstance->base.vertexCount;
     sampleCount = ((WindConfig *)config)->segments.word + 1;
     sampleScale = (f32)sampleCount;
     vSpan = ((WindConfig *)config)->unk98;
@@ -491,9 +484,9 @@ skip:
         vertices += segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]);
         texCoords += segmentCount * 8;
     }
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     func_003c22f0((RpGeometry *)geometry);
-    if ((geometryInstance->flags & 4) != 0) {
+    if ((geometryInstance->base.kind & 4) != 0) {
         ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
@@ -625,23 +618,23 @@ void FunnelWindPackColors(u8 *effect)
                     : "$2", "$vf2", "$vf10", "$vf11", "memory");
                 packedColor.w = *(s32 *)&modulatedColor;
                 if (packedColor.b[3] != 0xFF) {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                 } else {
                     packedColor.b[3] = 0xFE;
                     {
-                        u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                        u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                         ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                     }
                     packedColor.b[3] = 0xFF;
                 }
             } else if (iGpffffbb64.c3 != 0xFF) {
-                u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                 ((WindMaterial *)dst)->unk4 = iGpffffbb64;
             } else {
                 iGpffffbb64.c3 = 0xFE;
                 {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = iGpffffbb64;
                 }
                 iGpffffbb64.c3 = 0xFF;
@@ -651,9 +644,9 @@ void FunnelWindPackColors(u8 *effect)
         }
         mdlEffectApplyCombinedGeometryMatrix((u8 *)(instance), (struct RwV3d *)( effect), (void *)( effect + 0x10), (struct RwV3d *)( effect + 0x20));
         if (((WindConfig *)config)->drawFlag != 0) {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags | 1;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind | 1;
         } else {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags & 0xFFFE;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind & 0xFFFE;
         }
         mdlEffectAppendGeometryPrimitive(instance, ((WindConfig *)config)->unk28);
     }
@@ -681,11 +674,11 @@ void FunnelWindUpdateEntries(u8 *effect)
     while (particleIndex < count) {
         instance = ((WindBlock *)block)->instance.bytes;
         if (iGpffffbb64.c3 != 0xFF) {
-            material = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+            material = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
             ((WindMaterial *)material)->unk4 = iGpffffbb64;
         } else {
             iGpffffbb64.c3 = 0xFE;
-            material = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+            material = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
             ((WindMaterial *)material)->unk4 = iGpffffbb64;
             iGpffffbb64.c3 = 0xFF;
         }
@@ -729,8 +722,8 @@ void FallingFunnelWindInitEntries(u8 *block, u8 *configOrCopyIndex)
 
     particleCount = ((WindConfig *)configOrCopyIndex)->particleCount.word;
     if (particleCount != 0) {
-        RpGeometryLock((RpGeometry *)((u8*)((RpAtomic *)((WindGeometryInstance *)windBlock->instance.bytes)->atomic)->geometry), 0xFF8);
-        geometry = (u8*)((RpAtomic *)((WindGeometryInstance *)windBlock->instance.bytes)->atomic)->geometry;
+        RpGeometryLock((RpGeometry *)((u8*)((RpAtomic *)((EffGeometryMultiPart *)windBlock->instance.bytes)->base.atomic)->geometry), 0xFF8);
+        geometry = (u8*)((RpAtomic *)((EffGeometryMultiPart *)windBlock->instance.bytes)->base.atomic)->geometry;
         colorsBase = (u8 *)((RpGeometry *)geometry)->colors;
         colors = colorsBase;
         texCoordsBase = (u8 *)((RpGeometry *)geometry)->texCoords[0];
@@ -891,7 +884,7 @@ void FallingFunnelWindUpdateStrip(u8 *effect)
     u32 index;
     s32 segmentCount;
     u8 *instance;
-    WindGeometryInstance *geometryInstance;
+    EffGeometryMultiPart *geometryInstance;
     u32 lifetime;
     u8 *particle;
     WindParticle *entry;
@@ -931,15 +924,15 @@ void FallingFunnelWindUpdateStrip(u8 *effect)
     list = ((WindEffect *)effect)->block.bytes;
     particle = ((WindBlock *)list)->particles.bytes;
     instance = ((WindBlock *)list)->instance.bytes;
-    geometryInstance = (WindGeometryInstance *)instance;
+    geometryInstance = (EffGeometryMultiPart *)instance;
     respawn = ((WindConfig *)config)->respawn;
     accel = ((WindConfig *)config)->unkD8;
     gravity = ((WindConfig *)config)->unkE4;
-    RpGeometryLock(((RpAtomic *)geometryInstance->atomic)->geometry, 0xFF2);
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    RpGeometryLock(((RpAtomic *)geometryInstance->base.atomic)->geometry, 0xFF2);
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     vertices = (u8*)((RpMorphTarget *)(u8 *)((RpGeometry *)geometry)->morphTarget)->vertices;
     texCoords = (u8 *)((RpGeometry *)geometry)->texCoords[0];
-    segmentCount = geometryInstance->vertexCount;
+    segmentCount = geometryInstance->base.vertexCount;
     sampleCount = ((WindConfig *)config)->segments.word + 1;
     sampleScale = (f32)sampleCount;
     vSpan = ((WindConfig *)config)->unk98;
@@ -1120,9 +1113,9 @@ check:
     if (index < particleCount) {
         goto body;
     }
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     func_003c22f0((RpGeometry *)geometry);
-    if ((geometryInstance->flags & 4) != 0) {
+    if ((geometryInstance->base.kind & 4) != 0) {
         ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
@@ -1256,23 +1249,23 @@ void FallingFunnelWindPackColors(u8 *effect)
                     : "$2", "$vf2", "$vf10", "$vf11", "memory");
                 packedColor.w = *(s32 *)&modulatedColor;
                 if (packedColor.b[3] != 0xFF) {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                 } else {
                     packedColor.b[3] = 0xFE;
                     {
-                        u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                        u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                         ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                     }
                     packedColor.b[3] = 0xFF;
                 }
             } else if (iGpffffbb64.c3 != 0xFF) {
-                u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                 ((WindMaterial *)dst)->unk4 = iGpffffbb64;
             } else {
                 iGpffffbb64.c3 = 0xFE;
                 {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = iGpffffbb64;
                 }
                 iGpffffbb64.c3 = 0xFF;
@@ -1282,9 +1275,9 @@ void FallingFunnelWindPackColors(u8 *effect)
         }
         mdlEffectApplyCombinedGeometryMatrix((u8 *)(instance), (struct RwV3d *)( effect), (void *)( effect + 0x10), (struct RwV3d *)( effect + 0x20));
         if (((WindConfig *)config)->drawFlag != 0) {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags | 1;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind | 1;
         } else {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags & 0xFFFE;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind & 0xFFFE;
         }
         mdlEffectAppendGeometryPrimitive(instance, ((WindConfig *)config)->unk28);
     }
@@ -1312,11 +1305,11 @@ void FallingFunnelWindUpdateEntries(u8 *effect)
     while (particleIndex < count) {
         instance = ((WindBlock *)block)->instance.bytes;
         if (iGpffffbb64.c3 != 0xFF) {
-            material = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+            material = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
             ((WindMaterial *)material)->unk4 = iGpffffbb64;
         } else {
             iGpffffbb64.c3 = 0xFE;
-            material = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+            material = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
             ((WindMaterial *)material)->unk4 = iGpffffbb64;
             iGpffffbb64.c3 = 0xFF;
         }
@@ -1354,9 +1347,9 @@ void SpiralWindInitEntries(u8 *block, u8 *config)
 
     meshCount = ((WindConfig *)config)->particleCount.word;
     if (meshCount != 0) {
-        geometry = (u8*)((RpAtomic *)((WindGeometryInstance *)windBlock->instance.bytes)->atomic)->geometry;
+        geometry = (u8*)((RpAtomic *)((EffGeometryMultiPart *)windBlock->instance.bytes)->base.atomic)->geometry;
         RpGeometryLock((RpGeometry *)(geometry), 0xFF8);
-        geometry = (u8*)((RpAtomic *)((WindGeometryInstance *)windBlock->instance.bytes)->atomic)->geometry;
+        geometry = (u8*)((RpAtomic *)((EffGeometryMultiPart *)windBlock->instance.bytes)->base.atomic)->geometry;
         colorsBase = (u8 *)((RpGeometry *)geometry)->colors;
         colors = colorsBase;
         texCoordsBase = (u8 *)((RpGeometry *)geometry)->texCoords[0];
@@ -1400,7 +1393,7 @@ void SpiralWindInitEntries(u8 *block, u8 *config)
             copies += 1;
         }
         model = windBlock->instance.halves;
-        geometry = (u8*)((RpAtomic *)((WindGeometryInstance *)(u8 *)model)->atomic)->geometry;
+        geometry = (u8*)((RpAtomic *)((EffGeometryMultiPart *)(u8 *)model)->base.atomic)->geometry;
         func_003c22f0((RpGeometry *)(geometry));
         if ((*model & 4) != 0) {
             ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
@@ -1512,7 +1505,7 @@ void SpiralWindUpdateStrip(u8 *effect)
     u32 index;
     s32 segmentCount;
     u8 *instance;
-    WindGeometryInstance *geometryInstance;
+    EffGeometryMultiPart *geometryInstance;
     u32 lifetime;
     u8 *particle;
     WindParticle *entry;
@@ -1552,14 +1545,14 @@ void SpiralWindUpdateStrip(u8 *effect)
     list = ((WindEffect *)effect)->block.bytes;
     particle = ((WindBlock *)list)->particles.bytes;
     instance = ((WindBlock *)list)->instance.bytes;
-    geometryInstance = (WindGeometryInstance *)instance;
+    geometryInstance = (EffGeometryMultiPart *)instance;
     respawn = ((WindConfig *)config)->respawn;
     accel = ((WindConfig *)config)->unkD4;
-    RpGeometryLock(((RpAtomic *)geometryInstance->atomic)->geometry, 0xFF2);
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    RpGeometryLock(((RpAtomic *)geometryInstance->base.atomic)->geometry, 0xFF2);
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     vertices = (u8*)((RpMorphTarget *)(u8 *)((RpGeometry *)geometry)->morphTarget)->vertices;
     texCoords = (u8 *)((RpGeometry *)geometry)->texCoords[0];
-    segmentCount = geometryInstance->vertexCount;
+    segmentCount = geometryInstance->base.vertexCount;
     sampleCount = ((WindConfig *)config)->segments.word + 1;
     sampleScale = (f32)sampleCount;
     vSpan = ((WindConfig *)config)->unk98;
@@ -1719,9 +1712,9 @@ skip:
         vertices += segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]);
         texCoords += segmentCount * 8;
     }
-    geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
+    geometry = (u8*)((RpAtomic *)geometryInstance->base.atomic)->geometry;
     func_003c22f0((RpGeometry *)geometry);
-    if ((geometryInstance->flags & 4) != 0) {
+    if ((geometryInstance->base.kind & 4) != 0) {
         ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
 }
@@ -1853,23 +1846,23 @@ void SpiralWindPackColors(u8 *effect)
                     : "$2", "$vf2", "$vf10", "$vf11", "memory");
                 packedColor.w = *(s32 *)&modulatedColor;
                 if (packedColor.b[3] != 0xFF) {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                 } else {
                     packedColor.b[3] = 0xFE;
                     {
-                        u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                        u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                         ((WindMaterial *)dst)->unk4 = *(PolygonWindColor *)&packedColor;
                     }
                     packedColor.b[3] = 0xFF;
                 }
             } else if (iGpffffbb64.c3 != 0xFF) {
-                u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                 ((WindMaterial *)dst)->unk4 = iGpffffbb64;
             } else {
                 iGpffffbb64.c3 = 0xFE;
                 {
-                    u8 *dst = ((u8 **)((WindGeometryInstance *)instance)->materials)[(particleIndex & 0xFFFF)];
+                    u8 *dst = ((u8 **)((EffGeometryMultiPart *)instance)->materials)[(particleIndex & 0xFFFF)];
                     ((WindMaterial *)dst)->unk4 = iGpffffbb64;
                 }
                 iGpffffbb64.c3 = 0xFF;
@@ -1879,9 +1872,9 @@ void SpiralWindPackColors(u8 *effect)
         }
         mdlEffectApplyCombinedGeometryMatrix((u8 *)(instance), (struct RwV3d *)( effect), (void *)( effect + 0x10), (struct RwV3d *)( effect + 0x20));
         if (((WindConfig *)config)->drawFlag != 0) {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags | 1;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind | 1;
         } else {
-            ((WindGeometryInstance *)instance)->flags = ((WindGeometryInstance *)instance)->flags & 0xFFFE;
+            ((EffGeometryMultiPart *)instance)->base.kind = ((EffGeometryMultiPart *)instance)->base.kind & 0xFFFE;
         }
         mdlEffectAppendGeometryPrimitive(instance, ((WindConfig *)config)->unk28);
     }

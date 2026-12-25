@@ -1,3 +1,14 @@
+#include "btl_shuffle_draw_init_card_internal.h"
+#include "btl_shuffle_eff_spawn_internal.h"
+#include "btl_shuffle_draw_view_create_internal.h"
+#include "btl_shuffle_draw_card_create_internal.h"
+#include "btl_shuffle_calc_unit_step_b_internal.h"
+#include "btl_shuffle_calc_unit_step_internal.h"
+#include "btl_shuffle_calc_store_timing_internal.h"
+#include "btl_shuffle_calc_set_vectors_internal.h"
+#include "btl_shuffle_calc_load_table_internal.h"
+#include "btl_shuffle_calc_get_frame_range_internal.h"
+#include "btl_shuffle_calc_fill_table_internal.h"
 #include "g_data_internal.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -29,9 +40,6 @@ extern void pscCameraReset(void);
 extern s32 kwlnGetCamera(void);
 struct RwCamera;
 
-extern s32 btlShuffleDrawCardCreate(void *drawWork);
-extern s32 btlShuffleDrawViewCreate(void *drawWork);
-extern s32 btlShuffleEffSpawn(void *task);
 extern void sdkRenderStateSetDefault(void);
 extern void btlShuffleDrawCards(u8 *context);
 extern s32 btlShuffleDrawFlagB(u8 *task);
@@ -39,7 +47,6 @@ extern s32 btlShuffleDrawFlagC(u8 *task);
 extern s32 btlShuffleDrawFlagD(u8 *task);
 extern void btlShuffleDrawSetAlpha(u8 *task, u8 alpha);
 extern void btlShuffleCalcSetBlend(u8 *state, u8 *start, u8 *target, f32 delay, f32 duration);
-extern void btlShuffleCalcStoreTiming(u8 *state, u8 *points, s32 delay, s32 duration);
 extern void btlShuffleCalcInitMotion(u8 *state);
 extern void btlShuffleCalcInitRotation(u8 *state);
 extern void btlShuffleCalcScheduleMove(u8 *state, u16 delay, u16 duration, u8 *start, u8 *target, f32 displacement);
@@ -134,7 +141,6 @@ extern u8 *iGpffffa9c8[2];
 extern void func_00440b68();
 extern void btlShuffleCalcRotateVector(u8 *state, f32 frameOffset, u8 *output);
 extern void btlShuffleDrawReset(u8 *context);
-extern void btlShuffleCalcSetVectors(u8 *state, s32 delay, f32 *start, f32 *middle, f32 *target, f32 angle, f32 duration);
 extern void btlShuffleCalcRotatePointAroundAxis(u8 *center, u8 *axis, u8 *point, f32 angle, u8 *output);
 
 
@@ -147,7 +153,6 @@ extern void btlShuffleCardBindPacket(u8 *card, void *rotation);
 extern void btlShuffleCardBindSlot(u8 *card, void *color);
 extern void memset(u8 *, s32, s32);
 extern void btlShuffleCardScaleVec(u8 *unit, f32 *src, f32 dst, f32 *scale);
-extern void btlShuffleCalcFillTable(s32 cardIndex, s32 cardCount, void *screen);
 
 extern void btlShuffleDrawSpriteName(u8 *task, s32 cardIndex);
 extern void btlShuffleDrawSetColor(u8 *task, u8 red, u8 green, u8 blue, s32 shaded);
@@ -158,14 +163,10 @@ extern s32 btlShuffleCalcTimeFromFrame(u8 *state);
 extern void btlShuffleCalcStepWanderMotion(u8 *state);
 extern s32 btlShuffleCalcAdvanceTrack(u8 *state);
 extern s32 btlShuffleCalcFinishTrack(u8 *state);
-extern s32 btlShuffleCalcUnitStep(u8 *unit);
-extern s32 btlShuffleCalcUnitStepB(u8 *unit);
 extern s32 btlShuffleCalcUpdateArc(u8 *state);
 extern s32 btlShuffleCalcUpdateCurve(u8 *state);
 extern void btlShuffleCalcStepWanderRotation(u8 *state);
 extern s32 btlShuffleCalcUpdateBounce(u8 *state);
-extern void btlShuffleCalcGetFrameRange(u8 *state);
-extern void btlShuffleCalcLoadTable(u8 *state);
 extern void btlShuffleDrawSetLayout(u8 *context, s32 cardIndex);
 struct HCdvd;
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
@@ -298,7 +299,7 @@ void btlShuffleDrawTaskInit(u8 *context, s32 cardIndex) {
     }
     count = btlShuffleDrawTableLookup(state->cardCount, state->pattern);
     for (i = 0; i < count; i++) {
-        btlShuffleCardInit(context + i * 0xFB0, (u8 *)(cardIndex + (i % state->cardCount) * 8));
+        btlShuffleCardInit(context + i * (s32)sizeof(BtlShuffleCard), (u8 *)(cardIndex + (i % state->cardCount) * 8));
         p = (u8 *)(context + i * 0xE8);
         *(s32 *)&((ShuffleContext *)p)->records[0].rotation.quaternion.output.w = 0;
         *(s32 *)&((ShuffleContext *)p)->records[0].rotation.quaternion.output.x = 0;
@@ -473,8 +474,8 @@ void btlShuffleDrawFrame(u8 *context) {
     cardIndex = 0;
     goto loop_test;
 loop_body:
-    btlShuffleCalcFillTable(cardIndex, cardCount, &screen);
-    btlShuffleCardScaleVec(context + cardIndex * 0xFB0,  screen,  84.0f,  position);
+    btlShuffleCalcFillTable(cardIndex, cardCount, (f32 *)(&screen));
+    btlShuffleCardScaleVec(context + cardIndex * (s32)sizeof(BtlShuffleCard),  screen,  84.0f,  position);
     if (state->unk1F30C != 0) {
         delay = (f32)cardIndex * (2.0f - ((f32)(state->cardCount - 3) / 5.0f));
         btlShuffleDrawMoveCardB(context, cardIndex, origin, position, delay, 10.0f + delay);
@@ -509,9 +510,9 @@ void btlShuffleDrawViewRestore(u8 *context) {
     BtlShuffleContext *state = (BtlShuffleContext *)context;
     pscCameraReset();
     K_View_SetFov((struct RwCamera *)(u32)kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
-    *(s32 *)&state->cardTask = btlShuffleDrawCardCreate((void *)state->parentTask);
-    *(s32 *)&state->viewTask = btlShuffleDrawViewCreate((void *)state->parentTask);
-    *(s32 *)&state->trailTask = btlShuffleEffSpawn((void *)state->parentTask);
+    *(s32 *)&state->cardTask = (s32)(btlShuffleDrawCardCreate((s32)((void *)state->parentTask)));
+    *(s32 *)&state->viewTask = (s32)(btlShuffleDrawViewCreate((s32)((void *)state->parentTask)));
+    *(s32 *)&state->trailTask = (s32)(btlShuffleEffSpawn((u8 *)((void *)state->parentTask)));
 }
 
 
@@ -559,12 +560,12 @@ void btlShuffleDrawUnitUpdate(u8 *context, s32 cardIndex) {
         }
         break;
     case 8:
-        if (btlShuffleCalcUnitStep(p + 0xC) != 0) {
+        if (btlShuffleCalcUnitStep((struct ShuffleCalcUnit *)(p + 0xC)) != 0) {
             *(u32 *)&record->motionState = 0;
         }
         break;
     case 9:
-        if (btlShuffleCalcUnitStepB(p + 0xC) != 0) {
+        if (btlShuffleCalcUnitStepB((struct ShuffleCalcUnit *)(p + 0xC)) != 0) {
             *(u32 *)&record->motionState = 0;
         }
         break;
@@ -782,19 +783,19 @@ void btlShuffleDrawTaskUpdate(u8 *work) {
             }
             cardState = work + cardIndex * 0xE8;
             transform = cardState + 0x1D6B8;
-            card = work + cardIndex * 0xFB0;
+            card = work + cardIndex * (s32)sizeof(BtlShuffleCard);
             btlShuffleCardAttachSprite(card, transform);
             btlShuffleCardBindPacket(card, cardState + 0x1D714);
             cardColor[3] = *(cardState + 0x1D778);
             btlShuffleCardBindSlot(card, cardColor);
             if (cardIndex != state->revealCard) {
                 queuedCards[cardIndex] = card;
-                btlShuffleDrawAllocList((f32 **)(work + 0x1F24C), btlShuffleDrawQueueCards,
+                btlShuffleDrawAllocList((f32 **)(work + (s32)MEMBER_OFFSET(BtlShuffleContext, drawList)), btlShuffleDrawQueueCards,
                               queuedCards + cardIndex, transform);
             }
         }
     }
-    btlShuffleDrawListAdd((u8 **)(work + 0x1F24C), 1);
+    btlShuffleDrawListAdd((u8 **)(work + (s32)MEMBER_OFFSET(BtlShuffleContext, drawList)), 1);
     effectColor[0] = 0x20;
     effectColor[1] = 0x40;
     effectColor[2] = 0xFF;
@@ -857,7 +858,7 @@ void btlShuffleDrawQueueCardsB(u8 *context) {
 
     sdkRenderStateSetDefault();
     if (state->flags & 4) {
-        btlShuffleCardQueueDraw(context + state->revealCard * 0xFB0);
+        btlShuffleCardQueueDraw(context + state->revealCard * (s32)sizeof(BtlShuffleCard));
     }
     if (state->flags & 8) {
         btlShuffleDrawCards(context);
@@ -1091,7 +1092,7 @@ void btlShuffleDrawInitCard(u8 *context, s32 cardIndex, s32 delay, u8 *duration,
     v4 = *(ShuffleVec3 *)start;
     v5 = *(ShuffleVec3 *)target;
     idx = cardIndex * 0xE8;
-    btlShuffleCalcSetVectors((u8 *)(context + idx + 0x1D6AC), delay, (f32 *)&v3, (f32 *)&v4, (f32 *)&v5, angle, blendDuration);
+    btlShuffleCalcSetVectors((u8 *)(context + idx + 0x1D6AC), delay, (struct RwV3d *)((f32 *)&v3), (struct RwV3d *)((f32 *)&v4), (struct RwV3d *)((f32 *)&v5), angle, blendDuration);
     ((ShuffleContext *)((u8 *)idx + (u32)context))->records[0].motionState = 6;
 }
 
@@ -1417,7 +1418,7 @@ void btlShuffleDrawTrail(u8 *work, s32 cardIndex, s32 mode, f32 length, u8 *rgba
         (*(BtlShuffleRenderStateSet *)renderStateBase)(rwRENDERSTATEZWRITEENABLE, NULL);
     }
     motion = work + cardIndex * 0xE8 + 0x1D6A0;
-    card = work + cardIndex * 0xFB0;
+    card = work + cardIndex * (s32)sizeof(BtlShuffleCard);
     if (((ShuffleRecord *)motion)->motionState == 6) {
         opacity = (f32)(u32)rgba[3] * ((f32)(u32)motion[0xD8] / 255.0f);
         switch (kind) {
@@ -1682,7 +1683,7 @@ void btlShuffleDrawCardSprites(u8 *context, s32 cardIndex, const BtlShuffleVec3 
     }
     chain = byteAddressAdd(cardIndex * 0xE8, (u8 *)(context));
     rotation = *(ShuffleVec4 *)&((ShuffleContext *)chain)->records[0].rotation.quaternion.output;
-    card = context + cardIndex * 0xFB0;
+    card = context + cardIndex * (s32)sizeof(BtlShuffleCard);
     halfW = btlShuffleCardWidth(card) / 2.0f;
     halfH = btlShuffleCardHeight(card) / 2.0f;
     matrix = func_003e0f80();

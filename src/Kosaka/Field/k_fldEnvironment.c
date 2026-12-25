@@ -1,3 +1,4 @@
+#include "field_environment_debug_api.h"
 #include "field_resource_scene_api.h"
 #include "field_filter_task_api.h"
 #include "h_cdvd_path_internal.h"
@@ -65,7 +66,6 @@ extern void memset(void *, s32 , u32 );
 extern void func_003e9cb0(void *, void *, s32 );
 extern s32 *MT_Scene_GetFrameState(void);
 #include "field_camera_api_internal.h"
-extern void kAssertFailMsg(const char *, s32 , void *, void *);
 extern char D_005EFEF0[];
 
 typedef struct CmrVec3 {
@@ -266,6 +266,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern u8 *func_003e8180(u8 *file, f32 room);
     extern u8 *func_003e81c0(u8 *file, f32 room);
     extern void kwlnSetColorRgba(u8 file, u8 room, u8 , u8 );
+    /* Measured: the signed-byte owner declaration changes the caller transfer. */
     extern void kwlnSetColorBytes(u8 file, u8 room, u8 , u8 );
     extern void FldRc_SetClumpVector(void *object, void *scale);
 
@@ -312,7 +313,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
             return 1;
         }
         if (data == NULL) {
-            kAssertFailMsg(D_005EFE50, 0x1E3, &iGpffff9e20, &path);
+            kAssertFailMsg(D_005EFE50, 0x1E3, (const char *)&iGpffff9e20, &path);
         }
     }
     primaryLight = MT_Scene_GetResListHead(4);
@@ -722,7 +723,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
             return 1;
         }
         if (data == 0) {
-            kAssertFailMsg(D_005EFE50, 0x5A1, &iGpffff9e20, &path);
+            kAssertFailMsg(D_005EFE50, 0x5A1, (const char *)&iGpffff9e20, &path);
         }
     }
     if (cameraMatrixOut != 0) {

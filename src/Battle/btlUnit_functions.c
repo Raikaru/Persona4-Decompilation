@@ -1,3 +1,5 @@
+#include "btl_unit_create_hide_packet_internal.h"
+#include "btl_unit_create_show_packet_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_color_packet_internal.h"
 #include "mdl_look_controller_api.h"

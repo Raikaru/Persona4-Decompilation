@@ -96,11 +96,11 @@ void mdlEffectResetWindEntries(u8 *instance)
     while (i < count) {
         model = ((MdlEffectWindWork *)work)->geometry;
         if (iGpffffbb64.c3 != 0xFF) {
-            material = ((u8 **)((MdlEffectMultipartGeometry *)model)->materials)[((i & 0xFFFF) * 4) / sizeof(u8 *)];
+            material = ((u8 **)((EffGeometryMultiPart *)model)->materials)[((i & 0xFFFF) * 4) / sizeof(u8 *)];
             *(PolygonWindColor *)&((RpMaterial *)material)->color = iGpffffbb64;
         } else {
             iGpffffbb64.c3 = 0xFE;
-            material = ((u8 **)((MdlEffectMultipartGeometry *)model)->materials)[((i & 0xFFFF) * 4) / sizeof(u8 *)];
+            material = ((u8 **)((EffGeometryMultiPart *)model)->materials)[((i & 0xFFFF) * 4) / sizeof(u8 *)];
             *(PolygonWindColor *)&((RpMaterial *)material)->color = iGpffffbb64;
             iGpffffbb64.c3 = 0xFF;
         }
@@ -136,9 +136,9 @@ void mdlEffectBuildWindFadeRows(u8 *instance, u8 *parameters)
 
     meshCount = ((MdlEffectWindParameters *)parameters)->meshCount;
     if (meshCount != 0) {
-        geometry = (u8 *)((RpAtomic *)((MdlEffectMultipartGeometry *)MEMBER(u8 *, instance, MdlEffectWindWork, geometry))->model)->geometry;
+        geometry = (u8 *)((RpAtomic *)((EffGeometryMultiPart *)MEMBER(u8 *, instance, MdlEffectWindWork, geometry))->base.atomic)->geometry;
         RpGeometryLock((RpGeometry *)geometry, 0xFF8);
-        geometry = (u8 *)((RpAtomic *)((MdlEffectMultipartGeometry *)MEMBER(u8 *, instance, MdlEffectWindWork, geometry))->model)->geometry;
+        geometry = (u8 *)((RpAtomic *)((EffGeometryMultiPart *)MEMBER(u8 *, instance, MdlEffectWindWork, geometry))->base.atomic)->geometry;
         colorsBase = (u8 *)((RpGeometry *)geometry)->colors;
         colors = colorsBase;
         verticesBase = (u8 *)((RpGeometry *)geometry)->texCoords[0];

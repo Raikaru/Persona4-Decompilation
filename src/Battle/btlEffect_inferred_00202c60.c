@@ -1,3 +1,5 @@
+#include "btl_panel_init_internal.h"
+#include "shd_skill_draw_api.h"
 #include "dat_entry_draw_api.h"
 #include "btl_formation_current_entry_internal.h"
 #include "fr_font_run_api.h"
@@ -209,9 +211,7 @@ typedef struct {
 extern f32 fGpffff836c;
 extern void shdEnableBlendFlag(void);
 extern void shdDisableBlendFlag(void);
-typedef struct { u8 b0, b1, b2, b3; } BtlSkillIconColor;
-extern void ShdSkill_DrawIcon(Vec2f position, f32 scale,
-                          BtlSkillIconColor color, u16 skill, s32 texture);
+typedef FclDrawColor BtlSkillIconColor;
 extern s16 datGetUnitAiTactic(s16 unitId);
 extern u32 datPersonaNamePart1(s16 unitId);
 extern s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex,
@@ -1503,10 +1503,10 @@ void btlPanelDrawSkillEntry(u8 *work, s32 slot, f32 x, f32 y,
     }
     iconPosition.x = x;
     iconPosition.y = y;
-    iconColor.b0 = tone;
-    iconColor.b1 = tone;
-    iconColor.b2 = tone;
-    iconColor.b3 = opacity;
+    iconColor.c0 = tone;
+    iconColor.c1 = tone;
+    iconColor.c2 = tone;
+    iconColor.c3 = opacity;
     ShdSkill_DrawIcon(iconPosition, 50.0f, iconColor, (u16)skill,
                   ((BtlPanelIconResources *)((BtlUiSprite *)glyphs)->pad5C)->skillTexture);
     frFontSetFlagBits(0x40);
@@ -4145,9 +4145,6 @@ void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition)
     extern u32 kwlnTaskGetWork(void *task);
     extern void btlUiSetRenderStates(void);
     extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
-    extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x,
-                               f32 y, s32 red, s32 green, s32 blue,
-                               s32 opacity);
     extern void btlUiSetRenderMode(s32 mode);
     extern void btlSelectionDispatchTargetMode(s32 mode, u8 *row, u8 *unit);
     Frame frame;

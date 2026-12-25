@@ -566,6 +566,13 @@ typedef struct MdlMatrixTable {
     MdlMatrixEntry* entries;
 } MdlMatrixTable;
 
+typedef struct RtQuat RtQuat;
+struct RtQuat
+{
+    RwV3d               imag;   /**< The imaginary part(s) */
+    f32                 real;   /**< The real part */
+};
+
 typedef struct Model
 {
     RwMatrix mat;                 /* 0x000 */
@@ -591,7 +598,7 @@ typedef struct Model
     f32 unk25C;
     u8 drawFlags;                 /* 0x260 */
     u8 pad261[3];
-    f32 drawRotation[4];
+    RtQuat drawRotation;
     f32 limit;
     f32 targetLimit;
     f32 limitRate;
@@ -3318,13 +3325,6 @@ typedef f32 RwReal;
 typedef s32 RwBool;
 #define MACRO_START do
 #define MACRO_STOP while(0)
-typedef struct RtQuat RtQuat;
-struct RtQuat
-{
-    RwV3d               imag;   /**< The imaginary part(s) */
-    RwReal              real;   /**< The real part */
-};
-
 typedef struct RtQuatSlerpCache RtQuatSlerpCache;
 struct RtQuatSlerpCache
 {
@@ -3424,44 +3424,7 @@ MACRO_START                                                                \
     (result)->imag.z = -(q)->imag.z;                                       \
 }                                                                          \
 MACRO_STOP
-typedef struct MdlDrawState {
-    RwMatrix matrix;
-    RwMatrix identityMatrix;
-    RwV3d scale;
-    u8 unknown8c[0xD0-0x8C];
-    RwRGBA color;
-    u32 unknownD4;
-    u32 flagsD8;
-    void* clump;
-    void* e0;
-    u8 unknownE4[8];
-    u16 animFlags;
-    u8 unknownEE[2];
-    s16 animIndex;
-    u8 unknownF2[0x10C-0xF2];
-    void* hierarchy;
-    u8 unknown110[0x120-0x110];
-    void* animations;
-    void* effect124;
-    u8 unknown128[0x140-0x128];
-    u16 flags140;
-    u8 unknown142[0x234-0x142];
-    u8 state234[0x2C];
-    u8 flags;
-    u8 unknown261[3];
-    RtQuat rotation;
-    f32 limit;
-    f32 targetLimit;
-    f32 limitRate;
-    u8 alpha;
-    u8 targetAlpha;
-    u8 alphaStep;
-    u8 unknown283;
-    f32 minBlend;
-    f32 maxAngle;
-    u8 unknown28C[0x2CC-0x28C];
-    u8* effect2CC;
-} MdlDrawState;
+
 
 extern void RpSkyRenderStateSet(s32 a, s32 b);
 extern void mdlClumpApplyMatColorScale(void* clump, u32* color, u16 flags);
@@ -3482,11 +3445,11 @@ extern void (*D_00887300_abs[])(s32, s32);
 extern void (*D_00887304[])(s32, void*);
 
 // Advances one model's draw state by one frame: steps owner->alpha toward owner->targetAlpha by
-// alphaStep, sets the colour alpha from it, and blends owner->rotation toward a light-derived
+// alphaStep, sets the colour alpha from it, and blends the draw rotation toward a light-derived
 // quaternion, limited by owner->minBlend. Retail ORs into identity.flags before anything stores to
 // it, so the C keeps this read-modify-write of an uninitialised field.
 // FUN_00475CD0
-void mdlUpdateDrawState(MdlDrawState* owner)
+void mdlUpdateDrawState(Model* owner)
 {
     s32 current;
     s32 target;
@@ -3494,7 +3457,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     u32 flags;
     u16 j;
     u16 layer;
-    MdlDrawState* model;
+    Model* model;
     RwRGBA color;
     s32 renderState;
     RwV3d direction;
@@ -3534,14 +3497,14 @@ void mdlUpdateDrawState(MdlDrawState* owner)
 
     {
     u8* material;
-    flags = owner->flags;
+    flags = owner->drawFlags;
     if ((flags & 1) != 0 && (flags & 0x20) == 0) {
         material = (u8 *)((RwObject *)K_Clump_GetLightB())->parent;
     } else {
         material = (u8 *)((RwObject *)K_Clump_GetLightC())->parent;
     }
 
-    flags = owner->flags;
+    flags = owner->drawFlags;
     if ((flags & 2) != 0 && (flags & 0x20) == 0) {
         if ((flags & 4) == 0) {
             RtQuatConvertFromMatrix(&quaternion, (const RwMatrix*)(material + 0x10));
@@ -3556,16 +3519,16 @@ void mdlUpdateDrawState(MdlDrawState* owner)
             f32 angle;
             f32 amount;
             f32 limit;
-            dot = owner->rotation.imag.x * quaternion.imag.x
-                + owner->rotation.imag.y * quaternion.imag.y
-                + owner->rotation.imag.z * quaternion.imag.z;
-            dot += owner->rotation.real * quaternion.real;
+            dot = owner->drawRotation.imag.x * quaternion.imag.x
+                + owner->drawRotation.imag.y * quaternion.imag.y
+                + owner->drawRotation.imag.z * quaternion.imag.z;
+            dot += owner->drawRotation.real * quaternion.real;
             if (dot < 0.0f) {
                 RtQuatNegateMacro(&result, &quaternion);
-                dot = owner->rotation.real * result.real
-                    + (owner->rotation.imag.x * result.imag.x
-                    + owner->rotation.imag.y * result.imag.y
-                    + owner->rotation.imag.z * result.imag.z);
+                dot = owner->drawRotation.real * result.real
+                    + (owner->drawRotation.imag.x * result.imag.x
+                    + owner->drawRotation.imag.y * result.imag.y
+                    + owner->drawRotation.imag.z * result.imag.z);
             }
             angle = 2.0f * func_0044b920(dot);
             limit = owner->minBlend;
@@ -3580,37 +3543,37 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                 } else {
                     amount = limit;
                 }
-                func_003dcc70((f32*)&owner->rotation, (f32*)&quaternion,
+                func_003dcc70((f32*)&owner->drawRotation, (f32*)&quaternion,
                               &interpolation);
-                RtQuatSlerpMacro(&result, &owner->rotation, &quaternion,
+                RtQuatSlerpMacro(&result, &owner->drawRotation, &quaternion,
                                 amount, &interpolation);
-                *&owner->rotation = result;
+                *&owner->drawRotation = result;
             } else {
-                owner->rotation = quaternion;
+                owner->drawRotation = quaternion;
             }
         }
         RtQuatTransformVectors(&direction, (const RwV3d*)(D_00713138 + 0x10), 1,
-                      &owner->rotation);
+                      &owner->drawRotation);
     } else {
         u8* source = material + 0x10;
-        RtQuatConvertFromMatrix(&owner->rotation, (const RwMatrix*)source);
+        RtQuatConvertFromMatrix(&owner->drawRotation, (const RwMatrix*)source);
         direction = ((RwMatrix*)source)->at;
     }
 
     }
 
     if (color.alpha == 0) {
-        if ((owner->animFlags & 0x10) != 0) {
-            mdlInstallHierarchyScaleHook(owner->hierarchy,
-                          (u8*)&owner->animFlags);
-        } else if ((owner->flags140 & 0x81E0) != 0) {
-            mdlUpdateHierarchyPose(owner->hierarchy,
-                          (u8*)&owner->animFlags, (u8*)&owner->flags140, 0);
+        if ((owner->layers[0].flags & 0x10) != 0) {
+            mdlInstallHierarchyScaleHook(owner->layers[0].hierarchy,
+                          (u8*)&owner->layers[0].flags);
+        } else if ((owner->layers[0].look.flags & 0x81E0) != 0) {
+            mdlUpdateHierarchyPose(owner->layers[0].hierarchy,
+                          (u8*)&owner->layers[0].flags, (u8*)&owner->layers[0].look.flags, 0);
         } else {
-            func_00397c40(owner->hierarchy);
+            func_00397c40(owner->layers[0].hierarchy);
         }
-        if ((owner->flagsD8 & 0x80000) != 0) {
-            mdlUpdateBlendTrack(owner->state234, (u8*)&owner->animFlags);
+        if ((owner->flags & 0x80000) != 0) {
+            mdlUpdateBlendTrack((u8 *)&owner->materialResource, (u8*)&owner->layers[0].flags);
         }
         {
         u32 needsReset;
@@ -3626,8 +3589,8 @@ void mdlUpdateDrawState(MdlDrawState* owner)
             if ((((Model *)slot)->attachedWpns[0].flags & 1) != 0 &&
                 *(child = (u8**)&((Model *)slot)->attachedWpns[0].wpnMdl) != 0 &&
                 mdlPrepareSlotModel((u8*)owner, j) != 0) {
-                model = (MdlDrawState*)*child;
-                if ((model->flagsD8 & 2) == 0) {
+                model = (Model*)*child;
+                if ((model->flags & 2) == 0) {
                     if (*(frameID = &((Model *)slot)->attachedWpns[0].frameID) != -1) {
                         {
                         void* matrix = mdlGetMatrix(model);
@@ -3635,30 +3598,30 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                         mdlCopyIndexedMatrix(owner, index, matrix);
                     }
                     } else {
-                        model->matrix = owner->matrix;
+                        model->mat = owner->mat;
                     }
                     needsReset = 0;
                     hasItem = 0;
                     hasIndex = 0;
-                    animation = model->animations;
+                    animation = (u8 *)model->layers[0].resource;
                     if (animation != 0 &&
-                        ((MdlDispatchAnimTable *)animation)->count > model->animIndex) {
+                        ((MdlDispatchAnimTable *)animation)->count > model->layers[0].animationIndex) {
                         hasIndex = 1;
                     }
                     if (hasIndex != 0 &&
-                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
+                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->layers[0].animationIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
                         hasItem = 1;
                     }
                     if (hasItem != 0 &&
-                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
+                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->layers[0].animationIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
                             != (void*)D_00922BC0_abs) {
                         needsReset = 1;
                     }
                     if (needsReset != 0) {
-                        func_00397c40(model->hierarchy);
+                        func_00397c40(model->layers[0].hierarchy);
                     }
-                    if ((model->flagsD8 & 0x80000) != 0) {
-                        mdlUpdateBlendTrack(model->state234, (u8*)&model->animFlags);
+                    if ((model->flags & 0x80000) != 0) {
+                        mdlUpdateBlendTrack((u8 *)&model->materialResource, (u8*)&model->layers[0].flags);
                     }
                 }
             }
@@ -3671,12 +3634,12 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     if (!(direction.y < 0.0f)) {
         f32 unit;
         unit = 0.707107f;
-        owner->rotation.imag.x = unit;
-        owner->rotation.imag.y = 0.0f;
-        owner->rotation.imag.z = 0.0f;
-        owner->rotation.real = unit;
+        owner->drawRotation.imag.x = unit;
+        owner->drawRotation.imag.y = 0.0f;
+        owner->drawRotation.imag.z = 0.0f;
+        owner->drawRotation.real = unit;
         RtQuatTransformVectors(&direction, (const RwV3d*)(D_00713138 + 0x10), 1,
-                      &owner->rotation);
+                      &owner->drawRotation);
     }
     if (owner->limit !=
         owner->targetLimit) {
@@ -3709,16 +3672,16 @@ void mdlUpdateDrawState(MdlDrawState* owner)
 
     {
     void* frame = *(void* *)&((RwObject *)(u8*)owner->clump)->parent;
-    RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&owner->identityMatrix), (const struct RwMatrixTag *)(owner));
+    RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&owner->identityMat), (const struct RwMatrixTag *)(owner));
     RwMatrixMultiply((struct RwMatrixTag *)(&matrix1), (const struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&identity));
     func_003e9cb0(frame, &matrix1, 0);
     }
-    if ((owner->flags140 & 0x4000) != 0) {
-        mdlUpdateHierarchyPose(owner->hierarchy,
-                      (u8*)&owner->animFlags, (u8*)&owner->flags140,
+    if ((owner->layers[0].look.flags & 0x4000) != 0) {
+        mdlUpdateHierarchyPose(owner->layers[0].hierarchy,
+                      (u8*)&owner->layers[0].flags, (u8*)&owner->layers[0].look.flags,
                       &identity);
     } else {
-        func_00397c40(owner->hierarchy);
+        func_00397c40(owner->layers[0].hierarchy);
     }
     renderStateSet = (MdlRenderDevice*)D_00887300_abs;
     renderStateSet->set(6, 1);
@@ -3726,18 +3689,18 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &renderState);
     renderStateSet->set(0xE, 0);
     RpSkyRenderStateSet(2, 0x44);
-    if ((owner->flagsD8 & 0x80000) != 0) {
-        mdlUpdateBlendTrack(owner->state234, (u8*)&owner->animFlags);
+    if ((owner->flags & 0x80000) != 0) {
+        mdlUpdateBlendTrack((u8 *)&owner->materialResource, (u8*)&owner->layers[0].flags);
     }
     mdlClumpApplyMatColorScale(owner->clump, (u32*)&color,
-                        (u16)(s64)((owner->flags & 8) != 0));
+                        (u16)(s64)((owner->drawFlags & 8) != 0));
     {
     u8* effect;
-    effect = (u8*)owner->e0;
+    effect = (u8*)owner->drawBuckets;
     if (effect == 0) {
         RpSkyRenderStateSet(3, 0x7C01B);
     } else if ((*(s32 *)&((KClumpDrawBuckets *)effect)->heads[4] != 0 || *(s32 *)&((KClumpDrawBuckets *)effect)->heads[7] != 0)
-               && ((owner->flags & 0x80) == 0)) {
+               && ((owner->drawFlags & 0x80) == 0)) {
         RpSkyRenderStateSet(3, 0x7F06B);
     } else {
         RpSkyRenderStateSet(3, 0x7D7FB);
@@ -3745,21 +3708,21 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     }
     mdlDrawVisibleAtomics(owner->clump);
     mdlUpdateModelMatrix((Model*)owner);
-    if ((owner->animFlags & 0x10) != 0) {
-        mdlInstallHierarchyScaleHook(owner->hierarchy,
-                      (u8*)&owner->animFlags);
-    } else if ((owner->flags140 & 0x81E0) != 0) {
-        mdlUpdateHierarchyPose(owner->hierarchy,
-                      (u8*)&owner->animFlags, (u8*)&owner->flags140, 0);
+    if ((owner->layers[0].flags & 0x10) != 0) {
+        mdlInstallHierarchyScaleHook(owner->layers[0].hierarchy,
+                      (u8*)&owner->layers[0].flags);
+    } else if ((owner->layers[0].look.flags & 0x81E0) != 0) {
+        mdlUpdateHierarchyPose(owner->layers[0].hierarchy,
+                      (u8*)&owner->layers[0].flags, (u8*)&owner->layers[0].look.flags, 0);
     } else {
-        func_00397c40(owner->hierarchy);
+        func_00397c40(owner->layers[0].hierarchy);
     }
     {
     u8* effect;
-    effect = owner->effect2CC;
+    effect = (u8 *)owner->effects;
     if (effect != 0) {
         mdlEffectListSetUniformScale((MdlEffectListHead *)effect, (f32*)(&owner->scale));
-        mdlEffectListBuildTransforms((MdlEffectListHead *)owner->effect2CC, (u8*)owner);
+        mdlEffectListBuildTransforms((MdlEffectListHead *)owner->effects, (u8*)owner);
     }
     }
     {
@@ -3788,7 +3751,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     }
     }
     {
-    struct { u16 index; u8* slot; MdlDrawState* model; } attached;
+    struct { u16 index; u8* slot; Model* model; } attached;
     u8** child;
     s32* frameID;
     u32 hasItem;
@@ -3802,7 +3765,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
             *(child = (u8**)&((Model *)attached.slot)->attachedWpns[0].wpnMdl) != 0 &&
             mdlPrepareSlotModel((u8*)owner, attached.index) != 0) {
             attached.slot = (u8*)owner + attached.index * 0xC;
-            attached.model = (MdlDrawState*)*child;
+            attached.model = (Model*)*child;
             if (*(frameID = &((Model *)attached.slot)->attachedWpns[0].frameID) != -1) {
                 {
                         void* matrix = mdlGetMatrix(attached.model);
@@ -3810,42 +3773,42 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                         mdlCopyIndexedMatrix(owner, index, matrix);
                     }
             } else {
-                attached.model->matrix = owner->matrix;
+                attached.model->mat = owner->mat;
             }
-            if ((attached.model->flagsD8 & 2) == 0 &&
+            if ((attached.model->flags & 2) == 0 &&
                 owner->color.alpha != 0) {
                 u8* source = attached.model->clump;
                 u8* material = *(u8* *)&((RwObject *)source)->parent;
                 u32 needsReset;
-                RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&attached.model->identityMatrix), (const struct RwMatrixTag *)(attached.model));
+                RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&attached.model->identityMat), (const struct RwMatrixTag *)(attached.model));
                 RwMatrixMultiply((struct RwMatrixTag *)(&matrix1), (const struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&identity));
                 func_003e9cb0(material, &matrix1, 0);
                 needsReset = 0;
                 hasItem = 0;
                 hasIndex = 0;
-                animation = attached.model->animations;
+                animation = (u8 *)attached.model->layers[0].resource;
                 if (animation != 0 &&
-                    ((MdlDispatchAnimTable *)animation)->count > attached.model->animIndex) {
+                    ((MdlDispatchAnimTable *)animation)->count > attached.model->layers[0].animationIndex) {
                     hasIndex = 1;
                 }
                 if (hasIndex != 0 &&
-                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
+                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->layers[0].animationIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
                     hasItem = 1;
                 }
                 if (hasItem != 0 &&
-                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
+                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->layers[0].animationIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
                         != (void*)D_00922BC0_abs) {
                     needsReset = 1;
                 }
                 if (needsReset != 0) {
-                    func_00397c40(attached.model->hierarchy);
+                    func_00397c40(attached.model->layers[0].hierarchy);
                 }
-                if ((attached.model->flagsD8 & 0x80000) != 0) {
-                    mdlUpdateBlendTrack(attached.model->state234, (u8*)&attached.model->animFlags);
+                if ((attached.model->flags & 0x80000) != 0) {
+                    mdlUpdateBlendTrack((u8 *)&attached.model->materialResource, (u8*)&attached.model->layers[0].flags);
                 }
                 mdlClumpApplyMatColorScale(source, (u32*)&color,
-                                    (u16)(s64)((attached.model->flags & 8) != 0));
-                effect = (u8*)owner->e0;
+                                    (u16)(s64)((attached.model->drawFlags & 8) != 0));
+                effect = (u8*)owner->drawBuckets;
                 if (effect == 0) {
                     RpSkyRenderStateSet(3, 0x7C01B);
                 } else if (*(s32 *)&((KClumpDrawBuckets *)effect)->heads[4] != 0 ||
@@ -3857,12 +3820,12 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                 mdlDrawVisibleAtomics(source);
                 mdlUpdateModelMatrix((Model*)attached.model);
                 if (needsReset != 0) {
-                    func_00397c40(attached.model->hierarchy);
+                    func_00397c40(attached.model->layers[0].hierarchy);
                 }
-                effect = attached.model->effect2CC;
+                effect = (u8 *)attached.model->effects;
                 if (effect != 0) {
                     mdlEffectListSetUniformScale((MdlEffectListHead *)effect, (f32*)&attached.model->scale);
-                    mdlEffectListBuildTransforms((MdlEffectListHead *)attached.model->effect2CC, (u8*)attached.model);
+                    mdlEffectListBuildTransforms((MdlEffectListHead *)attached.model->effects, (u8*)attached.model);
                 }
                 {
                 struct { u16 index; u8* table; } layerCursor;
@@ -4704,21 +4667,7 @@ s32 mdlPrepareModel(u8* model)
 }
 
 
-typedef struct MdlCloneHierarchy {
-    u32 flags;
-} MdlCloneHierarchy;
 
-typedef struct MdlCloneLayer {
-    u16 flags;                     /* relative 0x00, model 0xec */
-    u8 unknown02[0x1e];
-    MdlCloneHierarchy* hierarchy; /* relative 0x20, model 0x10c */
-    u8 unknown24[8];
-    RtAnimInterpolator* first;     /* relative 0x2c */
-    RtAnimInterpolator* second;    /* relative 0x30 */
-    MdlDispatchAnimTable* resource; /* relative 0x34, model 0x120 */
-    MdlCloneAttachmentTable* attachments; /* relative 0x38 */
-    u8 unknown3c[0x68];             /* next layer at 0xa4 */
-} MdlCloneLayer;
 
 /* Allocate and clear one attachment header followed by its two pointer arrays. */
 static inline MdlCloneAttachmentTable* mdlCloneAttachmentStorage(u32 count)
@@ -4751,29 +4700,29 @@ void mdlCopyModelState(u8* source, u8* destination)
     }
     for (layer = 0; layer < 2; layer++) {
         if (mdlLayerIsPresent(source, (u16)layer) != 0) {
-            MdlCloneLayer* sourceLayer =
-                (MdlCloneLayer*)(source + 0xec + layer * 0xa4);
+            MdlLayerState* sourceLayer =
+                (MdlLayerState*)(source + 0xec + layer * 0xa4);
             MdlDispatchAnimTable* resource = sourceLayer->resource;
             u8* destinationBase;
 
             resource->references++;
             destinationBase = destination + layer * 0xa4;
-            ((MdlCloneLayer*)(destinationBase + 0xec))->resource = resource;
+            ((MdlLayerState*)(destinationBase + 0xec))->resource = resource;
             if ((sourceLayer->flags & 2) == 0) {
                 mdlAttachSlotHierarchy(destinationBase + 0xec, *(u8* *)&((Model *)destination)->clump, 0);
             } else {
-                ((MdlCloneLayer*)(destinationBase + 0xec))->flags |= 2;
+                ((MdlLayerState*)(destinationBase + 0xec))->flags |= 2;
                 {
-                    MdlCloneHierarchy* hierarchy =
-                        ((MdlCloneLayer*)(destination + 0xec))->hierarchy;
-                    ((MdlCloneLayer*)(destinationBase + 0xec))->hierarchy =
-                        (MdlCloneHierarchy*)func_003971d0((u8*)hierarchy, 0, hierarchy->flags, -1);
+                    RpHAnimHierarchy* hierarchy =
+                        (RpHAnimHierarchy *)((MdlLayerState*)(destination + 0xec))->hierarchy;
+                    ((MdlLayerState*)(destinationBase + 0xec))->hierarchy =
+                        (u8*)func_003971d0((u8*)hierarchy, 0, (u32)hierarchy->flags, -1);
                 }
             }
         }
         {
             MdlCloneAttachmentTable* original =
-                ((MdlCloneLayer*)(source + 0xec + layer * 0xa4))->attachments;
+                ((MdlLayerState*)(source + 0xec + layer * 0xa4))->attachments;
             if (original != 0) {
                 MdlCloneAttachmentTable* copy = mdlCloneAttachmentStorage(original->count.halves.count);
                 u32 index;
@@ -4788,7 +4737,7 @@ void mdlCopyModelState(u8* source, u8* destination)
                         copy->secondary[index] = cloned;
                     }
                 }
-                ((MdlCloneLayer*)(destination + 0xec + layer * 0xa4))->attachments = copy;
+                ((MdlLayerState*)(destination + 0xec + layer * 0xa4))->attachments = copy;
             }
         }
     }
@@ -4959,7 +4908,7 @@ void mdlAdvanceModel(u8* model, s32 tick)
         ((Model *)model)->flags |= 0x80000;
         mdlAdvanceAnimControl(model + 0x23C, model + 0xEC);
         for (switchLayer = 0; switchLayer < 2; switchLayer++) {
-            attachments = ((MdlCloneLayer*)(model + switchLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
+            attachments = ((MdlLayerState*)(model + switchLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
             if (attachments != 0) {
                 draw = attachments->primaryDraw;
                 if (attachments->nextPrimary != draw) {
@@ -4993,7 +4942,7 @@ void mdlAdvanceModel(u8* model, s32 tick)
                 mdlEffectListBuildTransforms(((Model *)model)->effects, model);
             }
             for (updateLayer = 0; updateLayer < 2; updateLayer++) {
-                attachments = ((MdlCloneLayer*)(model + updateLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
+                attachments = ((MdlLayerState*)(model + updateLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
                 if (attachments != 0) {
                     draw = attachments->primaryDraw;
                     if (draw != 0 && attachments->delay == 0) {
@@ -5266,7 +5215,7 @@ void mdlQueueModelForDraw(void* queue, u8* model)
 layers:
     for (layer = 0; layer < 2; ++layer)
     {
-        MdlCloneAttachmentTable** slot = &((MdlCloneLayer*)(model + 0xec + (u32)layer * sizeof(MdlCloneLayer)))->attachments;
+        MdlCloneAttachmentTable** slot = &((MdlLayerState*)(model + 0xec + (u32)layer * sizeof(MdlLayerState)))->attachments;
         MdlCloneAttachmentTable* attachments = *slot;
         if (attachments != 0 && (modelObject->flags & 0x20000) == 0)
         {
@@ -6346,7 +6295,7 @@ s32 mdlReadAuxChunks(u8 *model)
     extern s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump);
     extern u8 D_0070B610[];
 
-#define LOAD_LAYER() ((MdlCloneLayer *)(model + 0xec + (u32)state->layer * (s32)sizeof(MdlLayerState)))
+#define LOAD_LAYER() ((MdlLayerState *)(model + 0xec + (u32)state->layer * (s32)sizeof(MdlLayerState)))
 #define LOAD_MATERIALS() (*(MdlLoaderMaterialTable **)&modelObject->materialResource)
 #define LOAD_UVS() (*(MdlLoaderUvTable **)&modelObject->animControl.resource)
 #define LOAD_MEMORY() do { \

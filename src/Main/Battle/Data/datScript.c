@@ -1,3 +1,4 @@
+#include "dat_calc_get_armor_property_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "dat_calc_level_internal.h"
 #include "dat_calc_skill_element_internal.h"
@@ -35,7 +36,6 @@ s32 datCalcGetBattleStat(u16* unit, u32 statIndex);
 s32 datCalcGetAffinity(u8* unit, s32 elementIndex);
 s32 datCalcStatusElement(s16 skillId, s32 statusMask);
 s32 datCalcGetWeaponProperty(u16* unitWords, s32 propertyKind);
-s32 datCalcGetArmorProperty(u16* unit, s32 propertyKindArg);
 /* Install source, target and skill context, dispatch the integer formula, and require it to publish a result. */
 // FUN_00244F60
 
@@ -259,19 +259,19 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
         break;
     case 29:
         K_ASSERT(D_00881460[0] != 0, 0x189);
-        result = (f32)(u32)datCalcGetArmorProperty(D_00881460[0], 0);
+        result = (f32)(u32)datCalcGetArmorProperty((struct DatUnit *)(D_00881460[0]), 0);
         break;
     case 30:
         K_ASSERT(D_00881460[0] != 0, 0x18D);
-        result = (f32)(u32)datCalcGetArmorProperty(D_00881460[0], 1);
+        result = (f32)(u32)datCalcGetArmorProperty((struct DatUnit *)(D_00881460[0]), 1);
         break;
     case 31:
         K_ASSERT(D_00881464[0] != 0, 0x191);
-        result = (f32)(u32)datCalcGetArmorProperty(D_00881464[0], 0);
+        result = (f32)(u32)datCalcGetArmorProperty((struct DatUnit *)(D_00881464[0]), 0);
         break;
     case 32:
         K_ASSERT(D_00881464[0] != 0, 0x195);
-        result = (f32)(u32)datCalcGetArmorProperty(D_00881464[0], 1);
+        result = (f32)(u32)datCalcGetArmorProperty((struct DatUnit *)(D_00881464[0]), 1);
         break;
     case 33:
         K_ASSERT(D_00881460[0] != 0, 0x199);

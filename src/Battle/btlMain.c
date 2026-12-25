@@ -1,3 +1,9 @@
+#include "btl_main_create_tint_packet_internal.h"
+#include "btl_main_create_fade_packet_internal.h"
+#include "btl_main_create_color_lerp_packet_internal.h"
+#include "btl_main_create_color_fade_packet_internal.h"
+#include "btl_create_timing_packet_internal.h"
+#include "btl_sound_is_playback_active_internal.h"
 #include "member_access.h"
 #include "dat_skill_entry_internal.h"
 #include "model_battle_internal.h"
@@ -34,7 +40,6 @@ typedef struct BtlUnitAlphaWork {
 
 
 extern u32 btlCountUnitRecords(void);
-extern u32 btlSoundIsPlaybackActive(void);
 extern void btlSoundResetBattleChannels(void);
 
 typedef int (*code)();
@@ -165,7 +170,7 @@ u32 btlMainExitUpdate(void* work)
 {
     BtlBattleState* btl;
 
-    if (btlCountUnitRecords() == 0 && btlSoundIsPlaybackActive() == 0)
+    if (btlCountUnitRecords() == 0 && (u32)(btlSoundIsPlaybackActive()) == 0)
     {
         btlSoundResetBattleChannels();
         btl = (BtlBattleState*)iGpffffb3ac;

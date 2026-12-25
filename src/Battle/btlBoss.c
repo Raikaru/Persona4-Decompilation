@@ -1,3 +1,5 @@
+#include "btl_packet_work_callbacks_internal.h"
+#include "btl_boss_remap_skill_pair_internal.h"
 #include "btl_action_queue_move_to_back_internal.h"
 #include "btl_boss_load_pak_packet_internal.h"
 #include "btl_action_queue_front_internal.h"
@@ -470,8 +472,9 @@ typedef struct BtlBossEndBgmWork {
 
 /* Acquire the encounter end-BGM directory on the first step, then report completion after its load finishes. */
 // FUN_00230500
-u32 btlBossLoadEndBgmStep(BtlBossEndBgmWork* work)
+u32 btlBossLoadEndBgmStep(void *workData)
 {
+    BtlBossEndBgmWork *work = (BtlBossEndBgmWork *)workData;
     u8 buf[0x80];
 
     if (work->loaded == 0)

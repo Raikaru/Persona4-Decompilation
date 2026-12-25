@@ -1,3 +1,4 @@
+#include "nline_table_layout_internal.h"
 #include "camp_grid_entry_internal.h"
 #include "camp_bar_target_internal.h"
 #include "sdk_sprite_sample_internal.h"
@@ -14,26 +15,6 @@
 #include "camp_community_step_internal.h"
 #include "sdk_sprite_node_internal.h"
 #include "rw/plcore/barenderstate.h"
-
-/* Each nLine layer occupies one immediate-mode vertex. */
-typedef struct NLineVertex {
-    f32 x, y, z;
-    u8 padC[0xC];
-    f32 reciprocal;
-    u8 pad1C[4];
-    f32 red, green, blue, alpha;
-    u8 pad30[0x10];
-} NLineVertex;
-
-typedef struct NLineLayerWork {
-    u8 pad0[0x790];
-    NLineVertex layers[3];
-    u8 pad850[0x140];
-    s32 layersActive;
-    u8 alpha;
-    u8 pad995[7];
-    f32 offsetX, offsetY;
-} NLineLayerWork;
 
 extern s32 (*D_00887300[])(RwRenderState, void *);
 extern s32 RpSkyRenderStateSet(s32 command, void *value);
@@ -89,7 +70,7 @@ void nLineDrawLayers(u8 *work, f32 originX, f32 originY, f32 amount)
     u8 *unit;
     u8 *layers;
 
-    level = (u8)((u8)(((NLineLayerWork *)work)->alpha));
+    level = (u8)((u8)(((NLineTable *)work)->batch.alpha));
     levelF = (f32)(u32)level;
     alpha = levelF / 255.0f;
     unit = (u8 *)(work);
@@ -98,19 +79,19 @@ void nLineDrawLayers(u8 *work, f32 originX, f32 originY, f32 amount)
         delta = rwGlobals.device.zBufferFar - D_0088467C[0];
         /* The camera near plane supplies the projection divisor. */
         invScale = 1.0f / ((RwCamera *)((u8 *)kwlnGetCamera()))->nearPlane;
-        layers = unit + 0x790;
-        ((NLineLayerWork *)unit)->layersActive = 1;
+        layers = unit + MEMBER_OFFSET(NLineTable, batch.triangleVertices);
+        ((NLineTable *)unit)->batch.triangleEnabled = 1;
         baseY = 448.0f + originY;
         x = baseX - 208.0f;
-        x += ((NLineLayerWork *)(unit))->offsetX;
-        nLineSetLayer(layers, x, baseY + ((NLineLayerWork *)(unit))->offsetY, delta, invScale, 0xFF, 0xE9, 0x36, 0);
+        x += ((NLineTable *)(unit))->batch.origin.x;
+        nLineSetLayer(layers, x, baseY + ((NLineTable *)(unit))->batch.origin.y, delta, invScale, 0xFF, 0xE9, 0x36, 0);
         baseX = 640.0f + (f32)baseX;
         alpha = 51.0f * amount * (f32)alpha;
-        nLineSetLayer(layers + 0x40, baseX + MEMBER(f32, unit, NLineLayerWork, offsetX), baseY + MEMBER(f32, unit, NLineLayerWork, offsetY), delta, invScale, 0xFF, 0xE9, 0x36, (u8)alpha);
-        nLineSetLayer(layers + 0x80, baseX + MEMBER(f32, unit, NLineLayerWork, offsetX), originY + MEMBER(f32, unit, NLineLayerWork, offsetY), delta, invScale, 0xFF, 0xE9, 0x36, 0);
+        nLineSetLayer(layers + sizeof(NLineVertex), baseX + MEMBER(f32, unit, NLineTable, batch.origin.x), baseY + MEMBER(f32, unit, NLineTable, batch.origin.y), delta, invScale, 0xFF, 0xE9, 0x36, (u8)alpha);
+        nLineSetLayer(layers + 2 * sizeof(NLineVertex), baseX + MEMBER(f32, unit, NLineTable, batch.origin.x), originY + MEMBER(f32, unit, NLineTable, batch.origin.y), delta, invScale, 0xFF, 0xE9, 0x36, 0);
         return;
     }
-    ((NLineLayerWork *)unit)->layersActive = 0;
+    ((NLineTable *)unit)->batch.triangleEnabled = 0;
 }
 
 // Store one nLine layer's position, scale and colour bytes.

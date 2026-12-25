@@ -1,3 +1,6 @@
+#include "btl_voice_play_id_cue_internal.h"
+#include "btl_sound_play_indexed_internal.h"
+#include "radar_draw_edge_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_ot_append_api.h"
@@ -25,9 +28,7 @@ typedef char BtlLogoPersonaSize[sizeof(SflPersonaState) == 0x1C ? 1 : -1];
 
 s16 datGetPartyId(s32 idx);
 u32 datCalcIsDeadById(s16 unitId);
-void btlSoundPlayIndexed(u16 voiceIndex);
 void btlSoundStopBank3(void);
-void btlVoicePlayIdCue(u16 context, s32 value);
 void btlVoiceFadeOut(void);
 extern u32 datCalcRandomBelow(u32 limit);
 
@@ -45,7 +46,7 @@ extern char iGpffffa5C8;
 void sflDataResetPersonaState(void* state);
 void sflDataLoadPersonaState(void* work, s16 pcId);
 s32 datScreenWipeTaskCreate(u8* parentAddress, s32 textureId);
-void radarDrawEdge(s32 work, s32 value, s32 context, s32 option);
+
 void datScreenWipeSetColor(s32 task, s32 color);
 s32 btlShuffleOverlayIdle(void);
 
@@ -209,7 +210,7 @@ s32 btlResultHeroLvUpRun(u8* task)
         sflDataResetPersonaState(&work->personaState);
         sflDataLoadPersonaState(&work->personaState, 1);
         work->wipeHandle = datScreenWipeTaskCreate(task, 1);
-        radarDrawEdge(work->wipeHandle, 2, 1, 0);
+        radarDrawEdge((u8 *)work->wipeHandle, 2, 1, 0);
         datScreenWipeSetColor(work->wipeHandle, 0);
         work->flags |= 2;
         work->stateBits = 1;
@@ -257,7 +258,7 @@ s32 btlResultHeroLvUpRun(u8* task)
         case 5:
             if ((work->flags & 4) || (++work->frame >= 5)) {
                 work->flags &= 0xFFFD;
-                radarDrawEdge(work->wipeHandle, 2, 0, 1);
+                radarDrawEdge((u8 *)work->wipeHandle, 2, 0, 1);
                 return -1;
             }
             break;

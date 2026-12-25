@@ -1,3 +1,5 @@
+#include "dat_calc_get_slot_record_internal.h"
+#include "btl_shuffle_roll_chance_internal.h"
 #include "btl_shuffle_context_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
@@ -97,7 +99,6 @@ extern u8 nmMesWindowOpenCurrent(u8 *message);
 extern s32 btlShuffleDrawSpawn(u8 *parentTask, s32 selectedCard);
 extern void btlShuffleDrawCardActivateRing(u8 *drawWork);
 extern u32 RpRandom(void);
-extern s32 btlShuffleRollChance(u8 *rosterWork);
 extern u8 D_0064E6E0[][2];
 extern u8 D_0064E700[][2];
 extern u8 iGpffffa9B8[5]; /* per-rate bonus thresholds: 5, 5, 5, 10, 10 */
@@ -117,7 +118,6 @@ extern void btlShuffleDrawViewEndReveal(u8 *drawWork);
 extern void btlShuffleSeqClearA(u8 *context, s32 count);
 extern s32 btlShuffleSeqFlag(u8 *context);
 extern s32 btlShuffleShowRosterMessage(u8 *rosterWork);
-extern char *datCalcGetSlotRecord(s32 slotIndex);
 extern char *strcpy(char *dst, const char *source);
 struct KwlnTask;
 extern void datSetFlag(s32 flagId, s32 enabled);
@@ -524,7 +524,7 @@ static inline void btlShuffleResultDescribe(u8 *work)
     } else {
         strcpy((char *)text, iGpffffa9E4);
     }
-    nmMesWindowSetCurrentString(0, datCalcGetSlotRecord(kind));
+    nmMesWindowSetCurrentString(0, (char *)(datCalcGetSlotRecord(kind)));
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowShowCurrentRecord(0xE);
 
@@ -538,7 +538,7 @@ static inline s32 btlShuffleResultReverse(u8 *work)
     if (datGetFlag(0x1403) != 0 && datGetFlag(0x140E) != 0 && state->isUpright == 0) {
         state->isUpright = 1;
         strcpy((char *)text, iGpffffa9E0);
-        nmMesWindowSetCurrentString(0, datCalcGetSlotRecord(6));
+        nmMesWindowSetCurrentString(0, (char *)(datCalcGetSlotRecord(6)));
         nmMesWindowSetCurrentString(1, text);
         nmMesWindowShowCurrentRecord(0xF);
         return 1;
@@ -555,7 +555,7 @@ static inline void btlShuffleResultDescribePacked(s32 packed)
     } else {
         strcpy((char *)text, iGpffffa9E4);
     }
-    nmMesWindowSetCurrentString(0, datCalcGetSlotRecord(((packed & 0xFFFF0000) >> 16) & 0xFF));
+    nmMesWindowSetCurrentString(0, (char *)(datCalcGetSlotRecord(((packed & 0xFFFF0000) >> 16) & 0xFF)));
     nmMesWindowSetCurrentString(1, text);
     nmMesWindowShowCurrentRecord(0x10);
 
@@ -652,7 +652,7 @@ s32 btlShuffleResultRun(u8 *work)
         }
         break;
     case 4:
-        nmMesWindowSetCurrentString(0, datCalcGetSlotRecord(((BtlShuffleResultWork *)work)->bonusKind));
+        nmMesWindowSetCurrentString(0, (char *)(datCalcGetSlotRecord(((BtlShuffleResultWork *)work)->bonusKind)));
         nmMesWindowShowCurrentRecord(0xC);
         nmMesWindowSetCurrentParam(0xD);
         nmMesWindowSetCurrentFlag(0);
@@ -791,7 +791,7 @@ s32 btlShuffleResultRun(u8 *work)
                 sdkSndStartStream(1, 3, 2, 2);
             }
             result = (view.state->isUpright != 0 ? 1 : 2) + 0x15;
-            nmMesWindowSetCurrentString(0, datCalcGetSlotRecord(view.state->resultCard));
+            nmMesWindowSetCurrentString(0, (char *)(datCalcGetSlotRecord(view.state->resultCard)));
             nmMesWindowShowCurrentRecord(result);
             view.state->phase = 0xD;
         }
@@ -1042,7 +1042,7 @@ s32 btlShuffleResultBonus(u8 *work, u8 *parentTask, s32 cardKind, u16 personaId,
             ((BtlShuffleResultWork *)work)->bonusKind = btlShuffleBonusPick() + 1;
             ((BtlShuffleResultWork *)work)->flags |= 1;
             *(s32 *)&((BtlShuffleContext *)unit)->frontCardTask = btlShuffleDrawSpawn(*(u8 * *)&((BtlShuffleContext *)unit)->parentTask, (u8)(((BtlShuffleResultWork *)work)->bonusKind - 1));
-        } else if (btlShuffleRollChance(work) != 0) {
+        } else if (btlShuffleRollChance((u8 **)(work)) != 0) {
             ((BtlShuffleResultWork *)work)->flags |= 2;
         }
         nmMesWindowShowCurrentRecord(7);
@@ -1050,7 +1050,7 @@ s32 btlShuffleResultBonus(u8 *work, u8 *parentTask, s32 cardKind, u16 personaId,
         ((BtlShuffleResultWork *)work)->phase = 2;
         break;
     case 3:
-        if (btlShuffleRollChance(work) != 0) {
+        if (btlShuffleRollChance((u8 **)(work)) != 0) {
             ((BtlShuffleResultWork *)work)->flags |= 2;
         }
         ((BtlShuffleResultWork *)work)->frames = 0;

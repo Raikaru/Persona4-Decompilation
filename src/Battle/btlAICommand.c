@@ -1,3 +1,5 @@
+#include "dat_calc_clear_field18_internal.h"
+#include "btl_aicommand_pick_ai_target_internal.h"
 #include "dat_calc_pick_special_item_internal.h"
 #include "btl_formation_entry_copy_selected_internal.h"
 #include "btl_action_get_queue_entry_internal.h"
@@ -72,7 +74,6 @@ extern void scrSetReturnInt();
 
 extern s32 btlSideSelectUnits();
 extern s32 datCalcSkillAmount(s32 skill, u8 *source, u8 *target, s32 count, s32 hit, s32 relation, s32 options, s32 channel);
-extern void datCalcClearField18(u32 object);
 extern s32 datCalcElementBit(s16 element);
 extern u32 datCalcUnderlyingSkillId(s64 personaSkillId);
 /* Keep the existing unprototyped selector transport; returned address is an action. */
@@ -108,7 +109,6 @@ extern void *D_00609DF0[];
 extern void *D_00609E18[];
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u16 sideFlags, s32 filterFlags, u8 *statusMask);
 extern s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreference, s32 effectFilter);
-extern s32 btlAICommandPickAiTarget(u8 *action, u32 value);
 extern char D_006095E0[];
 
 extern u8 *iGpffffb3ac;

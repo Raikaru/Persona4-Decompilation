@@ -1,3 +1,4 @@
+#include "evt_script_load_api.h"
 #include "evt_task_ensure_api.h"
 #include "calendar_task_record_api.h"
 #include "kwln_task_destroy_internal.h"
@@ -34,7 +35,6 @@ extern void evtUpdateSceneLights(u8 *eventWork);
 extern void evtMessageWindowUpdate(s32 *);
 void evtUpdateNodeWaitFlags(u8 *eventWork);
 extern s32 fadeStatus(void);
-extern s32 evtScriptLoadIsReady(s32);
 extern void evtRefreshNodeResources(u8 *);
 extern void func_00440b68(void *);
 extern u8 D_0063C2E0[];

@@ -62,11 +62,11 @@ void mdlEffectUploadGeometryTexture(u8 *geometry, s32 stream) {
 loop_004843f0_body:
     index = (u16)materialIndex;
     func_003c42b0(
-        ((void **)((MdlEffectMultipartGeometry *)geometry)->materials)[index],
+        ((void **)((EffGeometryMultiPart *)geometry)->materials)[index],
         texture);
     materialIndex += 1;
 loop_004843f0_check:
-    if ((u16)materialIndex < ((MdlEffectMultipartGeometry *)geometry)->partCount.signedValue) {
+    if ((u16)materialIndex < ((EffGeometryMultiPart *)geometry)->partCount.signedValue) {
         goto loop_004843f0_body;
     }
     func_003ef3a0((void *)texture);

@@ -42,24 +42,8 @@ typedef struct MdlEffectPrimitiveRecord {
     s32 secondaryAllocation;
 } MdlEffectPrimitiveRecord;
 
-/* Geometry wrapper fields consumed by multipart cloning and material setters.
- * The 0x48/0x4C halfwords are used signed for loops and unsigned at creation. */
-typedef struct MdlEffectMultipartGeometry {
-    u32 unk0;
-    s32 flags;
-    u16 vertexCount;
-    u16 trianglesPerPart;
-    s32 resource;
-    u8 *model;
-    u8 pad14[4];
-    s32 link[2];
-    u8 pad20[0x28];
-    union { s16 signedValue; u16 value; } partCount;
-    u8 pad4A[2];
-    s16 triangleCount;
-    u8 pad4E[6];
-    u8 *materials;
-} MdlEffectMultipartGeometry;
+#include "eff_geometry_multipart_internal.h"
+
 typedef struct MdlEffectGeometryModel { u8 pad0[0x18]; u8 *geometry; } MdlEffectGeometryModel;
 typedef struct MdlEffectGeometryData { u8 pad0[0x2C]; u8 *triangles; } MdlEffectGeometryData;
 

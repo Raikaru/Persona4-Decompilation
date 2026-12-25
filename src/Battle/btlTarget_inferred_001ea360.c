@@ -1,3 +1,4 @@
+#include "btl_camera_create_pose_sequence_packet_internal.h"
 #include "btl_action_find_by_unit_internal.h"
 #include "btl_unit_side_find_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
@@ -65,7 +66,6 @@ extern f32 D_00881410[];
 extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
-extern u8 *btlCameraCreatePoseSequencePacket(s32, f32 *, f32 *, f32, f32 *, f32 *, f32, f32);
 extern u8 D_00609E40[];
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
 extern void btlActionRunFormationSequence(u8 *action);
@@ -198,11 +198,11 @@ s32 btlEffectScriptFinishWithCameraMove(void)
     secondCopy = second;
     btlPacketEnqueue(btlCameraCreatePoseSequencePacket(
         MEMBER(s32, iGpffffb3ac, BtlBattleState, selectedAction),
-        (f32 *)&first,
-        (f32 *)&second,
+        (u8 *)((f32 *)&first),
+        (u8 *)((f32 *)&second),
         value,
-        (f32 *)&firstCopy,
-        (f32 *)&secondCopy,
+        (u8 *)((f32 *)&firstCopy),
+        (u8 *)((f32 *)&secondCopy),
         value,
         1.0f), 0);
     return 1;
@@ -245,11 +245,11 @@ s32 btlEffectScriptFinishWithStoredCameraMove(void) {
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
     btlPacketEnqueue(btlCameraCreatePoseSequencePacket(
         (s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction),
-        &D_00881420[0],
-        &D_00881400[0],
+        (u8 *)(&D_00881420[0]),
+        (u8 *)(&D_00881400[0]),
         fGpffffb458,
-        &D_00881410[0],
-        &D_008813F0[0],
+        (u8 *)(&D_00881410[0]),
+        (u8 *)(&D_008813F0[0]),
         fGpffffb454,
         (f32)scrGetParamIntS32(0) / 30.0f), 0);
     return 1;

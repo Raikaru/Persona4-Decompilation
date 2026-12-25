@@ -1123,19 +1123,19 @@ s32 FldLmapMarkerUpdate(u8 *task)
     case 2:
         cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.x;
-        targetOffset = markerWork->targetSlot * 0xC;
+        targetOffset = markerWork->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
-        direction.x = ((Vec3 *)(cursor + 0xC))->x - coordinate;
+        direction.x = ((Vec3 *)(cursor + MEMBER_OFFSET(FldLmapMarkerWork, positions)))->x - coordinate;
         cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.y;
-        targetOffset = markerWork->targetSlot * 0xC;
+        targetOffset = markerWork->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
-        direction.y = ((Vec3 *)(cursor + 0xC))->y - coordinate;
+        direction.y = ((Vec3 *)(cursor + MEMBER_OFFSET(FldLmapMarkerWork, positions)))->y - coordinate;
         cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.z;
-        targetOffset = markerWork->targetSlot * 0xC;
+        targetOffset = markerWork->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
-        direction.z = ((Vec3 *)(cursor + 0xC))->z - coordinate;
+        direction.z = ((Vec3 *)(cursor + MEMBER_OFFSET(FldLmapMarkerWork, positions)))->z - coordinate;
         RwV3dNormalize(&direction.x, &direction.x);
         direction.x = direction.x * ((FldLmapMarkerWork *)work)->speed;
         direction.y = direction.y * ((FldLmapMarkerWork *)work)->speed;
@@ -1155,20 +1155,20 @@ s32 FldLmapMarkerUpdate(u8 *task)
         cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.z;
         position.z = direction.z + coordinate;
-        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * 0xC;
+        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
-        direction.x = ((Vec3 *)(cursor + 0xC))->x - position.x;
-        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * 0xC;
+        direction.x = ((Vec3 *)(cursor + MEMBER_OFFSET(FldLmapMarkerWork, positions)))->x - position.x;
+        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
         direction.y = ((FldLmapMarkerWork *)work)->positions[((FldLmapMarkerWork *)work)->targetSlot].y - position.y;
-        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * 0xC;
+        targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * (s32)sizeof(Vec3);
         cursor = (u8 *)(targetOffset + (s32)work);
         direction.z = ((FldLmapMarkerWork *)work)->positions[((FldLmapMarkerWork *)work)->targetSlot].z - position.z;
         RwV3dNormalize(&direction.x, &direction.x);
         if (((FldLmapMarkerWork *)work)->direction.x * direction.x + ((FldLmapMarkerWork *)work)->direction.y * direction.y + ((FldLmapMarkerWork *)work)->direction.z * direction.z <= 0.0f) {
-            targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * 0xC;
+            targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * (s32)sizeof(Vec3);
             cursor = (u8 *)(targetOffset + (s32)work);
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */
@@ -1240,9 +1240,9 @@ void FldLmapMarkerSetTarget(u8 *task, s32 slotIndex, f32 speed)
              * changes it. */
             markerWork->targetSlot = slotIndex;
             ((FldLmapMarkerWork *)work)->selectedSlot = -1;
-            ((FldLmapMarkerWork *)work)->direction.x = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].x) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.x;
-            ((FldLmapMarkerWork *)work)->direction.y = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].y) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.y;
-            ((FldLmapMarkerWork *)work)->direction.z = MEMBER(f32, (u8 *)(((FldLmapMarkerWork *)work)->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].z) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]))))->pos.z;
+            ((FldLmapMarkerWork *)work)->direction.x = MEMBER(f32, (u8 *)(markerWork->targetSlot * (s32)sizeof(Vec3)) + (u32)work, FldLmapMarkerWork, positions[0].x) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.x;
+            ((FldLmapMarkerWork *)work)->direction.y = MEMBER(f32, (u8 *)(markerWork->targetSlot * (s32)sizeof(Vec3)) + (u32)work, FldLmapMarkerWork, positions[0].y) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.y;
+            ((FldLmapMarkerWork *)work)->direction.z = MEMBER(f32, (u8 *)(((FldLmapMarkerWork *)work)->targetSlot * (s32)sizeof(Vec3)) + (u32)work, FldLmapMarkerWork, positions[0].z) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]))))->pos.z;
             direction = (f32 *)(work + MEMBER_OFFSET(FldLmapMarkerWork, direction));
             RwV3dNormalize(direction, direction);
             ((FldLmapMarkerWork *)work)->state = 2;
@@ -1250,7 +1250,7 @@ void FldLmapMarkerSetTarget(u8 *task, s32 slotIndex, f32 speed)
         }
         ((FldLmapMarkerWork *)work)->targetSlot = -1;
         ((FldLmapMarkerWork *)work)->selectedSlot = slotIndex;
-        mdlTranslateMatrix((struct RwMatrix *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]), (const struct RwV3d *)((work + (slotIndex * 0xC) + MEMBER_OFFSET(FldLmapMarkerWork, positions))), 0);
+        mdlTranslateMatrix((struct RwMatrix *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]), (const struct RwV3d *)((work + (slotIndex * (s32)sizeof(Vec3)) + MEMBER_OFFSET(FldLmapMarkerWork, positions))), 0);
     }
 }
 
@@ -1296,7 +1296,7 @@ s32 FldLmapPathUpdate(u8 *task)
         progress = sinf((iGpffff84a4 * (f32)pathWork->frame) / (f32)pathWork->duration);
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
-        eyeOffset = pathWork->targetSlot * 0x18;
+        eyeOffset = pathWork->targetSlot * (s32)sizeof(FldLmapCameraPose);
         slotEyeZColumn = (f32 *)((u8 *)D_005F2198 + eyeOffset);
         slotEyeYColumn = (f32 *)((u8 *)D_005F2194 + eyeOffset);
         slotEyeXColumn = (f32 *)((u8 *)D_005F2190 + eyeOffset);
@@ -1346,13 +1346,13 @@ s32 FldLmapPathUpdate(u8 *task)
         if (((FldLmapPathWork *)work)->duration < nextFrame) {
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */
-            cameraPose = (u8 *)D_005F2190 + (pathWork->targetSlot * 0x18);
-            K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), cameraPose, cameraPose + 0xC, 0);
-            eye = (u8 *)D_005F2190 + (((FldLmapPathWork *)work)->targetSlot * 0x18);
+            cameraPose = (u8 *)D_005F2190 + (pathWork->targetSlot * (s32)sizeof(FldLmapCameraPose));
+            K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), cameraPose, cameraPose + MEMBER_OFFSET(FldLmapCameraPose, target), 0);
+            eye = (u8 *)D_005F2190 + (((FldLmapPathWork *)work)->targetSlot * (s32)sizeof(FldLmapCameraPose));
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */
             pathWork->eye = *(Vec3 *)eye;
-            target = (u8 *)D_005F219C + (((FldLmapPathWork *)work)->targetSlot * 0x18);
+            target = (u8 *)D_005F219C + (((FldLmapPathWork *)work)->targetSlot * (s32)sizeof(FldLmapCameraPose));
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */
             pathWork->target = *(Vec3 *)target;

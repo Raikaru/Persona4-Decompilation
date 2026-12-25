@@ -1,3 +1,4 @@
+#include "shd_colour_quad_api.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_screen_wipe_api.h"
 #include "dat_portrait_task_internal.h"
@@ -883,7 +884,7 @@ void datScreenWipeDraw(u8 *task) {
     DatScreenWipe *typedWipe;
     extern f32 D_008872F8[];
     extern f32 D_00761470;
-    extern void shdDrawColourQuad(f32, s32, f32, f32, f32, f32, f32, f32, s32 *, s32, s32);
+
     extern void RpSkyRenderStateSet(s32, s32);
     extern u8 D_00887300[];
     extern void (*D_00887310[])(s32, void *, s32);
@@ -979,7 +980,7 @@ void datScreenWipeDraw(u8 *task) {
     vertices[3].u = 0x3F800000;
     vertices[3].v = 0x3F800000;
     vertices[3].reciprocalDepth = reciprocalDepth;
-    shdDrawColourQuad(0.0f, (((DatScreenWipe *)wipe)->color.u & ~0xFF) | (((((((DatScreenWipe *)wipe)->color.u) & 0xFF) * 0xFF) / typedWipe->alpha) & 0xFF), ((DatScreenWipe *)wipe)->offset.x + typedWipe->smoothed.x, ((DatScreenWipe *)wipe)->offset.y + typedWipe->smoothed.y, typedWipe->position.x, typedWipe->position.y, width, height, *(s32 **)&typedWipe->textSlot.result.handle, 1, 0);
+    shdDrawColourQuad(0.0f, (((DatScreenWipe *)wipe)->color.u & ~0xFF) | (((((((DatScreenWipe *)wipe)->color.u) & 0xFF) * 0xFF) / typedWipe->alpha) & 0xFF), ((DatScreenWipe *)wipe)->offset.x + typedWipe->smoothed.x, ((DatScreenWipe *)wipe)->offset.y + typedWipe->smoothed.y, typedWipe->position.x, typedWipe->position.y, width, height, *(u8 **)&typedWipe->textSlot.result.handle, 1, 0);
     base = (u32)D_00887300;
     ((void (*)(u32, u32))*(u32 *)base)(6, 0);
     ((void (*)(u32, u32))*(u32 *)base)(7, 2);
@@ -3554,7 +3555,7 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
     f32 tx;
     f32 ty;
     extern f32 D_008872F8[];
-    extern void shdDrawColourQuad(f32, s32, f32, f32, f32, f32, f32, f32, s32 *, s32, s32);
+
     extern void sdkRenderStateSetDefault(void);
     extern s32 (*D_00887300[])(s32, s32);
     extern void (*D_00887310[])(s32, void *, s32);
@@ -3656,7 +3657,7 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
     vertices[3].u = 0x3F800000;
     vertices[3].transitionFrame = 0x3F800000;
     vertices[3].reciprocalDepth = reciprocalDepth;
-    shdDrawColourQuad(0.0f, ((DatPortraitLabel *)labelWork)->color | (opacity & 0xFF), typedLabelWork->smoothed.x + -30.0f, typedLabelWork->smoothed.y, *(f32 *)labelWork, typedLabelWork->position.y, 256.0f, 256.0f, *(s32 **)&typedLabelWork->textSlot.result.handle, 1, 0);
+    shdDrawColourQuad(0.0f, ((DatPortraitLabel *)labelWork)->color | (opacity & 0xFF), typedLabelWork->smoothed.x + -30.0f, typedLabelWork->smoothed.y, *(f32 *)labelWork, typedLabelWork->position.y, 256.0f, 256.0f, *(u8 **)&typedLabelWork->textSlot.result.handle, 1, 0);
     sdkRenderStateSetDefault();
     rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, ((CommunityTexture *)((DatPortraitLabel *)labelWork)->textSlot.result.texture)->raster);
     rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&vertices[0], 4);

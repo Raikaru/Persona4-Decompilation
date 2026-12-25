@@ -1,3 +1,5 @@
+#include "btl_sound_create_stream_packet_internal.h"
+#include "btl_formation_copy_record_internal.h"
 #include "btl_packet_find_uid_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
@@ -70,7 +72,6 @@ extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern BtlPacket *btlBossCreateStepEndBgmPacket(void);
-extern u8 *btlSoundCreateStreamPacket(s32, void *);
 extern void sprintf(void *, void *, s64);
 extern u8 D_00609E40[];
 extern u8 *btlFormationGetRecord(s32);
@@ -160,7 +161,6 @@ s32 btlEffectScriptCheckSideAndId(void) {
 #pragma push
 s32 btlEffectScriptFormationMoveUnit(void) {
     extern s32 btlFormationAllocWork(u32);
-    extern void btlFormationCopyRecord(u8 *, u8 *);
     extern BtlPacket *btlFormationCreatePacket(u32, u32, u32, u16, u32);
     u8 *actor;
     u8 *candidate;
@@ -172,7 +172,7 @@ s32 btlEffectScriptFormationMoveUnit(void) {
     formation = (u8 *)btlFormationAllocWork(0);
     value = scrGetParamIntS32(0) & 0xFFFF;
     value = value + 1;
-    btlFormationCopyRecord(formation, btlFormationGetRecord(value & 0xFFFF));
+    btlFormationCopyRecord((s32)(formation), (u32)(btlFormationGetRecord(value & 0xFFFF)));
     actor = (u8 *)(((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit);
     candidate = ((BtlBattleState *)iGpffffb3ac)->unitLists[2];
     goto loop_test;
@@ -337,9 +337,8 @@ s32 btlEffectScriptEnqueueEventPacket(void) {
         break;
     case 1:
         sprintf(&path[0], &D_00609E40[0], streamId);
-        btlPacketEnqueue(btlSoundCreateStreamPacket(2, &path[0]), 1);
+        btlPacketEnqueue((u8 *)(btlSoundCreateStreamPacket((u16)(2), (const char *)(&path[0]))), 1);
         break;
     }
     return 1;
 }
-

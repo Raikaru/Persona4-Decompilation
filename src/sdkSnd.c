@@ -136,8 +136,11 @@ extern u8 D_008D3EF0[];
 extern u8 D_008D3EF4[];
 #define slotOutputSizeBytes D_008D3EF4
 
-/* Channel control structures (4 x 0x28). */
+/* Channel creation parameter records (4 x 0x28), passed to
+ * the sound server work-size and creation adapters. Individual parameter
+ * words remain unknown; preserve the original absolute aliases. */
 extern u8 D_008D2A60[];
+#define channelCreateParamsBytes D_008D2A60
 extern u8 D_008D2A64[];
 extern u8 D_008D2A68[];
 extern u8 D_008D2A70[];
@@ -146,6 +149,7 @@ extern u8 D_008D2A78[];
 extern u8 D_008D2A7C[];
 extern u8 D_008D2A80[];
 extern u8 D_008D2A88[];
+#define channel1CreateParamsBytes D_008D2A88
 extern u8 D_008D2A8C[];
 extern u8 D_008D2A90[];
 extern u8 D_008D2A98[];
@@ -154,6 +158,7 @@ extern u8 D_008D2AA0[];
 extern u8 D_008D2AA4[];
 extern u8 D_008D2AA8[];
 extern u8 D_008D2AB0[];
+#define channel2CreateParamsBytes D_008D2AB0
 extern u8 D_008D2AB4[];
 extern u8 D_008D2AB8[];
 extern u8 D_008D2AC0[];
@@ -162,6 +167,7 @@ extern u8 D_008D2AC8[];
 extern u8 D_008D2ACC[];
 extern u8 D_008D2AD0[];
 extern u8 D_008D2AD8[];
+#define channel3CreateParamsBytes D_008D2AD8
 extern u8 D_008D2ADC[];
 extern u8 D_008D2AE0[];
 extern u8 D_008D2AE8[];
@@ -170,15 +176,24 @@ extern u8 D_008D2AF0[];
 extern u8 D_008D2AF4[];
 extern u8 D_008D2AF8[];
 
-/* Handles. */
+/* The server calculates the required work size, which is allocated and
+ * saved here with its address for subsequent channel creation. */
 extern s32 D_008D2B30[];
+#define channelCreateWorkSizes D_008D2B30
 extern s32 D_008D2B34[];
+#define channel1CreateWorkSize D_008D2B34
 extern s32 D_008D2B38[];
+#define channel2CreateWorkSize D_008D2B38
 extern s32 D_008D2B3C[];
+#define channel3CreateWorkSize D_008D2B3C
 extern s32 D_008D2B50[];
+#define channelCreateWorkAddresses D_008D2B50
 extern s32 D_008D2B54[];
+#define channel1CreateWorkAddress D_008D2B54
 extern s32 D_008D2B58[];
+#define channel2CreateWorkAddress D_008D2B58
 extern s32 D_008D2B5C[];
+#define channel3CreateWorkAddress D_008D2B5C
 
 /* Master control. */
 extern f32 D_008D2B70[];
@@ -290,21 +305,21 @@ void sdkSndInit(void)
     func_004d8c78();
     func_004d90f8();
     func_004d5440(0x1E);
-    memset(&D_008D2A60, 0, 0x28);
+    memset(&channelCreateParamsBytes, 0, 0x28);
     D_008D2A74[0] = 1;
     LD32(D_008D2A78, 0) = 0;
     LD32(D_008D2A80, 0) = 0;
     LD32(D_008D2A7C, 0) = 0;
-    LD32(D_008D2A60, 0) = 4;
+    LD32(channelCreateParamsBytes, 0) = 4;
     LD32(D_008D2A64, 0) = 2;
     LD32(D_008D2A68, 0) = 0xBB80;
     LD32(D_008D2A70, 0) = 1;
-    temp = func_004d8d10(&D_008D2A60);
+    temp = func_004d8d10(&channelCreateParamsBytes);
     chkmemAllocSiteTag(D_00712238, 0x94);
     p = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
-    D_008D2B50[0] = p;
-    D_008D2B30[0] = temp;
-    h = (s32)func_004d8cc0(&D_008D2A60, p, temp);
+    channelCreateWorkAddresses[0] = p;
+    channelCreateWorkSizes[0] = temp;
+    h = (s32)func_004d8cc0(&channelCreateParamsBytes, p, temp);
     LD32(voiceHandleBytes, 0) = h;
     func_004d8ec8(h, 1);
     func_004d8eb0(CH_HANDLE(0), 0x1E);
@@ -315,49 +330,49 @@ void sdkSndInit(void)
     func_004d9180(0xB4);
     func_004d8f70(CH_HANDLE(0), 0xA);
     func_00440b68((s32)D_00712250, temp);
-    memset(&D_008D2A88, 0, 0x28);
+    memset(&channel1CreateParamsBytes, 0, 0x28);
     D_008D2A9C[0] = 2;
     LD32(D_008D2AA0, 0) = 0;
     LD32(D_008D2AA8, 0) = 0;
     LD32(D_008D2AA4, 0) = 0;
-    LD32(D_008D2A88, 0) = 4;
+    LD32(channel1CreateParamsBytes, 0) = 4;
     LD32(D_008D2A8C, 0) = 1;
     LD32(D_008D2A90, 0) = 0x5DC0;
     LD32(D_008D2A98, 0) = 1;
-    temp = func_004d8d10(&D_008D2A88);
+    temp = func_004d8d10(&channel1CreateParamsBytes);
     chkmemAllocSiteTag(D_00712238, 0xAB);
-    D_008D2B54[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
-    D_008D2B34[0] = temp;
+    channel1CreateWorkAddress[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
+    channel1CreateWorkSize[0] = temp;
     LD32(D_008D2CD4, 0) = 0;
     func_00440b68((s32)D_00712270, temp);
-    memset(&D_008D2AB0, 0, 0x28);
+    memset(&channel2CreateParamsBytes, 0, 0x28);
     D_008D2AC4[0] = 3;
     LD32(D_008D2AC8, 0) = 0;
     LD32(D_008D2AD0, 0) = 0;
     LD32(D_008D2ACC, 0) = 0;
-    LD32(D_008D2AB0, 0) = 4;
+    LD32(channel2CreateParamsBytes, 0) = 4;
     LD32(D_008D2AB4, 0) = 2;
     LD32(D_008D2AB8, 0) = 0x5DC0;
     LD32(D_008D2AC0, 0) = 1;
-    temp = func_004d8d10(&D_008D2AB0);
+    temp = func_004d8d10(&channel2CreateParamsBytes);
     chkmemAllocSiteTag(D_00712238, 0xBA);
-    D_008D2B58[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
-    D_008D2B38[0] = temp;
+    channel2CreateWorkAddress[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
+    channel2CreateWorkSize[0] = temp;
     LD32(D_008D2E08, 0) = 0;
     func_00440b68((s32)D_00712290, temp);
-    memset(&D_008D2AD8, 0, 0x28);
+    memset(&channel3CreateParamsBytes, 0, 0x28);
     D_008D2AEC[0] = 3;
     LD32(D_008D2AF0, 0) = 0;
     LD32(D_008D2AF8, 0) = 0;
     LD32(D_008D2AF4, 0) = 0;
-    LD32(D_008D2AD8, 0) = 4;
+    LD32(channel3CreateParamsBytes, 0) = 4;
     LD32(D_008D2ADC, 0) = 2;
     LD32(D_008D2AE0, 0) = 0x5DC0;
     LD32(D_008D2AE8, 0) = 1;
-    temp = func_004d8d10(&D_008D2AD8);
+    temp = func_004d8d10(&channel3CreateParamsBytes);
     chkmemAllocSiteTag(D_00712238, 0xC9);
-    D_008D2B5C[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
-    D_008D2B3C[0] = temp;
+    channel3CreateWorkAddress[0] = (s32)(*(void *(**)(u32, u32))(s32)jtbl_008873E8)(temp, 0x40000);
+    channel3CreateWorkSize[0] = temp;
     LD32(D_008D2F3C, 0) = 0;
     func_00440b68((s32)D_007122B0, temp);
     for (i = 0; i < HSND_SLOT_COUNT; i++)
@@ -537,6 +552,7 @@ s32 sdkSndFadeMainChannel(void)
 #pragma opt_dead_assignments off
 typedef struct SndHandleRecord { s32 handle; u8 rest[0x130]; } SndHandleRecord;
 typedef struct SndCreateRecord { u32 words[10]; } SndCreateRecord;
+typedef char SndCreateRecordSizeCheck[(sizeof(SndCreateRecord) == 0x28) ? 1 : -1];
 // Starts the pending request for channelIndex (a stream open, a track or a handle create) according
 // to its request mode. Returns 1.
 // FUN_00459AD0
@@ -596,12 +612,12 @@ s32 sdkSndStartRequest(s32 channelIndex)
     LD32(D_008D2A78, SLOT_IDX(channelIndex)) = 0;
     LD32(D_008D2A80, SLOT_IDX(channelIndex)) = 0;
     LD32(D_008D2A7C, SLOT_IDX(channelIndex)) = 0;
-    LD32(D_008D2A60, SLOT_IDX(channelIndex)) = 2;
+    LD32(channelCreateParamsBytes, SLOT_IDX(channelIndex)) = 2;
     LD32(D_008D2A64, SLOT_IDX(channelIndex)) = 2;
     LD32(D_008D2A68, SLOT_IDX(channelIndex)) = 0x5DC0;
     if (channelIndex == 1)
     {
-        LD32(D_008D2A60, SLOT_IDX(channelIndex)) = 3;
+        LD32(channelCreateParamsBytes, SLOT_IDX(channelIndex)) = 3;
         LD32(D_008D2A64, SLOT_IDX(channelIndex)) = 1;
     }
 
@@ -611,8 +627,8 @@ s32 sdkSndStartRequest(s32 channelIndex)
     case 6:
         LD32(D_008D2A80, SLOT_IDX(channelIndex)) = 0;
         LD32(D_008D2A70, SLOT_IDX(channelIndex)) = 1;
-        CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)D_008D2A60)[channelIndex],
-                                   D_008D2B50[channelIndex], D_008D2B30[channelIndex]);
+        CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)channelCreateParamsBytes)[channelIndex],
+                                   channelCreateWorkAddresses[channelIndex], channelCreateWorkSizes[channelIndex]);
         func_004d8ec8(CH_HANDLE(SND_IDX(channelIndex)), 0);
         if (channelIndex == 3)
         {
@@ -645,8 +661,8 @@ s32 sdkSndStartRequest(s32 channelIndex)
             LD32(D_008D2A70, SLOT_IDX(channelIndex)) = 1;
             if (CH_HANDLE(SND_IDX(channelIndex)) == 0)
             {
-                CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)D_008D2A60)[channelIndex],
-                                       D_008D2B50[channelIndex], D_008D2B30[channelIndex]);
+                CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)channelCreateParamsBytes)[channelIndex],
+                                       channelCreateWorkAddresses[channelIndex], channelCreateWorkSizes[channelIndex]);
                 if (LD32(D_008D2A80, SLOT_IDX(channelIndex)) != 0)
                 {
                     func_004d8fb8(CH_HANDLE(SND_IDX(channelIndex)));
@@ -705,8 +721,8 @@ s32 sdkSndStartRequest(s32 channelIndex)
                 LD32(D_008D2A80, SLOT_IDX(channelIndex)) = 1;
             }
             LD32(D_008D2A70, SLOT_IDX(channelIndex)) = 0;
-            CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)D_008D2A60)[channelIndex],
-                                   D_008D2B50[channelIndex], D_008D2B30[channelIndex]);
+            CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)channelCreateParamsBytes)[channelIndex],
+                                   channelCreateWorkAddresses[channelIndex], channelCreateWorkSizes[channelIndex]);
             if (LD32(D_008D2A80, SLOT_IDX(channelIndex)) != 0)
             {
                 func_004d8fb8(CH_HANDLE(SND_IDX(channelIndex)));
@@ -733,8 +749,8 @@ s32 sdkSndStartRequest(s32 channelIndex)
             D_008D2A74[SLOT_IDX(channelIndex)] = 3;
             LD32(D_008D2A64, SLOT_IDX(channelIndex)) = 2;
             LD32(D_008D2A70, SLOT_IDX(channelIndex)) = 0;
-            CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)D_008D2A60)[channelIndex],
-                                   D_008D2B50[channelIndex], D_008D2B30[channelIndex]);
+            CH_HANDLE(SND_IDX(channelIndex)) = func_004d8cc0(&((SndCreateRecord*)channelCreateParamsBytes)[channelIndex],
+                                   channelCreateWorkAddresses[channelIndex], channelCreateWorkSizes[channelIndex]);
             if (LD32(D_008D2A80, SLOT_IDX(channelIndex)) != 0)
             {
                 func_004d8fb8(CH_HANDLE(SND_IDX(channelIndex)));

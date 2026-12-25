@@ -422,7 +422,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
             movieNativeSkyDraw(bucket);
             break;
         case 28:
-            mdlUpdateDrawState((struct MdlDrawState *)((OtPrimitiveNode *)bucket)->primitive);
+            mdlUpdateDrawState((struct Model *)((OtPrimitiveNode *)bucket)->primitive);
             break;
         default:
             break;

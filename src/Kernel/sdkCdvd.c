@@ -1,3 +1,4 @@
+#include "h_cdvd_slot_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_device_internal.h"
 #include "h_cdvd_cache_internal.h"
@@ -261,13 +262,7 @@ void H_Cdvd_StreamCloseNoop(void) {
 void H_Cdvd_StreamSeek(void* resultData, void* slotData, s32 amount, s32 mode)
 {
     typedef signed __int128 long128;
-    struct HCdvdStreamData
-    {
-        u8 reserved[0x88];
-        u8* fileMemory;
-        s32 fileSize;
-        s32 fileOffset;
-    } *data;
+    HCdvdStreamData *data;
     struct HCdvdStreamPosition
     {
         s64 position;
@@ -275,7 +270,7 @@ void H_Cdvd_StreamSeek(void* resultData, void* slotData, s32 amount, s32 mode)
         u32 unused1;
     } out;
 
-    data = (struct HCdvdStreamData*)((u8*)slotData + 0x70);
+    data = (HCdvdStreamData*)((u8*)slotData + H_CDVD_STREAM_PAYLOAD_OFFSET);
     if (mode == 1) {
         u32 newOffset;
         newOffset = (u32)data->fileOffset + (u32)amount;

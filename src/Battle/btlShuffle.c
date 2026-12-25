@@ -1,3 +1,7 @@
+#include "member_access.h"
+#include "btl_shuffle_task_is_cancel_requested_internal.h"
+#include "btl_shuffle_task_is_busy_internal.h"
+#include "btl_shuffle_task_create_internal.h"
 #include "btl_shuffle_context_api.h"
 #include "kwln_task_query_internal.h"
 #include "g_data_internal.h"
@@ -218,7 +222,7 @@ s32 btlShuffleTaskUpdate(u8 *unusedTask)
         }
         flags = work->flags;
         if (((flags & 0x20) == 0) && ((flags & 0x40) == 0) && ((flags & 0x10) != 0)) {
-            btlShuffleDrawTaskInit((u8 *)work + 0x70, (u8 *)work + 0x1F2C0);
+            btlShuffleDrawTaskInit((u8 *)work + 0x70, (u8 *)work + (s32)MEMBER_OFFSET(BtlShuffleTaskWork, drawing.cardSpecs));
             work->flags |= 0x40;
         }
         if (((work->flags) & 0x40) != 0) {
@@ -370,7 +374,7 @@ s32 btlShuffleTaskCreate(u8 *parent, u8 *selection)
     pscResInitScene(work + 0x1F384, 0);
     btlShuffleDrawSetup(work + 0x70, handle, ((BtlShuffleSelection *)selection)->cardCount,
                   ((BtlShuffleSelection *)selection)->pattern, ((BtlShuffleSelection *)selection)->difficulty);
-    btlShuffleRandomizeOrder(work + 0x1F2C0, selection);
+    btlShuffleRandomizeOrder(work + (s32)MEMBER_OFFSET(BtlShuffleTaskWork, drawing.cardSpecs), selection);
     return handle;
 }
 

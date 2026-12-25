@@ -7,7 +7,7 @@
 /* Original translation unit sequenceList.c (from __FILE__ assert strings). */
 #include "type.h"
 
-extern void btlTaskCreate(s32 setupAddress);
+extern s32 btlTaskCreate(s32 setupAddress);
 extern void btlSetFreeUnitsOnTeardown(void);
 
 extern void fclBankNoop(void);

@@ -335,7 +335,7 @@ s32 btlShuffleSeq5Run(u8 *work)
             for (i = 0; i < shuffleContext->cardCount; i++) {
                 btlShuffleCalcFillTable(i, shuffleContext->cardCount, screen);
                 screen[1] -= 400.0f;
-                btlShuffleCardScaleVec(work + i * 0xFB0, screen, 84.0f, origin);
+                btlShuffleCardScaleVec(work + i * (s32)sizeof(BtlShuffleCard), screen, 84.0f, origin);
                 btlShuffleDrawMoveCard(work, i, (u16)i, (u16)(i + 8), NULL, origin);
             }
             sdkSndStartStream(0, 4, 0, 1);
@@ -372,7 +372,7 @@ s32 btlShuffleSeq5Run(u8 *work)
                 screen[1] = (0.0f + 236.0f) + 120.0f * (f32)((i * 3) % 3 - 1);
                 screen[1] = (0.0f + screen[1]) - 120.0f * (f32)(rowSize + 1 - column % rowSize);
                 index = column + i * rowSize;
-                card = work + index * 0xFB0;
+                card = work + index * (s32)sizeof(BtlShuffleCard);
                 btlShuffleCardScaleVec(card, screen, 84.0f, from);
                 screen[1] += 600.0f;
                 btlShuffleCardScaleVec(card, screen, 84.0f, to);
@@ -528,7 +528,7 @@ s32 btlShuffleSeq5Run(u8 *work)
                     if (!(movingScreen[1] < 508.0f)) {
                         movingScreen[1] = (0.0f + movingScreen[1]) - 120.0f * (f32)j;
                     }
-                    card = work + i * 0xFB0;
+                    card = work + i * (s32)sizeof(BtlShuffleCard);
                     btlShuffleCardScaleVec(card, movingScreen, 84.0f, movingFrom);
                     movingScreen[1] += 120.0f;
                     btlShuffleCardScaleVec(card, movingScreen, 84.0f, movingTo);

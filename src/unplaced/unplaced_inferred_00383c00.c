@@ -1,3 +1,12 @@
+#include "btl_shuffle_draw_view_is_step_idle_internal.h"
+#include "btl_shuffle_draw_view_is_fade_done_internal.h"
+#include "btl_shuffle_draw_view_create_internal.h"
+#include "btl_shuffle_draw_view_clear_fade_internal.h"
+#include "btl_shuffle_draw_card_create_internal.h"
+#include "btl_shuffle_roster_request_result_internal.h"
+#include "btl_shuffle_roster_has_result_internal.h"
+#include "btl_shuffle_draw_view_clear_flags_internal.h"
+#include "btl_shuffle_draw_card_reset_internal.h"
 #include "btl_shuffle_context_api.h"
 #include "fr_font_ex_text_api.h"
 #include "mdl_effect_table_flush_api.h"
@@ -36,10 +45,8 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_0064ECA0[];
 extern u8 D_0064EED0[];
 extern void btlShuffleInitWaveStrips(u8 *drawWork);
-extern void btlShuffleDrawCardReset(u8 *drawWork);
 extern void btlShuffleDrawViewForeground(s32 drawWork, u8 *input);
 
-extern void btlShuffleDrawViewClearFlags(u8 *drawWork);
 extern void btlShuffleDrawViewBackground(s32 drawWork, u8 *input);
 extern s32 btlShuffleDrawViewStep(u8 *drawWork);
 extern void btlShuffleDrawViewDestroy(u8 *drawWork);

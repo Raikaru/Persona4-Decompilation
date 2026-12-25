@@ -1,3 +1,7 @@
+#include "btl_unit_save_reset_api.h"
+#include "dat_unit_get_record_internal.h"
+#include "dat_calc_clear_bad_status_by_id_internal.h"
+#include "dat_persona_growth_records.h"
 #include "dat_persona_progress_api.h"
 #include "dat_persona_base_record.h"
 #include "dat_entry_block_api.h"
@@ -114,8 +118,7 @@ extern u8 D_0079BF00[];
 #include "g_data_entry_internal.h"
 
 extern GDataEntry* D_007242A0;
-struct DatEntryBlock;
-extern struct DatEntryBlock* iGpffffb1ac;
+extern DatEntryBlock* iGpffffb1ac;
 
 extern u8 D_007981CC[];
 
@@ -125,7 +128,6 @@ extern s32 datCalcIsSkillAvailable(s32 skillId);
 
 extern void datPersonaSetRosterMode(s32 rosterMode);
 
-extern void btlUnitRecordResetSaveTable(void* context);
 
 extern s16 D_007973F4[];
 
@@ -151,9 +153,9 @@ extern char iGpffff9b18;
 
 extern u8* iGpffffb3d4; /* gp -0x4C2C */
 
-extern u16 (*iGpffffb3e4)[311]; /* gp -0x4C1C */
+extern DatPersonaPartyGrowthRow *iGpffffb3e4; /* gp -0x4C1C */
 
-extern u8* iGpffffb3dc; /* gp -0x4C24 */
+extern DatPersonaGrowthRow *iGpffffb3dc; /* gp -0x4C24 */
 
 extern u8 D_005E4298[];
 
@@ -255,25 +257,7 @@ extern u8* DAT_007644c4;
 
 
 /* Entry lists use 32-byte and 16-byte records; the loader fixes up both pointers. */
-typedef struct DatEntryBlock {
-    u32 largeCount;
-    u32 smallCount;
-    union {
-        void *largeRecords;
-        u32 largeAddress;
-    };
-    union {
-        void *smallRecords;
-        u32 smallAddress;
-    };
-} DatEntryBlock;
 
-/* Four-byte skill records are shared by the 0x46- and 0x26E-byte tables. */
-typedef struct DatSkillRecord {
-    u8 flags;
-    s8 kind;
-    u16 skill;
-} DatSkillRecord;
 
 
 typedef struct DatPersonaFlags {
@@ -1654,10 +1638,10 @@ static inline void datCollectValidSkills(u8* skillData, u16* skills,
 
     for (skillIdx = 0; skillIdx < skillLimit; skillIdx++)
     {
-        if (((DatSkillRecord *)skillData)[skillIdx].flags == 0 &&
-            ((DatSkillRecord *)skillData)[skillIdx].kind == 1)
+        if (((DatPersonaLearnEvent *)skillData)[skillIdx].level == 0 &&
+            ((DatPersonaLearnEvent *)skillData)[skillIdx].kind == 1)
         {
-            skills[*validSkills] = ((DatSkillRecord*)skillData)[skillIdx].skill;
+            skills[*validSkills] = ((DatPersonaLearnEvent*)skillData)[skillIdx].skill;
             (*validSkills)++;
         }
     }
@@ -1673,12 +1657,12 @@ void datPersonaCollectSkills(u16 personaId, u16* skills, s32* skillCount)
     validSkills = 0;
     if (personaId >= 0xc0 && personaId <= 0xd7)
     {
-        skillData = (u8*)iGpffffb3e4 + (personaId - 0xc0) * 0x26e + 4;
+        skillData = (u8 *)iGpffffb3e4[personaId - 0xc0].events;
         datCollectValidSkills(skillData, skills, &validSkills, 0x20);
     }
     else
     {
-        skillData = (u8*)iGpffffb3dc + (u32)personaId * 0x46 + 6;
+        skillData = (u8 *)iGpffffb3dc[personaId].events;
         datCollectValidSkills(skillData, skills, &validSkills, 0x10);
     }
 

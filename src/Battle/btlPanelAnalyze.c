@@ -1,3 +1,5 @@
+#include "btl_panel_load_models_internal.h"
+#include "btl_panel_animate_internal.h"
 #include "k_clump_lighting_api.h"
 #include "fr_font_ex_text_api.h"
 #include "mdl_clone_object_api.h"

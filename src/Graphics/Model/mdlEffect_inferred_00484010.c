@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "mdl_effect_geometry_api.h"
 #include "sdk_ot_append_api.h"
 #include "include_asm.h"
@@ -73,23 +74,23 @@ u8 *mdlEffectCloneMultipartGeometry(u8 *source)
     u8 *triangle;
     u8 *materialSlot;
     s32 index;
-    MdlEffectMultipartGeometry *geometry;
+    EffGeometryMultiPart *geometry;
 
     clone = GeometryCreateMultiPart(
-        ((MdlEffectMultipartGeometry *)source)->partCount.value,
-        ((MdlEffectMultipartGeometry *)source)->vertexCount,
-        ((MdlEffectMultipartGeometry *)source)->trianglesPerPart,
-        ((MdlEffectMultipartGeometry *)source)->flags);
-    materials = ((MdlEffectMultipartGeometry *)clone)->materials;
-    sourceGeometry = ((MdlEffectGeometryModel *)((MdlEffectMultipartGeometry *)source)->model)->geometry;
-    cloneGeometry = ((MdlEffectGeometryModel *)((MdlEffectMultipartGeometry *)clone)->model)->geometry;
-    geometry = (MdlEffectMultipartGeometry *)source;
+        ((EffGeometryMultiPart *)source)->partCount.value,
+        ((EffGeometryMultiPart *)source)->base.vertexCounts.half[0],
+        ((EffGeometryMultiPart *)source)->base.vertexCounts.half[1],
+        ((EffGeometryMultiPart *)source)->base.flags);
+    materials = ((EffGeometryMultiPart *)clone)->materials;
+    sourceGeometry = ((MdlEffectGeometryModel *)((EffGeometryMultiPart *)source)->base.atomic)->geometry;
+    cloneGeometry = ((MdlEffectGeometryModel *)((EffGeometryMultiPart *)clone)->base.atomic)->geometry;
+    geometry = (EffGeometryMultiPart *)source;
 
     index = 0;
     while (index < geometry->partCount.signedValue) {
         u8 *p;
 
-        p = ((u8 **)((MdlEffectMultipartGeometry *)source)->materials)[index];
+        p = ((u8 **)((EffGeometryMultiPart *)source)->materials)[index];
         if (*(s32 *)p != 0) {
             func_003c42b0(((void **)materials)[index], *(s32 *)p);
         }
@@ -106,7 +107,7 @@ u8 *mdlEffectCloneMultipartGeometry(u8 *source)
         src = ((MdlEffectGeometryData *)sourceGeometry)->triangles;
         dst = ((MdlEffectGeometryData *)cloneGeometry)->triangles;
         triangle = dst;
-        for (triangleIndex = 0; triangleIndex < ((MdlEffectMultipartGeometry *)source)->triangleCount; triangleIndex++) {
+        for (triangleIndex = 0; triangleIndex < ((EffGeometryMultiPart *)source)->totalTriangles.signedHalf[0]; triangleIndex++) {
             ((RpTriangle *)dst)->vertIndex[0] = ((RpTriangle *)src)->vertIndex[0];
             ((RpTriangle *)dst)->vertIndex[1] = ((RpTriangle *)src)->vertIndex[1];
             ((RpTriangle *)dst)->vertIndex[2] = ((RpTriangle *)src)->vertIndex[2];
@@ -119,7 +120,7 @@ u8 *mdlEffectCloneMultipartGeometry(u8 *source)
     while (partIndex < geometry->partCount.signedValue) {
         index = 0;
         materialSlot = (u8 *)(materials + partIndex * 4);
-        while (index < (s16)geometry->trianglesPerPart) {
+        while (index < geometry->base.triangleCount) {
             func_003c2150(cloneGeometry, triangle, *(s32 *)materialSlot);
             triangle += 8;
             index += 1;
@@ -138,14 +139,14 @@ void mdlEffectDestroyMultipartGeometry(u8 *source)
     s32 model;
     s32 resource;
     s32 index;
-    MdlEffectMultipartGeometry *geometry;
+    EffGeometryMultiPart *geometry;
 
-    geometry = (MdlEffectMultipartGeometry *)source;
-    model = *(s32 *)&((MdlEffectMultipartGeometry *)source)->model;
+    geometry = (EffGeometryMultiPart *)source;
+    model = *(s32 *)&((EffGeometryMultiPart *)source)->base.atomic;
     if (model != 0) {
         func_003c02e0((u8 *)model);
     }
-    resource = ((MdlEffectMultipartGeometry *)source)->resource;
+    resource = ((EffGeometryMultiPart *)source)->base.frameData.signedValue;
     if (resource != 0) {
         func_003e9390(resource);
     }
@@ -153,10 +154,10 @@ void mdlEffectDestroyMultipartGeometry(u8 *source)
         index = 0;
         goto loop_004841c0_check;
 loop_004841c0_body:
-        func_003c4220(((s32 *)((MdlEffectMultipartGeometry *)source)->materials)[(u16)index]);
+        func_003c4220(((s32 *)((EffGeometryMultiPart *)source)->materials)[(u16)index]);
         index = (index + 1) & 0xFFFF;
 loop_004841c0_check:
-        if ((index & 0xFFFF) < ((MdlEffectMultipartGeometry *)source)->partCount.signedValue) {
+        if ((index & 0xFFFF) < ((EffGeometryMultiPart *)source)->partCount.signedValue) {
             goto loop_004841c0_body;
         }
     }
@@ -170,9 +171,9 @@ void mdlEffectAppendGeometryPrimitive(u8 *source, s32 texture)
     s32 list;
 
     list = TnGetOffset1C(texture);
-    ((MdlEffectMultipartGeometry *)source)->link[0] = 0;
-    ((MdlEffectMultipartGeometry *)source)->link[1] = 0;
-    PrimAppendNode((void *)list, source + 0x18);
+    ((EffGeometryMultiPart *)source)->base.nodeNext = 0;
+    ((EffGeometryMultiPart *)source)->base.nodePrevious = 0;
+    PrimAppendNode((void *)list, source + MEMBER_OFFSET(EffGeometryMultiPart, base.nodeNext));
 }
 
 /* Assign the same texture handle to all multipart materials. */
@@ -184,10 +185,10 @@ void mdlEffectSetGeometryTexture(u8 *source, s32 texture)
     index = 0;
     goto loop_004842d0_check;
 loop_004842d0_body:
-    func_003c42b0(((void **)((MdlEffectMultipartGeometry *)source)->materials)[(u16)index], texture);
+    func_003c42b0(((void **)((EffGeometryMultiPart *)source)->materials)[(u16)index], texture);
     index = (index + 1) & 0xFFFF;
 loop_004842d0_check:
-    if ((index & 0xFFFF) < ((MdlEffectMultipartGeometry *)source)->partCount.signedValue) {
+    if ((index & 0xFFFF) < ((EffGeometryMultiPart *)source)->partCount.signedValue) {
         goto loop_004842d0_body;
     }
 }

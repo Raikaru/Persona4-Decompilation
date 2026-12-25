@@ -1,3 +1,6 @@
+#include "btl_packet_create_effect_counter_internal.h"
+#include "btl_effect_alloc_entry_internal.h"
+#include "btl_unit_resource_clear_flag_internal.h"
 #include "btl_ui_callback_api.h"
 #include "btl_effect_free_entry_internal.h"
 #include "btl_formation_entry_copy_selected_internal.h"
@@ -53,7 +56,6 @@ typedef int (*code)();
 
 
 extern u32 btlEffectReleaseId(u16 *mode);
-extern u32 btlEffectApplyFadeCustomColor(u8 *request);
 
 typedef u8 bool;
 
@@ -184,7 +186,6 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
 }
 
 
-void btlUnitResourceClearFlag(void** units);
 void btlPacketSetValue(u8* packet, s16 value);
 void btlPacketSetTag(void* packet, u32 value);
 s16 btlPacketGetValue(s32 placement);
@@ -332,7 +333,7 @@ BtlPacket* btlEffectCreateMessagePacket(u8 *color,u16 fadeMode)
   int packet = 0;
 
   packet = (int)btlPacketAlloc(0x30a,6);
-  *(code *)&((BtlPacket *)packet)->updateFunc = (code)btlEffectApplyFadeCustomColor;
+  ((BtlPacket *)packet)->updateFunc = btlEffectApplyFadeCustomColor;
   work = (u8 *)((BtlPacket *)packet)->workData;
   *(BtlMessageArgs *)work = *(BtlMessageArgs *)color;
   ((BtlEffectFadeColor *)(work))->mode = fadeMode;
@@ -340,7 +341,6 @@ BtlPacket* btlEffectCreateMessagePacket(u8 *color,u16 fadeMode)
 }
 
 
-extern void btlFormationDispatchArgs(void);
 /* Store three dispatch arguments in a packet whose update invokes the formation argument dispatcher. */
 // FUN_001D7BF0
 u8 *btlFormationDispatchPacketNew(u32 firstValue, u32 secondValue, u32 thirdValue)
@@ -349,7 +349,7 @@ u8 *btlFormationDispatchPacketNew(u32 firstValue, u32 secondValue, u32 thirdValu
     u8 *packet;
 
     packet = (u8 *)btlPacketAlloc(0x309, 0xc);
-    *(code **)&((BtlPacket *)packet)->updateFunc = (code *)btlFormationDispatchArgs;
+    ((BtlPacket *)packet)->updateFunc = btlFormationDispatchArgs;
     work = (u32 *)((BtlPacket *)packet)->workData;
     work[0] = firstValue;
     work[1] = secondValue;

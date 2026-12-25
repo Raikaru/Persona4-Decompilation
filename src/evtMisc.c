@@ -1,3 +1,4 @@
+#include "evt_script_load_api.h"
 #include "kwln_color_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -1057,45 +1058,56 @@ void evtTintTaskKill(void) {
 void evtNpcResourceHook(u8 *resource) {
 }
 
+/* Loader owns a filename buffer and two task/resource handles. */
+typedef struct EvtScriptLoadWork {
+    s32 state;
+    s32 procedureIndex;
+    s32 procedureKind;
+    char filename[0x100];
+    s32 directory;
+    s32 procedureTask;
+} EvtScriptLoadWork;
+typedef char EvtScriptLoadWorkSize[sizeof(EvtScriptLoadWork) == 0x114 ? 1 : -1];
+
 // Script load task step: loads the script file named by the task, starts its procedure at the
 // requested index, and waits for it to finish.
 // FUN_0028F540
 s32 evtScriptLoadStep(u8 *unusedTask) {
-    s32 *work;
+    EvtScriptLoadWork *work;
     u32 resourceSize;
     u8 *scriptData;
 
-    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
-    switch (work[0]) {
+    work = (EvtScriptLoadWork *)kwlnTaskGetWork((void*)(unusedTask));
+    switch (work->state) {
     case 0:
-        if (work[0x43] != 0) {
-            H_Cdvd_Destroy((struct HCdvd *)(work[0x43]));
-            work[0x43] = 0;
+        if (work->directory != 0) {
+            H_Cdvd_Destroy((struct HCdvd *)(work->directory));
+            work->directory = 0;
         }
         func_00440b68(&D_007638A0, D_0063C638, 0x1344);
-        work[0x43] = (s32)H_Cdvd_AcquireDirectory((u8 *)(&work[3]), 0);
-        work[0] = 1;
+        work->directory = (s32)H_Cdvd_AcquireDirectory((u8 *)(work->filename), 0);
+        work->state = 1;
     case 1:
-        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work[0x43])) != 0) {
-            work[0] = 2;
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directory)) != 0) {
+            work->state = 2;
         }
         break;
     case 2:
-        scriptData = (u8 *)H_Cdvd_LookupRequest((s32)&work[3], (s32 *)&resourceSize);
-        if (work[0x44] != 0) {
+        scriptData = (u8 *)H_Cdvd_LookupRequest((s32)work->filename, (s32 *)&resourceSize);
+        if (work->procedureTask != 0) {
             kAssertFail(D_0063C638, 0x134E);
         }
-        work[0x44] = scrStartProcedureIndex(work[2], scriptData, work[1]);
-        if (work[0x44] == 0) {
+        work->procedureTask = scrStartProcedureIndex(work->procedureKind, scriptData, work->procedureIndex);
+        if (work->procedureTask == 0) {
             kAssertFail(D_0063C638, 0x1350);
         }
-        work[0] = 3;
+        work->state = 3;
     case 3:
-        if (kwlnTaskIsLinked((void *)work[0x44]) != 0) {
+        if (kwlnTaskIsLinked((void *)work->procedureTask) != 0) {
             break;
         }
-        work[0x44] = 0;
-        work[0] = 4;
+        work->procedureTask = 0;
+        work->state = 4;
         break;
     case 4:
         break;
@@ -1106,17 +1118,17 @@ s32 evtScriptLoadStep(u8 *unusedTask) {
 // Script load task destroy: destroys the started procedure and the file load, then frees the work block.
 // FUN_0028F6C0
 void evtScriptLoadDestroy(u8 *unusedTask) {
-    s32 *work;
+    EvtScriptLoadWork *work;
 
-    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
-    if (work[0x44] != 0 && kwlnTaskIsLinked((void *)work[0x44]) != 0) {
-        kwlnTaskDestroyWithHierarchy(work[0x44]);
+    work = (EvtScriptLoadWork *)kwlnTaskGetWork((void*)(unusedTask));
+    if (work->procedureTask != 0 && kwlnTaskIsLinked((void *)work->procedureTask) != 0) {
+        kwlnTaskDestroyWithHierarchy(work->procedureTask);
     }
-    if (work[0x43] != 0) {
-        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work[0x43])) == 0) {
+    if (work->directory != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directory)) == 0) {
             kAssertFail(D_0063C638, 0x1364);
         }
-        H_Cdvd_Destroy((struct HCdvd *)(work[0x43]));
+        H_Cdvd_Destroy((struct HCdvd *)(work->directory));
     }
     jtbl_008873EC[0](work);
 }
@@ -1124,11 +1136,11 @@ void evtScriptLoadDestroy(u8 *unusedTask) {
 // Creates a script load task with its work block in the ready state (state 4).
 // FUN_0028F770
 s32 evtStartScriptLoad(s32 parentTask) {
-    s32 *work;
+    EvtScriptLoadWork *work;
 
     chkmemAllocSiteTag(D_0063C638, 0x1370);
-    work = (s32 *)D_008873F4[0](1, 0x114, 0x40000);
-    work[0] = 4;
+    work = (EvtScriptLoadWork *)D_008873F4[0](1, sizeof(EvtScriptLoadWork), 0x40000);
+    work->state = 4;
     return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(&D_0063C690), 0xF, 0, 0, evtScriptLoadStep, evtScriptLoadDestroy, (u8 *)(work));
 }
 
@@ -1136,20 +1148,20 @@ s32 evtStartScriptLoad(s32 parentTask) {
 // next load and returns 1; otherwise returns 0.
 // FUN_0028F800
 s32 evtScriptLoadRequest(s32 task, s32 procedureKind, s32 filename, s32 procedureIndex) {
-    s32 *work;
+    EvtScriptLoadWork *work;
 
     if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C638, 0x137E);
     }
-    work = (s32 *)kwlnTaskGetWork((void*)(task));
-    if (work[0] == 4) {
-        work[2] = procedureKind;
-        work[1] = procedureIndex;
-        if (strcmp(&work[3], filename) == 0) {
-            work[0] = 2;
+    work = (EvtScriptLoadWork *)kwlnTaskGetWork((void*)(task));
+    if (work->state == 4) {
+        work->procedureKind = procedureKind;
+        work->procedureIndex = procedureIndex;
+        if (strcmp((s32 *)work->filename, filename) == 0) {
+            work->state = 2;
         } else {
-            strcpy(&work[3], filename);
-            work[0] = 0;
+            strcpy((s32 *)work->filename, filename);
+            work->state = 0;
         }
         return 1;
     }
@@ -1162,7 +1174,7 @@ s32 evtScriptLoadIsReady(s32 task) {
     if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C638, 0x1393);
     }
-    if (((s32 *)kwlnTaskGetWork((void*)(task)))[0] == 4) {
+    if (((EvtScriptLoadWork *)kwlnTaskGetWork((void*)(task)))->state == 4) {
         return 1;
     }
     return 0;

@@ -1,3 +1,5 @@
+#include "btl_unit_create_resource_free_packet_internal.h"
+#include "btl_unit_resource_clear_flag_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "model_battle_internal.h"
@@ -84,7 +86,6 @@ extern u8 D_005F6020[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void mdlRunDataCallback(void *model);
 extern s32 mdlSeUpdateRecord(void **owner);
-extern void btlUnitResourceClearFlag(s32 units);
 extern u8 iGpffffa088;
 extern u32 iGpffffa0a8;
 extern u8 D_00794150[];
@@ -110,7 +111,7 @@ s32 btlUnitResourceFreePacketUpdate(u8 *packetWork) {
 
     nodePool = ((BtlUnitResources *)(((BtlUnitPacketReference *)packetWork)->unit + 0xA04))->nodePool;
     if (nodePool != 0) {
-        btlUnitResourceClearFlag(nodePool);
+        btlUnitResourceClearFlag((void **)(nodePool));
     }
     return 1;
 }

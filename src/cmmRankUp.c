@@ -1,3 +1,4 @@
+#include "cmm_persona_name_record.h"
 #include "dat_portrait_task_internal.h"
 #include "mdl_render_pass_api.h"
 #include "nm_message_slot_record_api.h"
@@ -112,7 +113,6 @@ struct RwMatrixTag {
 typedef struct RwMatrixTag RankUpMatrix __attribute__((aligned(16)));
 
 /* Chunk 25 uses 66-byte records; the final halfword selects the persona name. */
-typedef struct CmmPersonaNameRecord { u8 pad00[0x40]; u16 personaId; } CmmPersonaNameRecord;
 
 typedef struct {
     s32 kind;
@@ -182,7 +182,6 @@ extern u8 D_00635CA0[];
 extern u8 D_005DC974[];
 extern s64 cmmCommunityArcana(s32 communityId);
 extern u8 *func_002438b0();
-extern u8 *cmmPersonaRecord();
 
 /* Old-style: the two callbacks passed here (cmmRankUpEnqueueTask takes one s32,
  * cmmRankUpDestroy takes none) do not share a signature, and a typed prototype
@@ -3146,7 +3145,6 @@ extern s64 cmmCommunityArcana(s32 communityId);
 extern u8 *func_002438b0();
 extern u8 *cmmNameRecord(u32);
 extern u8 *cmmTextRecord();
-extern u8 *cmmPersonaRecord();
 extern char *strcpy(char *destination, const char *source);
 extern void frFontExCopyString(char *src, char *dst, s32 maxlen);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);

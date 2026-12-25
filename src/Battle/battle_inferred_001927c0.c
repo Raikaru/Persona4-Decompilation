@@ -1,3 +1,5 @@
+#include "dat_calc_is_standard_unit_internal.h"
+#include "dat_calc_clear_bad_status_by_id_internal.h"
 #include "scr_context_proc_internal.h"
 #include "eff_screen_color_api.h"
 #include "kwln_task_query_internal.h"
@@ -87,7 +89,6 @@ extern s32 iGpffffb280;
 extern s32 scrGetCmdTimer(void);
 extern u32 datCalcIsDeadById(s16 unitId);
 extern void datSetUnitHp(s16 unitId, s16 hp);
-extern void datCalcClearBadStatusById(s16 unitId, s32 mask);
 extern void KMisc_CreateScrShutdown(s32 scrTask);
 extern void sdlSchedulerEnable(void);
 extern u8 iGpffffa0a0;
@@ -134,7 +135,6 @@ extern f32 DAT_0076112c;
 
 
 extern s32 iGpffffb444;
-extern s32 datCalcIsStandardUnit(s32 unitFlags, s64 itemId);
 
 extern s32 btlRelease(void);
 extern void btlPacketFlushAll(void);
@@ -517,7 +517,7 @@ s32 btlIsLeaderStandardUnit(u8 *unusedAction)
     }
     if ((((BtlBattleState *)base)->flags & 0x800000) != 0) {
         return datCalcIsStandardUnit(
-            (s32)((BtlAction *)((BtlBattleState *)base)->selectedAction)->unit->datUnit,
+            (u16 *)((s32)((BtlAction *)((BtlBattleState *)base)->selectedAction)->unit->datUnit),
             0x31E);
     }
     return 0;
@@ -574,7 +574,6 @@ s32 btlScriptResolvePartyDeath(void)
 {
     extern u32 datCalcIsDeadById(s16 unitId);
     extern void datSetUnitHp(s16 unitId, s16 hp);
-    extern void datCalcClearBadStatusById(s16 unitId, u32 mask);
     u32 partyIndex;
     u32 dep;
 

@@ -1,3 +1,4 @@
+#include "field_environment_debug_api.h"
 #include "sdk_list_state_api.h"
 #include "runtime_debug_site_internal.h"
 #include "runtime_float_internal.h"
@@ -272,7 +273,6 @@ typedef struct MovieNativeWork {
     u32 field21c;
 } MovieNativeWork;
 extern u32 ourGlobals[4096];
-extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 typedef struct WindowDeviceStatePrefix {
     f32 gammaCorrection;
     s32 (*system)(s32, void *, void *, s32);

@@ -64,7 +64,7 @@ void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, MdlRibbonCo
     max_1 = 0xFF;
     if (c3 != max_1) {
         materialOffset = (materialIndex & 0xFFFF) * 4;
-        ribbonMaterial = *(ribbonMaterialEntry = (u8 **)(((MdlEffectMultipartGeometry *)ribbonModel)->materials + materialOffset));
+        ribbonMaterial = *(ribbonMaterialEntry = (u8 **)(((EffGeometryMultiPart *)ribbonModel)->materials + materialOffset));
         c0 = color->c0;
         c1 = color->c1;
         c2 = color->c2;
@@ -76,7 +76,7 @@ void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, MdlRibbonCo
     } else {
         color->c3 = 0xFE;
         materialOffset = (materialIndex & 0xFFFF) * 4;
-        opaqueRibbonMaterial = *(opaqueRibbonMaterialEntry = (u8 **)(((MdlEffectMultipartGeometry *)ribbonModel)->materials + materialOffset));
+        opaqueRibbonMaterial = *(opaqueRibbonMaterialEntry = (u8 **)(((EffGeometryMultiPart *)ribbonModel)->materials + materialOffset));
         c0 = color->c0;
         c1 = color->c1;
         c2 = color->c2;
@@ -91,7 +91,7 @@ void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, MdlRibbonCo
     c3 = color->c3;
     max_2 = 0xFF;
     if (c3 != max_2) {
-        capMaterial = *(capMaterialEntry = (u8 **)(((MdlEffectMultipartGeometry *)capModel)->materials + materialOffset));
+        capMaterial = *(capMaterialEntry = (u8 **)(((EffGeometryMultiPart *)capModel)->materials + materialOffset));
         c0 = color->c0;
         c1 = color->c1;
         c2 = color->c2;
@@ -103,7 +103,7 @@ void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, MdlRibbonCo
         return;
     }
     color->c3 = 0xFE;
-    opaqueCapMaterial = *(opaqueCapMaterialEntry = (u8 **)(((MdlEffectMultipartGeometry *)capModel)->materials + materialOffset));
+    opaqueCapMaterial = *(opaqueCapMaterialEntry = (u8 **)(((EffGeometryMultiPart *)capModel)->materials + materialOffset));
     c0 = color->c0;
     c1 = color->c1;
     c2 = color->c2;
@@ -165,11 +165,11 @@ void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors)
     u32 capRowIndex;
 
     work = (u8 *)((EffTrackRibbons *)track)->ribbon;
-    RpGeometryLock(((RpAtomic *)((MdlEffectMultipartGeometry *)work)->model)->geometry, 8);
-    rowCount = ((MdlEffectMultipartGeometry *)work)->partCount.signedValue;
-    vertexCount = *(s16 *)&((MdlEffectMultipartGeometry *)work)->vertexCount;
+    RpGeometryLock(((RpAtomic *)((EffGeometryMultiPart *)work)->base.atomic)->geometry, 8);
+    rowCount = ((EffGeometryMultiPart *)work)->partCount.signedValue;
+    vertexCount = ((EffGeometryMultiPart *)work)->base.vertexCount;
     segmentCount = vertexCount / 3U;
-    destination = (u8 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, work, MdlEffectMultipartGeometry, model))->geometry)->colors;
+    destination = (u8 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, work, EffGeometryMultiPart, base.atomic))->geometry)->colors;
     firstRow = destination;
     fractionStep = 1.0f / (f32)segmentCount;
     fraction = 0.0f;
@@ -248,14 +248,14 @@ void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors)
         destination += rowBytes;
         rowIndex++;
     }
-    geometry = (u8 *)((RpAtomic *)((MdlEffectMultipartGeometry *)work)->model)->geometry;
+    geometry = (u8 *)((RpAtomic *)((EffGeometryMultiPart *)work)->base.atomic)->geometry;
     func_003c22f0(geometry);
     if (*(u16 *)work & 4) {
         ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;
     }
     cap = (u8 *)((EffTrackRibbons *)track)->cap;
-    RpGeometryLock(((RpAtomic *)MEMBER(u8 *, cap, MdlEffectMultipartGeometry, model))->geometry, 8);
-    capColors = (u8 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, cap, MdlEffectMultipartGeometry, model))->geometry)->colors;
+    RpGeometryLock(((RpAtomic *)MEMBER(u8 *, cap, EffGeometryMultiPart, base.atomic))->geometry, 8);
+    capColors = (u8 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, cap, EffGeometryMultiPart, base.atomic))->geometry)->colors;
     *(u32 *)capColors = colors[0];
     ((u32 *)capColors)[1] = colors[1];
     ((MdlRibbonColor *)capColors)[2] = ((MdlRibbonColor *)capColors)[1];
@@ -271,7 +271,7 @@ void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors)
         nextCapRow += 32;
         capRowIndex++;
     }
-    geometry = (u8 *)((RpAtomic *)((MdlEffectMultipartGeometry *)cap)->model)->geometry;
+    geometry = (u8 *)((RpAtomic *)((EffGeometryMultiPart *)cap)->base.atomic)->geometry;
     func_003c22f0(geometry);
     if (*(u16 *)cap & 4) {
         ((RpGeometry *)geometry)->lockedSinceLastInst |= 1;

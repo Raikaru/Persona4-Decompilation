@@ -1,3 +1,4 @@
+#include "btl_fade_start_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 

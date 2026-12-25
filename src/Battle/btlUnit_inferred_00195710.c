@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -63,7 +64,6 @@ extern u8 D_0060A0E0[];
 extern RwV3d D_0060A100;
 extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
-extern void btlUnitOverridePacketUpdate(u8 *packet);
 
 
 extern u8 iGpffffa4d8;
@@ -105,7 +105,7 @@ u8 *btlUnitCreateOverridePacket(u8 *unit, u8 *position, u8 *rotation, u8 *color)
 
     packet = (u8 *)btlPacketAlloc(0x11C, 0x28);
     ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingOverride;
-    ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlUnitOverridePacketUpdate;
+    ((BtlPacket *)packet)->updateFunc = btlUnitOverridePacketUpdate;
     ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingOverride;
     work = (u8 *)((BtlPacket *)packet)->workData;
     workFields = (BtlUnitOverridePacket *)work;

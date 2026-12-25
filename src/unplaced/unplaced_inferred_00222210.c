@@ -1,3 +1,5 @@
+#include "sfl_data_draw_entry_api.h"
+#include "shd_colour_quad_api.h"
 #include "nline_draw_set_api.h"
 #include "prim_points_api.h"
 
@@ -172,7 +174,7 @@ void btlLogoDrawTitle(u8 *work, u32 alpha)
 void btlLogoDraw(u8 *drawData, s32 workAddress, void *callback)
 {
     typedef FclVec2 Vec2fLocal;
-    typedef struct { s32 lo, hi; } DescriptorPair;
+    typedef SflEntryPosition DescriptorPair;
     typedef union { Vec2fLocal draw; DescriptorPair descriptor; } OriginPair;
     extern void btlLogoDrawTitle(u8 *work, u32 alpha);
     extern void sdkRenderStateSetDefault(void);
@@ -182,8 +184,7 @@ void btlLogoDraw(u8 *drawData, s32 workAddress, void *callback)
     extern void datScreenWipeGetPositions(u8 *, u8 *, u8 *, u8 *);
     extern void datScreenWipeGetScale(u8 *, f32 *);
     extern f32 btlShuffleCalcWave(f32, f32, f32, s32);
-    extern void shdDrawColourQuad(f32 depth, s32 height, f32 color, f32 x, f32 y, f32 maskX, f32 maskY, f32 width, s32 texture, s32 drawMask, s32 blendMode);
-    extern void sflDataDrawEntry(DescriptorPair position, f32 depth, s32 opacity, s16 *state);
+
     extern s32 RpSkyRenderStateSet(s32 state, s32 value);
     extern s32 sdkSndStartChannel(s16 channelIndex, const char *path);
     extern u8 D_00629680[];
@@ -236,7 +237,7 @@ void btlLogoDraw(u8 *drawData, s32 workAddress, void *callback)
                 color = (s32)(overlayAlpha | 0xFFFFFF00U);
                 shdDrawColourQuad(0.0f, 
                               color,  drawX,  drawY,  drawX,  drawY, 
-                              256.0f * scale[0],  512.0f * scale[1],  texture,  0,  1);
+                              256.0f * scale[0],  512.0f * scale[1],  (u8 *)texture,  0,  1);
                 RpSkyRenderStateSet(3, 0x717FB);
                 RpSkyRenderStateSet(2, 0x44);
             }

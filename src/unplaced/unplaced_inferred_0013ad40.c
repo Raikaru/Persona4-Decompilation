@@ -1,3 +1,4 @@
+#include "radar_menu_update_api.h"
 #include "dat_entry_draw_api.h"
 #include "camp_menu_task_api.h"
 #include "camp_menu_selection_api.h"

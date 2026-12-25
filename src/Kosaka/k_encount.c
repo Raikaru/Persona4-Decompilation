@@ -1,3 +1,4 @@
+#include "field_encounter_query_api.h"
 #include "field_scene_task_api.h"
 #include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"

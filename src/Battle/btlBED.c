@@ -1,3 +1,4 @@
+#include "btl_formation_copy_record_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_formation_set_state_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -24,7 +25,6 @@ struct BtlBed
     u16 loadFlags;        // 0x0C
 };
 
-void btlFormationCopyRecord(BtlBedWork* destination, u32 source);
 void func_00440b68();
 extern void (*jtbl_008873EC[])(void* ptr);
 extern char iGpffffa288;
@@ -40,7 +40,7 @@ void btlBedCopyRecord(void *workData)
 
     work->count++;
     if ((work->flags & 8) && work->count == 2) {
-        btlFormationCopyRecord(work, work->savedRecord);
+        btlFormationCopyRecord((s32)(work), work->savedRecord);
     }
     if (!(bed->loadFlags & 1)) {
         func_00440b68(&iGpffffa288, D_00609538, 0x499);
@@ -65,7 +65,7 @@ u32 btlBedLoad(void *workData)
         bed->directoryHandle = (s32)H_Cdvd_AcquireDirectory(bed->directoryName, 0);
     }
     if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8*)bed->directoryHandle)) != 0) {
-        btlFormationCopyRecord(work, H_Cdvd_LookupRequest((s32)bed->directoryName, &requestSize));
+        btlFormationCopyRecord((s32)(work), H_Cdvd_LookupRequest((s32)bed->directoryName, &requestSize));
         H_Cdvd_Destroy((struct HCdvd *)((u8*)bed->directoryHandle));
         work->flags &= 0xFFFE;
         work->flags |= 2;

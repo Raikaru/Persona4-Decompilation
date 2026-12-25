@@ -390,17 +390,13 @@ void cldShapeListDraw(u8 **shapeWork)
     work = (u8 *)shapeWork;
     *(s32 *)&((CldShapeWork *)work)->alpha = 0xFF;
     node = *(u8 **)&((NmlistManager *)*(u8 **)work)->list.tail;
-    goto loop_test;
-loop_body:
-    nextNode = *(u8 **)&((NmlistNode *)node)->prev;
-    if (cldShapeDraw(shapeWork, MEMBER(u8 *, node, NmlistNode, data)) != 0) {
-        list = *(u8 **)work;
-        comuDataRemoveAndReleaseNode((struct NmlistList *)(list), (struct NmlistList *)(list + MEMBER_OFFSET(NmlistManager, list)), (int *)(node));
-    }
-    node = nextNode;
-loop_test:
-    if (node != NULL) {
-        goto loop_body;
+    while (node != NULL) {
+        nextNode = *(u8 **)&((NmlistNode *)node)->prev;
+        if (cldShapeDraw(shapeWork, MEMBER(u8 *, node, NmlistNode, data)) != 0) {
+            list = *(u8 **)work;
+            comuDataRemoveAndReleaseNode((struct NmlistList *)(list), (struct NmlistList *)(list + MEMBER_OFFSET(NmlistManager, list)), (int *)(node));
+        }
+        node = nextNode;
     }
     if ((*(f32 *)&((CldShapeWork *)work)->elapsed > 0.0f) ||
         (((NmlistManager *)*(u8 **)work)->list.count != 0)) {

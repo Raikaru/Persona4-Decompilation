@@ -1,3 +1,5 @@
+#include "btl_unit_model_anim_frame_internal.h"
+#include "btl_unit_set_model_anim_frame_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "mdl_attachment_motion_api.h"
 #include "mdl_layer_time_api.h"

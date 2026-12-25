@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "g_data_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_source_internal.h"
@@ -18,7 +19,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffa5f0;
 
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern s32 btlBossLoadEndBgmStep(u8 *work);
 
 extern s32 btlCurrentUnitId(void);
 extern s64 datGetDateIndex(void);
@@ -56,7 +56,7 @@ BtlPacket *btlBossCreateLoadEndBgmPacket(s32 id)
     u8 *work;
 
     packet = btlPacketAlloc(0xE01, 8);
-    ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlBossLoadEndBgmStep;
+    ((BtlPacket *)packet)->updateFunc = btlBossLoadEndBgmStep;
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((BtlBossEndBgmLoad *)work)->id = id;
     ((BtlBossEndBgmLoad *)work)->state = 0;

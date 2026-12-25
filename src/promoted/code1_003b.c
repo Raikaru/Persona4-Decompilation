@@ -20,7 +20,6 @@ extern s32 D_00764758;
 extern s32 iGpffffb668;
 
 extern s32 func_003df360(s32 arg0, void *arg1, s32 arg2);
-extern s32 func_003df240(s32 arg0, s32 arg1, s32 arg2);
 extern s32 func_003df590(s64 arg0, ...);
 extern void func_003df4d0(s32 *arg0);
 extern void func_003bbea0(u8 *arg0);

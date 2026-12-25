@@ -1,3 +1,4 @@
+#include "btl_unit_create_resource_free_packet_internal.h"
 #include "btl_unit_rotate_packet_api.h"
 #include "btl_unit_move_packet_api.h"
 #include "btl_action_unit_api.h"
@@ -51,7 +52,6 @@ void btlActionChangeFormationInit(BtlAction* action)
     extern BtlPacket* btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
     extern BtlPacket* func_001f99c0(BtlAction* action, u16 kind, s32 firstValue,
                                      s32 secondValue, s32 thirdValue);
-    extern BtlPacket* btlUnitCreateResourceFreePacket(void* packetWork);
 
     BtlPacket* rootPacket;
     BtlUnit* unit;
@@ -105,7 +105,7 @@ void btlActionChangeFormationInit(BtlAction* action)
         {
             BtlPacket* packet;
 
-            packet = btlUnitCreateResourceFreePacket(unit);
+            packet = (struct BtlPacket *)(btlUnitCreateResourceFreePacket((u8 *)(unit)));
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;

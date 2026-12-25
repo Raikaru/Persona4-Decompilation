@@ -83,9 +83,9 @@ void mdlEffectAdvanceRibbon(u8 *track, u16 trackIndex, u8 *point, f32 width) {
 
     {
         u8 *t10 = (u8 *)((EffTrackRibbons *)track)->ribbon;
-        vertexCount = ((MdlEffectMultipartGeometry *)t10)->vertexCount;
+        vertexCount = ((EffGeometryMultiPart *)t10)->base.vertexCounts.half[0];
         {
-            u8 *t1 = ((MdlEffectMultipartGeometry *)t10)->model;
+            u8 *t1 = ((EffGeometryMultiPart *)t10)->base.atomic;
             u8 *t2 = (u8 *)((RpAtomic *)t1)->geometry;
             u8 *t3 = (u8 *)((RpGeometry *)t2)->morphTarget;
             u8 *tab = (u8 *)((RpMorphTarget *)t3)->vertices;
@@ -273,8 +273,8 @@ tail_check:
         }
         {
             u8 *t = (u8 *)((EffTrackRibbons *)track)->cap;
-            u32 c2 = ((MdlEffectMultipartGeometry *)t)->vertexCount;
-            u8 *t1 = ((MdlEffectMultipartGeometry *)t)->model;
+            u32 c2 = ((EffGeometryMultiPart *)t)->base.vertexCounts.half[0];
+            u8 *t1 = ((EffGeometryMultiPart *)t)->base.atomic;
             u8 *t2 = (u8 *)((RpAtomic *)t1)->geometry;
             u8 *t3 = (u8 *)((RpGeometry *)t2)->morphTarget;
             u8 *tab2 = (u8 *)((RpMorphTarget *)t3)->vertices;

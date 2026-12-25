@@ -1,3 +1,4 @@
+#include "evt_script_load_api.h"
 #include "field_scene_task_api.h"
 #include "mdl_effect_scale_api.h"
 #include "mdl_look_controller_api.h"
@@ -108,7 +109,6 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
 extern u8 D_0063C5C0[];
 void sprintf();
-s32 evtStartScriptLoad(s32 parentTask);
 void evtScriptLoadRequest(); /* lint: allow H011 -- unprototyped: arg2 is a char array (label) at the call, and the definition declares it s32; the return value is discarded */
 void MT_Scene_StopShake(void);
 void MT_Scene_StartShake(s32 first, s32 second);

@@ -1,3 +1,4 @@
+#include "btl_formation_get_index_internal.h"
 #include "btl_effect_free_entry_internal.h"
 #include "btl_packet_find_uid_internal.h"
 #include "btl_formation_entry_alloc_internal.h"
@@ -90,7 +91,6 @@ s32 btlEffectStepFormationPlacement(u8 *work)
     BtlEffectFormationStep *formationStep = (BtlEffectFormationStep *)(work);
     BtlEffectNode *fadeNode;
     extern u32 btlFormationGetCount(void *formation);
-    extern s32 btlFormationGetIndex(s32 formation, s32 side);
     s32 count;
     s32 value;
     s32 unit;
@@ -108,7 +108,7 @@ s32 btlEffectStepFormationPlacement(u8 *work)
         return 1;
     if ((((BtlEffectNode *)(packet))->flags & 0x40) == 0) {
         if ((*(s32 *)&((BtlEffectFormationStep *)(work))->flags & 0x4000) == 0) {
-            indexLimit = btlFormationGetIndex(*(s32 *)&((BtlEffectFormationStep *)(work))->formation, 0) * 2;
+            indexLimit = (s32)(btlFormationGetIndex(*(s32 *)&((BtlEffectFormationStep *)(work))->formation, (u16)(0))) * 2;
             index = indexLimit;
         } else {
             indexLimit = ((BtlEffectFormationStep *)(work))->elapsed + 1;

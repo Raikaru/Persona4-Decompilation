@@ -1,3 +1,4 @@
+#include "btl_shuffle_draw_init_card_internal.h"
 #include "g_data_internal.h"
 #include "runtime_debug_site_internal.h"
 
@@ -7,8 +8,6 @@
 #include "operand_order_internal.h"
 #include "btl_shuffle_state_internal.h"
 extern void btlShuffleCalcResetPose(u8 *output);
-extern void btlShuffleDrawInitCard(u8 *context, s32 cardIndex, s32 output, f32 *endFrame, f32 *controlPoints, f32 *origin,
-                           f32 angle, f32 endAngle);
 extern f32 cosf(f32 angle);
 extern f32 sinf(f32 angle);
 extern f32 fGpffff80d8;
@@ -50,7 +49,7 @@ void btlShuffleInitSingleAxisPose(u8 *context, s32 cardIndex, f32 *output) {
         btlShuffleCalcRotatePointAroundAxis((u8 *)&work.eyeX, (u8 *)&work.axisX, (u8 *)&work.originX, 0.0f, (u8 *)output);
         return;
     }
-    btlShuffleDrawInitCard(context, cardIndex, 0, &work.axisX, &work.eyeX, &work.originX, 0.0f, 0.0f);
+    btlShuffleDrawInitCard(context, cardIndex, 0, (u8 *)(&work.axisX), (u8 *)(&work.eyeX), (u8 *)(&work.originX), 0.0f, 0.0f);
 }
 
 /* Run the single-axis shuffle sequence; return one only after the terminal phase. */
@@ -217,7 +216,7 @@ s32 btlShuffleSeq1Run(u8 *context) {
                 v2 = ((BtlShuffleContext *)context)->cards[k].axis;
                 v1 = ((BtlShuffleContext *)context)->cards[k].eye;
                 v0 = ((BtlShuffleContext *)context)->cards[k].origin;
-                btlShuffleDrawInitCard(context, k, offset, &v2.x, &v1.x, &v0.x, base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
+                btlShuffleDrawInitCard(context, k, offset, (u8 *)(&v2.x), (u8 *)(&v1.x), (u8 *)(&v0.x), base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
                 (sequenceFields->count)++;
             }
         }
@@ -385,8 +384,8 @@ void btlShuffleInitAlternatingPose(u8 *context, s32 cardIndex, f32 *output) {
                       (u8 *)&work.originX, zero, (u8 *)output);
         return;
     }
-    btlShuffleDrawInitCard(context, cardIndex, 0, &work.axisX, &work.eyeX,
-                  &work.originX, zero, zero);
+    btlShuffleDrawInitCard(context, cardIndex, 0, (u8 *)(&work.axisX), (u8 *)(&work.eyeX),
+                  (u8 *)(&work.originX), zero, zero);
 }
 
 extern s32 btlShuffleSeqPick(u8 *context, s32 count);
@@ -556,7 +555,7 @@ s32 btlShuffleSeq2Run(u8 *context) {
                 v2 = ((BtlShuffleContext *)context)->cards[k].axis;
                 v1 = ((BtlShuffleContext *)context)->cards[k].eye;
                 v0 = ((BtlShuffleContext *)context)->cards[k].origin;
-                btlShuffleDrawInitCard(context, k, offset, &v2.x, &v1.x, &v0.x, base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
+                btlShuffleDrawInitCard(context, k, offset, (u8 *)(&v2.x), (u8 *)(&v1.x), (u8 *)(&v0.x), base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
                 (sequenceFields->count)++;
             }
         }
@@ -724,8 +723,8 @@ void btlShuffleInitThreeAxisPose(u8 *context, s32 cardIndex, f32 *output) {
                       (u8 *)&work.originX, 0.0f, (u8 *)output);
         return;
     }
-    btlShuffleDrawInitCard(context, cardIndex, 0, &work.axisX, &work.eyeX,
-                  &work.originX, 0.0f, 0.0f);
+    btlShuffleDrawInitCard(context, cardIndex, 0, (u8 *)(&work.axisX), (u8 *)(&work.eyeX),
+                  (u8 *)(&work.originX), 0.0f, 0.0f);
 }
 
 /* Build two Bezier control points with one of three lateral offsets and assign card timing. */
@@ -885,7 +884,7 @@ s32 btlShuffleSeq3Run(u8 *context) {
                 v2 = ((BtlShuffleContext *)context)->cards[k].axis;
                 v1 = ((BtlShuffleContext *)context)->cards[k].eye;
                 v0 = ((BtlShuffleContext *)context)->cards[k].origin;
-                btlShuffleDrawInitCard(context, k, offset, &v2.x, &v1.x, &v0.x, base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
+                btlShuffleDrawInitCard(context, k, offset, (u8 *)(&v2.x), (u8 *)(&v1.x), (u8 *)(&v0.x), base, base + (360.0f / (f32)contextFields->cardCount) * (f32)(contextFields->cardCount - activatedCount));
                 (sequenceFields->count)++;
             }
         }

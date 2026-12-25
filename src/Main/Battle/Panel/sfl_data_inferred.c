@@ -1,3 +1,4 @@
+#include "sfl_data_draw_entry_api.h"
 #include "dat_persona_progress_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -33,10 +34,7 @@ typedef struct SflPersonaState
     u8 pad02[2];
     SflPersonaDetails details;
 } SflPersonaState;
-typedef struct {
-    s32 lo;
-    s32 hi;
-} P4Pair;
+typedef SflEntryPosition P4Pair;
 typedef struct {
     f32 x;
     f32 y;

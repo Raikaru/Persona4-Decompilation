@@ -1,3 +1,4 @@
+#include "field_encounter_query_api.h"
 #include "field_scene_creation_api.h"
 #include "field_resource_support_api.h"
 #include "field_resource_scene_api.h"
@@ -70,8 +71,6 @@ extern void datUnitFree(s32 allocation);
 extern s32 mdlPrepareSlotModel(u8 *model, u16 slotIndex);
 
 extern void *memcpy(void *, const void *, u32);
-extern s32 Encount_GetEntryRateOrOverride(u16 field, u16 room, u16 entryIndex);
-extern s32 Encount_GetEntryFlags(u16 field, u16 room, u16 entryIndex);
 extern void FldSlotBroadcastState(s32 state);
 extern s32 FldUnit_SpawnEncounter(u32 limit, s32 refill);
 extern s32 FldUnit_GetActiveCount(void);
@@ -191,6 +190,7 @@ extern s16 datGetDateIndex(void);
 extern u32 datGetScriptValue(s32 index);
 extern s32 D_007E8BF8[];
 void *memset(void *, s32, u32);
+/* Measured: widening these arguments changes the encounter-slot update. */
 s32 Encount_GetEntryRate(u16 field, u16 room, u16 entryIndex);
 s32 fldStepGetModelSlot(void);
 u8 *Encount_FindRecord(s32 field, s32 room, u16 index, u16 mode);

@@ -1,3 +1,6 @@
+#include "btl_shuffle_eff_spawn_internal.h"
+#include "btl_shuffle_eff_release_internal.h"
+#include "btl_shuffle_calc_look_at_internal.h"
 #include "btl_shuffle_context_api.h"
 #include "mdl_effect_scale_api.h"
 #include "mdl_effect_destroy_api.h"
@@ -17,7 +20,6 @@ extern u8 D_0064F0F0[];
 extern f32 D_0064F110[];
 extern u8 D_0064F210[];
 extern s32 btlShuffleEffStep(u8 *task);
-extern void btlShuffleEffRelease(u8 *task);
 extern void btlShuffleEffInitTrail(u8 *task, s32 slotIndex);
 
 extern u8 *mdlEffectCreateFromResource();
@@ -29,7 +31,6 @@ extern void mdlEffectSetEulerRotation(u8 *object, f32 angleX, f32 angleY, f32 an
 /* The callee's real signature is (f32 *, f32 *, f32); this prototype puts the float second because
  * retail loads the arguments in that order. */
 extern void btlShuffleCalcStepPose(f32 *screen, f32 output, f32 *depth);
-extern void btlShuffleCalcLookAt(f32 *output, f32 *point);
 
 /* measured: retail adds the index before the base, which only happens when the operands go through
  * this helper's parameters. */
@@ -138,7 +139,7 @@ void btlShuffleEffUpdate(u8 *task) {
             stepPoint[0] = src[0];
             stepPoint[1] = src[1];
             btlShuffleCalcStepPose(&stepPoint[0], src[2], &position[0]);
-            btlShuffleCalcLookAt(position, position);
+            btlShuffleCalcLookAt((u8 *)(position), (u8 *)(position));
             /* A dedicated slot alias keeps retail's reload of slot->effect before each effect call. */
             mdlEffectSetChildPositionVec(slot->effect, position);
             mdlEffectSetEulerRotation(slot->effect, src[3], src[4], src[5]);

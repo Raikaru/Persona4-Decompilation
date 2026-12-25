@@ -1,3 +1,4 @@
+#include "radar_menu_update_api.h"
 #include "camp_menu_task_api.h"
 #include "sdk_sprite_create_api.h"
 #include "h_maestro_internal.h"
@@ -30,10 +31,7 @@ void cmpMainSetDefaultTableIndex(void);
 void titleSlotTableInit(u8 *);
 s32 titleSlotsSettled(u8 *);
 s32 titleSlotFramesElapsed(u8 *);
-s32 radarItemMenuUpdate(u8 *, s32 *, u8 *);
 s32 radarRecipientMenuUpdate(u32 *, s32 *, u8 *);
-s32 radarTransferMenuUpdate(u8 *, s32 *, u8 *);
-s32 radarPersonaMenuUpdate(u8 *, s32 *, u8 *);
 s32 radarUpdateState(u32 *, s32 *, u8 *);
 s32 cmpSystemMenuUpdate(u32 *, s32 *, u8 *);
 s32 titleSlotUpdateAndDraw(u8 *);
@@ -224,7 +222,7 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
         }
         break;
     case 4:
-        result = radarItemMenuUpdate(work + 4, &itemChanged, work + 0x2BC);
+        result = radarItemMenuUpdate((u32 *)(work + 4), &itemChanged, work + 0x2BC);
         switch (result) {
         case 0:
             if (itemChanged != 0) {
@@ -258,7 +256,7 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
         }
         break;
     case 6:
-        result = radarTransferMenuUpdate(work + 4, &equipmentChanged, work + 0x31DC);
+        result = radarTransferMenuUpdate((u32 *)(work + 4), &equipmentChanged, work + 0x31DC);
         switch (result) {
         case 0:
             if (equipmentChanged != 0) {
@@ -275,7 +273,7 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
         }
         break;
     case 7:
-        result = radarPersonaMenuUpdate(work + 4, &personaChanged, work + 0x5A8C);
+        result = radarPersonaMenuUpdate((u32 *)(work + 4), &personaChanged, work + 0x5A8C);
         switch (result) {
         case 0:
             if (personaChanged != 0) {

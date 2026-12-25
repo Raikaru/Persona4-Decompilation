@@ -1,3 +1,4 @@
+#include "btl_shuffle_roll_chance_internal.h"
 #include "nm_message_current_apply_api.h"
 #include "g_data_internal.h"
 

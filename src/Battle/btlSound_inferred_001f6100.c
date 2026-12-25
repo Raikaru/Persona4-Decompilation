@@ -1,3 +1,5 @@
+#include "btl_sound_is_playback_active_internal.h"
+#include "btl_sound_clear_status_counters_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
 #include "dat_calc_status_without_down_internal.h"

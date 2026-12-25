@@ -1,3 +1,4 @@
+#include "btl_camera_create_pose_sequence_packet_internal.h"
 #include "btl_camera_clear_unit_framed_internal.h"
 #include "btl_unit_clear_flags_internal.h"
 #include "btl_unit_flags_internal.h"

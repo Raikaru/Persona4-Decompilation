@@ -1,3 +1,4 @@
+#include "radar_header_frame_api.h"
 #include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_entry_draw_api.h"
@@ -212,7 +213,7 @@ void cmpEquipBuildItemList(s16 *workArea) {
                 filter = (s32)type == datIdBand(i);
             }
             if (!filter) {
-                goto skip;
+                continue;
             }
         }
         value = found + (u8)datItemCount((s16)i);
@@ -223,8 +224,6 @@ void cmpEquipBuildItemList(s16 *workArea) {
         ((CmpEquipWork *)entry)->items[0].id = i;
         ((CmpEquipWork *)entry)->items[0].quantity = value;
         count++;
-    skip:
-        ;
     }
     ((CmpEquipWork *)workArea)->itemCount = count;
     if (count > 0x2FF) {
@@ -287,7 +286,6 @@ void cmpEquipMenuDraw(u8 *workArea)
 {
     CmpEquipWork *menu = (CmpEquipWork *)workArea;
     typedef FclVec2 Vec2f;
-    typedef union { Vec2f xy; s64 packed; } PackedVec2f;
     PackedVec2f drawPosition;
     extern void sdkRenderStateSetDefault(void);
 
@@ -301,7 +299,7 @@ void cmpEquipMenuDraw(u8 *workArea)
     extern void radarDrawPalettePair(u8 *workArea, s64 , s64 , u8);
     extern void radarDrawPaletteSet(u8 *workArea, s64 , s64 , u8);
     extern void radarDrawItemCard(u8 *workArea, s64 , u8, u8 *);
-    extern void radarDrawHeaderFrame(u8 *workArea, PackedVec2f , u8, u16);
+
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id, const char *str, s32 flags, s32 unused);
 
   s16 itemIndex;

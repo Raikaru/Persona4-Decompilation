@@ -376,14 +376,14 @@ u8 *sdkSpriteRequestLoad(const char *name)
         iGpffffbb18 = node;
     } else {
         last = iGpffffbb18;
-loop:
-    tail = (SdkSpritePack *)last;
-        if (((SdkSpritePack *)last)->next == NULL) {
-            tail->next = node;
-            ((SdkSpritePack *)node)->prev = last;
-        } else {
-            last = ((SdkSpritePack *)last)->next;
-            goto loop;
+        for (;;) {
+            tail = (SdkSpritePack *)last;
+            if (tail->next == NULL) {
+                tail->next = node;
+                ((SdkSpritePack *)node)->prev = last;
+                break;
+            }
+            last = tail->next;
         }
     }
     return node;
@@ -405,14 +405,14 @@ u8 *sdkSpriteAdoptBlob(u32 blobAddress)
         iGpffffbb18 = node;
     } else {
         last = iGpffffbb18;
-loop:
-    tail = (SdkSpritePack *)last;
-        if (((SdkSpritePack *)last)->next == NULL) {
-            tail->next = node;
-            ((SdkSpritePack *)node)->prev = last;
-        } else {
-            last = ((SdkSpritePack *)last)->next;
-            goto loop;
+        for (;;) {
+            tail = (SdkSpritePack *)last;
+            if (tail->next == NULL) {
+                tail->next = node;
+                ((SdkSpritePack *)node)->prev = last;
+                break;
+            }
+            last = tail->next;
         }
     }
     return node;
@@ -436,14 +436,14 @@ u8 *sdkSpriteCreateFromName(const char *name)
         iGpffffbb18 = node;
     } else {
         last = iGpffffbb18;
-loop:
-    tail = (SdkSpritePack *)last;
-        if (((SdkSpritePack *)last)->next == NULL) {
-            tail->next = node;
-            ((SdkSpritePack *)node)->prev = last;
-        } else {
-            last = ((SdkSpritePack *)last)->next;
-            goto loop;
+        for (;;) {
+            tail = (SdkSpritePack *)last;
+            if (tail->next == NULL) {
+                tail->next = node;
+                ((SdkSpritePack *)node)->prev = last;
+                break;
+            }
+            last = tail->next;
         }
     }
     return node;

@@ -1,3 +1,5 @@
+#include "btl_unit_save_reset_api.h"
+#include "btl_packet_step_side_internal.h"
 #include "btl_packet_find_uid_internal.h"
 #include "btl_uid_internal.h"
 #include "btl_packet_enqueue_internal.h"

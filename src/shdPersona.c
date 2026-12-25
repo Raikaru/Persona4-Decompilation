@@ -1,3 +1,4 @@
+#include "shd_colour_quad_api.h"
 #include "sdk_sprite_footer_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
@@ -213,7 +214,7 @@ s32 shdPersonaLoadModelStep(u8 *);
 void shdPersonaModelDestroy(u8 *);
 u8 *shdPersonaModelCreate(s32, s32, f32, s32, s32);
 void shdPersonaDispCtlSetDrawOffset(u8 *, Vec2f);
-void shdDrawColourQuad(f32, s32, f32, f32, f32, f32, f32, f32, s32, s32, s32);
+
 s32 RpSkyRenderStateSet(s32, void *);
 s32 shdPersonaSkillReplaceStep(u8 *);
 void shdPersonaSkillReplaceDestroy(u8 *);
@@ -2004,7 +2005,7 @@ void shdPersonaDrawPanels(u8 *task, u8 *argument)
                 sx = modelPosition.x;
                 t = 204.0f * (1.0f - phase);
                 packed = ((u8)t & 0xFF) | 0xFF8C3200;
-                shdDrawColourQuad(0.0f, packed, sx, sy, sx, sy, 512.0f, 512.0f, shdPersonaDispCtlGetLoadedValue(model), 0, 1);
+                shdDrawColourQuad(0.0f, packed, sx, sy, sx, sy, 512.0f, 512.0f, (u8 *)shdPersonaDispCtlGetLoadedValue(model), 0, 1);
                 RpSkyRenderStateSet(3, (void *)0x717FB);
                 RpSkyRenderStateSet(2, (void *)0x44);
             }
@@ -3888,7 +3889,7 @@ void shdPersonaDrawSmoothBar(u8 *task)
                       MEMBER(f32, work, ShdPersonaModelWork, committed.x) + ((ShdPersonaModelWork *)work)->offset.x,
                       MEMBER(f32, work, ShdPersonaModelWork, committed.y) + ((ShdPersonaModelWork *)work)->offset.y,
                       ((ShdPersonaModelWork *)work)->current.x, ((ShdPersonaModelWork *)work)->current.y,
-                      512.0f, 512.0f, ((ShdPersonaModelWork *)work)->loaded, 1, 0);
+                      512.0f, 512.0f, (u8 *)((ShdPersonaModelWork *)work)->loaded, 1, 0);
         RpSkyRenderStateSet(3, (void *)0x717FB);
         RpSkyRenderStateSet(2, (void *)0x44);
     }

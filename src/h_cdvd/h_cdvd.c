@@ -506,17 +506,11 @@ s32 H_Cdvd_StreamAttachCacheEntry(void* unused, void* slotData, uintptr_t pathOr
 // FUN_00455520
 u32 H_Cdvd_StreamReadChunk(void* slotData, void* dst, u32 size)
 {
-    struct HCdvdStreamData
-    {
-        u8 reserved[0x88];
-        u8* fileMemory;
-        s32 fileSize;
-        s32 fileOffset;
-    } *data;
+    HCdvdStreamData *data;
     u32 available;
     u32 amount;
 
-    data = (struct HCdvdStreamData*)((u8*)slotData + 0x70);
+    data = (HCdvdStreamData*)((u8*)slotData + H_CDVD_STREAM_PAYLOAD_OFFSET);
     if (data->fileSize > data->fileOffset)
     {
         goto read_file;

@@ -1,3 +1,12 @@
+#include "btl_target_create_target_packet_internal.h"
+#include "btl_sound_create_skill_sepacket_internal.h"
+#include "btl_shuffle_create_internal.h"
+#include "btl_main_create_tint_packet_internal.h"
+#include "btl_main_create_fade_packet_internal.h"
+#include "btl_main_create_color_lerp_packet_internal.h"
+#include "btl_main_create_color_fade_packet_internal.h"
+#include "btl_fade_start_internal.h"
+#include "btl_create_timing_packet_internal.h"
 #include "btl_action_get_queue_entry_internal.h"
 #include "btl_formation_alloc_work_internal.h"
 #include "btl_encounter_start_internal.h"
@@ -76,7 +85,6 @@ typedef struct DatUnit DatUnit;
 typedef struct BtlAction BtlAction;
 extern void (*D_00887300[])();
 extern s32 btlShuffleSelectMember(u8 *, s16, s32);
-extern s32 btlShuffleCreate(s32, u8 *);
 extern void btlShuffleCancel(s32);
 extern void memset(void *dst, s32 value, s32 size);
 extern s32 iGpffffb3ac;
@@ -85,19 +93,13 @@ extern void btlMainLoadBattleFieldScene();
 extern void btlUnitRecordCommitPending(void);
 extern s32 fadeBeginReturnTransition(s32, s32);
 extern BtlPacket *btlFormationCreateNamedPacket(u32, const char *, u16);
-extern u8 *btlSoundCreateSkillSEPacket(s32, s32);
-extern u8 *btlMainCreateColorLerpPacket(s32, s32, s32);
 extern BtlPacket *btlMainCreateColorWorkPacket(s32 lightColor, s32 ambientColor, s32 fogColor, u32 duration, u16 flags);
-extern u8 *btlMainCreateTintPacket(s32, s32);
 extern void btlTargetClearResultBuffer(u8 *);
 extern u8 *btlPacketCreateHpRatio(u8 *);
 extern BtlPacket *btlUnitCreateAnimPacket(BtlUnit *unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
 extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
 extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
-extern u8 *btlCreateTimingPacket(s32);
-extern u8 *btlMainCreateFadePacket(s32, s32);
-extern u8 *btlMainCreateColorFadePacket(s32);
 extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
 extern s32 btlMainSkillColorDefault(s32);
 extern s32 btlMainSkillTintDefault(s32);
@@ -130,12 +132,10 @@ extern s32 btlEncounterIsBoss(void);
 extern void btlEncounterInitGlobals(void);
 extern s32 btlStatusWindowShowSlot4(u8 *);
 extern u32 btlCountUnitRecords(void);
-extern BtlPacket *btlTargetCreateTargetPacket(u32, u16, u32, u32, u32);
 extern void btlUnitShowModel(u8 *);
 extern void btlUnitHideModel(u8 *);
 extern s32 btlCurrentUnitId(void);
 extern void loadingSpinnerRequestHide(void);
-extern void btlFadeStart(s32);
 extern s32 btlStatusWindowShowSlot0(u8 *);
 extern s32 btlBossIsAllowedAction(void);
 extern s32 btlTaskSlotLinkedSlot4(void);
@@ -571,7 +571,6 @@ void btlMainContinuousInit(void)
 /* Wait for enemy actions to finish before selecting and preparing the next encounter wave. */
 s32 btlMainContinuousUpdate(void)
 {
-    extern u8 *btlTargetCreateTargetPacket(u8 *, s32, s32, s32, s32);
     extern void btlDamageSetSource(u8 *, s32);
     extern void btlSelectionClearTargetFlag(s32);
     extern void btlEncounterEntryClearRetracted(s32 task);
@@ -614,8 +613,8 @@ first_check:
     *(s32 *)&((BtlBattleState *)work)->flags &= 0xFFFEFFFF;
     btlSelectionClearTargetFlag(((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask);
     btlPacketEnqueue(
-        (u8 *)btlTargetCreateTargetPacket(((BtlBattleState *)(u8 *)iGpffffb3ac)->selectedAction,
-                            0x1F, 0, 0, 0),
+        (u8 *)(u8 *)(btlTargetCreateTargetPacket((u32)(((BtlBattleState *)(u8 *)iGpffffb3ac)->selectedAction),
+                            (u16)(0x1F), 0, 0, 0)),
         1);
     next = ((BtlBattleState *)(u8 *)iGpffffb3ac)->actions;
     goto second_check;
@@ -1334,7 +1333,7 @@ void btlMainStartInit(void)
     default:
         break;
     }
-    btlFadeStart(3);
+    btlFadeStart((u16)(3));
     if (btlStatusWindowShowSlot0((u8 *)*(s32 *)&((BtlBattleState *)D_0076449C)->selectedAction) == 0) {
         goto done;
     }
@@ -1506,7 +1505,7 @@ s32 btlMainActionUpdate(void)
                 btlEncounterStart((s32)(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask));
             }
             ((BtlBattleState *)(u8 *)iGpffffb3ac)->shuffleTask =
-                btlShuffleCreate(((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinTaskParent, (u8 *)iGpffffb3ac + 0xCAC);
+                btlShuffleCreate(((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinTaskParent, (u16 *)((u8 *)iGpffffb3ac + 0xCAC));
             btlShuffleCancel(((BtlBattleState *)(u8 *)iGpffffb3ac)->shuffleTask);
             state = *(u16 *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->endState;
             if (state == 1) {
@@ -1596,13 +1595,13 @@ void btlMainRevivalInit(void)
     packet = (u8 *)btlFormationCreateNamedPacket(form, formation, 0);
     *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)action;
     btlPacketEnqueue(packet, 1);
-    sePacket = btlSoundCreateSkillSEPacket(0x13D, 0);
+    sePacket = (u8 *)(btlSoundCreateSkillSEPacket((u16)(0x13D), (u16)(0)));
     *sePacket = 4;
     *(s64 *)&((BtlPacket *)sePacket)->dependencyUID = *(s64 *)&((BtlPacket *)packet)->uid;
     *(s64 *)&((BtlPacket *)sePacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(sePacket, 1);
     btlMainSkillColorPairDefaults(0x13D, &camA, &camB);
-    next = btlMainCreateColorLerpPacket(camA, camB, 0x10);
+    next = (u8 *)(btlMainCreateColorLerpPacket(camA, camB, 0x10));
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
     id = btlMainSkillColorDefault(0x13D);
@@ -1610,7 +1609,7 @@ void btlMainRevivalInit(void)
     next = (u8 *)btlMainCreateColorWorkPacket(id, camA, camB, 0x10, 0);
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
-    next = btlMainCreateTintPacket(btlMainSkillTintDefault(0x13D), 0x10);
+    next = (u8 *)(btlMainCreateTintPacket(btlMainSkillTintDefault(0x13D), 0x10));
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
     target = *(u32 *)&((BtlAction *)action)->unit;
@@ -1681,17 +1680,17 @@ void btlMainRevivalInit(void)
         next[0x47] &= 0xDF;
         btlPacketEnqueue(next, 3);
     }
-    next = btlCreateTimingPacket(0x10);
+    next = (u8 *)(btlCreateTimingPacket(0x10));
     *next = 4;
     *(s64 *)&((BtlPacket *)next)->dependencyUID = last;
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
-    next = btlMainCreateFadePacket(0x10, 0);
+    next = (u8 *)(btlMainCreateFadePacket(0x10, (s16)(0)));
     *next = 4;
     *(s64 *)&((BtlPacket *)next)->dependencyUID = last;
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
-    next = btlMainCreateColorFadePacket(0x10);
+    next = (u8 *)(btlMainCreateColorFadePacket(0x10));
     *next = 4;
     *(s64 *)&((BtlPacket *)next)->dependencyUID = last;
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;

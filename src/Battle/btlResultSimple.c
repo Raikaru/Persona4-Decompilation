@@ -1,3 +1,4 @@
+#include "btl_result_simple_set_done_flag_internal.h"
 #include "dat_entry_draw_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"

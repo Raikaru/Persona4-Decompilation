@@ -1,3 +1,6 @@
+#include "btl_formation_get_index_internal.h"
+#include "btl_formation_copy_record_internal.h"
+#include "btl_effect_alloc_entry_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_ui_callback_api.h"
 #include "btl_formation_copy_default_internal.h"
@@ -46,7 +49,6 @@ extern u32 btlFormationUpdateMovement(u16 *options);
 extern u32 btlFormationUpdateDeadPosition(u16 *flags);
 extern u32 btlFormationAdvanceSlot(u8 **actionWork);
 extern u32 btlFormationApplyDefaultPose(void);
-extern u32 btlEffectAllocEntry(u32 pool);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u8 D_00609498[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -98,7 +100,6 @@ extern void (*DAT_008873EC[])(void *);
 extern u64 memcpy();
 
 
-extern void btlFormationCopyRecord(int destination, u32 source);
 
 
 // Counterpart of P3 global fGpffff8398.
@@ -1400,7 +1401,7 @@ void btlFormationRefresh(u32 *work)
         work[5] = ((BtlFormationUnitResources *)((BtlUnit *)work[2])->unk_a04)->effectKey;
         break;
     }
-    work[4] = btlEffectAllocEntry(work[5]);
+    work[4] = (u32)(btlEffectAllocEntry(work[5]));
 }
 /* Advance effect timing by two and create the runtime formation entry before fading it out. */
 // FUN_001D6010
@@ -1539,8 +1540,9 @@ void btlFormationFormatName(u32 value, char *destination)
 
 /* Forward three stored arguments to the formation helper, then complete the packet. */
 // FUN_001D7BB0
-u32 btlFormationDispatchArgs(u32* args)
+u32 btlFormationDispatchArgs(void *workData)
 {
+    u32 *args = (u32 *)workData;
     mdlSetFileStateTriple(args[0], args[1], args[2]);
     return 1;
 }

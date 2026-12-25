@@ -1,3 +1,4 @@
+#include "eff_geometry_multipart_internal.h"
 #include "tn_texture_internal.h"
 #include "rw_matrix_multiply_api.h"
 #include "sdk_ot_append_api.h"
@@ -95,20 +96,7 @@ struct RpGeometry {
  * material pointer per part. Triangle records have three 16-bit indices plus
  * the material slot at the eight-byte stride. */
 
-typedef struct EffGeometryMultiPart {
-    EffGeometryBlock base;
-    union {
-        s16 signedHalf[2];
-    } partCount; /* +0x48 */
-    union {
-        s16 signedHalf[2];
-        u8 byte[4];
-    } totalTriangles; /* +0x4C */
-    union {
-        u8 byte[4];
-    } unk50; /* +0x50 */
-    s32 materials; /* +0x54 */
-} EffGeometryMultiPart;
+
 
 typedef struct EffGeometryIndices {
     union {
@@ -652,7 +640,7 @@ u8 *GeometryCreateMultiPart(s32 partCount, s32 verticesPerPart, s32 trianglesPer
             (s16)(s32)((u32)(verticesPerPart & 0xFFFF) * (partCount & 0xFFFF));
         ((EffGeometryMultiPart *)effect)->totalTriangles.signedHalf[0] =
             (s16)(s32)((u32)(trianglesPerPart & 0xFFFF) * (s32)count);
-        ((EffGeometryMultiPart *)effect)->materials = (s32)materials;
+        ((EffGeometryMultiPart *)effect)->materialAddress = (s32)materials;
         ((EffGeometryMultiPart *)effect)->unk50.byte[1] = ((EffGeometryMultiPart *)effect)->unk50.byte[0] =
             ((EffGeometryMultiPart *)effect)->totalTriangles.byte[3] = ((EffGeometryMultiPart *)effect)->totalTriangles.byte[2] = 0xFF;
         memset(effect + MEMBER_OFFSET(EffGeometryBlock, nodeNext), 0, sizeof(EffGeometryBlock) - MEMBER_OFFSET(EffGeometryBlock, nodeNext));
@@ -694,7 +682,7 @@ u8 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 trianglesP
     block = (u8 *)GeometryCreateMultiPart(partCount, (rows * columns) & 0xFFFF, (rows * triangles) & 0xFFFF, flags);
     result = block;
     geometry = ((EffGeometryAtomic *)((EffGeometryBlock *)block)->atomicData.bytes)->geometry;
-    materials = ((EffGeometryMultiPart *)block)->materials;
+    materials = ((EffGeometryMultiPart *)block)->materialAddress;
     triangle = ((RpGeometry *)geometry)->triangles;
     vertexOffset = 0;
     partIndex = 0;
@@ -756,7 +744,7 @@ u8 *GeometryCreateStripGridMultiPart(s32 partCount, s32 rowCount, s32 indices, s
                                    flags);
     result = block;
     geometry = ((EffGeometryAtomic *)((EffGeometryBlock *)block)->atomicData.bytes)->geometry;
-    materials = ((EffGeometryMultiPart *)block)->materials;
+    materials = ((EffGeometryMultiPart *)block)->materialAddress;
     triangle = ((RpGeometry *)geometry)->triangles;
     vertexOffset = 0;
     partIndex = 0;

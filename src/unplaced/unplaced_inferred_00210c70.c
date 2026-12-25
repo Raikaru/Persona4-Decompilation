@@ -1,3 +1,7 @@
+#include "btl_portrait_draw_roster_internal.h"
+#include "btl_panel_start_ring_effect_internal.h"
+#include "btl_panel_start_pulse_effect_internal.h"
+#include "btl_damage_draw_bad_status_internal.h"
 #include "btl_ui_callback_api.h"
 #include "btl_entry_list_prune_internal.h"
 #include "btl_encounter_update_entries_internal.h"

@@ -1,3 +1,4 @@
+#include "btl_camera_select_mode_internal.h"
 #include "btl_camera_frame_flagged_internal.h"
 #include "btl_camera_frame_random_orbit_internal.h"
 #include "btl_action_target_class_internal.h"

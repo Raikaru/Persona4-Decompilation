@@ -1,3 +1,4 @@
+#include "btl_boss_remap_skill_pair_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_effect_internal.h"
@@ -80,7 +81,6 @@ extern u8 D_005F6D10[];
 extern u8 D_005F6010[];
 extern u8 D_005F6020[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern s32 btlBossRemapSkillPair();
 extern void btlUnitModelLoadPacketInit(u8 *packetData);
 extern s32 btlUnitModelMotionPacketUpdate();
 extern void btlUnitReleaseModel(u8 *unit);
@@ -116,7 +116,7 @@ u8 *btlUnitCreateModelLoadPacket(u8 *unit, u16 modelId, s16 motion)
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((BtlUnitModelLoadPacket *)work)->unit = unit;
     ((BtlUnitModelLoadPacket *)work)->motion = motion;
-    if (btlBossRemapSkillPair(unit, (s16 *)(work + 4), (s16 *)(work + 6)) == 0) {
+    if ((s32)(btlBossRemapSkillPair((u8 *)(unit), (u16 *)((s16 *)(work + 4)), (u16 *)((s16 *)(work + 6)))) == 0) {
         ((BtlUnitModelLoadPacket *)work)->genus = ((BtlUnit *)unit)->genus + 1;
         ((BtlUnitModelLoadPacket *)work)->modelId = modelId;
     }

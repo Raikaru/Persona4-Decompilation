@@ -131,11 +131,15 @@ extern char D_0063BBF0[];
 extern char D_0063BB40[];
 extern char D_0063BB80[];
 
-  typedef struct GslListNode {
-    int data[6];
-    struct GslListNode *prev;
-    struct GslListNode *next;
-  } GslListNode;
+/* frFontInitSlotGrid allocates one 0x20-byte entry per raster slot.
+ * Slot zero is the free-list sentinel; the coordinates use 1/16-pixel units. */
+typedef struct FrFontGridSlot {
+    s32 index;
+    s32 left, top, right, bottom;
+    s32 auxWord;
+    struct FrFontGridSlot *prev;
+    struct FrFontGridSlot *next;
+} FrFontGridSlot;
 /* Pointer-shaped views for measured list walks. The owner records are
  * FrFontGlyphData and FrFontTextRun; keep their integer EE links unchanged. */
 typedef struct FrFontGlyph {
@@ -216,7 +220,7 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
     s32 x;
     s32 y;
     s32 index;
-    GslListNode *node;
+    FrFontGridSlot *node;
     void *(**alloc)(u32, u32);
     s32 scaledWidth, scaledHeight, rowY;
     void **tab;
@@ -230,7 +234,7 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
     DAT_00881524_abs[0] = columns * rows;
     chkmemAllocSiteTag(D_0063BAE8, 0x18C);
     alloc = jtbl_008873E8;
-    (*(s32 *)DAT_0088152C_abs) = DAT_00881510_abs[0] = (u32)alloc[0]((*(s32 *)DAT_00881528_abs) * 32, 0x40000);
+    (*(s32 *)DAT_0088152C_abs) = DAT_00881510_abs[0] = (u32)alloc[0]((*(s32 *)DAT_00881528_abs) * sizeof(FrFontGridSlot), 0x40000);
     if ((*(s32 *)DAT_0088152C_abs) == 0)
         kAssertFail(D_0063BAE8, 0x18E);
     if (auxSize != 0) {
@@ -240,16 +244,16 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
             kAssertFail(D_0063BAE8, 0x194);
     }
     for (i = 0; i < (u32)((*(s32 *)DAT_00881528_abs) - 1); i++) {
-        GslListNode *base = (GslListNode *)(*(s32 *)DAT_0088152C_abs);
+        FrFontGridSlot *base = (FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs);
         base[i].next = &base[i + 1];
     }
-    node = (GslListNode *)(*(s32 *)DAT_0088152C_abs);
+    node = (FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs);
     (i + node)->next = node;
     for (j = (*(s32 *)DAT_00881528_abs) - 1; j > 0; j--) {
-        GslListNode *base = (GslListNode *)(*(s32 *)DAT_0088152C_abs);
+        FrFontGridSlot *base = (FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs);
         base[j].prev = &base[j - 1];
     }
-    ((GslListNode *)(*(s32 *)DAT_0088152C_abs))->prev = &((GslListNode *)(*(s32 *)DAT_0088152C_abs))[(*(s32 *)DAT_00881528_abs) - 1];
+    ((FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs))->prev = &((FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs))[(*(s32 *)DAT_00881528_abs) - 1];
     index = 0;
     y = 0;
     scaledWidth = width * 16;
@@ -258,7 +262,7 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
         x = 0;
         rowY = y * height * 16;
         for (; x < columns; x++) {
-            node = &((GslListNode *)(*(s32 *)DAT_0088152C_abs))[index];
+            node = &((FrFontGridSlot *)(*(s32 *)DAT_0088152C_abs))[index];
             if (node == 0) {
                 if ((*(s32 *)DAT_0088152C_abs) != 0) {
                     tab = (void **)DAT_008873ec_abs;
@@ -268,15 +272,15 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
                 }
                 return 0;
             }
-            node->data[0] = index;
-            node->data[1] = x * width * 16;
-            node->data[2] = rowY;
-            node->data[3] = node->data[1] + scaledWidth;
-            node->data[4] = node->data[2] + scaledHeight;
+            node->index = index;
+            node->left = x * width * 16;
+            node->top = rowY;
+            node->right = node->left + scaledWidth;
+            node->bottom = node->top + scaledHeight;
             if (aux != 0)
-                node->data[5] = (u32)(aux + index * auxSize);
+                node->auxWord = (u32)(aux + index * auxSize);
             else
-                node->data[5] = 0;
+                node->auxWord = 0;
             index++;
         }
     }
@@ -289,15 +293,15 @@ s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows, s32 width, s32 height,
 // FUN_00271310
 s32 frFontFreeListInsert(u8 *freeNode)
 {
-  GslListNode *node = (GslListNode *)freeNode;
-  GslListNode *head;
-  GslListNode *next;
+  FrFontGridSlot *node = (FrFontGridSlot *)freeNode;
+  FrFontGridSlot *head;
+  FrFontGridSlot *next;
   s32 count;
 
   if (node == 0) {
     kAssertFail(D_0063BAE8, 0x1E9);
   }
-  head = (GslListNode *)DAT_0088152C_abs[0];
+  head = (FrFontGridSlot *)DAT_0088152C_abs[0];
   next = head->next;
   node->prev = head;
   node->next = next;
@@ -804,18 +808,18 @@ u8 *frFontAcquireGlyph(u8 *glyph, u32 glyphIndex)
     }
     frFontGetSlotHeaderValue(((FrFontGlyphData *)glyph)->slot);
     frFontGetSlotHeaderAuxValue(glyph[MEMBER_OFFSET(FrFontGlyphData, slot)]);
-    freeSlot = (u8 *)(u32)((GslListNode *)DAT_0088152C_abs[0])->next;
-    if ((s32)((GslListNode *)freeSlot)->data[0] == 0) {
+    freeSlot = (u8 *)(u32)((FrFontGridSlot *)DAT_0088152C_abs[0])->next;
+    if ((s32)((FrFontGridSlot *)freeSlot)->index == 0) {
         freeSlot = NULL;
     } else {
-        ((GslListNode *)((GslListNode *)freeSlot)->prev)->next = (GslListNode *)(u32)((GslListNode *)freeSlot)->next;
-        ((GslListNode *)((GslListNode *)freeSlot)->next)->prev = (GslListNode *)(u32)((GslListNode *)freeSlot)->prev;
+        ((FrFontGridSlot *)((FrFontGridSlot *)freeSlot)->prev)->next = (FrFontGridSlot *)(u32)((FrFontGridSlot *)freeSlot)->next;
+        ((FrFontGridSlot *)((FrFontGridSlot *)freeSlot)->next)->prev = (FrFontGridSlot *)(u32)((FrFontGridSlot *)freeSlot)->prev;
         DAT_00881528_abs[0] -= 1;
     }
     if (freeSlot == NULL) {
         kAssertFailAt(D_0063BC20, D_0063BAE8, 0x508);
     }
-    raster = (u8 *)(u32)((GslListNode *)freeSlot)->data[5];
+    raster = (u8 *)(u32)((FrFontGridSlot *)freeSlot)->auxWord;
     if (raster == NULL) {
         kAssertFail(D_0063BAE8, 0x50D);
     }

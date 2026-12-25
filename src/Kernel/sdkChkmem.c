@@ -48,7 +48,7 @@ extern char D_007104F0[];
 
 extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 extern s32 func_0042ba20(void);
-extern void func_0042ba70(void);
+extern s32 func_0042ba70(void);
 extern void memcpy(void *dst, void *src, s32 size);
 extern void func_0043ed08(void *ptr);
 extern s32 chkmemRegisterBlock(s32 blockAddress, s32 size, u16 alignment, s16 flags);

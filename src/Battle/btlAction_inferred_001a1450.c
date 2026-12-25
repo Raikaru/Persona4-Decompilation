@@ -1,3 +1,7 @@
+#include "btl_unit_create_show_packet_internal.h"
+#include "btl_unit_create_hide_packet_internal.h"
+#include "btl_panel_init_internal.h"
+#include "btl_aicommand_pick_ai_target_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "btl_effect_nearest_target_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
@@ -121,7 +125,6 @@ void btlTargetResetCommandRecord(u8 *record);
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
 
 
-void btlAICommandPickAiTarget(void *action, s32 value);
 BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
 s64 btlPacketEnqueue(u8 *context, u32 value);
 
@@ -145,8 +148,6 @@ extern void btlMessageSetPendingValue(u8 *task, s32 value);
 extern void btlMessageSetDone(s32 task);
 extern void btlMessageSetHidden(s32 task);
 extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *unit, u32 targetColor, s16 startFrame, s16 duration, u8 mode, u8 flags);
-extern u8 *btlUnitCreateShowPacket(u8 *unit);
-extern u8 *btlUnitCreateHidePacket(u8 *unit);
 extern u16 btlSelectionGetTargetMark(s32 task);
 extern void btlSelectionResetUnitFlags(s32 task);
 extern u32 btlSelectionGetFormationEntryAlt(s32 task);
@@ -318,7 +319,6 @@ void btlActionCommandInit(s64 *action)
 
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 
-    extern void btlPanelInit(s32 unused, u8 *actionAddress);
     extern void btlEncounterEntrySetEmphasis(s32 task);
 
     if ((((BtlBattleState *)iGpffffb3ac)->flags & 0x1000) &&
@@ -398,7 +398,7 @@ loop_19_test:
     btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
     actionTypeAfter = actionLayout->oldState;
     if ((actionTypeAfter != 0x25) && (actionTypeAfter != 6) && (actionTypeAfter != 5)) {
-        btlPanelInit(((BtlBattleState *)iGpffffb3ac)->uiTask, (u8 *)action);
+        btlPanelInit(((BtlBattleState *)iGpffffb3ac)->uiTask, (s32)((u8 *)action));
         btlEncounterEntrySetEmphasis(((BtlBattleState *)iGpffffb3ac)->uiTask);
     }
     btlUnitRequestLookAtOthers((u8 *)action);
@@ -828,7 +828,7 @@ void btlActionAnalyzeUpdate(u8 *action)
             u8 *packet;
             if (((BtlAction *)iter)->unk_1a & 1) {
                 if (action == iter || !(((BtlAction *)iter)->unk_1a & 8)) {
-                    packet = btlUnitCreateHidePacket((u8*)((BtlAction *)iter)->unit);
+                    packet = (u8 *)(btlUnitCreateHidePacket((struct BtlUnit *)((u8*)((BtlAction *)iter)->unit)));
                 } else {
                     packet = (u8 *)btlUnitCreateColorPacket((BtlUnit *)((BtlAction *)iter)->unit, 0xFFFFFF, 8, 0, 4, 0);
                 }
@@ -959,7 +959,7 @@ void btlActionAnalyzeUpdate(u8 *action)
         while (iter != NULL) {
             if ((((BtlAction *)iter)->unk_1a & 1) && !(((BtlAction *)iter)->unk_1a & 0x400)) {
                 if (action == iter) {
-                    packet = btlUnitCreateShowPacket((u8*)((BtlAction *)iter)->unit);
+                    packet = (u8 *)(btlUnitCreateShowPacket((struct BtlUnit *)((u8*)((BtlAction *)iter)->unit)));
                 } else {
                     packet = (u8 *)btlUnitCreateColorPacket((BtlUnit *)((BtlAction *)iter)->unit, (u32)-1, 0, 0, 3, 0);
                 }
@@ -5743,7 +5743,7 @@ void btlActionAssistInit(BtlAction *action) {
 
     btlActionFinishPresentation(action);
     btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
-    btlAICommandPickAiTarget(action, 0);
+    btlAICommandPickAiTarget((u8 *)(action), 0);
     btlActionFinishPresentation(action);
     resetPacket = (u8 *)btlFormationCreateSlotPacket(3, 0xFFF);
     ((BtlPacket *)resetPacket)->actionUID = *(s64 *)action;

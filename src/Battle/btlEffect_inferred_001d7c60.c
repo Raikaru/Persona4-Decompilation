@@ -1,3 +1,4 @@
+#include "btl_target_angle_between_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "btl_effect_genus_mask_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -200,7 +201,6 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     BtlTargetSelection *targetSelection = (BtlTargetSelection *)(selection);
     extern void func_003e42a0(f32 *dst, f32 *src, u8 *cam);
     extern f32 func_003e41e0(f32 *out, f32 *in);
-    extern f32 btlTargetAngleBetween(f32 *first, f32 *second, f32 *point, f32 *projection);
     extern u16 D_008C027A[];
     extern u16 D_008C0276[];
     extern u8 D_00881430[];
@@ -369,7 +369,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(ud), (struct RwV3d *)(POS));
             CURXZ[0] = POS[0];
             CURXZ[1] = POS[2];
-            dist = btlTargetAngleBetween(BASEXZ, CENTERXZ, CURXZ, OUTXZ);
+            dist = btlTargetAngleBetween((u8 *)(BASEXZ), (u8 *)(CENTERXZ), (u8 *)(CURXZ), (u8 *)(OUTXZ));
             DELTA[0] = CURXZ[0] - OUTXZ[0];
             DELTA[1] = CURXZ[1] - OUTXZ[1];
             func_003e41e0(DELTA, DELTA);

@@ -1,3 +1,4 @@
+#include "nline_table_layout_internal.h"
 #include "nline_draw_set_api.h"
 #include "runtime_debug_site_internal.h"
 #include "nline_control_internal.h"
@@ -14,19 +15,6 @@ typedef FclVec2 Vec2f;
 
 /* Compact defaults use 0x14-byte rows; each set has twenty 0x30-byte animation rows; live records
  * are 0x54 bytes with float slots also written as words. */
-typedef union NLineValue { f32 value; s32 bits; u32 unsignedBits; } NLineValue;
-typedef struct NLineRecord {
-    NLineValue targetX, targetY;
-    NLineValue x, y;
-    NLineValue deltaX, deltaY;
-    NLineValue startX, startY;
-    NLineValue targetAlpha, alpha, deltaAlpha, startAlpha;
-    NLineValue targetExtent, extent, deltaExtent, startExtent, midExtent;
-    s32 midpointReached;
-    s16 colorIndex;
-    u8 pad4A[2];
-    NLineValue startFrame, endFrame;
-} NLineRecord;
 typedef struct NLineDefault {
     f32 x, y;
     s16 colorIndex;
@@ -55,39 +43,7 @@ typedef struct NLineSet {
 /* D_007523C4/C8/CA/CC/CE are interior aliases; subtract the member offset at those casts to recover
  * the set base. */
 
-/* Vertex buffers are byte-addressed because nLineSetLayer owns their 0x40-byte native layout. */
-typedef struct NLineBatch {
-    u8 frameVertices[0x100];
-    u8 triangleVertices[0x100];
-    u8 effectVertices[0x100];
-    s32 triangleEnabled;
-    u8 alpha;
-    u8 pad305;
-    s16 effect;
-    s16 style;
-    s16 hiddenLayer;
-    Vec2f origin;
-    u8 pad314[0xC];
-    u8 decorationVertices[0xCC0];
-    s16 vertexCount;
-    u8 padFE2[0xE];
-} NLineBatch;
-typedef struct NLineTable {
-    NLineRecord records[20];
-    NLineBatch batch;
-    s32 setIndex;
-    s16 elapsed;
-    u8 pad1686[2];
-    f32 duration;
-    f32 unk168C;
-    s32 immediate;
-    s32 active;
-    u8 pad1698[8];
-} NLineTable;
-typedef char NLineRecordSize[sizeof(NLineRecord) == 0x54 ? 1 : -1];
 typedef char NLineAnimationSize[sizeof(NLineAnimation) == 0x30 ? 1 : -1];
-typedef char NLineTableSize[sizeof(NLineTable) == 0x16A0 ? 1 : -1];
-
 
 extern s32 (*D_00887310[])(s32, void *, s32);
 extern s32 D_00882FC0[];
@@ -484,7 +440,7 @@ void nLineSetActive(s32 active) {
  * invariant hoisting. */
 #pragma opt_loop_invariants on
 void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset) {
-    u8 table[0x16A0];
+    u8 table[sizeof(NLineTable)];
     s32 opacity;
     f32 originY;
     f32 originX;
@@ -501,7 +457,7 @@ void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset) {
     opacity = alpha;
     srcBase = (f32 *)(D_00749CC0 + setIndex * 0x3C0);
     D_0088467C[0] = depthOffset;
-    memset(table, 0, 0x16A0);
+    memset(table, 0, sizeof(NLineTable));
     if ((setIndex <= 0) || (setIndex >= 0x24)) {
         kAssertFail(&iGpffffa950, 0x2B8);
     }
@@ -1133,10 +1089,10 @@ void nLineDrawScaledFrame(NLineTable *table, f32 durationScale, s32 entering) {
     reciprocal = 1.0f / ((MdlEffectCamera *)(u32)kwlnGetCamera())->nearPlane;
     nLineSetLayer(table->batch.frameVertices, left, top, depth, reciprocal, 255, 233, 44, 255);
     bottom = operandOrderAddFloat(top, height);
-    nLineSetLayer(table->batch.frameVertices + 0x40, left, bottom, depth, reciprocal, 255, 233, 44, 255);
+    nLineSetLayer(table->batch.frameVertices + sizeof(NLineVertex), left, bottom, depth, reciprocal, 255, 233, 44, 255);
     right = operandOrderAddFloat(left, width);
-    nLineSetLayer(table->batch.frameVertices + 0x80, right, bottom, depth, reciprocal, 255, 233, 44, 255);
-    nLineSetLayer(table->batch.frameVertices + 0xC0, right, top, depth, reciprocal, 255, 233, 44, 255);
+    nLineSetLayer(table->batch.frameVertices + 2 * sizeof(NLineVertex), right, bottom, depth, reciprocal, 255, 233, 44, 255);
+    nLineSetLayer(table->batch.frameVertices + 3 * sizeof(NLineVertex), right, top, depth, reciprocal, 255, 233, 44, 255);
     table->batch.vertexCount = nLineBuildDecoration((u8 *)table, insetX + table->batch.origin.x, insetY + table->batch.origin.y, width, height);
     nLineDrawLayers((u8 *)table, 0.0f, 0.0f, amount);
 }

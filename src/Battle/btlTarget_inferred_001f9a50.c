@@ -1,3 +1,4 @@
+#include "btl_voice_play_id_cue_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "member_access.h"
 #include "btl_voice_internal.h"

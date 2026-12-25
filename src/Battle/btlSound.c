@@ -1,3 +1,5 @@
+#include "btl_sound_create_stream_packet_internal.h"
+#include "btl_sound_create_skill_sepacket_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_status_window_api.h"
 #include "dat_calc_skill_effect_flags_internal.h"

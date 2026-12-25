@@ -1,3 +1,4 @@
+#include "btl_action_run_target_callback_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "dat_calc_low_hp_internal.h"
@@ -51,7 +52,6 @@ extern u8 *iGpffffb3c4;
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
 
-extern s32 btlActionRunTargetCallback(s32 context, u16 argument, s32 option, s32 extra, s32 argumentMode);
 extern void btlSoundCancelPlayback();
 extern void btlActionStepMessagePhase();
 extern void (*jtbl_008873EC[])(void *ptr);
