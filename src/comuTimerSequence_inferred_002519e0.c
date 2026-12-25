@@ -1,3 +1,4 @@
+#include "dat_portrait_task_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
@@ -22,8 +23,6 @@ extern s32 iGpffffb480;
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 sdkSpritePackCreate(u8 *descriptor);
 extern s32 shdSpriteEnsureLoaded(s32 pack);
-extern s32 datPortraitTaskCreate(s32 parentAddress, s64 portraitId, s32 flags);
-extern s32 datPortraitIsLoaded(s32 task);
 extern void cmmRankUpSetEntryHold(s32 taskHandle, s32 hold);
 extern void cmmRankUpCopyState(s32 taskHandle, s32 kind, s32 stateIndex);
 extern u8 D_00635BF0[];
@@ -46,8 +45,8 @@ s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes) {
     case 0:
         work[4] = sdkSpritePackCreate(D_00635BF0);
         work[0] = 2;
-        work[5] = datPortraitTaskCreate(taskHandle, cmmCommunityArcana((u16)work[1]), 0);
-        work[6] = datPortraitTaskCreate(taskHandle, -1, 0);
+        work[5] = (s32)datPortraitTaskCreate(taskHandle, cmmCommunityArcana((u16)work[1]), 0);
+        work[6] = (s32)datPortraitTaskCreate(taskHandle, -1, 0);
         work[7] = cmmRankUpCreate(taskHandle, work);
         goto block_15;
     case 1:
@@ -56,10 +55,10 @@ s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes) {
         if (shdSpriteEnsureLoaded(work[4]) == 0) {
             goto block_15;
         }
-        if (datPortraitIsLoaded(work[5]) == 0) {
+        if (datPortraitIsLoaded((u8 *)work[5]) == 0) {
             goto block_15;
         }
-        if (datPortraitIsLoaded(work[6]) == 0) {
+        if (datPortraitIsLoaded((u8 *)work[6]) == 0) {
             goto block_15;
         }
         work[0] = 3;

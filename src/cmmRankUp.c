@@ -1,3 +1,5 @@
+#include "dat_portrait_task_internal.h"
+#include "mdl_render_pass_api.h"
 #include "nm_message_slot_record_api.h"
 #include "nm_message_slot_lifecycle_api.h"
 #include "mdl_effect_matrix_pose_api.h"
@@ -76,9 +78,6 @@ extern f32 D_0076122C;
 extern void (*D_00887300[])(u32, u32);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
-
-
-extern void mdlComputeIndexedAttachMatrix(s32 model, s32 index, void *destination);
 extern void FldPanel2dTaskCreate();
 extern void MT_Scene_SetResEnabled(s32 resource, s32 enabled);
 extern void func_003ef3a0(s32 value);
@@ -135,7 +134,6 @@ extern void RpSkyRenderStateSet(s32 value, s32 option1);
 extern u8 *cmmRankUpReserveSparkle(s32 workAddress, s32 poolKind);
 extern void cmmRankUpFadeSparklePools(u8 *work);
 extern s32 shdSpriteSlotHandle(s32 entryId, s32 entryOffset, u8 *pack);
-extern s32 datPortraitValue(s32 task);
 extern u32 RpRandom(void);
 
 extern f32 cosf(f32 floatValue);
@@ -635,8 +633,8 @@ s32 cmmRankUpStepEffect(s32 root, u8 *work, CmmRankUpCardTask *context)
         RwMatrixRotate(&matrix, &state.axis, state.angle, 0);
         RwMatrixRotate(&matrix, &axis.vector, -90.0f * (f32)frame / 30.0f, 2);
     }
-    textureA = datPortraitValue(context->unk_14);
-    textureB = datPortraitValue(context->slot18.word);
+    textureA = datPortraitValue((u8 *)context->unk_14);
+    textureB = datPortraitValue((u8 *)context->slot18.word);
     if (entry->frame >= 25) {
         f32 factor;
         overlay = shdSpriteSlotHandle(25, 0, context->slot10.sprites);
@@ -2234,7 +2232,7 @@ s32 cmmRankUpAttachResMatrix(s32 resourceIndex, void *matrix) {
             break;
         }
         if (model != 0) {
-            mdlComputeIndexedAttachMatrix(model, 2, matrix);
+            mdlComputeIndexedAttachMatrix((void *)model, 2, matrix);
             return 1;
         }
     }
@@ -2422,8 +2420,8 @@ s32 cmmRankUpRender(u8 *task) {
     RankUpRectangle overlayRectangle;
 
     context = (CmmRankUpSequence *)kwlnTaskGetWork((void*)(task));
-    firstTexture = (s32)(datPortraitValue(context->portraitIdFirst));
-    secondTexture = (s32)(datPortraitValue(context->portraitIdSecond));
+    firstTexture = (s32)(datPortraitValue((u8 *)context->portraitIdFirst));
+    secondTexture = (s32)(datPortraitValue((u8 *)context->portraitIdSecond));
     animationMode = (s32)(context->animationMode);
     switch (animationMode) {
     case 0:
@@ -3124,7 +3122,6 @@ extern f32 fGpffff82a4;
 extern u8 *iGpffffb448;
 extern char cGpffffa680;
 extern char cGpffffa688;
-extern u8 *datPortraitTaskCreate(s32 parentAddress, s64 portraitId, s32 flags);
 extern void func_00440b68();
 
 extern void *memcpy(void *destination, const void *source, u32 size);
@@ -3234,10 +3231,10 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         }
         return -1;
     case 3:
-        if (datPortraitIsLoaded(context->portraitIdFirst) == 0) {
+        if (datPortraitIsLoaded((u8 *)context->portraitIdFirst) == 0) {
             goto tail;
         }
-        if (datPortraitIsLoaded(context->portraitIdSecond) == 0) {
+        if (datPortraitIsLoaded((u8 *)context->portraitIdSecond) == 0) {
             goto tail;
         }
         if (H_Cdvd_IsFileLoaded((struct HCdvd *)(context->directory)) == 0) {
@@ -3250,7 +3247,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         u8 *palette;
         s32 raster;
         u8 *paletteCopy;
-        raster = datPortraitValue(context->portraitIdFirst);
+        raster = datPortraitValue((u8 *)context->portraitIdFirst);
         palette = func_003ec3d0((void *)raster, 1);
         if (palette == 0) {
             kAssertFail(D_00635CF8, 0xAF7);

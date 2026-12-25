@@ -1,3 +1,5 @@
+#include "btl_unit_walking_motion_internal.h"
+#include "btl_unit_rest_motion_internal.h"
 #include "btl_unit_motion_state_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"

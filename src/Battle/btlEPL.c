@@ -1,3 +1,5 @@
+#include "btl_unit_clear_model_internal.h"
+#include "mdl_render_pass_api.h"
 #include "btl_unit_model_state_internal.h"
 #include "eff_model_create_init_api.h"
 #include "mdl_effect_clone_unique_api.h"
@@ -37,18 +39,14 @@ extern u8 D_00625230[];
 static u8 *D_0072449C;
 
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
-extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-
-
 
 extern void RwMatrixScale(void *input, f32 *value, s32 options);
 
 extern void RtQuatConvertFromMatrix(void *input, void *value);
 extern f32 btlTargetNormalizeVector(void *source, void *destination);
 
-extern void btlUnitClearModelState(void *unit, s32 mode);
 extern void btlUnitSetModelAnimFrame(void *unit, s32 frame);
-extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
+
 extern u8 *btlMainGetSceneColorBlock(void);
 extern u8 *btlMainGetSceneList4Block(void);
 extern u8 *btlMainGetSceneList4SavedBlock(void);
@@ -1286,7 +1284,7 @@ void btlEplUnitApplyMotion(u8 *effect)
                 node->unk9D8 |= 8;
                 if (count == 0) {
                     if (param->unk0E == 0) {
-                        btlUnitClearModelState(node, 4);
+                        btlUnitClearModelState((u8 *)(node), 4);
                     }
                     value = param->motion;
                     btlUnitSetMotion((u8 *)node, (s16)value, param->frame, param->rate, param->option);

@@ -1,3 +1,4 @@
+#include "mdl_look_controller_api.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
@@ -80,7 +81,7 @@ extern u8 iGpffffa4d8;
 extern void btlUnitApplyModelState(u8 *unit, s32 mode);
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
-extern void mdlSetBlendWeight(void *model, float value);
+
 extern void mdlLookAtSetupSetRange(void *model, float pitchLimit, float yawLimit);
 extern f32 DAT_0076112c;
 

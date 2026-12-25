@@ -1,3 +1,4 @@
+#include "camp_menu_task_api.h"
 #include "field_actor_task_api.h"
 #include "g_data_internal.h"
 #include "model_matrix_color_api.h"
@@ -46,7 +47,6 @@ extern u16 D_008C024E[];
 extern void FldPanel2dSetState(s32, s32);
 extern void smapRefreshCells(u8 *, s8);
 extern void smapSetPhase(s32, s32);
-extern s32 cmpMainTaskCreate(s32, s32);
 extern void datSetFlag(s32, s32);
 extern u8 *MT_Scene_GetResListHead(s32);
 

@@ -1,3 +1,5 @@
+#include "mdl_effect_children_api.h"
+#include "mdl_render_pass_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "mdl_effect_scalar_sample_api.h"
@@ -103,14 +105,12 @@ void mdlEffectUpdateModelChildTransforms(instance)
 u8 *instance;
 {
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
-    extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
-    extern void mdlEffectSetChildPositions(void *effect, f32 *value);
     extern void effMiscMatrixToQuatVU(f32 *matrix);
-    extern void mdlEffectSetChildRotations(void *effect, void *value);
-    extern void mdlEffectSetChildScales(void *effect, f32 value);
+
+
     extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 
     extern f32 D_00761134;
@@ -210,7 +210,7 @@ loop_body:
                     pos[1] = MEMBER(f32, frame, RwMatrixTag, pos.y);
                     pos[2] = MEMBER(f32, frame, RwMatrixTag, pos.z);
                     pos[3] = zero;
-                    mdlEffectSetChildPositions((void *)*objs, pos);
+                    mdlEffectSetChildPositions((u8 *)*objs, pos);
                     mat[0] = ((RwMatrixTag *)frame)->right.x;
                     mat[1] = ((RwMatrixTag *)frame)->right.y;
                     mat[2] = ((RwMatrixTag *)frame)->right.z;
@@ -229,8 +229,8 @@ loop_body:
                     mat[15] = zero;
                     effMiscMatrixToQuatVU(mat);
                     __asm__ volatile("sqc2 $vf10, 0(%0)" : : "r"(out) : "$vf10", "memory");
-                    mdlEffectSetChildRotations((void *)*objs, out);
-                    mdlEffectSetChildScales((void *)*objs, speed);
+                    mdlEffectSetChildRotations((u8 *)*objs, (u8 *)out);
+                    mdlEffectSetChildScales((u8 *)*objs, speed);
                     mdlEffectApplyPackedColor((void *)*objs, color);
                     mdlEffectCommitTreeFrame((u8 *)((void *)*objs));
                 }

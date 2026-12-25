@@ -1,3 +1,4 @@
+#include "btl_unit_color_packet_internal.h"
 #include "dat_calc_set_hp_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
 #include "dat_calc_character_kind_internal.h"
@@ -53,7 +54,6 @@ s64 btlPacketEnqueue(u8 *, u32);
 
 extern u8 *D_0076449C;
 extern u8 *iGpffffb3ac;
-extern u8 *btlUnitCreateColorPacket(u8 *, u32, s16, s16, u8, u8);
 extern BtlPacket *btlUnitCreateModelReleasePacket(BtlUnit *unit);
 
 extern u8 *iGpffffb3b8;
@@ -769,7 +769,7 @@ void btlActionRoundupUpdate(u8 *action)
     for (targetOrUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[0]; targetOrUnit != NULL; targetOrUnit = *(u8* *)&((BtlUnit *)targetOrUnit)->nextUnit) {
         if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)targetOrUnit)->datUnit), 0x100117) != 0 || datCalcIsDead((struct DatUnit *)(MEMBER(s32, targetOrUnit, BtlUnit, datUnit)), 0) != 0) {
             u8 *packet;
-            packet = btlUnitCreateColorPacket(targetOrUnit, 0xFFFFFF, 0, 0, 4, 0);
+            packet = (u8 *)(btlUnitCreateColorPacket((struct BtlUnit *)(targetOrUnit), 0xFFFFFF, 0, 0, 4, 0));
             *packet = 4;
             *(s64 *)&((BtlPacket *)packet)->dependencyUID = *(s64 *)&((BtlPacket *)namedFormationPacket)->uid;
             *(s64 *)&((BtlPacket *)packet)->actionUID = uid;
@@ -932,7 +932,7 @@ void btlActionRoundupUpdate(u8 *action)
     for (targetOrUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[0]; targetOrUnit != NULL; targetOrUnit = *(u8* *)&((BtlUnit *)targetOrUnit)->nextUnit) {
         if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)targetOrUnit)->datUnit), 0x100117) != 0 || datCalcIsDead((struct DatUnit *)(MEMBER(s32, targetOrUnit, BtlUnit, datUnit)), 0) != 0) {
             u8 *packet;
-            packet = btlUnitCreateColorPacket(targetOrUnit, -1, 0xC, 0, 3, 0);
+            packet = (u8 *)(btlUnitCreateColorPacket((struct BtlUnit *)(targetOrUnit), -1, 0xC, 0, 3, 0));
             *packet = 0xB;
             *(s64 *)&((BtlPacket *)packet)->dependencyUID = *(s64 *)&((BtlPacket *)chain)->uid;
             *(s16 *)&((BtlPacket *)packet)->delay = 6;

@@ -1,3 +1,4 @@
+#include "dat_calc_apply_buff_mask_internal.h"
 #include "dat_calc_set_hp_internal.h"
 #include "dat_calc_clear_block_internal.h"
 #include "dat_calc_guarding_internal.h"
@@ -156,7 +157,6 @@ extern void datCalcAddHp(void* unit, s32 hpDelta);
 extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
-extern void datCalcApplyBuffMask(void* unit, s32 mask, s32 delta);
 extern void datCalcSetStatusBlocked(void* unitFlags);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);
 
@@ -799,7 +799,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
     }
     buffMask = (s32)(((BtlTargetPacketWork *)work)->result.field10);
     if (buffMask != 0) {
-        datCalcApplyBuffMask((u8*)(((BtlUnit *)unit)->datUnit), buffMask, 1);
+        datCalcApplyBuffMask((struct DatUnit *)((u8*)(((BtlUnit *)unit)->datUnit)), buffMask, (s64)(1));
     }
     if ((datCalcIsDead((struct DatUnit *)((u8*)(((BtlUnit *)unit)->datUnit)), 0) != 0) && (wasDead == 0)) {
         if (((BtlUnit *)unit)->genus == 1) {

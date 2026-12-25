@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
@@ -18,8 +19,6 @@ extern u8 *iGpffffb3ac;
 
 extern s32 btlCutinPoll();
 extern void memcpy();
-extern s32 mdlEffectIsFinished();
-
 
 extern void *TnGetTableBase();
 
@@ -161,7 +160,7 @@ s32 btlCutinUpdate(s32 *elapsed) {
     for (slotIndex = 0; slotIndex < 4; slotIndex++) {
         effect = *(s32 *)&((BtlBattleState *)((u32)slotIndex * 4 + (u32)iGpffffb3ac))->cutinEffects[0];
         if (effect != 0) {
-            if (mdlEffectIsFinished(effect) == 0) {
+            if (mdlEffectIsFinished((u8 *)effect) == 0) {
                 slotOffset = slotIndex * 4;
                 mdlEffectCommitTreeFrame((u8 *)(*(s32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0]));
                 mdlEffectFlushTreeFrame((u8 *)*(s32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0]);
@@ -175,7 +174,7 @@ s32 btlCutinUpdate(s32 *elapsed) {
     }
     mainEffect = *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect;
     if (mainEffect != 0) {
-        if (mdlEffectIsFinished(mainEffect) == 0) {
+        if (mdlEffectIsFinished((u8 *)mainEffect) == 0) {
             mdlEffectCommitTreeFrame((u8 *)(*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect));
             mdlEffectFlushTreeFrame((u8 *)*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect);
             allFinished = 0;

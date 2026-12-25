@@ -1,3 +1,4 @@
+#include "mdl_look_controller_api.h"
 #include "btl_unit_request_look_internal.h"
 #include "mdl_model_look_api.h"
 #include "btl_target_state_packet_internal.h"
@@ -79,7 +80,7 @@ extern u8 *(*D_008873E8[])(s32 arg0, s32 arg1);
 
 
 extern u8 iGpffffa4d8;
-extern int mdlHasActiveMode(void *model);
+
 extern void mdlSetLookAtActive(void *model);
 
 extern f32 fGpffff80fc;

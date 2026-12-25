@@ -29,7 +29,7 @@ extern void datSetHeroExp(s16, u32 value);
 extern u8 datLevelFromExp(s32);
 extern s32 datAddMoney(s32);
 extern s32 datItemCount(s16 itemId);
-extern void datCalcSetLevel(u8 *, u8);
+extern void datCalcSetLevel(DatUnit *, u8);
 extern u32 datGetFlag(s32);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_006290D0[];
@@ -332,7 +332,7 @@ void btlXpApplyAwards(u8 *awards, u8 *reward)
     if ((datLevelFromExp(previousExperience) & 0xFF) < 0x63) {
         heroExperience = previousExperience + ((BtlXpAwards *)awards)->heroExp;
         datSetHeroExp(1, heroExperience);
-        datCalcSetLevel((u8 *)hero, datLevelFromExp(heroExperience));
+        datCalcSetLevel((DatUnit *)hero, datLevelFromExp(heroExperience));
     }
     money = ((BtlXpReward *)reward)->money;
     if (money <= 0) {

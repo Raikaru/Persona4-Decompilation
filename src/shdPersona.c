@@ -274,12 +274,9 @@ s32 shdPersonaCalcExpRemaining(DatPersonaRecord *persona, s32 extraLevels)
 }
 
 
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-s8 datPersonaGetStat(DatPersonaRecord *persona, s32 statIndex);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-s8 datPersonaGetBuffedStat(DatPersonaRecord *persona, s32 statIndex);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-s8 datPersonaGetTotalStat(DatPersonaRecord *persona, s32 statIndex);
+u8 datPersonaGetStat(DatPersonaRecord *persona, s32 statIndex);
+u8 datPersonaGetBuffedStat(DatPersonaRecord *persona, s32 statIndex);
+u8 datPersonaGetTotalStat(DatPersonaRecord *persona, s32 statIndex);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 s32 datPersonaRunSkillSlot(u8 *persona, u16 slotIndex);
 extern u16 D_007465D0[];
@@ -312,25 +309,25 @@ void shdPersonaFillStatusBlock(DatPersonaRecord *persona, u8 *status, s32 statMo
     *(s32 *)&((PersonaRenderRecord *)status)->nextExperience = v2;
     switch (statMode) {
     case 0:
-        *(s8 *)&((PersonaRenderRecord *)status)->values[0] = datPersonaGetStat(persona, 0);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[1] = datPersonaGetStat(persona, 1);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[2] = datPersonaGetStat(persona, 2);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[3] = datPersonaGetStat(persona, 3);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[4] = datPersonaGetStat(persona, 4);
+        ((PersonaRenderRecord *)status)->values[0] = datPersonaGetStat(persona, 0);
+        ((PersonaRenderRecord *)status)->values[1] = datPersonaGetStat(persona, 1);
+        ((PersonaRenderRecord *)status)->values[2] = datPersonaGetStat(persona, 2);
+        ((PersonaRenderRecord *)status)->values[3] = datPersonaGetStat(persona, 3);
+        ((PersonaRenderRecord *)status)->values[4] = datPersonaGetStat(persona, 4);
         break;
     case 1:
-        *(s8 *)&((PersonaRenderRecord *)status)->values[0] = datPersonaGetBuffedStat(persona, 0);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[1] = datPersonaGetBuffedStat(persona, 1);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[2] = datPersonaGetBuffedStat(persona, 2);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[3] = datPersonaGetBuffedStat(persona, 3);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[4] = datPersonaGetBuffedStat(persona, 4);
+        ((PersonaRenderRecord *)status)->values[0] = datPersonaGetBuffedStat(persona, 0);
+        ((PersonaRenderRecord *)status)->values[1] = datPersonaGetBuffedStat(persona, 1);
+        ((PersonaRenderRecord *)status)->values[2] = datPersonaGetBuffedStat(persona, 2);
+        ((PersonaRenderRecord *)status)->values[3] = datPersonaGetBuffedStat(persona, 3);
+        ((PersonaRenderRecord *)status)->values[4] = datPersonaGetBuffedStat(persona, 4);
         break;
     case 2:
-        *(s8 *)&((PersonaRenderRecord *)status)->values[0] = datPersonaGetTotalStat(persona, 0);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[1] = datPersonaGetTotalStat(persona, 1);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[2] = datPersonaGetTotalStat(persona, 2);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[3] = datPersonaGetTotalStat(persona, 3);
-        *(s8 *)&((PersonaRenderRecord *)status)->values[4] = datPersonaGetTotalStat(persona, 4);
+        ((PersonaRenderRecord *)status)->values[0] = datPersonaGetTotalStat(persona, 0);
+        ((PersonaRenderRecord *)status)->values[1] = datPersonaGetTotalStat(persona, 1);
+        ((PersonaRenderRecord *)status)->values[2] = datPersonaGetTotalStat(persona, 2);
+        ((PersonaRenderRecord *)status)->values[3] = datPersonaGetTotalStat(persona, 3);
+        ((PersonaRenderRecord *)status)->values[4] = datPersonaGetTotalStat(persona, 4);
         break;
     default:
         kAssertFail(D_005E4868, 0x96);

@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "eff_model_create_init_api.h"
 #include "mdl_layer_present_api.h"
 #include "mdl_identity_matrix_api.h"
@@ -244,8 +245,6 @@ extern void mdlSetAlphaBlend(void *model);
 extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
-extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-
 
 extern s32 TnGetTableBase(void);
 

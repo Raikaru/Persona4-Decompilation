@@ -1,3 +1,6 @@
+#include "cmb_card_sprite_api.h"
+#include "dat_entry_block_api.h"
+#include "mdl_render_pass_api.h"
 #include "fcl_clamp_api.h"
 #include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
@@ -41,19 +44,16 @@ extern s32 debugModelDrawClearScratch(u8 *unusedTask);
 extern void debugModelDrawDestroy(u8 *task);
 extern void fclModelBeginDraw(u8 *task, u8 *context);
 
-extern void datFreeBlock(u8 *block);
 extern s32 mdlPrepareModel(u8 *model);
 
 extern void *K_Clump_GetLightA(void);
 extern void func_003c38b0(void *task, void *context);
 extern void *K_Clump_GetLightB(void);
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
-extern u8 *datCloneEntryBlock(s8 entryIndex);
 extern void RwMatrixRotate(void *task, void *context, f32, s32);
 extern void RwMatrixTranslate(void *task, void *context, s32);
 extern s32 cmbEffModelUpdate(u8 *task);
 extern void *mdlFindOrCreateModelObject(u32, u16, u32);
-extern s32 cmbCardEffSpriteFileLoaded(u8 *);
 extern u32 cmbCardEffSpriteIsActive(u8 *);
 extern u8 *datScreenPointToWorldPosition(u8 *, s32, s32, f32);
 extern s32 evtGetEventFrame(void);
@@ -139,8 +139,6 @@ typedef struct DatEntryBlock {
 void fclModelBeginDraw(u8 *task, u8 *context)
 {
     extern f32 K_View_GetFov(void *camera);
-
-    extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern void memcpy(void *dst, void *src, u32 size);
     extern s32 K_Clump_GetWorld(void);
@@ -581,7 +579,7 @@ s32 cmbEffModelUpdate(u8 *task)
             {
                 u8 *entryBlockToFree = ((FclModelWork *)obj)->entryBlock;
                 if (entryBlockToFree != NULL) {
-                    datFreeBlock(entryBlockToFree);
+                    datFreeBlock((s32)entryBlockToFree);
                     modelWork->entryBlock = NULL;
                 }
             }
@@ -626,7 +624,7 @@ void cmbEffModelDestroy(u8 *task)
     }
     entryBlock = ((FclModelWork *)work)->entryBlock;
     if (entryBlock != NULL) {
-        datFreeBlock(entryBlock);
+        datFreeBlock((s32)entryBlock);
     }
     jtbl_008873EC[0](modelTask->work);
 }

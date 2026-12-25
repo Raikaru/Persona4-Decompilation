@@ -1,3 +1,4 @@
+#include "mdl_look_controller_api.h"
 #include "field_event_query_api.h"
 #include "mdl_model_look_api.h"
 #include "calendar_task_record_api.h"
@@ -1177,10 +1178,9 @@ s32 evtNodeResCommand(s32 action, s32 frame, u8 *event, u8 *resource, u8 *comman
     extern void mtMiscDetachSlotModel(u8 *, s32);
     extern void evtModelDestroy(void);
     extern void evtModelFlushResource(s32);
-    extern void mdlSetBlendWeight(void *, f32);
-    extern void mdlSetLookAtDirection(void *, struct RwV3d *);
 
-    extern s32 mdlHasActiveMode(void *);
+
+
     extern void func_00440b68(char *, ...);
     extern char D_0063C510[];
     extern char D_0063C530[];

@@ -1,3 +1,4 @@
+#include "btl_unit_status_marker_internal.h"
 #include "btl_entry_list_flush_internal.h"
 #include "fr_font_run_api.h"
 #include "fr_font_flags_api.h"
@@ -502,7 +503,6 @@ void btlDamageDrawList(u8 *drawContext, u8 *state)
 // FUN_00211BA0
 void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
 {
-    extern void btlUnitGetStatusMarkerPoint(u8 *unit, f32 *outPosition);
     extern void btlUiSetOrigin(u8 *drawContext, f32, f32);
     extern f32 btlSelectionEaseCurve(s32 drawContext, s32 state, s32, s32);
     extern void btlPanelDrawGauge(u8 *work, u8 *state);
@@ -536,7 +536,7 @@ void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
                     if (!datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit), 0x100000)) {
                         continue;
                     }
-                    btlUnitGetStatusMarkerPoint(unit, world);
+                    btlUnitGetStatusMarkerPoint((struct BtlUnit *)(unit), (struct RwV3d *)(world));
                     if (!btlTargetFindInRange((const struct RwV3d *)(world), screen)) {
                         continue;
                     }

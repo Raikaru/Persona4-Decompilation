@@ -1,3 +1,4 @@
+#include "fr_font_slot_api.h"
 #include "fr_font_run_api.h"
 #include "member_access.h"
 #include "g_data_internal.h"
@@ -89,7 +90,6 @@ extern s32 sdkSndStartIndexedSource(s32 sourceAux, s32 channelIndex, s32 cueId);
 extern s32 sdkSndStartChannel(s16 channelIndex, const char *path);
 extern s32 D_008815B0[];
 extern void frFontUpdateTextWork(u8 *context);
-extern void frFontLayoutSlotText(s32 index, u8 *context);
 extern u8 iGpffffa734;
 
 extern s32 MT_SceneManager_TaskUpdate(u8 *unusedTask);

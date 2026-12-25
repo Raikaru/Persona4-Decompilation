@@ -1,3 +1,4 @@
+#include "camp_menu_selection_api.h"
 #include "nm_message_slot_update_api.h"
 #include "nm_message_slot_lifecycle_api.h"
 #include "nm_message_slot_api.h"
@@ -28,7 +29,6 @@ typedef struct CmpPartyRowMotion {
 extern void radarAnimateValue(u8 *work, s16 frame, s32 mode);
 extern s32 nLineIsIdle(void);
 extern u32 datGetFlag(s32 bit);
-extern s32 cmpSystemSetSelection(u8 *work, s32 mode, s16 selection);
 extern void sdkSpriteFreeNode(void *node);
 extern f32 iGpffff84a4;
 extern void kAssertFail(const void *file, s32 line);
@@ -371,15 +371,15 @@ void cmpSystemFocusFlaggedRow(u8 *work)
             if (difference + offset >= count) {
                 kAssertFail(D_0064E280, 0x54);
             }
-            cmpSystemSetSelection(work, 1, difference);
-            cmpSystemSetSelection(work, 2, offset);
+            cmpSystemSetSelection((s32)(work), 1, difference);
+            cmpSystemSetSelection((s32)(work), 2, offset);
             break;
         }
         itemIndex++;
     }
     if (itemIndex == count) {
-        cmpSystemSetSelection(work, 1, 0);
-        cmpSystemSetSelection(work, 2, 0);
+        cmpSystemSetSelection((s32)(work), 1, 0);
+        cmpSystemSetSelection((s32)(work), 2, 0);
     }
 }
 
@@ -461,7 +461,7 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
             sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0, 0);
             if (sdkListStateHandleInput(query) != 0) {
                 selection = ((SdkListState *)query)->cursorLow;
-                cmpSystemSetSelection(work, 0, selection);
+                cmpSystemSetSelection((s32)(work), 0, selection);
                 sdkSndStartStream(0, 1, 0, 0);
             }
         }
@@ -497,9 +497,9 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
             sdkListStateSetSecondaryMasks(query, 0x4000, 0x1000, 0x2000, 0x8000);
             if ((inputResult = sdkListStateHandleInput(query)) > 0) {
                 selection = ((SdkListState *)query)->cursorLow;
-                cmpSystemSetSelection(work, 1, selection);
+                cmpSystemSetSelection((s32)(work), 1, selection);
                 selection = ((SdkListState *)query)->scrollLow;
-                cmpSystemSetSelection(work, 2, selection);
+                cmpSystemSetSelection((s32)(work), 2, selection);
                 if (MEMBER(s16, work, RadarMenuWork, topRow) != ((RadarMenuWork *)work)->previousTopRow) {
                     radarResetSlideDirection(work);
                 }

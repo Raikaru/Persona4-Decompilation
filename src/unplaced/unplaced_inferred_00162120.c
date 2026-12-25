@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 #include "field_actor_task_api.h"
 #include "mdl_model_look_api.h"
 #include "model_matrix_color_api.h"
@@ -50,7 +51,7 @@ extern s32 D_005F1350[];
 
 extern void mdlAttachSlotModelFromResource(void *, u16, u32, u16,
                            void *, u32);
-extern void mdlSetAttachedSlotValue(u8 *, u16, s32);
+
 extern u8 iGpffff9f10;
 extern u8 D_005F13A0[];
 /* Four cached party models use an 8-byte (type, id, model) record. */

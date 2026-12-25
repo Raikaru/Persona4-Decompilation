@@ -1,3 +1,4 @@
+#include "field_resource_scene_api.h"
 #include "field_filter_task_api.h"
 #include "h_cdvd_path_internal.h"
 #include "model_clump_color_api.h"
@@ -258,7 +259,6 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern u8 *resrcMngGetColorValue(void);
     extern u8 *resrcMngGetColorTarget(void);
     extern u8 *resrcMngGetTransform(void);
-    extern void MT_Scene_SetResVector(u8 *resource, u8 *vector);
     extern s32 FldRainTaskCreate(u8 *file, s32 room, f32 , f32 , f32 , f32 , s32 , s32 , s32 );
     extern s32 FldFogTaskCreate(s32 file, s32 room, f32 , f32 , f32 , s16 , s16 , s16 , s16 , s32 , u8 *);
     extern void FldMipmapSetFloatParam(f32 mipmapK);
@@ -425,7 +425,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         s32 i;
         for (i = 0; i < ((FieldSceneState *)(iGpffff9db0))->templateCount; i++) {
             *(CmrVec3 *)&((FldResource *)(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)]))->scale = ((FldEnvironmentFile *)(data))->clumpVector;
-            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)], ((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)] + MEMBER_OFFSET(FldResource, scale));
+            MT_Scene_SetResVector(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)], (s32)(((u8 **)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, templates) / (s32)sizeof(u8 *)] + MEMBER_OFFSET(FldResource, scale)));
         }
     }
     if (((u32)MEMBER(s32, data, FldEnvironmentFile, version) > 0x10001U) && (primaryLight != NULL)) {

@@ -1,3 +1,5 @@
+#include "btl_unit_clear_rotate_internal.h"
+#include "btl_unit_clear_move_internal.h"
 #include "byte_address_internal.h"
 #include "btl_unit_movement_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -92,13 +94,13 @@ extern s32 btlRouteFindPath(u8 *route, f32 *start, f32 *end, f32 radius);
 extern s32 btlRouteBuildArc(u8 *route, const f32 *startXZ, const f32 *endXZ, const f32 *centerXZ);
 extern f32 RwV3dNormalize(f32 *data, f32 *value);
 // FUN_00196B70
-void btlUnitClearMoveFlags(u8 *unit) {
+void btlUnitClearMoveFlags(struct BtlUnit * unit) {
     ((BtlUnit *)unit)->stateFlags &= ~1;
     ((BtlUnit *)unit)->movementFlags &= ~BTLUNIT_MOVEMENTFLAGS_MOVE;
 }
 
 // FUN_00196BA0
-void btlUnitClearRotateFlags(u8 *unit) {
+void btlUnitClearRotateFlags(struct BtlUnit * unit) {
     ((BtlUnit *)unit)->stateFlags &= ~2;
     ((BtlUnit *)unit)->movementFlags &= ~BTLUNIT_MOVEMENTFLAGS_ROTATE;
 }

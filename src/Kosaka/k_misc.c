@@ -1,3 +1,4 @@
+#include "field_resource_support_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"

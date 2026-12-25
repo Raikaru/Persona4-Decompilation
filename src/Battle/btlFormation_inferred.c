@@ -1,3 +1,5 @@
+#include "mdl_effect_children_api.h"
+#include "mdl_render_pass_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
@@ -27,7 +29,6 @@ extern u8 *D_0076449C;
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 
-extern s32 mdlComputeIndexedAttachMatrix();
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
 
 extern s32 TnGetTableBase(void);
@@ -327,9 +328,9 @@ case8_failure:
 void btlFormationUpdateAttachments(s32 work)
 {
     extern void mdlSetFileStatePair(u32 first, u32 second);
-    extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
-    extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
-    extern void mdlEffectSetChildScales(u8 *effect, f32 value);
+
+
+
     extern BtlAttachPositionCallback *D_00609500[];
     s32 count;
     BtlAttachWork *w;

@@ -1,3 +1,4 @@
+#include "fr_font_ex_text_api.h"
 #include "mdl_clone_object_api.h"
 #include "btl_ui_scale_api.h"
 #include "dat_calc_max_sp_internal.h"
@@ -556,7 +557,6 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
     u8 *datCalcGetIdRecord(s32);
     s32 btlTargetTestUnitFlag(s32, s32);
     u32 kwlnTaskGetWork(u8 *);
-    int frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s32, s32, const void *, s32, s32);
     PanelQuad quads[3];
     char text[128];
     u8 *work;
@@ -638,7 +638,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                     }
                 }
             }
-            frFontExDrawTextWithCharWidth(112.0f + nameX, 136.0f, 0.0f, 0x89FF1FFF, 0, 1, iGpffffb444 + (u32)enemyIndex * 0x15, 0, -1);
+            frFontExDrawTextWithCharWidth(112.0f + nameX, 136.0f, 0.0f, 0x89FF1FFF, 0, 1, (const char *)(iGpffffb444 + (u32)enemyIndex * 0x15), 0, -1);
             if ((((BtlAnalyzePanel *)panel)->flags & 8) == 0) {
                 nameX = operandOrderAddFloat(15.0f, nameX);
                 hp = datCalcMaxHp((struct DatUnit *)(*(u8 * *)&((BtlUnit *)unit)->datUnit)) & 0xFFFF;
@@ -744,7 +744,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                     btlUiDrawSpriteFaded(work, 12, 0x5A, fx, fy, 0x89, 0xFF, 0x1F, 0xFF);
                     btlUiDrawSpriteFaded(work, 12, 0x5B, 192.0f + fx, fy, 0x89, 0xFF, 0x1F, 0xFF);
                     if (cmds[skillIndex] != 0) {
-                        frFontExDrawTextWithCharWidth(96.0f + fx, fy - 2.0f, 0.0f, 0x244C00FF, 0, 1, datCalcGetIdRecord(cmds[skillIndex]), 8, -1);
+                        frFontExDrawTextWithCharWidth(96.0f + fx, fy - 2.0f, 0.0f, 0x244C00FF, 0, 1, (const char *)(datCalcGetIdRecord(cmds[skillIndex])), 8, -1);
                     }
                     skillIndex += 1;
                 }

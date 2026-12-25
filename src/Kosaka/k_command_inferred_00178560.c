@@ -85,7 +85,7 @@ extern s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags);
 
 extern void fclMiscOrStateFlags(u32 flags);
 extern void fclMiscSetStatusCode(u32 value);
-extern void fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s32 entryFlags);
+extern s32 fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s16 entryFlags);
 
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);

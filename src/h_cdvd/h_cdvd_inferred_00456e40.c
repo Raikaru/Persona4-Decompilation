@@ -106,12 +106,14 @@ extern void func_003efd20(void *, void *);
 extern s32 func_003c3cc0(u8 *);
 extern s32 func_003e89c0(void);
 extern void func_003e8970(void *, s32);
-extern u8 *kwlnCameraCreate(u32 width, u32 height, u32 createZBuffer);
+struct Camera;
+struct CameraView;
+extern struct Camera *kwlnCameraCreate(u32 width, u32 height, u32 createZBuffer);
 extern void func_003e81c0(void *, f32);
 extern void func_003e8180(void *, f32);
 extern void func_003cbc10(void *, void *);
 extern void func_003e9d50(void *, void *, s32, f32);
-extern void kwlnCameraResizeView(void *camera, void *requestedView, f32 scale, f32 aspectRatio);
+extern void kwlnCameraResizeView(struct Camera *camera, struct CameraView *requestedView, f32 scale, f32 aspectRatio);
 extern s32 func_00410360(void);
 extern u8 D_00711800[];
 extern u8 D_00711810[];
@@ -295,7 +297,7 @@ loop_00456e40_third_done:
     iGpffffba7c = slot;
     parent = (u8 *)iGpffffba70;
     func_003e8970(work.dimensions, func_003e89c0());
-    if ((obj = kwlnCameraCreate(work.dimensions[0], work.dimensions[1], 1)) != NULL) {
+    if ((obj = (u8 *)kwlnCameraCreate(work.dimensions[0], work.dimensions[1], 1)) != NULL) {
         func_003e81c0(obj, 25600.0f);
         func_003e8180(obj, 20.0f);
         func_003cbc10(parent, obj);
@@ -303,7 +305,7 @@ loop_00456e40_third_done:
         work.viewport[1] = 0;
         work.viewport[2] = work.dimensions[0];
         work.viewport[3] = work.dimensions[1];
-        kwlnCameraResizeView(obj, work.viewport, 0.5f, fGpffff802c);
+        kwlnCameraResizeView((struct Camera *)obj, (struct CameraView *)work.viewport, 0.5f, fGpffff802c);
         ((RwCamera*)obj)->fogPlane = fGpffff8030;
     }
     iGpffffba80 = (s32)obj;

@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 #include "mdl_layer_time_api.h"
 #include "dat_calc_skill_element_internal.h"
 #include "operand_order_internal.h"
@@ -223,7 +224,7 @@ return 0;
 s16 btlUnitMotionModelFrames(u8 *unit, u16 motion, f32 rate)
 {
     BtlUnit *typedUnit = (BtlUnit *)unit;
-    extern f32 mdlGetLayerKeyTime(s32 model, s32 layer, s64 animationIndex);
+
     u8 *table;
     s32 offset;
     s64 result;
@@ -267,7 +268,7 @@ compute:
 value_done:
     result = ((s64)(s16)(value));
 finish:
-    modelFrames = mdlGetLayerKeyTime((s32)((BtlUnit *)unit)->layerHandle, 0, result);
+    modelFrames = mdlGetLayerKeyTime(((BtlUnit *)unit)->layerHandle, 0, result);
     motionId = (s32)(s16)result;
     if (motionId < ((BtlUnit *)unit)->motionCount) {
         entry = (u8 *)(s32)byteAddressAdd(motionId * 10, (u8 *)((s32)(u8 *)((BtlUnit *)unit)->motionRates));

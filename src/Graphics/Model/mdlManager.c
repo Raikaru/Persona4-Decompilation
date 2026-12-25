@@ -1,3 +1,6 @@
+#include "mdl_look_controller_api.h"
+#include "mdl_attachment_motion_api.h"
+#include "mdl_render_pass_api.h"
 #include "mdl_item_slots_internal.h"
 #include "eff_misc_quat_angle_api.h"
 #include "mdl_model_look_api.h"
@@ -434,7 +437,7 @@ typedef struct MdlAnimControl {
 } MdlAnimControl;
 
 /* Slot initialization, animation dispatch and controller setters prove this
- * 0xa4-byte layer record. Controller offsets below are relative to +0x54. */
+ * (s32)sizeof(MdlLayerState)-byte layer record. Controller offsets below are relative to +0x54. */
 typedef struct MdlLookState {
     u16 flags;
     u16 unk02;
@@ -612,6 +615,9 @@ typedef struct Model
 } Model;
 
 typedef char MdlModelSize[(sizeof(Model) == 0x320) ? 1 : -1];
+typedef char MdlWpnSlotSize[(sizeof(MdlWpnSlot) == 0xC) ? 1 : -1];
+typedef char MdlDispatchAnimEntrySize[(sizeof(MdlDispatchAnimEntry) == 0x50) ? 1 : -1];
+typedef char MdlMatrixEntrySize[(sizeof(MdlMatrixEntry) == 0x50) ? 1 : -1];
 typedef char MdlLayerStateSize[(sizeof(MdlLayerState) == 0xA4) ? 1 : -1];
 typedef char MdlLookStateSize[(sizeof(MdlLookState) == 0x50) ? 1 : -1];
 typedef char MdlLoaderStateSize[(sizeof(MdlLoaderState) == 0x48) ? 1 : -1];
@@ -627,10 +633,10 @@ typedef char MdlFrameRootOffset[(offsetof(MdlFrame, root) == 0xA0) ? 1 : -1];
 
 extern void func_003e9cb0(void* frame, void* transform, u32 combine);
 extern void mdlSetAttachedModelMatrices(Model* model, RwMatrix* matrix);
-extern void mdlDetachSlotModel(u8* model, u16 slotIndex);
+
 extern void mdlNoopSecondaryEffect();
 extern void mdlInitObjectSlots(u8* state);
-extern void mdlSetAttachedSlotValue(u8* model, u16 slotIndex, s32 frameId);
+
 extern s32 iGpffffbb28;
 extern f32 iGpffff80cc;
 extern void* mdlAllocModelObject(u32 type, u16 id);
@@ -656,26 +662,26 @@ u8* mdlDispatchAnimTableCreate(u16 count)
     u8* table;
     u32 entryIndex;
 
-    size = (s32)count * 0x50 + 0x10;
+    size = (s32)count * (s32)sizeof(MdlDispatchAnimEntry) + sizeof(MdlDispatchAnimTable);
     chkmemAllocSiteTag(D_00713138, 0x142);
     table = ((void* (*)(int, int))DAT_008873e8[0])(size, 0x40000);
     memset(table, 0, size);
-    *(u8* *)&((MdlDispatchAnimTable *)table)->entries = table + 0x10;
+    *(u8* *)&((MdlDispatchAnimTable *)table)->entries = table + sizeof(MdlDispatchAnimTable);
     MEMBER(u16, table, MdlDispatchAnimTable, count) = count;
     for (entryIndex = 0; entryIndex < ((MdlDispatchAnimTable *)table)->count; entryIndex++) {
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.at.z = 0x3F800000;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.up.y = 0x3F800000;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.right.x = 0x3F800000;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.up.x = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.right.z = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.right.y = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.at.y = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.at.x = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.up.z = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.pos.z = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.pos.y = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.pos.x = 0;
-        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * 0x50))->matrix.flags |= 0x20003;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.at.z = 0x3F800000;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.up.y = 0x3F800000;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.right.x = 0x3F800000;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.up.x = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.right.z = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.right.y = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.at.y = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.at.x = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.up.z = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.pos.z = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.pos.y = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.pos.x = 0;
+        *(s32 *)&((MdlDispatchAnimEntry *)(*(u8* *)&((MdlDispatchAnimTable *)table)->entries + entryIndex * (s32)sizeof(MdlDispatchAnimEntry)))->matrix.flags |= 0x20003;
     }
     *(s16 *)&((MdlDispatchAnimTable *)table)->references = 1;
     return table;
@@ -1869,7 +1875,7 @@ void* mdlResolveLoopAnimation(void* interpolator, u8* layer)
     if (table != 0 &&
         (signedIndex = (s64)rawIndex, count = ((MdlDispatchAnimTable *)table)->count,
          signedIndex < (s64)(u32)count) &&
-        (off = rawIndex * 0x50, animation = *(u8**)(*(s32 *)&((MdlDispatchAnimTable *)table)->entries + MEMBER_OFFSET(MdlDispatchAnimEntry, animation) + off)) != 0 &&
+        (off = rawIndex * (s32)sizeof(MdlDispatchAnimEntry), animation = *(u8**)(*(s32 *)&((MdlDispatchAnimTable *)table)->entries + MEMBER_OFFSET(MdlDispatchAnimEntry, animation) + off)) != 0 &&
         animation != D_00922BC0_abs) {
         if (!(((MdlLayerState *)layer)->flags & 1)) {
             if (signedIndex < (s64)(u32)count && rawIndex >= 0) {
@@ -1913,7 +1919,7 @@ void* mdlResolveLoopAnimation(void* interpolator, u8* layer)
 // FUN_00473520
 void mdlInitSlotRecord(void* layer)
 {
-    memset(layer, 0, 0xA4);
+    memset(layer, 0, sizeof(MdlLayerState));
     ((MdlLayerState *)layer)->finished = 1;
     ((MdlLayerState *)layer)->animationIndex = -1;
     ((MdlLayerState *)layer)->speed = 1.0f;
@@ -2230,7 +2236,7 @@ u8 *mdlAdvanceLayer(u8 *layer, u8 *previousLayer, s32 updatePose)
     if (layer[2] == 1) {
         table = *(u8 * *)&((MdlLayerState *)layer)->resource;
         if (table != 0 && animationIndex < ((MdlDispatchAnimTable *)table)->count) {
-            offset = animationIndex * 0x50;
+            offset = animationIndex * (s32)sizeof(MdlDispatchAnimEntry);
             animation = *(u8 **)(*(u32 *)table + MEMBER_OFFSET(MdlDispatchAnimEntry, animation) + offset);
             if (animation != 0 && animation != (u8 *)D_00922BC0_abs) {
                 if (table != 0 && ((MdlDispatchAnimTable *)table)->unknown != 0) {
@@ -2258,7 +2264,7 @@ u8 *mdlAdvanceLayer(u8 *layer, u8 *previousLayer, s32 updatePose)
             if (selectedIndex >= count) {
                 goto advance_blend;
             }
-            offset = selectedIndex * 0x50;
+            offset = selectedIndex * (s32)sizeof(MdlDispatchAnimEntry);
             animationBase = *(u8 **)table + 0x40;
             animationField = (u8 **)(animationBase + offset);
             animation = *animationField;
@@ -2276,7 +2282,7 @@ u8 *mdlAdvanceLayer(u8 *layer, u8 *previousLayer, s32 updatePose)
             if (selectedIndex >= count) {
                 goto advance_blend;
             }
-            animationField = (u8 **)(animationBase + selectedIndex * 0x50);
+            animationField = (u8 **)(animationBase + selectedIndex * (s32)sizeof(MdlDispatchAnimEntry));
             animation = *animationField;
             if (animation == 0 || animation == emptyAnimation) {
                 goto advance_blend;
@@ -2312,7 +2318,7 @@ advance_blend:
             if (table != 0) {
                 selectedIndex = (s16)animationIndex;
                 if (selectedIndex < (s64)(u32)((MdlDispatchAnimTable *)table)->count) {
-                    offset = selectedIndex * 0x50;
+                    offset = selectedIndex * (s32)sizeof(MdlDispatchAnimEntry);
                     animation = *(u8 **)(*(u32 *)table + MEMBER_OFFSET(MdlDispatchAnimEntry, animation) + offset);
                     if (animation != 0 && animation != (u8 *)D_00922BC0_abs) {
                         func_003d5bc0(*(void * *)&((RpHAnimHierarchy *)((MdlLayerState *)layer)->hierarchy)->currentAnim, elapsed);
@@ -2328,7 +2334,7 @@ advance_blend:
                 goto advance_clock;
             }
             animationBase = *(u8 **)table;
-            offset = selectedIndex * 0x50;
+            offset = selectedIndex * (s32)sizeof(MdlDispatchAnimEntry);
             if (((MdlDispatchAnimEntry *)(offset + (u32)animationBase))->animation == (u8 *)D_00922BC0_abs) {
                 goto finish_time;
             }
@@ -2342,7 +2348,7 @@ finish_time:
     if (table != 0) {
         selectedIndex = (s16)animationIndex;
         if (selectedIndex < (s64)(u32)((MdlDispatchAnimTable *)table)->count) {
-            offset = selectedIndex * 0x50;
+            offset = selectedIndex * (s32)sizeof(MdlDispatchAnimEntry);
             animation = *(u8 **)(*(u32 *)table + MEMBER_OFFSET(MdlDispatchAnimEntry, animation) + offset);
             if (animation != 0 && animation != (u8 *)D_00922BC0_abs) {
                 if ((*(u16 *)layer & 2) != 0 && previousLayer != 0) {
@@ -2603,7 +2609,7 @@ void mdlUpdateBlendTrack(u8* state, u8* layer)
             dispatchTableAddress = *(u32 *)&((MdlLayerState *)layer)->resource;
             if ((dispatchTableAddress != 0) &&
                 (animationIndex < ((MdlDispatchAnimTable *)dispatchTableAddress)->count) &&
-                ((animationOffset = animationIndex * 0x50,
+                ((animationOffset = animationIndex * (s32)sizeof(MdlDispatchAnimEntry),
                  animationClip = *(s32*)((u32)((u32)*(s32*)dispatchTableAddress + MEMBER_OFFSET(MdlDispatchAnimEntry, animation)) +
                                     (u32)(animationOffset, animationOffset))),
                  (animationClip != 0)) &&
@@ -3276,7 +3282,7 @@ int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId,
     entryIndex = 0;
     maskedId = attachmentId & 0xFFFF;
     while ((s32)(u16)entryIndex < count) {
-        entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * 0x50);
+        entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * (u32)sizeof(MdlMatrixEntry));
         if (maskedId == ((MdlMatrixEntry *)entry)->id) {
             break;
         }
@@ -3286,7 +3292,7 @@ int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId,
         return 0;
     }
 
-    entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * 0x50);
+    entry = (void*)((u8*)*(void* *)&((MdlMatrixTable *)tableData)->entries + (u32)(u16)entryIndex * (u32)sizeof(MdlMatrixEntry));
     frameId = ((MdlMatrixEntry *)entry)->frameId;
     clump = ((RwObject *)clumpData)->parent;
     clump = mdlFindFrame(clump, frameId);
@@ -3464,7 +3470,6 @@ extern f32 func_0044b920(f32 value);
 extern u8 *K_Clump_GetLightB(void);
 extern u8 *K_Clump_GetLightC(void);
 extern void mdlUpdateBlendTrack(u8* state, u8* layer);
-extern void mdlDrawVisibleAtomics(void* clump);
 
 extern s32 mdlPrepareSlotModel(u8* model, u16 slotIndex);
 extern void mdlEffectListBuildTransforms(u8** list, u8* model);
@@ -3616,11 +3621,11 @@ void mdlUpdateDrawState(MdlDrawState* owner)
         while ((s64)j < 5) {
             slot = (u8*)owner + j * 0xC;
             if ((((Model *)slot)->attachedWpns[0].flags & 1) != 0 &&
-                *(child = (u8**)(slot + 0x290)) != 0 &&
+                *(child = (u8**)&((Model *)slot)->attachedWpns[0].wpnMdl) != 0 &&
                 mdlPrepareSlotModel((u8*)owner, j) != 0) {
                 model = (MdlDrawState*)*child;
                 if ((model->flagsD8 & 2) == 0) {
-                    if (*(frameID = (s32*)(slot + 0x294)) != -1) {
+                    if (*(frameID = &((Model *)slot)->attachedWpns[0].frameID) != -1) {
                         {
                         void* matrix = mdlGetMatrix(model);
                         s64 index = *frameID;
@@ -3638,11 +3643,11 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                         hasIndex = 1;
                     }
                     if (hasIndex != 0 &&
-                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * 0x50))->animation != 0) {
+                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
                         hasItem = 1;
                     }
                     if (hasItem != 0 &&
-                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * 0x50))->animation
+                        ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
                             != (void*)D_00922BC0_abs) {
                         needsReset = 1;
                     }
@@ -3760,7 +3765,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     MdlCloneAttachmentTable *attachments;
     layer = 0;
     while ((s64)layer < 2) {
-        model = *(u8* *)&((Model *)((u8*)owner + layer * 0xA4))->layers[0].attachments;
+        model = *(u8* *)&((Model *)((u8*)owner + layer * (s32)sizeof(MdlLayerState)))->layers[0].attachments;
         if (model != 0) {
             attachments = (MdlCloneAttachmentTable *)model;
             effect = attachments->primaryDraw;
@@ -3791,11 +3796,11 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     while ((s64)attached.index < 5) {
         attached.slot = (u8*)((MdlWpnSlot*)owner + attached.index);
         if ((((Model *)attached.slot)->attachedWpns[0].flags & 1) != 0 &&
-            *(child = (u8**)(attached.slot + 0x290)) != 0 &&
+            *(child = (u8**)&((Model *)attached.slot)->attachedWpns[0].wpnMdl) != 0 &&
             mdlPrepareSlotModel((u8*)owner, attached.index) != 0) {
             attached.slot = (u8*)owner + attached.index * 0xC;
             attached.model = (MdlDrawState*)*child;
-            if (*(frameID = (s32*)(attached.slot + 0x294)) != -1) {
+            if (*(frameID = &((Model *)attached.slot)->attachedWpns[0].frameID) != -1) {
                 {
                         void* matrix = mdlGetMatrix(attached.model);
                         s64 index = *frameID;
@@ -3821,11 +3826,11 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                     hasIndex = 1;
                 }
                 if (hasIndex != 0 &&
-                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * 0x50))->animation != 0) {
+                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation != 0) {
                     hasItem = 1;
                 }
                 if (hasItem != 0 &&
-                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * 0x50))->animation
+                    ((MdlDispatchAnimEntry *)((u8*)*(void**)animation + attached.model->animIndex * (s32)sizeof(MdlDispatchAnimEntry)))->animation
                         != (void*)D_00922BC0_abs) {
                     needsReset = 1;
                 }
@@ -3861,7 +3866,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                 MdlCloneAttachmentTable *attachments;
                 layerCursor.index = 0;
                 while ((s64)layerCursor.index < 2) {
-                    layerCursor.table = *(u8* *)&((Model *)((u8*)attached.model + layerCursor.index * 0xA4))->layers[0].attachments;
+                    layerCursor.table = *(u8* *)&((Model *)((u8*)attached.model + layerCursor.index * (s32)sizeof(MdlLayerState)))->layers[0].attachments;
                     if (layerCursor.table != 0) {
                         attachments = (MdlCloneAttachmentTable *)layerCursor.table;
                         source = attachments->primaryDraw;
@@ -3907,7 +3912,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
 
 extern void RpSkyRenderStateSet(s32 a, s32 b);
 extern void (*D_00887304[])(s32, void*);
-extern void mdlDrawVisibleAtomics(void* clump);
+
 extern void* func_003bfae0_1(void* a);
 extern void (*D_00887300_abs[])(s32, s32);
 /* opt_propagation off keeps the D_00887300_abs table address from being folded into each call site. */
@@ -4268,7 +4273,7 @@ void mdlBuildScaledSlotRecords(void *model, void *properties)
             layerIndex = 0;
             while ((layerIndex & 0xFFFF) < 2) {
                 layerSlot = (u16)layerIndex;
-                layerCursor = (u8 *)model + layerSlot * 0xA4;
+                layerCursor = (u8 *)model + layerSlot * (s32)sizeof(MdlLayerState);
                 ((Model *)layerCursor)->layers[0].scale.x = scaledX;
                 ((Model *)layerCursor)->layers[0].scale.y = scaledYZ;
                 ((Model *)layerCursor)->layers[0].scale.z = scaledYZ;
@@ -4356,8 +4361,8 @@ void* mdlAllocModelObject(u32 type, u16 id)
     u8 alpha;
 
     chkmemAllocSiteTag(D_00713138, 0x108A);
-    model = ((void* (*)(int, int))DAT_008873e8[0])(0x320, 0x40000);
-    memset(model, 0, 0x320);
+    model = ((void* (*)(int, int))DAT_008873e8[0])(sizeof(Model), 0x40000);
+    memset(model, 0, sizeof(Model));
     *(s32 *)&((Model *)model)->flags = 0x10118;
     ((Model *)model)->color.red = 0xFF;
     ((Model *)model)->color.green = 0xFF;
@@ -4407,7 +4412,7 @@ void* mdlAllocModelObject(u32 type, u16 id)
     *(s32 *)&((Model *)model)->scale.y = 0x3F800000;
     *(s32 *)&((Model *)model)->scale.z = 0x3F800000;
     for (index = 0; index < 2; index++) {
-        mdlInitSlotRecord(model + index * 0xA4 + 0xEC);
+        mdlInitSlotRecord(model + index * (s32)sizeof(MdlLayerState) + 0xEC);
     }
     *(s32 *)&((Model *)model)->materialAnimation = 0;
     *(s8 *)&((Model *)model)->animControl.mode = 1;
@@ -4423,7 +4428,7 @@ void* mdlAllocModelObject(u32 type, u16 id)
     *(s8 *)&((Model *)model)->alpha = 0x70;
     *(s8 *)&((Model *)model)->targetAlpha = 0x70;
     *(s8 *)&((Model *)model)->alphaStep = 0;
-    mdlInitObjectSlots(model + 0x2D0);
+    mdlInitObjectSlots((u8 *)&((Model *)model)->motion);
     for (index = 0; index < 5; index++) {
         mdlSetAttachedSlotValue(model, index & 0xFFFF, -1);
     }
@@ -4598,7 +4603,7 @@ void* mdlCreateModelObjectFromResource(u32 type, u16 id, void* resourceOrModel, 
     mdlSetAuxPair(model, &archivePair);
     mdlPrepareModel(model);
     motionMemory = (u32)H_Cdvd_GetArchiveEntry(resourceOrModel, 1, (s32*)&dataBytes);
-    mdlSeRequestLoad((void**)((u8*)model + 0x2D0), type, id, (s32)motionMemory, dataBytes);
+    mdlSeRequestLoad((void**)((u8*)(u8 *)&((Model *)model)->motion), type, id, (s32)motionMemory, dataBytes);
     result = model;
 done:
     return result;
@@ -4667,13 +4672,13 @@ s32 mdlPrepareModel(u8* model)
         if (mdlAdvanceAuxLoad(model) == 0) {
             return 0;
         }
-        if (mdlSeUpdateRecord((void**)(model + 0x2D0)) == 0) {
+        if (mdlSeUpdateRecord((void**)((u8 *)&((Model *)model)->motion)) == 0) {
             return 0;
         }
         mdlFreeAuxBlock(model);
         mdlSetupPreparedModel(model);
     } else {
-        if (mdlSeUpdateRecord((void**)(model + 0x2D0)) == 0) {
+        if (mdlSeUpdateRecord((void**)((u8 *)&((Model *)model)->motion)) == 0) {
             return 0;
         }
         id = ((Model *)model)->id;
@@ -4847,7 +4852,7 @@ void mdlDestroyModelObject(u8* model)
         func_003c0700(((Model *)model)->clump);
     }
     for (slotIndex = 0; slotIndex < 2; slotIndex++) {
-        mdlDestroySlotEffects(model + slotIndex * 0xA4 + 0xEC);
+        mdlDestroySlotEffects(model + slotIndex * (s32)sizeof(MdlLayerState) + 0xEC);
     }
     if (modelObject->materialResource != 0) {
         mdlReleaseAnimEntryTable(modelObject->materialResource);
@@ -4878,7 +4883,7 @@ void mdlDestroyModelObject(u8* model)
     if (((Model *)model)->effects != 0) {
         mdlEffectListDestroy(((Model *)model)->effects);
     }
-    mdlReleaseObject(model + 0x2D0);
+    mdlReleaseObject((u8 *)&((Model *)model)->motion);
     if (modelObject->next != 0) {
         ((Model *)(u8*)((Model *)model)->next)->previous = ((Model *)model)->previous;
     }
@@ -4908,15 +4913,14 @@ extern u8* mdlAdvanceLayer(u8* layer, u8* previousLayer, s32 updatePose);
 
 
 extern void mdlEffectListReleaseHandles(u32 *list);
-extern void mdlClearWrapperHandle(u32 wrapper);
-extern void mdlSetWrapperValue(u32 wrapper, void* value);
+
+
 extern void mdlRefreshSecondaryEffect(u8* attachment, void* model);
 extern void mdlEffectListSetUniformScale(s32* list, f32* scale);
 extern void mdlEffectListBuildTransforms(u8** list, u8* model);
-extern void mdlTickMotionState(void* state);
 
 extern void mdlCopyScale(void* model, RwV3d* scale);
-extern int mdlHasActiveMode(void* model);
+
 /* measured: CSE-off keeps the per-phase matrix addresses and propagation-off keeps the frame-ID
  * snapshot taken after the getter. */
 #pragma push
@@ -4950,14 +4954,14 @@ void mdlAdvanceModel(u8* model, s32 tick)
         }
         for (animationLayer = 0; animationLayer < 2; animationLayer++) {
             if (mdlLayerIsPresent(model, (u16)animationLayer) != 0) {
-                previousLayer = mdlAdvanceLayer(model + animationLayer * 0xA4 + 0xEC,
+                previousLayer = mdlAdvanceLayer(model + animationLayer * (s32)sizeof(MdlLayerState) + 0xEC,
                                              previousLayer, tick);
             }
         }
         ((Model *)model)->flags |= 0x80000;
         mdlAdvanceAnimControl(model + 0x23C, model + 0xEC);
         for (switchLayer = 0; switchLayer < 2; switchLayer++) {
-            attachments = ((MdlCloneLayer*)(model + switchLayer * 0xA4 + 0xEC))->attachments;
+            attachments = ((MdlCloneLayer*)(model + switchLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
             if (attachments != 0) {
                 draw = attachments->primaryDraw;
                 if (attachments->nextPrimary != draw) {
@@ -4973,11 +4977,11 @@ void mdlAdvanceModel(u8* model, s32 tick)
                 if (attachments->pendingSecondary != 0) {
                     draw = attachments->secondaryDraw;
                     if (draw != 0) {
-                        mdlClearWrapperHandle((u32)draw);
+                        mdlClearWrapperHandle((s32)draw);
                     }
                     draw = attachments->nextSecondary;
                     if (draw != 0) {
-                        mdlSetWrapperValue((u32)draw, model);
+                        mdlSetWrapperValue((s32)draw, (u32)model);
                     }
                     attachments->secondaryDraw = attachments->nextSecondary;
                     attachments->pendingSecondary = 0;
@@ -4991,7 +4995,7 @@ void mdlAdvanceModel(u8* model, s32 tick)
                 mdlEffectListBuildTransforms(*(u8** *)&((Model *)model)->effects, model);
             }
             for (updateLayer = 0; updateLayer < 2; updateLayer++) {
-                attachments = ((MdlCloneLayer*)(model + updateLayer * 0xA4 + 0xEC))->attachments;
+                attachments = ((MdlCloneLayer*)(model + updateLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
                 if (attachments != 0) {
                     draw = attachments->primaryDraw;
                     if (draw != 0 && attachments->delay == 0) {
@@ -5009,15 +5013,15 @@ void mdlAdvanceModel(u8* model, s32 tick)
                 }
             }
         }
-        mdlTickMotionState(model + 0x2D0);
+        mdlTickMotionState((u8 *)&((Model *)model)->motion);
         for (child = 0; child < 5; child++) {
             u8* childBase = model + child * 0xC;
             if ((((Model *)childBase)->attachedWpns[0].flags & 1) != 0) {
-                void** childSlot = (void**)(childBase + 0x290);
+                void** childSlot = &((Model *)childBase)->attachedWpns[0].wpnMdl;
                 if (*childSlot != 0 && mdlPrepareSlotModel(model, (u16)child) != 0) {
                     ((Model*)*childSlot)->identityMat = ((Model*)model)->identityMat;
                     if (tick != 0) {
-                        s32* frameId = (s32*)(childBase + 0x294);
+                        s32* frameId = &((Model *)childBase)->attachedWpns[0].frameID;
                         if (*frameId != -1) {
                             void* childMatrix = mdlGetMatrix(*childSlot);
                             s32 childFrame = *frameId;
@@ -5027,7 +5031,7 @@ void mdlAdvanceModel(u8* model, s32 tick)
                         }
                     }
                     {
-                        void** updateSlot = (void**)(model + child * 0xC + 0x290);
+                        void** updateSlot = &((Model *)(model + child * (s32)sizeof(MdlWpnSlot)))->attachedWpns[0].wpnMdl;
                         mdlSetLayerWeight(*updateSlot, 0, ((Model *)model)->layers[0].speed);
                         mdlAdvanceModel(*updateSlot, tick);
                     }
@@ -5292,9 +5296,9 @@ layers:
     for (childIndex = 0; (s64)childIndex < 5; childIndex++)
     {
         u8* childBase = (u8*)((MdlWpnSlot*)model + (u16)childIndex);
-        if ((childBase[0x28c] & 1) != 0)
+        if ((((Model *)childBase)->attachedWpns[0].flags & 1) != 0)
         {
-            void** child = (void**)(childBase + 0x290);
+            void** child = &((Model *)childBase)->attachedWpns[0].wpnMdl;
             if (*child != 0 && mdlPrepareSlotModel(model, childIndex) != 0)
             {
                 void* childClump = ((Model*)*child)->clump;
@@ -5417,8 +5421,8 @@ s32 mdlDispatchAnimIfPresent(u8* mdl, u32 layer, s16 animation, u16 frame, s32 f
 s16 mdlGetLayerAnimation(s32 model, s32 layer)
 {
     if (mdlLayerIsPresent((u8 *)model, layer) != 0) {
-        s32 off = (layer & 0xFFFF) * 0xA4;
-        return *(s16 *)&((Model *)(off + (s32)model + 0xF0))->mat.right.x;
+        s32 off = (layer & 0xFFFF) * (s32)sizeof(MdlLayerState);
+        return ((Model *)(off + (s32)model))->layers[0].animationIndex;
     }
     return -1;
 }
@@ -5435,7 +5439,7 @@ s32 mdlLayerIsPresent(void* model, s32 layer)
             return 0;
         }
     } else {
-        layerOffset = (s32)layerIndex * 0xA4;
+        layerOffset = (s32)layerIndex * (s32)sizeof(MdlLayerState);
         layerBase = (void*)(layerOffset + (s32)model);
         if (*(s32 *)&((Model *)layerBase)->layers[0].resource == 0) {
             return 0;
@@ -5452,7 +5456,7 @@ s32 mdlLayerHasAnimation(u8* model, u32 layer, s16 animation)
     int result = 0;
     int tableOrEntries;
     int entryCount;
-    tableOrEntries = *(int *)&((Model *)((u32)byteAddressAdd((layer & 0xffff) * 0xa4, (u8 *)((u32)model))))->layers[0].resource;
+    tableOrEntries = *(int *)&((Model *)((u32)byteAddressAdd((layer & 0xffff) * (s32)sizeof(MdlLayerState), (u8 *)((u32)model))))->layers[0].resource;
     if (tableOrEntries != 0) {
         entryCount = ((MdlDispatchAnimTable *)tableOrEntries)->count;
         if (animation < entryCount) {
@@ -5486,7 +5490,7 @@ s32 mdlIsLayerKeyEmpty(u8* model, u16 layer, s16 animation)
 
     isEmpty = 0;
     hasIndex = 0;
-    entryOffset = (layer & 0xffff) * 0xa4;
+    entryOffset = (layer & 0xffff) * (s32)sizeof(MdlLayerState);
     tableOrEntries = *(int *)&((Model *)((entryOffset) + ((u32)model)))->layers[0].resource;
     if (tableOrEntries != 0)
     {
@@ -5526,7 +5530,7 @@ void mdlSetLayerTime(void* model, s32 layer, f32 frameValue)
 
     layerIndex = layer;
     time = iGpffff8040 * frameValue;
-    layerOffset = (layerIndex & 0xFFFF) * 0xA4;
+    layerOffset = (layerIndex & 0xFFFF) * (s32)sizeof(MdlLayerState);
     layerBase = ((layerOffset) + ((u32)model));
     animationIndex = ((Model *)layerBase)->layers[0].animationIndex;
     if (animationIndex < 0)
@@ -5536,7 +5540,7 @@ void mdlSetLayerTime(void* model, s32 layer, f32 frameValue)
         goto tail;
     if (((MdlDispatchAnimTable *)table)->count <= animationIndex)
         goto tail;
-    entryOffset = animationIndex * 0x50;
+    entryOffset = animationIndex * (s32)sizeof(MdlDispatchAnimEntry);
     clip = *(s32 *)((u32)((u32)*(s32 *)table + MEMBER_OFFSET(MdlDispatchAnimEntry, animation)) + (u32)(entryOffset, entryOffset));
     if (clip == 0)
         goto tail;
@@ -5558,7 +5562,7 @@ f32 mdlGetLayerTime(void* model, s32 layer)
     f32 duration;
     s32 layerOffset;
     void* layerBase;
-    layerOffset = (s32)(layer & 0xFFFF) * 0xA4;
+    layerOffset = (s32)(layer & 0xFFFF) * (s32)sizeof(MdlLayerState);
     layerBase = (void*)(layerOffset + (s32)model);
     if (((Model *)layerBase)->layers[0].animationIndex < 0) {
         duration = 0.0f;
@@ -5586,7 +5590,7 @@ f32 mdlGetLayerKeyTime(void* model, s32 layer, s64 animationIndex)
     void* entry;
     s32 keyIndex;
     s32 entryOffset;
-    layerOffset = (s32)layerIndex * 0xA4;
+    layerOffset = (s32)layerIndex * (s32)sizeof(MdlLayerState);
     layerBase = (void*)(layerOffset + (s32)model);
     if (*(s32 *)&((Model *)layerBase)->layers[0].hierarchy == 0) {
         duration = 0.0f;
@@ -5594,7 +5598,7 @@ f32 mdlGetLayerKeyTime(void* model, s32 layer, s64 animationIndex)
         table = *(void* *)&((Model *)layerBase)->layers[0].resource;
         entries = *(void**)table;
         keyIndex = (s16)animationIndex;
-        entryOffset = keyIndex * 0x50;
+        entryOffset = keyIndex * (s32)sizeof(MdlDispatchAnimEntry);
         entry = (void*)(entryOffset + (s32)entries);
         duration = ((RtAnimAnimation *)(u8*)((MdlDispatchAnimEntry *)(u8*)entry)->animation)->duration;
     }
@@ -5604,7 +5608,7 @@ f32 mdlGetLayerKeyTime(void* model, s32 layer, s64 animationIndex)
 /* Returns the layer clock in frames, or zero when its animation index is negative. */
 // FUN_0047A080
 f32 mdlGetLayerWeight(s32 model, s32 layer) {
-    s32 layerOffset = (layer & 0xFFFF) * 0xA4;
+    s32 layerOffset = (layer & 0xFFFF) * (s32)sizeof(MdlLayerState);
     u8 *layerBase = (u8 *)(layerOffset + model);
     f32 time;
 
@@ -5620,7 +5624,7 @@ f32 mdlGetLayerWeight(s32 model, s32 layer) {
 // FUN_0047A0E0
 void mdlSetLayerWeight(u8 *model, s32 layer, f32 speed) {
     s32 layerIndex = layer & 0xFFFF;
-    s32 layerOffset = layerIndex * 0xA4;
+    s32 layerOffset = layerIndex * (s32)sizeof(MdlLayerState);
 
     ((Model *)(layerOffset + (s32)model))->layers[0].speed = speed;
     if (layerIndex == 0) {
@@ -5764,7 +5768,7 @@ s32 mdlPrepareItemSlots(void* model) {
     if (table != (void*)0) {
         animationIndex = ((Model *)(u8*)model)->layers[0].animationIndex;
         if (animationIndex < ((MdlDispatchAnimTable *)(u8*)table)->count) {
-            entryOffset = (s32)animationIndex * 0x50;
+            entryOffset = (s32)animationIndex * (s32)sizeof(MdlDispatchAnimEntry);
             clip = *(void**)((u32)((u32)*(s32*)table + MEMBER_OFFSET(MdlDispatchAnimEntry, animation)) + (u32)entryOffset);
             if (clip != (void*)0 && clip != (void*)D_00922BC0_abs) {
                 func_00397c40(*(void* *)&((Model *)(u8*)model)->layers[0].hierarchy);
@@ -6192,7 +6196,7 @@ void mdlDetachSlotModel(u8* model, u16 slotIndex)
     slotOffset = (slotIndex & 0xffff) * 0xc;
     slotAddress = slotOffset;
     slotAddress += (int)(u8*)model;
-    childSlot = (int*)(slotAddress + 0x290);
+    childSlot = (int*)&((Model *)slotAddress)->attachedWpns[0].wpnMdl;
     if (*childSlot != 0)
     {
         mdlDestroyModelObject((u8*)*childSlot);
@@ -6248,9 +6252,9 @@ void mdlAllocAuxBlock(void* model)
 {
     void* loader;
     chkmemAllocSiteTag(D_00713138, 0x1769);
-    loader = ((void* (*)(int, int))DAT_008873e8[0])(0x48, 0x40000);
+    loader = ((void* (*)(int, int))DAT_008873e8[0])(sizeof(MdlLoaderState), 0x40000);
     *(void* *)&((Model *)model)->auxiliary = loader;
-    memset(loader, 0, 0x48);
+    memset(loader, 0, sizeof(MdlLoaderState));
 }
 
 /* Copies the memory pointer and byte count into the auxiliary loader state. */
@@ -6344,7 +6348,7 @@ s32 mdlReadAuxChunks(u8 *model)
     extern s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump);
     extern u8 D_0070B610[];
 
-#define LOAD_LAYER() ((MdlCloneLayer *)(model + 0xec + (u32)state->layer * 0xa4))
+#define LOAD_LAYER() ((MdlCloneLayer *)(model + 0xec + (u32)state->layer * (s32)sizeof(MdlLayerState)))
 #define LOAD_MATERIALS() (*(MdlLoaderMaterialTable **)&modelObject->materialResource)
 #define LOAD_UVS() (*(MdlLoaderUvTable **)&modelObject->animControl.resource)
 #define LOAD_MEMORY() do { \
@@ -6963,7 +6967,7 @@ s32 mdlPollAuxResources(u8 *model)
             slotMapPointer = (u8 **)(mapFields + 0x24);
             if (mappedLoader->cloneSlots[0] != 0) {
                 slotIndex = 0;
-                layerBase = model + layerIndex * 0xA4;
+                layerBase = model + layerIndex * (s32)sizeof(MdlLayerState);
                 capacityFields = loader + layerIndex * 2;
                 while (slotIndex < ((MdlLoaderState *)capacityFields)->capacities[0]) {
                     slotMap = *(u8 * *)&((MdlLoaderState *)mapFields)->cloneSlots[0];
@@ -6972,9 +6976,9 @@ s32 mdlPollAuxResources(u8 *model)
                         resource = *(u8 * *)&((Model *)layerBase)->layers[0].resource;
                         entryData = *(u8 **)resource;
                         sourceIndex = (u16)sourceMapIndex;
-                        sourceOffset = sourceIndex * 0x50;
+                        sourceOffset = sourceIndex * (s32)sizeof(MdlDispatchAnimEntry);
                         destinationIndex = (u16)slotIndex;
-                        destinationOffset = destinationIndex * 0x50;
+                        destinationOffset = destinationIndex * (s32)sizeof(MdlDispatchAnimEntry);
                         sourceEntry = entryData + sourceOffset;
                         destinationEntry = entryData + destinationOffset;
                         *(RwMatrix*)destinationEntry = *(RwMatrix*)sourceEntry;

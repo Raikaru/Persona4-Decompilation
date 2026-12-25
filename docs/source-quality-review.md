@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **577 C files and 293 headers** relative to unchanged
+The review stack changes **583 C files and 333 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -589,6 +589,11 @@ false types or a dual view.
 
 ### Smaller owner families and measured queue extents
 
+The [577-C-file, 293-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/8b94ec8d8cddd42cfe21b544055ae84d8cc113e7)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51737110473)
+with both retail hashes, 8,104 C placements, 6,860 exact first-party
+matches and unchanged literal eligible object list.
+
 The broad continuation covers genuine effect/placement/queue and model
 owner contracts, camera/boss/audio packet factories, unit and actor
 state, field resource/object/task queries, data/calendar/CMM and
@@ -629,6 +634,47 @@ can increase while actual owner declarations improve. Further honest
 layout recovery and target-sensitive singleton review remain distinct
 from declaration cleanup. Do not treat these reduced counts as proof
 of full P3FES parity.
+
+### Named existing record members and further actual owner contracts
+
+This source continuation names 26 battle action command-record, candidate
+and hit-row offsets/strides and the proven lower fusion clip slot.
+It names 35 field resource, saved-light, queue, destination, chaser
+and patrol fields and extents, while retaining the existing byte
+bases and signed/guest-word widths. The model/flash pass likewise
+uses actual previously proved dispatch, layer, attachment, allocation,
+motion, range and vertex-buffer fields and extents. Direct typed
+access trials that altered scheduling or relocation metadata were
+withheld rather than forced; retain the offset-based named MEMBER
+view in those cases. The data pass uses actual Persona byte-stat
+member stores and existing portrait/entry owner contracts. It also
+shares further battle state, flag/packet, render matrix and motion,
+font/camp/card sprite, event/model and resource loader interfaces.
+Two overlapping old local battle declarations initially obscured
+the now-shared actual type in the merged candidate; removing those
+redundant declarations restored exact compilation of all 48 affected
+functions.
+
+The complete affected scope covers 157 default-compiler first-party
+translation units and 2,876 exact functions. Both control and final
+candidate preserve all report metadata apart from two compiler-local
+label renumberings with identical targets. All 30,312 direct
+relocations on each side resolve to correct retail addresses, zero
+unknown/wrong. Source-quality and 941 local tests pass (22 skips),
+with both exact protected retail hashes still required on this
+combined checkpoint.
+
+The same 707 clean preprocessed units now show 524 conflicting owner
+names and 642 disagreement sites, versus 1,083/2,626 in December 22
+(1,984 fewer sites, or 75.6%). No owner acquired a new or increased
+disagreement vs either the previous checkpoint or December 22. The
+lexical H011 budget is 869, with zero errors and no raised allowance.
+The same raw subset counts 938 numeric offset sites and 2,494 sum-
+dereference sites versus 946/2,557 at December 22. Typed guest bridges
+remain explicitly counted as casts; raw-pattern totals cannot establish
+correctness on their own. Remaining measured width/arity/layout cases
+and other individual source review leads are not represented as
+P3FES parity.
 
 ## What runs automatically
 

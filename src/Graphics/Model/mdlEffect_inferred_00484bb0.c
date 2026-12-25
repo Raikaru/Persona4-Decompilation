@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "runtime_debug_site_internal.h"
@@ -31,8 +32,6 @@ typedef struct RwMatrix
     u32 pad3;      // 0x3c
 } RwMatrix;
 
-extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
-extern void mdlEffectSetChildScales(u8 *effect, f32 value);
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 
@@ -57,9 +56,9 @@ extern f32 fGpffff8044;
 extern void (*jtbl_008873EC[])(void *);
 
 extern u_long128 mdlEffectInitParticleState(u8 *instance);
-extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
-extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
-extern void mdlEffectSetChildScales(u8 *effect, f32 value);
+
+
+
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 extern u8 *mdlEffectGetChildAtIndex(u8 *effect, s32 target);
 extern s32 mdlEffectGetChildIndex(u8 *effect, u8 *target);
@@ -97,9 +96,8 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
 {
     MdlEffectTree *cloneTree;
 
-    extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
-    extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
-    extern void mdlEffectSetChildScales(u8 *effect, f32 value);
+
+
     extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
     extern char *strcpy(char *destination, const char *source);
     s32 mdlEffectGetChildIndex(u8 *effect, u8 *target);
@@ -380,7 +378,7 @@ void mdlEffectCommitTreeFrame(u8 *effect)
 {
     extern u_long128 mdlEffectResolveChildOffset(u8 *effect, u8 *target, u_long128 *output);
     extern u_long128 mdlEffectResolveChildOrientation(u8 *effect, u8 *target, u_long128 *output);
-    extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
+
     /* 00484b30 initializes the 0x80-byte state and 00484bb0 allocates a 0x90-byte root; the union
      * allows both field and quadword access. */
     typedef union SceneStateStorage {
@@ -496,7 +494,7 @@ void mdlEffectFlushTreeFrame(u8 *effect)
 {
     extern u_long128 mdlEffectResolveChildOffset(u8 *effect, u8 *target, u_long128 *output);
     extern u_long128 mdlEffectResolveChildOrientation(u8 *effect, u8 *target, u_long128 *output);
-    extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
+
     /* 00484b30 initializes the 0x80-byte state and 00484bb0 allocates a 0x90-byte root; the union
      * allows both field and quadword access. */
     typedef union SceneStateStorage {

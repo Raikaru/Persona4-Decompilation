@@ -1,3 +1,4 @@
+#include "field_resource_load_api.h"
 #include "field_resource_destroy_internal.h"
 #include "k_clump_texture_list_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -68,10 +69,6 @@ extern s32 func_00428550(const char *path);
 extern s32 func_00428780(s32 handle, void *out);
 extern s32 strcmp(const char *a, const char *b);
 extern char *strcpy(char *dst, const char *src);
-extern u8 *FldResource_Create(void *path);
-extern s32 FldResource_IsFileLoaded(void *resource);
-extern void FldResource_ParseChunks(void *resource);
-extern s32 FldResource_PollLoads(void *resource);
 extern s32 K_Clump_CountIntUsrData(void *object, const char *name);
 extern s32 func_00426cf0(void *path, s32 a, s32 b);
 extern size_t strlen(const char *buf);
@@ -338,7 +335,7 @@ s32 K_TexStripBuildUpdate(u8 *task)
                 if (strcmp(p, &D_00763140) == 0) {
                     strcpy((void *)&work->resourcePath, D_005F61F8);
                     strcat((void *)&work->resourcePath, (void *)&work->fileName);
-                    work->resource = (s32)FldResource_Create((void *)&work->resourcePath);
+                    work->resource = (s32)FldResource_Create((char *)&work->resourcePath);
                     func_00440b68(D_005F6210, &work->resourcePath);
                     work->state = 2;
                 }
@@ -349,15 +346,15 @@ s32 K_TexStripBuildUpdate(u8 *task)
         break;
     }
     case 2:
-        if (FldResource_IsFileLoaded((void *)work->resource) != 0) {
-            FldResource_ParseChunks((void *)work->resource);
+        if (FldResource_IsFileLoaded((u8 *)work->resource) != 0) {
+            FldResource_ParseChunks((u8 *)work->resource);
             work->state = 3;
         }
         break;
     case 3: {
         u32 resourceIndex;
         s32 propertyIndex;
-        if (FldResource_PollLoads((void *)work->resource) != 0) {
+        if (FldResource_PollLoads((u8 *)work->resource) != 0) {
             work->textureCount = 0;
             work->fileCount = 0;
             for (resourceIndex = 0; resourceIndex < ((FldResource *)work->resource)->clumpCount; resourceIndex++) {

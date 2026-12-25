@@ -1,3 +1,6 @@
+#include "btl_unit_clear_model_internal.h"
+#include "mdl_look_controller_api.h"
+#include "mdl_render_pass_api.h"
 #include "btl_unit_model_state_internal.h"
 #include "mdl_model_look_api.h"
 #include "mdl_alpha_clear_api.h"
@@ -86,7 +89,7 @@ extern u8 *(*D_008873E8[])(s32 arg0, s32 arg1);
 extern u8 iGpffffa4d8;
 extern void btlCameraSetUnitSlotValue(u8 *unit, s32 slotIndex, s32 slotValue);
 extern void btlTargetRemoveRadiusNode(u8 *unit);
-extern int mdlHasActiveMode(void *model);
+
 extern void mdlSetLookAtActive(void *model);
 
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
@@ -98,12 +101,10 @@ extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
 extern void mdlClearBattleStateFlag(void *model);
 
-extern void mdlSetBlendWeight(void *model, float value);
 extern void mdlLookAtSetupSetRange(void *model, float pitchLimit, float yawLimit);
 extern f32 DAT_0076112c;
 
 
-extern void btlUnitClearModelState(u8 *unit, s32 mode);
 extern u8 *btlSoundGetCharacterBank(u8 *unit);
 
 
@@ -315,7 +316,6 @@ void btlUnitUpdateLookAtTarget(u8 *unit)
 {
     BtlUnit *typedUnit = (BtlUnit *)unit;
 
-    extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
     extern f32 DAT_007613f8;
     extern u8 *btlUnitFindById(s32 unitId);
     P4_95730_Vec3 lookPoint;

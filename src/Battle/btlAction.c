@@ -1,3 +1,7 @@
+#include "btl_unit_rotate_packet_api.h"
+#include "btl_unit_move_packet_api.h"
+#include "btl_action_unit_api.h"
+#include "btl_action_state_api.h"
 #include "btl_camera_set_state_packet_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_packet_enqueue_internal.h"
@@ -10,8 +14,6 @@
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
 
-extern BtlPacket* btlUnitCreateRotatePacket(void* unit, const RwV3d* rot, u32 flags);
-extern void btlActionSetState(BtlAction* action, u16 state);
 
 #define BTL_UIDMAX 0x3FFFFFFFFFFFFFFF
 #define BTLACTION_STATE_START 2
@@ -30,7 +32,7 @@ void btlActionStartHomeUpdate(BtlAction* action)
     {
         btlUnitGetAnchorPose((struct BtlUnit *)(action->unit), NULL, NULL, (struct RwV3d *)(&rot));
 
-        packet = btlUnitCreateRotatePacket(action->unit, &rot, 0);
+        packet = btlUnitCreateRotatePacket((struct BtlUnit *)(action->unit), &rot, 0);
         packet->actionUID = action->uid;
         btlPacketEnqueue((u8 *)(packet), 1);
 
@@ -49,8 +51,6 @@ void btlActionChangeFormationInit(BtlAction* action)
     extern BtlPacket* btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
     extern BtlPacket* func_001f99c0(BtlAction* action, u16 kind, s32 firstValue,
                                      s32 secondValue, s32 thirdValue);
-    extern BtlPacket* btlUnitCreateMovePacket(void* unit, const RwV3d* targetPos,
-                                               f32 speed, u32 flags);
     extern BtlPacket* btlUnitCreateResourceFreePacket(void* packetWork);
 
     BtlPacket* rootPacket;
@@ -78,7 +78,7 @@ void btlActionChangeFormationInit(BtlAction* action)
         {
             BtlPacket* packet;
 
-            packet = btlUnitCreateMovePacket(unit, NULL, fGpffff809c, 24);
+            packet = btlUnitCreateMovePacket((struct BtlUnit *)(unit), NULL, fGpffff809c, 24);
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;
@@ -217,7 +217,7 @@ void btlActionClearCallbackPending(void* action)
 
 /* Attach the unit and mark this action as owning a valid unit. */
 // FUN_001B0910
-void btlActionSetUnit(void* action, void* unit)
+void btlActionSetUnit(struct BtlAction * action, struct BtlUnit * unit)
 {
     ((BtlAction *)action)->unit = unit;
     ((BtlAction *)action)->unk_1a |= 1;

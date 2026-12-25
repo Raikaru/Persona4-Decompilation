@@ -1,3 +1,5 @@
+#include "btl_unit_model_visible_internal.h"
+#include "mdl_render_pass_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "model_advance_internal.h"
 #include "model_matrix_color_api.h"
@@ -146,10 +148,8 @@ void btlUnitUpdateAll(void)
     extern void btlBossCopyPartnerMark(u8 *unit);
     extern void SceneDraw_SetResPersona(u16 resTypeId, u32 persona);
     extern void btlUnitUpdateModelLight(u8 *unit);
-    extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern s32 btlTargetRefreshRadiusNode(u8 *unit);
-    extern u32 btlUnitIsModelVisible(u8 *unit);
     extern s32 btlEffectFlagToSlotIndex(s32 flag);
     extern s16 btlPacketGetValue(s32 placement);
     extern void btlEffectFlagToColor(s32 flag, u8 *color);
@@ -319,7 +319,7 @@ void btlUnitUpdateAll(void)
                         mdlAdvanceModelFromFlags((u8 *)model);
                     }
                 }
-                if (((BtlUnitResources *)(entry + 0xA04))->placement != 0 && btlUnitIsModelVisible(entry) != 0) {
+                if (((BtlUnitResources *)(entry + 0xA04))->placement != 0 && btlUnitIsModelVisible((struct BtlUnit *)(entry)) != 0) {
                     u8 *dataUnit = (u8 *)((BtlUnit *)entry)->datUnit;
 
                     if (dataUnit != NULL) {

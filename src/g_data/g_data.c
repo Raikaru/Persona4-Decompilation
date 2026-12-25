@@ -1,3 +1,5 @@
+#include "dat_entry_block_api.h"
+#include "dat_calc_skill_effect_flags_internal.h"
 #include "dat_calc_threshold_kind_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_status_without_down_internal.h"
@@ -161,7 +163,7 @@ extern void memcpy(void*, void*, u32);
 extern u32 datCalcGetHp(void* unit);
 extern u32 datCalcGetSp(void* unit);
 struct DatUnit;
-extern void datCalcInitUnit(void* unit, s16 id);
+extern void datCalcInitUnit(DatUnit *unit, s16 id);
 
 extern u8 D_007973C4[];
 extern u8 D_00796E50[];
@@ -226,7 +228,6 @@ extern s32 calHasDayEntry(s32 day);
 
 extern void datSaveRestoreSection(s32 unusedVersion, u32 tag, u32 length, u8* data);
 
-extern s32 datCalcSkillEffectFlags(s32 skillId, u8* source, u8* target, s32 options);
 
 
 extern s16 D_00797B84[];
@@ -2644,7 +2645,7 @@ s32 datCalcSkillEffectFlagsById(s16 sourceId, s16 targetId, u32 skillId, u32 fla
         K_ASSERT(targetId < 0xB, 0x234);
         target = (u8 *)&((DatPartySlot *)D_00796E50)[targetId - 2].character;
     }
-    return datCalcSkillEffectFlags(skillId, source, target, flags);
+    return datCalcSkillEffectFlags(skillId, (struct DatUnit *)(source), (struct DatUnit *)(target), flags);
 }
 
 /* Resolve source and target character ids and pass all three result addresses to the outcome calculator. */

@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"
@@ -13,8 +14,6 @@ extern s32 iGpffffbb9c;
 extern u8 *iGpffffbba0;
 /* gp - 0x445C = 0x00764c94: enable predicate, called through the pointer */
 extern s32 (*iGpffffbba4)(void);
-extern void mdlEffectUpdateChildren(u8 *effect);
-
 
 extern s32 iGpffffbb98;
 extern s32 iGpffffbb94;

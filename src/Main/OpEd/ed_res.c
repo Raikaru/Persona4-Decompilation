@@ -1,3 +1,4 @@
+#include "fr_font_slot_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
@@ -21,7 +22,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 hint);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void frFontSlotLoadData(s32 slot, u8 *fontData);
-extern void frFontSlotFree(s32 slot);
 
 // Release the loaded resource and clear the work pointer.
 // FUN_0038F620

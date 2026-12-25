@@ -32,7 +32,7 @@ extern void scrSetCurrentLabel(s32 labelAddress);
 extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 extern void datStopPadRumble(void);
 extern u32 datGetScriptValue(s32 index);
-extern void* scrStartProcedureWork(s32 priority, void* header, void* entries, void* procedures, void* labels, void* instructions, void* messages, void* strings, s32 procedureIndex);
+extern s32 scrStartProcedureWork(s32 priority, u8 *header, u8 *entries, u8 *procedures, u8 *labels, u8 *instructions, u8 *messages, u8 *strings, s32 procedureIndex);
 
 extern char D_0063CFB0[];
 extern char D_0063CFC8[];
@@ -301,15 +301,15 @@ u32 scrStartProcedureTask(void)
         return 1;
     }
     priority = ((ScrTask450 *)scr->task)->priority + scrGetParamInt(1);
-    scrSetReturnInt((s32)scrStartProcedureWork(
+    scrSetReturnInt(scrStartProcedureWork(
         priority,
-        scr->scrHeader,
-        entries,
-        scr->procedures,
-        scr->labels,
-        scr->instr,
-        scr->msg,
-        scr->strings,
+        (u8 *)scr->scrHeader,
+        (u8 *)entries,
+        (u8 *)scr->procedures,
+        (u8 *)scr->labels,
+        (u8 *)scr->instr,
+        (u8 *)scr->msg,
+        (u8 *)scr->strings,
         prcdIdx));
     return 1;
 }

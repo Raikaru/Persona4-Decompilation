@@ -1,3 +1,4 @@
+#include "dat_portrait_task_internal.h"
 #include "dat_wipe_texture_api.h"
 #include "nm_message_slot_lifecycle_api.h"
 #include "sdk_sprite_measure_api.h"
@@ -1698,7 +1699,6 @@ void datCommunityMenuInit(u8 *menuWork)
 
     extern s32 cmmAuxTable(void);
     extern void nmMesWindowInstallHandle(s32, u8 *);
-    extern u8 *datPortraitTaskCreate(s32, s64, s32);
     extern u8 *datPortraitTextTaskCreate(s32, u16, s32);
     s16 i;
     s16 j;

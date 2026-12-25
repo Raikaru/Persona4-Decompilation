@@ -85,6 +85,9 @@ typedef struct FlashBlock {
     u8 padC[4];
 } FlashBlock;
 
+typedef char FlashBlockSize[(sizeof(FlashBlock) == 0x10) ? 1 : -1];
+typedef char FlashEffectSize[(sizeof(FlashEffect) == 0x50) ? 1 : -1];
+
 /* Shared parameter prefix. Variant motion fields follow the two colors. */
 typedef struct FlashParameters {
     u8 pad0[0x28];
@@ -127,11 +130,11 @@ void *FlashRotatingAllocBlock(u8 *input, s32 resource)
     }
     id = (u32)((FlashParameters *)input)->vertexCount.signedCount;
     chkmemAllocSiteTag(D_00713FF0, 0x90);
-    mem = jtbl_008873E8[0](id * 24 + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](id * 24 + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x91);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCreateTableGrid(id & 0xFFFF, 3, 5, D_007133A0, 0x48);
     return mem;
@@ -553,7 +556,7 @@ void FlashRotatingPackColors(u8 *input)
     }
 }
 /* Updates the rotating flash geometry: locks the model geometry and clears its vertex buffer before
- * the rebuild. Built with opt_loop_invariants so the stored -1 is hoisted; tex[5] keeps the pointer
+ * the rebuild. Built with opt_loop_invariants so the stored -1 is hoisted; the morph-target vertex pointer keeps the pointer
  * chain ahead of the size argument. */
 // FUN_0049B470
 void FlashRotatingUpdateGeometry(u8 *input)
@@ -562,7 +565,7 @@ void FlashRotatingUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -574,8 +577,8 @@ void FlashRotatingUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -602,11 +605,11 @@ void *FlashRadialAllocBlock(u8 *input, s32 resource)
     }
     id = (u32)((FlashParameters *)input)->vertexCount.signedCount;
     chkmemAllocSiteTag(D_00713FF0, 0x1E5);
-    mem = jtbl_008873E8[0](id * 28 + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](id * 28 + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x1E6);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCreateTableGrid(id & 0xFFFF, 0xC, 0xD, D_007133C0, 0x48);
     return mem;
@@ -1067,7 +1070,7 @@ void FlashRadialUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -1079,8 +1082,8 @@ void FlashRadialUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -1106,11 +1109,11 @@ void *FlashRadialAllocBlockWide(u8 *input, s32 resource)
     }
     id = (u32)((FlashParameters *)input)->vertexCount.signedCount;
     chkmemAllocSiteTag(D_00713FF0, 0x350);
-    mem = jtbl_008873E8[0](id * 44 + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](id * 44 + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x351);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCreateTableGrid(id & 0xFFFF, 0xC, 0xD, D_007133C0, 0x48);
     return mem;
@@ -1547,7 +1550,7 @@ void FlashEvolvingRadialUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -1559,8 +1562,8 @@ void FlashEvolvingRadialUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -1617,7 +1620,7 @@ void FlashEvolvingRadialInitEntries(u8 *input, u8 *resource)
                 ((FlashUvQuad *)workCursor)->coordinates[7] = 1.0f;
             }
             i++;
-            workCursor += 0x20;
+            workCursor += sizeof(FlashUvQuad);
         }
         workCursor = block->geometry.bytes;
         sourceObject = (u8*)((RpAtomic *)((EffGeometryBlock *)workCursor)->atomic)->geometry;
@@ -1641,12 +1644,12 @@ void *FlashEvolvingRadialAllocBlock(u8 *input, void *resource)
     FlashParameters *settings = (FlashParameters *)input;
     size = settings->vertexCount.count * 24;
     chkmemAllocSiteTag(D_00713FF0, 0x4A3);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x4A4);
     }
-    allocation->particles.word = (u32)(mem + 0x10);
+    allocation->particles.word = (u32)(mem + sizeof(FlashBlock));
     allocation->allocation.word = (u32)mem;
     if (settings->unk70.bits == 0) {
         settings->unk70.bits = 1;
@@ -1677,12 +1680,12 @@ void *FlashEvolvingRadialAllocFromParent(u8 *input)
     settings = (FlashParameters *)workCursor;
     size = (u32)((FlashParameters *)workCursor)->vertexCount.signedCount * 24;
     chkmemAllocSiteTag(D_00713FF0, 0x4A3);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x4A4);
     }
-    allocation->particles.word = (u32)(mem + 0x10);
+    allocation->particles.word = (u32)(mem + sizeof(FlashBlock));
     allocation->allocation.pointer = (void *)mem;
     if (settings->unk70.bits == 0) {
         settings->unk70.bits = 1;
@@ -2039,7 +2042,7 @@ void FlashTexturedUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -2051,8 +2054,8 @@ void FlashTexturedUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -2106,7 +2109,7 @@ void FlashTexturedInitEntries(u8 *input, u8 *resource)
                 ((FlashUvQuad *)workCursor)->coordinates[7] = 1.0f;
             }
             i++;
-            workCursor += 0x20;
+            workCursor += sizeof(FlashUvQuad);
         }
         workCursor = block->geometry.bytes;
         sourceObject = (u8*)((RpAtomic *)((EffGeometryBlock *)workCursor)->atomic)->geometry;
@@ -2128,12 +2131,12 @@ void *FlashTexturedAllocBlock(u8 *input, void *resource)
     FlashParameters *settings = (FlashParameters *)input;
     size = settings->vertexCount.count * 24;
     chkmemAllocSiteTag(D_00713FF0, 0x643);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x644);
     }
-    allocation->particles.bytes = mem + 0x10;
+    allocation->particles.bytes = mem + sizeof(FlashBlock);
     allocation->allocation.word = (u32)mem;
     allocation->geometry.word = (u32)GeometryCreateTableGrid(settings->vertexCount.low, 2, 4, D_00713408, 0x4C);
     if (resource == NULL) {
@@ -2157,11 +2160,11 @@ void *FlashTexturedAllocFromParent(u8 *input)
     workCursor = (void *)((FlashEffect *)input)->parameters;
     size = (u32)((FlashParameters *)workCursor)->vertexCount.signedCount * 24;
     chkmemAllocSiteTag(D_00713FF0, 0x643);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x644);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCloneBlock(((FlashBlock *)sourceObject)->geometry.bytes);
     FlashTexturedInitEntries(mem, workCursor);
@@ -2514,7 +2517,7 @@ void FlashCenteredStripUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -2526,8 +2529,8 @@ void FlashCenteredStripUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -2583,7 +2586,7 @@ void FlashCenteredStripInitEntries(u8 *input, u8 *resource)
                 ((FlashUvQuad *)workCursor)->coordinates[7] = 1.0f;
             }
             i++;
-            workCursor += 0x20;
+            workCursor += sizeof(FlashUvQuad);
         }
         workCursor = block->geometry.bytes;
         sourceObject = (u8*)((RpAtomic *)((EffGeometryBlock *)workCursor)->atomic)->geometry;
@@ -2605,12 +2608,12 @@ void *FlashCenteredStripAllocBlock(u8 *input, void *resource)
     FlashParameters *settings = (FlashParameters *)input;
     size = settings->vertexCount.count * 40;
     chkmemAllocSiteTag(D_00713FF0, 0x7EC);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x7ED);
     }
-    allocation->particles.bytes = mem + 0x10;
+    allocation->particles.bytes = mem + sizeof(FlashBlock);
     allocation->allocation.word = (u32)mem;
     allocation->geometry.word = (u32)GeometryCreateTableGrid(settings->vertexCount.low, 2, 4, D_00713408, 0x4C);
     if (resource == NULL) {
@@ -2634,11 +2637,11 @@ void *FlashCenteredStripAllocFromParent(u8 *input)
     workCursor = (void *)((FlashEffect *)input)->parameters;
     size = (u32)((FlashParameters *)workCursor)->vertexCount.signedCount * 40;
     chkmemAllocSiteTag(D_00713FF0, 0x7EC);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x7ED);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCloneBlock(((FlashBlock *)sourceObject)->geometry.bytes);
     FlashCenteredStripInitEntries(mem, workCursor);
@@ -3008,7 +3011,7 @@ void FlashBoxUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -3020,8 +3023,8 @@ void FlashBoxUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -3047,12 +3050,12 @@ void *FlashBoxAllocBlock(u8 *input)
     FlashParameters *settings = (FlashParameters *)input;
     size = (u32)settings->vertexCount.signedCount * 44;
     chkmemAllocSiteTag(D_00713FF0, 0x98E);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0x98F);
     }
-    allocation->particles.word = (u32)(mem + 0x10);
+    allocation->particles.word = (u32)(mem + sizeof(FlashBlock));
     allocation->allocation.pointer = (void *)mem;
     allocation->geometry.bytes = (u8 *)GeometryCreateTableGrid(settings->vertexCount.low, 3, 5, D_007133A0, 0x48);
     return mem;
@@ -3445,7 +3448,7 @@ void FlashAgedBoxUpdateGeometry(u8 *input)
     u8 *work;
     EffGeometryBlock *geometryBlock;
     u8 *model;
-    s32 **tex;
+    RpMorphTarget *morph;
     s32 *entry;
     s32 count;
     s32 i;
@@ -3457,8 +3460,8 @@ void FlashAgedBoxUpdateGeometry(u8 *input)
     geometryBlock = (EffGeometryBlock *)work;
     count = ((FlashParameters *)((FlashEffect *)input)->parameters)->vertexCount.signedCount;
     RpGeometryLock(((RpAtomic *)geometryBlock->atomic)->geometry, 2);
-    tex = (s32**)((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
-    memset((s32)tex[5], 0, ((EffGeometryBlock *)work)->vertexCount * 0xC);
+    morph = ((RpGeometry *)(u8*)((RpAtomic *)geometryBlock->atomic)->geometry)->morphTarget;
+    memset((s32)morph->vertices, 0, ((EffGeometryBlock *)work)->vertexCount * (s32)sizeof(FlashVertex));
     model = (u8*)((RpAtomic *)geometryBlock->atomic)->geometry;
     func_003c22f0(model);
     if (*(u16 *)work & 4) {
@@ -3511,7 +3514,7 @@ void FlashAgedBoxInitEntries(u8 *input, u8 *resource)
                 ((FlashUvQuad *)workCursor)->coordinates[7] = 1.0f;
             }
             i++;
-            workCursor += 0x20;
+            workCursor += sizeof(FlashUvQuad);
         }
         workCursor = block->geometry.bytes;
         sourceObject = (u8*)((RpAtomic *)((EffGeometryBlock *)workCursor)->atomic)->geometry;
@@ -3533,12 +3536,12 @@ void *FlashAgedBoxAllocBlock(u8 *input, void *resource)
     FlashParameters *settings = (FlashParameters *)input;
     size = settings->vertexCount.count * 32;
     chkmemAllocSiteTag(D_00713FF0, 0xAF1);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     allocation = (FlashBlock *)mem;
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0xAF2);
     }
-    allocation->particles.bytes = mem + 0x10;
+    allocation->particles.bytes = mem + sizeof(FlashBlock);
     allocation->allocation.word = (u32)mem;
     allocation->geometry.word = (u32)GeometryCreateTableGrid(settings->vertexCount.low, 2, 4, D_00713408, 0x4C);
     if (resource == NULL) {
@@ -3562,11 +3565,11 @@ void *FlashAgedBoxAllocFromParent(u8 *input)
     workCursor = (void *)((FlashEffect *)input)->parameters;
     size = (u32)((FlashParameters *)workCursor)->vertexCount.signedCount * 32;
     chkmemAllocSiteTag(D_00713FF0, 0xAF1);
-    mem = jtbl_008873E8[0](size + 0x10, 0x40000);
+    mem = jtbl_008873E8[0](size + sizeof(FlashBlock), 0x40000);
     if (mem == NULL) {
         kAssertFail(D_00713FF0, 0xAF2);
     }
-    ((FlashBlock *)mem)->particles.bytes = mem + 0x10;
+    ((FlashBlock *)mem)->particles.bytes = mem + sizeof(FlashBlock);
     ((FlashBlock *)mem)->allocation.pointer = (void *)mem;
     ((FlashBlock *)mem)->geometry.bytes = (u8 *)GeometryCloneBlock(((FlashBlock *)sourceObject)->geometry.bytes);
     FlashAgedBoxInitEntries(mem, workCursor);
@@ -3960,12 +3963,12 @@ void *FlashQuadCopyAlloc(s32 input, void *resource)
     kind = input & 0xFFFF;
     parameterSize = D_00714028[kind].parameterBytes;
     chkmemAllocSiteTag(D_00713FF0, 0xCD6);
-    effect = jtbl_008873E8[0](parameterSize + 0x50, 0x40000);
+    effect = jtbl_008873E8[0](parameterSize + (s32)sizeof(FlashEffect), 0x40000);
     if (effect == NULL) {
         kAssertFail(D_00713FF0, 0xCD7);
     }
     /* Integer stores preserve the original pointer-bit initialization shape. */
-    ((FlashEffect *)effect)->parameters = effect + 0x50;
+    ((FlashEffect *)effect)->parameters = effect + sizeof(FlashEffect);
     ((FlashEffect *)effect)->frame = 0;
     ((FlashEffect *)effect)->kind = (u32)kind;
     ((FlashEffect *)effect)->color = -1;

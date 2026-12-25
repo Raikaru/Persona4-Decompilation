@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "mdl_item_slots_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "btl_unit_sphere_internal.h"
@@ -17,8 +18,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern u32 iGpffffb3b8;
-
-extern s32 mdlComputeIndexedAttachMatrix();
 
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
 extern u8 D_005DC7D0[];

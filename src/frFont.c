@@ -1,3 +1,5 @@
+#include "fr_font_slot_api.h"
+#include "fr_font_raster_entry_api.h"
 #include "fr_font_glyph_style_api.h"
 #include "fr_font_enable_api.h"
 #include "fr_font_run_api.h"
@@ -771,7 +773,6 @@ void frFontComputeGlyphMetrics(u8 *glyph, s32 glyphIndex)
 // FUN_00271F50
 extern char D_0063BC20[];
 extern u32 frFontRasterLookup(u32 key, int palette);
-extern u32 frFontFindOrLoadEntry(u32 key, u32 bitmap, u32 palette);
 extern u16 frFontGetSlotHeaderValue(u32 slot);
 extern u16 frFontGetSlotHeaderAuxValue(u32 slot);
 
@@ -799,7 +800,7 @@ u8 *frFontAcquireGlyph(u8 *glyph, u32 glyphIndex)
         decodedGlyph = (u8 *)jtbl_008873E8[0](0x200, 0x40000);
         fmGslContSetupSubBlocks((int *)(u32)((FrFontSlot4 *)raster)->object, (int *)decodeWork);
         fmGslContDecodeRun((int)decodedGlyph, (int)glyphIndex, *(int *)&(objectFields = (FrFontSlot4 *)(raster), objectFields)->object, (int *)decodeWork);
-        cacheEntry = (u8 *)(u32)frFontFindOrLoadEntry(glyphIndex, (u32)decodedGlyph, glyph[0x14]);
+        cacheEntry = (u8 *)(u32)frFontFindOrLoadEntry((s32)(glyphIndex), (u8 *)((u32)decodedGlyph), (s32)(glyph[0x14]));
         if (cacheEntry == NULL) {
             kAssertFail(D_0063BAE8, 0x560);
         }

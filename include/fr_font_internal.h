@@ -2,6 +2,7 @@
 #define FR_FONT_INTERNAL_H
 
 #include "type.h"
+#include "fr_font_ex_text_api.h"
 
 s32 frFontInitSlotGrid(s32 unused, s32 columns, s32 rows,
                    s32 width, s32 height, s32 auxSize);
@@ -17,14 +18,10 @@ int frFontExCreateText(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                   const char *str, int flags, int *widthOut);
 int frFontExDrawText(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                   const char *str, int flags, int unused);
-int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
-                  const char *str, int flags, int charWidth);
 int frFontExDrawTextOutA(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                   const char *str, int flags, int out, int charWidth);
 int frFontExDrawTextOutB(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                   const char *str, int flags, int out, int charWidth);
-int frFontExDrawTextDeferred(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
-                  const char *str, int flags, int unused, void *param);
 int frFontExDrawTextDeferredWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                   const char *str, int flags, int unused, void *param,
                   int charWidth);

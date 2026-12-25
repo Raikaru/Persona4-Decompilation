@@ -1,3 +1,7 @@
+#include "dat_calc_set_sp_internal.h"
+#include "dat_calc_apply_buff_mask_internal.h"
+#include "btl_unit_random_frame_internal.h"
+#include "mdl_render_pass_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
 #include "dat_calc_set_hp_internal.h"
@@ -183,7 +187,6 @@ extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *, u32, s16, s16, u8, u8);
 extern void btlCameraSuppressEncounterCallback(void);
 extern u8 *datUnitGetRecord(s16);
 extern void btlPanelReset(s32);
-extern void datCalcSetSp(s32, u16);
 extern s32 datCalcAddHp(DatUnit *, s32);
 extern s32 datCalcAddSp(DatUnit *, s32);
 extern u8 D_0060A0E0[];
@@ -649,10 +652,8 @@ void btlMainUnitCreateInit(void) {
     extern u8 *btlUnitCreateModelLoadPacket(u8 *, u16, s16);
     extern void SceneDraw_SetDirectionalOnly(u16, u32);
     extern void btlUnitApplyModelState(u8 *, s32);
-    extern void btlUnitSetRandomAnimFrame(u8 *);
     extern void mdlRunDataCallback(void *model);
 
-    extern void mdlClumpSetEnvMapState(u8 *);
     extern s32 btlUnitGetMoveStateCode(void);
     extern void btlActionQueueSortKeepingKind(s32);
     extern s32 btlActionQueueMoveToFront(s32);
@@ -707,7 +708,7 @@ void btlMainUnitCreateInit(void) {
                 btlUnitApplyModelState(unit, 1);
                 btlUnitUpdateStatusMotion(unit, 0);
                 btlUnitSetMotion(unit, ((BtlUnit *)unit)->restMotion, 0, ((BtlUnit *)unit)->restRate, ((BtlUnit *)unit)->restOption);
-                btlUnitSetRandomAnimFrame(unit);
+                btlUnitSetRandomAnimFrame((struct BtlUnit *)(unit));
                 dataOrModel = MEMBER(u8 *, unit, BtlUnit, layerHandle);
                 if (*(s32 *)&((Model *)dataOrModel)->motion.object == 0) {
                     mdlRunDataCallback(dataOrModel);
@@ -813,7 +814,6 @@ s32 btlMainUnitCreateUpdate(void)
     extern BtlPacket *btlUnitCreateModelFramePacket(BtlUnit *unit, s16 value);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
     extern void btlFadeStartImmediate(void);
-        extern void datCalcApplyBuffMask(u8 *, s32, s64);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 fGpffff8128;
     extern f32 fGpffff8170;
@@ -1118,17 +1118,17 @@ unit_done:
             hasSkill = datCalcHasSkill((struct DatUnit *)(*(u8* *)&((BtlUnit *)unit)->datUnit),0x202);
             if (((hasSkill != 0) || (datCalcCountSlotsWithValue(MEMBER(u8 *, unit, BtlUnit, datUnit),0x53) != 0)
                 ) || (hasSkill214 == 1)) {
-              datCalcApplyBuffMask(MEMBER(u8 *, unit, BtlUnit, datUnit),5,1);
+              datCalcApplyBuffMask((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)),5,1);
             }
             hasSkill = datCalcHasSkill((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)),0x203);
             if (((hasSkill != 0) || (datCalcCountSlotsWithValue(MEMBER(u8 *, unit, BtlUnit, datUnit),0x54) != 0)
                 ) || (hasSkill213 == 1)) {
-              datCalcApplyBuffMask(MEMBER(u8 *, unit, BtlUnit, datUnit),0x40,1);
+              datCalcApplyBuffMask((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)),0x40,1);
             }
             hasSkill = datCalcHasSkill((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)),0x204);
             if (((hasSkill != 0) || (datCalcCountSlotsWithValue(MEMBER(u8 *, unit, BtlUnit, datUnit),0x55) != 0)
                 ) || (hasSkill215 == 1)) {
-              datCalcApplyBuffMask(MEMBER(u8 *, unit, BtlUnit, datUnit),0x110,1);
+              datCalcApplyBuffMask((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)),0x110,1);
             }
             **(u16* *)&((BtlUnit *)unit)->datUnit = **(u16* *)&((BtlUnit *)unit)->datUnit & 0xf3ff;
           }
@@ -2237,7 +2237,7 @@ loop_16:
             (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) == 0)) {
             if (datCalcHasSkill((struct DatUnit *)((u8 *)MEMBER(s32, unit, BtlUnit, datUnit)), 0x224) != 0) {
                 datCalcSetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
-                datCalcSetSp(MEMBER(s32, unit, BtlUnit, datUnit), datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
+                datCalcSetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
             } else if (datCalcHasSkill((struct DatUnit *)((u8 *)MEMBER(s32, unit, BtlUnit, datUnit)), 0x223) != 0) {
                 datCalcAddHp((DatUnit *)MEMBER(s32, unit, BtlUnit, datUnit), ((datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF) * 100) / 1250);
                 datCalcAddSp((DatUnit *)MEMBER(s32, unit, BtlUnit, datUnit), ((datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF) * 100) / 1250);

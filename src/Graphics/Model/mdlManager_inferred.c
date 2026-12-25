@@ -1,3 +1,4 @@
+#include "sdk_list_state_api.h"
 #include "operand_order_internal.h"
 #include "sdk_lbox_internal.h"
 #include "model_motion_internal.h"
@@ -27,8 +28,6 @@ extern void sdkLboxRecalcLayout(u8 *task);
 
 extern void sdkListStateSetCount(u8 *state, s32 value);
 extern s32 sdkListStateGetCount(u8 *state);
-extern s32 sdkListStateGetScroll(u8 *state);
-extern s32 sdkListStateGetCursor(u8 *state);
 /* measured: retail adds the cursor before the scroll in sdkLboxGetSelectedId, so
  * operandOrderAddReversed keeps that operand order. */
 

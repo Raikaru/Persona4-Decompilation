@@ -1,3 +1,5 @@
+#include "camp_menu_task_api.h"
+#include "camp_menu_selection_api.h"
 #include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"

@@ -1,3 +1,5 @@
+#include "cmb_card_sprite_api.h"
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_clone_unique_api.h"
 #include "fcl_clamp_api.h"
@@ -72,7 +74,7 @@ void mdlEffectSetChildPositionVec(void *, u8 *);
 void mdlEffectSetEulerRotation(u8 *, f32, f32, f32);
 void mdlEffectSetUniformScale(u8 *, f32);
 void mdlEffectSetPackedColor(void *, u8 *);
-s32 mdlEffectIsFinished(u8 *);
+
 extern u8 D_005DC7D0[];
 
 
@@ -95,7 +97,6 @@ extern u8 D_0064A580[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 s32 cmbCardPathUpdate(u8 *task);
 s32 cmbCardLoaderStep(u8 *task);
-u8 *cmbCardEffCreateSprite(u8 *parent, u8 *directory, s8 drawOrder);
 /* Retail's six-byte "%s %d" diagnostic format string. */
 extern char D_00763A28[6];
 extern s64 D_0064A5A0[];
@@ -323,7 +324,6 @@ s32 cmbCardPathUpdate(u8 *task) {
     s32 cmbCardRunSixCardLayout(u8 *);
     s32 cmbCardRunFullLayout(u8 *);
     void cmbCardClearSlots(u8 *);
-    s32 cmbCardEffSpriteFileLoaded(u8 *);
     void btlShuffleCardBindPacket(u8 *, void *);
     void btlShuffleCardBindSlot(u8 *, void *);
     void btlShuffleCardQueueEnqueue(u8 *, u8 *);

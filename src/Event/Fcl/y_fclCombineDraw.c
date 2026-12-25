@@ -5335,7 +5335,7 @@ void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVe
     }
     if (showing == 1) {
         lowerClipResource = sdkSpriteNewNode(fclCombineGetSpritePool(), 0x80U);
-        lowerClipSlot = (u8 **)(work + 0x25C) + (s8)(u32)slot * 2;
+        lowerClipSlot = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, clipTasks[1])) + (s8)(u32)slot * 2;
         drawPosition59 = fclMakeVec2(shownPosition.x - 120.0f, 99.0f + (shownPosition.y - 27.0f));
         lowerClipPositionWork = fclSpriteWork(*lowerClipSlot);
         *(FclVec2 *)lowerClipPositionWork = drawPosition59;

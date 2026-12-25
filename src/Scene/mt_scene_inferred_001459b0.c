@@ -1,3 +1,4 @@
+#include "field_resource_scene_api.h"
 #include "mdl_effect_matrix_pose_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "field_resource_destroy_internal.h"

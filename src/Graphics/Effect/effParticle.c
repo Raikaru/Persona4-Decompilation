@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "mdl_effect_track_share_api.h"
 #include "tlp_owner_internal.h"
@@ -66,8 +67,7 @@ extern void mdlEffectScaleChild(u8 *record, f32 scale);
 extern void mdlEffectUpdateChildData(u8 *record, void *data);
 extern void mdlEffectCommitChild(u8 *record);
 extern void mdlEffectStartChildren(u8 *effect);
-extern void mdlEffectSetChildScales(u8 *effect, f32 value);
-extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
+
 
 extern ParticleSnapshot mdlEffectLoadQuadB(s32 instance, u32 *quadData);
 extern ParticleSnapshot mdlEffectLoadQuadA(s32 instance, u32 *quadData);

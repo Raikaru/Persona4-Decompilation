@@ -1,3 +1,4 @@
+#include "fcl_shop_ready_api.h"
 #include "k_view_fov_api.h"
 #include "kwln_camera_query_internal.h"
 #include "fade_transition_internal.h"
@@ -54,8 +55,6 @@ extern void fieldSceneLoad(s32 fieldId, s32 roomId);
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
 extern s32 fadeStatus(void);
-extern s32 fclShopDrawIsReady(s32 task);
-extern void fclShopDrawSetMode(s32 task, s32 state);
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
 extern s32 MT_Scene_GetCameraResFirst(void);
 extern f32 MT_Scene_GetCameraFov(void);
@@ -161,7 +160,7 @@ s32 fclShopMainUpdate(u8 *task)
         work->state = 2;
     case 2:
         if ((fieldSceneLoadStep() != 0) && (mtSceneResListPrepareAll() != 0)) {
-            if (fclShopDrawIsReady(work->drawTask) == 0) {
+            if (fclShopDrawIsReady((void *)(work->drawTask)) == 0) {
                 return 0;
             }
             sdkSndPlayCue(0x15, 1);
@@ -177,7 +176,7 @@ s32 fclShopMainUpdate(u8 *task)
         work->state = 4;
     case 4:
         if (fadeStatus() != 0) {
-            fclShopDrawSetMode(work->drawTask, 0xD);
+            fclShopDrawSetMode((void *)(work->drawTask), 0xD);
             work->state = 7;
         }
         goto block_26;

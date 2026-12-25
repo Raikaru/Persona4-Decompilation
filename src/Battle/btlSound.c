@@ -1,3 +1,5 @@
+#include "dat_calc_skill_effect_flags_internal.h"
+#include "mdl_effect_children_api.h"
 #include "btl_sound_wait_packet_internal.h"
 #include "calendar_task_record_api.h"
 #include "mdl_effect_tree_commit_api.h"
@@ -398,7 +400,6 @@ extern s32 btlSoundLoadPoll(s32 *progress);
 extern s32 btlSoundStopStep(void);
 extern s32 btlSoundReleaseStep(void);
 
-extern void mdlEffectUpdateChildren(s32 effect);
 extern void memcpy(void *input, void *value, u32 option);
 extern s32 btlUnitStatusWindowShow(u8 *action, s16 slotIndex);
 extern s32 btlTaskSlotIsLinked(s32 slotIndex);
@@ -466,7 +467,7 @@ u8 *btlSoundLoadPacketNew(const void *request) {
 // FUN_001FA7A0
 s32 btlSoundLoadPoll(s32 *progress)
 {
-    extern s32 mdlEffectIsFinished(s32 effect);
+
     extern s32 TnGetTableBase(void);
 
 
@@ -492,7 +493,7 @@ s32 btlSoundLoadPoll(s32 *progress)
     if (effect == 0) {
         return 1;
     }
-    if (mdlEffectIsFinished(effect) == 0) {
+    if (mdlEffectIsFinished((u8 *)effect) == 0) {
         if (*progress == 0) {
             sdkSndStartStream(1, 0xE, 2, 0x10);
         }
@@ -572,7 +573,7 @@ s32 btlSoundReleaseStep(void) {
 
     effect = ((BtlSoundNameState *)(D_0076449C + 0xB7C))->effect;
     if (effect != 0) {
-        mdlEffectUpdateChildren(effect);
+        mdlEffectUpdateChildren((u8 *)effect);
     }
     task = ((BtlBattleState *)D_0076449C)->cutinNameTask;
     if (task != 0) {
@@ -782,7 +783,6 @@ s32 btlActionEscapeCondition(u8 *action, s32 skillId, s32 unusedMode)
 s32 btlActionBuffCondition(u8 *action, s32 skillId, s32 targetMode)
 {
     BtlAction *actionState = (BtlAction *)(action);
-    extern s32 datCalcSkillEffectFlags(s32 skillId, u8 *source, u8 *target, s32 options);
     s32 effectMask;
     u32 bitIndex;
     u32 targetIndex;
@@ -849,8 +849,8 @@ loop_outer_after:
 loop_24_body:
     result = datCalcSkillEffectFlags(
         skillId & 0xFFFF,
-        (u8 *)*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit,
-        (u8 *)*(s32 *)&((BtlUnit *)(u8 *)(((BtlAction *)((BtlAction *)action)->targets[targetCursor])->unit))->datUnit,
+        (struct DatUnit *)((u8 *)*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit),
+        (struct DatUnit *)((u8 *)*(s32 *)&((BtlUnit *)(u8 *)(((BtlAction *)((BtlAction *)action)->targets[targetCursor])->unit))->datUnit),
         targetMode);
     if (result != 0 && result != 0xFFFF) {
         targetCursor += 1;

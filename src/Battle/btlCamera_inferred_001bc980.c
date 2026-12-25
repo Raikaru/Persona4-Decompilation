@@ -1,3 +1,4 @@
+#include "btl_unit_clear_flags_internal.h"
 #include "btl_unit_flags_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
@@ -32,7 +33,6 @@ typedef struct BtlAction BtlAction;
 extern void (*D_00887300[])();
 extern s32 iGpffffb3ac;
 extern u8 *iGpffffb3e0;
-extern void btlUnitClearFlags(u8 *unit, s32 flags);
 extern void (*jtbl_008873EC[])(void *);
 extern f32 D_00922CA0[];
 extern f32 D_00922CA4[];
@@ -228,7 +228,6 @@ u8 *btlCameraCreatePacketCommand(s32 value, s16 option, s32 first, s32 second) {
 // FUN_001BCD40
 void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode)
 {
-    extern void btlUnitClearFlags(BtlUnit *unit, u16 flags);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
     struct {
         f32 first[2];
@@ -384,7 +383,7 @@ outer_body:
     unit = ((BtlBattleState *)iGpffffb3ac)->unitLists[index * 2];
     goto inner_check;
 inner_body:
-    btlUnitClearFlags(unit, 0xF);
+    btlUnitClearFlags((struct BtlUnit *)(unit), (u16)(0xF));
     unit = (u8 *)((BtlUnit *)unit)->nextUnit;
 inner_check:
     if (unit != NULL) goto inner_body;
@@ -426,7 +425,7 @@ inner_body:
             ((BtlUnit *)current)->sphereRadius * ((BtlUnit *)current)->scale) {
             btlUnitSetFlags((struct BtlUnit *)(current), (u16)(1));
         } else {
-            btlUnitClearFlags(current, 1);
+            btlUnitClearFlags((struct BtlUnit *)(current), (u16)(1));
         }
     }
     current = (u8 *)((BtlUnit *)current)->nextUnit;
@@ -444,12 +443,11 @@ outer_check:
 /* Mark the unit framed/visible and clear the alternate visibility flag. */
 void btlCameraMarkUnitFramed(u8 *unit) {
     btlUnitSetFlags((struct BtlUnit *)(unit), (u16)(0xA));
-    btlUnitClearFlags(unit, 4);
+    btlUnitClearFlags((struct BtlUnit *)(unit), (u16)(4));
 }
 
 // FUN_001BD530
 /* Clear the framed/visible camera flags on the supplied unit address. */
 void btlCameraClearUnitFramed(u32 unitAddress) {
-    btlUnitClearFlags((u8 *)unitAddress, 0xA);
+    btlUnitClearFlags((struct BtlUnit *)((u8 *)unitAddress), (u16)(0xA));
 }
-

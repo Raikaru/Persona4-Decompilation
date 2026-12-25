@@ -1,3 +1,5 @@
+#include "cmb_card_sprite_api.h"
+#include "dat_entry_block_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "model_lifetime_layer_api.h"
@@ -67,11 +69,8 @@ do { \
 void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
 {
 
-    extern void datFreeBlock(void *block);
-    extern u8 *datCloneEntryBlock(s8 entryIndex);
     extern void RwMatrixRotate(void *object, void *value, f32 angle, s32 mode);
     extern void RwMatrixTranslate(void *object, void *value, s32 mode);
-    extern u8 *cmbCardEffCreateSprite(void *parent, void *directory, s32 drawOrder);
     extern u8 D_0064A700[];
     extern u8 D_0064A720[];
     extern s32 iGpffffb5a0;
@@ -101,7 +100,7 @@ void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
             MEMBER(u8 *, modelWork, FclCombineModelWork, model) = NULL;
         }
         if (((FclCombineModelWork *)(modelWork))->resource != NULL) {
-            datFreeBlock(((FclCombineModelWork *)(modelWork))->resource);
+            datFreeBlock((s32)((FclCombineModelWork *)(modelWork))->resource);
             MEMBER(u8 *, modelWork, FclCombineModelWork, resource) = NULL;
         }
         MEMBER(u16, modelWork, FclCombineModelWork, modelId) = modelId;
@@ -119,12 +118,12 @@ void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((FclCombineModelWork *)(modelWork))->firstSprite);
                 MEMBER(u8 *, modelWork, FclCombineModelWork, firstSprite) = NULL;
             }
-            MEMBER(u8 *, modelWork, FclCombineModelWork, firstSprite) = cmbCardEffCreateSprite(task, D_0064A700, 0);
+            MEMBER(u8 *, modelWork, FclCombineModelWork, firstSprite) = cmbCardEffCreateSprite((u8 *)(task), (u8 *)(D_0064A700), 0);
             if (((FclCombineModelWork *)(modelWork))->secondSprite != NULL) {
                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((FclCombineModelWork *)(modelWork))->secondSprite);
                 MEMBER(u8 *, modelWork, FclCombineModelWork, secondSprite) = NULL;
             }
-            MEMBER(u8 *, modelWork, FclCombineModelWork, secondSprite) = cmbCardEffCreateSprite(task, D_0064A720, 7);
+            MEMBER(u8 *, modelWork, FclCombineModelWork, secondSprite) = cmbCardEffCreateSprite((u8 *)(task), (u8 *)(D_0064A720), 7);
         }
     }
 }

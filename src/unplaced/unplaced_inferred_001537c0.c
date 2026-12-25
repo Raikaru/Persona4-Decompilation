@@ -1,3 +1,4 @@
+#include "field_resource_scene_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 

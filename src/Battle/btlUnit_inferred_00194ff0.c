@@ -1,3 +1,6 @@
+#include "btl_unit_sphere_toward_internal.h"
+#include "btl_unit_grid_sphere_internal.h"
+#include "btl_unit_entry_position_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
@@ -69,9 +72,6 @@ extern u8 D_005F6BE0[];
 extern u8 D_007F17B0[];
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
-extern void btlUnitGetGridSphereCenter(void *unit, void *dst);
-extern s32 btlUnitGetEntryPosition(u8 *, f32 *);
-extern void btlUnitGetSphereCenterTowardTarget(void *unit, void *target, void *outPosition);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
 extern P4_95730_Vec3 D_0060A0D0;
@@ -143,23 +143,23 @@ void btlUnitGetAnchorPose(struct BtlUnit *unit, struct RwV3d *outPosition, struc
                 btlUnitGetGroupBounds(2, 1, (RwV3d *)frame.vec, NULL, NULL, 1);
             } else {
                 btlUnitGetGridSphereCenter(
-                    (u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit,
-                    frame.vec);
+                    (struct BtlUnit *)((u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit),
+                    (struct RwV3d *)(frame.vec));
             }
             break;
         case 1:
-            if (btlUnitGetEntryPosition((u8 *)unit, frame.vec) != 1) {
+            if (btlUnitGetEntryPosition((struct BtlUnit *)((u8 *)unit), (struct RwV3d *)(frame.vec)) != 1) {
                 activeAction = (u8 *)(btlActionGetActiveOrQueueFront());
                 if ((activeAction != NULL) &&
                     ((activeUnit = (u8 *)((BtlAction *)activeAction)->unit),
                      (((BtlUnit *)activeUnit)->genus == 0)) &&
                     ((((BtlAction *)activeAction)->flags & 4) == 0 ||
                      (u16)((BtlAction *)activeAction)->unk_16 != 0x1E)) {
-                    btlUnitGetGridSphereCenter(activeUnit, frame.vec);
+                    btlUnitGetGridSphereCenter((struct BtlUnit *)(activeUnit), (struct RwV3d *)(frame.vec));
                 } else {
                     btlUnitGetGridSphereCenter(
-                        (u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit,
-                        frame.vec);
+                        (struct BtlUnit *)((u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit),
+                        (struct RwV3d *)(frame.vec));
                 }
             }
             break;
@@ -230,7 +230,7 @@ void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion, f3
             outPosition[2] = position[2] + origin[2];
         }
     } else {
-        btlUnitGetSphereCenterTowardTarget(targetUnit, anchorUnit, origin);
+        btlUnitGetSphereCenterTowardTarget((struct BtlUnit *)(targetUnit), (struct BtlUnit *)(anchorUnit), (struct RwV3d *)(origin));
         motionId = motion;
         distance = btlUnitGetMotionDistance(unit, targetUnit, motionId);
         distance = distance + 50.0f;

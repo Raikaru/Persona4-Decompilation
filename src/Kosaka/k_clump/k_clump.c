@@ -1,3 +1,4 @@
+#include "field_resource_support_api.h"
 #include "prim_world_sphere_api.h"
 #include "k_clump_material_query_internal.h"
 #include "k_clump_texture_list_internal.h"

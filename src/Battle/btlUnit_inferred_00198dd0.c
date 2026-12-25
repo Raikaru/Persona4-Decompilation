@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -49,7 +50,6 @@ extern u8 D_005F6BE0[];
 extern u8 D_007F17B0[];
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
 extern RwV3d D_0060A0D0;
@@ -101,7 +101,6 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
     s32 keyEmpty;
     s16 motionId;
     extern s32 mdlIsLayerKeyEmpty(u8 *model, u32 layer, s16 animation);
-    extern s32 datCalcChkBadStatus();
 
     restMotion = 0;
     if (datCalcIsLowHp((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 0) {
@@ -124,16 +123,16 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
             restMotion = 0x12;
         }
     }
-    if (datCalcChkBadStatus((s32)unitFields->datUnit, 0xFFFFF) != 0) {
+    if ((s32)(datCalcChkBadStatus((struct DatUnit *)((s32)unitFields->datUnit), 0xFFFFF)) != 0) {
         restMotion = 3;
     }
-    if (datCalcChkBadStatus((s32)unitFields->datUnit, 0x100000) != 0) {
+    if ((s32)(datCalcChkBadStatus((struct DatUnit *)((s32)unitFields->datUnit), 0x100000)) != 0) {
         restMotion = 0xA;
     }
     if (datCalcIsGuarding((u16 *)((s32)unitFields->datUnit)) != 0) {
         restMotion = 0x18;
     }
-    if (datCalcChkBadStatus((s32)unitFields->datUnit, 0x100) != 0) {
+    if ((s32)(datCalcChkBadStatus((struct DatUnit *)((s32)unitFields->datUnit), 0x100)) != 0) {
         restMotion = 0;
     }
     if ((datCalcIsDead((struct DatUnit *)((u8 *)unitFields->datUnit), 0) != 0) && ((((BtlUnit *)unit)->flags3 & 0x20) != 0)) {

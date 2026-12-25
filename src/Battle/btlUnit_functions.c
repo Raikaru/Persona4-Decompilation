@@ -1,3 +1,5 @@
+#include "btl_unit_color_packet_internal.h"
+#include "mdl_look_controller_api.h"
 #include "mdl_model_look_api.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_unit_motion_request_internal.h"
@@ -379,7 +381,7 @@ void btlUnitHoldPendingLookAtDeactivate(void *context)
 u32 btlUnitLookAtDeactivatePacketUpdate(void* work)
 {
     extern u8* iGpffffb3ac;
-    extern void mdlSetBlendWeight(void* model, f32 value);
+
     extern void mdlLookAtSetupSetRange(void* model, f32 pitchLimit, f32 yawLimit);
 
     BtlUnitPacketLookAtDeactivate* packet;

@@ -1,3 +1,4 @@
+#include "field_resource_scene_api.h"
 #include "mt_scene_internal.h"
 #include "sdk_lbox_internal.h"
 #include "include_asm.h"

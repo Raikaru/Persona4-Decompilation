@@ -1,3 +1,6 @@
+#include "field_resource_support_api.h"
+#include "field_resource_scene_api.h"
+#include "mdl_attachment_motion_api.h"
 #include "field_actor_task_api.h"
 #include "mdl_clone_object_api.h"
 #include "mdl_alpha_clear_api.h"
@@ -62,10 +65,9 @@ extern u8 iGpffff9f29;
 extern u8 iGpffff9f2a;
 extern u8 iGpffff9f2b;
 extern u8 iGpffff9f24;
-extern s32 KMisc_CreateDelayMdlFree(s32 mdl, s32 countdown);
 extern void datUnitFree(s32 allocation);
 extern s32 mdlPrepareSlotModel(u8 *model, u16 slotIndex);
-extern void mdlDetachSlotModel(u8 *model, u16 slotIndex);
+
 extern void *memcpy(void *, const void *, u32);
 extern s32 Encount_GetEntryRateOrOverride(u16 field, u16 room, u16 entryIndex);
 extern s32 Encount_GetEntryFlags(u16 field, u16 room, u16 entryIndex);
@@ -102,7 +104,6 @@ extern u8 datPersonaGetLevelByPcId(u16 pcId);
 extern s16 datGetPartyId(s32 idx);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern s32 *MT_Scene_GetFrameState(void);
-extern void SceneDraw_SetResVisible(u16 resTypeId, s32 visible);
 
 extern s32 FldNpcControlTaskCreate(s32 parent, s32 actor);
 
@@ -1047,7 +1048,7 @@ void FldUnit_ReleaseSlot(u8 *unit)
             for (i = 0; i < 5; i++) {
                 ((FieldUnitModel *)(MEMBER(s32, unit, FieldUnitRecord, model)))->layers[i].flags |= 1;
             }
-            KMisc_CreateDelayMdlFree(MEMBER(s32, unit, FieldUnitRecord, model), 0);
+            KMisc_CreateDelayMdlFree((struct Model *)MEMBER(s32, unit, FieldUnitRecord, model), 0);
         }
         if (((FieldUnitRecord *)unit)->followerTask != 0) {
             kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FieldUnitRecord *)unit)->followerTask));

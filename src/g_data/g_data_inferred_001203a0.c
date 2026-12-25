@@ -1,3 +1,4 @@
+#include "fr_font_ex_text_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"
 
@@ -32,7 +33,6 @@ void drawUnitStatusPanel(Vec2f origin, f32 depth, s32 opacity, u8 *entry, s32 sh
     extern void kAssertFail(const void *file, s32 line);
     extern u32 datPersonaDisplayName(s16 unitId);
     extern u32 datPersonaNamePart1(s16 unitId);
-    extern int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id, const char *str, int flags, int charWidth);
     extern u32 datCalcGetHpById(s16 unitId);
     extern u16 datCalcMaxHpById(s16 unitId);
     extern u32 datCalcGetSpById(s16 unitId);

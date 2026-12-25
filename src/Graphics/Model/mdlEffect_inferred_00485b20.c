@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
@@ -30,10 +31,8 @@ typedef struct RwMatrix
     u32 pad3;      // 0x3c
 } RwMatrix;
 
-extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
 extern void effMiscQuatMultiplyVU(void);
 extern void effMiscBuildRotationVU(void);
-extern void mdlEffectSetChildScales(u8 *effect, f32 value);
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 
@@ -56,7 +55,7 @@ extern f32 fGpffff8044;
 extern void (*jtbl_008873EC[])(void *);
 
 extern u_long128 mdlEffectInitParticleState(u8 *instance);
-extern void mdlEffectSetChildRotations(u8 *effect, u8 *value);
+
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 /* Unpack packed RGBA bytes and scale all four channels into VU0 VF10. */
 static inline void mdlEffectNormalizePackedColor(const u32 *source, f32 scale)

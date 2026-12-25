@@ -12,7 +12,7 @@
 
 
 extern void evtMemAccount(s32 slot, s32 byteCount);
-extern void mtMiscClearAllSlotRes(u8 *tableAddress);
+extern void mtMiscClearAllSlotRes(s32 tableAddress);
 extern void (*jtbl_008873EC[])(void *);
 extern void memset(void *dest, s32 value, s32 size);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -55,7 +55,7 @@ void evtEffectTableDestroy(u8 *table)
                 H_Cdvd_Destroy((struct HCdvd *)(((EvtEffectEntry *)(entryBase + MEMBER_OFFSET(EvtEffectTable, entries[0])))->request));
             }
         }
-        mtMiscClearAllSlotRes(table);
+        mtMiscClearAllSlotRes((s32)table);
         jtbl_008873EC[0](table);
         evtMemAccount(0xB, -(s32)sizeof(EvtEffectTable));
     }

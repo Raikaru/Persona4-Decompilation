@@ -1,3 +1,16 @@
+#include "btl_unit_random_frame_internal.h"
+#include "btl_unit_model_visible_internal.h"
+#include "btl_unit_status_marker_internal.h"
+#include "btl_unit_sphere_toward_internal.h"
+#include "btl_unit_grid_sphere_internal.h"
+#include "btl_unit_face_internal.h"
+#include "btl_unit_look_packet_api.h"
+#include "btl_unit_rotate_packet_api.h"
+#include "btl_unit_move_packet_api.h"
+#include "btl_unit_clear_flags_internal.h"
+#include "mdl_look_controller_api.h"
+#include "mdl_attachment_motion_api.h"
+#include "mdl_render_pass_api.h"
 #include "btl_unit_group_bounds_internal.h"
 #include "btl_unit_flags_internal.h"
 #include "btl_unit_request_look_internal.h"
@@ -55,7 +68,7 @@ extern void *mdlCreateModelObjectFromResource(u32 type, u16 id, void *resourceOr
 
 extern s32 mdlBuildModelPath(u32 type, u16 id, char *output);
 extern void func_00440b68(void *, u8 *, s32);
-extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
+
 extern f32 fGpffff82d4;
 extern u8 D_005F6D00[];
 extern u8 iGpffffa0b0;
@@ -1066,7 +1079,7 @@ void btlUnitModelLoadPacketInit(u8 *packetData)
 // FUN_0019AE20
 s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
     BtlUnitModelLoadPacket *packetDataFields = (BtlUnitModelLoadPacket *)packetData;
-    extern f32 mdlGetLayerKeyTime(void *model, s32 layer, s64 animationIndex);
+
     extern u8 *iGpffffb3cc;
 
     extern u32 datCalcRandomBelow(u32 limit);
@@ -1551,7 +1564,7 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
     BtlUnit *firstCurrentFields;
     extern u8* iGpffffb3ac;
     extern void mdlLookAtSetupSetRange(void* model, f32 pitchLimit, f32 yawLimit);
-    extern void mdlSetBlendWeight(void* model, f32 value);
+
     f32 firstHigh;
     f32 firstLow;
     f32 secondHigh;

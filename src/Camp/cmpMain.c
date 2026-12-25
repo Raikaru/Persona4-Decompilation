@@ -1,3 +1,4 @@
+#include "camp_menu_task_api.h"
 #include "sdk_sprite_create_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"

@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 #include "sdk_snd_source_internal.h"
 #include "mdl_file_internal.h"
 #include "sdk_lbox_internal.h"

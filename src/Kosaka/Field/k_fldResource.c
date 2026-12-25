@@ -1,3 +1,7 @@
+#include "field_resource_support_api.h"
+#include "field_resource_scene_api.h"
+#include "field_resource_load_api.h"
+#include "mdl_render_pass_api.h"
 #include "field_scene_query_api.h"
 #include "mdl_effect_clone_unique_api.h"
 #include "mdl_clone_object_api.h"
@@ -69,7 +73,6 @@ extern s32 K_Clump_CountIntUsrData(void *object, const char *name);
 extern void mdlEffectSetEulerRotation(s32 object, f32 angleX, f32 angleY, f32 angleZ);
 extern void func_003c9d40(void *);
 extern void func_003c0700(void *);
-extern void hMaestroFreeListSet(void *listSet);
 
 extern void func_003bbb60(void *);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -88,7 +91,6 @@ extern s32 func_003cbc60(s32 world, u8 *camera);
 extern RpWorld *func_003cbc10(RpWorld *world, RwCamera *camera);
 extern RpLight *func_003c38b0(RpLight *light, const RwRGBAReal *color);
 extern RwFrame *func_003e9cb0(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine);
-extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
 extern RwMatrix *func_003e9700(RwFrame *frame);
 extern s32 mdlEffectCreateFromResource(s32 resource);
@@ -109,7 +111,6 @@ extern u8 iGpffffba4c;
 extern u8 iGpffffba50;
 extern u8 iGpffffba54;
 extern u8 iGpffffba58;
-extern s32 K_Clump_GeometryHasMatUsrData(u8 *geometry, char *name);
 extern void *sdkClumpCreateBuckets(void *sourceClump);
 extern void func_003db550(u8 *, u8 *);
 extern char D_005EFCE0[];
@@ -272,7 +273,7 @@ void FldResource_QueueFieldResources(s32 majorId, s32 minorId)
     u8 *work;
     ((FldResourceWork *)iGpffff9db0)->resourceCount = 0;
     ((FldResourceWork *)iGpffff9db0)->state = 0;
-    memset(iGpffff9db0 + 0x9C, 0, 0x40);
+    memset(((FldResourceWork *)iGpffff9db0)->queuedIds, 0, sizeof(((FldResourceWork *)iGpffff9db0)->queuedIds));
     if (FldMap_IsInBandA(majorId, minorId) || FldMap_IsInBandB(majorId, minorId)) {
         if (FldMap_IsInBandB(majorId, minorId)) {
             presetMajorId = (u16)((u16)majorId - 0x14);
@@ -396,10 +397,8 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
         sizeof(FldResourceCameraTransform) == 0x40 ? 1 : -1];
 
     extern void *FldRc_CreateResource(s16 majorId, s16 minorId);
-    extern s32 FldResource_IsFileLoaded(u8 *resource);
-    extern void FldResource_ParseChunks(u8 *resource);
-    extern s32 FldResource_PollLoads(u8 *resource);
     extern void FldResource_RequestEntryLoads(u8 *resource);
+    extern s32 FldFbnReadTable(u8 *file, u8 **cachedDataOut, s32 field, s32 room, s16 variant);
     extern s32 FldResource_TryInstallEntries(u8 *resource);
 
     extern s32 FldMap_IsCurrentInBandB(void);
@@ -425,14 +424,12 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
     extern s32 MT_Scene_CreateRes11(u16 resourceId, s32 model);
     /* lint: allow H011 -- the provider stores the resource pointer unchanged; its s32 parameter
      * carries a 32-bit address. */
-    extern s32 MT_Scene_CreateFldRes(u16 resourceId, u8 *model);
     extern u8 *FldHbnOpenData(s32 fieldId, s32 roomId);
     extern s32 FldHbnReadData(u8 *request, u16 **destination, s32 fieldId, s32 roomId);
     extern void FldHbnSpawnLights(u8 *header, s32 mode);
     extern u8 *FldFbnOpenData(s32 field, s32 room, s16 variant);
     /* lint: allow H011 -- retail supplies a signed halfword variant; the
      * provider's only use narrows its s32 parameter to s16 for the filename. */
-    extern s32 FldFbnReadTable(u8 *file, u8 **cachedDataOut, s32 field, s32 room, s16 variant);
     extern s32 FldFbnApplyTable(u8 *file, u8 *cachedData);
     extern s32 FldStepLoadHandleIsDone(u8 *handle);
     extern void FldStepLoadHandleDestroy(u8 *handle);
@@ -852,7 +849,7 @@ publishResources:
                 FldCellCreateGrid();
                 FldStepRefreshBandResVisibility();
             } else {
-                MT_Scene_CreateFldRes(0, (u8 *)((FldResourceWork *)iGpffff9db0)->resources[0]);
+                MT_Scene_CreateFldRes(0, (s32)((FldResourceWork *)iGpffff9db0)->resources[0]);
                 modelFrameIndex = 0;
                 while (modelFrameIndex < (u32) ((FldResource *)(modelFrameResource = (u8 *)((u8 *)((FldResourceWork *)iGpffff9db0)->resources[0])))->entryCount) {
                     modelFrameOffset = modelFrameIndex * 0x18;
@@ -1288,7 +1285,7 @@ void FldResource_ParseChunks(u8 *resource)
                 case 35:
                     callbackHandle = func_003dc370((void *)streamHandle);
                     func_003ef260((const struct RwTexDictionary *)(u32)callbackHandle, K_Clump_AppendTextureName,
-                                  ((FldResource *)resource)->loadWork + 0x128);
+                                  (u8 *)&((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->textureNames);
                     func_003ef1b0(callbackHandle);
                     break;
                 case 22:
@@ -1349,7 +1346,7 @@ s32 FldResource_PollLoads(u8 *resource)
         }
         dictionary = (s32)filerTakeCompletedRequest((u8 *)(((FldResourceLoadWork *)fieldResource->loadWork)->textureReader), &status, &stream);
         if (status == 1) {
-            func_003ef260((const struct RwTexDictionary *)(u32)dictionary, K_Clump_AppendTextureName, fieldResource->loadWork + 0x128);
+            func_003ef260((const struct RwTexDictionary *)(u32)dictionary, K_Clump_AppendTextureName, (u8 *)&((FldResourceLoadWork *)fieldResource->loadWork)->textureNames);
             func_003ef1b0(dictionary);
             ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->textureReader = 0;
             if (stream != 0) {
@@ -1366,9 +1363,9 @@ s32 FldResource_PollLoads(u8 *resource)
                 if (world == NULL) {
                     kAssertFail((const char *)D_005EFC80, 0x588);
                 }
-                if (K_Clump_GeometryHasMatUsrData(world, D_005EFCE0) != 0) {
+                if (K_Clump_GeometryHasMatUsrData(world, (const char *)D_005EFCE0) != 0) {
                     ((FldResource *)resource)->alternateObject = (s32)world;
-                } else if (K_Clump_GeometryHasMatUsrData(world, D_005EFD00) != 0) {
+                } else if (K_Clump_GeometryHasMatUsrData(world, (const char *)D_005EFD00) != 0) {
                     ((FldResource *)resource)->secondaryObject = (s32)world;
                 } else if (fieldResource->primaryDrawObject == 0) {
                     ((FldResource *)resource)->primaryDrawObject = (s32)world;
@@ -1525,13 +1522,13 @@ void FldResource_RequestEntryLoads(u8 *resource)
                 if (idProperty.value == 0) {
                     kAssertFail((const char *)D_005EFC80, 0x65A);
                 }
-                ((FldResource *)(resource + fieldResource->entryCount * 0x18))->entries[0].id = (u16)idProperty.value;
+                ((FldResource *)(resource + fieldResource->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].id = (u16)idProperty.value;
                 K_Clump_GetIntUsrDataAt(&hiddenProperty, (void *)(clumpResource->clumps[0]), (const char *)D_005EFD60, propertyIndex);
                 if (hiddenProperty.value != 0) {
-                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].flags = 2;
+                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].flags = 2;
                 }
                 K_Clump_GetIntUsrDataAt(&kindProperty, (void *)(clumpResource->clumps[0]), (const char *)D_005EFD20, propertyIndex);
-                ((FldResource *)(resource + fieldResource->entryCount * 0x18))->entries[0].type = (u16)kindProperty.value;
+                ((FldResource *)(resource + fieldResource->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].type = (u16)kindProperty.value;
                 if (kindProperty.value == 0) {
                     if (iGpffffb204 == 0) {
                         strcpy(modelPath, D_005EFD98);
@@ -1539,7 +1536,7 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         strcat(modelPath, modelSuffix);
                         sprintf(modelSuffix, D_005EFDA8, assetProperty.value);
                         strcat(modelPath, modelSuffix);
-                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].model = (s32)mdlCreateModelObjectFromData(4, (u16)assetProperty.value, modelPath, 0);
+                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].model = (s32)mdlCreateModelObjectFromData(4, (u16)assetProperty.value, modelPath, 0);
                     } else {
                         strcpy(modelPath, D_005EFDB8);
                         sprintf(modelSuffix, &iGpffff9e10, ((FldResource *)resource)->majorId);
@@ -1547,7 +1544,7 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         sprintf(modelSuffix, D_005EFDA8, assetProperty.value);
                         strcat(modelPath, modelSuffix);
                         modelData = H_Cdvd_LookupRequest((s32)modelPath, (s32 *)&modelSize);
-                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].model = (s32)mdlCreateModelObjectFromMemory(4, (u16)assetProperty.value, (void *)modelData, modelSize, 0);
+                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].model = (s32)mdlCreateModelObjectFromMemory(4, (u16)assetProperty.value, (void *)modelData, modelSize, 0);
                     }
                 } else if (kindProperty.value == 1) {
                     if (iGpffffb204 == 0) {
@@ -1557,8 +1554,8 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         sprintf(effectSuffix, D_005EFDD8, assetProperty.value);
                         strcat(effectPath, effectSuffix);
                         func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0x6A1);
-                        ((FldResource *)(resource + fieldResource->entryCount * 0x18))->entries[0].file = (s32)H_Cdvd_AcquireDirectory((u8 *)(effectPath), 0);
-                        if (((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].file == 0) {
+                        ((FldResource *)(resource + fieldResource->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].file = (s32)H_Cdvd_AcquireDirectory((u8 *)(effectPath), 0);
+                        if (((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].file == 0) {
                             kAssertFail((const char *)D_005EFC80, 0x6A2);
                         }
                     } else {
@@ -1567,19 +1564,19 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         strcat(effectPath, effectSuffix);
                         sprintf(effectSuffix, D_005EFDD8, assetProperty.value);
                         strcat(effectPath, effectSuffix);
-                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].file = H_Cdvd_LookupRequest((s32)effectPath, &effectSize);
+                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].file = H_Cdvd_LookupRequest((s32)effectPath, &effectSize);
                     }
                 } else if (kindProperty.value == 2) {
                     strcpy(sharedModelPath, D_005EFE00);
                     sprintf(sharedModelSuffix, D_005EFDA8, assetProperty.value);
                     strcat(sharedModelPath, sharedModelSuffix);
-                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].model = (s32)mdlCreateModelObjectFromData(4, (u16)(assetProperty.value + 0x3E8), sharedModelPath, 0);
+                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].model = (s32)mdlCreateModelObjectFromData(4, (u16)(assetProperty.value + 0x3E8), sharedModelPath, 0);
                 }
                 K_Clump_GetIntUsrDataAt(&flagsProperty, (void *)((FldResource *)clumpCursor)->clumps[0], (const char *)D_005EFE10, propertyIndex);
                 if (kindProperty.value == 0) {
-                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].flags |= (u16)flagsProperty.value;
+                    ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].flags |= (u16)flagsProperty.value;
                 }
-                ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].frame = (s32)kindProperty.frame;
+                ((FldResource *)(resource + ((FldResource *)resource)->entryCount * (s32)sizeof(FldResourceEntry)))->entries[0].frame = (s32)kindProperty.frame;
                 ((FldResource *)resource)->entryCount = ((FldResource *)resource)->entryCount + 1;
             }
         }
@@ -1619,14 +1616,14 @@ s32 FldResource_TryInstallEntries(u8 *resource)
         } else if (((FldResource *)resource)->entries[installIndex].type == 1) {
             if (iGpffffb204 == 0) {
                 if (((FldResource *)resource)->entries[installIndex].filePtr != NULL) {
-                    MEMBER(s32, resource + installIndex * 0x18, FldResource, entries[0].effect) = mdlEffectCreateFromResource((u32)((HCdvdRequest *)(((FldResource *)resource)->entries[installIndex].filePtr))->data);
-                    mdlEffectSetChildPositionVec(MEMBER(void *, resource + installIndex * 0x18, FldResource, entries[0].effect), (f32 *)((u8 *)func_003e9700((RwFrame *)((FldResource *)resource)->entries[installIndex].frame) + 0x30));
+                    MEMBER(s32, resource + installIndex * (s32)sizeof(FldResourceEntry), FldResource, entries[0].effect) = mdlEffectCreateFromResource((u32)((HCdvdRequest *)(((FldResource *)resource)->entries[installIndex].filePtr))->data);
+                    mdlEffectSetChildPositionVec(MEMBER(void *, resource + installIndex * (s32)sizeof(FldResourceEntry), FldResource, entries[0].effect), (f32 *)((u8 *)func_003e9700((RwFrame *)((FldResource *)resource)->entries[installIndex].frame) + 0x30));
                     H_Cdvd_Destroy((struct HCdvd *)(((FldResource *)resource)->entries[installIndex].filePtr));
                     ((FldResource *)resource)->entries[installIndex].filePtr = NULL;
                 }
             } else if (((FldResource *)resource)->entries[installIndex].filePtr != NULL) {
-                MEMBER(s32, resource + installIndex * 0x18, FldResource, entries[0].effect) = mdlEffectCreateFromResource((s32)(u8 *)((FldResource *)resource)->entries[installIndex].file);
-                mdlEffectSetChildPositionVec(MEMBER(void *, resource + installIndex * 0x18, FldResource, entries[0].effect), (f32 *)((u8 *)func_003e9700((RwFrame *)((FldResource *)resource)->entries[installIndex].frame) + 0x30));
+                MEMBER(s32, resource + installIndex * (s32)sizeof(FldResourceEntry), FldResource, entries[0].effect) = mdlEffectCreateFromResource((s32)(u8 *)((FldResource *)resource)->entries[installIndex].file);
+                mdlEffectSetChildPositionVec(MEMBER(void *, resource + installIndex * (s32)sizeof(FldResourceEntry), FldResource, entries[0].effect), (f32 *)((u8 *)func_003e9700((RwFrame *)((FldResource *)resource)->entries[installIndex].frame) + 0x30));
                 ((FldResource *)resource)->entries[installIndex].filePtr = NULL;
             }
         }
@@ -1671,7 +1668,7 @@ void FldResource_Destroy(u8 *resource)
             func_003c9d40((void *)((FldResource *)resource)->secondaryObject);
         }
     } else {
-        hMaestroFreeListSet((void *)((FldResource *)resource)->primaryDrawObject);
+        hMaestroFreeListSet((u8 *)((FldResource *)resource)->primaryDrawObject);
         if (((FldResource *)resource)->primaryObject != 0) {
             func_003c0700((void *)((FldResource *)resource)->primaryObject);
         }
@@ -1684,11 +1681,11 @@ void FldResource_Destroy(u8 *resource)
     }
     for (clumpIndex = 0; clumpIndex < ((FldResource *)resource)->clumpCount; clumpIndex++) {
         clumpCursor = resource + clumpIndex * 4;
-        hMaestroFreeListSet((void *)((FldResource *)clumpCursor)->drawObjects[0]);
+        hMaestroFreeListSet((u8 *)((FldResource *)clumpCursor)->drawObjects[0]);
         func_003c0700((void *)((FldResource *)clumpCursor)->clumps[0]);
     }
     for (entryIndex = 0; entryIndex < ((FldResource *)resource)->entryCount; entryIndex++) {
-        entryCursor = resource + entryIndex * 0x18;
+        entryCursor = resource + entryIndex * (s32)sizeof(FldResourceEntry);
         if (((FldResource *)entryCursor)->entries[0].type == 0 || ((FldResource *)entryCursor)->entries[0].type == 2) {
             mdlDestroyModelObject((u8 *)(((FldResource *)entryCursor)->entries[0].model));
         } else if (((FldResource *)entryCursor)->entries[0].type == 1) {
@@ -1731,7 +1728,7 @@ void FldResource_BeginDrawState(u8 *command, u8 *resource)
     cam = (u8 *)(u32)K_Clump_GetLightB();
     ((FldResource *)resource)->savedDirectionalColor = ((struct RpLight *)cam)->color;
     src = (CopyPair *)((u8 *)((struct RpLight *)(u8 *)(u32)K_Clump_GetLightB())->object.parent + 0x10);
-    dst = (CopyPair *)(resource + 0xA70);
+    dst = (CopyPair *)fieldResource->savedLightMatrix;
     n = 8;
     do {
         w0 = src->w0;
@@ -1846,10 +1843,10 @@ void FldResource_EndDrawState(u8 *command, u8 *resource)
         thirdLightWorld = (void *)(u32)K_Clump_GetWorld();
         func_003cbe80((RpWorld *)thirdLightWorld, (RpLight *)(u32)K_Clump_GetLightC());
     }
-    func_003c38b0((RpLight *)(u32)K_Clump_GetLightA(), (const RwRGBAReal *)(resource + 0xA50));
-    func_003c38b0((RpLight *)(u32)K_Clump_GetLightB(), (const RwRGBAReal *)(resource + 0xA60));
+    func_003c38b0((RpLight *)(u32)K_Clump_GetLightA(), &fieldResource->savedAmbientColor);
+    func_003c38b0((RpLight *)(u32)K_Clump_GetLightB(), &fieldResource->savedDirectionalColor);
     func_003e9cb0((RwFrame *)(u32)(s32)(((struct RpLight *)(u8 *)(u32)K_Clump_GetLightB())->object.parent),
-                  (const RwMatrix *)(resource + 0xA70), rwCOMBINEREPLACE);
+                  (const RwMatrix *)fieldResource->savedLightMatrix, rwCOMBINEREPLACE);
     ((struct RpLight *)(u8 *)(u32)K_Clump_GetLightB())->object.flags = 3;
     K_Clump_GetLightB();
     func_003e8120((u32)camera);
@@ -2134,7 +2131,7 @@ void FldResource_TransformFrames(u8 *resource, u8 *translation, f32 angle)
             RwMatrixRotate((RwMatrix *)mtx2, &stk.axis.vector, angle, rwCOMBINEPOSTCONCAT);
             {
                 u32 k = j;
-                u8 *base = resource + k * 0x18;
+                u8 *base = resource + k * (s32)sizeof(FldResourceEntry);
                 mtx = (u8 *)func_003e9700((RwFrame *)((FldResource *)base)->entries[0].frame);
                 stk.trans = ((RwMatrix *)mtx)->pos;
                 func_003e42a0(&stk.trans, &stk.trans, (const RwMatrix *)mtx2);
@@ -2216,7 +2213,7 @@ testClump:
     entryIndex = 0;
     goto testEntry;
 rotateEntry:
-    entryCursor = (u8 *)resource + entryIndex * 0x18;
+    entryCursor = (u8 *)resource + entryIndex * (s32)sizeof(FldResourceEntry);
     kind = ((FldResource *)entryCursor)->entries[0].type;
     if (kind == 0) {
         goto rotateModel;

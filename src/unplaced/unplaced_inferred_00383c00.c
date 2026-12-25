@@ -1,3 +1,4 @@
+#include "fr_font_ex_text_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "rw_v2d_length_api.h"
 #include "mdl_effect_destroy_api.h"
@@ -1134,8 +1135,6 @@ void btlShuffleDrawRoster(u8 *drawWork)
 {
 
     extern u8 datPersonaGetLevel(int persona);
-    extern int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
-                             const char *str, int flags, int charWidth);
     extern u8 D_005E5810[];
     extern u8 D_005E5850[];
     extern f32 fGpffff83b0;

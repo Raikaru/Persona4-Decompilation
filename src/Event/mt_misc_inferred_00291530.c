@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 #include "mdl_draw_submit_api.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -40,7 +41,7 @@ extern u8 D_0063CFA0[];
 
 // lint: allow H011 -- measured: a u16 prototype changes func_00291a60, which passes ids as full-
 // width args.
-extern void mdlDetachSlotModel(u8 *eventWork, u16 model);
+
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 eventWork, f32, f32, f32,
                           f32, s32 model, s32 slotIndex);
@@ -104,12 +105,11 @@ void mtMiscCollectType1Records(u8 *eventWork)
  * does; index/five locals must stay literal. */
 s32 mtMiscAttachSlotModel(u8 *eventWork, u8 *model, s32 slotIndex, s32 entryIndex, s32 matrixIndex)
 {
-    extern void mdlDetachSlotModel(u8 *model, s32 slotIndex);
 
     extern void *mdlFindModelObject(u32 type, u16 id, u32 flags);
     extern void mdlAttachSlotModelFromPair(void *eventWork, u16 model, u32 slotIndex, u16 entryIndex, s32 matrixIndex, s32, u32);
     extern void mdlAttachSlotModelFindOrCreate(void *model, u16 slotIndex, u32 type, u16 id, u32 flags);
-    extern void mdlSetAttachedSlotValue(u8 *model, u16 slotIndex, s32 frameId);
+
     s32 flag;
     u32 lookupType;
     u8 *slot;

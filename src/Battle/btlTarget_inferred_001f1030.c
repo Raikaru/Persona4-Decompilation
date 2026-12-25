@@ -1,3 +1,4 @@
+#include "dat_calc_resolve_skill_internal.h"
 #include "dat_calc_clear_block_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -303,7 +304,6 @@ void btlTargetResolveSelectedSkill(u8 *context)
     /* lint: allow H011 -- retail explicitly passes flags as the third argument; the callee leaves
      * it unused. */
     /* lint: allow H011 -- retail passes flags as the third argument; the callee leaves it unused. */
-    extern s32 datCalcResolveSkillId(u8 *, s32);
     extern s32 datCalcHitResult(u8 *, u8 *, s32, s32, s32);
     /* lint: allow H011 -- retail forwards an already zero-extended skill word; the callee consumes its low 16 bits. */
     extern s32 datCalcSkillElement(u8 *, s32);
@@ -674,7 +674,7 @@ void btlTargetResolveSelectedSkill(u8 *context)
                 s32 v;
 
                 if ((((BtlAction *)(actor))->targetBlock.recovery.enduranceSkill) == 0x240) {
-                    v = datCalcResolveSkillId((u8 *)((BtlUnit *)(u8 *)((BtlAction *)actor)->unit)->datUnit, id);
+                    v = datCalcResolveSkillId((struct DatUnit *)((u8 *)((BtlUnit *)(u8 *)((BtlAction *)actor)->unit)->datUnit), id);
                 } else {
                     v = (s16)(((BtlAction *)(actor))->targetBlock.recovery.enduranceSkill);
                 }

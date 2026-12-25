@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 
 #include "include_asm.h"
 #include "type.h"
@@ -15,7 +16,7 @@ extern void mdlAttachSlotModelFromResource(void *model, u16 slotIndex, u32 type,
                            void *resource, u32 flags);
 extern void mdlAttachSlotModelFindOrCreate(void *model, u16 slotIndex, u32 type, u16 id,
                           u32 flags);
-extern void mdlSetAttachedSlotValue(void *model, s32 slotIndex, s32 frameId);
+
 extern char D_006357E0[];
 extern char D_00635800[];
 #pragma push
@@ -60,7 +61,7 @@ s32 mdlResolvePacPath(u32 type, u16 id, char *path)
 // FUN_00230D30
 s32 mdlAttachWeaponModelSlots(void *model)
 {
-    extern void mdlSetAttachedSlotValue(u8 *model, u16 slotIndex, s32 frameId);
+
     u16 id;
     u8 path[0x100];
     s32 leftId;

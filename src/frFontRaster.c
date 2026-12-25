@@ -1,3 +1,4 @@
+#include "fr_font_raster_entry_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
 #include "member_access.h"

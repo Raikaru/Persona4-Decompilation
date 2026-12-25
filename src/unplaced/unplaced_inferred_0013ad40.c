@@ -1,3 +1,5 @@
+#include "camp_menu_task_api.h"
+#include "camp_menu_selection_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
 #include "runtime_debug_site_internal.h"
@@ -37,7 +39,6 @@ extern void shdPersonaSetFlags(u8 *, s32);
 extern void shdPersonaClearFlags(u8 *, s32);
 extern void shdPersonaRefreshDispCtlPosition(u8 *task, u8 *position);
 extern void shdPersonaSetChildDispCtlHandleAndColor(u8 *, s32, s32);
-extern void cmpPersonaSetSelection(u8 *, s32, s32);
 extern void shdPersonaBeginDisplay(u8 *, s32, s32, s8);
 extern void datPersonaSetLeadSlot(s16);
 extern s32 datCalcThresholdTriggerById(s16, u32);
@@ -1281,7 +1282,6 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
     extern void cmpPersonaMenuRelease(u8 *work);
     extern s32 cmpPersonaSetMode(u8 *work, s32 mode);
     extern void datScreenWipeSetTextureId(u8 *task, s32 textureId);
-    extern void cmpPersonaStartScreenWipe(u8 *task, s32 presetOrColor, s32 initialize, s32 reverse);
     extern void shdPersonaSetDisplayState(u8 *state, s32 active, u32 work, s8);
     extern void cmpPersonaSetPartyCursor(u8 *work);
     extern void cmpPersonaResetRosterCursor(u8 *work);
@@ -1327,7 +1327,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
             *state = 4;
             resrcMngSuppressRender();
             datScreenWipeSetTextureId(((RadarPersonaMenuWork *)(work))->screenWipe, ((RadarPersonaMenuWork *)((u8 *)((u8 *)(((RadarPersonaMenuWork *)(work))->unk50 * 2) + (u32)work)))->characters[0]);
-            cmpPersonaStartScreenWipe(personaMenu->screenWipe, 0, 1, 0);
+            cmpPersonaStartScreenWipe((s32)(personaMenu->screenWipe), 0, 1, 0);
             shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, 0U, 0, 0);
         }
         break;
@@ -1338,18 +1338,18 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 *state = 2;
                 resrcMngUnsuppressRender();
                 nLineSelectSet(0x14);
-                cmpPersonaStartScreenWipe(((RadarPersonaMenuWork *)(work))->screenWipe, 0, 0, 1);
+                cmpPersonaStartScreenWipe((s32)(((RadarPersonaMenuWork *)(work))->screenWipe), 0, 0, 1);
                 sdkSndStartStream(0, 2, 0, 4);
             } else if (D_008C024E[0] & 0x40) {
                 if (((RadarPersonaMenuWork *)(work))->unk50 == 0) {
                     cmpPersonaSetMode(work, 3);
                     *state = 5;
-                    cmpPersonaSetSelection(work, 1, 0);
+                    cmpPersonaSetSelection((s16 *)(work), 1, 0);
                     cmpPersonaSetPartyCursor(work);
                     cmpPersonaResetRosterCursor(work);
                     cmpPersonaScatterGridCells(work);
                     nLineSelectSet(0xF);
-                    cmpPersonaStartScreenWipe(((RadarPersonaMenuWork *)(work))->screenWipe, 0, 0, 1);
+                    cmpPersonaStartScreenWipe((s32)(((RadarPersonaMenuWork *)(work))->screenWipe), 0, 0, 1);
                     shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, 1U, (u32)datPersonaRosterSlot(((RadarPersonaMenuWork *)(work))->unk52), 0);
                     radarSetPersonaHighlight(work, 1);
                     shdPersonaRefreshDispCtlPosition((u8 *)(personaMenu->personaDisplay), (u8 *)( NULL));
@@ -1360,7 +1360,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
                     *state = 0xA;
                     cmpPersonaSetPartyCursor(work);
                     nLineSelectSet(0x11);
-                    cmpPersonaStartScreenWipe(((RadarPersonaMenuWork *)(work))->screenWipe, 0, 0, 1);
+                    cmpPersonaStartScreenWipe((s32)(((RadarPersonaMenuWork *)(work))->screenWipe), 0, 0, 1);
                     radarSetPersonaHighlight(work, 0);
                     shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, ((RadarPersonaMenuWork *)((u8 *)((u8 *)(personaMenu->unk50 * 2) + (u32)work)))->characters[0], (u32)datPersonaGetRecord(((RadarPersonaMenuWork *)((u8 *)((u8 *)(personaMenu->unk50 * 2) + (u32)work)))->characters[0]), 0);
                     shdPersonaStartSlideIn(personaMenu->personaDisplay);
@@ -1373,7 +1373,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 sdkListStateConfigure(listState, 8, ((RadarPersonaMenuWork *)(work))->unk34, ((RadarPersonaMenuWork *)(work))->unk50, 0);
                 sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0, 0);
                 if (sdkListStateHandleInput(listState) != 0) {
-                    cmpPersonaSetSelection(work, 0, ((SdkListState *)listState)->cursor);
+                    cmpPersonaSetSelection((s16 *)(work), 0, ((SdkListState *)listState)->cursor);
                     datScreenWipeSetTextureId(((RadarPersonaMenuWork *)(work))->screenWipe, ((RadarPersonaMenuWork *)((u8 *)((u8 *)(personaMenu->unk50 * 2) + (u32)work)))->characters[0]);
                     sdkSndStartStream(0, 1, 0, 0);
                 }
@@ -1427,7 +1427,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
             sdkListStateConfigure(listState, 0xC, ((RadarPersonaMenuWork *)(work))->unk4E, ((RadarPersonaMenuWork *)(work))->unk52, 0);
             sdkListStateSetSecondaryMasks(listState, 0x4000, 0x1000, 0x2000, 0x8000);
             if (sdkListStateHandleInput(listState) != 0) {
-                cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->cursor);
+                cmpPersonaSetSelection((s16 *)(work), 1, ((SdkListState *)listState)->cursor);
                 cmpPersonaResetRosterCursor(work);
                 shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, 1U, (u32)datPersonaRosterSlot(personaMenu->unk52), 0);
                 sdkSndStartStream(0, 1, 0, 0);
@@ -1559,7 +1559,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
                 cmpPersonaBuildRosterList(work);
                 rosterCount = (s16)(((RadarPersonaMenuWork *)(work))->unk4E);
                 if (personaMenu->unk52 >= rosterCount) {
-                    cmpPersonaSetSelection(work, 1, rosterCount - 1);
+                    cmpPersonaSetSelection((s16 *)(work), 1, rosterCount - 1);
                 }
                 shdPersonaSetDisplayState(((RadarPersonaMenuWork *)(work))->personaDisplay, 1U, (u32)datPersonaRosterSlot(personaMenu->unk52), 0);
                 break;
@@ -1615,7 +1615,7 @@ void radarBeginRecipientPick(u8 *work, s32 *state) {
     sdkListStateSetSecondaryMasks(listState, 8, 4, 0, 0);
     listResult = sdkListStateHandleInput(listState);
     if (listResult > 0) {
-        cmpPersonaSetSelection(work, 1, ((SdkListState *)listState)->cursor);
+        cmpPersonaSetSelection((s16 *)(work), 1, ((SdkListState *)listState)->cursor);
         *state = 8;
         if (listResult == 1) {
             shdPersonaBeginDisplay(((RadarPersonaMenuWork *)(work))->personaDisplay, 1, (s32)datPersonaRosterSlot(personaMenu->unk52), 0);
@@ -1643,7 +1643,7 @@ s32 radarBeginCharacterPick(u8 *work, s32 *state) {
     sdkListStateSetSecondaryMasks(listState, 8, 4, 0, 0);
     listResult = sdkListStateHandleInput(listState);
     if (listResult > 0) {
-        cmpPersonaSetSelection(work, 0, ((SdkListState *)(listState))->cursor);
+        cmpPersonaSetSelection((s16 *)(work), 0, ((SdkListState *)(listState))->cursor);
         *state = 0xB;
         characterId = character = ((RadarPersonaMenuWork *)(byteAddressAdd(MEMBER(s32, listState, SdkListState, cursor) * sizeof(u16), work)))->characters[0];
         if (listResult == 1) {

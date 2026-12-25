@@ -1,3 +1,4 @@
+#include "btl_unit_entry_position_internal.h"
 #include "btl_unit_side_find_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "btl_action_active_front_internal.h"
@@ -2144,7 +2145,7 @@ notTriggered:
 
 // Return the entry position for a unit.
 // FUN_0022F7D0
-s32 btlUnitGetEntryPosition(u8 *unit, u8 *position) {
+s32 btlUnitGetEntryPosition(struct BtlUnit * unit, struct RwV3d * position) {
     s32 encounterId;
     u8 *activeAction;
     u8 *unitData;

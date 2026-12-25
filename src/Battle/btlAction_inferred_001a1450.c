@@ -230,7 +230,7 @@ extern s32 btlActionLinkedUnitIsActive(BtlAction *action);
  * keeps retail's stack frame and hit-row address lifetimes. */
 static inline u8 *btlActionGetIndexedHitResult(u8 *action, const u16 *index)
 {
-    return action + (u32)*index * 0x20 + 0xF0;
+    return action + (u32)*index * (u32)sizeof(LargeBattleHitResult) + MEMBER_OFFSET(BtlAction, targetBlock.hitRows);
 }
 /* Only the field origin is available: retain the signed halfword in the enemy table's proven 0xE8 stride. */
 
@@ -395,7 +395,7 @@ loop_19_test:
     cameraPacket = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x21);
     ((BtlPacket *)cameraPacket)->actionUID = *action;
     btlPacketEnqueue(cameraPacket, 0);
-    btlTargetResetCommandRecord((u8 *)action + 0x38);
+    btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
     actionTypeAfter = actionLayout->oldState;
     if ((actionTypeAfter != 0x25) && (actionTypeAfter != 6) && (actionTypeAfter != 5)) {
         btlPanelInit(((BtlBattleState *)iGpffffb3ac)->uiTask, (u8 *)action);
@@ -547,7 +547,7 @@ void btlActionTargetInit(u8 *action)
 
     switch (((BtlAction *)action)->unk_6c) {
     case 4:
-        btlEffectCollectTargetUnits(action, action + 0x98, 2, 0, 0);
+        btlEffectCollectTargetUnits(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates), 2, 0, 0);
         unitIndex = btlActionNormalizeUnitIndex(actionRecord->unk_6e);
         break;
     default:
@@ -565,7 +565,7 @@ void btlActionTargetInit(u8 *action)
                     u8 *action, u8 *selection, u8 sideFlags, u8 filterFlags, u32 statusMask);
                 btlEffectCollectTargetUnits(
                     action,
-                    action + 0x98,
+                    action + MEMBER_OFFSET(BtlAction, parameters.candidates),
                     ((DatSkillEntry *)operandOrderAdd(unitIndex * 0x28,
                                                   (u32)iGpffffb3b8))->unknown04[5],
                     ((DatSkillEntry *)operandOrderAdd(unitIndex * 0x28,
@@ -574,13 +574,13 @@ void btlActionTargetInit(u8 *action)
             }
             break;
         default:
-            btlSkillClassifyTargets(action, action + 0x98, unitIndex & 0xFFFF, 0);
+            btlSkillClassifyTargets(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates), unitIndex & 0xFFFF, 0);
             break;
         }
         break;
     }
 init_1c80:
-    btlEffectSelectNearestEntry((u8 *)(action), (u8 *)(action + 0x98));
+    btlEffectSelectNearestEntry((u8 *)(action), (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)));
     entryType = ((DatSkillEntry *)operandOrderAdd(
         ((BtlAction *)action)->unk_6e * 0x28, (u32)iGpffffb3b8))->unknown04[4];
     switch (entryType) {
@@ -594,12 +594,12 @@ type12_2_1c80:
     lookAtUnit = NULL;
     goto after_type_1c80;
 typeother_2_1c80:
-    btlEffectSelectTargetByStatus(action, action + 0x98);
+    btlEffectSelectTargetByStatus(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates));
 after_type_1c80:
     btlSelectionMarkTargets(
         ((BtlBattleState *)D_0076449C)->uiTask,
         action,
-        action + 0x98,
+        action + MEMBER_OFFSET(BtlAction, parameters.candidates),
         (s64)(s16)unitIndex);
     packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x22);
     ((BtlPacket *)packet)->actionUID = *(s64 *)action;
@@ -662,7 +662,7 @@ void btlActionTargetUpdate(u8 *action) {
     if ((D_008C024C[0] & 8) && !(selectionState & 0xFFFF)) {
         battleFlags = (((BtlBattleState *)iGpffffb3ac)->flags);
         if (battleFlags & 0x20000) {
-            if (!(battleFlags & 0x10000) && ((btlEffectCollectGenusMask((struct BtlTargetSelection *)((s32)(action + 0x98))) & 0xFFFF) != 1)) {
+            if (!(battleFlags & 0x10000) && ((btlEffectCollectGenusMask((struct BtlTargetSelection *)((s32)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)))) & 0xFFFF) != 1)) {
                 btlSelectionSetTargetFlag((s32)((u8 *)((BtlBattleState *)iGpffffb3ac)->uiTask));
                 enteredBattle = iGpffffb3ac;
                 (((BtlBattleState *)enteredBattle)->flags) = (s32) ((((BtlBattleState *)enteredBattle)->flags) | 0x10000);
@@ -731,7 +731,7 @@ select_action:
             selectedAddress = (s32)btlSelectionGetFormationEntry((s32)((u8 *)((BtlBattleState *)iGpffffb3ac)->uiTask));
             (((BtlAction *)action)->targets[0]) = (u8*)selectedAddress;
             (((BtlAction *)action)->unk_6a) = 1U;
-            btlFormationEntrySetSelected((s32)(action + 0x98), (u64 *)(u32)selectedAddress);
+            btlFormationEntrySetSelected((s32)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), (u64 *)(u32)selectedAddress);
         } break;
         }
         actionKind = (actionRecord->unk_6c);
@@ -838,12 +838,12 @@ void btlActionAnalyzeUpdate(u8 *action)
             iter = (u8*)((BtlAction *)iter)->next;
         }
         selected = ((BtlAction *)action)->targets[0];
-        btlEffectCollectTargetUnits(action, action + 0x98, 2, 0, 0);
+        btlEffectCollectTargetUnits(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates), 2, 0, 0);
         hasOther = 0;
         actionRecord->unk_d2 = actionRecord->unk_d0;
         index = 0;
         while ((s16)index < ((BtlAction *)action)->unk_d0) {
-            u8 **slot = (u8 **)(action + (s16)index * 4 + 0x98);
+            u8 **slot = (u8 **)(action + (s16)index * 4 + MEMBER_OFFSET(BtlAction, parameters.candidates));
             if (*slot == selected) {
                 ((BtlAction *)action)->unk_d2 = index;
             }
@@ -980,7 +980,7 @@ void btlActionAnalyzeUpdate(u8 *action)
 /* Reset the command record and redirect eligible party actors to automatic selection. */
 // FUN_001A2AD0
 void btlActionAiInit(BtlAction *action) {
-    btlTargetResetCommandRecord((u8 *)action + 0x38);
+    btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
     if ((((BtlBattleState *)D_0076449C)->flags & 0x1000) == 0) {
         return;
     }
@@ -999,10 +999,10 @@ void btlActionAiUpdate(u8 *action)
 {
     s32 battleFlags;
 
-    if (btlEffectHasAiProcedure(action + 0x38) == 0) {
-        btlAICommandSetUnitAction(action, action + 0x38);
+    if (btlEffectHasAiProcedure(action + MEMBER_OFFSET(BtlAction, unk_38)) == 0) {
+        btlAICommandSetUnitAction(action, action + MEMBER_OFFSET(BtlAction, unk_38));
     }
-    if (btlAICommandTryReleaseProc(action + 0x38) != 0) {
+    if (btlAICommandTryReleaseProc(action + MEMBER_OFFSET(BtlAction, unk_38)) != 0) {
         battleFlags = ((BtlBattleState *)D_0076449C)->flags;
         if ((battleFlags & 0x1000) &&
             (battleFlags & 0x04000000) &&
@@ -1017,8 +1017,8 @@ void btlActionAiUpdate(u8 *action)
 /* Reset the command record and choose an initial classified target. */
 // FUN_001A2C10
 void btlActionAutoInit(s64 *action) {
-    btlTargetResetCommandRecord((u8 *)action + 0x38);
-    btlSkillClassifyTargets((u8 *)action, (u8 *)action + 0x98, 0, 0);
+    btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
+    btlSkillClassifyTargets((u8 *)action, (u8 *)action + MEMBER_OFFSET(BtlAction, parameters.candidates), 0, 0);
     btlEffectSelectNearestEntry(NULL, (u8 *)(action + 0x13));
 }
 
@@ -1031,9 +1031,9 @@ void btlActionAutoUpdate(u8 *action)
     ((BtlAction *)action)->unk_6c = 1;
     ((BtlAction *)action)->unk_6e =
         datCalcDefaultSkillId((struct DatUnit *)((u8 *)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit));
-    MEMBER(s32, action, BtlAction, targets[0]) = btlFormationCurrentEntry((struct BtlTargetSelection *)(action + 0x98));
+    MEMBER(s32, action, BtlAction, targets[0]) = btlFormationCurrentEntry((struct BtlTargetSelection *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)));
     ((BtlAction *)action)->unk_6a = 1;
-    btlFormationEntrySetSelected((s32)(action + 0x98), (u64*)((BtlAction *)action)->targets[0]);
+    btlFormationEntrySetSelected((s32)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), (u64*)((BtlAction *)action)->targets[0]);
     battleUnit = (u8*)((BtlAction *)action)->unit;
     if ((((BtlUnit *)battleUnit)->genus == 0) && (((BtlUnit *)(battleUnit))->charId == 1)) {
         btlPacketEnqueue(((u8 *)btlTargetCreateTargetPacket((u32)(action), (1), (0), (0), (0))), 1);
@@ -1371,7 +1371,7 @@ void btlActionBadUpdate(BtlAction *actionState)
         if (((BtlAction *)action)->unk_41c != 0) {
             if (badStatus & 0x116) {
                 s32 message;
-                btlAiSelectStatusCommand(action, action + 0x38, badStatus);
+                btlAiSelectStatusCommand(action, action + MEMBER_OFFSET(BtlAction, unk_38), badStatus);
                 ((BtlAction *)action)->flags |= 2;
                 message = btlSoundPickStatusTalkVoiceA(action);
                 if (message > 0) {
@@ -1398,7 +1398,7 @@ void btlActionBadUpdate(BtlAction *actionState)
             btlActionSetStateWithDelay(actionState, 3, 1);
             return;
         }
-        btlTargetResetCommandRecord(action + 0x38);
+        btlTargetResetCommandRecord(action + MEMBER_OFFSET(BtlAction, unk_38));
         ((BtlAction *)action)->flags &= 0xFFF7;
         if (btlSoundCanReceiveStatus(action) != 0) {
             btlActionSetState(actionState, 27);
@@ -1472,7 +1472,7 @@ void btlActionCooperateInit(register BtlAction *actionState)
         break;
     }
     btlActionFinishPresentation((BtlAction *)action);
-    btlTargetResetRecordCounter(action + 0x38);
+    btlTargetResetRecordCounter(action + MEMBER_OFFSET(BtlAction, unk_38));
     ((BtlAction *)action)->targets[0] = target;
     ((BtlAction *)action)->unk_6a = 1;
     if ((u16)beforeVoice != 0) {
@@ -1781,7 +1781,7 @@ void btlActionPursuitUpdate(u8 *action)
     }
     referenceAction = ((BtlAction *)action)->parameters.supportTarget;
     skill = btlTargetGetStatusEffectMsgCode(action, referenceAction);
-    targetMode = btlSkillClassifyTargets(action, action + 0x98, skill, 0);
+    targetMode = btlSkillClassifyTargets(action, action + MEMBER_OFFSET(BtlAction, parameters.candidates), skill, 0);
     rawElement = datCalcSkillElement((struct DatUnit *)((u8*)((BtlUnit *)((BtlAction *)action)->unit)->datUnit), skill);
     hasReferenceAction = 0;
     otherCount = 0;
@@ -1818,7 +1818,7 @@ void btlActionPursuitUpdate(u8 *action)
             hasReferenceAction = 1;
         }
     }
-    btlTargetResetCommandRecord(action + 0x38);
+    btlTargetResetCommandRecord(action + MEMBER_OFFSET(BtlAction, unk_38));
     ((BtlAction *)action)->unk_6c = 2;
     ((BtlAction *)action)->unk_6e = skill;
     if (targetMode == 0) {
@@ -5742,7 +5742,7 @@ void btlActionAssistInit(BtlAction *action) {
     u8 *cameraPacket;
 
     btlActionFinishPresentation(action);
-    btlTargetResetCommandRecord((u8 *)action + 0x38);
+    btlTargetResetCommandRecord((u8 *)action + MEMBER_OFFSET(BtlAction, unk_38));
     btlAICommandPickAiTarget(action, 0);
     btlActionFinishPresentation(action);
     resetPacket = (u8 *)btlFormationCreateSlotPacket(3, 0xFFF);

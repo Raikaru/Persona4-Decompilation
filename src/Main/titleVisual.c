@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "mdl_item_slots_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "rw_matrix_multiply_api.h"
@@ -22,7 +23,7 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 D_0063EE50[];
 extern void titleVisualDraw(void *unusedQueue, void *packet);
 extern void titleVisualDrawTintedModel(u8 *model, s8 *color);
-extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
+
 extern void RpSkyRenderStateSet(s32, s32);
 extern void (*D_00887300[])(u32 state, u32 value);
 extern void shdEnableBlendFlag(void);
@@ -32,7 +33,6 @@ extern void mdlEffectEmitTagPair(void);
 
 extern void mdlApplyColorToAtomics(void *model);
 
-extern void mdlDrawVisibleAtomics(s32 clump);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern void datScreenPointToWorldPosition(void *output, s32 screenX, s32 screenY, f32 distance);
 extern u8 *func_003e9700(s32);
@@ -270,7 +270,7 @@ void titleVisualDrawTintedModel(u8 *model, s8 *color) {
     mdlApplyColorToAtomics(model);
     mdlUpdateModelMatrix((struct Model *)(model));
     mdlPrepareItemSlots(model);
-    mdlDrawVisibleAtomics(((Model *)model)->clump);
+    mdlDrawVisibleAtomics((void *)((Model *)model)->clump);
     if ((drawModelState->flags & 0x40000) != 0) {
         shdDisableBlendFlag();
     }

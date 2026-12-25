@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "sdk_ot_callback_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
@@ -95,9 +96,9 @@ extern WindowRenderStateSet D_00887300[];
 extern s32 (*D_00887304[])(RwRenderState state, void *value);
 extern u8 D_008872E0[];
 extern s32 iGpffffaf60;
-extern void mdlClumpSetEnvMapValue(s32 clump, s32 envMapValue);
-extern void mdlDrawSkyPass(u8 *model);
-extern void mdlDrawVisibleAtomics(s32 clump);
+
+
+
 extern void movieNativeDrawPass1(u8 *bucket);
 extern void movieNativeDrawPass2(u8 *bucket);
 extern void movieNativeDrawPass3(u8 *bucket);
@@ -255,9 +256,9 @@ void movieNativeSkyDraw(u8 *bucket)
     work = (u8 *)((OtPrimitiveNode *)self)->primitive;
     skyModel = (MdlFileModel *)work;
     if ((skyModel->flags & 0x400) != 0) {
-        mdlClumpSetEnvMapValue(((MdlFileModel *)work)->clump, 1);
+        mdlClumpSetEnvMapValue((void *)((MdlFileModel *)work)->clump, 1);
     }
-    mdlDrawSkyPass(work);
+    mdlDrawSkyPass((struct Model *)work);
     if ((skyModel->drawBuckets == 0) ||
         ((((MdlFileModel *)work)->flags & 0x800) != 0)) {
         RpSkyRenderStateSet(2, (void *)(((MdlFileModel *)work)->skyAlpha));
@@ -266,7 +267,7 @@ void movieNativeSkyDraw(u8 *bucket)
         primitiveNode = (OtPrimitiveNode *)self;
         ((WindowRenderStateSet *)self)[0]((RwRenderState)(6), (void *)(1));
         ((WindowRenderStateSet *)self)[0]((RwRenderState)(8), (void *)(0));
-        mdlDrawVisibleAtomics(((MdlFileModel *)work)->clump);
+        mdlDrawVisibleAtomics((void *)((MdlFileModel *)work)->clump);
     } else {
         table = D_00887300;
         table[0]((RwRenderState)(6), (void *)(1));
@@ -278,7 +279,7 @@ void movieNativeSkyDraw(u8 *bucket)
         movieNativeDrawPass3(self);
     }
     if ((((MdlFileModel *)work)->flags & 0x400) != 0) {
-        mdlClumpSetEnvMapValue(((MdlFileModel *)work)->clump, 0);
+        mdlClumpSetEnvMapValue((void *)((MdlFileModel *)work)->clump, 0);
     }
 }
 
@@ -309,7 +310,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
     extern void TnDispatchSkyDraw(void *);
     extern void TnDispatchBillboards(void *);
     extern void TnDispatchPairedDraw(void *);
-    extern void mdlUpdateDrawState(void *);
+
     extern s32 (*D_00887310[])(s32, void *, s32);
     extern void (*D_00887314[])(s32, void *, s32, void *, s32);
     extern void (*D_00887308[])(s32, s32, s32, s32);
@@ -420,7 +421,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
             movieNativeSkyDraw(bucket);
             break;
         case 28:
-            mdlUpdateDrawState((void *)((OtPrimitiveNode *)bucket)->primitive);
+            mdlUpdateDrawState((struct MdlDrawState *)((OtPrimitiveNode *)bucket)->primitive);
             break;
         default:
             break;

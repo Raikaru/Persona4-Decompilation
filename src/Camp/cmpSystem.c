@@ -1,3 +1,4 @@
+#include "camp_menu_selection_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Camp/cmpSystem.c */

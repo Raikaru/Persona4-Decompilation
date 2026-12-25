@@ -1,3 +1,6 @@
+#include "btl_unit_look_packet_api.h"
+#include "btl_action_unit_api.h"
+#include "btl_action_state_api.h"
 #include "btl_unit_side_find_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "btl_unit_motion_query_internal.h"
@@ -117,11 +120,8 @@ extern void btlUnitInitFromRecord(u8 *unit, s32 characterId);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
 extern s32 btlUnitIdleAnimTick(u8 *action);
-extern u8 *btlUnitCreateLookAtPacket(u8 *unit, f32 *targetPos, s32 flags);
 extern s32 datPersonaGetRosterSlot(s32 unitId);
-extern void btlActionSetState(u8 *action, u32 state);
 extern void func_001b08d0(void *);
-extern void btlActionSetUnit(u8 *action, u8 *unit);
 extern u8 *btlActionCreate(void);
 extern s32 btlActionQueuePush(u8 *action);
 extern s32 btlUnitApplyEncounterRoster(u8 *action);
@@ -579,10 +579,10 @@ u8 *btlActionCreateWork(s32 genus, u16 characterId, u16 *unitData)
     case 0:
         unit = btlUnitCreate(0);
         action = btlActionCreate();
-        btlActionSetUnit(action, unit);
+        btlActionSetUnit((struct BtlAction *)(action), (struct BtlUnit *)(unit));
         btlActionQueuePush(action);
         func_001b08d0(action);
-        btlActionSetState(action, 1);
+        btlActionSetState((struct BtlAction *)(action), (u16)(1));
         if ((characterId & 0xFFFF) == 1) {
             *(s16 *)&((BtlAction *)action)->state = 5;
             ((BtlBattleState *)iGpffffb3ac)->selectedAction = action;
@@ -596,10 +596,10 @@ u8 *btlActionCreateWork(s32 genus, u16 characterId, u16 *unitData)
     case 1:
         unit = btlUnitCreate(1);
         action = btlActionCreate();
-        btlActionSetUnit(action, unit);
+        btlActionSetUnit((struct BtlAction *)(action), (struct BtlUnit *)(unit));
         btlActionQueuePush(action);
         func_001b08d0(action);
-        btlActionSetState(action, 1);
+        btlActionSetState((struct BtlAction *)(action), (u16)(1));
         break;
     default:
         break;
@@ -752,7 +752,7 @@ void btlUnitRequestLookAtOthers(u8 *excludedAction)
                 case 5:
                     if (excludedAction != action) {
                         btlUnitGetAnchorPose(unit, NULL, NULL, anchorPosition);
-                        btlPacketEnqueue(btlUnitCreateLookAtPacket(unit, anchorPosition, 0), 1);
+                        btlPacketEnqueue((u8 *)(btlUnitCreateLookAtPacket((struct BtlUnit *)(unit), (const struct RwV3d *)(anchorPosition), (u16)(0))), 1);
                     }
                     break;
                 default:

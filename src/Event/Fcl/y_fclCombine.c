@@ -1,3 +1,5 @@
+#include "fr_font_ex_text_api.h"
+#include "cmb_card_sprite_api.h"
 #include "nm_message_slot_update_api.h"
 #include "nm_message_slot_lifecycle_api.h"
 #include "sdk_sprite_measure_api.h"
@@ -227,7 +229,6 @@ extern void fclCombinePlayResultCue(u8 *, u16);
 extern void shdPersonaFillStateBlock(u8 *, u8 *);
 extern s32 shdPersonaReplaceSkill(u8 *, u16, u16);
 extern u8 *func_00243840(s32);
-extern int frFontExDrawTextDeferred(f32, f32, f32, int, s8, int, const char *, int, int, void *);
 extern s32 nmMesWindowGetSlotState(s8);
 extern void yListBuildPairFlags(void);
 extern void fclCombineDrawGridRows(u8 *);
@@ -7884,7 +7885,6 @@ static inline s32 fclCombineHasEntry(u8 *task, s8 id)
 static inline void fclCombineStartFade(u8 *task)
 {
     extern u8 *datScreenPointToWorldPosition(u8 *, s32, s32, f32);
-    extern void cmbCardEffSetSpriteValue(s32, s32); /* lint: allow H011 -- keeps the caller's declared types. */
     u8 *w = ((KwlnTask *)task)->work;
     FclVec3 pos;
     FclDrawColor color;
@@ -7892,7 +7892,7 @@ static inline void fclCombineStartFade(u8 *task)
     datScreenPointToWorldPosition((u8 *)&pos, 0x140, 0xA5, 300.0f);
     color = fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF);
     cmbCardEffSpawnSprite(MEMBER(u8 *, w, FclCombineWork, cardSpriteTask), pos, 0.0f, 0.0f, 0.0f, 1.0f, color, 0, -1);
-    cmbCardEffSetSpriteValue(((FclCombineWork *)w)->cardSpriteTask, 0x14);
+    cmbCardEffSetSpriteValue((u8 *)(((FclCombineWork *)w)->cardSpriteTask), 0x14);
     ((FclCombineWork *)w)->f2D8 = 0;
 }
 
@@ -7903,9 +7903,7 @@ static inline void fclCombineStartFade(u8 *task)
 void fclCombineMenuResult(u8 *task) {
     FclCombineWork *menuState;
     extern s32 cmbCardEffSpawnChild(u8 *, u16 *, s32); /* lint: allow H011 -- keeps the caller's declared types. */
-    extern s32 cmbCardEffCreateSprite(u8 *, void *, s32); /* lint: allow H011 -- keeps the caller's declared types. */
     extern s8 *cmbCardEffWork(s32); /* lint: allow H011 -- keeps the caller's types; the s8 return is dereferenced. */
-    extern s32 cmbCardEffSpriteFileLoaded(s32); /* lint: allow H011 -- keeps the caller's declared types. */
     extern s32 cmmCommunityName(s64);
     extern void fclDrawSetState(u8 *, s8);
     extern void fclCombineRollOutcomeList(u8 *);
@@ -7995,13 +7993,13 @@ void fclCombineMenuResult(u8 *task) {
             break;
         }
         if (datGetPersonaArcanaCommunityValue(cls) > 0) {
-            ((FclCombineWork *)p)->cardSpriteTask = cmbCardEffCreateSprite(task, D_00641B50, 7);
+            ((FclCombineWork *)p)->cardSpriteTask = (s32)cmbCardEffCreateSprite(task, (u8 *)(D_00641B50), 7);
         }
         p[1] = 0xC6;
         break;
     case 0xC6:
         if (*cmbCardEffWork(((FclCombineWork *)p)->cardEffectTask) != 0 &&
-            (datGetPersonaArcanaCommunityValue(cls) <= 0 || cmbCardEffSpriteFileLoaded(((FclCombineWork *)p)->cardSpriteTask) != 0)) {
+            (datGetPersonaArcanaCommunityValue(cls) <= 0 || cmbCardEffSpriteFileLoaded((u8 *)(((FclCombineWork *)p)->cardSpriteTask)) != 0)) {
             ((FclCombineWork *)p)->eventTask = fclCombineEventTaskCreate(task, ((FclCombineWork *)p)->fusionCount - 2);
             if (((FclCombineWork *)p)->fB2 != 0) {
                 datSetFlag(0x5C, 1);

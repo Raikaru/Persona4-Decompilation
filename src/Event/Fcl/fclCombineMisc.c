@@ -424,8 +424,7 @@ typedef struct {
     s8 picks;
 } FclSkillPickTier;
 
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern u32 datPersonaCountSkills(void *persona);
+extern s32 datPersonaCountSkills(DatPersonaRecord *persona);
 extern void fclFreeWorkBlock(u8 *work);
 extern void func_00440b68(const void *message);
 
@@ -519,7 +518,7 @@ s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
         }
     }
     remaining = fclSkillPickCount(((FclIndexTable *)pool)->count);
-    freeSlots = 8 - datPersonaCountSkills(persona);
+    freeSlots = 8 - (u32)datPersonaCountSkills((DatPersonaRecord *)persona);
     if (freeSlots == 0) {
         func_00440b68(D_00642F50);
         fclFreeWorkBlock(pool);

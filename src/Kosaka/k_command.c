@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "field_scene_query_api.h"
 #include "field_event_query_api.h"
 #include "field_actor_task_api.h"
@@ -58,8 +59,6 @@ extern u8* MT_Scene_GetResListHead(s32 resourceType);
 extern void FldFrame_RotateTaskCreate(s32 parentTask, s32 duration, s32 relativeAngle);
 extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteAngle);
 
-
-extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 
 extern s32 func_003e9700(s32);
@@ -625,7 +624,7 @@ s32 Cmd_CreateFieldModel(void)
             rotation[1] = KDraw_MatrixYawDeg((const struct RwMatrix *)(placementFrame));
             rotation[2] = KDraw_MatrixRollDeg((const struct RwMatrix *)(placementFrame));
             MT_Scene_SetResPlacement(resourceId & 0xFFFF, (u8*)(placementFrame + 0x30), (u8 *)&rotation);
-            mdlApplyModelMatrix(model, placementFrame, 0);
+            mdlApplyModelMatrix((void *)model, placementFrame, 0);
             mdlDispatchAnimIfPresent((u8*)model, 0, 0, 8, 1);
         }
         if (frameFlag == 1)

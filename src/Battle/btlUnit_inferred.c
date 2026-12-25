@@ -1,3 +1,5 @@
+#include "btl_unit_walking_motion_internal.h"
+#include "btl_unit_rest_motion_internal.h"
 #include "btl_unit_motion_state_internal.h"
 #include "model_lifetime_layer_api.h"
 #include "byte_address_internal.h"
@@ -110,8 +112,6 @@ extern s64 btlUnitGetMotionId(u8 *unit, u16 motion);
 extern s16 btlUnitMotionFrames(u8 *unit, u16 motion, f32 rate);
 extern void btlUnitSetMotion(u8 *unit, s16 motion, u16 frame, f32 rate, u16 option);
 
-extern u32 btlUnitIsAtRestMotion(u8 *unit);
-extern u32 btlUnitIsWalkingMotion(u8 *unit);
 extern s64 btlUnitModelAnimFrame(u8 *unit);
 
 /* Update motion-layer weight and walking/rest transitions, including completion and held-frame
@@ -147,7 +147,7 @@ void btlUnitUpdateMotionLayer(u8 *unit) {
         if (!(unitFields->unk_9d8 & 8)) {
             movementFlags = (u16)(((BtlUnit *)unit)->movementFlags);
             if ((movementFlags & 1) && !(movementFlags & 4)) {
-                if (btlUnitIsWalkingMotion(unit) == 0) {
+                if (btlUnitIsWalkingMotion((struct BtlUnit *)(unit)) == 0) {
                     if (((BtlUnit *)unit)->stateFlags & 4) {
                         walkRate = 2.0f;
                     } else {
@@ -155,7 +155,7 @@ void btlUnitUpdateMotionLayer(u8 *unit) {
                     }
                     btlUnitSetMotion(unit, 1, 4U, walkRate, 1);
                 }
-            } else if ((btlUnitIsWalkingMotion(unit) != 0) && (btlUnitIsAtRestMotion(unit) == 0)) {
+            } else if ((btlUnitIsWalkingMotion((struct BtlUnit *)(unit)) != 0) && (btlUnitIsAtRestMotion((struct BtlUnit *)(unit)) == 0)) {
                 btlUnitSetMotion(unit, ((BtlUnit *)unit)->restMotion, 6U, ((BtlUnit *)unit)->restRate, ((BtlUnit *)unit)->restOption);
             }
         }

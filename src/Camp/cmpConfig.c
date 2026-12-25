@@ -1,3 +1,4 @@
+#include "fr_font_ex_text_api.h"
 #include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -461,8 +462,6 @@ void cmpConfigUpdateFrame(u8* unusedNode, u8* work) {
 void cmpConfigDraw(u8 *work) {
     extern int frFontExDrawText(f32 x, f32 y, f32 scale, int color, s8 chr, int id, const char *str, int flags,
                              int unused);
-    extern int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id, const char *str, int flags,
-                             int charWidth);
     CmpConfigWork *menu;
     s32 selectedOption;
     s32 backdropMode;

@@ -1,3 +1,4 @@
+#include "mdl_attachment_motion_api.h"
 #include "Kosaka/k_vpad_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"

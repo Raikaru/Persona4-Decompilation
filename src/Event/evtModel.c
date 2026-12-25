@@ -1,3 +1,4 @@
+#include "mdl_look_controller_api.h"
 #include "eff_misc_quat_angle_api.h"
 #include "mdl_model_look_api.h"
 #include "comu_data_list_internal.h"
@@ -94,7 +95,7 @@ extern f32 fGpffff8510; /* gp -0x7af0 */
 extern f32 fGpffff8514; /* gp -0x7aec */
 extern f32 D_00761260;  /* gp -0x7e90 */
 
-extern s32 mtMiscResourceValue(u32 resourceId);
+extern s32 mtMiscResourceValue(s32 resourceId);
 // lint: allow H011 -- measured: a u16 prototype makes callers mask wide id arguments, unlike
 // retail.
 extern void *MT_Scene_GetRes(u32 resTypeId);
@@ -107,12 +108,8 @@ extern f32 func_0044b920(f32 value);
 extern s32 fptodp(f32 a);
 extern f32 dptofp(s32 a);
 
-extern void mdlSetBlendWeight(s32 model, f32 value);
-extern void mdlSetLookAtDirection(s32 model, void *direction);
-extern void mdlSetTrackScaleRange(s32 model, f32 yawOffset, f32 pitchOffset);
-extern u8 *mdlGetLookAtSubobject(s32 model);
 
-extern s32 mdlHasActiveMode(s32 model);
+
 
 
 // Single-model motion state machine: state 0 ramps the blend weight from speed, state 1 aims the
@@ -135,22 +132,22 @@ s32 evtModelStepLookAt(s32 unusedContext, u8 *recordBytes) {
     }
     state = (u32)rec->phase;
     if (state == 0) {
-        if (mdlHasActiveMode(model) == 0) {
+        if (mdlHasActiveMode((void *)model) == 0) {
             rec->flags |= 1;
         }
-        mdlSetTrackScaleRange(model, 30.0f, 0.0f);
+        mdlSetTrackScaleRange((void *)model, 30.0f, 0.0f);
         blendWeight = fGpffff8218 * speed;
         if (!(blendWeight <= 1.0f)) {
             blendWeight = 1.0f;
         } else if (blendWeight < 0.0f) {
             blendWeight = 0.0f;
         }
-        mdlSetBlendWeight(model, blendWeight);
+        mdlSetBlendWeight((void *)model, blendWeight);
         rec->phase += 1.0f;
         goto common;
     }
     if (state == 1) {
-        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((angleCosine < -1.0f) || !(angleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -168,20 +165,20 @@ state1_counter:
             settled = 0;
         }
         if (settled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, 0.0f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, 0.0f);
             blendWeight = fGpffff8218 * speed;
             if (!(blendWeight <= 1.0f)) {
                 blendWeight = 1.0f;
             } else if (blendWeight < 0.0f) {
                 blendWeight = 0.0f;
             }
-            mdlSetBlendWeight(model, blendWeight);
+            mdlSetBlendWeight((void *)model, blendWeight);
             rec->phase += 1.0f;
         }
         goto common;
     }
     if (state == 2) {
-        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((angleCosine < -1.0f) || !(angleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -208,7 +205,7 @@ state2_counter:
         }
     }
 common:
-    *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject(model);
+    *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject((void *)model);
     return 0;
 }
 
@@ -264,22 +261,22 @@ s32 evtModelStepLookAtAlt(s32 unusedContext, u8 *recordBytes) {
     }
     state = (u32)rec->phase;
     if (state == 0) {
-        if (mdlHasActiveMode(model) == 0) {
+        if (mdlHasActiveMode((void *)model) == 0) {
             rec->flags |= 1;
         }
-        mdlSetTrackScaleRange(model, 0.0f, 15.0f);
+        mdlSetTrackScaleRange((void *)model, 0.0f, 15.0f);
         initialBlendWeight = fGpffff82cc * speed;
         if (!(initialBlendWeight <= 1.0f)) {
             initialBlendWeight = 1.0f;
         } else if (initialBlendWeight < 0.0f) {
             initialBlendWeight = 0.0f;
         }
-        mdlSetBlendWeight(model, initialBlendWeight);
+        mdlSetBlendWeight((void *)model, initialBlendWeight);
         rec->phase += 1.0f;
         goto common;
     }
     if (state == 1) {
-        initialAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        initialAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((initialAngleCosine < -1.0f) || !(initialAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -297,14 +294,14 @@ block_21:
             firstSettled = 0;
         }
         if (firstSettled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, -17.5f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, -17.5f);
             firstTurnBlend = fGpffff8504 * speed;
             if (!(firstTurnBlend <= 1.0f)) {
                 firstTurnBlend = 1.0f;
             } else if (firstTurnBlend < 0.0f) {
                 firstTurnBlend = 0.0f;
             }
-            mdlSetBlendWeight(model, firstTurnBlend);
+            mdlSetBlendWeight((void *)model, firstTurnBlend);
             rec->phase += 1.0f;
         }
         goto common;
@@ -321,8 +318,8 @@ block_21:
         } else if (firstTrackBlend < 0.0f) {
             firstTrackBlend = 0.0f;
         }
-        mdlSetBlendWeight(model, firstTrackBlend);
-        firstAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        mdlSetBlendWeight((void *)model, firstTrackBlend);
+        firstAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((firstAngleCosine < -1.0f) || !(firstAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -340,14 +337,14 @@ block_42:
             secondSettled = 0;
         }
         if (secondSettled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, 17.5f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, 17.5f);
             secondTurnBlend = fGpffff8504 * speed;
             if (!(secondTurnBlend <= 1.0f)) {
                 secondTurnBlend = 1.0f;
             } else if (secondTurnBlend < 0.0f) {
                 secondTurnBlend = 0.0f;
             }
-            mdlSetBlendWeight(model, secondTurnBlend);
+            mdlSetBlendWeight((void *)model, secondTurnBlend);
             rec->phase += 1.0f;
         }
         goto common;
@@ -364,8 +361,8 @@ block_42:
         } else if (secondTrackBlend < 0.0f) {
             secondTrackBlend = 0.0f;
         }
-        mdlSetBlendWeight(model, secondTrackBlend);
-        secondAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        mdlSetBlendWeight((void *)model, secondTrackBlend);
+        secondAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((secondAngleCosine < -1.0f) || !(secondAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -383,14 +380,14 @@ block_63:
             thirdSettled = 0;
         }
         if (thirdSettled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, -15.0f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, -15.0f);
             thirdTurnBlend = fGpffff8504 * speed;
             if (!(thirdTurnBlend <= 1.0f)) {
                 thirdTurnBlend = 1.0f;
             } else if (thirdTurnBlend < 0.0f) {
                 thirdTurnBlend = 0.0f;
             }
-            mdlSetBlendWeight(model, thirdTurnBlend);
+            mdlSetBlendWeight((void *)model, thirdTurnBlend);
             rec->phase += 1.0f;
         }
         goto common;
@@ -406,8 +403,8 @@ block_63:
         } else if (thirdTrackBlend < 0.0f) {
             thirdTrackBlend = 0.0f;
         }
-        mdlSetBlendWeight(model, thirdTrackBlend);
-        thirdAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        mdlSetBlendWeight((void *)model, thirdTrackBlend);
+        thirdAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((thirdAngleCosine < -1.0f) || !(thirdAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -425,14 +422,14 @@ block_84:
             fourthSettled = 0;
         }
         if (fourthSettled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, 10.0f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, 10.0f);
             fourthTurnBlend = fGpffff8504 * speed;
             if (!(fourthTurnBlend <= 1.0f)) {
                 fourthTurnBlend = 1.0f;
             } else if (fourthTurnBlend < 0.0f) {
                 fourthTurnBlend = 0.0f;
             }
-            mdlSetBlendWeight(model, fourthTurnBlend);
+            mdlSetBlendWeight((void *)model, fourthTurnBlend);
             rec->phase += 1.0f;
         }
         goto common;
@@ -449,8 +446,8 @@ block_84:
         } else if (fourthTrackBlend < 0.0f) {
             fourthTrackBlend = 0.0f;
         }
-        mdlSetBlendWeight(model, fourthTrackBlend);
-        fourthAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        mdlSetBlendWeight((void *)model, fourthTrackBlend);
+        fourthAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((fourthAngleCosine < -1.0f) || !(fourthAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -468,20 +465,20 @@ block_105:
             fifthSettled = 0;
         }
         if (fifthSettled != 0) {
-            mdlSetTrackScaleRange(model, 0.0f, 0.0f);
+            mdlSetTrackScaleRange((void *)model, 0.0f, 0.0f);
             finalBlendWeight = fGpffff8218 * speed;
             if (!(finalBlendWeight <= 1.0f)) {
                 finalBlendWeight = 1.0f;
             } else if (finalBlendWeight < 0.0f) {
                 finalBlendWeight = 0.0f;
             }
-            mdlSetBlendWeight(model, finalBlendWeight);
+            mdlSetBlendWeight((void *)model, finalBlendWeight);
             rec->phase += 1.0f;
         }
         goto common;
     }
     if (state == 6) {
-        finalAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
+        finalAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject((void *)mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((finalAngleCosine < -1.0f) || !(finalAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -509,7 +506,7 @@ block_120:
         goto common;
     }
 common:
-        *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject(model);
+        *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject((void *)model);
         return 0;
 }
 
@@ -577,17 +574,17 @@ s32 evtModelStepAimAtModel(s32 unusedContext, u8 *recordBytes) {
             aimScratch.direction.z = 1.0f;
         }
         RwV3dNormalize(&aimScratch.direction, &aimScratch.direction);
-        mdlSetLookAtDirection(handle1, &aimScratch.direction);
+        mdlSetLookAtDirection((void *)handle1, (struct RwV3d *)&aimScratch.direction);
         initialBlendWeight = fGpffff8218 * speed;
         if (!(initialBlendWeight <= 1.0f)) {
             initialBlendWeight = 1.0f;
         } else if (initialBlendWeight < 0.0f) {
             initialBlendWeight = 0.0f;
         }
-        mdlSetBlendWeight(handle1, initialBlendWeight);
+        mdlSetBlendWeight((void *)handle1, initialBlendWeight);
         rec->phase += 1.0f;
     } else {
-        if (mdlHasActiveMode(handle1) == 0) {
+        if (mdlHasActiveMode((void *)handle1) == 0) {
             return 1;
         }
         sourceMatrix = (EvtAimMatrix *)mdlGetMatrix((void *)(handle1));
@@ -598,16 +595,16 @@ s32 evtModelStepAimAtModel(s32 unusedContext, u8 *recordBytes) {
         aimScratch.direction.z = aimScratch.target.z - aimScratch.direction.z;
         *(u32 *)&aimScratch.direction.y = 0;
         RwV3dNormalize(&aimScratch.direction, &aimScratch.direction);
-        mdlSetLookAtDirection(handle1, &aimScratch.direction);
+        mdlSetLookAtDirection((void *)handle1, (struct RwV3d *)&aimScratch.direction);
         blendWeight = fGpffff8218 * speed;
         if (!(blendWeight <= 1.0f)) {
             blendWeight = 1.0f;
         } else if (blendWeight < 0.0f) {
             blendWeight = 0.0f;
         }
-        mdlSetBlendWeight(handle1, blendWeight);
+        mdlSetBlendWeight((void *)handle1, blendWeight);
     }
-    lookAt = (u8 *)mdlGetLookAtSubobject(handle1);
+    lookAt = (u8 *)mdlGetLookAtSubobject((void *)handle1);
     *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)lookAt;
     return 0;
 }
@@ -652,7 +649,7 @@ s32 evtModelStepMotion(s32 unusedContext, u8 *recordBytes) {
         return 1;
     }
     rec->phase += 1.0f;
-    *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject(handle);
+    *(F32x4 *)rec->lookAtSnapshot = *(F32x4 *)mdlGetLookAtSubobject((void *)handle);
     return 0;
 }
 #pragma pop
@@ -707,7 +704,7 @@ void evtModelTaskDestroy(u8 *unusedTask) {
             next = (u8 *)((EvtModelQueueNode *)node)->next;
             handle = mtMiscResourceValue(((EvtModelQueueNode *)node)->entry->id);
             if (handle != 0) {
-                mdlSetBlendWeight(handle, fGpffff8218);
+                mdlSetBlendWeight((void *)handle, fGpffff8218);
                 mdlSetLookAtRequested((void *)(handle));
             }
             comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
@@ -751,7 +748,7 @@ void evtModelFlushResource(s32 resourceId) {
                 if (((EvtModelQueueNode *)node)->entry->id == masked) {
                     handle = mtMiscResourceValue(((EvtModelQueueNode *)node)->entry->id);
                     if (handle != 0) {
-                        mdlSetBlendWeight(handle, fGpffff8218);
+                        mdlSetBlendWeight((void *)handle, fGpffff8218);
                         mdlSetLookAtRequested((void *)(handle));
                     }
                     comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));

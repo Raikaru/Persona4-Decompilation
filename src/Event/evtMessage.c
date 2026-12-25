@@ -1,3 +1,4 @@
+#include "evt_message_count_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit evtMessage.c (from __FILE__ assert strings). */
 #include "include_asm.h"

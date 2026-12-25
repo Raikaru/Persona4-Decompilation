@@ -1,3 +1,4 @@
+#include "fcl_shop_ready_api.h"
 #include "y_list_create_api.h"
 #include "nm_message_slot_record_api.h"
 #include "nm_message_slot_lifecycle_api.h"

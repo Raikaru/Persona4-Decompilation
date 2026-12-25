@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "kwln_task_membership_internal.h"
 #include "model_advance_internal.h"
 #include "sdk_filer_request_api.h"
@@ -30,7 +31,6 @@ typedef signed __int128 s128;
 /* Unit setting shared by the title-scene callbacks and model renderers. */
 #pragma opt_propagation on
 
-extern void mdlApplyModelMatrix(void *, void *, s32 );
 extern void titleVisualDrawTintedModel(void *, void *);
 extern void titleVisualSubmitRect(f32 x, f32 y, f32 depth, u8 *color, f32 width, f32 height, s32 flags, void *queue);
 extern void (*jtbl_008873EC[])(void *);

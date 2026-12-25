@@ -1,3 +1,4 @@
+#include "fr_font_ex_text_api.h"
 #include "y_list_create_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
@@ -132,13 +133,12 @@ extern s32 fclItemShopPanelUpdate(u8 *task);
 
 void yListDestroy(void);
 
-s32 datItemPrice(s16);
+u32 datItemPrice(s16);
 void *sdkSpriteNewNode(void *, s32, ...);
 void sdkSpriteFreeNode(void *);
 void fclBustupObjChangeFlagBit(u8 *task, s32 bit, s8 clear);
 f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 s32 fclPackRgba(u8, u8, u8, u8);
-extern s32 frFontExDrawTextDeferred(f32 x, f32 y, f32 scale, s32 color, s32 chr, s32 id, s32 str, s32 flags, s32 unused, void *param);
 extern u32 datGetItemNameId(s16 itemId);
 extern s32 datItemCount(s16 itemId);
 extern void fclShopDrawNumber(F2_0033 position, f32 depth, FclDrawColor color, u32 inputNumber, s16 glyphBase, void *spriteResource,
@@ -168,7 +168,7 @@ extern void nmMesWindowStepSlotRelease(s32 slotIndex);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
-extern s32 calGetDayEntryForMonthDay(s32 month, s32 day);
+extern s64 calGetDayEntryForMonthDay(s32 month, s32 day);
 extern u8 D_0064A3C0[];
 extern f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 alpha, s8 highlight);
 extern f32 iGpffff8424;
@@ -1414,7 +1414,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         fclBustupObjSetAnchorValue(shopFields->panels[36], 53.0f);
         fclBustupObjSetAnchorMode(shopFields->panels[36], 0x61);
         frFontExDrawTextDeferred(82.0f, 132.0f, 58.0f, fclPackRgba(0xFF, 0xFF, 0xFF, 0xFF), 0, 1,
-                      datGetItemNameId((s16)yListValueAt(shopFields->selectedItem)), 0, 0, D_007950B0);
+                      (const char *)(datGetItemNameId((s16)yListValueAt(shopFields->selectedItem))), 0, 0, D_007950B0);
         if (D_008C024E[0] & 0x40) {
             sdkSndStartStream(0, 0, 0, 1);
             ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
@@ -1502,7 +1502,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                       (void *)((FclItemShopWork *)work)->spriteFile, 0xAB);
         fclItemShopDrawList(shopTask);
         frFontExDrawTextDeferred(82.0f, 132.0f, 58.0f, fclPackRgba(0xFF, 0xFF, 0xFF, 0xFF), 0, 1,
-                      datGetItemNameId((s16)yListValueAt(shopFields->selectedItem)), 0, 0, D_00795E60);
+                      (const char *)(datGetItemNameId((s16)yListValueAt(shopFields->selectedItem))), 0, 0, D_00795E60);
         if (nmMesWindowSlotStatus(((FclItemShopWork *)work)->messageSlot) != 0) {
             nmMesWindowStepSlotRelease(shopFields->messageSlot);
             break;
@@ -1865,7 +1865,7 @@ static inline void fclShopDrawItemFrame(u8 *p, f32 y, u8 red, u8 green, u8 blue)
 static inline void fclShopDrawItemName(s16 item, f32 y, u8 red, u8 green, u8 blue)
 {
     frFontExDrawTextDeferred(78.0f, y, 62.0f, fclPackRgba(red, green, blue, 0xFF), 0, 1,
-                  datGetItemNameId((s16)yListValueAt(item)), 0, 0, D_00795E60);
+                  (const char *)(datGetItemNameId((s16)yListValueAt(item))), 0, 0, D_00795E60);
 }
 
 // Draws the item list rows from index i up to bound: each row shows its item name and price in its highlight colour.
@@ -1898,7 +1898,7 @@ void fclItemShopDrawList(u8 *shopTask)
                       (void *)((FclItemShopWork *)p)->spriteFile, 1, 0, 0, 0.0f, 1.0f, 1.0f, D_00795E60);
         color = fclPackRgba(0x26, 0x26, 0x26, 0xFF);
         value = datGetItemNameId((s16)yListValueAt(((FclItemShopWork *)p)->selectedItem));
-        frFontExDrawTextDeferred(78.0f, 77.0f, 62.0f, color, 0, 1, value, 0, 0, D_00795E60);
+        frFontExDrawTextDeferred(78.0f, 77.0f, 62.0f, color, 0, 1, (const char *)(value), 0, 0, D_00795E60);
         pos1 = fclMakeVec2(406.0f, 84.0f);
         col1 = fclMakeDrawColor(0x26, 0x26, 0x26, 0xFF);
         fclShopDrawNumber(pos1, 62.0f, col1,

@@ -322,7 +322,7 @@ available:
         ((FldAIChaserWork *)work)->transformPtr = func_003e0f80();
         for (discoveryIndex = 0; discoveryIndex < 4; discoveryIndex++) {
             discoveryAvailable = 0;
-            discoveryEntry = D_007EF9B0 + discoveryIndex * 0x750;
+            discoveryEntry = D_007EF9B0 + discoveryIndex * (s32)sizeof(FldAINpc);
             if (((FldAINpc *)discoveryEntry)->used == 0)
                 goto discoveryAvailabilityDone;
             if ((void *)((FldAINpc *)discoveryEntry)->movement == NULL)
@@ -444,14 +444,14 @@ discoveryAvailabilityDone:
         selfRight = ((FldAIMatrix *)matrix)->right;
         RwV3dNormalize(&selfForward, &selfForward);
         RwV3dNormalize(&selfRight, &selfRight);
-        memset(work + 0x30, 0, 12);
-        memset(work + 0x3C, 0, 12);
+        memset(work + MEMBER_OFFSET(FldAIChaserWork, positionSum), 0, sizeof(FldAIVec3));
+        memset(work + MEMBER_OFFSET(FldAIChaserWork, forwardSum), 0, sizeof(FldAIVec3));
         MEMBER(s32, work, FldAIChaserWork, neighborCount) = 0;
         for (index = 0; index < 4; index++) {
             s32 neighborActive;
             u8 neighborReady;
             neighborActive = 0;
-            entry = D_007EF9B0 + index * 0x750;
+            entry = D_007EF9B0 + index * (s32)sizeof(FldAINpc);
             if (((FldAINpc *)entry)->used == 0)
                 goto neighborAvailabilityDone;
             if ((void *)((FldAINpc *)entry)->movement == NULL)
@@ -466,7 +466,7 @@ neighborAvailabilityDone:
                     (const RwV3d *)&((FldAIMatrix *)(u8 *)mdlGetMatrix(*otherModel))->pos,
                     ((FldAIChaserWork *)work)->visibleAngle, ((FldAIChaserWork *)work)->visibleDistance, 0.0f);
                 if (!(candidate < 0.0f) && candidate <= 80.0f) {
-                    u8 **nearbyModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * 0x750u))->model;
+                    u8 **nearbyModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * (u32)sizeof(FldAINpc)))->model;
                     f32 coordinate;
                     coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
                     separation.x = ((FldAIMatrix *)(u8 *)mdlGetMatrix(*nearbyModel))->pos.x - coordinate;
@@ -482,7 +482,7 @@ neighborAvailabilityDone:
                     turn += turnAmount;
                 }
                 if ((u8 *)((FldAIChaserWork *)work)->leader == entry && !(candidate < 0.0f)) {
-                    u8 **leaderModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * 0x750u))->model;
+                    u8 **leaderModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * (u32)sizeof(FldAINpc)))->model;
                     ((FldAIChaserWork *)work)->positionSum.x += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.x;
                     ((FldAIChaserWork *)work)->positionSum.y += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.y;
                     ((FldAIChaserWork *)work)->positionSum.z += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.z;
@@ -1278,9 +1278,9 @@ availabilityDone:
       ((FldAIPatrolWork *)work)->speed = ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->walkSpeed;
       ((FldAIPatrolWork *)work)->targetSpeed = ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->walkSpeed;
       effectTask = (unsigned char *)KDraw_CreateAxesTask(task,D_00794420);
-      work[0x26] = (int)effectTask;
+      work[MEMBER_OFFSET(FldAIPatrolWork, axesTask) / (s32)sizeof(s32)] = (int)effectTask;
       FldRc_SetAxesPosition(effectTask,(u8 *)&((FldAINpc *)((FldAIPatrolWork *)work)->actor)->origin);
-      FldRc_SetAxesColor((unsigned char *)work[0x26],(unsigned char *)D_005F1CE0);
+      FldRc_SetAxesColor((unsigned char *)work[MEMBER_OFFSET(FldAIPatrolWork, axesTask) / (s32)sizeof(s32)],(unsigned char *)D_005F1CE0);
       FldRc_SetAxesTargeted((unsigned char *)((FldAIPatrolWork *)work)->axesTask,0);
       ((FldAIPatrolWork *)work)->state = ((FldAIPatrolWork *)work)->state + 1;
       break;
@@ -1290,8 +1290,8 @@ availabilityDone:
         value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         aiPos = ((FldAIMatrix *)value)->pos;
         if (((FldAINpc *)work[3])->unk73c != 0) {
-          FldRc_SetAxesTargeted((unsigned char *)work[0x26],1);
-          FldRc_SetAxesPosition((unsigned char *)work[0x26],(unsigned char *)(work + 0x14));
+          FldRc_SetAxesTargeted((unsigned char *)work[MEMBER_OFFSET(FldAIPatrolWork, axesTask) / (s32)sizeof(s32)],1);
+          FldRc_SetAxesPosition((unsigned char *)work[MEMBER_OFFSET(FldAIPatrolWork, axesTask) / (s32)sizeof(s32)],(unsigned char *)(work + MEMBER_OFFSET(FldAIPatrolWork, destination) / (s32)sizeof(s32)));
           FldRc_SetAxesColor((unsigned char *)((FldAIPatrolWork *)work)->axesTask,(unsigned char *)(D_005F1CE0 + ((FldAIPatrolWork *)work)->boundsIndex * 4));
         }
         else {

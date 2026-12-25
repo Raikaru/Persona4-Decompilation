@@ -1,3 +1,4 @@
+#include "sdk_list_state_api.h"
 #include "runtime_debug_site_internal.h"
 #include "runtime_float_internal.h"
 #include "rw_camera_internal.h"
@@ -983,8 +984,6 @@ s32 sdkLboxUpdate(u8 *task)
     extern u32 func_003e8110(u32 camera);
     extern s32 RpSkyRenderStateSet(s32 state, void *value);
     extern s32 sdkListStateHandleInput(u8 *state);
-    extern s32 sdkListStateGetScroll(void *state);
-    extern s32 sdkListStateGetCursor(void *state);
     extern s32 sdkWindowIsOpen(u8 *task);
     extern void sdkWindowSetRect(u8 *task, u8 *rectangle);
     extern void sdkLboxDrawEntries(u8 *task);
@@ -1204,8 +1203,8 @@ s32 sdkLboxUpdate(u8 *task)
                 if (delay > 0) {
                     work->delay = (s32) (delay - 1);
                 } else if (sdkListStateHandleInput(work->input) != 0) {
-                    work->firstVisibleRow = sdkListStateGetScroll(work->input);
-                    work->selectedRow = sdkListStateGetCursor(work->input);
+                    work->firstVisibleRow = sdkListStateGetScroll((u8 *)(work->input));
+                    work->selectedRow = sdkListStateGetCursor((u8 *)(work->input));
                 } else if (D_008C0252[0] & 0x2000) {
                     incrementEntry = (ControllerEntry *)sdkLboxFindEntry(task, sdkLboxGetSelectedId(task));
                     if (incrementEntry != NULL) {

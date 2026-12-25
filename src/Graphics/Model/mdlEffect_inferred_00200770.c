@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "model_advance_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -132,9 +133,6 @@ void btlUiUpdateModelCurve(u8 *command)
     extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
     extern u16 btlCameraGetState(void);
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
-    extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-
-
 
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern void btlMainCurveReset(u16 *curve, f32 *pose);

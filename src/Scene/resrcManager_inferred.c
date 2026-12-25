@@ -1,3 +1,4 @@
+#include "mdl_render_pass_api.h"
 #include "field_filter_task_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "model_clump_color_api.h"
@@ -699,8 +700,6 @@ s32 resrcMngRenderTask(u8 *unusedTask) {
 
     extern s32 hMaestroListSetHasEntries(u8 *listSet);
     extern u32 K_Clump_StateFlagIsSet(const u32 *state);
-
-    extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
 
     extern void qsort(void *base, size_t count, size_t size,
                       s32 (*compare)(const void *, const void *));

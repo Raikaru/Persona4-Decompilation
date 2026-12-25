@@ -44,7 +44,7 @@ extern void MT_Scene_SetResActiveById(s32, s32);
 // lint: allow H011 -- a u16 prototype adds masking on the wide id arguments retail passes.
 extern u16 *MT_Scene_GetRes(s32);
 
-extern void evtNodeSetRes(u8 *, s32, u16 *);
+extern void evtNodeSetRes(s32 nodeAddress, s32 resourceId, s32 resourceAddress);
 extern s32 evtEnsureEventTask(); /* lint: allow H011 -- caller stores the returned value; the definition is void */
 extern s32 evtGetEventTaskWork();
 extern u8 *evtFindSlotEntry();
@@ -116,7 +116,7 @@ s32 evtNpcModelTaskUpdate(u8 *unusedTask) {
         if (workOrNode == NULL) {
             kAssertFail(D_0063CF80, 0x3D);
         }
-        evtNodeSetRes(workOrNode, modelOrResource, (u16 *)resource);
+        evtNodeSetRes((s32)workOrNode, modelOrResource, (s32)resource);
         eventWorkOrColor = (u8 *)mdlGetColor((void *)(((ResrcRecord *)(resource))->modelHandle164Value));
         ((EvtNode *)workOrNode)->color = *(EvtColor *)eventWorkOrColor;
         return -1;

@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -21,7 +22,7 @@ void sprintf();
 u8 *mdlEffectCreateFromResource();
 
 void mdlEffectSetChildPositionVec();
-s32 mdlEffectIsFinished();
+
 s32 mdlEffectIsActive(u8 *object);
 void mdlEffectUpdate(u8 *object);
 
@@ -112,7 +113,7 @@ s32 cutinDrawTaskUpdate(u8 *task)
             if (mdlEffectIsActive((u8 *)(cutinWork->effect.handle)) != 0) {
                 cutinWork->active = 1;
             }
-            if (mdlEffectIsFinished(cutinWork->effect.handle) != 0) {
+            if (mdlEffectIsFinished((u8 *)cutinWork->effect.handle) != 0) {
                 return -1;
             }
         }

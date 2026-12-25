@@ -29,7 +29,7 @@ extern void evtSetId(u32, s32, s32, s32);
 extern void evtRequestLoad(s32 task);
 extern s32 evtLoaderIsIdle(s32);
 extern void evtResetEventScene(s32 frame, u8 *event);
-extern void evtUpdateSceneLights(s32 *);
+extern void evtUpdateSceneLights(u8 *eventWork);
 extern void evtMessageWindowUpdate(s32 *);
 void evtUpdateNodeWaitFlags(u8 *eventWork);
 extern s32 fadeStatus(void);
@@ -174,7 +174,7 @@ s32 evtNodeTaskUpdate(u8 *task)
             evtResetEventScene(frame, (u8 *)eventWork);
         }
         eventWork->lastFrame = eventWork->frame;
-        evtUpdateSceneLights((s32 *)eventWork);
+        evtUpdateSceneLights((u8 *)eventWork);
         if ((eventWork->sceneSource != 0) && (evtMessageWindowIsOpen((u32 *)eventWork->messageWindow) != 0)) {
             evtMessageWindowUpdate((s32 *)eventWork->messageWindow);
         }

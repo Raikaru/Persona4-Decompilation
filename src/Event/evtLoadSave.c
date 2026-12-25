@@ -32,11 +32,11 @@ static inline u8 *evtLoadRecordPayload(u8 *source, s32 recordIndex, s32 recordOf
 extern u32 MT_Scene_GetResManager(void);
 extern u16 MT_Scene_CreateRes07(u16);
 extern void MT_Scene_OffsetPointByRotation(f32 *, f32, f32, f32, f32, f32 *);
-extern u8 *evtNodeAllocWithRes(s32, u8 *, u16, u8 *);
+extern void *evtNodeAllocWithRes(s32 kind, u8 *ownerBytes, u16 resourceId, s32 resourceAddress);
 extern void evtSetKindExclusiveRes(u8 *, s32);
-extern u8 *evtNodeCreate(u8 *, u16, u8 *);
+extern u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event);
 extern void evtNodeLoadRecordEntry(u8 *, u8 *, s32);
-extern s32 mtMiscReadSlotValues(s32, s32, s32 *, s32 *);
+extern s32 mtMiscReadSlotValues(u8 *eventWork, s32 slotIndex, s32 *outFlags, s32 *outResourceId);
 extern void *mdlCreateModelObjectFromMemory(u32, u16, void *, u32, u32);
 
 extern s32 evtCustomEventResId(s32);
@@ -44,7 +44,7 @@ extern s32 MT_Scene_SetResActiveById(u32 resourceId, s32 enabled);
 
 extern void evtNodeSetRes(u8 *, u16, u16 *);
 
-extern void evtBlurFilterEnsureBlock(u8 *);
+extern void evtBlurFilterEnsureBlock(s32 *slot);
 extern void memcpy(u8 *, u8 *, s32);
 extern u8 D_005DC7D0[];
 extern u8 D_005DC878[];
@@ -126,7 +126,7 @@ void evtNodeLoadRecordEntry(u8 *source, u8 *entry, s32 recordIndex) {
         switch (child->recordPayload.unk04.bytes.first) {
         case 1:
             blurIndex = ((EvtSceneRecord *)(recordOffset + (s32)(s32)movie->unk98))->value0A;
-            evtBlurFilterEnsureBlock(entry);
+            evtBlurFilterEnsureBlock((s32 *)entry);
             if ((s32)((EvtChildNode *)entry)->ownedBlock40 == 0) {
                 kAssertFail(D_0063CAB0, 0x726);
             }
@@ -263,7 +263,7 @@ void evtNodeLoadCameraRecords(u8 *source, u8 *eventWork) {
         evtSetKindExclusiveRes(eventWork, 0);
         cameraResource = eventState->cameraResource;
         if (cameraResource != NULL) {
-            dest = (u8 *)evtNodeAllocWithRes(0x21, eventWork, *(u16 *)cameraResource, NULL);
+            dest = (u8 *)evtNodeAllocWithRes(0x21, eventWork, *(u16 *)cameraResource, 0);
             ((EvtNode *)dest)->unk08 = -1;
             *(EventVector *)&((MtMiscSceneNode *)dest)->unk_38 = *(EventVector *)&stack.vec[2];
             *(EventVector *)&((MtMiscSceneNode *)dest)->unk_44 = *(EventVector *)&stack.vec[0];
@@ -573,7 +573,7 @@ void evtNodeCreateModel(s32 eventWork, u8 *node) {
 
     slot = (s8)node[0x1E];
     if (slot >= 0) {
-        modelData = mtMiscReadSlotValues(eventWork, slot, (s32 *)&modelSize, (s32 *)&modelId);
+        modelData = mtMiscReadSlotValues((u8 *)eventWork, slot, (s32 *)&modelSize, (s32 *)&modelId);
         if (modelData != 0) {
             model = (s32)mdlCreateModelObjectFromMemory(5, (u16)modelId, (void *)modelData, modelSize, 1);
             if ((s8)((EvtNode *)node)->pad1F & 1) {

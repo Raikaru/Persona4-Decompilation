@@ -7,6 +7,7 @@
 #include "dat_calc_death_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "dat_calc_max_hp_internal.h"
+#include "dat_calc_set_sp_internal.h"
 #include "dat_calc_set_hp_internal.h"
 #include "dat_calc_status_without_down_internal.h"
 #include "dat_calc_sp_internal.h"
@@ -46,7 +47,6 @@ enum DatResolveOutcome
 
 /* Battle unit HP, SP, bad-status, and death accessors defined in datCalc.c.
  * The unit argument is the battle unit's DatUnit record; retail reads its fields. */
-void datCalcSetSp(DatUnit *unit, u16 sp);
 /* Zeroes the unit record, sets its id, level 1, HP/SP 1 (datCalc.c). */
 void datCalcInitUnit(DatUnit *unit, s16 id);
 /* Level of the unit: its stored level for flag-4 units or id 1, otherwise its persona record's level. */

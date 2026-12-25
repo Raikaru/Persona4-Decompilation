@@ -1,3 +1,4 @@
+#include "field_resource_load_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "type.h"
 #include "Kosaka/k_clump_internal.h"
@@ -12,7 +13,6 @@ extern char D_005efcc0[];
 extern char D_005efcd0[];
 extern u32 sprintf();
 extern u32 strcat();
-extern void* FldResource_Create(char* path);
 extern void func_003c21e0();
 extern void func_003ca270(void *object, void *callback, void *userdata);
 extern u8 *K_ClumpMatColorScale(u8 *material, u8 *data);

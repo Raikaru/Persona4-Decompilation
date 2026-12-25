@@ -1,3 +1,4 @@
+#include "evt_message_count_api.h"
 #include "evt_node_alloc_internal.h"
 #include "h_cdvd_internal.h"
 #include "include_asm.h"
@@ -56,7 +57,6 @@ extern void mtMiscBuildSceneNodes(u8 *eventWork);
 // FUN_002962F0
 void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
 {
-  extern s32 evtMessageWindowRecordCount(s32 *object); /* lint: allow H011 -- the caller compares the count as signed (<= 0); the definition returns the same bits as u32 */
   extern u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event);
   s32 recordData;
   u8 *parentNode;
@@ -70,7 +70,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
   {
     return;
   }
-  if (evtMessageWindowRecordCount((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) <= 0)
+  if ((s32)evtMessageWindowRecordCount((s32 *)(eventWork + MEMBER_OFFSET(EvtEventWork, messageWindow))) <= 0)
   {
     return;
   }

@@ -1,3 +1,4 @@
+#include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_geometry_api.h"
 #include "mdl_effect_clone_unique_api.h"
@@ -3283,7 +3284,7 @@ extern s32 D_00922DA0[]; /* sequence duration; zero leaves it unbounded */
 extern s16 D_00922DA4[]; /* sequence selector */
 extern s32 D_00922DA8[];
 extern s32 D_00922DAC[];
-extern void mdlEffectSetChildPositions(void *effect, f32 *value);
+
 extern void mdlEffectUpdateScreenSprite(u8 *instance);
 extern void func_003efd20(u8 *input, s32 data);
 extern void func_003e9390(s32 input);
@@ -3295,7 +3296,7 @@ extern u8 D_0071465C[];
 extern u8 D_00714650[];
 extern u8 D_00714660[];
 extern void mdlEffectGetPositionVec(u8 *object, u32 *output);
-extern void mdlEffectSetChildRotations(u8 *effect, void *value);
+
 extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
 extern f32 iGpffff836c;
 extern void mdlEffectGetOrientationVec(u8 *object, u32 *output);
