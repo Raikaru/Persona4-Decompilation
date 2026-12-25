@@ -11,5 +11,9 @@ typedef struct BtlPacketCallbackWork {
 } BtlPacketCallbackWork;
 
 s32 btlPacketCallbackRun(BtlPacketCallbackWork *work);
+/* Callback packets store the callback and its data separately in the
+ * inline BtlPacketCallbackWork payload. Existing callers use either
+ * typed or erased source pointers; retain the observed constructor ABI. */
+u8 *btlPacketAllocZeroed(void *callback, void *data);
 
 #endif

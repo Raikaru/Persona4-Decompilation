@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **257 C files and 59 headers** relative to unchanged
+The review stack changes **277 C files and 72 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -192,6 +192,40 @@ Both components separately passed protected retail CI with both hashes, 8,104 C 
 
 The standalone owner trial passed both retail hashes, all 8,104 C placements and 6,860 matching first-party functions. Its public aggregate report is byte-identical to the baseline report, including the complete linked units and incomplete effect unit described above. This combined candidate changes 196 C files and 43 headers since December 21. All eleven added/changed C/header paths are byte-identical to the independently protected-green owner trial. Local source-quality checks passed (2,108 H011 advisories, zero errors), and 941 tests ran with 25 skips and no failures. Its exact protected build is still required.
 
+### December 25 source completion pass
+
+The original CodeWarrior compiler and user-provided retail ELF are now
+available for private local target verification. This permits measured
+source trials before the full protected build. Exact scoped object-window
+matching remains separate from whole-image linkage and hash verification.
+
+- [Fishing stack and forwarded returns](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51722631713):
+  the earlier five mismatching stack displacements were the request-size
+  output argument, not the model-position argument. The actual 16-byte
+  record contains three position floats and that independent output word.
+  The replacement preserves the 64-bit XY transport, Z store, all five
+  call sites, and the existing slot-specific Y adjustment. The isolated
+  actual-function sanitizer witness no longer overflows the old scalar.
+  Explicitly return the proven forwarded results of mdlEffectIsActive and
+  fclCombineEventSceneCreate; their actual retail paths leave those results
+  unmodified. Local CodeWarrior matched all 59 functions in the affected
+  units and the protected build retained both hashes, 8,104 C placements and
+  6,860 exact first-party functions.
+- [Battle packet owner](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51722252602):
+  use the actual shared packet header and condition layout and the genuine
+  allocation owner argument contract. The 46 scoped local functions and
+  protected build remained exact.
+- [The protected-green CDVD, primitive and Shop component](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51723488084) corrects device pointer/registration contracts, the previously rejected rectangle state transport, and actual message-window arguments and results.
+- [The repaired protected-green battle, field, Camp, audio and renderer component](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51724340119) repairs actual packet lifecycle
+  return types, cut-in request prefix and legacy larger frame storage,
+  Camp menu ownership and declarations, rank-up pools, field/camera
+  declarations, field shadow and VU-dependent allocation extents, audio
+  slot owner records, CDVD registration and shop message calls, and
+  primitive state/vertex submission. The combined integration must pass
+  its own protected build; an earlier field predicate header trial missed
+  a shared header consumer and was corrected to use the actual local
+  matrix tag with all affected consumers checked. The repaired local transitive verification matched all 3,503 first-party functions in 310 affected translation units, and protected CI retained both hashes, 8,104 C placements and 6,860 matches.
+
 ## What runs automatically
 
 Public CI runs canonical symbol validation, the first-party self-cast
@@ -251,7 +285,7 @@ the site unchanged and record what would prove it.
 
 ## Deferred source changes
 
-- **Disputed return contracts:** Existing callers consume values from `mdlEffectIsActive` and `fclCombineEventSceneCreate` although the current owner definitions are void. Host experiments do not establish an equivalent valid owner spelling. A separate [protected categorical check](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51091372677) reports `UNKNOWN` for both, with the ordinary exact retail floor preserved; neither owner was changed. This narrow checker is not part of the source stack and does not establish absence or presence of a forwarded return.
+- **Disputed return contracts:** Existing callers consume values from `mdlEffectIsActive` and `fclCombineEventSceneCreate` although the current owner definitions are void. Host experiments do not establish an equivalent valid owner spelling. A separate [protected categorical check](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51091372677) reports `UNKNOWN` for both, with the ordinary exact retail floor preserved; neither owner was changed in that older trial. The December 25 scoped source fix above resolves both with direct target evidence. This narrow checker is not part of the source stack and does not establish absence or presence of a forwarded return.
 
 - **Broad render callback and packet-signature trials:** The unchanged-floor
   [diagnostic reproduction](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51068849214)
@@ -264,7 +298,7 @@ the site unchanged and record what would prove it.
   dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
   and is excluded. Require a scoped CodeWarrior mismatch or placement report
   before trying another source spelling.
-- **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The [standalone categorical diagnostic](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51080561990) now confirms unchanged instruction forms, an inverse stack-frame adjustment pair, and five repeated second-argument stack-address forms with uniform displacement matching frame growth. It prints only categorical comparisons. This establishes a stack-layout mismatch, not a correct replacement storage representation. Keep the legacy storage and record the out-of-bounds native risk until a valid source spelling is proven.
+- **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The [standalone categorical diagnostic](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51080561990) now confirms unchanged instruction forms, an inverse stack-frame adjustment pair, and five repeated second-argument stack-address forms with uniform displacement matching frame growth. It prints only categorical comparisons. This establishes a stack-layout mismatch, not a correct replacement storage representation. The December 25 protected-green storage fix above supersedes this historical restriction; the independent request-size word, not the position pointer, was the source of the five displacement differences.
 - **VU-dependent renderer and remaining shadow owners:** effModel, particle, distortion, polygon-track, blur-filter and tree-clone maintain real VU register/clobber dependencies that the host compiler cannot validate. Their next source promotion needs an exact target-code proof (not a host source shim). Field shadow also has conflicting frame, matrix and queue declarations and an unresolved projection-work extent; the retained partial C unit is not evidence of a complete linked implementation.
 - **Larger cut-in callers:** btlAction_inferred_001a1450.c has pre-existing conflicting declarations and 10/16-byte request variants with partially initialized copied tails. The proven ten-byte owner does not establish that a wider caller can safely adopt its stack layout. Require exact per-function stack, call and copy proof.
 - **Minimap board and neighbor contracts:** The visibility rows and render packet extents are proven, not the older board-pointer return or neighbor-grid bounds. Keep those expressions unchanged until the owner and caller representations and bounds are verified.

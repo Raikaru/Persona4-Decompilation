@@ -217,7 +217,6 @@ typedef struct Code45Im2DVertex {
 #pragma push
 #pragma pop
 
-extern u8 *H_Cdvd_CreateFileDevice(s32 slotCount, u8 *buffer, s32 bufferSize, s32 deviceFlags, s32 deviceId);
 #pragma push
 #pragma pop
 #pragma push

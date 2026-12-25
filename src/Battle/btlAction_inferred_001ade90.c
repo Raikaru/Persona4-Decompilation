@@ -1,3 +1,4 @@
+#include "btl_packet_callback_internal.h"
 #include "btl_cutin_request_internal.h"
 #include "member_access.h"
 #include "btl_character_camera_internal.h"
@@ -71,7 +72,6 @@ s32 btlEffectFindUnitMatchingCallback(u8 *, s32, s32, s32, s32,
                   s32 (*)(u8 *, s64));
 u32 btlCountUnitRecordsById(u32);
 u8 *btlUnitCreateRotateTowardUnitPacket(u8 *, u8 *, s32);
-u8 *btlPacketAllocZeroed(s32, s32);
 u8 *btlEffectCreateFormationPacket(s32, s32, s32, s64, s32);
 u8 *func_001f99c0(u8 *, u16, s32, s32, s32);
 u8 *btlCutinCreateEndPacket(void);
@@ -476,7 +476,7 @@ void btlActionRoundupMesUpdate(u8 *action)
         packet2 = btlSoundLoadTaskStart();
         *(s16 *)&((BtlPacket *)packet2)->delay = *(s16 *)&((BtlAction *)action)->unk_42c;
         btlPacketEnqueue(packet2, 1);
-        packet3 = btlPacketAllocZeroed((s32)btlActionGetCounter428, (s32)action);
+        packet3 = btlPacketAllocZeroed((void *)btlActionGetCounter428, (void *)action);
         *(s16 *)&((BtlPacket *)packet3)->delay = MEMBER(s16, action, BtlAction, unk_42c);
         btlPacketEnqueue(packet3, 1);
         packet4 = btlEffectCreateFormationPacket(

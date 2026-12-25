@@ -1,4 +1,5 @@
 #include "h_cdvd_directory_internal.h"
+#include "h_cdvd_device_internal.h"
 /* Original translation unit sdkCdvd.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -20,21 +21,6 @@ typedef struct HCdvdStreamSlot {
     s32 bufferSize;
     u8 pad70[0xA0];
 } HCdvdStreamSlot;
-
-typedef struct HCdvdStreamDevice {
-    u8 pad00[0x14];
-    void *getSlot, *freeContext;
-    u8 pad1C[0xC];
-    void *attachCache, *close, *read;
-    u8 pad34[4];
-    void *seek;
-    u8 pad3C[8];
-    void *atEnd;
-    u8 pad48[4];
-    void *isCached;
-    u8 pad50[8];
-    u8 *slots;
-} HCdvdStreamDevice;
 
 typedef struct HCdvdArchiveHeader {
     u8 pad00[0xFC];
@@ -362,22 +348,15 @@ void H_Cdvd_StreamSeek(void* resultData, void* slotData, s32 amount, s32 mode)
     }
 }
 
-s32 func_003dd900(s32 a0);
+u8 *func_003dd900(u8 *name);
 void chkmemAllocSiteTag(const void* file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern void H_Cdvd_StreamGetSlot(void);
-extern void H_Cdvd_StreamContextFree(void);
-extern void H_Cdvd_StreamAttachCacheEntry(void);
-extern void H_Cdvd_StreamReadChunk(void);
-extern void H_Cdvd_StreamAtEnd(void);
-extern void H_Cdvd_IsCached(void);
 extern char D_00711658[];
 s32 func_003dd290(void* a0, s32 a1, s32 a2, s32 a3);
 void func_003dd760(s32 a0);
 void* func_003dea20(s32 a0, void* a1, s32 a2, void* a3, void* a4);
 s32 func_003dd830(void* a0);
 void func_003ddde0(void* a0);
-void* H_Cdvd_CreateFileDevice(s32 slotCount, void* buffer, s32 bufferSize, void* deviceFlags, void* deviceId);
 extern void (*D_008873AC[])(void*, void*);
 extern char D_00711670[];
 extern char D_00711690[];
@@ -399,36 +378,36 @@ extern s32 iGpffffbaa0;
 // registers its callbacks; returns the device record.
 // FUN_004557E0
 /* measured: retail keeps the D_008873F4 function-table address live and reloads the entry per call,
- * which needs an integer base local and s32 context/owner. */
-u8* H_Cdvd_CreateStreamDevice(s32 slotCount, u8* buffer, s32 slotSize, s32 context, s32 owner) {
+ * which needs an integer allocator-base local; context and owner point to name buffers. */
+u8* H_Cdvd_CreateStreamDevice(s32 slotCount, u8* buffer, s32 slotSize, u8* context, u8* owner) {
     u8* device;
     u32 base;
     u8* slots;
     s32 i;
 
-    if (func_003dd900(owner) != 0) {
+    if (func_003dd900(owner) != NULL) {
         return NULL;
     }
     chkmemAllocSiteTag(D_00710870, 0x425);
     base = (u32)D_008873F4;
     device = ((u8* (*)(s32, s32, s32))*(u32*)base)(1, 0x5C, 0x40000);
-    ((HCdvdStreamDevice *)device)->getSlot = &H_Cdvd_StreamGetSlot;
-    ((HCdvdStreamDevice *)device)->freeContext = &H_Cdvd_StreamContextFree;
-    ((HCdvdStreamDevice *)device)->attachCache = &H_Cdvd_StreamAttachCacheEntry;
-    ((HCdvdStreamDevice *)device)->close = &H_Cdvd_StreamCloseNoop;
-    ((HCdvdStreamDevice *)device)->read = &H_Cdvd_StreamReadChunk;
-    ((HCdvdStreamDevice *)device)->atEnd = &H_Cdvd_StreamAtEnd;
-    ((HCdvdStreamDevice *)device)->seek = &H_Cdvd_StreamSeek;
-    ((HCdvdStreamDevice *)device)->isCached = &H_Cdvd_IsCached;
+    ((HCdvdStreamContext *)device)->getSlot = &H_Cdvd_StreamGetSlot;
+    ((HCdvdStreamContext *)device)->freeContext = &H_Cdvd_StreamContextFree;
+    ((HCdvdStreamContext *)device)->attachCache = &H_Cdvd_StreamAttachCacheEntry;
+    ((HCdvdStreamContext *)device)->close = &H_Cdvd_StreamCloseNoop;
+    ((HCdvdStreamContext *)device)->read = &H_Cdvd_StreamReadChunk;
+    ((HCdvdStreamContext *)device)->atEnd = &H_Cdvd_StreamAtEnd;
+    ((HCdvdStreamContext *)device)->seek = &H_Cdvd_StreamSeek;
+    ((HCdvdStreamContext *)device)->isCached = &H_Cdvd_IsCached;
     chkmemAllocSiteTag(D_00710870, 0x430);
     slots = ((u8* (*)(s32, s32, s32))*(u32*)base)(slotCount, 0x110, 0x40000);
-    ((HCdvdStreamDevice *)device)->slots = slots;
+    ((HCdvdStreamContext *)device)->slots = slots;
     for (i = 0; i < slotCount; i++) {
         ((HCdvdStreamSlot *)slots)[i].device = device;
         ((HCdvdStreamSlot *)slots)[i].buffer = buffer + i * slotSize;
         ((HCdvdStreamSlot *)slots)[i].bufferSize = slotSize;
     }
-    if (func_003dd290(device, slotCount, owner, context) != 1) {
+    if (func_003dd290(device, slotCount, (s32)owner, (s32)context) != 1) {
         kAssertFailAt(D_00711658, D_00710870, 0x441);
     }
     return device;
@@ -460,7 +439,6 @@ void H_Cdvd_InitDevices(void) {
     base[0](&iGpffffba40, &iGpffffad58);
     base[0](&iGpffffba38, &iGpffffad70);
     {
-        extern u8* H_Cdvd_CreateStreamDevice(s32, u8*, s32, u8*, u8*);
         streamDevice = H_Cdvd_CreateStreamDevice(5, D_008C3780, 0x800, &iGpffffba40, &iGpffffba38);
     }
     if (func_003dd830(streamDevice) == 0) {

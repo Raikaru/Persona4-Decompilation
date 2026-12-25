@@ -4,8 +4,8 @@
 #include "shd_misc_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "rw_camera_internal.h"
+#include "rw_game_device_slot_internal.h"
 extern f32 fGpffff81f0;
-extern f32 D_008872F8_abs[];
 extern f32 D_008872FC_abs[];
 extern f32 fGpffff8200;
 extern f32 cosf(f32 depth);
@@ -33,14 +33,11 @@ typedef struct Code45CurrentEntities {
     u16 pad[2];
 } Code45CurrentEntities;
 extern Code45CurrentEntities D_008872E0;
-extern void (*D_00887300[])();
-extern s32 (*D_00887310[])(s32, void *, s32);
 extern s64 D_00711858[];
 extern f32 D_00711860[];
 extern u8 *iGpffffb9e0;
 extern void memset(void *dst, s32 value, s32 size);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern void (*D_00887304[])();
 extern void (*D_008873EC[])(void *);
 extern u8 D_007124C0[];
 typedef struct {
@@ -59,11 +56,6 @@ typedef struct {
     u8 red, green, blue, alpha;
 } Code45RGBA;
 extern s32 PrimBuildQuadVertices(f32 *out, u8 *colors, s32 *pos, f32 z);
-typedef struct Code45RenderState {
-    s32 state;
-    s32 val;
-} Code45RenderState;
-extern Code45RenderState D_00712490[6];
 extern s32 iGpffffac74;
 extern s32 iGpffffad88;
 extern s16 iGpffffba1c;
@@ -174,23 +166,10 @@ extern s32 iGpffffb9d4;
 extern Code45Vec2 iGpffffac48;
 extern Code45Vec2 iGpffffac50;
 extern s8 iGpffffb9d8;
-extern f32 D_008872F8;
 extern u8 D_008BE320[][256];
 
 
-/* RwDevice's near-screen depth and callback slots are one real object.
- * The complete Sky immediate-mode vertex has a 64-byte stride. */
-typedef struct Code45RenderDevice {
-    f32 gamma;
-    s32 (*system)(s32, void *, void *, s32);
-    f32 nearDepth;
-    f32 farDepth;
-    s32 (*setState)(s32, void *);
-    s32 (*getState)(s32, void *);
-    u32 renderCallbackAddresses[8];
-} Code45RenderDevice;
-extern Code45RenderDevice D_008872F0;
-
+/* The complete Sky immediate-mode vertex has a 64-byte stride. */
 typedef struct Code45Im2DVertex {
     f32 position[3];
     f32 cameraZ;
@@ -238,7 +217,7 @@ s32 PrimBuildQuadVertices(f32 *out, u8 *colors, s32 *pos, f32 z)
     vertices = (Code45Im2DVertex *)out;
     result = kwlnGetCamera();
     inv = 1.0f / ((RwCamera *)result)->nearPlane;
-    z = D_008872F8_abs[0] - z;
+    z = rwGlobals.device.zBufferFar - z;
     vertices[0].position[0] = (f32)pos[0];
     vertices[0].position[1] = (f32)pos[1];
     vertices[0].position[2] = z;
@@ -301,7 +280,7 @@ void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f
     colors = (u8 *)colorData;
     pos = (s32 *)rectangle;
     inv = 1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
-    depth = D_008872F8_abs[0] - depth;
+    depth = rwGlobals.device.zBufferFar - depth;
     pos[2] = (s32)((f32)pos[2] * scaleX);
     pos[3] = (s32)((f32)pos[3] * scaleY);
     radians = fGpffff8200 * angle;
@@ -350,33 +329,33 @@ void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f
 void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState)
 {
     struct {
-        s32 saved[6];
+        P4PrimitiveRenderStateValue saved[6];
         /* Four 64-byte Sky vertices; the SDK overlay requires quadword alignment. */
         f32 out[64] __attribute__((aligned(16)));
         Code45Float4 pos;
     } work;
     u32 i;
     u32 j;
-    Code45RenderState *p;
+    P4PrimitiveRenderState *p;
 
     work.pos = *(Code45Float4 *)rectangleData;
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             p = &D_00712490[i];
-            D_00887304[0](p->state, (void *)&work.saved[i]);
-            D_00887300[0](p->state, p->val);
+            rwGameDeviceGetState(p->state, (void *)&work.saved[i]);
+            rwGameDeviceSetState(p->state, p->value.pointer);
         }
-        D_00887300[0](1, 0);
+        rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     memset(work.out, 0, 0x100);
     PrimBuildQuadVertices(work.out, colorData, (s32 *)&work.pos, depth);
-    D_00887310[0](4, work.out, 4);
+    rwGameDeviceRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work.out, 4);
     if (preserveState != 0) {
         for (j = 0; j < 6; j++) {
             p = &D_00712490[j];
-            D_00887300[0](p->state, work.saved[j]);
+            rwGameDeviceSetState(p->state, work.saved[j].pointer);
         }
     }
 }
@@ -387,14 +366,14 @@ void PrimExecuteRectangle(void *unused, u8 *rectangleData)
 {
     struct {
         PrimitiveRectangleSignedWords pos;
-        s32 saved[6];
+        P4PrimitiveRenderStateValue saved[6];
         u8 pad1[8];
         f32 out[64];
     } work;
     PrimitiveRectanglePacket *packet;
     f32 scale;
     s32 enabled;
-    Code45RenderState *p;
+    P4PrimitiveRenderState *p;
     u32 i;
     u32 j;
 
@@ -405,19 +384,19 @@ void PrimExecuteRectangle(void *unused, u8 *rectangleData)
     if (enabled != 0) {
         for (i = 0; i < 6; i++) {
             p = &D_00712490[i];
-            D_00887304[0](p->state, (void *)&work.saved[i]);
-            D_00887300[0](p->state, p->val);
+            rwGameDeviceGetState(p->state, (void *)&work.saved[i]);
+            rwGameDeviceSetState(p->state, p->value.pointer);
         }
-        D_00887300[0](1, 0);
+        rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, 0x44);
         RpSkyRenderStateSet(3, 0x717FB);
     }
     PrimBuildQuadVertices(work.out, packet->color.rgba, work.pos.word, scale);
-    D_00887310[0](4, work.out, 4);
+    rwGameDeviceRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)work.out, 4);
     if (enabled != 0) {
         for (j = 0; j < 6; j++) {
             p = &D_00712490[j];
-            D_00887300[0](p->state, work.saved[j]);
+            rwGameDeviceSetState(p->state, work.saved[j].pointer);
         }
     }
     D_008873EC[0](rectangleData);
