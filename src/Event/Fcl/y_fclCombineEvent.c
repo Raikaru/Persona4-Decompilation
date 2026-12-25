@@ -172,14 +172,16 @@ void fclCombineEventSceneDestroy(u8 *task) {
 
 /* Allocate the scene controller with its event identifier and event type. */
 // FUN_0033E120
-void fclCombineEventSceneCreate(u8 *parentTask, s32 eventId, s32 eventType)
+s32 fclCombineEventSceneCreate(u8 *parentTask, s32 eventId, s32 eventType)
 {
     FclCombineEventScene *work;
+    s32 task;
 
     chkmemAllocSiteTag(D_0064A400, 0x192);
     work = D_008873F4[0](1, 0x14, 0x40000);
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A440), 0xF, 0, 0, fclCombineEventSceneUpdate, fclCombineEventSceneDestroy, (u8 *)(work));
+    task = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A440), 0xF, 0, 0, fclCombineEventSceneUpdate, fclCombineEventSceneDestroy, (u8 *)(work));
     work->eventId = eventId;
     work->eventType = eventType;
     work->state = 0;
+    return task;
 }

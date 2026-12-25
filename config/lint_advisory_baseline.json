@@ -353,7 +353,7 @@
     "H011": 1
   },
   "src/Event/Fcl/y_fclCombine.c": {
-    "H011": 25
+    "H011": 24
   },
   "src/Event/Fcl/y_fclCombineDraw.c": {
     "H011": 5
@@ -515,9 +515,6 @@
     "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_004b1420.c": {
-    "H011": 1
-  },
-  "src/Graphics/Model/mdlEffect_inferred_004b1540.c": {
     "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_004b1680.c": {
@@ -939,7 +936,7 @@
     "H011": 5
   },
   "src/cutinDraw.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/datCalendar_inferred_001104a0.c": {
     "H003": 1

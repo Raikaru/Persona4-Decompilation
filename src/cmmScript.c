@@ -1043,9 +1043,17 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     extern s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask* task);
     extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot);
     extern s32 cmmScriptTaskGetWorkValue(s32 task);
-    s64 pos;
+    /* The lookup's output word occupies the fourth word of the retail
+     * stack block, after the three position coordinates. Keep that word
+     * separate from the position while giving both valid storage. */
+    union {
+        s64 xy;
+        struct {
+            CmmFishingPosition position;
+            s32 resourceSize;
+        } data;
+    } pos;
     f32 originZ;
-    s32 resourceSize;
     s32 task;
     s32 loadTask;
     s32* handleSlot;
@@ -1063,9 +1071,9 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     task = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
     posXY = *(s64*)D_00635A88;
     posZ = ((CmmFishingOrigin *)D_00635A88)->value.value[2];
-    pos = posXY;
+    pos.xy = posXY;
     originZ = posZ;
-    ((CmmFishingPosition *)&pos)->value[2] = originZ; /* Z is stored separately from the XY pair rather than copied as one three-coordinate aggregate, as retail does. */
+    pos.data.position.value[2] = originZ; /* Retail stores Z separately from the XY pair. */
     loadTask = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
     if (loadTask == 0) {
         kAssertFail(&D_006359F0, 0x392);
@@ -1086,30 +1094,30 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     }
     switch (slotIndex) {
     case 0:
-        firstEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AA0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(firstEffect)), (f32 *)((void*)&pos));
+        firstEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AA0, &pos.data.resourceSize), 0, &D_005DC7D0);
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(firstEffect)), pos.data.position.value);
         *handleSlot = firstEffect;
         break;
     case 1:
-        secondEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AC0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(secondEffect)), (f32 *)((void*)&pos));
+        secondEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AC0, &pos.data.resourceSize), 0, &D_005DC7D0);
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(secondEffect)), pos.data.position.value);
         *handleSlot = secondEffect;
         break;
     case 2:
-        thirdEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AE0, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(thirdEffect)), (f32 *)((void*)&pos));
+        thirdEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635AE0, &pos.data.resourceSize), 0, &D_005DC7D0);
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(thirdEffect)), pos.data.position.value);
         *handleSlot = thirdEffect;
         break;
     case 3:
-        fourthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B00, &resourceSize), 0, &D_005DC7D0);
+        fourthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B00, &pos.data.resourceSize), 0, &D_005DC7D0);
         fourthModel = cmmScriptTaskGetWorkValue(fourthEffect);
-        (((CmmFishingPosition *)&pos)->value[1]) -= 10.0f;
-        mdlEffectSetChildPositionVec((void *)(u32)(fourthModel), (f32 *)((void*)&pos));
+        pos.data.position.value[1] -= 10.0f;
+        mdlEffectSetChildPositionVec((void *)(u32)(fourthModel), pos.data.position.value);
         *handleSlot = fourthEffect;
         break;
     case 4:
-        fifthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B20, &resourceSize), 0, &D_005DC7D0);
-        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(fifthEffect)), (f32 *)((void*)&pos));
+        fifthEffect = shdEffectTaskCreate(task, H_Cdvd_LookupRequest((s32)(uintptr_t)&D_00635B20, &pos.data.resourceSize), 0, &D_005DC7D0);
+        mdlEffectSetChildPositionVec((void *)(u32)(cmmScriptTaskGetWorkValue(fifthEffect)), pos.data.position.value);
         *handleSlot = fifthEffect;
         break;
     }
