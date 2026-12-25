@@ -1,3 +1,4 @@
+#include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_create_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "sdk_sprite_width_api.h"
@@ -123,19 +124,6 @@ typedef struct SdkSpriteRecord {
     u8 pad78[8];
 } SdkSpriteRecord;
 
-typedef struct SdkSpriteSample {
-    u32 packAddress;
-    u32 recordIndex;
-    f32 x, y;
-    u8 alphaSubtract, fade;
-    u8 pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    u16 scaleX, scaleY; /* unsigned Q12; zero means unscaled */
-    f32 depth;
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 
 /* Each eight-byte blob-directory entry carries its payload offset in word 1. */
 typedef struct SdkSpriteBlobEntry {
@@ -166,7 +154,6 @@ typedef struct SdkSpritePack {
 } SdkSpritePack;
 typedef char SdkSpriteBlobEntrySizeCheck[sizeof(SdkSpriteBlobEntry) == 8 ? 1 : -1];
 typedef char SdkSpriteRecordSizeCheck[sizeof(SdkSpriteRecord) == 0x80 ? 1 : -1];
-typedef char SdkSpriteSampleSizeCheck[sizeof(SdkSpriteSample) == 0x2C ? 1 : -1];
 typedef char SdkSpritePackSizeCheck[sizeof(SdkSpritePack) == 0x240 ? 1 : -1];
 /* Uses the same address-word view as the attachment transformer; only the indexed and table-record
  * helpers still need MEMBER. */
@@ -205,7 +192,7 @@ static inline f32 sdkSpriteRight(u8 *sample, s32 includeBorder)
     u8 *overrideBase;
     f32 extent;
 
-    offset = spriteSample->recordIndex * 0x80;
+    offset = spriteSample->recordIndex * sizeof(SdkSpriteRecord);
     output = (u8 *)((SdkSpritePack *)(u8 *)((SdkSpriteSample *)sample)->packAddress)->recordsAddress;
     value = (u32)((SdkSpriteRecord *)((offset) + ((u32)output)))->right -
             (u32)((SdkSpriteRecord *)((offset) + ((u32)output)))->left;
@@ -236,7 +223,7 @@ static inline f32 sdkSpriteBottom(u8 *sample, s32 includeBorder)
     u8 *overrideBase;
     f32 extent;
 
-    offset = spriteSample->recordIndex * 0x80;
+    offset = spriteSample->recordIndex * sizeof(SdkSpriteRecord);
     output = (u8 *)((SdkSpritePack *)(u8 *)((SdkSpriteSample *)sample)->packAddress)->recordsAddress;
     value = (u32)((SdkSpriteRecord *)((offset) + ((u32)output)))->bottom -
             (u32)((SdkSpriteRecord *)((offset) + ((u32)output)))->top;
@@ -352,14 +339,14 @@ void sdkSpriteLoadStep(u8 *pack)
     case 4:
         chkmemAllocSiteTag(D_007130C8, 0xFD);
         ((SdkSpritePack *)pack)->recordsAddress =
-            (u32)D_008873F4[0](((SdkSpritePack *)pack)->header.spriteCount, 0x80, 0x40000);
+            (u32)D_008873F4[0](((SdkSpritePack *)pack)->header.spriteCount, sizeof(SdkSpriteRecord), 0x40000);
         for (i = 0; i < spritePack->header.spriteCount; i++) {
             memcpy(spriteEntry, (void *)(((SdkSpritePack *)pack)->blobAddress +
                                             ((SdkSpritePack *)pack)->cursor), 8);
             spritePack->cursor += 8;
             memcpy((u8 *)(spritePack->recordsAddress + (i << 7)),
                           (void *)(spritePack->blobAddress + ((SdkSpriteBlobEntry *)spriteEntry)->offset),
-                          0x80);
+                          sizeof(SdkSpriteRecord));
         }
         if (((SdkSpritePack *)pack)->directoryAddress != 0) {
             H_Cdvd_Destroy((struct HCdvd *)((SdkSpritePack *)pack)->directoryAddress);
@@ -382,7 +369,7 @@ u8 *sdkSpriteRequestLoad(const char *name)
     u8 *last;
 
     chkmemAllocSiteTag(D_007130C8, 0x115);
-    node = D_008873F4[0](1, 0x240, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpritePack), 0x40000);
     ((SdkSpritePack *)node)->state = 0;
     strcpy(((SdkSpritePack *)node)->name, name);
     if (iGpffffbb18 == NULL) {
@@ -411,7 +398,7 @@ u8 *sdkSpriteAdoptBlob(u32 blobAddress)
     u8 *last;
 
     chkmemAllocSiteTag(D_007130C8, 0x12D);
-    node = D_008873F4[0](1, 0x240, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpritePack), 0x40000);
     ((SdkSpritePack *)node)->state = 1;
     ((SdkSpritePack *)node)->blobAddress = blobAddress;
     if (iGpffffbb18 == NULL) {
@@ -441,7 +428,7 @@ u8 *sdkSpriteCreateFromName(const char *name)
     u32 out;
 
     chkmemAllocSiteTag(D_007130C8, 0x146);
-    node = D_008873F4[0](1, 0x240, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpritePack), 0x40000);
     ((SdkSpritePack *)node)->state = 1;
     strcpy(((SdkSpritePack *)node)->name, name);
     ((SdkSpritePack *)node)->blobAddress = (u32)H_Cdvd_LookupRequest((s32)name, (s32 *)&out);
@@ -511,7 +498,7 @@ f32 sdkSpriteEntryWidth(u8 *blob, u32 index)
     u8 *output;
     u8 *overrideBase;
 
-    offset = index * 0x80;
+    offset = index * sizeof(SdkSpriteRecord);
     output = (u8 *)((SdkSpritePack *)blob)->recordsAddress;
     value = ((SdkSpriteRecord *)((offset) + ((u32)output)))->right -
             ((SdkSpriteRecord *)((offset) + ((u32)output)))->left;
@@ -534,7 +521,7 @@ f32 sdkSpriteScaledWidth(u8 *sprite)
 
     sample = sprite;
 
-    offset = ((SdkSpriteSample *)sample)->recordIndex * 0x80;
+    offset = ((SdkSpriteSample *)sample)->recordIndex * sizeof(SdkSpriteRecord);
     output = (u8 *)((SdkSpritePack *)((SdkSpriteSample *)sample)->packAddress)->recordsAddress;
     value = ((SdkSpriteRecord *)((offset) + ((u32)output)))->right -
             ((SdkSpriteRecord *)((offset) + ((u32)output)))->left;
@@ -561,7 +548,7 @@ f32 sdkSpriteScaledHeight(u8 *sprite)
 
     sample = (u8 *)sprite;
 
-    offset = ((SdkSpriteSample *)sample)->recordIndex * 0x80;
+    offset = ((SdkSpriteSample *)sample)->recordIndex * sizeof(SdkSpriteRecord);
     output = (u8 *)((SdkSpritePack *)((SdkSpriteSample *)sample)->packAddress)->recordsAddress;
     value = ((SdkSpriteRecord *)((offset) + ((u32)output)))->bottom -
             ((SdkSpriteRecord *)((offset) + ((u32)output)))->top;
@@ -989,7 +976,7 @@ u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex)
     u8 *node;
 
     chkmemAllocSiteTag(D_007130C8, 0x3AF);
-    node = D_008873F4[0](1, 0x2C, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpriteSample), 0x40000);
     ((SdkSpriteSample *)node)->red = 0xFF;
     ((SdkSpriteSample *)node)->green = 0xFF;
     ((SdkSpriteSample *)node)->blue = 0xFF;
@@ -1011,7 +998,7 @@ void sdkSpriteDrawOnce(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 
     u8 *node;
 
     chkmemAllocSiteTag(D_007130C8, 0x3AF);
-    node = D_008873F4[0](1, 0x2C, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpriteSample), 0x40000);
     ((SdkSpriteSample *)node)->red = 0xFF;
     ((SdkSpriteSample *)node)->green = 0xFF;
     ((SdkSpriteSample *)node)->blue = 0xFF;
@@ -1032,7 +1019,7 @@ void sdkSpriteDrawOnceAux(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f
     u8 *node;
 
     chkmemAllocSiteTag(D_007130C8, 0x3AF);
-    node = D_008873F4[0](1, 0x2C, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpriteSample), 0x40000);
     ((SdkSpriteSample *)node)->red = 0xFF;
     ((SdkSpriteSample *)node)->green = 0xFF;
     ((SdkSpriteSample *)node)->blue = 0xFF;
@@ -1054,7 +1041,7 @@ void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x
     u8 *node;
 
     chkmemAllocSiteTag(D_007130C8, 0x3AF);
-    node = D_008873F4[0](1, 0x2C, 0x40000);
+    node = D_008873F4[0](1, sizeof(SdkSpriteSample), 0x40000);
     ((SdkSpriteSample *)node)->red = 0xFF;
     ((SdkSpriteSample *)node)->green = 0xFF;
     ((SdkSpriteSample *)node)->blue = 0xFF;
@@ -1081,7 +1068,7 @@ s32 sdkSpriteSlotHandle(u8 *pack, s32 recordIndex) {
     s32 index;
 
     chkmemAllocSiteTag(D_007130C8, 0x3AF);
-    sprite = D_008873F4[0](1, 0x2C, 0x40000);
+    sprite = D_008873F4[0](1, sizeof(SdkSpriteSample), 0x40000);
     ((SdkSpriteSample *)sprite)->red = 0xFF;
     ((SdkSpriteSample *)sprite)->green = 0xFF;
     ((SdkSpriteSample *)sprite)->blue = 0xFF;

@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **594 C files and 383 headers** relative to unchanged
+The review stack changes **600 C files and 397 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -683,6 +683,11 @@ P3FES parity.
 
 ### Existing record layouts and scoped measured optimization regions
 
+The [594-C-file, 383-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/1c09bcd384012996278f39f01119cdbb3a252024)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51739950018),
+with both retail hashes, 8,104 C placements, 6,860 exact first-party
+matches and the unchanged literal eligible list.
+
 The next pass unifies real model/effect queue and geometry owner
 shapes, existing Camp selection/background/motion records and
 calendar prompt state, the true nearby field selection record, named
@@ -719,6 +724,57 @@ or December 22. The separate lexical source count remains 814 H011,
 195 H003, one historical H001, zero errors, and no raised advisory
 budget. Retain measured source limitations rather than claiming
 full curated P3FES parity from these directional counts.
+
+### Real shared records and packet callback ownership
+
+This source continuation standardizes the actual allocated effect-list
+head, 0x14 node,0x10 primary payload, separate eight-byte wrapper and
+secondary payload with reference count. Model attachments and effect
+fields share those real types. The owner-path natural typed locals
+replace duplicate SceneRoot/Code48 initial layout records using verified
+allocation extents; tested old traversal declarations with target drift
+are not silently rewritten. Actual 0x750 field-unit records and
+0x150 placement subobjects now name 51 previously numeric accesses.
+The producer's 14-byte Persona metadata row is shared across five
+previous partial definitions; full DatPersonaRecord replaces an
+incomplete prefix on level and display paths. Real CMM month/fishing
+records and 48-byte save-cache entries use measured extents and actual
+owner fields; direct access variants changing address order are
+withheld.
+
+The actual 0x2C SDK sprite sample previously duplicated in six TUs,
+0x14 Camp/Persona/Radar grid record, 0xA graph-bar shape, 0x21C Font
+raster entry and 0x18 Font cache are shared with verified actual
+producers/consumers. Named offset access retains the original byte
+and word memory behavior where ordinary typed loads retimed the code.
+SDK sound slots retain original absolute interior relocation symbols,
+with 23 owner-backed field names and 22 offset assertions. These are
+real recovered records rather than arbitrary inferred views.
+
+The packet registration pass aligns 25 actual callback definitions
+with the proven dispatcher signatures (17 word-result update and
+eight void init/destroy), removing 28 redundant local declarations
+and 11 explicit function-pointer casts. The dispatcher checks update
+result against zero; existing internal arithmetic and signed result
+computation remain unchanged. Heterogeneous callback families previously
+proved as erased dispatch are not modified.
+
+The aggregate default-compiler scope is 109 affected translation
+units and 1,938 exact first-party functions in both control and
+candidate. All non-line result fields and full relocation records
+are identical; all 10,184 direct relocations resolve to the correct
+target on each side, with zero unknown/wrong. Public source-quality
+and 941 local tests pass (22 skips); full protected whole-image
+verification is required. The same 707 clean preprocessed units
+now report 415 conflicting owner names /515 declaration sites,
+versus 1,083/2,626 in December 22 (2,111 fewer sites, or 80.4%).
+No new/increased owner count exists relative to either previous
+checkpoint or December 22. Lexical H011 is 795 and H003 is 195,
+one historical H001, zero errors, no advisory budget increases.
+The raw lexical subset shows 926 numeric offset and 2,471 sum-
+dereference sites, versus 946 and 2,557 at December 22. Typed bridges
+and compiler-sensitive remaining sites still need honest individual
+proof, not a claim that all curated P3FES standards are reached.
 
 ## What runs automatically
 

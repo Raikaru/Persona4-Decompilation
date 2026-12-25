@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_ui_callback_api.h"
 #include "btl_formation_copy_default_internal.h"
 #include "btl_formation_alloc_work_internal.h"
@@ -106,8 +107,6 @@ extern float fGpffff8354;
 extern float fGpffff811c;
 extern u32 strlen(const char *text);
 extern char *strcpy(char *destination, const char *source);
-extern void btlBedCopyRecord(u32 *bed);
-extern u32 btlBedLoad(u32 *bed);
 
 
 u32 btlFormationGetCount(void *formation);
@@ -1371,8 +1370,8 @@ BtlPacket *btlFormationCreateNamedPacket(u32 resource, const char *path, u16 mod
 
     packet = (BtlPacket *)btlPacketAlloc(0x400, (s32)(strlen(path) + sizeof(FormationStringWork)));
     packet->flags &= 0xfe;
-    packet->initFunc = (BtlPacketInitFunc)btlBedCopyRecord;
-    packet->updateFunc = (BtlPacketUpdateFunc)btlBedLoad;
+    packet->initFunc = btlBedCopyRecord;
+    packet->updateFunc = btlBedLoad;
     work = packet->workData;
     work->value = resource;
     work->text = (char *)(work + 1);

@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_target_vector_distance_internal.h"
 #include "dat_calc_set_status_blocked_internal.h"
 #include "dat_calc_add_sp_internal.h"
@@ -67,7 +68,6 @@ extern u8 D_0060A0E0[];
 extern s32 btlTargetClearFlaggedBuffs(u8 **);
 extern s32 btlTargetConsumeActionCost(u8 **);
 extern void btlSoundRequestPlayback(u16 channel, u32 playbackId); /* lint: allow H011 -- argument view used by the target packet callers, as in code1_001f */
-extern u32 btlActionCachedDispatch(void* context); /* lint: allow H011 -- packet callback view (u32 return), as in code1_001f */
 
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fabsf(f32 x);

@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_movement_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -163,8 +164,9 @@ u8 *btlUnitCreateArcMovePacket(s32 unitAddress, s16 mode, s16 counter)
 }
 
 // FUN_00197D50
-void btlUnitHoldPendingRotate(u8 *packetWork)
+void btlUnitHoldPendingRotate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -172,8 +174,9 @@ void btlUnitHoldPendingRotate(u8 *packetWork)
  * deferred rotation toward it. Return 1 once the unit's rotation bit has cleared, otherwise count
  * the frame and return 0. */
 // FUN_00197D70
-s32 btlUnitRotatePacketUpdate(u8 *packetWork)
+u32 btlUnitRotatePacketUpdate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     BtlUnitRotatePacket *packetWorkFields = (BtlUnitRotatePacket *)packetWork;
     u8 *unit;
     RtQuat rotation;
@@ -227,8 +230,9 @@ s32 btlUnitRotatePacketUpdate(u8 *packetWork)
 }
 
 // FUN_00197F30
-void btlUnitReleasePendingRotate(u8 *packetWork)
+void btlUnitReleasePendingRotate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

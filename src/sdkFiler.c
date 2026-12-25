@@ -1,3 +1,4 @@
+#include "field_loader_io_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "kwln_task_destroy_internal.h"
 /* Original translation unit sdkFiler.c (from __FILE__ assert strings). */

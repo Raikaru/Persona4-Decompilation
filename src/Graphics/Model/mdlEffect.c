@@ -1,3 +1,4 @@
+#include "mdl_file_internal.h"
 #include "mdl_effect_scale_api.h"
 #include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
@@ -25,6 +26,11 @@
 #include "effect_instance_internal.h"
 #include "effect_update_internal.h"
 #include "effect_geometry_internal.h"
+typedef char MdlEffectListNodeSize[(sizeof(MdlEffectListNode) == 0x14) ? 1 : -1];
+typedef char MdlEffectListDataSize[(sizeof(MdlEffectListData) == 0x10) ? 1 : -1];
+typedef char MdlEffectStateSize[(sizeof(MdlEffectState) == 0x80) ? 1 : -1];
+typedef char MdlEffectFlareEntrySize[(sizeof(MdlEffectFlareEntry) == 0x10) ? 1 : -1];
+
 extern void *mdlEffectCloneHelperInstance(void *opaqueSource);
 extern f32 effMiscRandFloat(EffRandState *state);
 extern void *WindCreateKindEntryAlt(void *source);
@@ -41,14 +47,10 @@ extern void free(void *ptr);
 
 typedef int (*code)();
 extern code DAT_008873ec_abs[];
-extern void mdlEffectListReleaseNodes(u32 *list);
-
 
 extern void mdlEffectStart(u8 *object);
 
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
-
-extern void mdlEffectListReleaseHandles(u32 *list);
 
 extern u32 mdlEffectCreateFromResource(u32 resource);
 
@@ -70,7 +72,7 @@ extern u64 iGpffffb8e8;
 
 extern u8 D_007131E8[];
 /* Defined below in this file; called at line 54, above its definition. */
-extern void mdlEffectListClear(u32 *list);
+
 extern s32 kwlnGetCamera(void);
 extern u8 *func_003e9700(s32 input);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -216,45 +218,44 @@ s32 datEntryEvaluateFlags(s16 item)
 
 /* Allocates an empty effect list and clears its head. */
 // FUN_0047D1A0
-u32 mdlEffectListCreate(void)
+MdlEffectListHead *mdlEffectListCreate(void)
 {
-    u32 list;
+    MdlEffectListHead *list;
 
     chkmemAllocSiteTag(D_007131E8, 0x2D);
-    list = (u32)(*jtbl_008873E8)(4, 0x40000);
-    mdlEffectListClear((u32 *)list);
+    list = (MdlEffectListHead *)(*jtbl_008873E8)(sizeof(MdlEffectListHead), 0x40000);
+    mdlEffectListClear(list);
     return list;
 }
 
 /* Defined below in this file; called at line 61, above its definition. */
-extern u32 *mdlEffectListAppendNode(u32 *list, u32 *sourceNode, u16 matrixIndex);
 
 /* Creates a list and appends a reference to each source node. */
 // FUN_0047D200
-u32 *mdlEffectListCopy(u32 **source)
+MdlEffectListHead *mdlEffectListCopy(MdlEffectListHead *source)
 {
-    u32 *list;
-    u32 *cur;
+    MdlEffectListHead *list;
+    MdlEffectListNode *cur;
 
     chkmemAllocSiteTag(D_007131E8, 0x2D);
-    list = (u32 *)(*jtbl_008873E8)(4, 0x40000);
+    list = (MdlEffectListHead *)(*jtbl_008873E8)(sizeof(MdlEffectListHead), 0x40000);
     mdlEffectListClear(list);
-    cur = (u32 *)*source;
+    cur = source->node;
     if (cur == NULL) {
         return list;
     }
-    while (cur[4] != 0) {
-        cur = (u32 *)cur[4];
+    while (cur->next != 0) {
+        cur = (MdlEffectListNode *)cur->next;
     }
     while (cur != NULL) {
-        mdlEffectListAppendNode(list, cur, ((MdlEffectListNode *)cur)->matrixIndex);
-        cur = (u32 *)cur[3];
+        mdlEffectListAppendNode(list, cur, cur->matrixIndex);
+        cur = (MdlEffectListNode *)cur->previous;
     }
     return list;
 }
 /* Releases every node, then frees the list head. */
 // FUN_0047D2D0
-void mdlEffectListDestroy(u32 *list)
+void mdlEffectListDestroy(MdlEffectListHead *list)
 {
   mdlEffectListReleaseNodes(list);
 
@@ -264,76 +265,76 @@ void mdlEffectListDestroy(u32 *list)
 
 /* Clears a list head to the empty state. */
 // FUN_0047D310
-void mdlEffectListClear(u32 *list)
+void mdlEffectListClear(MdlEffectListHead *list)
 {
-    *list = 0;
+    list->node = NULL;
 }
 
 /* Appends a node that owns a fresh copy of the given data block. */
 // FUN_0047D320
-u32 *mdlEffectListAppendBlock(u32 **list, s32 source, u32 size, u16 matrixIndex, u32 flags)
+struct MdlEffectListNode *mdlEffectListAppendBlock(MdlEffectListHead *list, s32 source, u32 size, u16 matrixIndex, u32 flags)
 {
     u32 base;
     u32 head;
-    u32 *data;
-    u32 *node;
+    MdlEffectListData *data;
+    MdlEffectListNode *node;
 
     chkmemAllocSiteTag(D_007131E8, 0x7F);
-    data = (u32 *)(base = (u32)jtbl_008873E8,
-                   ((void *(*)(u32, u32))*(u32 *)base)(size + 0x10, 0x40000));
-    data[0] = (u32)((u8 *)data + 0x10);
-    data[1] = 0;
-    data[3] = flags;
-    data[2] = 1;
-    memcpy((void *)data[0], (const void *)source, size);
+    data = (MdlEffectListData *)(base = (u32)jtbl_008873E8,
+                   ((void *(*)(u32, u32))*(u32 *)base)(size + sizeof(MdlEffectListData), 0x40000));
+    data->payload = (u32)((u8 *)data + sizeof(MdlEffectListData));
+    data->handle = 0;
+    data->flags = flags;
+    data->references = 1;
+    memcpy((void *)data->payload, (const void *)source, size);
     chkmemAllocSiteTag(D_007131E8, 0x66);
-    node = (u32 *)((void *(*)(u32, u32))*(u32 *)base)(0x14, 0x40000);
-    memset(node, 0, 0x14);
-    node[3] = 0;
-    head = (u32)*list;
+    node = (MdlEffectListNode *)((void *(*)(u32, u32))*(u32 *)base)(sizeof(MdlEffectListNode), 0x40000);
+    memset(node, 0, sizeof(MdlEffectListNode));
+    node->previous = 0;
+    head = (u32)list->node;
     if (head != 0) {
-        ((u32 *)head)[3] = (u32)node;
-        head = (u32)*list;
-        node[4] = head;
+        ((MdlEffectListNode *)head)->previous = (u32)node;
+        head = (u32)list->node;
+        node->next = head;
     } else {
-        node[4] = 0;
+        node->next = 0;
     }
-    *list = node;
-    node[0] = (u32)data;
-    ((MdlEffectListNode *)node)->matrixIndex = matrixIndex;
+    list->node = node;
+    node->data = (u32)data;
+    node->matrixIndex = matrixIndex;
     return node;
 }
 
 /* Appends a node that shares an existing data block and bumps its refcount. */
 // FUN_0047D460
-u32 *mdlEffectListAppendNode(u32 *list, u32 *sourceNode, u16 matrixIndex)
+struct MdlEffectListNode *mdlEffectListAppendNode(MdlEffectListHead *list, struct MdlEffectListNode *sourceNode, u16 matrixIndex)
 {
     u32 head;
-    u32 *data;
-    u32 *node;
+    MdlEffectListData *data;
+    MdlEffectListNode *node;
 
     chkmemAllocSiteTag(D_007131E8, 0x66);
-    node = (u32 *)(*jtbl_008873E8)(0x14, 0x40000);
-    memset(node, 0, 0x14);
-    node[3] = 0;
-    head = *list;
+    node = (MdlEffectListNode *)(*jtbl_008873E8)(sizeof(MdlEffectListNode), 0x40000);
+    memset(node, 0, sizeof(MdlEffectListNode));
+    node->previous = 0;
+    head = (u32)list->node;
     if (head != 0) {
-        ((u32 *)head)[3] = (u32)node;
-        head = *list;
-        node[4] = head;
+        ((MdlEffectListNode *)head)->previous = (u32)node;
+        head = (u32)list->node;
+        node->next = head;
     } else {
-        node[4] = 0;
+        node->next = 0;
     }
-    *list = (u32)node;
-    node[0] = sourceNode[0];
-    ((MdlEffectListNode *)node)->matrixIndex = matrixIndex;
-    data = *(u32 **)sourceNode;
-    data[2] = data[2] + 1;
+    list->node = node;
+    node->data = sourceNode->data;
+    node->matrixIndex = matrixIndex;
+    data = (MdlEffectListData *)sourceNode->data;
+    data->references = data->references + 1;
     return node;
 }
 
 // FUN_0047D540
-void mdlEffectListBuildTransforms(u8 **list, u8 *model)
+void mdlEffectListBuildTransforms(MdlEffectListHead *list, u8 *model)
 {
     extern f32 sqrtf(f32 x);
     f32 in[16];
@@ -356,7 +357,7 @@ void mdlEffectListBuildTransforms(u8 **list, u8 *model)
     f32 wz;
     u8 *node;
 
-    node = *list;
+    node = (u8 *)list->node;
     while (node != NULL) {
         if (((MdlEffectListNode *)node)->handle == 0) {
             break;
@@ -440,12 +441,12 @@ void mdlEffectListBuildTransforms(u8 **list, u8 *model)
 }
 /* Calls func_004b11d0 with each node's payload and the context argument. */
 // FUN_0047D7E0
-void mdlEffectListInvokeEach(s32 context, u8 **list)
+void mdlEffectListInvokeEach(s32 context, MdlEffectListHead *list)
 {
     s32 payload;
     u8 *node;
 
-    node = *list;
+    node = (u8 *)list->node;
     while (node != NULL) {
         payload = ((MdlEffectListNode *)node)->handle;
         if (payload != 0) {
@@ -458,15 +459,15 @@ void mdlEffectListInvokeEach(s32 context, u8 **list)
 
 /* Starts the effect of each node whose data block has flag bit 1 set. */
 // FUN_0047D840
-void mdlEffectListCallFlagged(u32 *list, s32 unusedIndex)
+void mdlEffectListCallFlagged(MdlEffectListHead *list, s32 unusedIndex)
 {
-  int *node;
+  MdlEffectListNode *node;
 
-  for (node = (int *)*list; node != (int *)0x0; node = (int *)node[4]) {
+  for (node = list->node; node != NULL; node = (MdlEffectListNode *)node->next) {
 
-    if ((node[2] != 0) && ((((MdlEffectListData *)*node)->flags & 1) != 0)) {
+    if ((node->handle != 0) && ((((MdlEffectListData *)node->data)->flags & 1) != 0)) {
 
-      mdlEffectStart((u8 *)(node[2]));
+      mdlEffectStart((u8 *)(node->handle));
     }
 
 
@@ -479,33 +480,33 @@ void mdlEffectListCallFlagged(u32 *list, s32 unusedIndex)
 
 /* Applies a colour to each node's payload through mdlEffectSetPackedColor. */
 // FUN_0047D8A0
-void mdlEffectListSetColor(u8 **list, s32 *color)
+void mdlEffectListSetColor(MdlEffectListHead *list, s32 *color)
 {
     s32 payload;
-    u8 *node;
+    MdlEffectListNode *node;
 
-    node = *list;
+    node = list->node;
     while (node != NULL) {
-        payload = ((MdlEffectListNode *)node)->handle;
+        payload = node->handle;
         if (payload != 0) {
             mdlEffectSetPackedColor((void *)payload, color);
         }
-        node = (u8 *)((MdlEffectListNode *)node)->next;
+        node = (MdlEffectListNode *)node->next;
     }
 }
 
 
 /* Averages the three scale components and applies the result as a uniform scale to each node. */
 // FUN_0047D900
-void mdlEffectListSetUniformScale(int *list,float *scale)
+void mdlEffectListSetUniformScale(MdlEffectListHead *list, f32 *scale)
 {
-    int current;
+    MdlEffectListNode *current;
     float average;
 
     average = (scale[0] + scale[1] + scale[2]) / 3.0f;
-    for (current = *list; current != 0; current = ((MdlEffectListNode *)current)->next) {
-        if (((MdlEffectListNode *)current)->handle != 0) {
-            mdlEffectSetUniformScale((u8 *)((MdlEffectListNode *)current)->handle, average);
+    for (current = list->node; current != 0; current = (MdlEffectListNode *)current->next) {
+        if (current->handle != 0) {
+            mdlEffectSetUniformScale((u8 *)current->handle, average);
         }
     }
 }
@@ -513,47 +514,47 @@ void mdlEffectListSetUniformScale(int *list,float *scale)
 
 /* Drops one reference per node, frees blocks whose count reaches zero, and clears the head. */
 // FUN_0047D990
-void mdlEffectListReleaseNodes(u32 *list)
+void mdlEffectListReleaseNodes(MdlEffectListHead *list)
 {
-    int *current;
-    int *next;
+    MdlEffectListNode *current;
+    MdlEffectListNode *next;
 
     mdlEffectListReleaseHandles(list);
-    current = (int*)*list;
+    current = list->node;
     while (current != 0) {
-        next = (int*)current[4];
-        ((MdlEffectListData *)*current)->references = ((MdlEffectListData *)*current)->references - 1;
-        if (((MdlEffectListData *)*current)->references == 0) {
-            ((void (*)())DAT_008873ec_abs[0])(*current);
+        next = (MdlEffectListNode *)current->next;
+        ((MdlEffectListData *)current->data)->references = ((MdlEffectListData *)current->data)->references - 1;
+        if (((MdlEffectListData *)current->data)->references == 0) {
+            ((void (*)())DAT_008873ec_abs[0])(current->data);
         }
         ((void (*)())DAT_008873ec_abs[0])(current);
         current = next;
     }
-    *list = 0;
+    list->node = NULL;
 }
 
 
 /* Releases each node's handle, then acquires a new handle from its payload. */
 // FUN_0047DA30
-void mdlEffectListRefreshHandles(u32 *list)
+void mdlEffectListRefreshHandles(MdlEffectListHead *list)
 {
-    int *current;
+    MdlEffectListNode *current;
     u32 value;
 
-    for (current = (int*)*list; current != 0; current = (int*)current[4]) {
-        if (current[2] != 0) {
-            if (current[2] == ((MdlEffectListData *)*current)->handle) {
-                ((MdlEffectListData *)*current)->handle = 0;
+    for (current = list->node; current != 0; current = (MdlEffectListNode *)current->next) {
+        if (current->handle != 0) {
+            if (current->handle == ((MdlEffectListData *)current->data)->handle) {
+                ((MdlEffectListData *)current->data)->handle = 0;
             }
-            mdlEffectDestroy((u8 *)(current[2]));
+            mdlEffectDestroy((u8 *)(current->handle));
         }
-        if (((u32*)*current)[1] == 0) {
-            value = mdlEffectCreateFromResource(*(u32*)*current);
-            current[2] = value;
-            ((MdlEffectListData *)*current)->handle = value;
+        if (((MdlEffectListData *)current->data)->handle == 0) {
+            value = mdlEffectCreateFromResource(((MdlEffectListData *)current->data)->payload);
+            current->handle = value;
+            ((MdlEffectListData *)current->data)->handle = value;
         } else {
-            value = (u32)mdlEffectClone((u8 *)((u64*)((u32*)*current)[1]));
-            current[2] = value;
+            value = (u32)mdlEffectClone((u8 *)((u64*)((MdlEffectListData *)current->data)->handle));
+            current->handle = value;
         }
     }
 }
@@ -561,23 +562,23 @@ void mdlEffectListRefreshHandles(u32 *list)
 
 /* Releases each node's handle and clears it, also clearing the payload's back-reference when it matches. */
 // FUN_0047DAE0
-void mdlEffectListReleaseHandles(u32 *list)
+void mdlEffectListReleaseHandles(MdlEffectListHead *list)
 {
-  int *node;
+  MdlEffectListNode *node;
 
-  for (node = (int *)*list; node != (int *)0x0; node = (int *)node[4]) {
+  for (node = list->node; node != NULL; node = (MdlEffectListNode *)node->next) {
 
-    if (node[2] != 0) {
+    if (node->handle != 0) {
 
-      if (node[2] == ((MdlEffectListData *)*node)->handle) {
+      if (node->handle == ((MdlEffectListData *)node->data)->handle) {
 
-        ((MdlEffectListData *)*node)->handle = 0;
+        ((MdlEffectListData *)node->data)->handle = 0;
 
       }
 
-      mdlEffectDestroy((u8 *)(node[2]));
+      mdlEffectDestroy((u8 *)(node->handle));
 
-      node[2] = 0;
+      node->handle = 0;
 
     }
 
@@ -590,37 +591,37 @@ void mdlEffectListReleaseHandles(u32 *list)
 
 /* Copies data bytes from input into a new reference-counted block and returns a wrapper that points at it. */
 // FUN_0047DB50
-u32 *mdlEffectListWrapCopy(s32 source, s32 size)
+struct MdlFileAttachment *mdlEffectListWrapCopy(s32 source, s32 size)
 {
-    u32 *node;
-    u32 *wrap;
+    MdlFileSharedResource *node;
+    MdlFileAttachment *wrap;
     u32 base;
 
     chkmemAllocSiteTag(D_007131E8, 0x18A);
-    node = (u32 *)(base = (u32)jtbl_008873E8,
-                   ((void *(*)(u32, u32))*(u32 *)base)(size + 0x10, 0x40000));
-    node[0] = (u32)((u8 *)node + 0x10);
-    node[1] = 1;
-    memcpy((void *)node[0], (void *)source, (u32)size);
+    node = (MdlFileSharedResource *)(base = (u32)jtbl_008873E8,
+                   ((void *(*)(u32, u32))*(u32 *)base)(size + (s32)sizeof(MdlFileSharedResource), 0x40000));
+    node->payload = (u32)((u8 *)node + sizeof(MdlFileSharedResource));
+    node->references = 1;
+    memcpy((void *)node->payload, (void *)source, (u32)size);
     chkmemAllocSiteTag(D_007131E8, 0x17C);
-    wrap = (u32 *)((void *(*)(u32, u32))*(u32 *)base)(8, 0x40000);
-    memset(wrap, 0, 8);
-    wrap[0] = (u32)node;
+    wrap = (MdlFileAttachment *)((void *(*)(u32, u32))*(u32 *)base)(sizeof(MdlFileAttachment), 0x40000);
+    memset(wrap, 0, sizeof(MdlFileAttachment));
+    wrap->resource = (u32)node;
     return wrap;
 }
 /* Makes a new wrapper that shares the payload of *input and bumps its reference count. */
 // FUN_0047DC30
-u32 *mdlEffectListWrapShared(u32 **source)
+struct MdlFileAttachment *mdlEffectListWrapShared(struct MdlFileAttachment *source)
 {
-    u32 *obj;
-    u32 *wrapper;
+    MdlFileSharedResource *obj;
+    MdlFileAttachment *wrapper;
 
     chkmemAllocSiteTag(D_007131E8, 0x17C);
-    wrapper = (u32 *)(*jtbl_008873E8)(8, 0x40000);
-    memset(wrapper, 0, 8);
-    obj = *source;
-    wrapper[0] = (u32)obj;
-    obj[1] = obj[1] + 1;
+    wrapper = (MdlFileAttachment *)(*jtbl_008873E8)(sizeof(MdlFileAttachment), 0x40000);
+    memset(wrapper, 0, sizeof(MdlFileAttachment));
+    obj = (MdlFileSharedResource *)source->resource;
+    wrapper->resource = (u32)obj;
+    obj->references = obj->references + 1;
     return wrapper;
 }
 extern u_long128 mdlEffectStoreQuadA(s32 instance, u32 *quadData);
@@ -633,21 +634,6 @@ extern void mdlEffectAdvanceEmitter(void *object);
 extern void ParticleUpdateScaled(u8 *particle, f32 scale);
 extern char D_00713CE0[];
 
-typedef struct Code48InitialState {
-    f32 vector00[4];
-    f32 vector10[4];
-    u_long128 quad20;
-    u8 unknown30[0x10];
-    f32 vector40[4];
-    f32 vector50[4];
-    f32 scalar60;
-    u32 word64;
-    u32 word68;
-    u32 unknown6c;
-    u32 unknown70;
-    f32 scalar74;
-    u32 unknown78[2];
-} Code48InitialState;
 /* Releases the shared track resource, then frees its playback instance. */
 // FUN_00481EE0
 void mdlEffectReleaseTrackInstance(u8 **instance)
@@ -796,7 +782,7 @@ void mdlEffectReleaseSecondarySource(u8 *instance)
 #pragma opt_propagation off
 u_long128 mdlEffectInitParticleState(u8 *instance)
 {
-    Code48InitialState *state = (Code48InitialState *)(void *)instance;
+    MdlEffectState *state = (MdlEffectState *)(void *)instance;
     const u_long128 *quadSource;
     u_long128 quad;
 
@@ -804,15 +790,15 @@ u_long128 mdlEffectInitParticleState(u8 *instance)
     __asm__ volatile("sqc2 vf0, 0(%0)" : : "r"(state) : "memory");
     __asm__ volatile("sqc2 vf0, 16(%0)" : : "r"(state) : "memory");
     __asm__ volatile("sqc2 vf0, 64(%0)" : : "r"(state) : "memory");
-    state->vector40[1] = 5.0f;
+    ((f32 *)state->offset)[1] = 5.0f;
     __asm__ volatile("sqc2 vf0, 80(%0)" : : "r"(state) : "memory");
     quadSource = (const u_long128 *)(const void *)D_00713CE0;
     quad = *quadSource;
-    state->quad20 = quad;
-    state->scalar60 = 1.0f;
-    state->scalar74 = 1.0f;
-    state->word64 = 0xFFFFFFFF;
-    state->word68 = 0x80;
+    *(u_long128 *)state->scaleVector = quad;
+    state->scale = 1.0f;
+    state->multiplier = 1.0f;
+    state->packedColor.value = 0xFFFFFFFF;
+    state->flags.value = 0x80;
     return quad;
 }
 #pragma pop
@@ -1962,7 +1948,7 @@ void mdlEffectRandomizeEntryDelays(u8 *instance) {
     while (entryIndex < entryCount) {
         ((MdlEffectDelayedEntry *)entry)->age = -1 - (effMiscRand(0) & 3);
         entryIndex += 1;
-        entry += 0x10;
+        entry += sizeof(MdlEffectDelayedEntry);
     }
 }
 
@@ -2674,7 +2660,7 @@ void mdlEffectRenderFlares(u8 *instance)
         vtxCur = (u8 *)((RpMorphTarget *)vtxCur)->vertices;
         vtxBase = vtxCur;
         auxCur = (u32 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, listBase, MdlEffectRenderModel, atomic))->geometry)->texCoords[0];
-        entry = D_007141B0 + (s32)((MdlEffectFlareInstance *)instance)->variant * 0xD0;
+        entry = D_007141B0 + (s32)((MdlEffectFlareInstance *)instance)->variant * (s32)(13 * sizeof(MdlEffectFlareEntry));
         outer = 0;
         while (outer < 13) {
             if ((((MdlEffectFlareEntry *)entry)->packedColor & 0xFF000000) == 0) {
@@ -2863,7 +2849,7 @@ void mdlEffectRenderFlares(u8 *instance)
                 auxCur += 0x20;
             }
             outer++;
-            entry += 0x10;
+            entry += sizeof(MdlEffectFlareEntry);
         }
     }
     {

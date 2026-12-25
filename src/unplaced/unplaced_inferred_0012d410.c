@@ -652,8 +652,8 @@ void radarStepSlotAnimB(u8 *menu)
         radarAnimateValue(slotCursor + 0x1878, radarMenu->scatterFrame, 0);
     }
     for (gridIndex = 0; gridIndex < 0x54; gridIndex++) {
-        slotCursor = menu + (gridIndex * 0x14);
-        datCommunityEntryStep(slotCursor + 0xC48);
+        slotCursor = menu + (gridIndex * (s32)sizeof(RadarGridEntry));
+        datCommunityEntryStep(slotCursor + MEMBER_OFFSET(RadarMenu, grid));
     }
 }
 #pragma pop

@@ -30,6 +30,6 @@ typedef struct MdlEffectRecordConstructor {
 
 
 /* Existing callers supply these inputs; unused inputs are retained explicitly. */
-void mdlEffectListCallFlagged(u32 *list, s32 unusedIndex);
+#include "mdl_effect_list_api.h"
 
 #endif

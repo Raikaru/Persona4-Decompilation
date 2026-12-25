@@ -1,3 +1,4 @@
+#include "camp_bar_target_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "fr_font_ex_text_api.h"
 #include "eff_screen_color_api.h"
@@ -99,13 +100,7 @@ typedef struct {
     s32 endFrame;
 } CmpConfigLayout;
 
-typedef struct {
-    s16 targetHeight;
-    s16 height;
-    s16 unk04;
-    s16 filled;
-    s16 unk08;
-} CmpConfigGraphEntry;
+typedef RadarBarTarget CmpConfigGraphEntry;
 
 typedef struct {
     u8 opacity;
@@ -518,14 +513,14 @@ void cmpConfigDraw(u8 *work) {
                 pos.x = graphX + (f32)(index * 45);
                 cellIndex = 0;
                 /* Live graph counters may change during sprite callbacks. */
-                graphEntry = work + index * 10;
-                for (; cellIndex < ((CmpConfigWork *)graphEntry)->graph[0].height; cellIndex++) {
-                    if (cellIndex == ((CmpConfigWork *)graphEntry)->graph[0].height - 1) {
+                graphEntry = work + index * (s32)sizeof(RadarBarTarget);
+                for (; cellIndex < ((CmpConfigWork *)graphEntry)->graph[0].bound; cellIndex++) {
+                    if (cellIndex == ((CmpConfigWork *)graphEntry)->graph[0].bound - 1) {
                         color.rgba.red = 0xFF;
                         color.rgba.green = 0xFF;
                         color.rgba.blue = 0xA4;
                         color.rgba.alpha = (u8)topAlpha;
-                    } else if (cellIndex < ((CmpConfigWork *)graphEntry)->graph[0].filled) {
+                    } else if (cellIndex < ((CmpConfigWork *)graphEntry)->graph[0].current) {
                         color.rgba.red = 0xFE;
                         color.rgba.green = 0xFF;
                         color.rgba.blue = 0x56;
@@ -707,9 +702,9 @@ void cmpConfigAnimateGraph(u8 *work)
         if (topHeight > 1) score = topHeight;
         bottomHeight = (s16)(8 - bottomDistance * 2);
         if (score < bottomHeight) score = bottomHeight;
-        barBase = work + i * 0xA;
-        ((CmpConfigWork *)barBase)->graph[0].targetHeight = (s16)score;
-        datSmoothTargetStep(barBase + 0x3D8);
+        barBase = work + i * (s32)sizeof(RadarBarTarget);
+        ((CmpConfigWork *)barBase)->graph[0].target = (s16)score;
+        datSmoothTargetStep(barBase + MEMBER_OFFSET(CmpConfigWork, graph));
         i++;
     }
 }

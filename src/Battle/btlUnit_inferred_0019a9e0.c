@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "mdl_layer_time_api.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -99,8 +100,9 @@ void btlUnitHoldPendingModelFrame(void *workData)
 
 /* Set layer zero to the packet frame when the unit owns a model. */
 // FUN_0019AA00
-s32 btlUnitModelFramePacketUpdate(u8 *packetWork)
+u32 btlUnitModelFramePacketUpdate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     s16 frame;
     u8 *unit;
 

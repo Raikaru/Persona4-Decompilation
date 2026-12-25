@@ -1,3 +1,4 @@
+#include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_entry_draw_api.h"
 #include "nline_draw_set_api.h"
@@ -82,18 +83,6 @@ typedef char CmpEquipLayoutRowSize[sizeof(CmpEquipLayoutRow) == 0x1C ? 1 : -1];
 typedef char CmpEquipListEntrySize[sizeof(CmpEquipListEntry) == 4 ? 1 : -1];
 /* sdkSpriteNewNode allocates this 0x2C-byte sample; the rotating menu decoration overrides its
  * signed pivot coordinates. */
-typedef struct SdkSpriteSample {
-    u32 packAddress, recordIndex;
-    f32 x, y;
-    u8 alphaSubtract, fade;
-    u8 pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    u16 scaleX, scaleY;
-    f32 depth;
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 /* measured: both initializers hoist the conversion constants and table bases out of their loops. */
 #pragma push
 #pragma opt_loop_invariants on

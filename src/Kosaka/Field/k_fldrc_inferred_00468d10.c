@@ -1,3 +1,4 @@
+#include "field_loader_io_api.h"
 #include "field_task_word_api.h"
 #include "h_fade_internal.h"
 #include "prim_queue_alloc_api.h"
@@ -74,7 +75,6 @@ extern s32 D_00724BF8;
 extern u32 D_00724BFC;
 extern u8 *D_00724C00;
 extern u8 *D_00724C04;
-extern u8 *H_Calloc(s32 count, s32 size);
 extern s32 mwPlayerUpdate(u8 *owner);
 extern void mwPlayerTaskDestroy(u8 *task);
 extern u32 iGpffffbb14;
@@ -344,7 +344,6 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
 
     extern void chkmemSetLock(s32 locked);
     extern u8 kwlnTaskDestroyWithHierarchyByName(const char *name);
-    extern void H_Cdvd_StartPlayback(void *handle, void *path, s32 synchronous);
     extern s32 kwlnGetCamera(void);
 
     extern s32 mwPlyCalcWorkCprmSfd(MWSFD_CRPRM *cprm);
@@ -495,9 +494,9 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
             mwPlySetFrmSync(playerHandle, 0);
             work->player = (void *)(playerHandle);
             if (work->usesLoopPlayer != 0) {
-                H_Cdvd_StartPlayback((void *)playerHandle, ((u8 * *)D_00712C54)[(work->movieIndex) * (0x28 / sizeof(u8 *))], 1);
+                H_Cdvd_StartPlayback((void *)playerHandle, (const char *)((u8 * *)D_00712C54)[(work->movieIndex) * (0x28 / sizeof(u8 *))], 1);
             } else {
-                H_Cdvd_StartPlayback((void *)playerHandle, ((u8 * *)D_00712C54)[(work->movieIndex) * (0x28 / sizeof(u8 *))], 0);
+                H_Cdvd_StartPlayback((void *)playerHandle, (const char *)((u8 * *)D_00712C54)[(work->movieIndex) * (0x28 / sizeof(u8 *))], 0);
             }
             chkmemSetLock(1);
             rasterKind = (((MovieDefinition *)D_00712C50)[work->movieIndex].rasterKind);

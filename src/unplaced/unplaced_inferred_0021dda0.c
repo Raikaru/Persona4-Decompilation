@@ -1,3 +1,4 @@
+#include "dat_persona_progress_api.h"
 #include "kwln_task_query_internal.h"
 
 #include "datCalc_unit_internal.h"
@@ -18,7 +19,6 @@ typedef struct BtlXpEncounterRecord {
     s32 flags;
     u8 pad04[0x14];
 } BtlXpEncounterRecord;
-typedef struct PersonaWork PersonaWork;
 
 extern void memset(void *destination, s32 value, u32 size);
 extern u8 *iGpffffb414; /* encounter flags: 0x18-byte rows */
@@ -37,7 +37,6 @@ extern void chkmemAllocSiteTag(const void *, s32);
 extern u8 D_006290E0[];
 extern void btlShuffleDrawSweep(s32, s32 *);
 extern void btlShuffleDestroyOverlayWork(u8 *unusedTask);
-extern s32 datPersonaCanLevelUp(PersonaWork *);
 extern void datPersonaApplyLevelUp(u8 *, u8 *);
 extern s32 btlShuffleTickFrame(u8 *sdkTaskBytes);
 extern void btlXpPrepareAwards(u8 *, u8 *);
@@ -375,7 +374,7 @@ void btlXpAddRosterExp(u8 *awards)
         if (value != 0) {
             persona = (u8 *)datPersonaRosterSlot((s16)i);
             datPersonaAddExp((DatPersonaRecord *)persona, value);
-            if (datPersonaCanLevelUp((PersonaWork *)persona) != 0) {
+            if (datPersonaCanLevelUp((struct DatPersonaRecord *)persona) != 0) {
                 datPersonaApplyLevelUp(persona, awards + (i * 0x88) + 0x38);
             }
         }
@@ -397,7 +396,7 @@ void btlXpAddPartyExp(s32 awardsAddress)
         if (experience != 0) {
             persona = (s32)datPersonaGetRecord(((BtlXpAwards *)awardsAddress)->partyIds[partyIndex]);
             datPersonaAddExp((DatPersonaRecord *)persona, experience);
-            if (datPersonaCanLevelUp((PersonaWork *)persona) != 0) {
+            if (datPersonaCanLevelUp((struct DatPersonaRecord *)persona) != 0) {
                 datPersonaApplyLevelUp((u8 *)persona,
                               (u8 *)awardsAddress + (partyIndex * 0x88) + 0x6B4);
             }

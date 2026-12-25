@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "model_battle_internal.h"
 #include "btl_effect_internal.h"
@@ -156,7 +157,9 @@ void btlUnitResourceLoadPacketInit(void *workData) {
 /* The initialized word distinguishes starting a callback from waiting on its motion record. */
 /* Start a deferred model callback, then wait for its resource record to finish. */
 // FUN_0019BF80
-s32 btlUnitResourceLoadPacketUpdate(u8 *packetWork) {
+u32 btlUnitResourceLoadPacketUpdate(void *workData)
+{
+    u8 *packetWork = (u8 *)workData;
     BtlUnitResourceLoadPacket *typedPacketWork = (BtlUnitResourceLoadPacket *)packetWork;
     u8 *unit;
     u8 *model;

@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_status_internal.h"
@@ -1104,8 +1105,9 @@ s32 btlActionIsPendingBit(s32 context) {
 
 /* Cache target callback dispatch and optionally wait until its message playback has finished. */
 // FUN_001F5ED0
-s32 btlActionCachedDispatch(u8 *context)
+u32 btlActionCachedDispatch(void *workData)
 {
+    u8 *context = (u8 *)workData;
     s32 result;
     u8 *global;
 

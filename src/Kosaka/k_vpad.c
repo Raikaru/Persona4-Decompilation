@@ -1,3 +1,5 @@
+#include "af_pack_owner_internal.h"
+#include "field_scene_creation_api.h"
 #include "effect_after_queue_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
@@ -78,7 +80,6 @@ extern s32 AfPackIsActive(RuntimeListNode* node);
 
 
 /* Matches P3FES func_001eda90. */
-extern void AfPackReleaseByOwner(void* owner);
 
 
 
@@ -422,7 +423,7 @@ void Vpad_Activate(RuntimeWork* work)
     if (AfPackIsActive((RuntimeListNode*)work) != 0)
     {
         work->flags |= 8;
-        AfPackReleaseByOwner((void*)((VpadConfig*)(uintptr_t)work->requestFlags)->model);
+        AfPackReleaseByOwner((s32)((VpadConfig*)(uintptr_t)work->requestFlags)->model);
     }
 }
 

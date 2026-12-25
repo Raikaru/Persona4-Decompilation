@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "member_access.h"
 #include "model_battle_internal.h"
 #include "btl_voice_internal.h"
@@ -96,8 +97,9 @@ extern s32 btlSoundPickRandomPartnerVoice(u8 *action);
 /* Run the voice selector once, wait for channel 3, and bracket the unit/model talk flags; model
  * motion flag 0x20 gates talk animation. */
 // FUN_001F9800
-s32 btlVoicePacketUpdate(u8 *packetData)
+u32 btlVoicePacketUpdate(void *workData)
 {
+    u8 *packetData = (u8 *)workData;
     s32 voiceId;
     u8 *action;
     u8 *finishingUnit;

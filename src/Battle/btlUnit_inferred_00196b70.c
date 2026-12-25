@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_clear_rotate_internal.h"
 #include "btl_unit_clear_move_internal.h"
 #include "byte_address_internal.h"
@@ -138,8 +139,9 @@ add_base_00196bd0:
 }
 
 // FUN_00196CE0
-void btlUnitHoldPendingMove(u8 *packetWork)
+void btlUnitHoldPendingMove(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -348,8 +350,9 @@ done:
 }
 
 // FUN_001973D0
-void btlUnitReleasePendingMove(u8 *packetWork)
+void btlUnitReleasePendingMove(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

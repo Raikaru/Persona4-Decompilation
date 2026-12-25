@@ -1,3 +1,4 @@
+#include "dat_persona_base_record.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit datPersona.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -41,12 +42,6 @@ typedef struct DatRosterId {
     u16 id;
     u8 pad02[0x2E];
 } DatRosterId;
-/* The 14-byte persona metadata row stores its starting level at byte three. */
-typedef struct DatPersonaLevelRow {
-    u8 pad00[3];
-    u8 baseLevel;
-    u8 pad04[0xA];
-} DatPersonaLevelRow;
 extern u8 D_00796E50[];
 
 
@@ -214,7 +209,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
         baseRecord = iGpffffb3d4;
         recordAddress = id * 0xE;
         recordAddress += (u32)baseRecord;
-        baseLevel = ((u8 *)recordAddress)[3];
+        baseLevel = ((DatPersonaBaseRow *)recordAddress)->level;
         lowerLevel = persona->level - baseLevel;
         remainingLevels = 0x63 - persona->level;
     }
@@ -1425,7 +1420,7 @@ void datPersonaPreviewLevelUp(u8 *persona, u8 *delta, s32 addedExp)
         pid = (u16)MEMBER(s16, persona, DatPersonaRecord, id);
         entry = (u8 *)iGpffffb3dc + pid * 0x46 + 6;
         limit = 16;
-        oldLevel = persona[4] - (iGpffffb3d4[(u32)(u16)pid * sizeof(DatPersonaLevelRow) + MEMBER_OFFSET(DatPersonaLevelRow, baseLevel)]);
+        oldLevel = persona[4] - (iGpffffb3d4[(u32)(u16)pid * sizeof(DatPersonaBaseRow) + MEMBER_OFFSET(DatPersonaBaseRow, level)]);
     }
     newLevel = oldLevel + delta[0];
     first = 0;
@@ -1571,7 +1566,7 @@ u32 datPersonaGetExpForLevel(void *persona, u16 level)
             }
             levelF = (f32)level;
             baseOffset = (s32)work->id * 0xE;
-            baseLevelF = (f32)(u32)iGpffffb3d4[baseOffset + 3];
+            baseLevelF = (f32)(u32)iGpffffb3d4[baseOffset + MEMBER_OFFSET(DatPersonaBaseRow, level)];
             prod = fGpffff8150 * levelF;
             result = (s32)((0.0f + 10.0f) +
                            ((fGpffff820c + 0.0f - fGpffff8208 * baseLevelF) *
@@ -1679,12 +1674,12 @@ void datPersonaInitRecord(u8 *persona, u16 personaId)
 
         entry = iGpffffb3d4 + offset;
         ((DatPersonaRecord *)persona)->id = (u16)personaId;
-        ((DatPersonaRecord *)persona)->level = entry[3];
-        ((DatPersonaRecord *)persona)->unknown05 = entry[9];
-        ((DatPersonaRecord *)persona)->exp = datPersonaGetExpForLevel(persona, entry[3]);
+        ((DatPersonaRecord *)persona)->level = ((DatPersonaBaseRow *)entry)->level;
+        ((DatPersonaRecord *)persona)->unknown05 = ((DatPersonaBaseRow *)entry)->unknown09;
+        ((DatPersonaRecord *)persona)->exp = datPersonaGetExpForLevel(persona, ((DatPersonaBaseRow *)entry)->level);
     }
     ((DatPersonaRecord *)persona)->unknown2C = 0;
-    memcpy(persona + 0x1C, iGpffffb3d4 + offset + 4, 5);
+    memcpy(((DatPersonaRecord *)persona)->stats, ((DatPersonaBaseRow *)(iGpffffb3d4 + offset))->stats, sizeof(((DatPersonaRecord *)persona)->stats));
     memset(persona + 0x21, 0, 5);
     memset(persona + 0x26, 0, 5);
     memset(persona + 0xC, 0, 0x10);

@@ -1735,7 +1735,7 @@ void datCommunityMenuInit(u8 *menuWork)
         j++;
     }
     for (k = 0; k < 0x6C; k++) {
-        entryCursor = menuWork + k * 0x14;
+        entryCursor = menuWork + k * (s32)sizeof(CampGridEntry);
         ((CampGridEntry *)(entryCursor + 0x960))->column = k % 9;
         ((CampGridEntry *)(entryCursor + 0x960))->columns = 9;
         ((CampGridEntry *)(entryCursor + 0x960))->row = k / 9;
@@ -2184,7 +2184,7 @@ void datCommunityListDraw(u8 *work) {
         gridQuantized = (u8)gridBaseOpacityProduct;
         gridOpacity = gridQuantized & 0xFF;
         for (cellIndex = 0; cellIndex < 0x6C; cellIndex++) {
-            gridCell = (u8 *)(work + (cellIndex * 0x14));
+            gridCell = (u8 *)(work + (cellIndex * (s32)sizeof(CampGridEntry)));
             if (((CampGridEntry *)((u8 *)(gridCell) + (0x960)))->id >= 0) {
                 cellX = (position.x + (f32) ((((CampGridEntry *)(gridCell + 0x960))->columns - ((CampGridEntry *)(gridCell + 0x960))->column) * 0x2C));
                 cellY = (position.y + (f32) ((((CampGridEntry *)(gridCell + 0x960))->rows - ((CampGridEntry *)(gridCell + 0x960))->row) * 0x25));
@@ -2457,7 +2457,7 @@ void datCommunityEntriesStep(u8 *menuWork) {
     s32 i;
 
     for (i = 0; i < 0x6C; i++) {
-        datCommunityEntryStep(menuWork + i * 0x14 + 0x960);
+        datCommunityEntryStep(menuWork + i * (s32)sizeof(CampGridEntry) + 0x960);
     }
 }
 #pragma pop

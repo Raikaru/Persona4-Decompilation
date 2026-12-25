@@ -1,3 +1,5 @@
+#include "cmm_profile_records.h"
+#include "dat_persona_base_record.h"
 #include "evt_task_ensure_api.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_sprite_release_api.h"
@@ -199,22 +201,7 @@ typedef struct cmmMsgState
     s32 counter; // 0x1C, frames since the last send
 } cmmMsgState;
 
-typedef struct CmmWeatherRow { s8 weight[6]; } CmmWeatherRow;
-typedef struct CmmMonthAttribute {
-    u16 first;
-    u16 second;
-    s32 third;
-    s32 fourth;
-} CmmMonthAttribute;
-typedef struct CmmMonthProfile {
-    CmmWeatherRow weather[4];
-    CmmMonthAttribute attributes[4];
-} CmmMonthProfile;
 
-/* The fishing provider establishes a separate 14-byte record stride. */
-typedef struct CmmFishingRecord {
-    s16 base, span, biteFrames, effect, targetProgress, decayFrames, roundFrames;
-} CmmFishingRecord;
 /* The entry task allocates 0x24 bytes; round and aim reuse its timers. */
 typedef struct CmmFishingWork {
     u32 flags;
@@ -225,11 +212,6 @@ typedef struct CmmFishingWork {
     s16 directionDelay, direction, promptFrame, promptDelay;
 } CmmFishingWork;
 typedef char CmmFishingWorkSize[sizeof(CmmFishingWork) == 0x24 ? 1 : -1];
-typedef struct CmmPersonaCandidateRecord {
-    u16 flags;
-    u8 unk02, level;
-    u8 pad04[10];
-} CmmPersonaCandidateRecord;
 
 
 // Message stream start: selects stream entry 'b' for script id 'a' and copies it into the message state.
@@ -423,8 +405,8 @@ s32 cmmPersonaInfoLookupShow(void)
     entry = cmmArcanaCandidateAt(entry & 0xFFFF, datCalcGetLevelById(1), candidateIndex);
     if (entry != 0) {
         u8 *base = iGpffffb3d4;
-        s32 off = entry * 14;
-        itfMesWindowFormatValue(mesMgr, 0, ((CmmPersonaCandidateRecord *)((u32)off + (u32)base))->level, 0);
+        s32 off = entry * (s32)sizeof(DatPersonaBaseRow);
+        itfMesWindowFormatValue(mesMgr, 0, ((DatPersonaBaseRow *)((u32)off + (u32)base))->level, 0);
         itfMesWindowSetString(mesMgr, 1, datPersonaGetRow(entry & 0xFFFF));
         for (i = 0; i < 3; i++) {
             itfMesWindowSetString(mesMgr, i + 2, &iGpffffa62c);
@@ -463,8 +445,8 @@ s32 cmmPersonaInfoShow(void)
     }
     if (entry != 0) {
         u8 *base = iGpffffb3d4;
-        s32 off = entry * 14;
-        itfMesWindowFormatValue(mesMgr, 0, ((CmmPersonaCandidateRecord *)((u32)off + (u32)base))->level, 0);
+        s32 off = entry * (s32)sizeof(DatPersonaBaseRow);
+        itfMesWindowFormatValue(mesMgr, 0, ((DatPersonaBaseRow *)((u32)off + (u32)base))->level, 0);
         itfMesWindowSetString(mesMgr, 1, datPersonaGetRow(entry & 0xFFFF));
         for (i = 0; i < 3; i++) {
             itfMesWindowSetString(mesMgr, i + 2, &iGpffffa62c);
@@ -2439,22 +2421,22 @@ s32 cmmScriptReadMonthProfile(void)
     }
     switch (field) {
     case 0: {
-        s32 idx = row * 12;
+        s32 idx = row * (s32)sizeof(CmmMonthAttribute);
         scrSetReturnInt(((CmmMonthProfile *)(idx + (s32)table))->attributes[0].first);
         break;
     }
     case 1: {
-        s32 idx = row * 12;
+        s32 idx = row * (s32)sizeof(CmmMonthAttribute);
         scrSetReturnInt(((CmmMonthProfile *)(idx + (s32)table))->attributes[0].second);
         break;
     }
     case 2: {
-        s32 idx = row * 12;
+        s32 idx = row * (s32)sizeof(CmmMonthAttribute);
         scrSetReturnInt(((CmmMonthProfile *)(idx + (s32)table))->attributes[0].third);
         break;
     }
     case 3: {
-        s32 idx = row * 12;
+        s32 idx = row * (s32)sizeof(CmmMonthAttribute);
         scrSetReturnInt(((CmmMonthProfile *)(idx + (s32)table))->attributes[0].fourth);
         break;
     }

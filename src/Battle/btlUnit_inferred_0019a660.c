@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "operand_order_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -100,8 +101,9 @@ void btlUnitHoldPendingEnemyDodge(void *workData)
 
 /* Integrate outward and return phases of a bounded dodge displacement, then clear the offset. */
 // FUN_0019A680
-s32 btlUnitEnemyDodgePacketUpdate(u8 *packetWork)
+u32 btlUnitEnemyDodgePacketUpdate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     BtlUnitDodgePacket *typedPacketWork = (BtlUnitDodgePacket *)packetWork;
     RwV3d direction;
     f32 progress;

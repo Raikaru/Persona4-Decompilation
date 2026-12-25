@@ -1,3 +1,4 @@
+#include "dat_persona_base_record.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit fclCombineMisc.c (from __FILE__ assert strings). */
 
@@ -8,15 +9,6 @@
 #include "member_access.h"
 #include "datUnit_internal.h"
 
-/* The fusion scan advances by 14 bytes and reads these base-table members. */
-typedef struct FclFusionBaseEntry {
-    u16 flags;
-    u8 arcana;
-    u8 level;
-    u8 pad04[6];
-    u16 inheritance;
-    u8 pad0c[2];
-} FclFusionBaseEntry;
 typedef struct FclFusionGate {
     s32 flag;
     s16 persona;
@@ -137,7 +129,7 @@ u8 fclFuseTripleArcana(u8 *firstPersona, u8 *secondPersona, u8 *thirdPersona)
         leftLevel = ((DatPersonaRecord *)left)->level;
         if (leftLevel < rightLevel ||
             (leftLevel == rightLevel &&
-             *((u8 *)((u32)base + ((DatPersonaRecord *)left)->id * 14) + 2) > *((u8 *)((u32)base + ((DatPersonaRecord *)right)->id * 14) + 2))) {
+             ((DatPersonaBaseRow *)base)[((DatPersonaRecord *)left)->id].arcana > ((DatPersonaBaseRow *)base)[((DatPersonaRecord *)right)->id].arcana)) {
             pair = pairs[pairIndex];
             leftSlot = &personas[pair[0]];
             personas[3] = left;
@@ -225,7 +217,7 @@ flag_done:
                     if (*skill != 0 && datPersonaFindSkillSlot((u8 *)output, *skill) == -1 &&
                         datPersonaAddSkill((u8 *)output, *skill) == 0) break;
                 }
-                return iGpffffb3d4[output[1] * 14 + 2];
+                return iGpffffb3d4[output[1] * (s32)sizeof(DatPersonaBaseRow) + MEMBER_OFFSET(DatPersonaBaseRow, arcana)];
             }
         }
         entry += 16;
@@ -465,7 +457,7 @@ static inline s32 fclSkillWeight(u16 *persona, s32 id)
     if (arcana == -1) {
         arcana = 0x12;
     }
-    base = D_00641C40[((FclFusionBaseEntry *)(iGpffffb3d4 + persona[1] * 0xE))->inheritance][arcana];
+    base = D_00641C40[((DatPersonaBaseRow *)(iGpffffb3d4 + persona[1] * 0xE))->inheritance][arcana];
     rate = D_00641E60[id];
     if (rate == 0) {
         return 0;
@@ -606,8 +598,8 @@ s32 fclFuseLowestCandidateAtLeast(u32 arcana, s32 minimumLevel, u16 *excluded) {
         candidate = iGpffffb3d4;
         candidateOffset = (u16)candidateIndex * 0xE;
         candidate += candidateOffset;
-        if ((s64)requestedArcana == ((FclFusionBaseEntry *)candidate)->arcana) {
-            candidateFlags = ((FclFusionBaseEntry *)candidate)->flags;
+        if ((s64)requestedArcana == ((DatPersonaBaseRow *)candidate)->arcana) {
+            candidateFlags = ((DatPersonaBaseRow *)candidate)->flags;
             if (candidateFlags & 1) {
                 candidateAllowed = 0;
             } else if (candidateFlags & 2) {
@@ -644,12 +636,12 @@ block_16:
                     highestId = highest & 0xFFFF;
                     if ((highestId == 0) ||
                         ((tableAddress = (s32)iGpffffb3d4,
-                          (s32)((FclFusionBaseEntry *)tableAddress)[highestId].level <
-                          (s32)((FclFusionBaseEntry *)(tableAddress + candidateOffset))->level) != 0)) {
+                          (s32)((DatPersonaBaseRow *)tableAddress)[highestId].level <
+                          (s32)((DatPersonaBaseRow *)(tableAddress + candidateOffset))->level) != 0)) {
                         candidateId = candidateId ^ 0;
                         highest = (u32)(u16)candidateIndex;
                     }
-                    candidateLevel = ((FclFusionBaseEntry *)(iGpffffb3d4 + candidateOffset))->level;
+                    candidateLevel = ((DatPersonaBaseRow *)(iGpffffb3d4 + candidateOffset))->level;
                     if ((s32)candidateLevel >= levelThreshold) {
                         excludedIndex = 0;
                         goto loop_28_cond;
@@ -670,7 +662,7 @@ loop_28_done:
                               (selectedId == 0)) ||
                              ((tableAddress = (s32)DAT_007644c4,
                                (s32)candidateLevel <
-                               (s32)((FclFusionBaseEntry *)tableAddress)[selectedId].level) != 0))) {
+                               (s32)((DatPersonaBaseRow *)tableAddress)[selectedId].level) != 0))) {
                             candidateId = candidateId ^ 0;
                             selected = (u32)(u16)candidateIndex;
                         }
@@ -687,7 +679,7 @@ loop_28_done:
         fallbackId = highest & 0xFFFF;
         candidate = (u8 *)(fallbackId * 0xE);
         candidate += tableAddress;
-        if ((s32)((FclFusionBaseEntry *)candidate)->level < levelThreshold) {
+        if ((s32)((DatPersonaBaseRow *)candidate)->level < levelThreshold) {
             selected = fallbackId;
         }
     }
@@ -735,8 +727,8 @@ s32 fclFuseLowestCandidateAtMost(u32 arcana, s32 maximumLevel, u16 *excluded) {
         candidate = iGpffffb3d4;
         candidateOffset = (u16)candidateIndex * 0xE;
         candidate += candidateOffset;
-        if ((s64)requestedArcana == ((FclFusionBaseEntry *)candidate)->arcana) {
-            candidateFlags = ((FclFusionBaseEntry *)candidate)->flags;
+        if ((s64)requestedArcana == ((DatPersonaBaseRow *)candidate)->arcana) {
+            candidateFlags = ((DatPersonaBaseRow *)candidate)->flags;
             if (candidateFlags & 1) {
                 candidateAllowed = 0;
             } else if (candidateFlags & 2) {
@@ -773,12 +765,12 @@ block_16:
                     highestId = highest & 0xFFFF;
                     if ((highestId == 0) ||
                         ((tableAddress = (s32)iGpffffb3d4,
-                          (s32)((FclFusionBaseEntry *)tableAddress)[highestId].level <
-                          (s32)((FclFusionBaseEntry *)(tableAddress + candidateOffset))->level) != 0)) {
+                          (s32)((DatPersonaBaseRow *)tableAddress)[highestId].level <
+                          (s32)((DatPersonaBaseRow *)(tableAddress + candidateOffset))->level) != 0)) {
                         candidateId = candidateId ^ 0;
                         highest = (u32)(u16)candidateIndex;
                     }
-                    candidateLevel = ((FclFusionBaseEntry *)(iGpffffb3d4 + candidateOffset))->level;
+                    candidateLevel = ((DatPersonaBaseRow *)(iGpffffb3d4 + candidateOffset))->level;
                     if ((s32)candidateLevel > levelThreshold) {
                         continue;
                     }
@@ -800,7 +792,7 @@ loop_28_done:
                         ((selectedId = selected & 0xFFFF,
                           (selectedId == 0)) ||
                          ((tableAddress = (s32)DAT_007644c4,
-                           (s32)((FclFusionBaseEntry *)tableAddress)
+                           (s32)((DatPersonaBaseRow *)tableAddress)
                                         [selectedId].level <
                            (s32)candidateLevel)))) {
                         candidateId = candidateId ^ 0;
@@ -818,7 +810,7 @@ loop_28_done:
         fallbackId = highest & 0xFFFF;
         candidate = (u8 *)(fallbackId * 0xE);
         candidate += tableAddress;
-        if ((s32)((FclFusionBaseEntry *)candidate)->level < levelThreshold) {
+        if ((s32)((DatPersonaBaseRow *)candidate)->level < levelThreshold) {
             selected = fallbackId;
         }
     }

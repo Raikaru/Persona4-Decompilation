@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -99,8 +100,9 @@ void btlUnitHoldPendingResNullified(void *workData)
 
 /* Alternate a decaying displacement along the rotated direction, clearing it once it settles. */
 // FUN_0019A150
-s32 btlUnitResNullifiedPacketUpdate(u8 *packetWork)
+u32 btlUnitResNullifiedPacketUpdate(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     BtlUnitResNullifiedPacket *typedPacketWork = (BtlUnitResNullifiedPacket *)packetWork;
     RwV3d direction;
     f32 amplitude;

@@ -1,3 +1,4 @@
+#include "mdl_effect_list_api.h"
 #include "mdl_layer_key_query_api.h"
 #include "k_clump_lighting_api.h"
 #include "mdl_look_controller_api.h"
@@ -402,12 +403,12 @@ typedef struct MdlCloneAttachmentTable {
     } count;
     RwRGBA color;                  /* 0x04 */
     RwV3d scale;                   /* 0x08 */
-    void** primary;                 /* 0x14 */
-    void* primaryDraw;             /* 0x18 */
-    void* nextPrimary;             /* 0x1c */
-    void** secondary;               /* 0x20 */
-    void* secondaryDraw;           /* 0x24 */
-    void* nextSecondary;           /* 0x28 */
+    MdlEffectListHead **primary;                 /* 0x14 */
+    MdlEffectListHead *primaryDraw;             /* 0x18 */
+    MdlEffectListHead *nextPrimary;             /* 0x1c */
+    struct MdlFileAttachment **secondary;               /* 0x20 */
+    struct MdlFileAttachment *secondaryDraw;           /* 0x24 */
+    struct MdlFileAttachment *nextSecondary;           /* 0x28 */
     u32 pendingSecondary;          /* 0x2c */
     u16 delay;                     /* 0x30 */
     u16 unknown32;                 /* 0x32 */
@@ -602,7 +603,7 @@ typedef struct Model
     f32 maxAngle;
     MdlWpnSlot attachedWpns[5];    /* 0x28c; stride 0xc */
     void *matrixTable;            /* 0x2c8 */
-    void *effects;
+    MdlEffectListHead *effects;
     MdlMotionState motion;        /* 0x2d0 */
     void *queue;
     void *owner;
@@ -645,10 +646,10 @@ extern void* mdlAllocModelObject(u32 type, u16 id);
 
 extern u32* func_003971d0(u8*, s32, s32, s32);
 extern void* sdkClumpCreateBuckets(void* sourceClump);
-extern void mdlEffectListRefreshHandles();
+
 extern void* func_003c0520();
-extern u32 *mdlEffectListCopy(u32 **source);
-extern u32 *mdlEffectListWrapShared(u32 **source);
+
+
 extern void mdlRetainObject();
 extern s32 mdlPrepareSlotModel(u8* model, u16 slotIndex);
 extern void mdlCopyModelState(u8* source, u8* destination);
@@ -1889,7 +1890,7 @@ void* mdlResolveLoopAnimation(void* interpolator, u8* layer)
             attachments = *(void* *)&((MdlLayerState *)layer)->attachments;
             if (attachments != 0) {
                 if (*(s32 *)&((MdlCloneAttachmentTable *)attachments)->primaryDraw != 0) {
-                    mdlEffectListCallFlagged((u32 *)*(s32 *)&((MdlCloneAttachmentTable *)attachments)->primaryDraw, rawIndex);
+                    mdlEffectListCallFlagged((MdlEffectListHead *)*(s32 *)&((MdlCloneAttachmentTable *)attachments)->primaryDraw, rawIndex);
                 }
                 if (*(s32 *)&((MdlCloneAttachmentTable *)attachments)->secondaryDraw != 0) {
                     mdlNoopSecondaryEffect(*(s32 *)&((MdlCloneAttachmentTable *)attachments)->secondaryDraw);
@@ -1963,7 +1964,7 @@ void mdlDestroySlotEffects(u8 *layer)
             drawSlot = (u32*)(arrayAddress + pointerOffset);
             if (*drawSlot != 0)
             {
-                mdlEffectListDestroy(*drawSlot);
+                mdlEffectListDestroy((MdlEffectListHead *)*drawSlot);
             }
             arrayAddress = *(u32 *)&((MdlCloneAttachmentTable *)attachments)->secondary;
             drawSlot = (u32*)(arrayAddress + pointerOffset);
@@ -3474,8 +3475,8 @@ extern f32 func_0044b920(f32 value);
 extern void mdlUpdateBlendTrack(u8* state, u8* layer);
 
 extern s32 mdlPrepareSlotModel(u8* model, u16 slotIndex);
-extern void mdlEffectListBuildTransforms(u8** list, u8* model);
-extern void mdlEffectListSetUniformScale(s32* list, f32* scale);
+
+
 extern void mdlRefreshSecondaryEffect(u8* attachment, void* model);
 extern void (*D_00887300_abs[])(s32, s32);
 extern void (*D_00887304[])(s32, void*);
@@ -3757,8 +3758,8 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     u8* effect;
     effect = owner->effect2CC;
     if (effect != 0) {
-        mdlEffectListSetUniformScale((s32*)effect, (f32*)(&owner->scale));
-        mdlEffectListBuildTransforms((u8**)owner->effect2CC, (u8*)owner);
+        mdlEffectListSetUniformScale((MdlEffectListHead *)effect, (f32*)(&owner->scale));
+        mdlEffectListBuildTransforms((MdlEffectListHead *)owner->effect2CC, (u8*)owner);
     }
     }
     {
@@ -3770,10 +3771,10 @@ void mdlUpdateDrawState(MdlDrawState* owner)
         model = *(u8* *)&((Model *)((u8*)owner + layer * (s32)sizeof(MdlLayerState)))->layers[0].attachments;
         if (model != 0) {
             attachments = (MdlCloneAttachmentTable *)model;
-            effect = attachments->primaryDraw;
+            effect = (u8 *)attachments->primaryDraw;
             if (effect != 0 && ((MdlCloneAttachmentTable *)model)->delay == 0) {
-                mdlEffectListSetUniformScale((s32*)effect, (f32*)(model + 8));
-                mdlEffectListBuildTransforms(*(u8 ***)&((MdlCloneAttachmentTable *)model)->primaryDraw, (u8*)owner);
+                mdlEffectListSetUniformScale((MdlEffectListHead *)effect, (f32*)(model + 8));
+                mdlEffectListBuildTransforms(((MdlCloneAttachmentTable *)model)->primaryDraw, (u8*)owner);
             }
             effect = *(u8 **)&((MdlCloneAttachmentTable *)model)->secondaryDraw;
             if (effect != 0 && ((MdlCloneAttachmentTable *)model)->delay == 0) {
@@ -3860,8 +3861,8 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                 }
                 effect = attached.model->effect2CC;
                 if (effect != 0) {
-                    mdlEffectListSetUniformScale((s32*)effect, (f32*)&attached.model->scale);
-                    mdlEffectListBuildTransforms((u8**)attached.model->effect2CC, (u8*)attached.model);
+                    mdlEffectListSetUniformScale((MdlEffectListHead *)effect, (f32*)&attached.model->scale);
+                    mdlEffectListBuildTransforms((MdlEffectListHead *)attached.model->effect2CC, (u8*)attached.model);
                 }
                 {
                 struct { u16 index; u8* table; } layerCursor;
@@ -3871,10 +3872,10 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                     layerCursor.table = *(u8* *)&((Model *)((u8*)attached.model + layerCursor.index * (s32)sizeof(MdlLayerState)))->layers[0].attachments;
                     if (layerCursor.table != 0) {
                         attachments = (MdlCloneAttachmentTable *)layerCursor.table;
-                        source = attachments->primaryDraw;
+                        source = (u8 *)attachments->primaryDraw;
                         if (source != 0 && ((MdlCloneAttachmentTable *)layerCursor.table)->delay == 0) {
-                            mdlEffectListSetUniformScale((s32*)source, (f32*)(layerCursor.table + 8));
-                            mdlEffectListBuildTransforms(*(u8** *)&((MdlCloneAttachmentTable *)layerCursor.table)->primaryDraw, (u8*)attached.model);
+                            mdlEffectListSetUniformScale((MdlEffectListHead *)source, (f32*)(layerCursor.table + 8));
+                            mdlEffectListBuildTransforms(((MdlCloneAttachmentTable *)layerCursor.table)->primaryDraw, (u8*)attached.model);
                         }
                         source = *(u8* *)&((MdlCloneAttachmentTable *)layerCursor.table)->secondaryDraw;
                         if (source != 0 && ((MdlCloneAttachmentTable *)layerCursor.table)->delay == 0) {
@@ -4471,7 +4472,7 @@ extern void mdlFreeAuxBlock(void* model);
 // FUN_00477CA0
 void mdlSetupPreparedModel(u8* model)
 {
-    extern void mdlEffectListRefreshHandles(u32*);
+
     extern f32 fGpffff80cc;
     f32 values[3];
     u8 (*entries)[0xA4];
@@ -4517,7 +4518,7 @@ void mdlSetupPreparedModel(u8* model)
     }
     hierarchyFlagsOrEffects = *(u32 *)&((Model *)model)->effects;
     if (hierarchyFlagsOrEffects != 0) {
-        mdlEffectListRefreshHandles((u32*)hierarchyFlagsOrEffects);
+        mdlEffectListRefreshHandles((MdlEffectListHead *)hierarchyFlagsOrEffects);
     }
 }
 /* Creates a model object with mdlAllocModelObject, sets flag 0x4000 when option bit 0 is set, applies the data buffer value through mdlSetAuxResource, and runs the readiness step mdlPrepareModel. */
@@ -4730,8 +4731,8 @@ static inline MdlCloneAttachmentTable* mdlCloneAttachmentStorage(u32 count)
     copy = ((void* (*)(int, int))DAT_008873e8[0])(size, 0x40000);
     memset(copy, 0, size);
     copy->count.word = (u16)count;
-    copy->primary = (void**)(copy + 1);
-    copy->secondary = copy->primary + (u16)count;
+    copy->primary = (MdlEffectListHead **)(copy + 1);
+    copy->secondary = (struct MdlFileAttachment **)(copy->primary + (u16)count);
     return copy;
 }
 
@@ -4777,7 +4778,7 @@ void mdlCopyModelState(u8* source, u8* destination)
                 MdlCloneAttachmentTable* copy = mdlCloneAttachmentStorage(original->count.halves.count);
                 u32 index;
                 for (index = 0; index < copy->count.word; index++) {
-                    void** primary = original->primary;
+                    MdlEffectListHead **primary = original->primary;
                     if (primary[index] != 0) {
                         void* cloned = mdlEffectListCopy(primary[index]);
                         copy->primary[index] = cloned;
@@ -4913,13 +4914,8 @@ void mdlUpdateModelMatrix(Model* model)
 extern void mdlAdvanceAnimControl(void* controlData, void* layerData);
 extern u8* mdlAdvanceLayer(u8* layer, u8* previousLayer, s32 updatePose);
 
-
-extern void mdlEffectListReleaseHandles(u32 *list);
-
-
 extern void mdlRefreshSecondaryEffect(u8* attachment, void* model);
-extern void mdlEffectListSetUniformScale(s32* list, f32* scale);
-extern void mdlEffectListBuildTransforms(u8** list, u8* model);
+
 
 extern void mdlCopyScale(void* model, RwV3d* scale);
 
@@ -4968,11 +4964,11 @@ void mdlAdvanceModel(u8* model, s32 tick)
                 draw = attachments->primaryDraw;
                 if (attachments->nextPrimary != draw) {
                     if (draw != 0) {
-                        mdlEffectListReleaseHandles((u32 *)draw);
+                        mdlEffectListReleaseHandles((MdlEffectListHead *)draw);
                     }
                     draw = attachments->nextPrimary;
                     if (draw != 0) {
-                        mdlEffectListRefreshHandles(draw);
+                        mdlEffectListRefreshHandles((MdlEffectListHead *)draw);
                     }
                     attachments->primaryDraw = attachments->nextPrimary;
                 }
@@ -4993,16 +4989,16 @@ void mdlAdvanceModel(u8* model, s32 tick)
         if (tick != 0) {
             draw = ((Model *)model)->effects;
             if (draw != 0) {
-                mdlEffectListSetUniformScale((s32*)draw, (f32*)&((Model*)model)->scale);
-                mdlEffectListBuildTransforms(*(u8** *)&((Model *)model)->effects, model);
+                mdlEffectListSetUniformScale((MdlEffectListHead *)draw, (f32*)&((Model*)model)->scale);
+                mdlEffectListBuildTransforms(((Model *)model)->effects, model);
             }
             for (updateLayer = 0; updateLayer < 2; updateLayer++) {
                 attachments = ((MdlCloneLayer*)(model + updateLayer * (s32)sizeof(MdlLayerState) + 0xEC))->attachments;
                 if (attachments != 0) {
                     draw = attachments->primaryDraw;
                     if (draw != 0 && attachments->delay == 0) {
-                        mdlEffectListSetUniformScale((s32*)draw, (f32*)&attachments->scale);
-                        mdlEffectListBuildTransforms((u8**)attachments->primaryDraw, model);
+                        mdlEffectListSetUniformScale((MdlEffectListHead *)draw, (f32*)&attachments->scale);
+                        mdlEffectListBuildTransforms(attachments->primaryDraw, model);
                     }
                     draw = attachments->secondaryDraw;
                     if (draw != 0 && attachments->delay == 0) {
@@ -5157,8 +5153,8 @@ void mdlResetDrawState(void* drawObject, void* modelData)
 
 extern void mdlAdvanceModel(u8*, s32);
 extern void mdlApplySkyDrawState(u8*, u8*);
-extern void mdlEffectListSetColor(u8**, s32*);
-extern void mdlEffectListInvokeEach(s32, u8**);
+
+
 extern void mdlSetAttachmentColor(u8*, const u8*);
 extern void mdlMarkSecondaryDirty(u8*, u8*);
 
@@ -5257,13 +5253,13 @@ void mdlQueueModelForDraw(void* queue, u8* model)
             real.blue *= tint.blue;
             real.alpha *= tint.alpha;
             mdlColorQuantize(&color, &real);
-            mdlEffectListSetColor(*(u8 ***)&modelObject->effects, (s32*)&color);
+            mdlEffectListSetColor(modelObject->effects, (s32*)&color);
             if (color.alpha > 0)
-                mdlEffectListInvokeEach(*(s32 *)&((Model *)model)->owner, *(u8** *)&((Model *)model)->effects);
+                mdlEffectListInvokeEach(*(s32 *)&((Model *)model)->owner, ((Model *)model)->effects);
         }
         else
         {
-            mdlEffectListInvokeEach(*(s32 *)&((Model *)model)->owner, *(u8** *)&((Model *)model)->effects);
+            mdlEffectListInvokeEach(*(s32 *)&((Model *)model)->owner, ((Model *)model)->effects);
         }
     }
 
@@ -5284,14 +5280,14 @@ layers:
             draw = attachments->primaryDraw;
             if (draw != 0)
             {
-                mdlEffectListSetColor(draw, (s32*)&attachments->color);
+                mdlEffectListSetColor((MdlEffectListHead *)draw, (s32*)&attachments->color);
                 mdlEffectListInvokeEach((s32)attachmentQueue, attachments->primaryDraw);
             }
             draw = attachments->secondaryDraw;
             if (draw != 0)
             {
                 mdlSetAttachmentColor(draw, (const u8*)&attachments->color);
-                mdlMarkSecondaryDirty(attachmentQueue, attachments->secondaryDraw);
+                mdlMarkSecondaryDirty(attachmentQueue, (u8 *)attachments->secondaryDraw);
             }
         }
     }
@@ -6342,10 +6338,10 @@ s32 mdlReadAuxChunks(u8 *model)
     /* Pointer parameters keep D_0070B610 an address constant per call; the u32 definition in
      * rtanim.c would get hoisted. */
     extern u32 func_003d60e0(void *object, void *value);
-    extern u32 mdlEffectListCreate(void);
-    extern u32 *mdlEffectListAppendBlock(u32 **list, s32 source, u32 size, u16 matrixIndex, u32 flags);
-    extern u32 *mdlEffectListAppendNode(u32 *list, u32 *sourceNode, u16 matrixIndex);
-    extern u32 *mdlEffectListWrapCopy(s32 source, s32 size);
+
+
+
+
     extern s32 *mdlMatAnimCreateList(void);
     extern s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump);
     extern u8 D_0070B610[];
@@ -6656,18 +6652,18 @@ s32 mdlReadAuxChunks(u8 *model)
 
         case 0xf0f000e0:
         {
-            u32 **head;
+            MdlEffectListHead *head;
             u8 *payload;
-            u32 *node;
+            struct MdlEffectListNode *node;
             u16 slot;
             func_003e2910(state->stream, &effect, sizeof(effect));
             func_003e2ce0(state->stream, effect.skip);
             payload = state->memory + ((MdlMemoryStream *)(u8 *)state->stream)->position;
             if (((Model *)model)->clump == 0 && state->clumpStream == 0) {
                 if (modelObject->effects == 0) {
-                    *(u32 *)&((Model *)model)->effects = mdlEffectListCreate();
+                    ((Model *)model)->effects = mdlEffectListCreate();
                 }
-                head = *(u32 ** *)&((Model *)model)->effects;
+                head = ((Model *)model)->effects;
             } else {
                 if (LOAD_LAYER()->attachments == 0) {
                     MdlCloneAttachmentTable *table = mdlCloneAttachmentStorage(capacity);
@@ -6681,7 +6677,7 @@ s32 mdlReadAuxChunks(u8 *model)
             }
             node = mdlEffectListAppendBlock(head, (s32)payload, (s32)effect.length, effect.first, effect.flags);
             for (slot = effect.first + 1; slot < effect.last + 1; slot++) {
-                mdlEffectListAppendNode((u32 *)head, node, slot);
+                mdlEffectListAppendNode(head, node, slot);
             }
             func_003e2ce0(state->stream, effect.length);
         }
@@ -6702,12 +6698,12 @@ s32 mdlReadAuxChunks(u8 *model)
                 table = ((void* (*)(int, int))DAT_008873e8[0])(size, 0x40000);
                 memset(table, 0, size);
                 table->count.word = (u16)count;
-                table->primary = (void**)(table + 1);
-                table->secondary = table->primary + (u16)count;
+                table->primary = (MdlEffectListHead **)(table + 1);
+                table->secondary = (struct MdlFileAttachment **)(table->primary + (u16)count);
                 LOAD_LAYER()->attachments = table;
             }
             {
-                u32 *wrapper = mdlEffectListWrapCopy((s32)payload, chunk.length);
+                struct MdlFileAttachment *wrapper = mdlEffectListWrapCopy((s32)payload, chunk.length);
                 LOAD_LAYER()->attachments->secondary[state->slot] = wrapper;
             }
             func_003e2ce0(state->stream, chunk.length);
@@ -7026,13 +7022,13 @@ s32 mdlPollAuxResources(u8 *model)
                                 entryData = *(u8 **)&attachmentTable->primary;
                                 sourcePointerOffset = sourceIndex * 4;
                                 if (*(u32 * *)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value != 0) {
-                                    ((u32 **)attachmentTable->primary)[destinationIndex] =
-                                        mdlEffectListCopy(*(u32 ** *)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value);
+                                    attachmentTable->primary[destinationIndex] =
+                                        mdlEffectListCopy(*(MdlEffectListHead **)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value);
                                 }
                                 entryData = *(u8 **)&attachmentTable->secondary;
                                 if (*(u32 * *)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value != 0) {
-                                    ((u32 **)attachmentTable->secondary)[destinationIndex] =
-                                        mdlEffectListWrapShared(*(u32 ** *)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value);
+                                    attachmentTable->secondary[destinationIndex] =
+                                        mdlEffectListWrapShared(*(struct MdlFileAttachment **)&((MdlLoaderEntry *)(entryData + sourcePointerOffset))->value);
                                 }
                             }
                         }

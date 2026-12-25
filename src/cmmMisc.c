@@ -1,3 +1,5 @@
+#include "cmm_profile_records.h"
+#include "dat_persona_base_record.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -23,8 +25,6 @@
 
 /* cmm.bin chunks have an eight-byte header and fixed-stride records. */
 typedef struct CmmChunkHeader { u32 unk00; u32 count; } CmmChunkHeader;
-/* The candidate table has fourteen-byte rows: flags at 0 and level at 3. */
-typedef struct CmmPersonaCandidateRecord { u16 flags; u8 unk02, level; u8 pad04[10]; } CmmPersonaCandidateRecord;
 typedef struct CmmConditionRecord {
     u16 communityId; u16 unk02; u16 kind;
     union { u16 weekday; struct { u8 month, day; } date; } value;
@@ -39,7 +39,6 @@ typedef struct CmmMessageEntry {
 typedef struct CmmLookupValue { s32 key; u16 kind; u8 pad06[2]; s32 value; } CmmLookupValue;
 typedef struct CmmFlaggedValue { s32 flagBit, key; u16 kind, value; } CmmFlaggedValue;
 typedef struct CmmDateRange { s16 threshold[2]; u8 pad04[4]; } CmmDateRange;
-typedef struct CmmFishingRecord { s16 base, span; u8 pad04[2]; s16 effect; u8 pad08[6]; } CmmFishingRecord;
 
 extern u32 RpRandom(void);
 
@@ -331,7 +330,7 @@ s32 cmmMonthProfileRecord(s32 monthId) {
     if ((month <= 0) || (month > 0xC)) {
         kAssertFail(D_006359D0, 0x163);
     }
-    off = (u16)monthId * 72;
+    off = (u16)monthId * sizeof(CmmMonthProfile);
     return off + (u32)table - 0x40;
 }
 
@@ -344,7 +343,7 @@ u8 *cmmFishingEntryRecord(s32 entryId) {
     if (((s32)(entryId & 0xFFFF) < 0) || ((entryId & 0xFFFF) > 5)) {
         kAssertFail(D_006359D0, 0x16B);
     }
-    off = (u16)entryId * 14;
+    off = (u16)entryId * sizeof(CmmFishingRecord);
     return (u8 *)(off + (u32)table + 8);
 }
 // Condition check: scans the 8-byte condition table (chunk 13, D_008814B4) and returns 1 when an entry for id value is met. Kind 0 tests calIsCurrentMonthDay, kind 1 tests calGetWeekdayOfDay.
@@ -612,13 +611,13 @@ s32 cmmArcanaCandidateAt(s32 value, s32 option, s32 selection) {
         if (target == (datPersonaGetArcana(id & 0xFFFF) & 0xFF)) {
             blocked = 1;
             base = (s32)iGpffffb3d4;
-            offset = id * 14;
-            flags = ((CmmPersonaCandidateRecord *)((u32)base + offset))->flags;
+            offset = id * (s32)sizeof(DatPersonaBaseRow);
+            flags = ((DatPersonaBaseRow *)((u32)base + offset))->flags;
             if (!(flags & 0x10) && !(flags & 8)) {
                 blocked = 0;
             }
             if (blocked == 0 && (!(flags & 0x40) || ((cmmCommunityRecordValue(value) & 0xFFFF) == 10))) {
-                level = ((CmmPersonaCandidateRecord *)((u32)iGpffffb3d4 + offset))->level;
+                level = ((DatPersonaBaseRow *)((u32)iGpffffb3d4 + offset))->level;
                 if (level <= threshold) {
                     if (list != 0) {
                         if (count >= capacity) {
@@ -652,7 +651,7 @@ s32 cmmArcanaCandidateAt(s32 value, s32 option, s32 selection) {
                 right = &list[j];
                 rightId = *right;
                 leftId = *left;
-                if (((CmmPersonaCandidateRecord *)((u32)base + leftId * 14))->level > ((CmmPersonaCandidateRecord *)((u32)base + rightId * 14))->level) {
+                if (((DatPersonaBaseRow *)((u32)base + leftId * (s32)sizeof(DatPersonaBaseRow)))->level > ((DatPersonaBaseRow *)((u32)base + rightId * (s32)sizeof(DatPersonaBaseRow)))->level) {
                     *left = rightId;
                     *right = leftId;
                 }
@@ -1379,7 +1378,7 @@ s32 cmmDateTableRangeKind(s32 entryId, s32 value) {
     if (index >= 5) {
         kAssertFail(D_006359D0, 0x11B);
     }
-    offset = index * 8;
+    offset = index * (s32)sizeof(CmmDateRange);
     if (value <= ((CmmDateRange *)(table + offset))->threshold[0]) {
         return 0;
     }
@@ -1708,9 +1707,9 @@ s32 cmmDateTableRollValue(s32 index)
   {
     kAssertFail(D_006359D0, 0x16B);
   }
-  offset = ((u16) index) * 14;
+  offset = ((u16) index) * sizeof(CmmFishingRecord);
   record = (u8 *) ((offset + ((u32) base)) + 8);
-  baseValue = ((CmmFishingRecord *)(offset + (u32)base + 8))->base;
+  baseValue = ((CmmFishingRecord *)record)->base;
   randomValue = RpRandom();
   if (randomValue >= 0)
   {
@@ -1740,7 +1739,7 @@ void cmmDateTableRunEffect(s32 entryId) {
     if (((s32)(entryId & 0xFFFF) < 0) || ((entryId & 0xFFFF) > 5)) {
         kAssertFail(D_006359D0, 0x16B);
     }
-    off = (u16)entryId * 14;
+    off = (u16)entryId * sizeof(CmmFishingRecord);
     v = ((CmmFishingRecord *)(off + (u32)table + 8))->effect;
     a = (s16)(v >> 8);
     datEntryDrawGatedByFlag39(a, (s16)((((v >> 1) & 0xFF) << 1) | (v & 1)), a, 0);

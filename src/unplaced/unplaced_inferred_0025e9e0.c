@@ -1,3 +1,4 @@
+#include "sdk_sprite_sample_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 
@@ -15,19 +16,6 @@ extern u8 *sdkSpriteNewNode(u32, u32);
 
 #include "primitive_queue_internal.h"
 /* Layout shared with Kernel/sdkSpr.c; sdkSpriteNewNode allocates 0x2C bytes. */
-typedef struct SdkSpriteSample {
-    u32 packAddress;
-    u32 recordIndex;
-    f32 x, y;
-    u8 alphaSubtract, fade;
-    u8 pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    u16 scaleX, scaleY; /* Q12: 4096 is unit scale. */
-    f32 depth;
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 extern void sdkSpriteDrawAndFreeFlag1(s32 drawContext, u8 *sprite);
 extern void sdkSpriteDrawAndFreeFlag0(s32 drawContext, u8 *sprite);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);

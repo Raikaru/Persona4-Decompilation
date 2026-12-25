@@ -162,14 +162,14 @@ void datCommunityMenuDraw(u8 *work)
         for (column = 0; column < 0xB; column++) {
             position.x = gridX - (f32)(column * 0x2D);
             pip = 0;
-            entry = work + column * 0xA;
-            for (; pip < ((RadarBarTarget *)(entry + 0x5E8))->bound; pip++) {
-                if (pip == ((RadarBarTarget *)(entry + 0x5E8))->bound - 1) {
+            entry = work + column * (s32)sizeof(RadarBarTarget);
+            for (; pip < ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->bound; pip++) {
+                if (pip == ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->bound - 1) {
                     colorBytes[0] = 0xFF;
                     colorBytes[1] = 0xFF;
                     colorBytes[2] = 0xA4;
                     colorBytes[3] = (u8)(0.6f * (f32)gridAlpha);
-                } else if (pip < ((RadarBarTarget *)(entry + 0x5E8))->current) {
+                } else if (pip < ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->current) {
                     colorBytes[0] = 0xFE;
                     colorBytes[1] = 0xFF;
                     colorBytes[2] = 0x56;
@@ -274,14 +274,14 @@ void datCommunityMenuDraw(u8 *work)
         for (column = 0; column < 0xB; column++) {
             position.x = gridX - (f32)(column * 0x2D);
             pip = 0;
-            entry = work + column * 0xA;
-            for (; pip < ((RadarBarTarget *)(entry + 0x5E8))->bound; pip++) {
-                if (pip == ((RadarBarTarget *)(entry + 0x5E8))->bound - 1) {
+            entry = work + column * (s32)sizeof(RadarBarTarget);
+            for (; pip < ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->bound; pip++) {
+                if (pip == ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->bound - 1) {
                     colorBytes[0] = 0xFF;
                     colorBytes[1] = 0xFF;
                     colorBytes[2] = 0xF0;
                     colorBytes[3] = (u8)(0.5f * (f32)gridAlpha);
-                } else if (pip < ((RadarBarTarget *)(entry + 0x5E8))->current) {
+                } else if (pip < ((RadarBarTarget *)(entry + MEMBER_OFFSET(RadarMenuWork, bars)))->current) {
                     colorBytes[0] = 0xFF;
                     colorBytes[1] = 0xFC;
                     colorBytes[2] = 0x40;

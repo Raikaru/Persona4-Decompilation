@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_formation_set_state_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
@@ -32,8 +33,9 @@ extern char D_00609538[];
 /* Count the outstanding BED load, optionally copy its saved formation record,
  * and acquire the directory unless the descriptor requests deferred loading. */
 // FUN_001D5CA0
-void btlBedCopyRecord(BtlBed* bed)
+void btlBedCopyRecord(void *workData)
 {
+    BtlBed *bed = (BtlBed *)workData;
     BtlBedWork* work = bed->work;
 
     work->count++;
@@ -52,8 +54,9 @@ void btlBedCopyRecord(BtlBed* bed)
 /* Poll the directory, install its record, and release completed work when the
  * last outstanding load finishes. Returns one only after installation. */
 // FUN_001D5D60
-s32 btlBedLoad(BtlBed* bed)
+u32 btlBedLoad(void *workData)
 {
+    BtlBed *bed = (BtlBed *)workData;
     BtlBedWork* work = bed->work;
     s32 requestSize;
 

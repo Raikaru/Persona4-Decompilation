@@ -1,11 +1,10 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_camera_frame_unit_pair_internal.h"
 #include "type.h"
 #include "btl_voice_internal.h"
 #include "btl_effect_internal.h"
 
 u8* btlPacketAlloc(s32 packetType, s32 workSize);
-s32 btlVoicePacketUpdate(void* packetData);
-s32 btlVoiceIdPacketUpdate(BtlVoiceIdWork* context);
 
 
 /* Allocate an action-voice request; flags bit 0 leaves model talk state alone. */
@@ -17,7 +16,7 @@ BtlPacket* btlVoiceCreatePacket(BtlAction* action, u16 callbackIndex, s32 argume
     BtlVoicePacketWork* work;
 
     packet = (BtlPacket*)btlPacketAlloc(0xa01, sizeof(BtlVoicePacketWork));
-    packet->updateFunc = (BtlPacketFunc)btlVoicePacketUpdate;
+    packet->updateFunc = btlVoicePacketUpdate;
     work = (BtlVoicePacketWork*)packet->workData;
     work->action = action;
     work->callbackIndex = callbackIndex;
@@ -38,7 +37,7 @@ BtlPacket* btlVoiceCreateIdPacket(u16 voiceId)
 
     packet = (BtlPacket*)btlPacketAlloc(0xa03, sizeof(BtlVoiceIdWork));
     packet->flags &= 0xfe;
-    packet->updateFunc = (BtlPacketFunc)btlVoiceIdPacketUpdate;
+    packet->updateFunc = btlVoiceIdPacketUpdate;
     work = (BtlVoiceIdWork*)packet->workData;
     work->voiceId = voiceId;
     work->result = 0;

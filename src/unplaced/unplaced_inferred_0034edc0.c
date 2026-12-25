@@ -1,3 +1,6 @@
+#include "camp_grid_entry_internal.h"
+#include "camp_bar_target_internal.h"
+#include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "rw_game_device_internal.h"
 
@@ -11,20 +14,6 @@
 #include "camp_community_step_internal.h"
 #include "sdk_sprite_node_internal.h"
 #include "rw/plcore/barenderstate.h"
-
-/* Same sample layout allocated by sdkSpriteNewNode in Kernel/sdkSpr.c. */
-typedef struct SdkSpriteSample {
-    u32 packAddress, recordIndex;
-    f32 x, y;
-    u8 alphaSubtract, fade;
-    u8 pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    u16 scaleX, scaleY; /* Q12, 0x1000 is unit scale */
-    f32 depth;
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 
 /* Each nLine layer occupies one immediate-mode vertex. */
 typedef struct NLineVertex {
@@ -46,19 +35,6 @@ typedef struct NLineLayerWork {
     f32 offsetX, offsetY;
 } NLineLayerWork;
 
-typedef struct DatCommunityEntry {
-    s16 state, countdown;
-    s32 value, radius, extent;
-} DatCommunityEntry;
-
-typedef struct CmpGridCell {
-    s32 unk0;
-    s32 x, y, width, height;
-} CmpGridCell;
-
-typedef struct DatSmoothTarget {
-    s16 target, bound, countdown, current, stepCountdown;
-} DatSmoothTarget;
 extern s32 (*D_00887300[])(RwRenderState, void *);
 extern s32 RpSkyRenderStateSet(s32 command, void *value);
 extern void sdkSpriteDraw(u8 *sample, s32 setStates);
@@ -250,28 +226,28 @@ void datCommunityEntryStep(u8 *communityEntry)
     s32 span;
     u32 choice;
 
-    if (--((DatCommunityEntry *)(communityEntry))->countdown <= 0) {
-        extent = ((DatCommunityEntry *)communityEntry)->extent;
+    if (--((CampGridEntry *)(communityEntry))->countdown <= 0) {
+        extent = ((CampGridEntry *)communityEntry)->columns;
         random = RpRandom() % (u32)(extent / 2 + 1);
-        distance = (s32)(extent - ((DatCommunityEntry *)communityEntry)->value - random);
+        distance = (s32)(extent - ((CampGridEntry *)communityEntry)->column - random);
         if (distance < 0) distance = 0;
-        half = ((DatCommunityEntry *)communityEntry)->radius / 2;
+        half = ((CampGridEntry *)communityEntry)->row / 2;
         if (distance <= half) {
             span = 20 - half * 2 - distance;
             if (span > 0) {
                 choice = RpRandom() % (u32)span;
                 if (choice < 9U) {
-                    ((DatCommunityEntry *)communityEntry)->state = (s16)(choice % 3U);
+                    ((CampGridEntry *)communityEntry)->id = (s16)(choice % 3U);
                 } else {
-                    ((DatCommunityEntry *)communityEntry)->state = -1;
+                    ((CampGridEntry *)communityEntry)->id = -1;
                 }
             } else {
-                ((DatCommunityEntry *)communityEntry)->state = (s16)(RpRandom() % 3U);
+                ((CampGridEntry *)communityEntry)->id = (s16)(RpRandom() % 3U);
             }
         } else {
-            ((DatCommunityEntry *)communityEntry)->state = -1;
+            ((CampGridEntry *)communityEntry)->id = -1;
         }
-        MEMBER(s16, communityEntry, DatCommunityEntry, countdown) = (s16)(RpRandom() % 5U + 2);
+        MEMBER(s16, communityEntry, CampGridEntry, countdown) = (s16)(RpRandom() % 5U + 2);
     }
 }
 
@@ -288,18 +264,18 @@ f32 cmpGridCellFade(u8 *cell, f32 xFraction, f32 yFraction, f32 amount) {
     if ((amount < 0.0f) || !(amount <= 1.0f)) {
         kAssertFail(D_0064B310, 0xD2);
     }
-    if ((((CmpGridCell *)(cell))->width - 1) <= 0) {
+    if ((((CampGridEntry *)(cell))->columns - 1) <= 0) {
         kAssertFail(D_0064B310, 0xD3);
     }
-    if ((((CmpGridCell *)(cell))->height - 1) <= 0) {
+    if ((((CampGridEntry *)(cell))->rows - 1) <= 0) {
         kAssertFail(D_0064B310, 0xD4);
     }
     return amount *
-           ((f32)(((CmpGridCell *)cell)->x) *
-            ((1.0f - xFraction) / (f32)(MEMBER(s32, cell, CmpGridCell, width) - 1)) +
+           ((f32)(((CampGridEntry *)cell)->column) *
+            ((1.0f - xFraction) / (f32)(MEMBER(s32, cell, CampGridEntry, columns) - 1)) +
             xFraction) *
-           ((f32)(((CmpGridCell *)cell)->y) *
-            ((1.0f - yFraction) / (f32)(MEMBER(s32, cell, CmpGridCell, height) - 1)) +
+           ((f32)(((CampGridEntry *)cell)->row) *
+            ((1.0f - yFraction) / (f32)(MEMBER(s32, cell, CampGridEntry, rows) - 1)) +
             yFraction);
 }
 
@@ -310,10 +286,10 @@ void datSmoothTargetStep(u8 *transition)
 {
   s32 difference;
   s32 magnitude;
-  ((DatSmoothTarget *)transition)->stepCountdown -= 1;
-  if (((DatSmoothTarget *)transition)->stepCountdown < 0)
+  ((RadarBarTarget *)transition)->stepCountdown -= 1;
+  if (((RadarBarTarget *)transition)->stepCountdown < 0)
   {
-    difference = (short) ((s64) ((((DatSmoothTarget *)transition)->target) - (*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))))));
+    difference = (short) ((s64) ((((RadarBarTarget *)transition)->target) - (*((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, current))))));
     if (difference != 0)
     {
       if (difference < 0)
@@ -324,18 +300,18 @@ void datSmoothTargetStep(u8 *transition)
       {
         magnitude = difference;
       }
-      *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))) += (s16) (difference / magnitude);
+      *((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, current))) += (s16) (difference / magnitude);
     }
     RpRandom();
-    difference = 8;
+    difference = MEMBER_OFFSET(RadarBarTarget, stepCountdown);
     *((s16 *) (transition + difference)) = 2;
   }
-  *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown))) -= 1;
-  if (((*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown)))) < 0) || ((((DatSmoothTarget *)transition)->bound) < (*((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current))))))
+  *((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, countdown))) -= 1;
+  if (((*((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, countdown)))) < 0) || ((((RadarBarTarget *)transition)->bound) < (*((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, current))))))
   {
     magnitude = 0;
-    ((DatSmoothTarget *)transition)->bound = *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, current)));
-    *((s16 *) (transition + MEMBER_OFFSET(DatSmoothTarget, countdown))) = magnitude;
+    ((RadarBarTarget *)transition)->bound = *((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, current)));
+    *((s16 *) (transition + MEMBER_OFFSET(RadarBarTarget, countdown))) = magnitude;
   }
 }
 

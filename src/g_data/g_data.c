@@ -1,3 +1,5 @@
+#include "dat_persona_progress_api.h"
+#include "dat_persona_base_record.h"
 #include "dat_entry_block_api.h"
 #include "dat_calc_skill_effect_flags_internal.h"
 #include "dat_calc_threshold_kind_internal.h"
@@ -52,12 +54,16 @@ typedef struct DatPartyEquipment {
 } DatPartyEquipment;
 /* Offsets are pinned by the flag, script-value and collection accessors. */
 typedef struct DatSaveState {
-    u8 pad00[0x3E2C];
+    u8 pad00[0xE2C];
+    DatPersonaRecord personaCache[0x100];
     u32 flags[0xB0];
     u32 scriptValues[0x80];
     u8 pad42EC[0x64C];
     u32 collection[0x55];
 } DatSaveState;
+typedef char DatSaveStateCacheOffset[MEMBER_OFFSET(DatSaveState, personaCache) == 0xE2C ? 1 : -1];
+typedef char DatSaveStateFlagsOffset[MEMBER_OFFSET(DatSaveState, flags) == 0x3E2C ? 1 : -1];
+typedef char DatSaveStateCollectionOffset[MEMBER_OFFSET(DatSaveState, collection) == 0x4938 ? 1 : -1];
 /* Save sections follow the fixed 0x34-byte image header. */
 typedef struct DatSaveImage {
     u8 header[0x34];
@@ -108,7 +114,8 @@ extern u8 D_0079BF00[];
 #include "g_data_entry_internal.h"
 
 extern GDataEntry* D_007242A0;
-extern GDataEntry* iGpffffb1ac;
+struct DatEntryBlock;
+extern struct DatEntryBlock* iGpffffb1ac;
 
 extern u8 D_007981CC[];
 
@@ -246,16 +253,6 @@ extern void FUN_0046d730(const char* file, s32 line);
 
 extern u8* DAT_007644c4;
 
-typedef struct PersonaWork {
-    u16 flags;
-    u16 id;
-    u8 level;
-    u8 pad[3];
-    u32 nextExp;
-    u16 skills[8];
-    u8 naturalStats[5];
-    u8 bonusStats[5];
-} PersonaWork;
 
 /* Entry lists use 32-byte and 16-byte records; the loader fixes up both pointers. */
 typedef struct DatEntryBlock {
@@ -278,10 +275,6 @@ typedef struct DatSkillRecord {
     u16 skill;
 } DatSkillRecord;
 
-typedef struct DatPersonaMetadata {
-    u16 flags;
-    u8 pad02[0xC];
-} DatPersonaMetadata;
 
 typedef struct DatPersonaFlags {
     u16 flags;
@@ -308,11 +301,11 @@ void* datCloneEntryBlock(s32 entryIndex)
 
     chkmemAllocSiteTag(D_005E4298, 0xB8);
     entryOffset = (entryIndex & 0xFFFF) * sizeof(DatEntryBlock);
-    size = ((DatEntryBlock*)((u8*)iGpffffb1ac + entryOffset))->largeCount * 32 + 0x10 + ((DatEntryBlock*)((u8*)iGpffffb1ac + entryOffset))->smallCount * 16;
+    size = ((DatEntryBlock*)((u8*)iGpffffb1ac + entryOffset))->largeCount * 32 + sizeof(DatEntryBlock) + ((DatEntryBlock*)((u8*)iGpffffb1ac + entryOffset))->smallCount * 16;
     copy = jtbl_008873E8[0](size, 0x40000);
     block = (DatEntryBlock*)copy;
-    memcpy(copy, (u8*)iGpffffb1ac + entryOffset, 0x10);
-    block->largeRecords = (void*)((u32)copy + 0x10);
+    memcpy(copy, (u8*)iGpffffb1ac + entryOffset, sizeof(DatEntryBlock));
+    block->largeRecords = (void*)((u32)copy + sizeof(DatEntryBlock));
     block->smallRecords = (void*)((u32)((DatEntryBlock*)copy)->largeRecords + block->largeCount * 32);
     memcpy(block->largeRecords, ((DatEntryBlock*)byteAddressAdd(entryOffset, (u8*)iGpffffb1ac))->largeRecords, block->largeCount * 32);
     memcpy(block->smallRecords, ((DatEntryBlock*)byteAddressAdd(entryOffset, (u8*)iGpffffb1ac))->smallRecords, block->smallCount * 16);
@@ -345,22 +338,22 @@ void datLoadEntryTable(void)
     sourceBlocks = (DatEntryBlock*)src;
     size = (sourceBlocks[0].largeCount + sourceBlocks[1].largeCount) * 32 + 0x20 + (sourceBlocks[0].smallCount + sourceBlocks[1].smallCount) * 16;
     chkmemAllocSiteTag(D_005E4298, 0xD2);
-    iGpffffb1ac = (GDataEntry*)jtbl_008873E8[0](size, 0x40000);
-    ((DatEntryBlock*)iGpffffb1ac)[0].largeCount = sourceBlocks[0].largeCount;
-    ((DatEntryBlock*)iGpffffb1ac)[0].smallCount = sourceBlocks[0].smallCount;
-    ((DatEntryBlock*)iGpffffb1ac)[0].largeRecords = (void*)((u32)iGpffffb1ac + 0x20);
-    ((DatEntryBlock*)iGpffffb1ac)[0].smallAddress = ((DatEntryBlock*)iGpffffb1ac)[0].largeAddress + ((DatEntryBlock*)iGpffffb1ac)[0].largeCount * 32;
+    iGpffffb1ac = (DatEntryBlock*)jtbl_008873E8[0](size, 0x40000);
+    iGpffffb1ac[0].largeCount = sourceBlocks[0].largeCount;
+    iGpffffb1ac[0].smallCount = sourceBlocks[0].smallCount;
+    iGpffffb1ac[0].largeRecords = (void*)((u32)iGpffffb1ac + 0x20);
+    iGpffffb1ac[0].smallAddress = iGpffffb1ac[0].largeAddress + iGpffffb1ac[0].largeCount * 32;
     dst = src + 0x20;
-    memcpy(((DatEntryBlock*)iGpffffb1ac)[0].largeRecords, dst, ((DatEntryBlock*)iGpffffb1ac)[0].largeCount * 32);
-    dst = dst + ((DatEntryBlock*)iGpffffb1ac)[0].largeCount * 32;
-    memcpy(((DatEntryBlock*)iGpffffb1ac)[0].smallRecords, dst, ((DatEntryBlock*)iGpffffb1ac)[0].smallCount * 16);
-    ((DatEntryBlock*)iGpffffb1ac)[1].largeCount = sourceBlocks[1].largeCount;
-    ((DatEntryBlock*)iGpffffb1ac)[1].smallCount = sourceBlocks[1].smallCount;
-    ((DatEntryBlock*)iGpffffb1ac)[1].largeAddress = ((DatEntryBlock*)iGpffffb1ac)[0].smallAddress + ((DatEntryBlock*)iGpffffb1ac)[0].smallCount * 16;
-    ((DatEntryBlock*)iGpffffb1ac)[1].smallAddress = ((DatEntryBlock*)iGpffffb1ac)[1].largeAddress + ((DatEntryBlock*)iGpffffb1ac)[1].largeCount * 32;
-    dst = dst + ((DatEntryBlock*)iGpffffb1ac)[0].smallCount * 16;
-    memcpy(((DatEntryBlock*)iGpffffb1ac)[1].largeRecords, dst, ((DatEntryBlock*)iGpffffb1ac)[1].largeCount * 32);
-    memcpy(((DatEntryBlock*)iGpffffb1ac)[1].smallRecords, dst + ((DatEntryBlock*)iGpffffb1ac)[1].largeCount * 32, ((DatEntryBlock*)iGpffffb1ac)[1].smallCount * 16);
+    memcpy(iGpffffb1ac[0].largeRecords, dst, iGpffffb1ac[0].largeCount * 32);
+    dst = dst + iGpffffb1ac[0].largeCount * 32;
+    memcpy(iGpffffb1ac[0].smallRecords, dst, iGpffffb1ac[0].smallCount * 16);
+    iGpffffb1ac[1].largeCount = sourceBlocks[1].largeCount;
+    iGpffffb1ac[1].smallCount = sourceBlocks[1].smallCount;
+    iGpffffb1ac[1].largeAddress = iGpffffb1ac[0].smallAddress + iGpffffb1ac[0].smallCount * 16;
+    iGpffffb1ac[1].smallAddress = iGpffffb1ac[1].largeAddress + iGpffffb1ac[1].largeCount * 32;
+    dst = dst + iGpffffb1ac[0].smallCount * 16;
+    memcpy(iGpffffb1ac[1].largeRecords, dst, iGpffffb1ac[1].largeCount * 32);
+    memcpy(iGpffffb1ac[1].smallRecords, dst + iGpffffb1ac[1].largeCount * 32, iGpffffb1ac[1].smallCount * 16);
     H_Cdvd_Destroy((struct HCdvd *)obj);
 }
 
@@ -561,7 +554,7 @@ u32 datPersonaGetExpById(s16 unitId)
     }
     else
     {
-        PersonaWork* persona = (PersonaWork *)datPersonaGetRecord(unitId);
+        DatPersonaRecord* persona = (DatPersonaRecord *)datPersonaGetRecord(unitId);
 
         K_ASSERT(persona != 0, 0x1B8);
         return datPersonaGetExp((int)persona);
@@ -837,7 +830,7 @@ s32 datGetExperienceToNextLevel(s16 unitId)
     if (unitId == 1)
         value = D_00797400[0];
     else {
-        PersonaWork *persona = (PersonaWork *)datPersonaGetRecord((u16)unitId);
+        DatPersonaRecord *persona = (DatPersonaRecord *)datPersonaGetRecord((u16)unitId);
         if (persona == 0)
             kAssertFail((const char *)D_005E4298, 0x1B8);
         value = datPersonaGetExp((int)persona);
@@ -863,7 +856,7 @@ first_done:
     if (unitId == 1)
         value = D_00797400[0];
     else {
-        PersonaWork *persona = (PersonaWork *)datPersonaGetRecord((u16)unitId);
+        DatPersonaRecord *persona = (DatPersonaRecord *)datPersonaGetRecord((u16)unitId);
         if (persona == 0)
             kAssertFail((const char *)D_005E4298, 0x1B8);
         value = datPersonaGetExp((int)persona);
@@ -888,7 +881,7 @@ second_done:
     if (unitId == 1)
         value = D_00797400[0];
     else {
-        PersonaWork *persona = (PersonaWork *)datPersonaGetRecord((u16)unitId);
+        DatPersonaRecord *persona = (DatPersonaRecord *)datPersonaGetRecord((u16)unitId);
         if (persona == 0)
             kAssertFail((const char *)D_005E4298, 0x1B8);
         value = datPersonaGetExp((int)persona);
@@ -1594,7 +1587,7 @@ u8 datPersonaGetLevel(int persona)
 // FUN_00109400
 u8 datPersonaGetLevelByPcId(u16 pcId)
 {
-    PersonaWork* persona = (PersonaWork *)datPersonaGetRecord(pcId);
+    DatPersonaRecord* persona = (DatPersonaRecord *)datPersonaGetRecord(pcId);
     return persona->level;
 }
 
@@ -1609,7 +1602,7 @@ u32 datPersonaGetExp(int persona)
 
 
 // FUN_00109440
-u32 datPersonaGetExpToNextLevel(PersonaWork* persona)
+u32 datPersonaGetExpToNextLevel(DatPersonaRecord* persona)
 {
     return datPersonaGetExpForLevel(persona, (u16)(persona->level + 1));
 }
@@ -1626,7 +1619,7 @@ u16 *datPersonaGetSkills(DatPersonaRecord *persona)
 // FUN_001094E0
 u16* datPersonaGetSkillsByPcId(u16 pcId)
 {
-    PersonaWork* persona = (PersonaWork *)datPersonaGetRecord(pcId);
+    DatPersonaRecord* persona = (DatPersonaRecord *)datPersonaGetRecord(pcId);
 
     return persona->skills;
 }
@@ -1636,20 +1629,20 @@ u16* datPersonaGetSkillsByPcId(u16 pcId)
 // FUN_00109D80
 void datPersonaAddToBonusStatByPcId(u16 pcId, u16 statId, s8 amount)
 {
-    PersonaWork* persona = (PersonaWork *)datPersonaGetRecord(pcId);
+    DatPersonaRecord* persona = (DatPersonaRecord *)datPersonaGetRecord(pcId);
 
-    persona->bonusStats[statId] += amount;
+    ((u8 *)persona->statBonusA)[statId] += amount;
 }
 
 
 /* Reject level 99, otherwise compare experience against the next-level threshold. */
 // FUN_0010C6F0
-s32 datPersonaCanLevelUp(PersonaWork* persona)
+s32 datPersonaCanLevelUp(DatPersonaRecord* persona)
 {
     if (persona->level >= 99) {
         return 0;
     }
-    return datPersonaGetExpForLevel(persona, persona->level + 1) <= persona->nextExp;
+    return datPersonaGetExpForLevel(persona, persona->level + 1) <= (u32)persona->exp;
 }
 
 
@@ -2704,7 +2697,7 @@ u32 datGetPersonaFlagClass(u32 personaId)
 /* Zeros the complete 0x3000-byte persona-record cache. */
 void datClearPersonaRecordCache(void)
 {
-    FUN_0043f9c8(D_007981CC, 0, 0x3000);
+    FUN_0043f9c8(D_007981CC, 0, sizeof(((DatSaveState *)0)->personaCache));
 }
 
 /* Return an active 0x30-byte cached persona record, or null when its active bit is clear. */
@@ -2717,7 +2710,7 @@ u8* datPersonaCachedRecord(s32 personaId)
     v = ((DatPersonaRecord*)D_007981CC)[personaId].flags;
     if (v & 1)
     {
-        return (u8*)DAT_007973a0 + personaId * 0x30 + 0xE2C;
+        return (u8 *)&((DatSaveState *)DAT_007973a0)->personaCache[personaId];
     }
     return 0;
 }
@@ -2732,7 +2725,7 @@ void datPersonaCacheRecord(u8* src)
     K_ASSERT(src != 0, 0xF27);
     index = persona->id;
     K_ASSERT(index >= 0 && index < 0x100, 0xF28);
-    memcpy((u8*)DAT_007973a0 + persona->id * 48 + 0xE2C, src, 0x30);
+    memcpy(&((DatSaveState *)DAT_007973a0)->personaCache[persona->id], src, sizeof(DatPersonaRecord));
 }
 
 /* Return excluded records unchanged, otherwise find the cached copy or seed a missing cache entry. */
@@ -2754,7 +2747,7 @@ u8* datPersonaResolveRecord(u8* record)
         FUN_0046d730(__FILE__, 0xF5E);
     }
     v = persona->id;
-    w = ((DatPersonaMetadata*)((u8*)iGpffffb3d4 + v * 14))->flags;
+    w = ((DatPersonaBaseRow *)iGpffffb3d4)[v].flags;
     if (w & 8)
     {
         return record;
@@ -2767,9 +2760,9 @@ u8* datPersonaResolveRecord(u8* record)
     {
         FUN_0046d730(__FILE__, 0xF1D);
     }
-    if (((DatPersonaRecord*)(D_007981CC + v * 0x30))->flags & 1)
+    if (((DatPersonaRecord *)D_007981CC)[v].flags & 1)
     {
-        q = (u8*)D_007973A0 + v * 0x30 + 0xE2C;
+        q = (u8 *)&((DatSaveState *)D_007973A0)->personaCache[v];
     }
     else
     {
@@ -2789,7 +2782,7 @@ u8* datPersonaResolveRecord(u8* record)
         FUN_0046d730(__FILE__, 0xF28);
     }
     v = persona->id;
-    memcpy((u8*)D_007973A0 + v * 0x30 + 0xE2C, record, 0x30);
+    memcpy(&((DatSaveState *)D_007973A0)->personaCache[v], record, sizeof(DatPersonaRecord));
     return NULL;
 }
 
@@ -2815,8 +2808,8 @@ void datPersonaInitAllRecords(void) {
         }
         base = iGpffffb3d4;
         id = MEMBER(u16, buf, DatPersonaRecord, id);
-        if (!(((DatPersonaMetadata*)((u8*)base + id * 14))->flags & 8) &&
-            !(((DatPersonaMetadata*)((u8*)base + id * 14))->flags & 0x20))
+        if (!(((DatPersonaBaseRow *)base)[id].flags & 8) &&
+            !(((DatPersonaBaseRow *)base)[id].flags & 0x20))
         {
             if (((s32)MEMBER(u16, buf, DatPersonaRecord, id) < 0) || ((s32)MEMBER(u16, buf, DatPersonaRecord, id) >= 0x100))
             {
@@ -2839,7 +2832,7 @@ void datPersonaInitAllRecords(void) {
                     {
                         FUN_0046d730((const char *)D_005E4298, 0xF28);
                     }
-                    memcpy((u8 *)DAT_007973a0 + (s32)MEMBER(u16, buf, DatPersonaRecord, id) * 0x30 + 0xE2C, buf, 0x30);
+                    memcpy(&((DatSaveState *)DAT_007973a0)->personaCache[MEMBER(u16, buf, DatPersonaRecord, id)], buf, sizeof(DatPersonaRecord));
                 }
             }
         }
@@ -2885,7 +2878,7 @@ s32 datGetPersonaCacheCompletionPercent(void)
     p = (u8*)iGpffffb3d4;
     while (j < 0x100)
     {
-        v = ((DatPersonaMetadata*)p)[j].flags;
+        v = ((DatPersonaBaseRow*)p)[j].flags;
         if (!(v & 8) && !(v & 0x20))
         {
             count2 = count2 + 1;

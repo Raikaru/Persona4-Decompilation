@@ -14,9 +14,12 @@ typedef struct MdlFileAttachment {
 } MdlFileAttachment;
 
 typedef struct MdlFileSharedResource {
-    u8 pad0[0x4];
+    u32 payload; /* +0x0: copied resource bytes immediately after this header */
     s32 references; /* +0x4 */
+    u8 pad8[8];
 } MdlFileSharedResource;
+typedef char MdlFileAttachmentSize[(sizeof(MdlFileAttachment) == 8) ? 1 : -1];
+typedef char MdlFileSharedResourceSize[(sizeof(MdlFileSharedResource) == 0x10) ? 1 : -1];
 
 typedef struct MdlFileObject {
     u8 * data; /* +0x0 */

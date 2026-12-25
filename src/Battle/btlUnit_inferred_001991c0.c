@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "mdl_attachment_motion_api.h"
 #include "mdl_layer_time_api.h"
 #include "dat_calc_skill_element_internal.h"
@@ -570,8 +571,9 @@ s32 btlUnitOpeningMotionMode(s32 unused, u8 *unit, s16 skill, s32 openingMode)
 
 #pragma pop
 // FUN_00199E50
-void btlUnitHoldPendingAnim(u8 *packetWork)
+void btlUnitHoldPendingAnim(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -597,8 +599,9 @@ u32 btlUnitPlayMotionPacketUpdate(void *workData)
 }
 
 // FUN_00199EC0
-void btlUnitReleasePendingAnim(u8 *packetWork)
+void btlUnitReleasePendingAnim(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

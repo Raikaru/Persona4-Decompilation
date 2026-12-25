@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "mdl_look_controller_api.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -120,8 +121,9 @@ extern u8 D_00794150[];
 /* Aim the selected unit, or active party units, at the packet's world point.
  * The selected action's unit gets the wider yaw range. */
 // FUN_0019DF20
-s32 btlUnitSetLookAtRanges(u8 *work)
+u32 btlUnitSetLookAtRanges(void *workData)
 {
+    u8 *work = (u8 *)workData;
     BtlUnit *typedUnit;
     u8 *unit;
 

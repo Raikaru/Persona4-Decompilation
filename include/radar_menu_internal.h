@@ -2,6 +2,8 @@
 #define RADAR_MENU_INTERNAL_H
 
 #include "type.h"
+#include "camp_grid_entry_internal.h"
+#include "camp_bar_target_internal.h"
 
 /* radarAnimateValue (001437B0) interpolates the three snapshots and clamps
  * its frame to [startFrame, endFrame]. Word aliases preserve constant bit
@@ -49,13 +51,7 @@ typedef struct RadarInventoryEntry {
     s16 count;
 } RadarInventoryEntry;
 
-typedef struct RadarGridEntry {
-    s32 unk0;
-    s32 column;
-    s32 row;
-    s32 columns;
-    s32 rows;
-} RadarGridEntry;
+typedef CampGridEntry RadarGridEntry;
 
 /* titleStateInit clears exactly 0x1BE8 bytes. The loops establish all array
  * strides/counts; the slot and indicator renderers establish the subfields. */
@@ -111,9 +107,6 @@ typedef struct TitleSlotMenu {
  * establishes 42 sprite handles at +0x658 and an optional child at +0x704. */
 #include "fcl_draw_types.h"
 
-typedef struct RadarBarTarget {
-    s16 target, bound, countdown, current, stepCountdown;
-} RadarBarTarget;
 
 typedef struct RadarMenuWork {
     u8 alpha;

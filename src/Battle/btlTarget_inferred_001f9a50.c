@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "member_access.h"
 #include "btl_voice_internal.h"
 #include "datCalc_unit_internal.h"
@@ -105,8 +106,9 @@ void btlVoiceFadeOut(void) {
 
 /* Select the voice-id bank once and wait for the result/playback-completion condition. */
 // FUN_001F9AC0
-s32 btlVoiceIdPacketUpdate(u8 *context)
+u32 btlVoiceIdPacketUpdate(void *workData)
 {
+    u8 *context = (u8 *)workData;
     s32 value;
     s32 code;
     s32 flag;

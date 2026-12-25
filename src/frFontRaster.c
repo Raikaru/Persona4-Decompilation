@@ -1,3 +1,4 @@
+#include "fr_font_raster_layout_internal.h"
 #include "fr_font_raster_entry_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
@@ -10,31 +11,7 @@
 
 /* The constructor allocates a 0x18-byte header followed by 0x21C-byte entries.
  * Each entry ends with its 0x200-byte packed glyph bitmap. */
-typedef struct FrFontRasterEntry FrFontRasterEntry;
-typedef union FrFontRasterLink {
-    u32 bits;
-    s32 value;
-    u32 *words;
-} FrFontRasterLink;
-struct FrFontRasterEntry {
-    u32 flags;
-    u32 key;
-    s16 palette;
-    union { s16 value; u16 bits; } age;
-    FrFontRasterLink bitmap;
-    u32 references;
-    union { u32 texture; void *rasterPointer; };
-    FrFontRasterLink next;
-    u8 pixels[0x200];
-};
-typedef struct FrFontRasterCache {
-    s32 count;
-    s32 entries;
-    FrFontRasterLink activeHead;
-    FrFontRasterLink activeTail;
-    FrFontRasterLink freeHead;
-    FrFontRasterLink freeTail;
-} FrFontRasterCache;
+
 
 
 typedef int (*code)();
@@ -93,7 +70,7 @@ void frFontRasterCreateCache(s32 count)
     u32 block;
     s32 *current;
 
-    size = count * 0x21c + 0x18;
+    size = count * (s32)sizeof(FrFontRasterEntry) + (s32)sizeof(FrFontRasterCache);
     if (frFontRasterCacheWords != NULL) {
         kAssertFail(D_0063bc88, 0x26);
     }
@@ -417,7 +394,7 @@ u8 *frFontRasterAllocEntry(u32 key, u8 *bitmap, u32 palette)
         if (((FrFontRasterCache *)frFontRasterCacheBytes)->freeHead.value == 0) {
             ((FrFontRasterCache *)frFontRasterCacheBytes)->freeTail.bits = 0;
         }
-        entry[6] = 0;
+        entry[MEMBER_OFFSET(FrFontRasterEntry, next) / sizeof(*entry)] = 0;
         if (((FrFontRasterCache *)frFontRasterCacheBytes)->activeTail.value != 0) {
             ((FrFontRasterEntry *)((FrFontRasterCache *)frFontRasterCacheBytes)->activeTail.value)->next.bits = (u32)entry;
             ((FrFontRasterCache *)frFontRasterCacheBytes)->activeTail.bits = (u32)entry;

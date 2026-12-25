@@ -41,12 +41,12 @@ s32 mdlFileIsTypePac(u32 type, u16 id)
 // FUN_0047DCC0
 void mdlReleaseSharedWrapper(int *wrapper)
 {
-    if (wrapper[1] != 0) {
-        Vpad_Activate(wrapper[1]);
+    if (((MdlFileAttachment *)wrapper)->handle != 0) {
+        Vpad_Activate(((MdlFileAttachment *)wrapper)->handle);
     }
-    ((MdlFileSharedResource *)*wrapper)->references = ((MdlFileSharedResource *)*wrapper)->references - 1;
-    if (((MdlFileSharedResource *)*wrapper)->references == 0) {
-        ((void (*)())DAT_008873ec_abs[0])(*wrapper);
+    ((MdlFileSharedResource *)((MdlFileAttachment *)wrapper)->resource)->references = ((MdlFileSharedResource *)((MdlFileAttachment *)wrapper)->resource)->references - 1;
+    if (((MdlFileSharedResource *)((MdlFileAttachment *)wrapper)->resource)->references == 0) {
+        ((void (*)())DAT_008873ec_abs[0])(((MdlFileAttachment *)wrapper)->resource);
     }
     ((void (*)())DAT_008873ec_abs[0])(wrapper);
 }

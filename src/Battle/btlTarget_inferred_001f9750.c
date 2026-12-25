@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_voice_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -88,7 +89,9 @@ extern s32 btlSoundPickRandomPartnerVoice(u8 *action);
 #pragma pop
 /* Initialize the wait state once and enable action voices when its result word clears. */
 // FUN_001F9750
-s32 btlVoiceEnablePlaybackPacketUpdate(s32 *context) {
+u32 btlVoiceEnablePlaybackPacketUpdate(void *workData)
+{
+    s32 *context = (s32 *)workData;
     s32 r;
 
     if (context[1] == 0) {

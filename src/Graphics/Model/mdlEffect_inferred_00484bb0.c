@@ -33,6 +33,10 @@ typedef struct RwMatrix
 } RwMatrix;
 
 
+typedef char MdlEffectTreeExtent[(sizeof(MdlEffectTree) == 0x90) ? 1 : -1];
+typedef char MdlEffectNodeExtent[(sizeof(MdlEffectNode) == 0xC0) ? 1 : -1];
+typedef char MdlEffectPrimitiveExtent[(sizeof(MdlEffectPrimitiveRecord) == 0x2C) ? 1 : -1];
+
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 
 extern u8 D_007132F0[];
@@ -64,21 +68,6 @@ extern u8 *mdlEffectGetChildAtIndex(u8 *effect, s32 target);
 extern s32 mdlEffectGetChildIndex(u8 *effect, u8 *target);
 extern u_long128 mdlEffectResolveChildOffset(u8 *effect, u8 *target, u_long128 *output);
 extern u_long128 mdlEffectResolveChildOrientation(u8 *effect, u8 *target, u_long128 *output);
-typedef struct Code48InitialState {
-    f32 vector00[4];
-    f32 vector10[4];
-    u_long128 quad20;
-    u8 unknown30[0x10];
-    f32 vector40[4];
-    f32 vector50[4];
-    f32 scalar60;
-    u32 word64;
-    u32 word68;
-    u32 unknown6c;
-    u32 unknown70;
-    f32 scalar74;
-    u32 unknown78[2];
-} Code48InitialState;
 /* measured: retail returns the copied quadword even though callers discard it; the four vf0 stores
  * produce (0,0,0,1), not zero. */
 #pragma push
@@ -127,11 +116,11 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
     chkmemAllocSiteTag(D_00713470, 0x546);
     alloc = jtbl_008873E8;
     {
-        u8 *const clone = (u8 *)alloc[0](0x90, 0x40000);
+        u8 *const clone = (u8 *)alloc[0](sizeof(MdlEffectTree), 0x40000);
         if (clone == NULL) {
             kAssertFail(D_00713470, 0x547);
         }
-        memset(clone, 0, 0x90);
+        memset(clone, 0, sizeof(MdlEffectTree));
         (cloneTree = (MdlEffectTree *)clone)->childCount = 0;
         *(s32 *)&((MdlEffectTree *)clone)->frame = 0;
         mdlEffectInitParticleState(clone);
@@ -144,11 +133,11 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
             u8 *linkedSource;
             for (node = ((MdlEffectNode *)input)->children; node != NULL; node = ((MdlEffectNode *)node)->next) {
                 chkmemAllocSiteTag(D_00713470, 0x559);
-                nodeClone = (u8 *)alloc[0](0xC0, 0x40000);
+                nodeClone = (u8 *)alloc[0](sizeof(MdlEffectNode), 0x40000);
                 if (nodeClone == NULL) {
                     kAssertFail(D_00713470, 0x55A);
                 }
-                memset(nodeClone, 0, 0xC0);
+                memset(nodeClone, 0, sizeof(MdlEffectNode));
                 memset(nodeClone, 0, 0x90);
                 ((MdlEffectNode *)nodeClone)->flags = 1;
                 ((MdlEffectNode *)nodeClone)->attributes[0] = 8;
@@ -162,12 +151,12 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
                     }
                     kind = ((MdlEffectPrimitiveRecord *)linkedSource)->kind;
                     chkmemAllocSiteTag(D_00713470, 0x21);
-                    prim = (u8 *)alloc[0](0x2C, 0x40000);
+                    prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
                     if (prim == NULL) {
                         kAssertFail(D_00713470, 0x22);
                     }
-                    memset(prim, 0, 0x2C);
-                    *(s32 *)prim = 0xD2;
+                    memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+                    ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
                     MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
                     ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)linkedSource)->id;
                     ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)linkedSource)->sourceKind;
@@ -189,12 +178,12 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
                     }
                     kind = ((MdlEffectPrimitiveRecord *)childSource)->kind;
                     chkmemAllocSiteTag(D_00713470, 0x21);
-                    prim = (u8 *)alloc[0](0x2C, 0x40000);
+                    prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
                     if (prim == NULL) {
                         kAssertFail(D_00713470, 0x22);
                     }
-                    memset(prim, 0, 0x2C);
-                    *(s32 *)prim = 0xD2;
+                    memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+                    ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
                     MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
                     ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)childSource)->id;
                     ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)childSource)->sourceKind;
@@ -227,11 +216,11 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
             goto indexed_check;
     indexed_body:
             chkmemAllocSiteTag(D_00713470, 0x559);
-            nodeClone = (u8 *)alloc[0](0xC0, 0x40000);
+            nodeClone = (u8 *)alloc[0](sizeof(MdlEffectNode), 0x40000);
             if (nodeClone == NULL) {
                 kAssertFail(D_00713470, 0x55A);
             }
-            memset(nodeClone, 0, 0xC0);
+            memset(nodeClone, 0, sizeof(MdlEffectNode));
             memset(nodeClone, 0, 0x90);
             ((MdlEffectNode *)nodeClone)->flags = 1;
             ((MdlEffectNode *)nodeClone)->attributes[0] = 8;
@@ -270,12 +259,12 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
                     }
                     kind = ((MdlEffectPrimitiveRecord *)indexedSource)->kind;
                     chkmemAllocSiteTag(D_00713470, 0x21);
-                    prim = (u8 *)alloc[0](0x2C, 0x40000);
+                    prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
                     if (prim == NULL) {
                         kAssertFail(D_00713470, 0x22);
                     }
-                    memset(prim, 0, 0x2C);
-                    *(s32 *)prim = 0xD2;
+                    memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+                    ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
                     MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
                     ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)indexedSource)->id;
                     ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)indexedSource)->sourceKind;
@@ -296,12 +285,12 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
                     }
                     kind = ((MdlEffectPrimitiveRecord *)indexedSource)->kind;
                     chkmemAllocSiteTag(D_00713470, 0x21);
-                    prim = (u8 *)alloc[0](0x2C, 0x40000);
+                    prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
                     if (prim == NULL) {
                         kAssertFail(D_00713470, 0x22);
                     }
-                    memset(prim, 0, 0x2C);
-                    *(s32 *)prim = 0xD2;
+                    memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+                    ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
                     MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
                     ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)indexedSource)->id;
                     ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)indexedSource)->sourceKind;
@@ -322,12 +311,12 @@ u8 *mdlEffectBuildFromResource(u8 *effect)
                 }
                 kind = ((MdlEffectPrimitiveRecord *)childSource)->kind;
                 chkmemAllocSiteTag(D_00713470, 0x21);
-                prim = (u8 *)alloc[0](0x2C, 0x40000);
+                prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
                 if (prim == NULL) {
                     kAssertFail(D_00713470, 0x22);
                 }
-                memset(prim, 0, 0x2C);
-                *(s32 *)prim = 0xD2;
+                memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+                ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
                 MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
                 ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)childSource)->id;
                 ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)childSource)->sourceKind;
@@ -379,21 +368,7 @@ void mdlEffectCommitTreeFrame(u8 *effect)
     extern u_long128 mdlEffectResolveChildOffset(u8 *effect, u8 *target, u_long128 *output);
     extern u_long128 mdlEffectResolveChildOrientation(u8 *effect, u8 *target, u_long128 *output);
 
-    /* 00484b30 initializes the 0x80-byte state and 00484bb0 allocates a 0x90-byte root; the union
-     * allows both field and quadword access. */
-    typedef union SceneStateStorage {
-        Code48InitialState fields;
-        u_long128 quad[8];
-    } SceneStateStorage;
-    typedef struct SceneRoot {
-        SceneStateStorage state;
-        s32 childCount;
-        u32 frame; /* Wrapping storage, read as signed for selection. */
-        u8 *lastChild;
-        u8 *firstChild;
-    } SceneRoot;
-    typedef char SceneRootExtent[sizeof(SceneRoot) == 0x90 ? 1 : -1];
-    SceneRoot *root;
+    MdlEffectTree *root;
     /* The saved parent rotation survives both propagation calls. */
     struct {
         u_long128 savedRotation;
@@ -410,16 +385,16 @@ void mdlEffectCommitTreeFrame(u8 *effect)
     void (*rotationCallback)(s32, void *);
     s32 childFlags;
 
-    root = (SceneRoot *)(void *)effect;
-    __asm__ volatile("lqc2 $vf10, 0x40(%0)" : : "r"(effect), "m"(root->state.quad[4]) : "$vf10", "memory");
-    __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(effect), "m"(root->state.quad[0]) : "$vf11", "memory");
+    root = (MdlEffectTree *)(void *)effect;
+    __asm__ volatile("lqc2 $vf10, 0x40(%0)" : : "r"(effect), "m"((*(u_long128 *)root->state.offset)) : "$vf10", "memory");
+    __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(effect), "m"((*(u_long128 *)root->state.position)) : "$vf11", "memory");
     __asm__ volatile("vadd.xyzw $vf10, $vf10, $vf11" : : : "$vf10", "memory");
     __asm__ volatile("sqc2 $vf10, 0(%1)" : "=m"(work.origin) : "r"(&work.origin) : "memory");
-    if ((root->state.fields.word68 & 0x60) != 0) {
+    if ((root->state.flags.value & 0x60) != 0) {
         u_long128 *save_slot;
         u_long128 *restore_slot;
         save_slot = &work.savedRotation;
-        *save_slot = root->state.quad[5];
+        *save_slot = (*(u_long128 *)root->state.orientation);
         mdlEffectResolveChildOrientation(effect, (u8 *)&work.origin, &work.rotation);
         mdlEffectSetChildRotations(effect, (u8 *)&work.rotation);
         restore_slot = &work.savedRotation;
@@ -428,7 +403,7 @@ void mdlEffectCommitTreeFrame(u8 *effect)
         __asm__ volatile("lq $2, 0(%0)\n\tsq $2, 0x50(%1)" : : "r"(restore_slot), "r"(root) : "$2", "memory");
     }
     count = (s32)root->frame;
-    scale = root->state.fields.scalar60 * root->state.fields.scalar74;
+    scale = root->state.scale * root->state.multiplier;
     child = root->firstChild;
     five = 5.0f;
     for (; child != NULL; child = ((MdlEffectNode *)child)->next) {
@@ -478,7 +453,7 @@ void mdlEffectCommitTreeFrame(u8 *effect)
         primitive = ((MdlEffectNode *)child)->primitive;
         (*(void (**)(s32))(D_00713480 + (((MdlEffectPrimitiveRecord *)primitive)->kind << 6) + 0x08))(((MdlEffectPrimitiveRecord *)primitive)->instance.handle);
     }
-    root->state.fields.word68 |= 0x80000000;
+    root->state.flags.value |= 0x80000000;
     /* Retail ADDIU wraps the word even when its signed view reaches INT_MAX. */
     root->frame += 1U;
 }
@@ -495,21 +470,7 @@ void mdlEffectFlushTreeFrame(u8 *effect)
     extern u_long128 mdlEffectResolveChildOffset(u8 *effect, u8 *target, u_long128 *output);
     extern u_long128 mdlEffectResolveChildOrientation(u8 *effect, u8 *target, u_long128 *output);
 
-    /* 00484b30 initializes the 0x80-byte state and 00484bb0 allocates a 0x90-byte root; the union
-     * allows both field and quadword access. */
-    typedef union SceneStateStorage {
-        Code48InitialState fields;
-        u_long128 quad[8];
-    } SceneStateStorage;
-    typedef struct SceneRoot {
-        SceneStateStorage state;
-        s32 childCount;
-        u32 frame; /* Wrapping storage, read as signed for selection. */
-        u8 *lastChild;
-        u8 *firstChild;
-    } SceneRoot;
-    typedef char SceneRootExtent[sizeof(SceneRoot) == 0x90 ? 1 : -1];
-    SceneRoot *root;
+    MdlEffectTree *root;
     /* The saved parent rotation survives both propagation calls. */
     struct {
         u_long128 savedRotation;
@@ -528,13 +489,13 @@ void mdlEffectFlushTreeFrame(u8 *effect)
     s32 childFlags;
     u32 mask;
 
-    root = (SceneRoot *)(void *)effect;
+    root = (MdlEffectTree *)(void *)effect;
     if ((s32)root->frame <= 0) {
         return;
     }
-    flags = root->state.fields.word68;
-    __asm__ volatile("lqc2 $vf10, 0x40(%0)" : : "r"(effect), "m"(root->state.quad[4]) : "$vf10", "memory");
-    __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(effect), "m"(root->state.quad[0]) : "$vf11", "memory");
+    flags = root->state.flags.value;
+    __asm__ volatile("lqc2 $vf10, 0x40(%0)" : : "r"(effect), "m"((*(u_long128 *)root->state.offset)) : "$vf10", "memory");
+    __asm__ volatile("lqc2 $vf11, 0(%0)" : : "r"(effect), "m"((*(u_long128 *)root->state.position)) : "$vf11", "memory");
     __asm__ volatile("vadd.xyzw $vf10, $vf10, $vf11" : : : "$vf10", "memory");
     __asm__ volatile("sqc2 $vf10, 0(%1)" : "=m"(work.origin) : "r"(&work.origin) : "memory");
     if ((flags & 0x60) != 0) {
@@ -542,7 +503,7 @@ void mdlEffectFlushTreeFrame(u8 *effect)
             u_long128 *save_slot;
             u_long128 *restore_slot;
             save_slot = &work.savedRotation;
-            *save_slot = root->state.quad[5];
+            *save_slot = (*(u_long128 *)root->state.orientation);
             mdlEffectResolveChildOrientation(effect, (u8 *)&work.origin, &work.rotation);
             mdlEffectSetChildRotations(effect, (u8 *)&work.rotation);
             restore_slot = &work.savedRotation;
@@ -553,7 +514,7 @@ void mdlEffectFlushTreeFrame(u8 *effect)
     }
     /* Reload after propagation, then subtract in the word's wrapping domain. */
     count_minus_1 = (s32)(root->frame - 1U);
-    scale = root->state.fields.scalar60 * root->state.fields.scalar74;
+    scale = root->state.scale * root->state.multiplier;
     child = root->firstChild;
     mask = 0x80000000;
     five = 5.0f;
@@ -606,7 +567,7 @@ void mdlEffectFlushTreeFrame(u8 *effect)
         primitive = ((MdlEffectNode *)child)->primitive;
         (*(void (**)(s32))(D_00713480 + (((MdlEffectPrimitiveRecord *)primitive)->kind << 6) + 0x0C))(((MdlEffectPrimitiveRecord *)primitive)->instance.handle);
     }
-    root->state.fields.word68 &= 0x7fffffffU;
+    root->state.flags.value &= 0x7fffffffU;
 }
 
 

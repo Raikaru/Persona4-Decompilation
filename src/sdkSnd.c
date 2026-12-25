@@ -50,39 +50,91 @@ typedef struct SdkSndStreamWork {
     s32 requestAddress;
 } SdkSndStreamWork;
 
-#define SND_IDX(i) ((i) * 0x134)
+#define SND_IDX(i) ((i) * (s32)sizeof(SndCh))
 #define SLOT_IDX(i) ((i) * 0x28)
+typedef char SndChSizeCheck[(sizeof(SndCh) == 0x134) ? 1 : -1];
+typedef char HsndSlotWorkSizeCheck[(sizeof(HsndSlotWork) == 0x28) ? 1 : -1];
+/* Offsets are relative to the absolute table bases declared below. */
+#define SND_FIELD_OFFSET_CHECK(type, field, offset) \
+    typedef char type##_##field##_OffsetCheck[(MEMBER_OFFSET(type, field) == (offset)) ? 1 : -1]
+SND_FIELD_OFFSET_CHECK(SndCh, fading, 0x4);
+SND_FIELD_OFFSET_CHECK(SndCh, cueId, 0x8);
+SND_FIELD_OFFSET_CHECK(SndCh, state, 0xc);
+SND_FIELD_OFFSET_CHECK(SndCh, handle, 0x10);
+SND_FIELD_OFFSET_CHECK(SndCh, requestMode, 0x14);
+SND_FIELD_OFFSET_CHECK(SndCh, previousMode, 0x16);
+SND_FIELD_OFFSET_CHECK(SndCh, path, 0x18);
+SND_FIELD_OFFSET_CHECK(SndCh, source, 0x118);
+SND_FIELD_OFFSET_CHECK(SndCh, sourceAux, 0x11c);
+SND_FIELD_OFFSET_CHECK(SndCh, sourceSize, 0x120);
+SND_FIELD_OFFSET_CHECK(SndCh, previousCue, 0x130);
+SND_FIELD_OFFSET_CHECK(SndCh, fadeFrames, 0x132);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, fileIndex, 0x2);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, decoderSlot, 0x4);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, completed, 0x8);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, fromMemory, 0xc);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, input, 0x10);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, intermediate, 0x14);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, output, 0x18);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, inputSize, 0x1c);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, intermediateSize, 0x20);
+SND_FIELD_OFFSET_CHECK(HsndSlotWork, outputSize, 0x24);
+#undef SND_FIELD_OFFSET_CHECK
 #define LD16(a, i) (*(s16 *)&(a)[(i)])
 #define LD32(a, i) (*(s32 *)&(a)[(i)])
-#define CH_HANDLE(i) LD32(D_008D2BA0, (i))
+#define CH_HANDLE(i) LD32(voiceHandleBytes, (i))
 
-/* Voice-slot table (16 x 0x134). */
+/* Voice-slot table (16 x 0x134). These absolute aliases refer to
+ * existing SndCh members; keep the original relocation symbols. */
 extern SndCh D_008D2B90[];
 extern u8 D_008D2B94[];
+#define voiceFadingBytes D_008D2B94
 extern u8 D_008D2B98[];
+#define voiceCueIdBytes D_008D2B98
 extern u8 D_008D2B9C[];
+#define voiceStateBytes D_008D2B9C
 extern u8 D_008D2BA0[];
+#define voiceHandleBytes D_008D2BA0
 extern u8 D_008D2BA4[];
+#define voiceRequestModeBytes D_008D2BA4
 extern u8 D_008D2BA6[];
+#define voicePreviousModeBytes D_008D2BA6
 extern u8 D_008D2BA8[];
+#define voicePathBytes D_008D2BA8
 extern u8 D_008D2CAC[];
+#define voiceSourceAuxBytes D_008D2CAC
 extern u8 D_008D2CA8[];
+#define voiceSourceBytes D_008D2CA8
 extern u8 D_008D2CB0[];
+#define voiceSourceSizeBytes D_008D2CB0
 extern u8 D_008D2CC0[];
+#define voicePreviousCueBytes D_008D2CC0
 extern u8 D_008D2CC2[];
+#define voiceFadeFramesBytes D_008D2CC2
 
-/* Sound-channel table (6 x 0x28). */
+/* Sound-channel table (6 x 0x28). Interior aliases follow HsndSlotWork;
+ * the original byte access types and address expressions are retained. */
 extern HsndSlotWork D_008D3ED0[];
 extern u8 D_008D3ED2[];
+#define slotFileIndexBytes D_008D3ED2
 extern u8 D_008D3ED4[];
+#define slotDecoderIndexBytes D_008D3ED4
 extern u8 D_008D3ED8[];
+#define slotCompletedBytes D_008D3ED8
 extern u8 D_008D3EDC[];
+#define slotFromMemoryBytes D_008D3EDC
 extern u8 D_008D3EE0[];
+#define slotInputBytes D_008D3EE0
 extern u8 D_008D3EE4[];
+#define slotIntermediateBytes D_008D3EE4
 extern u8 D_008D3EE8[];
+#define slotOutputBytes D_008D3EE8
 extern u8 D_008D3EEC[];
+#define slotInputSizeBytes D_008D3EEC
 extern u8 D_008D3EF0[];
+#define slotIntermediateSizeBytes D_008D3EF0
 extern u8 D_008D3EF4[];
+#define slotOutputSizeBytes D_008D3EF4
 
 /* Channel control structures (4 x 0x28). */
 extern u8 D_008D2A60[];
@@ -253,7 +305,7 @@ void sdkSndInit(void)
     D_008D2B50[0] = p;
     D_008D2B30[0] = temp;
     h = (s32)func_004d8cc0(&D_008D2A60, p, temp);
-    LD32(D_008D2BA0, 0) = h;
+    LD32(voiceHandleBytes, 0) = h;
     func_004d8ec8(h, 1);
     func_004d8eb0(CH_HANDLE(0), 0x1E);
     func_004d8f40(CH_HANDLE(0), 0x23);
@@ -346,10 +398,10 @@ void sdkSndUpdate(void)
     }
     if (D_008D2B90[0].active != 0)
     {
-        if (LD32(D_008D2B94, 0) != 0 && LD16(D_008D2CC2, 0) != 0)
+        if (LD32(voiceFadingBytes, 0) != 0 && LD16(voiceFadeFramesBytes, 0) != 0)
         {
-            LD16(D_008D2CC2, 0)--;
-            if (LD16(D_008D2CC2, 0) == 0)
+            LD16(voiceFadeFramesBytes, 0)--;
+            if (LD16(voiceFadeFramesBytes, 0) == 0)
             {
                 func_004d8da8(CH_HANDLE(0), 1);
             }
@@ -422,8 +474,8 @@ s32 sdkSndStopMainChannel(void)
     {
         func_004d8d90(CH_HANDLE(0));
         D_008D2B90[0].active = 0;
-        LD16(D_008D2B9C, 0) = 0;
-        LD16(D_008D2B98, 0) = -1;
+        LD16(voiceStateBytes, 0) = 0;
+        LD16(voiceCueIdBytes, 0) = -1;
     }
     return 1;
 }
@@ -437,8 +489,8 @@ s32 sdkSndStopChannel(s16 fadeFrames)
     {
         func_004d8d90(CH_HANDLE(0));
         D_008D2B90[0].active = 0;
-        LD16(D_008D2B9C, 0) = 0;
-        LD16(D_008D2B98, 0) = -1;
+        LD16(voiceStateBytes, 0) = 0;
+        LD16(voiceCueIdBytes, 0) = -1;
     }
     return 1;
 }
@@ -457,10 +509,10 @@ s32 sdkSndStopChannelSlot(s32 channelIndex)
 {
     if (D_008D2B90[channelIndex].active != 0)
     {
-        func_004d8d90(LD32(D_008D2BA0, SND_IDX(channelIndex)));
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
+        func_004d8d90(LD32(voiceHandleBytes, SND_IDX(channelIndex)));
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
         D_008D2B90[channelIndex].active = 0;
-        LD16(D_008D2B98, SND_IDX(channelIndex)) = -1;
+        LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = -1;
     }
     return 1;
 }
@@ -469,11 +521,11 @@ s32 sdkSndStopChannelSlot(s32 channelIndex)
 // FUN_00459A60
 s32 sdkSndFadeMainChannel(void)
 {
-    if (D_008D2B90[0].active != 0 && LD32(D_008D2B94, 0) == 0)
+    if (D_008D2B90[0].active != 0 && LD32(voiceFadingBytes, 0) == 0)
     {
         func_004d8e38(CH_HANDLE(0), -0x3C0);
-        LD32(D_008D2B94, 0) = 1;
-        LD16(D_008D2CC2, 0) = 0x14;
+        LD32(voiceFadingBytes, 0) = 1;
+        LD16(voiceFadeFramesBytes, 0) = 0x14;
     }
     return 0;
 }
@@ -499,12 +551,12 @@ s32 sdkSndStartRequest(s32 channelIndex)
         func_004d8e38(CH_HANDLE(0), -0x3C);
         sprintf(path, &D_00764000,
                      LD32(D_007118B4,
-                          LD16(D_008D2B98, SND_IDX(channelIndex)) * 0xC));
+                          LD16(voiceCueIdBytes, SND_IDX(channelIndex)) * 0xC));
         if (func_004d8dc0(CH_HANDLE(0)) != 0)
         {
             func_004d8da8(CH_HANDLE(0), 0);
         }
-        if (LD16(D_008D2B98, 0) == 0x3D)
+        if (LD16(voiceCueIdBytes, 0) == 0x3D)
         {
             func_004d8ec8(CH_HANDLE(0), 1);
             func_004d8eb0(CH_HANDLE(0), 1);
@@ -519,16 +571,16 @@ s32 sdkSndStartRequest(s32 channelIndex)
         func_004d8d30((void*)CH_HANDLE(0), path);
         func_004d8e98(CH_HANDLE(0), 1);
         D_008D2B90[channelIndex].active = 1;
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 1;
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 1;
         return 1;
     }
 
     handleValue = CH_HANDLE(SND_IDX(channelIndex));
     if (handleValue != 0 &&
-        (channelIndex != 2 || LD16(D_008D2BA6, SND_IDX(channelIndex)) != 0 ||
-         LD16(D_008D2BA4, SND_IDX(channelIndex)) != 0))
+        (channelIndex != 2 || LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) != 0 ||
+         LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) != 0))
     {
-        s32* destination = &((SndHandleRecord*)D_008D2BA0)[channelIndex].handle;
+        s32* destination = &((SndHandleRecord*)voiceHandleBytes)[channelIndex].handle;
         func_004d8cf0(handleValue);
         *destination = 0;
     }
@@ -553,7 +605,7 @@ s32 sdkSndStartRequest(s32 channelIndex)
         LD32(D_008D2A64, SLOT_IDX(channelIndex)) = 1;
     }
 
-    modeValue = LD16(D_008D2BA4, SND_IDX(channelIndex));
+    modeValue = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
     switch (modeValue)
     {
     case 6:
@@ -612,10 +664,10 @@ s32 sdkSndStartRequest(s32 channelIndex)
         }
         func_004d8f40(CH_HANDLE(SND_IDX(channelIndex)), 0);
         func_004d8f70(CH_HANDLE(SND_IDX(channelIndex)), 0);
-        if (LD16(D_008D2BA4, SND_IDX(channelIndex)) == 5)
+        if (LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) == 5)
         {
-            func_004d8d48(CH_HANDLE(SND_IDX(channelIndex)), LD32(D_008D2CAC, SND_IDX(channelIndex)),
-                         LD16(D_008D2B98, SND_IDX(channelIndex)));
+            func_004d8d48(CH_HANDLE(SND_IDX(channelIndex)), LD32(voiceSourceAuxBytes, SND_IDX(channelIndex)),
+                         LD16(voiceCueIdBytes, SND_IDX(channelIndex)));
         }
         else if (channelIndex != 0)
         {
@@ -671,8 +723,8 @@ s32 sdkSndStartRequest(s32 channelIndex)
         }
         func_004d8f40(CH_HANDLE(SND_IDX(channelIndex)), 0);
         func_004d8f70(CH_HANDLE(SND_IDX(channelIndex)), 0);
-        func_004d8d60(CH_HANDLE(SND_IDX(channelIndex)), LD32(D_008D2CA8, SND_IDX(channelIndex)),
-                     LD32(D_008D2CB0, SND_IDX(channelIndex)));
+        func_004d8d60(CH_HANDLE(SND_IDX(channelIndex)), LD32(voiceSourceBytes, SND_IDX(channelIndex)),
+                     LD32(voiceSourceSizeBytes, SND_IDX(channelIndex)));
         break;
 
     case 3:
@@ -699,12 +751,12 @@ s32 sdkSndStartRequest(s32 channelIndex)
         }
         func_004d8f40(CH_HANDLE(SND_IDX(channelIndex)), 0);
         func_004d8f70(CH_HANDLE(SND_IDX(channelIndex)), 0);
-        func_004d8d78(CH_HANDLE(SND_IDX(channelIndex)), LD32(D_008D2CA8, SND_IDX(channelIndex)),
-                     LD32(D_008D2CAC, SND_IDX(channelIndex)));
+        func_004d8d78(CH_HANDLE(SND_IDX(channelIndex)), LD32(voiceSourceBytes, SND_IDX(channelIndex)),
+                     LD32(voiceSourceAuxBytes, SND_IDX(channelIndex)));
         break;
     }
     D_008D2B90[channelIndex].active = 1;
-    LD16(D_008D2B9C, SND_IDX(channelIndex)) = 1;
+    LD16(voiceStateBytes, SND_IDX(channelIndex)) = 1;
     return 1;
 }
 #pragma pop
@@ -727,13 +779,13 @@ s32 sdkSndPlayCue(s32 cueId, s32 unusedFlags)
     }
     else
     {
-        v = LD16(D_008D2B98, 0);
+        v = LD16(voiceCueIdBytes, 0);
     }
     if (x == v)
     {
-        if (cur != 0 && LD32(D_008D2B94, 0) != 0)
+        if (cur != 0 && LD32(voiceFadingBytes, 0) != 0)
         {
-            LD32(D_008D2B94, 0) = 0;
+            LD32(voiceFadingBytes, 0) = 0;
             func_004d8e38(CH_HANDLE(0), -0x3C);
             if (func_004d8dc0(CH_HANDLE(0)) != 0)
             {
@@ -744,14 +796,14 @@ s32 sdkSndPlayCue(s32 cueId, s32 unusedFlags)
     else
     {
         func_004d8e98(CH_HANDLE(0), 1);
-        LD32(D_008D2B94, 0) = 0;
+        LD32(voiceFadingBytes, 0) = 0;
         D_008D2B90[0].active = 1;
-        LD16(D_008D2B9C, 0) = 1;
-        LD16(D_008D2CC0, 0) = LD16(D_008D2B98, 0);
-        LD16(D_008D2B98, 0) = cueId;
-        LD16(D_008D2BA6, 0) = LD16(D_008D2BA4, 0);
-        LD16(D_008D2BA4, 0) = 0;
-        sprintf(&D_008D2BA8[0], &D_00764008, LD32(D_007118B4, x * 0xC));
+        LD16(voiceStateBytes, 0) = 1;
+        LD16(voicePreviousCueBytes, 0) = LD16(voiceCueIdBytes, 0);
+        LD16(voiceCueIdBytes, 0) = cueId;
+        LD16(voicePreviousModeBytes, 0) = LD16(voiceRequestModeBytes, 0);
+        LD16(voiceRequestModeBytes, 0) = 0;
+        sprintf(&voicePathBytes[0], &D_00764008, LD32(D_007118B4, x * 0xC));
         sdkSndStartRequest(0);
     }
     return 1;
@@ -790,7 +842,7 @@ s32 sdkSndSetSlotTrack(s32 slotIndex, s16 trackId)
 {
     if (hsndSlotIsStarting(slotIndex) != 0)
     {
-        if (LD16(D_008D3ED2, SLOT_IDX((s16)slotIndex)) == trackId)
+        if (LD16(slotFileIndexBytes, SLOT_IDX((s16)slotIndex)) == trackId)
         {
             return 1;
         }
@@ -798,15 +850,15 @@ s32 sdkSndSetSlotTrack(s32 slotIndex, s16 trackId)
     else
     {
         if (D_008D3ED0[(s16)slotIndex].state == HSND_SLOT_LOADING &&
-            trackId != LD16(D_008D3ED2, SLOT_IDX((s16)slotIndex)))
+            trackId != LD16(slotFileIndexBytes, SLOT_IDX((s16)slotIndex)))
         {
             kAssertFailAt(D_007122D0, D_00712238, 0x2E5);
         }
     }
-    LD16(D_008D3EDC, SLOT_IDX((s16)slotIndex)) = 0;
-    LD32(D_008D3ED8, SLOT_IDX((s16)slotIndex)) = 0;
-    LD16(D_008D3ED4, SLOT_IDX((s16)slotIndex)) = (s16)slotIndex;
-    LD16(D_008D3ED2, SLOT_IDX((s16)slotIndex)) = trackId;
+    LD16(slotFromMemoryBytes, SLOT_IDX((s16)slotIndex)) = 0;
+    LD32(slotCompletedBytes, SLOT_IDX((s16)slotIndex)) = 0;
+    LD16(slotDecoderIndexBytes, SLOT_IDX((s16)slotIndex)) = (s16)slotIndex;
+    LD16(slotFileIndexBytes, SLOT_IDX((s16)slotIndex)) = trackId;
     D_008D3ED0[(s16)slotIndex].state = HSND_SLOT_REQUESTED;
     return 1;
 }
@@ -817,13 +869,13 @@ s32 sdkSndFadeOutChannel(s32 channelIndex, s32 unusedFlags)
 {
     if (D_008D2B90[(s16)channelIndex].active != 0)
     {
-        func_004d8eb0(LD32(D_008D2BA0, SND_IDX((s16)channelIndex)), 0x1E);
+        func_004d8eb0(LD32(voiceHandleBytes, SND_IDX((s16)channelIndex)), 0x1E);
         if (D_008D2B90[(s16)channelIndex].active != 0)
         {
-            func_004d8d90(LD32(D_008D2BA0, SND_IDX((s16)channelIndex)));
-            LD16(D_008D2B9C, SND_IDX((s16)channelIndex)) = 0;
+            func_004d8d90(LD32(voiceHandleBytes, SND_IDX((s16)channelIndex)));
+            LD16(voiceStateBytes, SND_IDX((s16)channelIndex)) = 0;
             D_008D2B90[(s16)channelIndex].active = 0;
-            LD16(D_008D2B98, SND_IDX((s16)channelIndex)) = -1;
+            LD16(voiceCueIdBytes, SND_IDX((s16)channelIndex)) = -1;
         }
     }
     return 1;
@@ -838,10 +890,10 @@ s32 sdkSndResetChannel(s16 channelIndex, s32 unusedFlags)
     {
         if (D_008D2B90[channelIndex].active != 0)
         {
-            func_004d8d90(LD32(D_008D2BA0, SND_IDX(channelIndex)));
-            LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
+            func_004d8d90(LD32(voiceHandleBytes, SND_IDX(channelIndex)));
+            LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
             D_008D2B90[channelIndex].active = 0;
-            LD16(D_008D2B98, SND_IDX(channelIndex)) = -1;
+            LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = -1;
         }
     }
     else
@@ -849,7 +901,7 @@ s32 sdkSndResetChannel(s16 channelIndex, s32 unusedFlags)
         return 1;
     }
     D_008D2B90[channelIndex].active = 0;
-    LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
+    LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
     return 1;
 }
 
@@ -889,7 +941,7 @@ s32 sdkSndFadeOutChannelFrames(s16 channelIndex, s16 requestValue, s32 fadeFrame
     inactive = 0;
     if (channelValue != inactive)
     {
-      handleBytes = &D_008D2BA0[(7 * channelIndex) * 44];
+      handleBytes = &voiceHandleBytes[(7 * channelIndex) * 44];
       handlePointer = (s32 *) handleBytes;
       func_004d8eb0(*handlePointer, fadeFrames);
       channelValueShort = 0x134;
@@ -897,17 +949,17 @@ s32 sdkSndFadeOutChannelFrames(s16 channelIndex, s16 requestValue, s32 fadeFrame
       isActive = D_008D2B90[channelIndex].active != 0;
       if (isActive)
       {
-        func_004d8d90((unsigned long long) (*((s32 *) (&D_008D2BA0[channelIndex * channelValueShort]))));
+        func_004d8d90((unsigned long long) (*((s32 *) (&voiceHandleBytes[channelIndex * channelValueShort]))));
         channelOffset = (indexOrInvalidCue = ((savedChannelValue, channelIndex)) * 0x134);
         indexOrInvalidCue = -1;
         savedChannelValue = channelValue;
         channelOrReset = (0, 0);
-        *((s16 *) (&D_008D2B9C[channelOffset])) = channelOrReset;
+        *((s16 *) (&voiceStateBytes[channelOffset])) = channelOrReset;
         channelStride = 0x134;
         indexOrReset = 0x134 * 0;
         D_008D2B90[channelValueShort = channelIndex].active = indexOrReset;
         invalidCueMask = 0xFFFFFFFFFFFFFFFFu;
-        *((s16 *) (&D_008D2B98[channelIndex * channelStride])) = (((((((((indexOrInvalidCue & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask;
+        *((s16 *) (&voiceCueIdBytes[channelIndex * channelStride])) = (((((((((indexOrInvalidCue & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask) & invalidCueMask;
       }
       channelValue = D_008D2B90[channelIndex].active;
     }
@@ -922,11 +974,11 @@ s32 sdkSndStartSourceStream(s16 channelIndex, s32 source, s16 sourceAux)
     if (channelIndex < 5)
     {
         D_008D2B90[channelIndex].active = 1;
-        LD32(D_008D2CAC, SND_IDX(channelIndex)) = sourceAux;
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
-        LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
-        LD16(D_008D2BA4, SND_IDX(channelIndex)) = 3;
-        LD32(D_008D2CA8, SND_IDX(channelIndex)) = source;
+        LD32(voiceSourceAuxBytes, SND_IDX(channelIndex)) = sourceAux;
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
+        LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
+        LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) = 3;
+        LD32(voiceSourceBytes, SND_IDX(channelIndex)) = source;
         sdkSndStartRequest(channelIndex);
     }
     return 1;
@@ -939,12 +991,12 @@ s32 sdkSndStartMonoBuffer(s16 channelIndex, s32 source, s32 sourceSize)
     if (channelIndex < 5)
     {
         D_008D2B90[channelIndex].active = 1;
-        LD16(D_008D2B98, SND_IDX(channelIndex)) = 0x3E7;
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
-        LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
-        LD16(D_008D2BA4, SND_IDX(channelIndex)) = 2;
-        LD32(D_008D2CB0, SND_IDX(channelIndex)) = sourceSize;
-        LD32(D_008D2CA8, SND_IDX(channelIndex)) = source;
+        LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = 0x3E7;
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
+        LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
+        LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) = 2;
+        LD32(voiceSourceSizeBytes, SND_IDX(channelIndex)) = sourceSize;
+        LD32(voiceSourceBytes, SND_IDX(channelIndex)) = source;
         sdkSndStartRequest(channelIndex);
     }
     return 1;
@@ -957,12 +1009,12 @@ s32 sdkSndStartStereoBuffer(s16 channelIndex, s32 source, s32 sourceSize)
     if (channelIndex < 5)
     {
         D_008D2B90[channelIndex].active = 1;
-        LD16(D_008D2B98, SND_IDX(channelIndex)) = 0x3E7;
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
-        LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
-        LD16(D_008D2BA4, SND_IDX(channelIndex)) = 4;
-        LD32(D_008D2CB0, SND_IDX(channelIndex)) = sourceSize;
-        LD32(D_008D2CA8, SND_IDX(channelIndex)) = source;
+        LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = 0x3E7;
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
+        LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
+        LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) = 4;
+        LD32(voiceSourceSizeBytes, SND_IDX(channelIndex)) = sourceSize;
+        LD32(voiceSourceBytes, SND_IDX(channelIndex)) = source;
         sdkSndStartRequest(channelIndex);
     }
     return 1;
@@ -973,11 +1025,11 @@ s32 sdkSndStartStereoBuffer(s16 channelIndex, s32 source, s32 sourceSize)
 s32 sdkSndStartIndexedSource(s32 sourceAux, s32 channelIndex, s32 cueId)
 {
     D_008D2B90[channelIndex].active = 1;
-    LD16(D_008D2B98, SND_IDX(channelIndex)) = cueId;
-    LD32(D_008D2CAC, SND_IDX(channelIndex)) = sourceAux;
-    LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
-    LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
-    LD16(D_008D2BA4, SND_IDX(channelIndex)) = 5;
+    LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = cueId;
+    LD32(voiceSourceAuxBytes, SND_IDX(channelIndex)) = sourceAux;
+    LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
+    LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
+    LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) = 5;
     sdkSndStartRequest(channelIndex);
     return 1;
 }
@@ -992,10 +1044,10 @@ s32 sdkSndStartChannel(s16 channelIndex, const char * path)
     {
         ch = &D_008D2B90[channelIndex];
         ch->active = 1;
-        LD16(D_008D2B98, SND_IDX(channelIndex)) = 0;
-        LD16(D_008D2B9C, SND_IDX(channelIndex)) = 0;
-        LD16(D_008D2BA6, SND_IDX(channelIndex)) = LD16(D_008D2BA4, SND_IDX(channelIndex));
-        LD16(D_008D2BA4, SND_IDX(channelIndex)) = 0;
+        LD16(voiceCueIdBytes, SND_IDX(channelIndex)) = 0;
+        LD16(voiceStateBytes, SND_IDX(channelIndex)) = 0;
+        LD16(voicePreviousModeBytes, SND_IDX(channelIndex)) = LD16(voiceRequestModeBytes, SND_IDX(channelIndex));
+        LD16(voiceRequestModeBytes, SND_IDX(channelIndex)) = 0;
         strcpy((u8 *)ch + MEMBER_OFFSET(SndCh, path), path, ch, SND_IDX(channelIndex));
         sdkSndStartRequest(channelIndex);
     }
@@ -1022,7 +1074,7 @@ s32 sdkSndIsChannelPlaying(s16 channelIndex)
     }
     if (D_008D2B90[channelIndex].active != 0)
     {
-        r = func_004d8dd8(LD32(D_008D2BA0, SND_IDX(channelIndex)));
+        r = func_004d8dd8(LD32(voiceHandleBytes, SND_IDX(channelIndex)));
         if (r == 3 || r == 0)
         {
             return 0;

@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_status_window_api.h"
 #include "dat_calc_skill_effect_flags_internal.h"
 #include "mdl_effect_children_api.h"
@@ -30,8 +31,6 @@ extern BtlBattleState* iGpffffb3ac; /* active battle state */
 
 
 
-extern void btlSoundRefreshSlotChannel(void* work);
-extern u32 btlSoundSetSlotChannel(void* work);
 
 
 extern void btlSoundStopChannel(u16* work);
@@ -70,7 +69,6 @@ extern u32 btlSoundLoadStream(u16* work);
 extern void strcpy(char* destination, const char* source);
 extern u32 btlSoundClearUnitFlag10(void* work);
 extern u32 btlSoundSetUnitFlag10(void* work);
-extern u32 btlVoiceEnablePlaybackPacketUpdate(void* context);
 
 
 /* Stop the main battle stream only when the battle-audio flag is enabled. */
@@ -111,7 +109,7 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
     u16* work;
 
     packet = (BtlPacket*)btlPacketAlloc(0x902, 6);
-    packet->initFunc = (BtlPacketInitFunc)btlSoundRefreshSlotChannel;
+    packet->initFunc = btlSoundRefreshSlotChannel;
     packet->updateFunc = btlSoundSetSlotChannel;
     work = (u16*)packet->workData;
     work[0] = channel;
@@ -411,7 +409,6 @@ extern s32 btlSoundPickPartnerCallVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickPartnerReplyVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickPartnerAssistVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickRandomPartnerVoice(u8 *action);
-extern s32 btlVoiceIdPacketUpdate(u8 *context);
 #pragma push
 #pragma pop
 /* measured: retail hoists the loop invariant into the preheader. Polls the battle state's CDVD file

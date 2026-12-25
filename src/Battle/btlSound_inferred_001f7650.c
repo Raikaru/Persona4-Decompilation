@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "byte_address_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -233,8 +234,9 @@ void btlSoundGetSecondaryVoiceSlots(u8 *unit, u32 actionKind, s32 special, s16 *
 
 /* Stop the cached voice channel when either requested selector has changed. */
 // FUN_001F7AD0
-void btlSoundRefreshSlotChannel(u8 *work)
+void btlSoundRefreshSlotChannel(void *workData)
 {
+    u8 *work = (u8 *)workData;
     u16 channel;
     u8 *slotBase;
     u32 offset;
@@ -250,8 +252,9 @@ void btlSoundRefreshSlotChannel(u8 *work)
 
 /* Start a changed voice cue, cache its selectors and reset the expiry timer. */
 // FUN_001F7B40
-s32 btlSoundSetSlotChannel(u8 *work)
+u32 btlSoundSetSlotChannel(void *workData)
 {
+    u8 *work = (u8 *)workData;
     BtlSoundCueWork *cueWork = (BtlSoundCueWork *)(work);
     u16 channel;
     u16 cue;

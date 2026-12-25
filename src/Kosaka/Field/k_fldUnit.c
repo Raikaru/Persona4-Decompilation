@@ -1,3 +1,4 @@
+#include "field_scene_creation_api.h"
 #include "field_resource_support_api.h"
 #include "field_resource_scene_api.h"
 #include "mdl_attachment_motion_api.h"
@@ -96,7 +97,6 @@ extern u8 *FldUnit_FindNearestUnits(s32 unused, u32 limit, f32 minimumDistance);
 extern u8 *FldEvent_GetGridCellEntry(s32 column, s32 row);
 extern void FldEvent_BeginGridScan(void);
 extern s32 FldEvent_NextGridCell(s32 *columnOut, s32 *rowOut);
-extern s32 MT_Scene_CreateModelFldRes(s32 resourceId, s32 model);
 extern u8 *FldSlotFindFree(void);
 extern DatUnitPc *datUnitCreatePc(u16 pcId);
 extern u8 *FldPartyModelGet(u16 field, u16 room, s32 member);
@@ -277,6 +277,7 @@ typedef struct {
     s32 fileSize;
     u8 pad73C[0x14];
 } FieldUnitRecord;                       /* 0x750 bytes */
+typedef char FieldUnitRecordSizeCheck[sizeof(FieldUnitRecord) == 0x750 ? 1 : -1];
 /* The NPC scene tail holds its copied file data and control-task handle.
  * Reuse the common 0x140 resource prefix; the remaining offsets are proven
  * by FldUnit_InstallResources and the shared ResrcRecord teardown fields. */
@@ -454,13 +455,13 @@ walk_test:
     goto party_test;
 party_body:
     used = 0;
-    unit = D_007EF9B0 + index * 0x750;
+    unit = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
     if (*(s32 *)&((FieldUnitRecord *)unit)->unitData != 0 && *(s32 *)&((FieldUnitRecord *)unit)->scene != 0) {
         used = 1;
     }
     ready = used != 0;
     if (ready) {
-        unit = D_007EF9B0 + index * 0x750;
+        unit = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
         modelSlot = (void **)&((FieldUnitRecord *)unit)->model;
         model = (u8 *)mdlGetMatrix(*(void * *)&((FieldUnitRecord *)unit)->model);
         coordinate = ((FieldUnitMatrix *)model)->position.x;
@@ -488,7 +489,7 @@ checked_party:
         s32 result;
         s32 yes;
 
-        result = FldEvent_IsCellOccupied(choice + 0x140);
+        result = FldEvent_IsCellOccupied(choice + MEMBER_OFFSET(FieldUnitPlacement, position));
         yes = 1;
         if (result == yes || rejected == yes) {
             goto retry;
@@ -589,7 +590,7 @@ void FldUnit_UpdateFacing(void)
     formationMatrix = (FieldUnitMatrix *)func_003e0f80();
     for (partyIndex = 0; partyIndex < 4; partyIndex++) {
         resourceVariant = 1;
-        unit = (FieldUnitRecord *)(D_007EF9B0 + partyIndex * 0x750);
+        unit = (FieldUnitRecord *)(D_007EF9B0 + partyIndex * (s32)sizeof(FieldUnitRecord));
         if (unit->unitData == NULL) {
             continue;
         }
@@ -605,7 +606,7 @@ void FldUnit_UpdateFacing(void)
         /* Register this model with the scene and initialize its attached effect. */
         {
             FieldUnitRecord *unitForSetup =
-                (FieldUnitRecord *)(D_007EF9B0 + (s32)partyIndex * 0x750);
+                (FieldUnitRecord *)(D_007EF9B0 + (s32)partyIndex * (s32)sizeof(FieldUnitRecord));
 
             FieldUnitSceneResource **createdResource;
             u16 resourceId;
@@ -662,7 +663,7 @@ void FldUnit_UpdateFacing(void)
         /* Scale the marker, then obtain the spawn position and yaw. */
         {
             FieldUnitRecord *unitForSetup =
-                (FieldUnitRecord *)(D_007EF9B0 + (u32)partyIndex * 0x750);
+                (FieldUnitRecord *)(D_007EF9B0 + (u32)partyIndex * (s32)sizeof(FieldUnitRecord));
             FieldUnitSceneResource **setupResource = &unitForSetup->scene;
             f32 markerScaleValue;
             FieldUnitPlacement *placement;
@@ -704,7 +705,7 @@ void FldUnit_UpdateFacing(void)
                 }
             } else {
                 FieldUnitPlacement **placementSlot =
-                    &((FieldUnitRecord *)(D_007EF9B0 + partyIndex * 0x750))->placement;
+                    &((FieldUnitRecord *)(D_007EF9B0 + partyIndex * (s32)sizeof(FieldUnitRecord)))->placement;
 
                 FldFrameTask_Rotate((*sceneResource)->movementTask, D_00756510, placement->yawDegrees);
                 spawnPosition = (*placementSlot)->position;
@@ -786,7 +787,7 @@ void FldUnit_UpdateFacing(void)
 
             ((FieldUnitRecord *)(u32)unitForUpdate)->followerTask =
                 FldAI_SpawnChaser(0, (s32)((u8 *)unitForUpdate),
-                             (s32)(D_007EF9B0 + (partyIndex - 1) * 0x750));
+                             (s32)(D_007EF9B0 + (partyIndex - 1) * (s32)sizeof(FieldUnitRecord)));
         }
         {
             FieldUnitRecord *unitForUpdate = fldUnitSlotAt(&partyIndex);
@@ -807,7 +808,7 @@ void FldUnit_UpdateFacing(void)
         }
         {
             FieldUnitRecord *unitForUpdate =
-                (FieldUnitRecord *)(D_007EF9B0 + (s32)(u32)partyIndex * 0x750);
+                (FieldUnitRecord *)(D_007EF9B0 + (s32)(u32)partyIndex * (s32)sizeof(FieldUnitRecord));
 
             memset(unitForUpdate->state1D0, 0, sizeof(unitForUpdate->state1D0));
             memset(unitForUpdate->state410, 0, sizeof(unitForUpdate->state410));
@@ -842,7 +843,7 @@ u8 *FldUnit_CreateEncounterUnit(u32 encounter, u8 *placement, s32 variant)
 
     slot = NULL;
     for (slotIndex = 0; slotIndex < 0xF; slotIndex++) {
-        candidate = D_007E8C00 + (slotIndex * 0x750);
+        candidate = D_007E8C00 + (slotIndex * (s32)sizeof(FieldUnitRecord));
         if (*(s32 *)&((FieldUnitRecord *)candidate)->unitData == 0) {
             slot = candidate;
             break;
@@ -892,8 +893,8 @@ u8 *FldUnit_CreateEncounterUnit(u32 encounter, u8 *placement, s32 variant)
         *(s32 *)&((FieldUnitRecord *)slot)->model = (s32)mdlFindOrCreateModelObject(8U, 2U, 0);
         *(s8 *)&((FieldUnitRecord *)slot)->variant = 1;
     }
-    destination = slot + 0x5C;
-    copyCount = 0x2A;
+    destination = slot + MEMBER_OFFSET(FieldUnitRecord, placementStorage);
+    copyCount = sizeof(FieldUnitPlacement) / 8;
     source = placement;
     do {
         s32 word0 = *(s32 *)source;
@@ -904,7 +905,7 @@ u8 *FldUnit_CreateEncounterUnit(u32 encounter, u8 *placement, s32 variant)
         ((S8 *)destination)->h[1] = word1;
         destination += 8;
     } while (copyCount > 0);
-    *(u8 * *)&((FieldUnitRecord *)slot)->placement = slot + 0x5C;
+    *(u8 * *)&((FieldUnitRecord *)slot)->placement = slot + MEMBER_OFFSET(FieldUnitRecord, placementStorage);
     ((FieldUnitRecord *)slot)->cellX = (s16)(s32)((600.0f + ((FieldUnitPlacement *)placement)->position.x) / 1200.0f);
     ((FieldUnitRecord *)slot)->cellZ = (s16)(s32)((600.0f + ((FieldUnitPlacement *)placement)->position.z) / 1200.0f);
     unitIndex = 0;
@@ -940,7 +941,7 @@ s32 FldUnit_SetupSlot(s32 slotIndex)
   axisZ = *((f32 *) D_005F1528);
   *((s64 *) rotationAxis) = axisPair;
   ((V3 *)rotationAxis)->z = axisZ;
-  unit = D_007E8C00 + (slotIndex * 0x750);
+  unit = D_007E8C00 + (slotIndex * (s32)sizeof(FieldUnitRecord));
   unitRecord = (FieldUnitRecord *)unit;
   if ((*(s32 *)&((FieldUnitRecord *)unit)->unitData) == 0)
   {
@@ -993,7 +994,7 @@ s32 FldUnit_SetupSlot(s32 slotIndex)
   mdlScale((Model *)((void *)(unitRecord->model)), (const RwV3d *)((D_005F12E0 + ((unitRecord->variant) * 0x30)) + ((((FieldUnitRecord *)unit)->levelBand) * 0xC)), 2);
   RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix((void *)(unitRecord->model)));
   FldFrameTask_Rotate((u8 *)(*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask), rotationAxis, ((FieldUnitPlacement *)(*(u8 * *)&((FieldUnitRecord *)unit)->placement))->yawDegrees);
-  FldFrameTask_SetPosition((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, ((u8 *)(unitRecord->placement)) + 0x140);
+  FldFrameTask_SetPosition((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, ((u8 *)(unitRecord->placement)) + MEMBER_OFFSET(FieldUnitPlacement, position));
   SceneDraw_SetResVisibleChecked(*((u16 *) ((u8 *)(unitRecord->scene))), 1);
   FldFrameTask_SetFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, 0x40000000);
   FldFrameTask_SetHeight((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->movementTask, 35.0f);
@@ -1078,7 +1079,7 @@ void FldUnit_ReleaseGroupSlots(void)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
-        FldUnit_ReleaseSlot(D_007EF9B0 + i * 0x750);
+        FldUnit_ReleaseSlot(D_007EF9B0 + i * (s32)sizeof(FieldUnitRecord));
     }
 }
 
@@ -1088,7 +1089,7 @@ void FldUnit_ReleaseAllSlots(void)
 {
     s32 i;
     for (i = 0; i < 0xF; i++) {
-        FldUnit_ReleaseSlot(D_007E8C00 + i * 0x750);
+        FldUnit_ReleaseSlot(D_007E8C00 + i * (s32)sizeof(FieldUnitRecord));
     }
 }
 
@@ -1329,15 +1330,15 @@ u8 *FldUnit_FindNearestUnits(s32 unused, u32 limit, f32 minimumDistance)
                 goto primary_party_test;
 primary_party_body:
                 primaryUsed = 0;
-                primaryRow = D_007EF9B0 + index * 0x750;
+                primaryRow = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
                 if (*(s32 *)&((FieldUnitRecord *)primaryRow)->unitData != 0 && *(s32 *)&((FieldUnitRecord *)primaryRow)->scene != 0) {
                     primaryUsed = 1;
                 }
                 ready = primaryUsed != 0;
                 if (ready) {
-                    primaryEntry = D_007EF9B0 + index * 0x750;
+                    primaryEntry = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
                     {
-                        u8 *modelSlot = primaryEntry + 0x50;
+                        u8 *modelSlot = primaryEntry + MEMBER_OFFSET(FieldUnitRecord, model);
 
                         modelX = (u8 *)mdlGetMatrix(*(void * *)&((FieldUnitRecord *)primaryEntry)->model);
                         primaryDelta.x = primaryPosition.x - ((FieldUnitMatrix *)modelX)->position.x;
@@ -1363,7 +1364,7 @@ primary_party_checked:
                 if (FldUnit_GetActiveCount() == 0) {
                     return fldChooseRandomSpawn(&primaryDelta);
                 }
-                if (FldEvent_IsCellOccupied(candidate + 0x140) == 1) {
+                if (FldEvent_IsCellOccupied(candidate + MEMBER_OFFSET(FieldUnitPlacement, position)) == 1) {
                     candidate = *(u8 * *)&((FieldUnitPlacement *)candidate)->next;
                     continue;
                 }
@@ -1372,7 +1373,7 @@ primary_party_checked:
                 index = 0;
                 goto primary_neighbor_test;
 primary_neighbor_body:
-                primarySpawned = D_007E8C00 + index * 0x750;
+                primarySpawned = D_007E8C00 + index * (s32)sizeof(FieldUnitRecord);
                 if (*(s32 *)&((FieldUnitRecord *)primarySpawned)->unitData != 0) {
                     source = *(u8 * *)&((FieldUnitRecord *)primarySpawned)->placement;
                     primaryDelta.x = primaryPosition.x - ((FieldUnitPlacement *)source)->position.x;
@@ -1410,15 +1411,15 @@ secondary_node_body:
         goto secondary_party_test;
 secondary_party_body:
         secondaryUsed = 0;
-        secondaryRow = D_007EF9B0 + index * 0x750;
+        secondaryRow = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
         if (*(s32 *)&((FieldUnitRecord *)secondaryRow)->unitData != 0 && *(s32 *)&((FieldUnitRecord *)secondaryRow)->scene != 0) {
             secondaryUsed = 1;
         }
         ready = secondaryUsed != 0;
         if (ready) {
-            modelOrEntry = D_007EF9B0 + index * 0x750;
+            modelOrEntry = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
             {
-                u8 *modelSlot = modelOrEntry + 0x50;
+                u8 *modelSlot = modelOrEntry + MEMBER_OFFSET(FieldUnitRecord, model);
 
                 secondarySource = (u8 *)mdlGetMatrix(*(void * *)&((FieldUnitRecord *)modelOrEntry)->model);
                 secondaryDelta.x = secondaryPosition.x - ((FieldUnitMatrix *)secondarySource)->position.x;
@@ -1449,7 +1450,7 @@ secondary_party_checked:
         secondaryIndex = 0;
         goto secondary_neighbor_test;
 secondary_neighbor_body:
-        secondarySpawned = D_007E8C00 + secondaryIndex * 0x750;
+        secondarySpawned = D_007E8C00 + secondaryIndex * (s32)sizeof(FieldUnitRecord);
         if (*(s32 *)&((FieldUnitRecord *)secondarySpawned)->unitData != 0) {
             secondarySource = *(u8 * *)&((FieldUnitRecord *)secondarySpawned)->placement;
             secondaryDelta.x = secondaryPosition.x - ((FieldUnitPlacement *)secondarySource)->position.x;
@@ -1581,7 +1582,7 @@ void FldUnit_StartSlotAnims(void)
 {
     s32 i;
     for (i = 0; i < 0xF; i++) {
-        u8 *p = D_007E8C00 + i * 0x750;
+        u8 *p = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
         if (*(s32 *)&((FieldUnitRecord *)p)->unitData != 0) {
             *(s32 *)&((FieldUnitRecord *)p)->model = (s32)mdlFindOrCreateModelObject(8, (u16)(((FieldUnitRecord *)p)->variant + 1), 0);
         }
@@ -1594,7 +1595,7 @@ s32 FldUnit_AllSlotAnimsDone(void)
 {
     s32 i;
     for (i = 0; i < 0xF; i++) {
-        u8 *p = D_007E8C00 + i * 0x750;
+        u8 *p = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
         if (*(s32 *)&((FieldUnitRecord *)p)->unitData != 0 && mdlPrepareModel((u8 *)(*(s32 *)&((FieldUnitRecord *)p)->model)) == 0) {
             return 0;
         }
@@ -1626,28 +1627,28 @@ void FldUnit_UpdateSlotModels(void)
     f32 markerRadius;
 
     for (i = 0; i < 0xF; i++) {
-        slot = D_007E8C00 + i * 0x750;
+        slot = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
         if (*(s32 *)&((FieldUnitRecord *)slot)->unitData != 0) {
             mode = 0;
             ((FieldUnitRecord *)slot)->flags &= ~2;
-            variantSlot = slot + 0x1CA;
+            variantSlot = slot + MEMBER_OFFSET(FieldUnitRecord, variant);
             if (*variantSlot == 1) {
                 mode = 3;
             }
-            slot = D_007E8C00 + i * 0x750;
-            modelSlot = slot + 0x50;
+            slot = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
+            modelSlot = slot + MEMBER_OFFSET(FieldUnitRecord, model);
             firstWordOrResourceId = MT_Scene_CreateModelCharShadowRes((i + 0x64) & 0xFFFF, mode, *(u8 * *)&((FieldUnitRecord *)slot)->model);
             secondWordOrResourceId = firstWordOrResourceId & 0xFFFF;
             slot += 0x54;
             *(s32 *)slot = (s32)MT_Scene_GetRes(secondWordOrResourceId);
             mdlSetAttachedOwner(*(u8 **)modelSlot, D_005DC920);
             if (*variantSlot == 1) {
-                unitForTint = D_007E8C00 + i * 0x750;
+                unitForTint = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
                 FldShadow_SetRingParticles((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)slot)->effectTask, ((f32 *)D_005F1340)[((FieldUnitRecord *)unitForTint)->levelBand]);
             }
-            slot = D_007E8C00 + i * 0x750;
-            variantSlot = slot + 0x1CA;
-            modelSlot = slot + 0x50;
+            slot = D_007E8C00 + i * (s32)sizeof(FieldUnitRecord);
+            variantSlot = slot + MEMBER_OFFSET(FieldUnitRecord, variant);
+            modelSlot = slot + MEMBER_OFFSET(FieldUnitRecord, model);
             mdlScale((Model *)(*(void **)modelSlot), (const RwV3d *)(D_005F12E0 + *variantSlot * 0x30 + ((FieldUnitRecord *)slot)->levelBand * 0xC), 2);
             matrixDestination = (u8 *)mdlGetMatrix(*(void **)modelSlot);
             copyCount = 8;
@@ -1662,7 +1663,7 @@ void FldUnit_UpdateSlotModels(void)
                 matrixDestination += 8;
             } while (copyCount > 0);
             RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(*(void **)modelSlot));
-            sceneSlot = slot + 0x54;
+            sceneSlot = slot + MEMBER_OFFSET(FieldUnitRecord, scene);
             SceneDraw_SetResVisibleChecked(((FieldUnitSceneResource *)*(u8 **)sceneSlot)->resourceId, 1);
             FldFrameTask_SetFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask, 0x40000000);
             FldFrameTask_UpdateTile((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->movementTask);
@@ -1675,9 +1676,9 @@ void FldUnit_UpdateSlotModels(void)
             mdlScale((Model *)(*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->markerModel), (const RwV3d *)(markerScale), 2);
             mdlAdvanceModelFromFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->markerModel);
             ((FieldUnitRecord *)slot)->followerTask = FldAI_SpawnPatrol(0, (s32)(slot), *variantSlot);
-            tintTaskSlot = slot + 0x1B8;
+            tintTaskSlot = slot + MEMBER_OFFSET(FieldUnitRecord, tintTask);
             if (*(s32 *)tintTaskSlot == 0) {
-                *(s32 *)tintTaskSlot = FldUnit_SpawnTintTask((u8 *)0, D_007E8C00 + i * 0x750);
+                *(s32 *)tintTaskSlot = FldUnit_SpawnTintTask((u8 *)0, D_007E8C00 + i * (s32)sizeof(FieldUnitRecord));
             }
         }
     }
@@ -1745,7 +1746,7 @@ void FldUnit_SetPartySlotModel(s32 includeLeader)
 {
     s32 i = !includeLeader;
     for (; i < 4; i++) {
-        FldUnit_SetSlotModel(D_007EF9B0 + i * 0x750, 0);
+        FldUnit_SetSlotModel(D_007EF9B0 + i * (s32)sizeof(FieldUnitRecord), 0);
     }
 }
 
@@ -1755,7 +1756,7 @@ void FldUnit_SetFieldSlotModel(s32 destroyModels)
 {
     s32 i;
     for (i = 0; i < 0xF; i++) {
-        FldUnit_SetSlotModel(D_007E8C00 + i * 0x750, destroyModels);
+        FldUnit_SetSlotModel(D_007E8C00 + i * (s32)sizeof(FieldUnitRecord), destroyModels);
     }
 }
 
@@ -1992,7 +1993,7 @@ s32 FldUnit_InstallResources(void)
             mdlScale((Model *)(*(s32 *)&((ResrcRecord *)instance)->handle22C), &scale, 2);
             mdlAdvanceModelFromFlags((u8*)(sceneInstance->handle22C));
             mdlRotateMatrix(((ResrcRecord *)instance)->modelHandle164, D_00756510, ((FieldUnitPlacement *)node)->yawDegrees, 2);
-            mdlTranslateMatrix((struct RwMatrix *)(sceneInstance->modelHandle164), (const struct RwV3d *)((void*)(node + 0x140)), 2);
+            mdlTranslateMatrix((struct RwMatrix *)(sceneInstance->modelHandle164), (const struct RwV3d *)((void*)(node + MEMBER_OFFSET(FieldUnitPlacement, position))), 2);
             ((ResrcRecord *)instance)->handle294 = FldNpcControlTaskCreate(*(s32 *)&((ResrcRecord *)instance)->handle228, (s32)(instance));
             node = *(u8* *)&((FieldUnitPlacement *)node)->next;
             *(s32*)modelSlot = 0;
@@ -2759,14 +2760,14 @@ void FldUnit_UpdateFieldState(void)
         unitCount = 0;
         while (unitIndex < 0xF) {
             used = 0;
-            unit = D_007E8C00 + unitIndex * 0x750;
+            unit = D_007E8C00 + unitIndex * (s32)sizeof(FieldUnitRecord);
             if (*(s32 *)&((FieldUnitRecord *)unit)->unitData != 0 && *(s32 *)&((FieldUnitRecord *)unit)->scene != 0) {
                 used = 1;
             }
             ready = used != 0;
             if (ready) {
-                unitEntry = D_007E8C00 + unitIndex * 0x750;
-                modelSlot = (u8 **)(unitEntry + 0x50);
+                unitEntry = D_007E8C00 + unitIndex * (s32)sizeof(FieldUnitRecord);
+                modelSlot = (u8 **)(unitEntry + MEMBER_OFFSET(FieldUnitRecord, model));
                 unitCellX = (s32)((600.0f + ((FieldUnitMatrix *)mdlGetMatrix(*modelSlot))->position.x) / 1200.0f);
                 unitCellZ = (s32)((600.0f + ((FieldUnitMatrix *)mdlGetMatrix(*modelSlot))->position.z) / 1200.0f);
                 selected = (u8 *)MT_Scene_GetRes(((FldFrame *)MT_Scene_GetFrameState())->cells[unitCellZ][unitCellX].resourceId);
@@ -2776,7 +2777,7 @@ void FldUnit_UpdateFieldState(void)
                     if (unitCount >= 8) {
                         kAssertFail(D_005F1500, 0xE1F);
                     }
-                    selectedUnit = D_007E8C00 + unitIndex * 0x750;
+                    selectedUnit = D_007E8C00 + unitIndex * (s32)sizeof(FieldUnitRecord);
                     ((FieldUnitRecord *)selectedUnit)->flags |= 1;
                     ((u8 **)D_007E8020)[unitCount] = selectedUnit;
                     unitCount += 1;
@@ -2854,7 +2855,7 @@ s32 FldUnit_UpdatePartyState(u8 *task)
     case 0:
         for (index = 0; index < 4; index++) {
             attached = 0;
-            unit = D_007EF9B0 + index * 0x750;
+            unit = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
             if (*(s32 *)&((FieldUnitRecord *)unit)->unitData != 0) {
                 if (*(s32 *)&((FieldUnitRecord *)unit)->scene != 0) {
                     attached = 1;
@@ -2886,7 +2887,7 @@ s32 FldUnit_UpdatePartyState(u8 *task)
                             *(s16 *)&((FieldUnitModelCache *)entry)->fieldId = 0;
                             *(s16 *)&((FieldUnitModelCache *)entry)->roomId = 0;
                         }
-                        unit = D_007EF9B0 + index * 0x750;
+                        unit = D_007EF9B0 + index * (s32)sizeof(FieldUnitRecord);
                         /* Load the field context once, then pass both native halfword IDs. */
                         field = iGpffff9db0;
                         fieldId = *(u16 *)field;
@@ -2914,14 +2915,14 @@ s32 FldUnit_UpdatePartyState(u8 *task)
         for (index = 0; (u32)index < (u32)((FieldUnitPartyWork *)work)->selectedCount; index++) {
             entry = work + index * 4;
             retainedField = entry + 0x18;
-            unit = D_007EF9B0 + ((FieldUnitPartyWork *)entry)->selectedIndices[0] * 0x750;
+            unit = D_007EF9B0 + ((FieldUnitPartyWork *)entry)->selectedIndices[0] * (s32)sizeof(FieldUnitRecord);
             if (((FieldUnitRecord *)unit)->characterId == 3) {
                 if (mdlPrepareModel((u8 *)(*(s32 *)&((FieldUnitRecord *)unit)->model)) == 0) {
                     return 0;
                 }
                 attached = 0;
                 selectedIndex = *(s32 *)retainedField;
-                unit = D_007EF9B0 + selectedIndex * 0x750;
+                unit = D_007EF9B0 + selectedIndex * (s32)sizeof(FieldUnitRecord);
                 if (*(s32 *)&((FieldUnitRecord *)unit)->unitData != 0) {
                     if (*(s32 *)&((FieldUnitRecord *)unit)->scene != 0) {
                         attached = 1;
@@ -2935,7 +2936,7 @@ s32 FldUnit_UpdatePartyState(u8 *task)
                 s32 layer;
 
                 for (layer = 0; layer < 5; layer++) {
-                    if (mdlPrepareSlotModel((u8 *)(MEMBER(s32, D_007EF9B0 + ((FieldUnitPartyWork *)entry)->selectedIndices[0] * 0x750, FieldUnitRecord, model)), layer & 0xFFFF) == 0) {
+                    if (mdlPrepareSlotModel((u8 *)(MEMBER(s32, D_007EF9B0 + ((FieldUnitPartyWork *)entry)->selectedIndices[0] * (s32)sizeof(FieldUnitRecord), FieldUnitRecord, model)), layer & 0xFFFF) == 0) {
                         return 0;
                     }
                 }

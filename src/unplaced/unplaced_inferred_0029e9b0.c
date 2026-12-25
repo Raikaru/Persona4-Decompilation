@@ -1,3 +1,4 @@
+#include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_measure_api.h"
 #include "y_time_track_key_api.h"
 
@@ -15,19 +16,6 @@
 #include "scene_event_internal.h"
 #include "sdk_snd_internal.h"
 /* Sprite sample layout from sdkSpr.c; scales are unsigned Q12. */
-typedef struct SdkSpriteSample {
-    u32 packAddress, recordIndex;
-    f32 x, y;
-    union { s8 signedByte; u8 byte; } alphaSubtract;
-    u8 fade;
-    u8 pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    u16 scaleX, scaleY;
-    union { f32 value; s32 word; } depth;
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 
 typedef char *va_list;
 
@@ -97,12 +85,12 @@ void mtMiscDrawSpriteAt(s32 image, f32 x, f32 y, f32 scaleX, f32 scaleY,
     u8 *sprite;
 
     sprite = sdkSpriteNewNode((u32)iGpffffb540, (u32)image);
-    ((SdkSpriteSample *)sprite)->depth.word = 0;
+    ((SdkSpriteSample *)sprite)->depthBits = 0;
     ((SdkSpriteSample *)sprite)->x = x;
     ((SdkSpriteSample *)sprite)->y = y;
     initialWidth = sdkSpriteScaledWidth(sprite);
     initialHeight = sdkSpriteScaledHeight(sprite);
-    ((SdkSpriteSample *)sprite)->alphaSubtract.signedByte = (s8)(0xFF - (alphaSubtract & 0xFF));
+    ((SdkSpriteSample *)sprite)->signedAlphaSubtract = (s8)(0xFF - (alphaSubtract & 0xFF));
     ((SdkSpriteSample *)sprite)->scaleX = (u16)(4096.0f * scaleX);
     ((SdkSpriteSample *)sprite)->scaleY = (u16)(4096.0f * scaleY);
     if (centered == 1) {

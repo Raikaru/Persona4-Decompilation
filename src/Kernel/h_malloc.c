@@ -1,3 +1,4 @@
+#include "field_loader_io_api.h"
 #include "include_asm.h"
 #include "type.h"
 

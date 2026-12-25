@@ -159,11 +159,11 @@ u8 *mdlEffectCloneWithNodes(u8 *effect)
     }
     chkmemAllocSiteTag(D_00713470, 0x546);
     alloc = jtbl_008873E8;
-    clone = (u8 *)alloc[0](0x90, 0x40000);
+    clone = (u8 *)alloc[0](sizeof(MdlEffectTree), 0x40000);
     if (clone == NULL) {
         kAssertFail(D_00713470, 0x547);
     }
-    memset(clone, 0, 0x90);
+    memset(clone, 0, sizeof(MdlEffectTree));
     (cloneTree = (MdlEffectTree *)clone)->childCount = 0;
     *(s32 *)&((MdlEffectTree *)clone)->frame = 0;
     mdlEffectInitParticleState(clone);
@@ -173,11 +173,11 @@ u8 *mdlEffectCloneWithNodes(u8 *effect)
     ((MdlEffectState *)clone)->flags.signedValue = ((MdlEffectState *)effect)->flags.signedValue;
     for (node = ((MdlEffectNode *)effect)->children; node != NULL; node = ((MdlEffectNode *)node)->next) {
         chkmemAllocSiteTag(D_00713470, 0x559);
-        nodeClone = (u8 *)alloc[0](0xC0, 0x40000);
+        nodeClone = (u8 *)alloc[0](sizeof(MdlEffectNode), 0x40000);
         if (nodeClone == NULL) {
             kAssertFail(D_00713470, 0x55A);
         }
-        memset(nodeClone, 0, 0xC0);
+        memset(nodeClone, 0, sizeof(MdlEffectNode));
         memset(nodeClone, 0, 0x90);
         ((MdlEffectNode *)nodeClone)->flags = 1;
         ((MdlEffectNode *)nodeClone)->attributes[0] = 8;
@@ -190,12 +190,12 @@ u8 *mdlEffectCloneWithNodes(u8 *effect)
         }
         kind = ((MdlEffectPrimitiveRecord *)src)->kind;
         chkmemAllocSiteTag(D_00713470, 0x21);
-        prim = (u8 *)alloc[0](0x2C, 0x40000);
+        prim = (u8 *)alloc[0](sizeof(MdlEffectPrimitiveRecord), 0x40000);
         if (prim == NULL) {
             kAssertFail(D_00713470, 0x22);
         }
-        memset(prim, 0, 0x2C);
-        *(s32 *)prim = 0xD2;
+        memset(prim, 0, sizeof(MdlEffectPrimitiveRecord));
+        ((MdlEffectPrimitiveRecord *)prim)->tag.signedValue = 0xD2;
         MEMBER(u16, prim, MdlEffectPrimitiveRecord, kind) = kind;
         ((MdlEffectPrimitiveRecord *)prim)->id = ((MdlEffectPrimitiveRecord *)src)->id;
         ((MdlEffectPrimitiveRecord *)prim)->sourceKind = ((MdlEffectPrimitiveRecord *)src)->sourceKind;

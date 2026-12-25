@@ -1,3 +1,4 @@
+#include "field_loader_io_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
@@ -7,7 +8,6 @@
 #include "sdk_task_registration.h"
 
 extern void poolSetAllocationSite(s32 allocationFile, s32 allocationLine);
-extern s32 H_Calloc(s32, s32);
 
 extern char D_005E51C0[];
 extern char D_005E51D0[];
@@ -22,7 +22,7 @@ void gameSequenceStart(void)
     s32 work;
 
     poolSetAllocationSite((s32)D_005E51C0, 0x178);
-    work = H_Calloc(1, 0x10);
+    work = (s32)H_Calloc(1, 0x10);
     if (work != 0) {
         (s32)kwlnTaskCreate((const void *)(D_005E51D0), 0x100, 0, 0, clndSceneUpdate, taskReleaseSlotModel, (u8 *)(work));
         calendarResetPending();

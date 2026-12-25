@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -131,7 +132,9 @@ void btlUnitHoldPendingModelRelease(void *workData)
 
 /* Release the unit model and clear its visibility state. */
 // FUN_0019B640
-s32 btlUnitModelReleasePacketUpdate(u8 *packetWork) {
+u32 btlUnitModelReleasePacketUpdate(void *workData)
+{
+    u8 *packetWork = (u8 *)workData;
     u8 *unit;
 
     unit = ((BtlUnitPacketReference *)packetWork)->unit;

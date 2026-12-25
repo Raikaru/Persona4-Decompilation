@@ -1,3 +1,4 @@
+#include "field_scene_creation_api.h"
 #include "mdl_effect_scale_api.h"
 #include "field_resource_scene_api.h"
 #include "mdl_effect_matrix_pose_api.h"
@@ -117,7 +118,6 @@ extern f32 fGpffff8110;
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern u8 *resrcMngCreateRes(s32 resManager, s32 resTypeId);
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
-extern void Vpad_BuildRotatedQuad(u8 *vertices, const u8 *translation, f32 width, f32 depth, f32 angle);
 extern u8 *func_003e0f80(void);
 extern void memcpy(void *dest, const void *src, s32 size);
 extern void resrcMngDestroyRes();
@@ -419,7 +419,7 @@ s32 MT_Scene_CreateFldHitLight(u16 resourceId, f32 *position, f32 width, f32 hei
     ((SceneQuadResource *)resource)->angle = angle;
     color = rgba;
     *(Rgba8_0014 *)&((SceneQuadResource *)resource)->color = color;
-    Vpad_BuildRotatedQuad(resource + MEMBER_OFFSET(SceneQuadResource, corners[0]), (const u8 *)position, width, height, angle);
+    Vpad_BuildRotatedQuad((struct RuntimeVec3 *)(resource + MEMBER_OFFSET(SceneQuadResource, corners[0])), (const struct RuntimeVec3 *)position, width, height, angle);
     *(s32 *)&((ResrcHeader *)resource)->flags = *(s32 *)&((ResrcHeader *)resource)->flags | 8;
     return resourceTypeId;
 }
@@ -450,7 +450,7 @@ s32 MT_Scene_CreateRes21Light(u16 resourceId, f32 *position, f32 width, f32 heig
     ((SceneQuadResource *)resource)->angle = angle;
     color = rgba;
     *(Rgba8_0014 *)&((SceneQuadResource *)resource)->color = color;
-    Vpad_BuildRotatedQuad(resource + MEMBER_OFFSET(SceneQuadResource, corners[0]), (const u8 *)position, width, height, angle);
+    Vpad_BuildRotatedQuad((struct RuntimeVec3 *)(resource + MEMBER_OFFSET(SceneQuadResource, corners[0])), (const struct RuntimeVec3 *)position, width, height, angle);
     *(s32 *)&((ResrcHeader *)resource)->flags = *(s32 *)&((ResrcHeader *)resource)->flags | 8;
     return resourceTypeId;
 }

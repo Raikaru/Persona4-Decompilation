@@ -2,18 +2,11 @@
 #define CAMP_MENU_INTERNAL_H
 
 #include "radar_menu_internal.h"
+#include "camp_grid_entry_internal.h"
 #include "sfl_persona_internal.h"
 
 /* The camp radar owns 0x18B0 bytes (radarInitState). Its 41 animation
  * records share the 0x30-byte format used by radarAnimateValue. */
-typedef struct CampGridEntry {
-    s16 id;
-    u8 pad2[2];
-    s32 column;
-    s32 row;
-    s32 columns;
-    s32 rows;
-} CampGridEntry;
 
 typedef struct CampMenu {
     u8 opacity;

@@ -1,3 +1,4 @@
+#include "dat_persona_progress_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "rw_game_device_internal.h"
@@ -44,13 +45,11 @@ typedef union {
     s64 raw;
     PairF32 f;
 } PairBits;
-typedef struct PersonaWork PersonaWork;
 extern s16 datCategoryRank(s16 category);
 extern u16 datGetPersonaIdByUnit(s16 unitId);
 extern s32 datGetExperienceToNextLevel(s16 unitId);
 extern u8 datPersonaGetLevel(s32 persona);
 extern u32 datPersonaGetExp(s32 persona);
-extern u32 datPersonaGetExpToNextLevel(PersonaWork *persona);
 
 
 extern void memset(void *dst, s32 value, s32 size);
@@ -576,7 +575,7 @@ void sflDataLoadPersonaState(void *work, s16 pcId)
 {
     u8 *state = (u8 *)work + 4;
     u16 personaId = datGetPersonaIdByUnit(pcId);
-    PersonaWork *persona = (PersonaWork *)datPersonaGetRecord((u16)pcId);
+    struct DatPersonaRecord *persona = (struct DatPersonaRecord *)datPersonaGetRecord((u16)pcId);
     *(s16 *)state = pcId;
     ((SflPersonaDetails *)state)->row = datPersonaGetRow(personaId);
     ((SflPersonaDetails *)state)->arcana = datPersonaGetArcana(personaId);
@@ -588,7 +587,7 @@ void sflDataLoadPersonaState(void *work, s16 pcId)
             ((SflPersonaDetails *)state)->ranks[i] = datCategoryRank(i);
     } else {
         s32 remaining;
-        PersonaWork *other = (PersonaWork *)datPersonaGetRecord((u16)pcId);
+        struct DatPersonaRecord *other = (struct DatPersonaRecord *)datPersonaGetRecord((u16)pcId);
         u32 next = datPersonaGetExpToNextLevel(other);
         // Retail subtracts in 32 bits, then applies a signed lower clamp.
         remaining = (s32)(next - datPersonaGetExp((s32)other));

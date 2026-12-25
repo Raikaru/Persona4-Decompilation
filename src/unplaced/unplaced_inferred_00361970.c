@@ -149,9 +149,9 @@ void radarStepBarWave(u8 *work)
         if (topHeight > 1) height = topHeight;
         bottomHeight = (s16)(8 - bottomDistance * 2);
         if (height < bottomHeight) height = bottomHeight;
-        barBase = work + column * 0xA;
-        ((RadarBarTarget *)(barBase + 0x5E8))->target = (s16)height;
-        datSmoothTargetStep(barBase + 0x5E8);
+        barBase = work + column * (s32)sizeof(RadarBarTarget);
+        ((RadarBarTarget *)(barBase + MEMBER_OFFSET(RadarMenuWork, bars)))->target = (s16)height;
+        datSmoothTargetStep(barBase + MEMBER_OFFSET(RadarMenuWork, bars));
         column++;
     }
 }

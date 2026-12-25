@@ -1,3 +1,4 @@
+#include "camp_grid_entry_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_screen_wipe_api.h"
 #include "camp_menu_task_api.h"
@@ -53,12 +54,7 @@ extern u8 D_005EB230[];
 /* Both 0x14-byte grids have a signed palette index, integer coordinates,
    and dimensions consumed by cmpGridCellFade. The initializer writes their
    10x12 and 7x12 shapes; inactive cells have a negative kind. */
-typedef struct {
-    s16 kind;
-    s16 reserved;
-    s32 column, row;
-    s32 columns, rows;
-} CmpPersonaGridEntry;
+typedef CampGridEntry CmpPersonaGridEntry;
 
 typedef struct {
     u8 red, green, blue, alpha;

@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_color_packet_internal.h"
 #include "mdl_look_controller_api.h"
 #include "mdl_model_look_api.h"
@@ -18,7 +19,6 @@ typedef struct RotateTowardUnitWork {
     u32 timer;
 } RotateTowardUnitWork;
 
-u32 btlUnitRotateTowardUnitPacketUpdate(void* packetData);
 typedef struct BtlUnitPacket {
     BtlUnit* unit;
     s16 value;
@@ -29,7 +29,6 @@ typedef struct BtlUnitPacketResNullifiedAnim {
     f32 value;
     u32 padding_08;
 } BtlUnitPacketResNullifiedAnim;
-u32 btlUnitResNullifiedPacketUpdate(void* packetWork);
 typedef struct BtlUnitMotionWork {
     f32 position[3];
     BtlUnit* unit;
@@ -43,9 +42,7 @@ typedef struct BtlUnitPacketEnmDodgeAnim {
     s32 value;
     u8 padding_08[8];
 } BtlUnitPacketEnmDodgeAnim;
-u32 btlUnitEnemyDodgePacketUpdate(void* packetWork);
 u32 btlUnitMotionSettlePacketUpdate(void* work);
-u32 btlUnitModelFramePacketUpdate(void* packetWork);
 typedef struct BtlUnitSpeedWork {
     BtlUnit* unit;
     u16 value;
@@ -54,7 +51,6 @@ typedef struct BtlUnitSpeedWork {
     u16 mode;
     u8 padding_0e[2];
 } BtlUnitSpeedWork;
-u32 btlUnitModelReleasePacketUpdate(void* packetWork);
 typedef struct BtlUnitColorWork {
     BtlUnit* unit;
     u32 startColor;
@@ -66,8 +62,6 @@ typedef struct BtlUnitColorWork {
     s16 counter;
 } BtlUnitColorWork;
 u32 btlUnitColorPacketUpdate(void* workData);
-u32 btlUnitShowPacketUpdate(void* context);
-u32 btlUnitHidePacketUpdate(void* context);
 typedef struct BtlUnitResourceWork {
     BtlUnit* unit;
     u16 type;
@@ -76,14 +70,12 @@ typedef struct BtlUnitResourceWork {
     u8 padding_0a[2];
     u32 state;
 } BtlUnitResourceWork;
-u32 btlUnitResourceLoadPacketUpdate(void* packetWork);
 typedef struct LookAtUnitWork {
     BtlUnit* unit;
     BtlUnit* targetUnit;
     u16 flags;
     u8 padding_0a[2];
 } LookAtUnitWork;
-u32 btlUnitLookAtUnitPacketUpdate(void* packet);
 typedef struct BtlUnitPacketLookAtDeactivate {
     BtlUnit* unit;
     u16 flags;

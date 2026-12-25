@@ -190,9 +190,7 @@ RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
 
 extern u8 *iGpffffb3ac;
 extern RwV3d D_00881430;
-void btlUnitHoldPendingMove(BtlUnitPacketMove* packetWork);
 u32 btlUnitMovePacketUpdate(void* workData);
-void btlUnitReleasePendingMove(BtlUnitPacketMove* packetWork);
 void btlUnitHoldPendingPacket(BtlUnitPacketCountRef* packet);
 u32 btlUnitMoveToUnitPacketUpdate(BtlUnitPacketMoveToUnit* packet);
 void btlUnitReleasePendingPacket(BtlUnitPacketCountRef* packet);
@@ -832,9 +830,6 @@ struct BtlUnitPacketRotate
     u32 timer;
 };
 
-void btlUnitHoldPendingRotate(BtlUnitPacketCountRef* packetWork);
-u32 btlUnitRotatePacketUpdate(void* packetWork);
-void btlUnitReleasePendingRotate(BtlUnitPacketCountRef* packetWork);
 extern RwV3d D_00881430;
 
 /* Create a rotation packet with a world target, defaulting a missing target to the zero vector. */
@@ -846,9 +841,9 @@ BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags)
 
     packet = (BtlPacket*)btlPacketAlloc(0x10D, sizeof(BtlUnitPacketRotate));
 
-    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingRotate;
+    packet->initFunc = btlUnitHoldPendingRotate;
     packet->updateFunc = btlUnitRotatePacketUpdate;
-    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingRotate;
+    packet->destroyFunc = btlUnitReleasePendingRotate;
 
     work = (BtlUnitPacketRotate*)packet->workData;
 
@@ -877,8 +872,9 @@ struct BtlUnitPacketAnim
 
 /* Face or follow another unit, optionally using its grid-space sphere center. */
 // FUN_00198050
-s32 btlUnitRotateTowardUnitPacketUpdate(u8 *packetData)
+u32 btlUnitRotateTowardUnitPacketUpdate(void *workData)
 {
+    u8 *packetData = (u8 *)workData;
     BtlUnitPacketPair *packetDataFields = (BtlUnitPacketPair *)packetData;
     BtlUnit *unitFields;
     struct Btl980Rot {
@@ -970,8 +966,6 @@ s32 btlUnitRotateTowardUnitPacketUpdate(u8 *packetData)
 BtlPacket* btlUnitCreateResNullifiedAnimPacket(BtlUnit* unit, f32 value);
 BtlPacket* btlUnitCreateArcOffsetPacket(BtlUnit* unit, s32 value);
 BtlPacket* btlUnitCreateEnmDodgeAnimPacket(BtlUnit* unit, s32 param);
-void btlUnitHoldPendingAnim(BtlUnitPacketCountRef* packetWork);
-void btlUnitReleasePendingAnim(BtlUnitPacketCountRef* packetWork);
 
 /* Create motion playback work; negative ids select reaction packets or remap -5 to the default motion. */
 // FUN_00199EE0
@@ -991,9 +985,9 @@ BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f
 
     packet = (BtlPacket*)btlPacketAlloc(0x100, sizeof(BtlUnitPacketAnim));
 
-    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingAnim;
+    packet->initFunc = btlUnitHoldPendingAnim;
     packet->updateFunc = btlUnitPlayMotionPacketUpdate;
-    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingAnim;
+    packet->destroyFunc = btlUnitReleasePendingAnim;
 
     work = (BtlUnitPacketAnim*)packet->workData;
     work->unit = unit;
@@ -1021,7 +1015,6 @@ struct BtlUnitPacketLookAt
 };
 
 void btlUnitHoldPendingLookAtRef(BtlUnitPacketCountRef* context);
-u32 btlUnitSetLookAtRanges(void* work);
 void btlUnitReleasePendingLookAtRef(BtlUnitPacketCountRef* context);
 
 /* Retain the unit and reuse or start loading the requested model resource. */
@@ -1261,12 +1254,16 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
     return 0;
 }
 // FUN_0019BCB0
-s32 btlUnitShowPacketUpdate(u8 *context) {
+u32 btlUnitShowPacketUpdate(void *workData)
+{
+    u8 *context = (u8 *)workData;
     btlUnitShowModel(*(u8 **)context);
     return 1;
 }
 // FUN_0019BD80
-s32 btlUnitHidePacketUpdate(u8 *context) {
+u32 btlUnitHidePacketUpdate(void *workData)
+{
+    u8 *context = (u8 *)workData;
     btlUnitHideModel(*(u8 **)context);
     return 1;
 }
@@ -1445,9 +1442,9 @@ BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 sp
 
     packet = (BtlPacket*)btlPacketAlloc(0x10A, sizeof(BtlUnitPacketMove));
 
-    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingMove;
+    packet->initFunc = btlUnitHoldPendingMove;
     packet->updateFunc = btlUnitMovePacketUpdate;
-    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingMove;
+    packet->destroyFunc = btlUnitReleasePendingMove;
 
     work = (BtlUnitPacketMove*)packet->workData;
 
@@ -1556,8 +1553,9 @@ void btlUnitHoldPendingLookAtUnits(void *workData)
 
 /* Configure look-at ranges and target ids for one unit or the requested party/enemy lists. */
 // FUN_0019E220
-u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
+u32 btlUnitLookAtUnitPacketUpdate(void *workData)
 {
+    u8 *packet = (u8 *)workData;
     BtlUnit *singleCurrentFields;
     BtlUnit *secondCurrentFields;
     BtlUnitPacketTwoUnits *packetFields = (BtlUnitPacketTwoUnits *)packet;

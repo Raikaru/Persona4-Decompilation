@@ -1,3 +1,4 @@
+#include "sdk_sprite_sample_internal.h"
 #include "sdk_sprite_measure_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -56,19 +57,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 calendarStateTask(u8 *unusedTask);
 /* Five initialization records at D_005E50D0 use a 0x20-byte stride. sdkSpr.c allocates 0x2C-byte
  * samples whose coordinate, pivot and Q12 scale fields follow its renderer. */
-typedef struct SdkSpriteSample {
-    u32 packAddress, recordIndex;
-    f32 x, y;
-    union { u8 alphaSubtract; s8 signedAlphaSubtract; };
-    u8 fade, pad12[2];
-    s16 extendX, extendY;
-    f32 angle;
-    s16 pivotX, pivotY;
-    union { u16 scaleX; s16 signedScaleX; };
-    union { u16 scaleY; s16 signedScaleY; };
-    union { f32 depth; s32 depthBits; };
-    u8 red, green, blue, pad2B;
-} SdkSpriteSample;
 /* clndPromptStart allocates the state, current window and icon handles. */
 typedef struct CalendarPromptWork { u32 state; s32 windowTask, iconTask; } CalendarPromptWork;
 

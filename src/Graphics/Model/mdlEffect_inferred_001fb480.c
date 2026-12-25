@@ -79,7 +79,6 @@ extern s32 btlSoundPickPartnerCallVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickPartnerReplyVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickPartnerAssistVoice(u8 *action, s32 variant);
 extern s32 btlSoundPickRandomPartnerVoice(u8 *action);
-extern s32 btlVoiceIdPacketUpdate(u8 *context);
 #pragma push
 #pragma pop
 #pragma push

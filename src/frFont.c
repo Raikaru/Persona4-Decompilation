@@ -1,3 +1,4 @@
+#include "fr_font_raster_layout_internal.h"
 #include "fr_font_slot_api.h"
 #include "fr_font_raster_entry_api.h"
 #include "fr_font_glyph_style_api.h"
@@ -199,11 +200,6 @@ extern u32 DAT_00881634_abs[];
 /* Glyph metrics are signed edge pairs; the cache allocates one FrFontRasterEntry per glyph, whose
  * references word holds the acquired raster. */
 typedef struct FrFontGlyphMetrics { s8 left, right; } FrFontGlyphMetrics;
-typedef struct FrFontRasterEntry {
-    u8 pad00[0x10];
-    u32 references;
-    u8 pad14[0x208];
-} FrFontRasterEntry;
 
 
 /* Builds the slot grid: columns rows nodes, each with its screen rectangle and optional aux buffer. */
@@ -622,8 +618,8 @@ u32 frFontListRelease(int list)
                     cacheEntry = (u32 *)((FrFontGlyphRaster *)raster)->cacheEntry;
 
                     if (cacheEntry != (u32 *)0x0) {
-                        *cacheEntry = *cacheEntry & 0xfffffffe;
-                        cacheEntry[4] = 0;
+                        ((FrFontRasterEntry *)cacheEntry)->flags = ((FrFontRasterEntry *)cacheEntry)->flags & 0xfffffffe;
+                        ((FrFontRasterEntry *)cacheEntry)->references = 0;
                     }
 
                     frFontFreeListInsert((u8 *)(u32)((FrFontGlyphRaster *)raster)->slot);
@@ -800,14 +796,14 @@ u8 *frFontAcquireGlyph(u8 *glyph, u32 glyphIndex)
         decodedGlyph = (u8 *)jtbl_008873E8[0](0x200, 0x40000);
         fmGslContSetupSubBlocks((int *)(u32)((FrFontSlot4 *)raster)->object, (int *)decodeWork);
         fmGslContDecodeRun((int)decodedGlyph, (int)glyphIndex, *(int *)&(objectFields = (FrFontSlot4 *)(raster), objectFields)->object, (int *)decodeWork);
-        cacheEntry = (u8 *)(u32)frFontFindOrLoadEntry((s32)(glyphIndex), (u8 *)((u32)decodedGlyph), (s32)(glyph[0x14]));
+        cacheEntry = (u8 *)(u32)frFontFindOrLoadEntry((s32)(glyphIndex), (u8 *)((u32)decodedGlyph), (s32)(glyph[MEMBER_OFFSET(FrFontGlyphData, palette)]));
         if (cacheEntry == NULL) {
             kAssertFail(D_0063BAE8, 0x560);
         }
         DAT_008873ec_abs[0](decodedGlyph);
     }
     frFontGetSlotHeaderValue(((FrFontGlyphData *)glyph)->slot);
-    frFontGetSlotHeaderAuxValue(glyph[0x15]);
+    frFontGetSlotHeaderAuxValue(glyph[MEMBER_OFFSET(FrFontGlyphData, slot)]);
     freeSlot = (u8 *)(u32)((GslListNode *)DAT_0088152C_abs[0])->next;
     if ((s32)((GslListNode *)freeSlot)->data[0] == 0) {
         freeSlot = NULL;

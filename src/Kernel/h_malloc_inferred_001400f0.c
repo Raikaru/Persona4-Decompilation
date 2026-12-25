@@ -309,8 +309,8 @@ void radarDrawFrame(u8 *work)
             u8 *e;
             u8 *row;
             s16 id;
-            row = work + (u32)idx * 0x14;
-            e = row + 0xFA0;
+            row = work + (u32)idx * sizeof(CampGridEntry);
+            e = row + MEMBER_OFFSET(CampMenu, grid);
             id = ((CampGridEntry *)e)->id;
             if (id >= 0) {
                 f32 py;
@@ -589,7 +589,7 @@ void radarResetEntries(u8 *work) {
     s32 i;
 
     for (i = 0; i < 0x6C; i++) {
-        datCommunityEntryStep(work + i * 0x14 + 0xFA0);
+        datCommunityEntryStep(work + i * (s32)sizeof(CampGridEntry) + MEMBER_OFFSET(CampMenu, grid));
     }
 }
 

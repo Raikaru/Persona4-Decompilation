@@ -85,7 +85,7 @@
     "H011": 1
   },
   "src/Battle/btlFormation.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlFormation_inferred.c": {
     "H011": 2
@@ -127,9 +127,6 @@
   "src/Battle/btlShuffleSeqShuffle4.c": {
     "H011": 1
   },
-  "src/Battle/btlSound.c": {
-    "H011": 2
-  },
   "src/Battle/btlSound_inferred_001f6100.c": {
     "H011": 1
   },
@@ -158,10 +155,7 @@
     "H011": 1
   },
   "src/Battle/btlUnit.c": {
-    "H011": 4
-  },
-  "src/Battle/btlUnit_functions.c": {
-    "H011": 8
+    "H011": 2
   },
   "src/Battle/btlUnit_inferred_00195710.c": {
     "H011": 1
@@ -350,7 +344,7 @@
     "H011": 4
   },
   "src/Kosaka/Field/k_fldUnit.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Kosaka/Field/k_fldrc_inferred.c": {
     "H011": 1
@@ -359,7 +353,7 @@
     "H011": 1
   },
   "src/Kosaka/Field/k_fldrc_inferred_00468d10.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Kosaka/Field/k_sceneDraw.c": {
     "H011": 2
@@ -391,12 +385,6 @@
   "src/Kosaka/k_command_inferred_0025c450.c": {
     "H011": 1
   },
-  "src/Kosaka/k_texStrip.c": {
-    "H011": 2
-  },
-  "src/Kosaka/k_vpad.c": {
-    "H011": 1
-  },
   "src/Main/Battle/Data/datCalc.c": {
     "H011": 4
   },
@@ -422,9 +410,6 @@
     "H011": 2
   },
   "src/Main/OpEd/ed_sr.c": {
-    "H011": 1
-  },
-  "src/Main/gameSequence.c": {
     "H011": 1
   },
   "src/Main/logoDraw.c": {
