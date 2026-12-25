@@ -1,3 +1,5 @@
+#include "evt_node_alloc_internal.h"
+#include "mdl_attached_owner_api.h"
 #include "model_clump_color_api.h"
 #include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
@@ -36,13 +38,12 @@ extern u8 *evtNodeCreate(u8 *, u16, u8 *);
 extern void evtNodeLoadRecordEntry(u8 *, u8 *, s32);
 extern s32 mtMiscReadSlotValues(s32, s32, s32 *, s32 *);
 extern void *mdlCreateModelObjectFromMemory(u32, u16, void *, u32, u32);
-extern void mdlSetAttachedOwner(s32, u8 *);
+
 extern s32 evtCustomEventResId(s32);
 extern void MT_Scene_SetResActiveById(u16, s32);
 
 extern void evtNodeSetRes(u8 *, u16, u16 *);
 
-extern u8 *evtNodeAlloc(s32, u8 *);
 extern void evtBlurFilterEnsureBlock(u8 *);
 extern void memcpy(u8 *, u8 *, s32);
 extern u8 D_005DC7D0[];
@@ -390,7 +391,7 @@ void evtNodeLoadRecords24(u8 *source, u8 *eventWork) {
     u8 *payload;
 
     for (i = 0; i < 3; i++) {
-        arr[i] = evtNodeAlloc(0x24, eventWork);
+        arr[i] = evtNodeAlloc(0x24, (s32)(eventWork));
         ((EvtNode *)arr[i])->unk08 = -1;
         *(s32 *)&((EvtNode *)arr[i])->res = 0;
         ((EvtNode *)arr[i])->param04 = i;
@@ -486,7 +487,7 @@ void evtNodeLoadRecords2F(u8 *source, u8 *eventWork) {
     u8 *payloadForClamp;
     s32 *payloadWord;
     u8 *payload;
-    node = (u8 *)(evtNodeAlloc(0x2F, eventWork));
+    node = (u8 *)(evtNodeAlloc(0x2F, (s32)(eventWork)));
     for (recordIndex = 0; recordIndex < ((MtMiscSceneSource *)source)->countAC; recordIndex++) {
         sourceKind = (s32)(((MtMiscSceneSource *)source)->header->kind);
         if (sourceKind == 4) {
@@ -576,9 +577,9 @@ void evtNodeCreateModel(s32 eventWork, u8 *node) {
         if (modelData != 0) {
             model = (s32)mdlCreateModelObjectFromMemory(5, (u16)modelId, (void *)modelData, modelSize, 1);
             if ((s8)((EvtNode *)node)->pad1F & 1) {
-                mdlSetAttachedOwner(model, D_005DC7D0);
+                mdlSetAttachedOwner((void *)model, D_005DC7D0);
             } else {
-                mdlSetAttachedOwner(model, D_005DC878);
+                mdlSetAttachedOwner((void *)model, D_005DC878);
             }
             resourceId = (u16)(MT_Scene_CreateModelNpcShadowRes((u16)(evtCustomEventResId(((EvtNode *)node)->param04) & 0xFFFF), 0, model) & 0xFFFF);
             MT_Scene_SetResActiveById(resourceId, 1);
@@ -623,7 +624,7 @@ void evtNodeLoadRecords34(u8 *source, u8 *eventWork) {
     s32 idx;
 
     for (i = 0; i < 3; i++) {
-        arr[i] = evtNodeAlloc(0x34, eventWork);
+        arr[i] = evtNodeAlloc(0x34, (s32)(eventWork));
         ((EvtNode *)arr[i])->unk08 = -1;
         *(s32 *)&((EvtNode *)arr[i])->res = 0;
         ((EvtNode *)arr[i])->param04 = i;
@@ -695,7 +696,7 @@ void evtNodeLoadRecords30(u8 *source, u8 *eventWork) {
     u8 *payload;
 
     for (slotIndex = 0; slotIndex < 8; slotIndex++) {
-        node = (u8 *)(evtNodeAlloc(0x30, eventWork));
+        node = (u8 *)(evtNodeAlloc(0x30, (s32)(eventWork)));
     ownerNode = (EvtNode *)node;
         ((EvtNode *)node)->param04 = slotIndex;
         for (recordIndex = 0; recordIndex < ((MtMiscSceneSource *)source)->countAC; recordIndex++) {
@@ -779,7 +780,7 @@ void evtNodeLoadRecords0A(u8 *source, u8 *eventWork) {
     s32 wordsLeft;
     s32 descriptorWord;
     for (outer = 0; outer < 3; outer++) {
-        node = evtNodeAlloc(0xA, eventWork);
+        node = evtNodeAlloc(0xA, (s32)(eventWork));
     ownerNode = (EvtNode *)node;
         ((EvtNode *)node)->param04 = outer;
         for (inner = 0; inner < ((MtMiscSceneSource *)source)->countAC; inner++) {

@@ -1,3 +1,6 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_clear_buffs_internal.h"
 #include "h_fade_internal.h"
 #include "kwln_task_query_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -80,7 +83,6 @@ extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect,
 extern u8 *btlCreateTimingPacket(s32);
 extern u8 *btlMainCreateFadePacket(s32, s32);
 extern u8 *btlMainCreateColorFadePacket(s32);
-extern u16 datCalcGetSp(s32 unit);
 extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
 extern s32 btlMainSkillColorDefault(s32);
 extern s32 btlMainSkillTintDefault(s32);
@@ -178,10 +180,8 @@ extern u8 *datUnitGetRecord(s16);
 extern void btlPanelReset(s32);
 extern void datCalcSetHp(s32, u16);
 extern void datCalcSetSp(s32, u16);
-extern u16 datCalcMaxSp(DatUnit *);
 extern s32 datCalcAddHp(DatUnit *, s32);
 extern s32 datCalcAddSp(DatUnit *, s32);
-extern void datCalcClearAllBuffs(u8 *);
 extern u8 D_0060A0E0[];
 extern f32 fGpffff82f8;
 extern f32 fGpffff80c8;
@@ -1629,7 +1629,7 @@ void btlMainRevivalInit(void)
         maxHp = datCalcMaxHp(((BtlUnit *)unit)->datUnit);
         maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit));
         result.words[0] = maxHp - datCalcGetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)));
-        result.words[1] = maxSp - datCalcGetSp(MEMBER(s32, unit, BtlUnit, datUnit));
+        result.words[1] = maxSp - datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)));
         if (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) != 0) {
             result.words[3] = 0x80000;
         }
@@ -2257,7 +2257,7 @@ loop_16_check:
     goto loop_21_check;
 loop_21:
     unitData = *(s32 *)&((BtlUnit *)buffUnit)->datUnit;
-    if (unitData != 0) datCalcClearAllBuffs((u8 *)unitData);
+    if (unitData != 0) datCalcClearAllBuffs((struct DatUnit *)((u8 *)unitData));
     buffUnit = *(u8* *)&((BtlUnit *)buffUnit)->nextUnit;
 loop_21_check:
     if (buffUnit != NULL) goto loop_21;

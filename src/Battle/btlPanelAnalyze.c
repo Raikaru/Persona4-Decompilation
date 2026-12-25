@@ -1,3 +1,5 @@
+#include "dat_calc_max_sp_internal.h"
+#include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "kwln_camera_query_internal.h"
 #include "dat_calc_level_internal.h"
@@ -390,7 +392,6 @@ void btlPanelLoadModels(u8 *panel) {
     extern f32 fGpffff8484;
     u8 *mdlCloneModelObject(u8 *);
 
-    void mdlSetAttachedOwner(u8 *, void *);
     void mdlSetDrawCallback(u8 *, void (*)(u8 *), u8 *);
     void mdlSetResetCallback(u8 *, void (*)(u8 *), u8 *);
     void *func_003e4320(void *, const void *, const void *);
@@ -551,7 +552,6 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
     void btlUiSetOrigin(u8 *, f32, f32);
     void btlUiSetScale(u8 *, f32, f32);
     f32 btlUiSpriteWidth(u8 *, s32, s32);
-    u16 datCalcMaxSp(void *);
     u8 *datCalcGetIdRecord(s32);
     s32 btlTargetTestUnitFlag(s32, s32);
     u32 kwlnTaskGetWork(u8 *);
@@ -645,7 +645,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                     hp = 999;
                 }
                 btlPanelAddEntry(work, hp, nameX, 0, 167.0f);
-                sp = datCalcMaxSp(*(u8 **)&actor->datUnit) & 0xFFFF;
+                sp = datCalcMaxSp((struct DatUnit *)(*(u8 **)&actor->datUnit)) & 0xFFFF;
                 if (sp > 999U) {
                     sp = 999;
                 }

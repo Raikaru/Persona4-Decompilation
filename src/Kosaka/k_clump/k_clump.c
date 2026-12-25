@@ -1,3 +1,4 @@
+#include "k_clump_material_query_internal.h"
 #include "k_clump_texture_list_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"

@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "calendar_fade_internal.h"
 #include "field_scene_internal.h"
@@ -212,7 +213,6 @@ extern void calendarTaskDestroy(u8 *task);
 extern void strcpy(void *, const char *);
 extern void sprintf(void *, const char *, ...);
 extern void strcat(void *, const void *);
-extern s32 H_Cdvd_FileExists(void *path);
 extern u8 D_005EF7C0[];
 extern u8 iGpffff9db8;
 extern u8 iGpffff9dc0;
@@ -530,7 +530,7 @@ s32 fieldRoomFileExists(s32 fieldId, s32 roomId)
     sprintf(part, (char *)&iGpffff9dc0, roomId);
     strcat(path, part);
     strcat(path, &iGpffff9dc8);
-    if (H_Cdvd_FileExists(path) == 0) {
+    if (H_Cdvd_FileExists((const char *)(path)) == 0) {
         return 0;
     }
     result = 1;

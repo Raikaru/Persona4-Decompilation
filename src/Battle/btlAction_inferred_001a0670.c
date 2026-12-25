@@ -1,3 +1,4 @@
+#include "dat_calc_max_sp_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "dat_calc_max_hp_internal.h"
@@ -189,7 +190,6 @@ void btlActionStartUpdate(s64 *actionWords) {
     extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
     extern u8 *btlPacketCreateHpRatio(u8 *unit);
     extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
-    extern u16 datCalcMaxSp(DatUnit *unit);
     extern BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
     typedef struct ActionResult {
         s32 hpDelta;

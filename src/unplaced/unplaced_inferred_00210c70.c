@@ -1,3 +1,6 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_status_without_down_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_sprite_request_api.h"
 #include "fr_font_node_measure_api.h"
@@ -1409,10 +1412,9 @@ void btlEncounterUpdateEntries(u8 *state)
 // FUN_00213E20
 void btlEncounterBuildStatusIcon(u8 *unit, u8 *icon)
 {
-    extern s32 datCalcGetBadStatusNoDown(s32 unit);
     s32 value;
 
-    value = datCalcGetBadStatusNoDown((s32)((BtlUnit *)unit)->datUnit);
+    value = datCalcGetBadStatusNoDown((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit));
     ((BtlStatusIcon *)icon)->status = value;
     if (value == 0) {
         ((BtlStatusIcon *)icon)->colors[0][0] = 0xFF;
@@ -1627,8 +1629,6 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     extern void btlUiAdjustTileOffset(s32 hud, s32 unit, s32 rowIndex, s32);
     extern void btlUiSetRenderMode(s32 mode);
     extern void btlUiSetFactorXY(u8 *work, f32 x, f32 y);
-    extern u16 datCalcGetSp(s32 unit);
-    extern u16 datCalcMaxSp(DatUnit *unit);
     extern void *memset(void *dst, s32 value, u32 size);
     extern f32 fGpffff815c;
     extern f32 fGpffff8218;
@@ -1667,7 +1667,7 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     context = (u8 *)hud + 0x80C;
     btlEncounterBuildStatusIcon(unit, (u8 *)&colors);
     hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit)) & 0xFFFF;
-    sp = datCalcGetSp(MEMBER(s32, unit, BtlUnit, datUnit)) & 0xFFFF;
+    sp = datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit))) & 0xFFFF;
     maxHp = datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;
     maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;
     tile = ((BtlUnit *)unit)->charId;

@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "sdk_ot_append_api.h"
@@ -37,7 +38,7 @@ f32 sinf(f32);
 
 void sdkSpriteDrawFooter(Vec2f unused, f32, u8, s32, s32);
 void mdlEffectEmitMaskedTagPair(void);
-void effMiscDrawScreenColor(void*, s32);
+
 void mdlEffectEmitTagPair(void);
 void RpSkyRenderStateSet(s32 a, s32 b);
 void cmpConfigDestroy(u8*);

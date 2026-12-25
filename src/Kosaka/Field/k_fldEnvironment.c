@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "model_clump_color_api.h"
 #include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -47,7 +48,6 @@ extern void MT_Scene_CallTaskHook(u8 *task);
 extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *, const char *);
 extern void sprintf();
-extern s32 H_Cdvd_FileExists(void *);
 extern void func_00440b68(char *, const char *, s32 );
 extern char D_005EFE78[];
 extern char D_005EFED0[];
@@ -232,7 +232,7 @@ s32 FldEnvOpenFile(s32 room) {
         if ((g >= 0x33) && (g < 0x3B)) {
             sprintf(&path, D_005EFE90, g - 0x1E, 0);
         }
-        if (H_Cdvd_FileExists(&path) == 0) {
+        if (H_Cdvd_FileExists((const char *)(&path)) == 0) {
             return 0;
         }
         func_00440b68(&iGpffff9e18, D_005EFE50, 0x1A1);
@@ -685,7 +685,7 @@ s32 FldCamOpenFile(void) {
     if (FldRc_GetLoadSource() == 0) {
         strcpy(&directory, D_005EFE78);
         sprintf(&path, D_005EFED0, ((FieldSceneState *)(iGpffff9db0))->field.value, ((FieldSceneState *)(iGpffff9db0))->room.value);
-        if (H_Cdvd_FileExists(&path) == 0) {
+        if (H_Cdvd_FileExists((const char *)(&path)) == 0) {
             return 0;
         }
         func_00440b68(&iGpffff9e18, D_005EFE50, 0x571);

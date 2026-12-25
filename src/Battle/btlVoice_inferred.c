@@ -1,3 +1,5 @@
+#include "dat_calc_clear_buffs_internal.h"
+#include "btl_camera_unit_animation_internal.h"
 #include "btl_formation_release_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "btl_target_quat_internal.h"
@@ -90,7 +92,6 @@ extern u8 D_00629700[];
 
 extern u8 *DAT_0076449c; /* active battle context */
 extern void btlCameraFrameAim(u8 *camera);
-extern s32 btlCameraUnitAnimFinished(u8 *camera, u8 *unit);
 extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
 extern void btlUnitFaceTarget(BtlUnit *unit, const RwV3d *target);
 extern s32 btlCameraSelectMode(u8 *camera);
@@ -136,7 +137,6 @@ extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32
 extern u8 D_00632240[];
 extern u8 *btlUnitFindInSideById(s32 genus, s32 characterId);
 extern void btlUnitHideModel(u8 *unit);
-extern void datCalcClearAllBuffs(u8 *unit);
 extern u8 D_0062D920[];
 extern s32 btlFormationAllocWork(u32 mode);
 extern u8 *btlFormationGetRecord(s32 index);
@@ -817,7 +817,7 @@ void btlCameraTickUnitAnim(u8 *camera)
         action = *(u8 **)&((BtlCamera *)camera)->action;
         if ((action != NULL) &&
             ((((BtlAction *)action)->unk_1a & 1) != 0) &&
-            (btlCameraUnitAnimFinished(camera, animationUnit) != 0)) {
+            (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(animationUnit)) != 0)) {
             btlUnitSetChildValue((BtlUnitStateWork *)cameraWork->animationUnit, ((BtlCamera *)camera)->animationValue);
         }
     }
@@ -1888,7 +1888,7 @@ s32 btlEncounterFinishStep(u8 *action)
             (u16)(((BtlAction *)action)->unk_1a | 0x400);
         *(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)action)->unit))->flags3 &= ~8;
         btlUnitHideModel((u8 *)((BtlAction *)action)->unit);
-        datCalcClearAllBuffs(*(u8 **)&((BtlUnit *)((u8 *)sequenceActionWork->unit))->datUnit);
+        datCalcClearAllBuffs((struct DatUnit *)(*(u8 **)&((BtlUnit *)((u8 *)sequenceActionWork->unit))->datUnit));
         btlUnitUpdateStatusMotion((u8 *)sequenceActionWork->unit, 0);
         btlUnitSetMotion((u8 *)sequenceActionWork->unit, 0, 0, 1.0f, 1);
         ((BtlBattleState *)DAT_0076449c)->boss.recordTable = &D_0062D920[0];

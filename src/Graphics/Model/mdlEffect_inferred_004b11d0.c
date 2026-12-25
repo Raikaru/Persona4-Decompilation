@@ -1,3 +1,5 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_tree_flush_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"
@@ -21,8 +23,8 @@ extern s32 D_00922DA0[];
 extern s16 D_00922DA4[];
 extern s32 D_00922DA8[];
 extern s32 D_00922DAC[];
-extern void TnSetTableBase(void *table);
-extern void mdlEffectFlushTreeFrame(void *effect);
+
+
 extern void mdlEffectAdvanceAndDrawChildren(void *instance);
 typedef struct {
     u8 c0;

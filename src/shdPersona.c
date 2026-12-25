@@ -11,6 +11,7 @@
 #include "rw_game_device_internal.h"
 /* Original translation unit shdPersona.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "sdk_snd_internal.h"
@@ -275,8 +276,6 @@ s32 shdPersonaCalcExpRemaining(DatPersonaRecord *persona, s32 extraLevels)
 
 
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-s8 datPersonaGetLevel(DatPersonaRecord *persona);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 s8 datPersonaGetStat(DatPersonaRecord *persona, s32 statIndex);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 s8 datPersonaGetBuffedStat(DatPersonaRecord *persona, s32 statIndex);
@@ -298,7 +297,7 @@ void shdPersonaFillStatusBlock(DatPersonaRecord *persona, u8 *status, s32 statMo
         kAssertFail(D_005E4868, 0x76);
     }
     ((PersonaRenderRecord *)status)->id = persona->id;
-    *(s8 *)&((PersonaRenderRecord *)status)->level = datPersonaGetLevel(persona);
+    *(s8 *)&((PersonaRenderRecord *)status)->level = (s8)datPersonaGetLevel((s32)(u32)persona);
     b4 = persona->level;
     if (b4 == 0x63) {
         v2 = 0;

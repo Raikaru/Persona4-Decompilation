@@ -11,6 +11,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "member_access.h"
 #include "model_callbacks_internal.h"
@@ -42,7 +43,6 @@ extern s32 FldRoomIsListed(u16, u16);
 extern s16 datGetPartyId(s32);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 calIsCurrentMonthDay(s32, s32, s32);
-extern s32 datGetTimeSlot(void);
 extern s32 calGetDayEntryByPhase(s16, s32);
 extern s32 D_005F1350[];
 
@@ -212,7 +212,7 @@ loop_body:
     if ((((FldDayEventLocation *)fieldState)->field == fieldId) &&
         (((FldDayEventLocation *)fieldState)->room == ((FldDayEventLocation *)entry)->room)) {
         date = (s16)datGetDateIndex();
-        phase = (s8)calGetDayEntryByPhase(date, datGetTimeSlot() & 0xFF);
+        phase = (s8)calGetDayEntryByPhase(date, (s32)datGetTimeSlot() & 0xFF);
         parity = phase & 1;
         if ((phase < 0) && (parity != 0)) {
             parity -= 2;

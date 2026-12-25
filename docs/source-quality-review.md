@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **522 C files and 160 headers** relative to unchanged
+The review stack changes **531 C files and 178 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -416,6 +416,11 @@ P3FES source-quality parity.
 
 ### Combined remaining canonical owner pass
 
+The [522-C-file, 160-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/660b5fe95632e3c70da70ab5e37a873e9a980925)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51732812582)
+with both retail hashes, all 8,104 C placements and 6,860
+first-party exact matches, and the same literal eligible list.
+
 The next pass integrates the proven field, nonbattle discarded-result,
 script, battle, rendering and UI owner corrections. It uses real P4
 callback, task-state and membership, scene, primitive queue, sprite
@@ -453,6 +458,38 @@ ABI-facing declarations still need separate proof; the comparable
 parser measures disagreement, not correctness. P3FES's independently
 curated 148-owner/190-site baseline is not equivalent to this measure.
 Do not copy layout, typedef or ABI assumptions merely to remove a warning.
+
+### Additional evidence-backed data, battle and middleware interfaces
+
+This pass shares actual model and attached-child owner pointers,
+screen-color four-byte reads, tree flush and track-path parameters,
+full-matrix pitch queries, Tn table and stream texture contracts,
+event node allocation, list-node release, CDVD file existence and
+material data queries. It corrects time-slot, calendar range, party
+and equipped IDs, and Persona-level return transport. Natural
+unsigned-halfword consumption preserves the retail instruction shape
+where forcing an older signed-word declaration did not. It also
+shares real SP, maximum-SP, buff/status, unit-motion and camera
+animation owners. Measured width-sensitive motion and SP call sites
+remain unchanged, along with the separately rejected scene resource
+interface variants. No broader generic casts or callback coercion
+were adopted.
+
+The combined default-compiler scope contains 95 affected translation
+units and 2,511 first-party functions, all exact on both control and
+candidate. All result metadata matches apart from two compiler-local
+label renumberings with unchanged relocation targets. All 14,377 direct
+relocations resolve correctly on each side, with no unknown or wrong
+targets. Public source-quality checks and 941 tests pass (22 local
+skips). The protected whole-image build remains required.
+
+The same 707 clean preprocessed comparison units now show 820 owner
+names with disagreements and 1,152 declaration sites, down from
+1,083/2,626 on December 22 (1,474 fewer sites, or 56.1%). No new
+owner or increased disagreement count was introduced compared with
+either December 22 or the prior checkpoint. The separate first-party
+lexical H011 count is 1,240, with zero errors. These measures identify
+where further evidence is needed; they do not establish P3FES parity.
 
 ## What runs automatically
 

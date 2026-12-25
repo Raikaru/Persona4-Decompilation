@@ -15,6 +15,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "sdktask.h"
 #include "resrc_manager_internal.h"
 #include "rw_frame_internal.h"
@@ -52,8 +53,6 @@ s32 FldEvent_FindNearbyEntry(void);
 s32 FldEvent_MoverUpdate(u8 *);
 struct DatPersonaRecord *datPersonaGetRecord(u16);
 s32 datPersonaFindSkillSlot(u8 *, u16);
-s16 datGetPartyId(s32);
-s16 datGetEquippedItemByUnit(s16, s32);
 s32 FldEvent_TriggerUpdate(u8 *);
 s32 FldMap_IsCurrentInEitherBand(void);
 s32 FldStepIndex(void);

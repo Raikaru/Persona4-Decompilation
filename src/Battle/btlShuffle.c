@@ -3,6 +3,7 @@
 #include "sdk_ot_append_api.h"
 /* Original translation unit btlShuffle.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "nm_message_window_api_internal.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
@@ -65,7 +66,6 @@ extern void datSetUnitHp(s16 unitId, s16 hp);
 
 extern u32 datCalcIsDeadById(s16 unitId);
 
-extern s32 datGetPartyId();
 
 extern u16 datCalcMaxSpById(s16 unitId);
 
@@ -89,8 +89,6 @@ extern s32 datPersonaFindRosterSlotById();
 
 extern struct DatPersonaRecord *datPersonaRosterSlot(s16 slotIndex);
 
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern s32 datPersonaGetLevel();
 
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 extern void datPersonaRemoveRosterMemberById();
@@ -1067,9 +1065,9 @@ s32 btlShuffleFindLeadMember(s32 selector, u8 *result)
         } else {
             candidateId = ((BtlShufflePersonaPair *)iGpffffb3f0)[((DatPersonaRecord *)persona)->id].first;
         }
-        if (candidateId != 0 && (s16)datPersonaFindRosterSlotById((s16)candidateId) == -1 && (datPersonaGetLevel(persona) & 0xFF) < minimumLevel) {
+        if (candidateId != 0 && (s16)datPersonaFindRosterSlotById((s16)candidateId) == -1 && ((s32)datPersonaGetLevel((s32)(u32)persona) & 0xFF) < minimumLevel) {
             best = persona;
-            minimumLevel = datPersonaGetLevel(persona) & 0xFF;
+            minimumLevel = (s32)datPersonaGetLevel((s32)(u32)persona) & 0xFF;
             replacementId = candidateId & 0xFFFF;
         }
     }

@@ -1,3 +1,4 @@
+#include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "kwln_camera_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -59,7 +60,6 @@ extern s32 evtGetEventFrame(void);
 
 extern s16 fclAddClamped(s32, s32, s32, s32, s32);
 
-extern void mdlSetAttachedOwner(u8 *, void *);
 extern u8 D_00793E80[];
 extern u8 D_005DCA70[];
 extern u8 D_005DCA1C[];

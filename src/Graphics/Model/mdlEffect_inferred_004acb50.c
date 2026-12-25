@@ -1,3 +1,4 @@
+#include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
@@ -255,7 +256,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
     extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
 
     extern s32 TnGetTableBase(void);
-    extern void mdlSetAttachedOwner(void *model, s32 owner);
+
 
     extern f32 D_00761134;
     s32 appliedColor;
@@ -320,7 +321,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
             ((MdlFileModel *)MEMBER(u8 *, state, MdlEffectModelDrawable, model))->flags &= ~0x18;
         }
         mdlSetLayerWeight(MEMBER(u8 *, state, MdlEffectModelDrawable, model), 0, ((MdlEffectModelDrawable *)state)->progress);
-        mdlSetAttachedOwner(MEMBER(u8 *, state, MdlEffectModelDrawable, model), TnGetTableBase());
+        mdlSetAttachedOwner(MEMBER(u8 *, state, MdlEffectModelDrawable, model), (void *)TnGetTableBase());
         mdlQueueModelForDraw((void *)drawable, ((MdlEffectModelDrawable *)state)->model);
         /* The progress float is cleared through its integer zero bit pattern; retain that representation. */
         MEMBER(s32, state, MdlEffectModelDrawable, progress) = 0;

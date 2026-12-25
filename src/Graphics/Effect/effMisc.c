@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "rw_game_device_slot_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effMisc.c */
 
@@ -59,7 +60,7 @@ typedef struct EffMiscCamera {
 } EffMiscCamera;
 /* Draws a 640-by-448 solid-color screen quad, optionally saving and restoring six render states. */
 // FUN_0045C870
-void effMiscDrawScreenColor(u8 *colors, s32 enabled)
+void effMiscDrawScreenColor(const u8 *colors, s32 enabled)
 {
     struct {
         P4PrimitiveRenderStateValue saved[6];

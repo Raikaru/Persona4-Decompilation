@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 #include "nmlist_internal.h"

@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"
@@ -28,7 +29,7 @@ typedef struct RwMatrix
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void func_003c42b0(void *geometry, s32 stream);
-extern s32 TnUploadStreamTagged(s32 stream);
+
 extern void func_003ef3a0(void *geometry);
 extern u8 D_007132F0[];
 extern u8 D_00713470[];
@@ -54,7 +55,7 @@ void mdlEffectUploadGeometryTexture(u8 *geometry, s32 stream) {
     s32 texture;
     u16 index;
 
-    texture = TnUploadStreamTagged(stream);
+    texture = (s32)TnUploadStreamTagged((u8 *)stream);
     materialIndex = 0;
     goto loop_004843f0_check;
 loop_004843f0_body:

@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -33,7 +34,7 @@ extern void mdlEffectSelectResourceEntry(u8 *player, s32 entryIndex);
 extern u8 *mdlEffectLoadTrackResource(s32 *source);
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern s32 TnUploadStreamTagged(s32 stream);
+
 extern void func_003ef3a0(void *object);
 
 extern u8 D_007132F0[];
@@ -215,7 +216,7 @@ u8 *mdlEffectLoadTrackResource(s32 *source)
     streamIndex = 0;
     while (streamIndex < streamCount) {
         s32 countOrHandle;
-        countOrHandle = TnUploadStreamTagged((s32)((u8 *)source + *streamOffsets));
+        countOrHandle = (s32)TnUploadStreamTagged((u8 *)source + *streamOffsets);
         ((s32 *)((MdlEffectTrackResource *)resource)->streams)[streamIndex] = countOrHandle;
         streamOffsets += 1;
         streamIndex += 1;

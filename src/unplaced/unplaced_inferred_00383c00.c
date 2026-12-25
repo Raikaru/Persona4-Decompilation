@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -999,7 +1000,7 @@ void btlShuffleDrawRevealFan(u8 *drawWork)
     extern f32 sinf(f32 angle);
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);
-    extern void effMiscDrawScreenColor(void *colors, s32 enabled);
+
     extern f32 fGpffff82cc;
     extern f32 fGpffff82fc;
     extern f32 fGpffff83d8;
@@ -1329,7 +1330,7 @@ void btlShuffleDrawViewForeground(s32 drawWork, u8 *input)
     extern void btlShuffleDrawRevealFan(u8 *drawWork);
     extern void btlShuffleDrawRoster(u8 *drawWork);
     extern f32 btlShuffleCalcWave(f32 frame, f32 startFrame, f32 endFrame, s32 curve);
-    extern void effMiscDrawScreenColor(void *colors, s32 enabled);
+
     u8 colors[4];
     f32 alphaF;
     f32 ramp;

@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "sequence_request_internal.h"
 #include "sdk_snd_slot_internal.h"
 #include "nline_control_internal.h"
@@ -145,7 +146,7 @@ extern void hMaestroCreateServicesTask(void);
 extern void hsfdInitWorker(void);
 extern void sdkSetActiveHandle(s32 handle);
 extern void mdlResetModelTable(s32 model);
-extern void TnSetTableBase(s32 table);
+
 extern void TnInitModule(s32 taskPriority);
 extern void mdlEffectSetGlobalValue(s32 value);
 extern void AfPackInit(s32 drawList, s32 taskPriority);
@@ -289,7 +290,7 @@ void kwlnInitSubsystems(void)
     RpSkySelectTrueTLClipper(1);
     hsfdInitWorker();
     TnInitModule(0xC7);
-    TnSetTableBase((s32)&D_005DC7D0);
+    TnSetTableBase((void *)&D_005DC7D0);
     mdlEffectSetGlobalValue((s32)&D_007948A0);
     AfPackInit((s32)&D_00794510, 0xC7);
     btlUnitLoadSyncedAssets();

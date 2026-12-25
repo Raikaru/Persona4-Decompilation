@@ -1,3 +1,4 @@
+#include "evt_node_alloc_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "k_view_fov_api.h"
 #include "kwln_task_destroy_internal.h"

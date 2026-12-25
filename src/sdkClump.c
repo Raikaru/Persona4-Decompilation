@@ -1,3 +1,4 @@
+#include "k_clump_material_query_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkClump.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -42,7 +43,6 @@ extern u32 D_00712530[];
 extern u8 D_00712558[];
 extern u8 D_00712568[];
 extern s32 K_Clump_MatUsrDataGetInt(void *material, const char *name);
-extern u32 K_Clump_MatUsrDataHasData(void *material, const char *name);
 extern void memset(void *dst, s32 value, u32 size);
 extern s32 func_003c21e0(void *, s32 (*cb)(s32, void *), void *);
 extern void sdkClumpAddAtomicCategory(u8 *, u32 , u8 *, s32 );
@@ -94,7 +94,7 @@ s32 sdkClumpCollectMaterialFlags(s32 materialAddress, void *materialInfo) {
     if (currentRank < categoryRank) {
         ((SdkClumpMaterialInfo *)materialInfo)->category = (s32)D_00712530[categoryRank];
     }
-    if (K_Clump_MatUsrDataHasData((void *)materialAddress, (const char *)D_00712568) == 1) {
+    if (K_Clump_MatUsrDataHasData((const struct RpMaterial *)((void *)materialAddress), (const char *)((const char *)D_00712568)) == 1) {
         ((SdkClumpMaterialInfo *)materialInfo)->hasSpecialData = 1;
     }
     return materialAddress;

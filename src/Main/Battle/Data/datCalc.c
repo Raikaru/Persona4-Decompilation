@@ -1,3 +1,5 @@
+#include "dat_calc_clear_buff_level_internal.h"
+#include "dat_calc_clear_buffs_internal.h"
 #include "dat_calc_unit_class_internal.h"
 #include "dat_calc_default_skill_internal.h"
 #include "dat_calc_threshold_trigger_internal.h"
@@ -12,6 +14,7 @@
 #include "datCalc_unit_internal.h"
 #include "datScript_internal.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "include_asm.h"
 #include "datPersona_internal.h"
 #include "dat_enemy_internal.h"
@@ -97,15 +100,12 @@ extern void datSetUnitSp(s16 unitId, s16 sp);
 extern void datCalcClearBadStatusById(s16 unitId, u32 mask);
 
 extern u8 *datPersonaGetSkillsByPcId(u16 pcId);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern s32 datPersonaGetLevel(s32 persona);
 extern u32 datGetMoney(void);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 extern u8 *datUnitGetRecord(s32 unitId);
 extern u8 datCalcGetBattleStat(DatUnit *unit, s32 statIndex);
 /* Defined below in this file; used before its definition. */
 extern u16 datCalcEnemyMoney(u8 *unit);
-extern s16 datGetEquippedItemByUnit(s16 unitId, s16 slotIndex);
 extern u16 datItemValue(s16 itemId);
 extern u16 datItemElement(s16 itemId);
 extern u32 datItemGrantedSkill(s16 itemId);
@@ -191,7 +191,7 @@ s32 datCalcGetLevel(DatUnit *unit)
         if (level == 0) {
             kAssertFail(D_00635938, 0x58);
         }
-        level = datPersonaGetLevel(level) & 0xFF;
+        level = (s32)datPersonaGetLevel(level) & 0xFF;
     }
     if ((s32)(u8)level <= 0) {
         kAssertFail(D_00635938, 0x5C);
@@ -2186,7 +2186,7 @@ s32 datCalcSkillRoll(s32 skillId, DatUnit *unitArg, DatUnit *targetUnit, s32 unu
             if (persona == 0) {
                 kAssertFail(D_00635938, 0x58);
             }
-            level = datPersonaGetLevel(persona);
+            level = (s32)datPersonaGetLevel(persona);
         }
         if ((level & 0xFF) <= 0) {
             kAssertFail(D_00635938, 0x5C);
@@ -2205,7 +2205,7 @@ s32 datCalcSkillRoll(s32 skillId, DatUnit *unitArg, DatUnit *targetUnit, s32 unu
             if (leadPersona == 0) {
                 kAssertFail(D_00635938, 0x58);
             }
-            leadLevel = datPersonaGetLevel(leadPersona);
+            leadLevel = (s32)datPersonaGetLevel(leadPersona);
         }
         if ((leadLevel & 0xFF) <= 0) {
             kAssertFail(D_00635938, 0x5C);

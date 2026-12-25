@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "kwln_task_query_internal.h"
@@ -378,7 +379,6 @@ void cldShapeListDraw(u8 **shapeWork)
     f32 scaleFactor;
     u8 *list;
     f32 time;
-    extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
     extern f32 D_00761514;
     extern f32 D_00761658;
     extern f32 D_0076165C;
@@ -395,7 +395,7 @@ loop_body:
     nextNode = *(u8 **)&((NmlistNode *)node)->prev;
     if (cldShapeDraw(shapeWork, MEMBER(u8 *, node, NmlistNode, data)) != 0) {
         list = *(u8 **)work;
-        comuDataRemoveAndReleaseNode(list, list + MEMBER_OFFSET(NmlistManager, list), node);
+        comuDataRemoveAndReleaseNode((struct NmlistList *)(list), (struct NmlistList *)(list + MEMBER_OFFSET(NmlistManager, list)), (int *)(node));
     }
     node = nextNode;
 loop_test:

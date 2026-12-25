@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
 #include "dat_calc_death_internal.h"
@@ -646,7 +647,7 @@ void btlEffectDrawSkyPulse(s32 packedColor, u16 frame)
 {
     extern BtlShuffleRenderStateSet D_00887300[];
     extern void RpSkyRenderStateSet(s32 packedColor, s32 frame);
-    extern void effMiscDrawScreenColor(u8 *colors, s32 enabled);
+
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);
     extern f32 fGpffff84a4;

@@ -1,3 +1,4 @@
+#include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
@@ -60,7 +61,6 @@ extern u8 *iGpffffb3e0;
 extern f32 fGpffff811c;
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
-extern s32 btlCameraUnitAnimFinished(u8 *camera, u8 *unit);
 extern void btlCameraFrameStatus(u8 *camera, s32 unused);
 extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
 extern void btlCameraSetDuration(u8 *work, f32 value);
@@ -1273,7 +1273,7 @@ void btlCameraWaitForAnimFrame(u8 *camera, s32 alternateGeometry)
                 btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 0x11);
             }
         }
-        if (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0) {
+        if (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0) {
             btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit, ((BtlCamera *)camera)->animationValue);
         }
     }
@@ -1739,7 +1739,7 @@ void btlCameraUpdateWaitMode(u8 *camera)
     case 2:
         if (((u8 *)((BtlCamera *)camera)->action != NULL) &&
             ((((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unk_1a & 1) != 0) &&
-            (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0)) {
+            (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0)) {
             btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit,
                           ((BtlCamera *)camera)->animationValue);
             return;
@@ -1752,7 +1752,7 @@ void btlCameraUpdateWaitMode(u8 *camera)
                 btlCameraSetupActionGeometry((u8 *)((BtlCamera *)camera)->action,
                               NULL, NULL, 0.0f, 3);
             }
-            if (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0) {
+            if (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0) {
                 btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit,
                               ((BtlCamera *)camera)->animationValue);
                 return;
@@ -1766,7 +1766,7 @@ void btlCameraUpdateWaitMode(u8 *camera)
                 ((s32)((BtlCameraActionWork *)(camera + 0x100))->target ==
                  (s32)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, action)))->targets[0]) &&
                 ((((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, action)))->unk_1a & 1) != 0)) {
-                if (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0) {
+                if (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0) {
                     btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit,
                                   ((BtlCamera *)camera)->animationValue);
                 }
@@ -1777,7 +1777,7 @@ void btlCameraUpdateWaitMode(u8 *camera)
         } else {
             if (((u8 *)((BtlCamera *)camera)->action != NULL) &&
                 ((((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unk_1a & 1) != 0) &&
-                (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0)) {
+                (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0)) {
                 btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit,
                               ((BtlCamera *)camera)->animationValue);
             }
@@ -1789,7 +1789,7 @@ void btlCameraUpdateWaitMode(u8 *camera)
     case 6:
         if (((u8 *)((BtlCamera *)camera)->action != NULL) &&
             ((((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unk_1a & 1) != 0) &&
-            (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0)) {
+            (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0)) {
             btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit,
                           ((BtlCamera *)camera)->animationValue);
         }

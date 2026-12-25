@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_flush_api.h"
 #include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -806,7 +807,7 @@ u_long128 mdlEffectInitParticleState(u8 *instance)
 
 
 extern void mdlEffectCommitTreeFrame(u8 *effect);
-extern void mdlEffectFlushTreeFrame(u8 *effect);
+
 /* Runs the two child-effect processing passes on the supplied object. */
 // FUN_00485AE0
 void mdlEffectAdvanceAndDrawChildren(s32 instance)

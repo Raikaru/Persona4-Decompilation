@@ -1,3 +1,5 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_tree_flush_api.h"
 #include "model_advance_internal.h"
 #include "btl_formation_release_internal.h"
 #include "mdl_draw_submit_api.h"
@@ -21,8 +23,7 @@ extern void btlEffectFreeEntry(s32 pool, s32 entry);
 extern s32 btlEffectStepFormationPlacement(u8 *work);
 extern u32 iGpffffb3b8;
 
-extern void mdlEffectFlushTreeFrame(s32 effect);
-extern void TnSetTableBase(s32 table);
+
 
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 extern void mdlEffectCommitTreeFrame(u8 *effect);
@@ -189,7 +190,7 @@ void btlEffectUpdateFadeNodes(void)
     u32 step;
     u32 arg;
 
-    TnSetTableBase((s32)D_005DC7D0);
+    TnSetTableBase((void *)D_005DC7D0);
     node = (BtlEffectNode *)((BtlBattleState *)iGpffffb3ac)->effectNodes;
     while (node != NULL) {
         color = node->color;
@@ -233,7 +234,7 @@ void btlEffectUpdateFadeNodes(void)
             }
             if (node->effect != NULL) {
                 mdlEffectApplyPackedColor(node->effect, (s32)color);
-                mdlEffectFlushTreeFrame((s32)node->effect);
+                mdlEffectFlushTreeFrame((u8 *)node->effect);
             }
             if (node->formation != NULL) {
                 ((BtlAttachWork *)(node->formation))->color = color;

@@ -10,6 +10,8 @@
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "type.h"
+#include "calendar_date_range_internal.h"
+#include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "message_frame_internal.h"
 #include "g_data_internal.h"
@@ -28,9 +30,7 @@ extern RwTexture *func_003ef650(RwTexDictionary *, const char *);
 extern void RpSkyTextureSetMipmapK(s32 a, f32 fp);
 extern u8 D_005F5360[];
 extern void func_003f68a0(s32, s32);
-extern s32 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
-extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 extern s32 FldStepIndex(void);
 
 extern s32 iGpffffb264;
@@ -127,8 +127,8 @@ s32 sndPlayAreaCue(void) {
     dungeon = FldStepIndex();
     cue = 0;
     date = (s16)datGetDateIndex();
-    dayKind = (s8)calGetDayEntryByPhase(date, datGetTimeSlot() & 0xFF);
-    timeSlot = datGetTimeSlot() & 0xFF;
+    dayKind = (s8)calGetDayEntryByPhase(date, (s32)datGetTimeSlot() & 0xFF);
+    timeSlot = (s32)datGetTimeSlot() & 0xFF;
     if (iGpffffb264 == 1) {
         return 0;
     }
@@ -141,7 +141,7 @@ s32 sndPlayAreaCue(void) {
             cue = 0x14;
         } else if ((((FldAreaLocation *)iGpffff9db0)->major == 7) && ((((FldAreaLocation *)iGpffff9db0)->minor == 2) || (((FldAreaLocation *)iGpffff9db0)->minor == 3))) {
             s32 currentTimeSlot;
-            currentTimeSlot = datGetTimeSlot() & 0xFF;
+            currentTimeSlot = (s32)datGetTimeSlot() & 0xFF;
             if (((FldAreaLocation *)iGpffff9db0)->minor == 2) {
                 if (clndIsDateInRange(4, 1, 0xB, 4) == 1) {
                     cue = 0x19;
@@ -161,7 +161,7 @@ s32 sndPlayAreaCue(void) {
             s32 fallbackTimeSlot;
             s32 fallbackDayKind;
             dungeon = (s16)datGetDateIndex();
-            fallbackTimeSlot = datGetTimeSlot() & 0xFF;
+            fallbackTimeSlot = (s32)datGetTimeSlot() & 0xFF;
             fallbackDayKind = (s8)calGetDayEntryByPhase(dungeon, fallbackTimeSlot);
             switch (fallbackDayKind) {
             case 0:
@@ -243,8 +243,8 @@ s32 sndRequestAreaTrack(void)
 
     track = 0;
     dungeon = FldStepIndex();
-    dayKind = (s8)calGetDayEntryByPhase((s16)datGetDateIndex(), datGetTimeSlot() & 0xFF);
-    timeSlot = (u8)datGetTimeSlot();
+    dayKind = (s8)calGetDayEntryByPhase((s16)datGetDateIndex(), (s32)datGetTimeSlot() & 0xFF);
+    timeSlot = (u8)(s32)datGetTimeSlot();
     if (datGetFlag(0x3E0) == 1) {
         sdkSndFadeOutChannelFrames(3, 0, 0x1E);
         return 0;

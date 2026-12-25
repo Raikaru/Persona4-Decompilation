@@ -1,3 +1,4 @@
+#include "evt_node_alloc_internal.h"
 #include "model_clump_color_api.h"
 #include "mt_scene_internal.h"
 #include "h_cdvd_internal.h"
@@ -58,7 +59,6 @@ void mtMiscBuildSceneNodes(u8 *eventWork)
 
     extern Resrc *resrcMngGetListHead(ResrcManager *eventWork, u8);
     extern u32 resrcMngGetTotalResInList(u8 *eventWork, u8);
-    extern void *evtNodeAlloc(s32 eventWork, s32);
     extern void evtNodeSetRes(s32 eventWork, s32, s32);
     extern void *evtNodeAllocWithRes(s32 eventWork, u8 *, u16, s32);
     extern void evtNpcResourceHook(u8 *resource);

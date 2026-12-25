@@ -1,10 +1,10 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "model_callbacks_internal.h"
 #include "mdl_file_internal.h"
 extern u8 *iGpffffa5f0;
-extern s32 datGetEquippedItemByUnit(s32 unitId, s32 slotIndex);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern char D_007636e0;
 extern char D_00635678[];
@@ -60,14 +60,13 @@ s32 mdlResolvePacPath(u32 type, u16 id, char *path)
 // FUN_00230D30
 s32 mdlAttachWeaponModelSlots(void *model)
 {
-    extern s32 datGetEquippedItemByUnit(s16 unitId, s16 slotIndex);
     extern void mdlSetAttachedSlotValue(u8 *model, u16 slotIndex, s32 frameId);
     u16 id;
     u8 path[0x100];
     s32 leftId;
 
     if (((MdlFileModel *)model)->type != 1) return 0;
-    id = datGetEquippedItemByUnit((s16)((MdlFileModel *)model)->id, 0);
+    id = (u16)datGetEquippedItemByUnit((s16)((MdlFileModel *)model)->id, 0);
     switch (((MdlFileModel *)model)->id) {
     case 2:
         if (mdlFindModelObject(7, id, 0) == 0) {

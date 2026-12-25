@@ -1,3 +1,4 @@
+#include "mdl_effect_track_alloc_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit effPolygonTrack.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -45,7 +46,7 @@ extern char D_00713E30[];
 extern void *ParticleCreateBlock(s32 recordCount);
 extern u8 *GeometryCloneBlock(u8 *source);
 extern void ParticleCopyModeFromSource(void *particle, void *source);
-extern u8 *mdlEffectAllocateTrackPath(u16 kind, u32 primaryCount, void *parameters);
+
 extern void mdlEffectInterpolateRibbonColors(void *track, void *colors);
 extern u8 *TrackAllocRibbons(u16 count, u16 segments);
 extern void TrackUpdateSlots(u8 *instance);
@@ -441,7 +442,7 @@ void TrackRebindPathData(u8 *instance, u16 kind, u8 *parameters)
     if (((EffTrackPathParameters *)parameters)->trailCount != 0) {
         kAssertFail(&D_00713E30, 0x14E);
     }
-    track->path.value = (u32)mdlEffectAllocateTrackPath(kind & 0xFFFF, track->count.value, parameters);
+    track->path.value = (u32)mdlEffectAllocateTrackPath(kind & 0xFFFF, (s32)track->count.value, parameters);
 }
 
 // Releases the track's sub-object through the sub-object release callback.

@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -98,7 +99,6 @@ extern void *MT_Scene_GetRes(u32 resTypeId);
 
 extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
 extern u8 *nmListAppendNode(void *manager, s32 owner, s32 payloadSize);
-extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern f32 RwV3dNormalize(void *a, void *b);
 extern void memcpy(void *dst, void *src, s32 size);
 extern void memset(void *dst, s32 value, s32 size);
@@ -677,7 +677,7 @@ s32 evtModelUpdateTask(u8 *unusedTask) {
         entry = (u8 *)((EvtModelQueueNode *)node)->entry;
         cb = ((EvtModelRec *)entry)->step;
         if ((cb != NULL) && (cb(list, entry) != 0)) {
-            comuDataRemoveAndReleaseNode(head, head + 4, node);
+            comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
         }
         node = next;
     }
@@ -710,7 +710,7 @@ void evtModelTaskDestroy(u8 *unusedTask) {
                 mdlSetBlendWeight(handle, fGpffff8218);
                 mdlSetLookAtRequested(handle);
             }
-            comuDataRemoveAndReleaseNode(head, head + 4, node);
+            comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
             node = next;
         }
     }
@@ -754,7 +754,7 @@ void evtModelFlushResource(s32 resourceId) {
                         mdlSetBlendWeight(handle, fGpffff8218);
                         mdlSetLookAtRequested(handle);
                     }
-                    comuDataRemoveAndReleaseNode(head, head + 4, node);
+                    comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
                 }
                 node = next;
             }
@@ -802,7 +802,7 @@ void evtModelQueueMotion(u16 resourceId, s32 motion, f32 speed) {
             nextNode = (u8 *)((EvtModelQueueNode *)node)->next;
             entry = (u8 *)((EvtModelQueueNode *)node)->entry;
             if ((((EvtModelRec *)entry)->id == masked) && (((EvtModelRec *)entry)->motion == 3)) {
-                comuDataRemoveAndReleaseNode(existingQueue, existingQueue + 4, node);
+                comuDataRemoveAndReleaseNode((struct NmlistList *)(existingQueue), (struct NmlistList *)(existingQueue + 4), (int *)(node));
             }
             node = nextNode;
         }
@@ -855,7 +855,7 @@ void evtModelQueueTimedMotion(u16 resourceId, u16 duration, s32 motion, f32 spee
             nextNode = (u8 *)((EvtModelQueueNode *)node)->next;
             entry = (u8 *)((EvtModelQueueNode *)node)->entry;
             if ((((EvtModelRec *)entry)->id == masked) && (((EvtModelRec *)entry)->motion == 3)) {
-                comuDataRemoveAndReleaseNode(existingQueue, existingQueue + 4, node);
+                comuDataRemoveAndReleaseNode((struct NmlistList *)(existingQueue), (struct NmlistList *)(existingQueue + 4), (int *)(node));
             }
             node = nextNode;
         }

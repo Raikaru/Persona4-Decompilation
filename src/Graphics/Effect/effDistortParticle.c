@@ -1,3 +1,5 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_track_alloc_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "include_asm.h"
@@ -24,7 +26,7 @@ extern void memcpy(void *dst, const void *src, u32 size);
 extern void func_003ef3a0(void *ptr);
 extern void mdlEffectFreeEmitterAllocation(void *instance);
 extern void mdlEffectResetEmitterTicks(u8 *instance);
-extern u8 *mdlEffectAllocateTrackPath(u32 kind, s32 primaryCount, u8 *parameters);
+
 extern void mdlEffectAdvanceEmitter(void *object);
 extern s32 TnSlotObject(u16 slotIndex);
 extern void mdlEffectLoadQuadB(void *instance, void *quadData);
@@ -40,7 +42,7 @@ void DistortParticleSeedRecord(u8 *particle, u8 *record);
 void DistortParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *parameters);
 void DistortParticleUploadTexture(u8 *particle, s32 handle);
 void DistortParticleShareTexture(u8 *destination, u8 *source);
-extern s32 TnUploadStreamTagged();
+
 
 /* Header of a distort particle instance: copied settings occupy +0x0C..+0x53 and the two running
  * scroll values end at +0x5C. */
@@ -272,7 +274,7 @@ void *DistortParticleCreateFromParent(void *opaqueSource) {
 // texture.
 // FUN_004AFA60
 void DistortParticleUploadTexture(u8 *particle, s32 handle) {
-    ((DistortParticleInstance *)particle)->texture = (u8 *)TnUploadStreamTagged(handle);
+    ((DistortParticleInstance *)particle)->texture = (u8 *)TnUploadStreamTagged((u8 *)handle);
 }
 
 // Shares the source particle's texture object with destination and bumps its reference count;
@@ -308,7 +310,7 @@ void DistortParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *parameters) {
     if (((DistortParticleParameters *)parameters)->unkC0 != 0) {
         kAssertFail(D_00714550, 0xF4);
     }
-    instance->list = mdlEffectAllocateTrackPath(sourceId & 0xFFFF, header->recordCount.signedValue, parameters);
+    instance->list = mdlEffectAllocateTrackPath((u16)(sourceId & 0xFFFF), header->recordCount.signedValue, parameters);
     if (instance->table != NULL) {
         (*jtbl_008873EC)(instance->table);
     }

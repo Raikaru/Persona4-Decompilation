@@ -186,7 +186,6 @@ extern s32 RwCameraFrustumTestSphere(u8 *, s32);
 extern void func_003f68a0(s32, s32);
 extern u8 D_007E8C00[];
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
-extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 extern s32 FldStepIndex(void);
 extern s32 iGpffffb264;
 extern u8 *iGpffff9db0;

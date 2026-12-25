@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -43,7 +44,6 @@ extern u32 datEntryGetFlags(s16 itemId);
 extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
 
-extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern char D_0063F340[];
 extern char D_0063F360[];
 extern char D_0063F380[];
@@ -384,7 +384,7 @@ s32 fclMiscUpdateSlots(u8 *manager)
         } else if (hMaestroDecodeIsReady((s16 *)(sprite)) != 0) {
             ((FclAssistSlot *)pendingSlot)->flags = ((FclAssistSlot *)pendingSlot)->flags | 2;
             list = (u8 *)managerFields->pending;
-            comuDataRemoveAndReleaseNode(list, list + 4, pendingNode);
+            comuDataRemoveAndReleaseNode((struct NmlistList *)(list), (struct NmlistList *)(list + 4), (int *)(pendingNode));
         }
     }
     slot = manager + 0x1C;

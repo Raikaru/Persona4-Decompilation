@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Event/Fcl/fclMisc.c */
 
@@ -12,7 +13,6 @@
 #include "scene_task_internal.h"
 
 
-extern int *comuDataRemoveAndReleaseNode(int *, int *, int *);
 
 // Matches P3FES iGpffffb98c.
 extern int iGpffffb57c;
@@ -84,7 +84,7 @@ u64 fclMiscPruneLists(int *manager)
     while (item != 0) {
         node = (int *)((FclAssistNode *)item)->data;
         if (((FclAssistSlot *)node)->sprite == 0) {
-            item = comuDataRemoveAndReleaseNode((int *)((FclAssistManager *)manager)->pending, (int *)&((FclAssistManager *)manager)->pending->head, item);
+            item = (int *)comuDataRemoveAndReleaseNode((struct NmlistList *)((int *)((FclAssistManager *)manager)->pending), (struct NmlistList *)((int *)&((FclAssistManager *)manager)->pending->head), (int *)(item));
         }
         else {
             item = (int *)((FclAssistNode *)item)->next;
@@ -94,7 +94,7 @@ u64 fclMiscPruneLists(int *manager)
     while (item != 0) {
         node = (int *)((FclAssistNode *)item)->data;
         if ((((FclAssistEntry *)node)->flags & 2) == 0) {
-            item = comuDataRemoveAndReleaseNode((int *)((FclAssistManager *)manager)->entries, (int *)&((FclAssistManager *)manager)->entries->head, item);
+            item = (int *)comuDataRemoveAndReleaseNode((struct NmlistList *)((int *)((FclAssistManager *)manager)->entries), (struct NmlistList *)((int *)&((FclAssistManager *)manager)->entries->head), (int *)(item));
         }
         else {
             item = (int *)((FclAssistNode *)item)->next;
@@ -195,9 +195,9 @@ update_tail:
             if (fclMiscTryReleaseEntry(manager, entry) != 0)
             {
                 MEMBER(s32, manager, FclAssistManager, flags) |= 1;
-                comuDataRemoveAndReleaseNode(*(int **)manager,
-                              (int *)((u8 *)*(int **)manager + 4),
-                              (int *)head);
+                comuDataRemoveAndReleaseNode((struct NmlistList *)(*(int **)manager),
+                              (struct NmlistList *)((int *)((u8 *)*(int **)manager + 4)),
+                              (int *)((int *)head));
             }
         }
     }

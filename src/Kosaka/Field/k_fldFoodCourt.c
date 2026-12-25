@@ -8,6 +8,8 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "calendar_date_range_internal.h"
+#include "g_data_time_internal.h"
 #include "sdktask.h"
 #include "h_cdvd_request_internal.h"
 #include "rw_object_internal.h"
@@ -47,11 +49,9 @@ extern char iGpffff9f90;
 extern void *func_003e0f80(void);
 extern void fieldSceneLoad(s32 , s32 );
 extern void fieldSceneRequestSecondaryRoom(s64 );
-extern s32 clndIsDateInRange(s32 , s32 , s32 , s32 );
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
 extern s16 datGetDateIndex(void);
-extern s32 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s64 , s32 );
 extern u8 *MT_Scene_GetCameraResSecond(void);
 extern u8 *MT_Scene_GetCameraResFirst(void);
@@ -108,7 +108,7 @@ s32 K_FldFoodCourt_Update(u8 *task) {
                 return 0;
             }
             date = (s16)(s64)datGetDateIndex();
-            if ((s8)calGetDayEntryByPhase(date, datGetTimeSlot() & 0xFF) == 1) {
+            if ((s8)calGetDayEntryByPhase(date, (s32)datGetTimeSlot() & 0xFF) == 1) {
                 secondaryMatrix = (u8 *)MT_Scene_GetCameraResSecond();
                 matrixDestination = ((FldFoodCourtWork *)(work))->cameraMatrix;
                 pairsRemaining = 8;

@@ -1,3 +1,4 @@
+#include "dat_calc_clear_buffs_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "dat_calc_clear_status_internal.h"
 #include "dat_calc_status_internal.h"
@@ -70,7 +71,6 @@ extern BtlPacket *btlSoundCreateChannelCuePacket(u16, u16, u16);
 extern void btlUnitUnlinkAndFree(u8 *);
 extern void func_001b08f0(void *);
 extern void btlCameraReleaseActionRefs(u8 *);
-extern void datCalcClearAllBuffs(u8 *);
 extern u8 D_0060A0E0[];
 extern f32 fGpffff82f8;
 extern f32 fGpffff80c8;
@@ -203,7 +203,7 @@ void btlActionDeadInit(u8 *action)
     genus = *(u8 *)&((BtlUnit *)(unit))->genus;
     switch (genus) {
     case 0:
-        datCalcClearAllBuffs(*(u8 * *)&((BtlUnit *)(unit))->datUnit);
+        datCalcClearAllBuffs((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unit))->datUnit));
         return;
     case 1:
         btlTargetRecordDefeatReward(action);
@@ -343,7 +343,7 @@ void btlActionExitUpdate(u8 *action)
                     ((BtlEncounterEntry *)found)->flags &= 0xFFFE;
                 }
                 datCalcClearBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0xFFF7FFFF);
-                datCalcClearAllBuffs(*(u8 * *)&((BtlUnit *)unit)->datUnit);
+                datCalcClearAllBuffs((struct DatUnit *)(*(u8 * *)&((BtlUnit *)unit)->datUnit));
             }
             break;
         case 1:

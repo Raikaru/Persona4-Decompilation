@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "rw_matrix_multiply_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -15,7 +16,6 @@ typedef struct RpGeometry RpGeometry;
 typedef struct RpMaterial RpMaterial;
 extern s32 TnGetOffset1C();
 
-extern s32 TnUploadStreamTagged();
 extern u8 *func_003c42b0(void *object, s32 value);
 extern void func_003ef3a0();
 extern void func_003a2760(u8 *object);
@@ -574,7 +574,7 @@ void GeometryMatrixBuildCombined(RwMatrix *matrix, RwV3d *translation, void *bas
 // Applies the texture resolved from translation to the block's material, then releases the handle.
 // FUN_00483970
 void GeometryBlockSetTextureFromHandle(u8 *block, u8 *handle) {
-    s32 texture = TnUploadStreamTagged(handle);
+    s32 texture = (s32)TnUploadStreamTagged((u8 *)handle);
 
     func_003c42b0(((EffGeometryBlock *)block)->materialData.words, texture);
     func_003ef3a0(texture);

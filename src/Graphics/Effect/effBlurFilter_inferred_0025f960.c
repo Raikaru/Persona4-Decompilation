@@ -1,4 +1,5 @@
 
+#include "tn_texture_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "scr_internal.h"
@@ -7,7 +8,7 @@
 extern u32 kwlnTaskGetWork(void *task);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern s32 TnGetTableBase(void);
-extern void TnSetTableBase(s32 table);
+
 
 /* Five words consumed by the task callbacks; the fourth is not used here. */
 typedef struct BlurFilterTaskWork {
@@ -27,7 +28,7 @@ s32 effBlurFilterTaskUpdate(u8 *task) {
     work = (BlurFilterTaskWork *)kwlnTaskGetWork(task);
     if (work->tableBase != 0) {
         savedTableBase = TnGetTableBase();
-        TnSetTableBase(work->tableBase);
+        TnSetTableBase((void *)work->tableBase);
     }
     kind = work->kind;
     switch (kind) {
@@ -41,7 +42,7 @@ s32 effBlurFilterTaskUpdate(u8 *task) {
         break;
     }
     if (work->tableBase != 0) {
-        TnSetTableBase(savedTableBase);
+        TnSetTableBase((void *)savedTableBase);
     }
     return 0;
 }

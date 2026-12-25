@@ -1,3 +1,4 @@
+#include "k_draw_pitch_api.h"
 #include "model_advance_internal.h"
 #include "k_draw_yaw_internal.h"
 #include "model_prepare_internal.h"
@@ -57,8 +58,6 @@ extern void mdlSetLayerTime(s32 model, s32 layer, f32 frameValue);
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 
-
-extern f32 KDraw_MatrixPitchDeg(u8* matrix);
 extern f32 KDraw_MatrixRollDeg(u8* matrix);
 extern s32 FldResource_FindFrameForId(s32 resource, s32 entryId, s32* flagsOut);
 extern s32 func_003e9700(s32);
@@ -621,7 +620,7 @@ s32 Cmd_CreateFieldModel(void)
         {
             f32 rotation[3];
             placementFrame = (u8*)func_003e9700((s32)placementFrame);
-            rotation[0] = KDraw_MatrixPitchDeg(placementFrame);
+            rotation[0] = KDraw_MatrixPitchDeg((const struct RwMatrix *)(placementFrame));
             rotation[1] = KDraw_MatrixYawDeg((const struct RwMatrix *)(placementFrame));
             rotation[2] = KDraw_MatrixRollDeg(placementFrame);
             MT_Scene_SetResPlacement(resourceId & 0xFFFF, (u8*)(placementFrame + 0x30), (u8 *)&rotation);

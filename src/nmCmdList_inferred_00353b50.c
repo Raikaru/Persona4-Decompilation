@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "kwln_camera_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -17,6 +18,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "dat_wipe_draw_internal.h"
 #include "fr_font_copy_internal.h"
 #include "dat_party_list_internal.h"
@@ -199,7 +201,6 @@ extern void resrcMngSetRenderSuppressed(s32 );
 extern s32 FldStepNotAtBoundary(void);
 extern void nLineSetActive(s32 );
 extern s32 nLineGetCurrentSet(void);
-extern s64 datGetPartyId(s32 );
 typedef struct {
     u8 opacity;
     u8 unknown0001[0x3];
@@ -377,7 +378,7 @@ s16 datBuildPartyIdList(s16 *ids)
     len = 1;
     *ids = 1;
     for (i = 0; i < 3; i++) {
-        partyId = datGetPartyId(i);
+        partyId = (s64)datGetPartyId(i);
         if (partyId != 0) {
             ((s16 *)ids)[len] = partyId;
             len++;
@@ -1410,7 +1411,7 @@ void datGridEffectDraw(u8 *node, u8 *effect) {
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);
     extern void RpSkyRenderStateSet(s32, s32);
-    extern void effMiscDrawScreenColor(u8 *, s32);
+
     extern f32 cosf(f32);
     extern void datGridEffectDrawStrip(s64, f32, f32, s32, f32, s32, s32);
     extern void datGridEffectDrawCell(Vec2f, s32, f32, f32, f32, s32);

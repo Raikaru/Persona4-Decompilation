@@ -1,3 +1,4 @@
+#include "mdl_attached_owner_api.h"
 #include "g_data_internal.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
@@ -73,7 +74,7 @@ extern u8 *FldUnit_CreateEncounterUnit(u32 encounter, u8 *placement, s32 variant
 extern s32 sprintf(char *dst, const char *fmt, ...);
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);
 extern u32 RpRandom(void);
-extern void mdlSetAttachedOwner(u8 *model, u8 *owner);
+
 extern s32 FldEvent_AverageEntryValue(void);
 extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
 

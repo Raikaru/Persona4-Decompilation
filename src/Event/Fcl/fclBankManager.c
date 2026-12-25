@@ -1,3 +1,4 @@
+#include "comu_data_list_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit fclBankManager.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -15,7 +16,6 @@ extern s32 vprintf(u8 *, s32 *);
 extern u8 *nmListAppendNode(u8 *manager, u8 *owner, s32 payloadSize);
 typedef struct NmlistNode NmlistNode;
 typedef struct NmlistList NmlistList;
-extern NmlistNode *comuDataRemoveAndReleaseNode(NmlistList *, NmlistList *, int *);
 extern s32 func_00440b68(const char *, ...);
 extern void fclBankSlotConfigure(s16, s16, s16, s16);
 extern void fclBankSetActive(s64, s32);

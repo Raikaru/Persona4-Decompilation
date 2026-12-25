@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 
@@ -17,7 +18,6 @@ extern s32 iGpffff9ef8;
 extern s32 iGpffff9f08;
 extern void strcpy(void *, const char *);
 extern s32 sprintf(char *buf, const char *fmt, ...);
-extern s32 H_Cdvd_FileExists(void *);
 extern void func_00440b68(char *, const char *, s32 , ...);
 extern char D_005F1218[];
 extern char D_005F1230[];
@@ -52,7 +52,7 @@ s32 FldEnemyOpenTable(void)
 
     strcpy(directory, D_005F1218);
     sprintf(path, D_005F1230);
-    if (H_Cdvd_FileExists(path) == 0) {
+    if (H_Cdvd_FileExists((const char *)(path)) == 0) {
         return 0;
     }
     func_00440b68((char *)&iGpffff9f08, D_005F1248, 0x69);

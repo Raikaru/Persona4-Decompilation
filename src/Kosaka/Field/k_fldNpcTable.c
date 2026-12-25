@@ -1,3 +1,4 @@
+#include "h_cdvd_path_internal.h"
 #include "g_data_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
@@ -7,6 +8,8 @@
 #include "include_asm.h"
 /* Original translation unit k_fldNpcTable.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "calendar_date_range_internal.h"
+#include "g_data_time_internal.h"
 #include "h_cdvd_request_internal.h"
 #include "field_frame_internal.h"
 #include "field_scene_internal.h"
@@ -50,7 +53,6 @@ extern void (*DAT_008873EC[])(void *);
 extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *destination, const char *source);
 extern s32 sprintf(char *buf, const char *fmt, ...);
-extern s32 H_Cdvd_FileExists(void *path);
 extern void func_00440b68(char *context, const char *file, s32 line, ...);
 extern u8 *gMtScene;
 extern char D_00762F20;
@@ -69,9 +71,7 @@ extern s32 D_00764384; /* owned fixed-record table */
 extern s32 D_00764388; /* fixed-table marker count */
 extern s32 D_0076438C; /* fixed-record count */
 extern s16 datGetDateIndex(void);
-extern s32 datGetTimeSlot(void);
 extern void calSplitDayOfYear(s16 dateIndex, s32 *monthOut, s32 *dayOut);
-extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 
 /* Request the scene NPC table unless resources are already supplied by the field loader. */
 // FUN_0015C750
@@ -87,7 +87,7 @@ s32 NpcTable_RequestSceneTable(void)
     strcpy(directoryPath, D_005F0790);
     scene = gMtScene;
     sprintf(filePath, D_005F07A0, ((FieldSceneState *)scene)->field.value, ((FieldSceneState *)scene)->room.value);
-    if (H_Cdvd_FileExists(filePath) == 0) {
+    if (H_Cdvd_FileExists((const char *)(filePath)) == 0) {
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x68);
@@ -186,12 +186,12 @@ void *NpcTable_FindActiveEntry(void)
             goto update;
         }
         if (end->month == month && end->day == day) {
-            if ((datGetTimeSlot() & 0xFF) < end->timeSlot) {
+            if (((s32)datGetTimeSlot() & 0xFF) < end->timeSlot) {
                 goto next;
             }
         }
         if (endMonth == month && endDay == day) {
-            if ((datGetTimeSlot() & 0xFF) > endTimeSlot) {
+            if (((s32)datGetTimeSlot() & 0xFF) > endTimeSlot) {
                 goto next;
             }
         }
@@ -264,7 +264,7 @@ s32 NpcTable_RequestSecondaryTable(void)
     strcpy(directoryPath, D_005F0790);
     scene = gMtScene;
     sprintf(filePath, D_005F07F0, ((FieldSceneState *)scene)->field.value, ((FieldSceneState *)scene)->room.value);
-    if (H_Cdvd_FileExists(filePath) == 0) {
+    if (H_Cdvd_FileExists((const char *)(filePath)) == 0) {
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x140);
@@ -348,7 +348,7 @@ s32 NpcTable_RequestFixedTable(void)
 
     strcpy(directoryPath, D_005F0790);
     sprintf(filePath, D_005F0830);
-    if (H_Cdvd_FileExists(filePath) == 0) {
+    if (H_Cdvd_FileExists((const char *)(filePath)) == 0) {
         return 0;
     }
     func_00440b68(&D_00762F20, D_005F07C0, 0x1A2);
@@ -401,7 +401,7 @@ void NpcTable_RequestBlockTable(u8 *block, s32 blockIndex)
 
     strcpy(directoryPath, D_005F0790);
     sprintf(filePath, D_005F0850, blockIndex);
-    if (H_Cdvd_FileExists(filePath) != 0) {
+    if (H_Cdvd_FileExists((const char *)(filePath)) != 0) {
         func_00440b68(&D_00762F20, D_005F07C0, 0x1DF);
         ((FldNpcBlockTable *)block)->request = (HCdvd *)H_Cdvd_AcquireDirectory((u8 *)(filePath), 1);
     }

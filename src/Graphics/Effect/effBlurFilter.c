@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
@@ -39,7 +40,7 @@ extern f32 fGpffff80f8;
 extern void mdlEffectInitRandomQuad(u8 *parameters, u8 *entry);
 extern void effBlurFilterSpawnSlot(u8 *object, u8 *slot);
 extern void mdlEffectDrawProjectedBillboard(u8 *effect, s32 *textureSource);
-extern s32 TnUploadStreamTagged(void *stream);
+
 extern s32 TnSlotObject(u16 slotIndex);
 extern u8 D_00714394[];
 extern u8 D_00714398[];
@@ -1875,7 +1876,7 @@ u8 *effBlurFilterCreateRefObj(u16 *object, u16 slot) {
     ((BlurFilterRef *)tmp)->references = 1;
     switch (t) {
     case 1:
-        ((BlurFilterRef *)tmp)->resource.signedValue = TnUploadStreamTagged(object);
+        ((BlurFilterRef *)tmp)->resource.signedValue = (s32)TnUploadStreamTagged((u8 *)object);
         break;
     case 4:
         ((BlurFilterRef *)tmp)->resource.signedValue = TnSlotObject(*object);

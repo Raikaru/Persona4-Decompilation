@@ -1,5 +1,6 @@
 #include "list_item_internal.h"
 #include "type.h"
+#include "calendar_date_range_internal.h"
 
 extern u8 D_0079B6D8[];
 

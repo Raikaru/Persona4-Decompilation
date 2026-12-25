@@ -1,3 +1,4 @@
+#include "btl_unit_motion_state_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"

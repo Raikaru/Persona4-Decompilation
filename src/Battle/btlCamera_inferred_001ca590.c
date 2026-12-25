@@ -1,3 +1,4 @@
+#include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
@@ -56,7 +57,6 @@ extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32
 extern void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration);
 extern void btlCameraFrameFourPoseCurve(u8 *camera, f32 sweepAngle, f32 duration);
 extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
-extern s32 btlCameraUnitAnimFinished(u8 *camera, u8 *unit);
 extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
 extern void btlCameraSetDuration(u8 *work, f32 value);
 extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
@@ -541,7 +541,7 @@ void btlCameraFrameAnimWait(u8 *camera)
     if (((BtlCamera *)camera)->delay == 0) {
         btlCameraSetupActionGeometry(action, NULL, NULL, 0.0f, 0x11);
     }
-    if (btlCameraUnitAnimFinished(camera, MEMBER(u8 *, camera, BtlCamera, animationUnit)) != 0) {
+    if (btlCameraUnitAnimFinished((struct BtlCamera *)(camera), (struct BtlUnit *)(MEMBER(u8 *, camera, BtlCamera, animationUnit))) != 0) {
         btlUnitSetChildValue((BtlUnitStateWork*)((BtlCamera *)camera)->animationUnit, ((BtlCamera *)camera)->animationValue);
     }
 done:

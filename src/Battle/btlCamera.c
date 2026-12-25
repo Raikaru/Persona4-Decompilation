@@ -1,3 +1,4 @@
+#include "btl_camera_unit_animation_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "btl_target_quat_internal.h"
@@ -212,7 +213,7 @@ u32 btlCameraClampOffsetToLimit(float *pose,float *clampedPosition)
 
 /* Report completion only for a visible unit with an active model animation. */
 // FUN_001BC560
-s32 btlCameraUnitAnimFinished(BtlCamera* camera, u32 unit)
+s32 btlCameraUnitAnimFinished(BtlCamera* camera, BtlUnit *unit)
 {
   BtlUnit *unitPtr;
   s32 result;
@@ -850,7 +851,7 @@ void btlCameraUpdateFrameForState(u8 *camera)
         orbitAction = (u8*)((BtlCamera *)camera)->action;
         if ((orbitAction != NULL) &&
             ((((BtlAction *)orbitAction)->unk_1a & 1) != 0) &&
-            (btlCameraUnitAnimFinished((BtlCamera *)camera, ((BtlCamera *)camera)->animationUnit) != 0)) {
+            (btlCameraUnitAnimFinished((BtlCamera *)camera, (struct BtlUnit *)(((BtlCamera *)camera)->animationUnit)) != 0)) {
             
             btlUnitSetChildValue((BtlUnitStateWork *)cameraData->animationUnit,
                           ((BtlCamera *)camera)->animationValue);

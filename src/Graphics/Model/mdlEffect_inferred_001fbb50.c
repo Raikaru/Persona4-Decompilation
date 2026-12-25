@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "fade_transition_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -30,7 +31,7 @@ extern void func_003e8110(s32 camera);
 extern s32 func_003e8120(s32 camera);
 extern s32 RpSkyRenderStateSet(s32 command, void *value);
 extern s32 kwlnGetCamera(void);
-extern void effMiscDrawScreenColor(u8 *colors, s32 enabled);
+
 extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
 extern u8 *iGpffffb3c4;

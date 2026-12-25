@@ -1,3 +1,6 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_track_alloc_api.h"
+#include "mdl_effect_tree_flush_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -28,13 +31,13 @@ extern s32 TlpAddRef(s32 work);
 
 extern void mdlEffectResetEmitterTicks(s32 instance);
 extern void mdlEffectFreeEmitterAllocation(u8 *instance);
-extern u8 *mdlEffectAllocateTrackPath(u16 kind, u32 primaryCount, void *parameters);
+
 extern s32 TnSlotObject(s32 slotIndex);
 typedef struct RpMaterial RpMaterial;
 typedef struct RwTexture RwTexture;
 
 extern RpMaterial *func_003c42b0(RpMaterial *material, RwTexture *texture);
-extern void *TnUploadStreamTagged(void *stream);
+
 extern void func_003ef3a0(void *object);
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -410,7 +413,7 @@ void ParticleAllocRecords(u8 *particle, s32 source, void *options)
     if (instance->emitter.bits != 0) {
         mdlEffectFreeEmitterAllocation((u8 *)instance->emitter.bits);
     }
-    instance->emitter.bits = (u32)mdlEffectAllocateTrackPath(source & 0xFFFF, instance->recordCount.value, options);
+    instance->emitter.bits = (u32)mdlEffectAllocateTrackPath(source & 0xFFFF, (s32)instance->recordCount.value, options);
     instance->flags |= 1;
 }
 
@@ -457,7 +460,7 @@ void ParticleSetTextureById(u8 *particle, s32 source)
 // FUN_004877B0
 void ParticleSetTextureFromHandle(u8 *particle, s32 source)
 {
-    void *texture = TnUploadStreamTagged((void *)source);
+    void *texture = TnUploadStreamTagged((u8 *)source);
     u8 *raster = *(u8 **)texture;
     f32 rasterHeight = (f32)((RwRaster *)raster)->height;
     f32 rasterWidth = (f32)((RwRaster *)raster)->width;
@@ -898,7 +901,7 @@ void ParticleProjectVertices(u8* particle, f32 scale)
     extern void mdlEffectSetChildColor(u8 * record, s32 packedColor);
     extern void mdlEffectFlushChild(u8 * record);
     extern void mdlEffectApplyPackedColor(u8 * effect, s32 value);
-    extern void mdlEffectFlushTreeFrame(s32 effect);
+
     extern s32 TnGetOffset1C(u16 slotIndex);
 
     extern f32 fGpffff8044;
@@ -1505,7 +1508,7 @@ void ParticleProjectVertices(u8* particle, f32 scale)
                                  :
                                  : "$vf2", "$vf10", "memory");
                 mdlEffectApplyPackedColor((u8*)*(s32*)emitterOrObjects, packedColor);
-                mdlEffectFlushTreeFrame(*(s32*)emitterOrObjects);
+                mdlEffectFlushTreeFrame((u8 *)*(s32*)emitterOrObjects);
             }
             modelIndex++;
             record += 0x20;

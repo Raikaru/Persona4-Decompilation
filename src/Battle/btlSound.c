@@ -1,3 +1,5 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_tree_flush_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -466,9 +468,9 @@ s32 btlSoundLoadPoll(s32 *progress)
     extern void taskRecordRequestSecondary(s32 task);
     extern s32 mdlEffectIsFinished(s32 effect);
     extern s32 TnGetTableBase(void);
-    extern void TnSetTableBase(void *table);
+
     extern void mdlEffectCommitTreeFrame(s32 effect);
-    extern void mdlEffectFlushTreeFrame(u8 *effect);
+
 
     extern u8 D_005DC8CC[];
     void *savedTable;

@@ -1,3 +1,4 @@
+#include "dat_calc_max_sp_internal.h"
 #include "dat_calc_level_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "dat_calc_max_hp_internal.h"
@@ -31,7 +32,6 @@ typedef u8 bool;
 typedef int (*code)();
 
 
-extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetAffinity(u8 *unit, s32 elementIndex);
 extern s32 func_0023df20(s32 input);
 extern u8 *iGpffffb3ac;
@@ -69,7 +69,7 @@ s32 btlCond_MYMP(u8 *action, s32 conditionValue)
     u32 currentSp = 0;
 
     currentSp = ((BtlAction *)action)->unit->datUnit->sp;
-    maxSp = datCalcMaxSp((u8 *)((BtlAction *)action)->unit->datUnit);
+    maxSp = datCalcMaxSp((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit));
     return (u32)currentSp * 100 <= (maxSp & 0xFFFF) * conditionValue;
 }
 

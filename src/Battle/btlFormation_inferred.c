@@ -1,3 +1,5 @@
+#include "tn_texture_internal.h"
+#include "mdl_effect_tree_flush_api.h"
 #include "kwln_camera_query_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "prim_queue_alloc_api.h"
@@ -26,9 +28,9 @@ extern u32 iGpffffb3b8;
 
 extern s32 mdlComputeIndexedAttachMatrix();
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
-extern void mdlEffectFlushTreeFrame(s32 effect);
+
 extern s32 TnGetTableBase(void);
-extern void TnSetTableBase(s32 table);
+
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 extern void mdlEffectCommitTreeFrame(u8 *effect);
 extern void btlFormationUpdateAttachments(s32 work);
@@ -575,7 +577,7 @@ void btlFormationCameraTaskStart(u8 *work)
         count = (u16)(count & 0xFFFF);
         while ((u16)index < count) {
             if (*entries != NULL) {
-                mdlEffectFlushTreeFrame((s32)*entries);
+                mdlEffectFlushTreeFrame((u8 *)*entries);
             }
             index = (index + 1) & 0xFFFF;
             entries++;
@@ -583,7 +585,7 @@ void btlFormationCameraTaskStart(u8 *work)
         return;
     }
     oldState = TnGetTableBase();
-    TnSetTableBase((s32)D_005DC824);
+    TnSetTableBase((void *)D_005DC824);
     task = PrimAllocQueueNode();
     ((PrimQueueNode *)task)->unk00 = 0;
     ((PrimQueueNode *)task)->unk04 = 0;
@@ -594,12 +596,12 @@ void btlFormationCameraTaskStart(u8 *work)
     count = (u16)(count & 0xFFFF);
     while ((u16)index < count) {
         if (*entries != NULL) {
-            mdlEffectFlushTreeFrame((s32)*entries);
+            mdlEffectFlushTreeFrame((u8 *)*entries);
         }
         index = (index + 1) & 0xFFFF;
         entries++;
     }
-    TnSetTableBase(oldState);
+    TnSetTableBase((void *)oldState);
     task = PrimAllocQueueNode();
     ((PrimQueueNode *)task)->unk00 = 0;
     ((PrimQueueNode *)task)->unk04 = 0;

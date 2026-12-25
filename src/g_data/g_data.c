@@ -1,3 +1,5 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_status_without_down_internal.h"
 #include "dat_calc_threshold_trigger_internal.h"
 #include "dat_calc_skill_cost_internal.h"
 #include "dat_calc_set_status_internal.h"
@@ -14,6 +16,8 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
+#include "g_data_time_internal.h"
 #include "fcl_item_gate_internal.h"
 #include "g_data_internal.h"
 #include "datUnit_internal.h"
@@ -150,8 +154,6 @@ extern void memcpy(void*, void*, u32);
 extern u32 datCalcGetHp(void* unit);
 extern u32 datCalcGetSp(void* unit);
 struct DatUnit;
-extern u16 datCalcMaxSp(struct DatUnit* unit);
-extern u32 datCalcGetBadStatusNoDown(void* unit);
 extern void datCalcInitUnit(void* unit, s16 id);
 
 extern u8 D_007973C4[];
@@ -607,7 +609,7 @@ u32 datCalcGetBadStatusNoDownById(s16 unitId)
     }
     else
     {
-        return datCalcGetBadStatusNoDown(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit);
+        return datCalcGetBadStatusNoDown((struct DatUnit *)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit));
     }
 }
 

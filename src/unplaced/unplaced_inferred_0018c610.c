@@ -1,3 +1,4 @@
+#include "k_clump_material_query_internal.h"
 
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"
@@ -18,7 +19,6 @@ typedef struct RwTexture RwTexture;
 #include "scene_event_internal.h"
 typedef struct RpMaterial *(*MaterialCallback)(struct RpMaterial *, void *);
 
-extern s32 K_Clump_MatUsrDataHasData(u8 *material, u8 *name);
 extern struct RpMaterial *func_003c42b0(struct RpMaterial *material, RwTexture *texture);
 extern u8 D_005F5438[];
 typedef struct MaterialTextureContext {
@@ -38,7 +38,7 @@ typedef struct MaterialTextureContext {
 struct RpMaterial *FldRcMaterialSetMipmapTex(struct RpMaterial *material, void *data) {
     MaterialTextureContext *context = data;
 
-    if (K_Clump_MatUsrDataHasData((u8 *)material, D_005F5438) != 0) {
+    if (K_Clump_MatUsrDataHasData((const struct RpMaterial *)((u8 *)material), (const char *)(D_005F5438)) != 0) {
         context->found = 1;
         func_003c42b0(material, context->texture);
     }

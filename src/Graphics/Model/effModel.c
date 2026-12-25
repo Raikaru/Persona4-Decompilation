@@ -1,3 +1,4 @@
+#include "mdl_attached_owner_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -243,7 +244,7 @@ extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-extern void mdlSetAttachedOwner(void *model, s32 owner);
+
 extern s32 TnGetTableBase(void);
 
 extern f32 D_00761134;
@@ -340,7 +341,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
             ((MdlEffectModel *)disabledModel)->flags.signedWord = ((MdlEffectModel *)disabledModel)->flags.signedWord & ~0x18;
         }
         mdlSetLayerWeight(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), 0, ((MdlEffectInstance *)effect)->layerWeight.scalar);
-        mdlSetAttachedOwner(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), TnGetTableBase());
+        mdlSetAttachedOwner(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), (void *)TnGetTableBase());
         mdlQueueModelForDraw((void *)drawList, MEMBER(u8 *, effect, MdlEffectInstance, model.bytes));
         MEMBER(s32, effect, MdlEffectInstance, layerWeight.signedWord) = 0;
     }

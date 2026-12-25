@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "rw_game_device_internal.h"
@@ -92,7 +93,7 @@ void datCommunityMenuDraw(u8 *work)
                               s32 color, s32 font, s32 mode, s32 table);
     extern void radarDrawColumn(s32 rowIndex, u8 *work);
     extern s32 RpSkyRenderStateSet(s32 cmd, void *val);
-    extern void effMiscDrawScreenColor(u8 *colors, s32 enabled);
+
 
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);

@@ -1,3 +1,6 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_status_without_down_internal.h"
 #include "dat_calc_has_skill_internal.h"
 #include "dat_calc_get_status_internal.h"
 #include "dat_calc_level_internal.h"
@@ -36,9 +39,6 @@ extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
 extern u8 *iGpffffb3c4;
-extern s32 datCalcGetSp(u8 *unit);
-extern u16 datCalcMaxSp(u8 *unit);
-extern s32 datCalcGetBadStatusNoDown(u8 *unit);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
 
@@ -347,7 +347,7 @@ s32 btlSoundRollStatusCure(u8 *action)
     }
     chance = 100;
     mask = 0;
-    switch (datCalcGetBadStatusNoDown(status)) {
+    switch (datCalcGetBadStatusNoDown((struct DatUnit *)(status))) {
     case 4:
         chance = 70;
         mask = 4;
@@ -595,7 +595,7 @@ s16 btlSoundCalcStatusHpSpDelta(u8 *action)
 
     data = *(u8 **)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit;
     delta = 0;
-    status = datCalcGetBadStatusNoDown(data);
+    status = datCalcGetBadStatusNoDown((struct DatUnit *)(data));
     switch (status) {
     case 0x20:
         maxHp = datCalcMaxHp((struct DatUnit *)(data)) & 0xFFFF;
@@ -619,8 +619,8 @@ s16 btlSoundCalcStatusHpSpDelta(u8 *action)
         }
         break;
     case 0x40:
-        maxSp = datCalcMaxSp(data) & 0xFFFF;
-        currentSp = datCalcGetSp(data) & 0xFFFF;
+        maxSp = datCalcMaxSp((struct DatUnit *)(data)) & 0xFFFF;
+        currentSp = datCalcGetSp((struct DatUnit *)(data)) & 0xFFFF;
         delta = -((maxSp & 0xFFFF) * 0x64) / 1000;
         if (currentSp < delta) {
             delta = currentSp;
@@ -651,7 +651,7 @@ s32 btlSoundPickStatusTalkVoiceA(u8 *action)
     }
     unit = *(u8 **)&((BtlAction *)action)->unit;
     voice = -1;
-    status = datCalcGetBadStatusNoDown(*(u8 **)&((BtlUnit *)unit)->datUnit);
+    status = datCalcGetBadStatusNoDown((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit));
     switch (status) {
     case 2:
         if ((((BtlAction *)action)->unk_28 == 0) &&
@@ -741,7 +741,7 @@ s32 btlSoundPickStatusTalkVoiceB(u8 *action)
     }
     unit = *(u8 **)&((BtlAction *)action)->unit;
     voice = -1;
-    status = datCalcGetBadStatusNoDown(*(u8 **)&((BtlUnit *)unit)->datUnit);
+    status = datCalcGetBadStatusNoDown((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit));
     switch (status) {
     case 2:
         voice = 0x2E;

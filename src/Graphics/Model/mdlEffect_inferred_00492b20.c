@@ -1,3 +1,4 @@
+#include "mdl_effect_track_alloc_api.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
 #include "include_asm.h"

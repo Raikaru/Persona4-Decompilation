@@ -1,3 +1,5 @@
+#include "dat_calc_clear_buff_level_internal.h"
+#include "btl_unit_motion_state_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "btl_formation_release_internal.h"
@@ -1062,7 +1064,6 @@ void btlActionSupportUpdate(u8 *action) {
     u8 *unit;
     u8 *packet;
 
-    void datCalcClearBuffLevel(u8 *unit, s32 buffIndex);
 
 
     if (btlCountUnitRecordsById(0x506) == 0) {
@@ -1079,8 +1080,8 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 31;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 0);
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 1);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 1);
             break;
         case 2:
         case 4:
@@ -1089,8 +1090,8 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 33;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 4);
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 2);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 4);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 2);
             break;
         case 3:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1098,7 +1099,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 35;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 3);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 3);
             break;
         case 5:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1106,7 +1107,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 37;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 5);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 5);
             break;
         case 6:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1114,7 +1115,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 39;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 6);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 6);
             break;
         case 7:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1122,7 +1123,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 41;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 7);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 7);
             break;
         case 8:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1130,7 +1131,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 81;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 8);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 8);
             break;
         case 9:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1138,7 +1139,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 83;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 9);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 9);
             break;
         case 10:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1146,7 +1147,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 85;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 10);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 10);
             break;
         case 11:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1154,7 +1155,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 87;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 11);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 11);
             break;
         case 12:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1162,7 +1163,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 131;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 12);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 12);
             break;
         case 13:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1170,7 +1171,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 133;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 13);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 13);
             break;
         case 14:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1178,7 +1179,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 135;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 14);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 14);
             break;
         case 15:
             if (((BtlUnit *)unit)->genus == 0) {
@@ -1186,7 +1187,7 @@ void btlActionSupportUpdate(u8 *action) {
             } else {
                 state = 137;
             }
-            datCalcClearBuffLevel((u8 *)((BtlUnit *)unit)->datUnit, 15);
+            datCalcClearBuffLevel((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 15);
             break;
         default:
             state = 0;
@@ -3368,7 +3369,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern u8 *btlUnitCreateArcMovePacket(s32 unitAddress, s16 mode, s16 counter);
-    extern s32 btlUnitGetMotionState(u8 *unit);
     extern BtlPacket *btlUnitCreateMotionSettlePacket(BtlUnit *unit);
     extern BtlPacket *btlUnitCreateModelFramePacket(BtlUnit *unit, s16 value);
     extern BtlPacket *btlUnitCreateMotionSpeedPacket(BtlUnit *unit, u16 value, f32 speed, u16 mode);
@@ -3973,7 +3973,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 linkedStateBattle = (u8 *)(iGpffffb3ac);
                 ((BtlBattleState *)linkedStateBattle)->actionEndFlags = (u16) (((BtlBattleState *)linkedStateBattle)->actionEndFlags | 6);
             }
-            motionState = (s16)btlUnitGetMotionState(act->unit);
+            motionState = (s16)btlUnitGetMotionState((struct BtlUnit *)(act->unit));
             switch (motionState) {
             case 0:
             case 0x11:
@@ -6118,7 +6118,6 @@ void btlActionWaitInit(void)
 }
 
 u8 *btlPacketCreateImmediate(void);
-s32 btlUnitGetMotionState(u8 *unit);
 
 void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
@@ -6163,7 +6162,7 @@ void btlActionWaitUpdate(u8 *action) {
             packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x32);
             (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
-            if ((s16)btlUnitGetMotionState((u8 *)(actionRecord->unit)) != 0x11) {
+            if ((s16)btlUnitGetMotionState((struct BtlUnit *)((u8 *)(actionRecord->unit))) != 0x11) {
                 recoveryPacket = ((u8 *)btlUnitCreateMotionSettlePacket(((BtlUnit *)(u8*)((BtlAction *)action)->unit)));
                 (*(s64 *)&((BtlPacket *)recoveryPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(recoveryPacket, 0);

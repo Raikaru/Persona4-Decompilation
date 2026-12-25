@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effTLP.c */
 
@@ -6,7 +7,7 @@
 
 
 void *memcpy(void *dst, const void *src, s32 size);
-s32 TnUploadStreamTagged(u8 *stream);
+
 void func_003ef3a0(void *ptr);
 
 extern u8 D_00713300[];

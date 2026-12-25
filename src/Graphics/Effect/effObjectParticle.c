@@ -1,3 +1,4 @@
+#include "mdl_effect_track_alloc_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "k_clump_texture_list_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -35,7 +36,7 @@ extern void *mdlEffectSetFlag40(void *instance, void *data);
 extern void mdlEffectAdvanceEmitter(void *object);
 extern void mdlEffectInitDirectionEntry(u8 *parameters, u8 *entry);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern u8 *mdlEffectAllocateTrackPath(u16 kind, u32 primaryCount, void *parameters);
+
 
 extern void *memset(void *dest, s32 value, s32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
@@ -230,7 +231,7 @@ void ObjectParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *sourceData)
     if ((u32)((WaveSpawnParameters *)sourceData)->trailCount != 0) {
         kAssertFail(D_00714520, 0x18B);
     }
-    inst->list = mdlEffectAllocateTrackPath(sourceId & 0xFFFF, inst->recordCount, sourceData);
+    inst->list = mdlEffectAllocateTrackPath(sourceId & 0xFFFF, (s32)inst->recordCount, sourceData);
     if (inst->recordTable != 0) {
         jtbl_008873EC[0](inst->recordTable);
     }

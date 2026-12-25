@@ -1,3 +1,4 @@
+#include "k_draw_pitch_api.h"
 #include "k_clump_texture_list_internal.h"
 #include "k_draw_yaw_internal.h"
 #include "model_clump_color_api.h"
@@ -395,7 +396,7 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
     extern s32 FldResource_PollLoads(u8 *resource);
     extern void FldResource_RequestEntryLoads(u8 *resource);
     extern s32 FldResource_TryInstallEntries(u8 *resource);
-    extern f32 KDraw_MatrixPitchDeg(u8 *matrix);
+
     extern f32 KDraw_MatrixRollDeg(u8 *matrix);
     extern s32 FldMap_IsCurrentInBandB(void);
     extern s32 FldMap_IsCurrentInBandA(void);
@@ -860,7 +861,7 @@ publishResources:
                         if (modelId == 0) {
                             kAssertFail((const char *)D_005EFC80, 0x297);
                         }
-                        angles.x = KDraw_MatrixPitchDeg(frameMatrix);
+                        angles.x = KDraw_MatrixPitchDeg((const struct RwMatrix *)(frameMatrix));
                         angles.y = KDraw_MatrixYawDeg((const struct RwMatrix *)(frameMatrix));
                         angles.z = KDraw_MatrixRollDeg(frameMatrix);
                         MT_Scene_SetResPlacement(modelId, frameMatrix + 0x30, (u8 *)&angles);

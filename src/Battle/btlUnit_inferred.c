@@ -1,3 +1,4 @@
+#include "btl_unit_motion_state_internal.h"
 #include "model_lifetime_layer_api.h"
 #include "byte_address_internal.h"
 #include "mdl_file_internal.h"
@@ -109,7 +110,6 @@ extern s64 btlUnitGetMotionId(u8 *unit, u16 motion);
 extern s16 btlUnitMotionFrames(u8 *unit, u16 motion, f32 rate);
 extern void btlUnitSetMotion(u8 *unit, s16 motion, u16 frame, f32 rate, u16 option);
 
-extern s32 btlUnitGetMotionState(u8 *unit);
 extern u32 btlUnitIsAtRestMotion(u8 *unit);
 extern u32 btlUnitIsWalkingMotion(u8 *unit);
 extern s64 btlUnitModelAnimFrame(u8 *unit);
@@ -167,7 +167,7 @@ void btlUnitUpdateMotionLayer(u8 *unit) {
         case 0:
             if (((MdlFileModel *)model)->finished == 1) {
                 restMotion = (s16)(((BtlUnit *)unit)->restMotion);
-                if (restMotion != (s16)btlUnitGetMotionState(unit)) {
+                if (restMotion != (s16)btlUnitGetMotionState((struct BtlUnit *)(unit))) {
                     blendOverride = (s16)(((BtlUnit *)unit)->restBlendFrames);
                     if (blendOverride > 0) {
                         blendFrames = blendOverride & 0xFFFF;
@@ -195,7 +195,7 @@ void btlUnitUpdateMotionLayer(u8 *unit) {
             break;
         case 3:
             if (!(((MdlFileModel *)model)->unk108 < 1.0f)) {
-                currentMotion = (s16)btlUnitGetMotionState(unit);
+                currentMotion = (s16)btlUnitGetMotionState((struct BtlUnit *)(unit));
                 currentFrame = (s16)btlUnitModelAnimFrame(unit);
                 if (currentFrame >= (s16)btlUnitMotionFrames(unit, currentMotion & 0xFFFF, 1.0f)) {
                     mdlSetLayerWeight(model, 0, 0.0f);
@@ -203,12 +203,12 @@ void btlUnitUpdateMotionLayer(u8 *unit) {
             }
             break;
         case 4:
-            if ((((MdlFileModel *)model)->finished == 1) && ((s16)btlUnitGetMotionState(unit) != 0xE)) {
+            if ((((MdlFileModel *)model)->finished == 1) && ((s16)btlUnitGetMotionState((struct BtlUnit *)(unit)) != 0xE)) {
                 btlUnitSetMotion(unit, 0xE, 0U, 1.0f, 1);
             }
             break;
         case 5:
-            if ((((MdlFileModel *)model)->finished == 1) && ((s16)btlUnitGetMotionState(unit) != 0x10)) {
+            if ((((MdlFileModel *)model)->finished == 1) && ((s16)btlUnitGetMotionState((struct BtlUnit *)(unit)) != 0x10)) {
                 btlUnitSetMotion(unit, 0x10, 0U, 1.0f, 1);
             }
             break;

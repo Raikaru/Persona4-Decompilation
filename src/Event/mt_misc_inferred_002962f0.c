@@ -1,3 +1,4 @@
+#include "evt_node_alloc_internal.h"
 #include "h_cdvd_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -56,7 +57,6 @@ extern void mtMiscBuildSceneNodes(u8 *eventWork);
 void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
 {
   extern s32 evtMessageWindowRecordCount(s32 *object); /* lint: allow H011 -- the caller compares the count as signed (<= 0); the definition returns the same bits as u32 */
-  extern u8 *evtNodeAlloc(s32 kind, u8 *ownerAddress);
   extern u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event);
   s32 recordData;
   u8 *parentNode;
@@ -74,7 +74,7 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
   {
     return;
   }
-  parentNode = evtNodeAlloc(4, eventWork);
+  parentNode = evtNodeAlloc(4, (s32)(eventWork));
   recordIndex = 0;
   for (; recordIndex < source->countAC; recordIndex += 1) {
     if (source->header->kind == 4)
@@ -176,7 +176,6 @@ void mtMiscCollectType4Records(MtMiscSceneSource *source, u8 *eventWork)
 void mtMiscCollectType5Records(MtMiscSceneSource *source, u8 *eventWork)
 {
   extern u8 *evtNodeCreate();
-  extern u8 *evtNodeAlloc(s32 kind, u8 *ownerAddress);
   s32 recordOffset;
   u8 *positionTarget;
   u8 *payloadTarget;
@@ -191,7 +190,7 @@ void mtMiscCollectType5Records(MtMiscSceneSource *source, u8 *eventWork)
   u8 *childNode;
   u8 *recordData;
   u8 *recordCursor;
-  parentNode = evtNodeAlloc(5, eventWork);
+  parentNode = evtNodeAlloc(5, (s32)(eventWork));
   if ((source->header->kind) < 6)
   {
     recordCount = source->countAC;
@@ -237,7 +236,6 @@ void mtMiscCollectType5Records(MtMiscSceneSource *source, u8 *eventWork)
 void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
 {
   extern u8 *evtNodeCreate();
-  extern u8 *evtNodeAlloc(s32 kind, u8 *ownerAddress);
   s32 recordOffset;
   u8 *positionTarget;
   u8 *payloadTarget;
@@ -255,7 +253,7 @@ void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork)
   u8 *childNode;
   u8 *recordData;
   u8 *recordCursor;
-  parentNode = evtNodeAlloc(0x13, eventWork);
+  parentNode = evtNodeAlloc(0x13, (s32)(eventWork));
   if ((source->header->kind) < 6)
   {
     recordCount = source->countAC;
@@ -321,7 +319,6 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   extern void mtMiscCollectType19Records(MtMiscSceneSource *source, u8 *eventWork);
   extern void evtRefreshNodeResources(u8 *event);
   extern void evtResultSet(s32 slot, s32 value);
-  extern u8 *evtNodeAlloc(s32 kind, u8 *ownerAddress);
   extern u8 *evtNodeCreate(u8 *parentBytes, s32 startFrame, u8 *event);
   extern void func_00440b68(char *fmt, ...);
   extern char D_0063CB00[];
@@ -347,7 +344,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   mtMiscCollectType2Records(eventWork);
   index = 0;
   while (index < source->count58) {
-      evtNodeAlloc(0x18, eventWork);
+      evtNodeAlloc(0x18, (s32)(eventWork));
       index += 1;
   }
 
@@ -387,7 +384,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *enableParent;
     s32 enableIndex;
-    enableParent = evtNodeAlloc(0x31, eventWork);
+    enableParent = evtNodeAlloc(0x31, (s32)(eventWork));
     enableIndex = 0;
     for (; enableIndex < source->countAC; enableIndex += 1) {
       if (source->header->kind == 4)
@@ -441,7 +438,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
       }
   }
   evtNodeLoadCameraRecords((u8 *)source, eventWork);
-  waitNode = evtNodeAlloc(0x22, eventWork);
+  waitNode = evtNodeAlloc(0x22, (s32)(eventWork));
   ((EvtNode *)waitNode)->unk08 = -1;
   ((EvtNode *)waitNode)->res = 0;
   recordIndex = 0;
@@ -482,7 +479,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
     {
       u8 *placementParent;
       s32 placementIndex;
-      placementParent = evtNodeAlloc(0x25, eventWork);
+      placementParent = evtNodeAlloc(0x25, (s32)(eventWork));
       placementIndex = 0;
       for (; placementIndex < source->countAC; placementIndex += 1) {
         if (source->header->kind == 4)
@@ -530,7 +527,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *choiceParent;
     s32 choiceIndex;
-    choiceParent = evtNodeAlloc(0x26, eventWork);
+    choiceParent = evtNodeAlloc(0x26, (s32)(eventWork));
     choiceIndex = 0;
     for (; choiceIndex < source->countAC; choiceIndex += 1) {
       if (source->header->kind == 4)
@@ -587,7 +584,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *streamParent;
     s32 streamIndex;
-    streamParent = evtNodeAlloc(0x32, eventWork);
+    streamParent = evtNodeAlloc(0x32, (s32)(eventWork));
     streamIndex = 0;
     for (; streamIndex < source->countAC; streamIndex += 1) {
       if (source->header->kind == 4)
@@ -634,7 +631,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *labelParent;
     s32 labelIndex;
-    labelParent = evtNodeAlloc(0x33, eventWork);
+    labelParent = evtNodeAlloc(0x33, (s32)(eventWork));
     labelIndex = 0;
     for (; labelIndex < source->countAC; labelIndex += 1) {
       if (source->header->kind == 4)
@@ -682,7 +679,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *environmentParent;
     s32 environmentIndex;
-    environmentParent = evtNodeAlloc(0x35, eventWork);
+    environmentParent = evtNodeAlloc(0x35, (s32)(eventWork));
     environmentIndex = 0;
     for (; environmentIndex < source->countAC; environmentIndex += 1) {
       if (source->header->kind == 4)
@@ -738,7 +735,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *screenColorParent;
     s32 screenColorIndex;
-    screenColorParent = evtNodeAlloc(0x37, eventWork);
+    screenColorParent = evtNodeAlloc(0x37, (s32)(eventWork));
     screenColorIndex = 0;
     for (; screenColorIndex < source->countAC; screenColorIndex += 1) {
       if (source->header->kind == 4)
@@ -794,7 +791,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *taskHandleParent;
     s32 taskHandleIndex;
-    taskHandleParent = evtNodeAlloc(0x38, eventWork);
+    taskHandleParent = evtNodeAlloc(0x38, (s32)(eventWork));
     taskHandleIndex = 0;
     for (; taskHandleIndex < source->countAC; taskHandleIndex += 1) {
       if (source->header->kind == 4)
@@ -850,7 +847,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *cameraPositionParent;
     s32 cameraPositionIndex;
-    cameraPositionParent = evtNodeAlloc(0x39, eventWork);
+    cameraPositionParent = evtNodeAlloc(0x39, (s32)(eventWork));
     cameraPositionIndex = 0;
     for (; cameraPositionIndex < source->countAC; cameraPositionIndex += 1) {
       if (source->header->kind == 4)
@@ -909,7 +906,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *soundTrackParent;
     s32 soundTrackIndex;
-    soundTrackParent = evtNodeAlloc(0x36, eventWork);
+    soundTrackParent = evtNodeAlloc(0x36, (s32)(eventWork));
     soundTrackIndex = 0;
     for (; soundTrackIndex < source->countAC; soundTrackIndex += 1) {
       if (source->header->kind == 4)
@@ -957,7 +954,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *commandParent;
     s32 commandIndex;
-    commandParent = evtNodeAlloc(6, eventWork);
+    commandParent = evtNodeAlloc(6, (s32)(eventWork));
     commandIndex = 0;
     for (; commandIndex < source->countAC; commandIndex += 1) {
       if (source->header->kind == 4)
@@ -1016,7 +1013,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *rangeFlagParent;
     s32 rangeFlagIndex;
-    rangeFlagParent = evtNodeAlloc(7, eventWork);
+    rangeFlagParent = evtNodeAlloc(7, (s32)(eventWork));
     rangeFlagIndex = 0;
     for (; rangeFlagIndex < source->countAC; rangeFlagIndex += 1) {
       if (source->header->kind == 4)
@@ -1072,7 +1069,7 @@ s32 mtMiscBuildScene(MtMiscSceneSource *source, u8 *eventWork)
   {
     u8 *drawParent;
     s32 drawIndex;
-    drawParent = evtNodeAlloc(0x1C, eventWork);
+    drawParent = evtNodeAlloc(0x1C, (s32)(eventWork));
     drawIndex = 0;
     for (; drawIndex < source->countAC; drawIndex += 1) {
       if (source->header->kind == 4)

@@ -1,3 +1,5 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_sp_internal.h"
 #include "btl_predicate_dispatch_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
@@ -14,11 +16,9 @@
 #include "btl_cond_internal.h"
 #include "datCalc_unit_internal.h"
 
-extern u16 datCalcMaxSp(u8 *unit);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern u16 datCalcGetSp(u8 *unit);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
@@ -240,8 +240,8 @@ mode2_select:
             while ((u16)index < selectionFields->count) {
                 work = (u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit;
                 workFields = (BtlUnit *)work;
-                value = datCalcGetSp((u8 *)((BtlUnit *)(work))->datUnit);
-                alternate = datCalcMaxSp((u8 *)workFields->datUnit);
+                value = datCalcGetSp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit));
+                alternate = datCalcMaxSp((struct DatUnit *)((u8 *)workFields->datUnit));
                 if (value < best_value2 && value < alternate) {
                     best_value2 = value;
                     best_index2 = (s16)index;

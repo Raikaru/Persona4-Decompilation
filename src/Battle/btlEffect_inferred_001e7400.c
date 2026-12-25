@@ -1,3 +1,6 @@
+#include "dat_calc_max_sp_internal.h"
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_status_without_down_internal.h"
 #include "scr_ai_state_api.h"
 #include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
@@ -38,8 +41,6 @@ extern s64 scrGetParamInt();
    the 32-bit call result at this store site. */
 
 extern s32 datCalcGetHp();
-extern u16 datCalcMaxSp();
-extern s32 datCalcGetSp();
 
 
 extern u8 *iGpffffb3ac;
@@ -304,7 +305,6 @@ loop_test:
  * script return -1. */
 // FUN_001E7950
 s32 btlEffectScriptPickRandomNoBadStatusUnit(void) {
-    extern s32 datCalcGetBadStatusNoDown();
     u8 *action;
     s32 index;
     s32 count;
@@ -319,7 +319,7 @@ s32 btlEffectScriptPickRandomNoBadStatusUnit(void) {
         goto loop_test;
 loop_body:
         candidate = ((BtlAction *)(action))->targets[(u16)index];
-        if (!(datCalcGetBadStatusNoDown((s32)((BtlUnit *)((u8 *)((BtlAction *)candidate)->unit))->datUnit) & 0xFFEFFFFF)) {
+        if (!(datCalcGetBadStatusNoDown((struct DatUnit *)((s32)((BtlUnit *)((u8 *)((BtlAction *)candidate)->unit))->datUnit)) & 0xFFEFFFFF)) {
             candidates[count & 0xFFFF] = candidate;
             count = (count + 1) & 0xFFFF;
         }
@@ -399,7 +399,6 @@ loop_test:
 // FUN_001E7C20
 s32 btlEffectScriptCountNoBadStatusUnits(void) {
     extern s32 btlAICommandSelectCandidates();
-    extern s32 datCalcGetBadStatusNoDown();
     extern s64 scrGetParamInt();
     extern void scrSetReturnInt();
     u8 *action;
@@ -412,7 +411,7 @@ s32 btlEffectScriptCountNoBadStatusUnits(void) {
         index = 0;
         goto loop_test;
 loop_body:
-        if (!(datCalcGetBadStatusNoDown((s32)((BtlAction *)((BtlAction *)(action))->targets[(u16)index])->unit->datUnit) & 0xFFEFFFFF)) {
+        if (!(datCalcGetBadStatusNoDown((struct DatUnit *)((s32)((BtlAction *)((BtlAction *)(action))->targets[(u16)index])->unit->datUnit)) & 0xFFEFFFFF)) {
             count = (count + 1) & 0xFFFF;
         }
         index = (index + 1) & 0xFFFF;
@@ -485,14 +484,14 @@ s32 btlEffectScriptGetStatusByte(void)
 /* Read the requested action or unit property and publish it as the AI script integer return value. */
 // FUN_001E7EF0
 s32 btlEffectScriptGetMaxSp(void) {
-    scrSetReturnInt(datCalcMaxSp((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit) & 0xFFFF);
+    scrSetReturnInt(datCalcMaxSp((struct DatUnit *)((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit)) & 0xFFFF);
     return 1;
 }
 
 /* Return the SP of the unit behind the given action ID as the AI script integer return value. */
 // FUN_001E7F50
 s32 btlEffectScriptGetSp(void) {
-    scrSetReturnInt(datCalcGetSp((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit) & 0xFFFF);
+    scrSetReturnInt(datCalcGetSp((struct DatUnit *)((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit)) & 0xFFFF);
     return 1;
 }
 

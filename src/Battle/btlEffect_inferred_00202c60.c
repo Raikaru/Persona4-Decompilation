@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "g_data_internal.h"
 #include "fr_font_node_measure_api.h"
 #include "dat_calc_threshold_trigger_internal.h"
@@ -12,6 +13,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "btl_packet_create_internal.h"
@@ -56,7 +58,6 @@ extern s32 btlTargetCanControlDamagePhase(void);
 extern u32 kwlnTaskGetWork(void* task);
 extern f32 fGpffff815c;
 extern f32 fGpffff83b0;
-extern s32 datPersonaGetLevel(u8 *persona);
 extern u16 frFontSetFlagBits(s16 bits);
 extern u16 frFontClearFlagBits(u16 bits);
 
@@ -1676,7 +1677,7 @@ void btlPanelDrawPersonaLevel(u8 *work, s32 slot, f32 x, f32 y,
     }
     btlUiDrawSpriteFaded(glyphs, 13, 0x2A, 33.0f + x, 12.0f + y,
                   tone, tone, tone, opacity);
-    level = (u8)datPersonaGetLevel(persona);
+    level = (u8)(s32)datPersonaGetLevel((s32)(u32)persona);
     digitY = 5.0f + y;
     digitX = 63.0f + x;
     btlUiDrawSpriteFaded(glyphs, 13, level % 10 + 0x1D, 22.0f + digitX,
@@ -3866,7 +3867,7 @@ void btlPanelDrawDetail(void)
 // FUN_0020B5B0
 void btlPanelDrawSkyFrame(s32 unused, u8 *panel)
 {
-    extern void effMiscDrawScreenColor(u8 *colors, s32 enabled);
+
     u8 *glyphs;
     void (**base)(u32, u32);
     u8 work[4];

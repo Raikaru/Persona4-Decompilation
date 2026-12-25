@@ -9,6 +9,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "field_shadow_internal.h"
 #include "rw_atomic_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -82,7 +83,6 @@ extern u8 D_00794E70[];
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
-extern s64 datGetPartyId(s32 idx);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
 extern u8 D_007EFA00[];
@@ -136,7 +136,7 @@ loop_8_body:
         candidatePresent = (candidatePresent != 0);
         if ((candidatePresent != 1) ||
             (candidateId = ((FldPartySlot *)slotAddress)->memberId,
-             candidateId != (s16)datGetPartyId(partyIndex - 1))) {
+             candidateId != (s16)(s64)datGetPartyId(partyIndex - 1))) {
             slotIndex += 1;
             goto loop_8_cond;
         }

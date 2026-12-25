@@ -4,6 +4,7 @@
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "calendar_window_flags_internal.h"
 #include "model_callbacks_internal.h"
 #include "btl_effect_internal.h"
@@ -21,7 +22,6 @@ extern s32 btlBossLoadEndBgmStep(u8 *work);
 
 extern s32 btlCurrentUnitId(void);
 extern s64 datGetDateIndex(void);
-extern s32 datGetEquippedItemByUnit(s32 unitId, s32 slotIndex);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void btlBossResolveNpcModelName(s32 destination, u16 modelId);
 extern char D_007636e0;
@@ -200,7 +200,7 @@ s32 btlBossResolveModelName(u32 modelKind, u16 modelId, char *path)
         }
         else
         {
-            costumeId = datGetEquippedItemByUnit(3, 0) & 0xFFFF;
+            costumeId = (u16)datGetEquippedItemByUnit(3, 0);
             if (costumeId >= 0x70 && costumeId < 0x96)
             {
                 if (calGetDayWindowFlags((s32)(s16)datGetDateIndex()) & 1)

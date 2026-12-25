@@ -1,3 +1,4 @@
+#include "eff_screen_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "g_data_internal.h"
 #include "dat_calc_death_internal.h"
@@ -12,6 +13,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_record_queries_internal.h"
 #include "btl_packet_create_internal.h"
 #include "effect_instance_internal.h"
 #include "btl_skill_internal.h"
@@ -39,7 +41,7 @@ extern void datSetFlag(s32 flagId, s32 enabled);
 extern void RpSkyRenderStateSet(s32, s32);
 extern void (*D_00887300[])(s32 arg0, s32 arg1);
 extern void mdlEffectEmitMaskedTagPair(void);
-extern void effMiscDrawScreenColor(void *colors, s32 enabled);
+
 extern void mdlEffectEmitTagPair(void);
 extern f32 fGpffff8474;
 extern void func_003c22f0(void *);
@@ -57,7 +59,6 @@ extern u8 *iGpffff9db0;
 extern u8 *D_0076449C;
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
-extern s32 datGetPartyId(s32 idx);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern u8 *iGpffffb3e0;
 extern s32 iGpffffb430;
@@ -544,7 +545,7 @@ s32 btlScriptStartEncounter(void)
     partyIndex = 0;
     goto loop_5_check;
 loop_5_body:
-    partyId = datGetPartyId(slotIndex) & 0xFFFF;
+    partyId = (u16)datGetPartyId(slotIndex);
     if ((partyId != 0) && (partyCount < 4)) {
         setup.partyUnits[partyCount++] = (s32)datUnitCreatePc(partyId);
     }
@@ -571,7 +572,6 @@ loop_5_check:
 // FUN_00193450
 s32 btlScriptResolvePartyDeath(void)
 {
-    extern s16 datGetPartyId(s32 idx);
     extern u32 datCalcIsDeadById(s16 unitId);
     extern void datSetUnitHp(s16 unitId, s16 hp);
     extern void datCalcClearBadStatusById(s16 unitId, u32 mask);

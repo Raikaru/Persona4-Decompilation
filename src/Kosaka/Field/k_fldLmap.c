@@ -17,6 +17,7 @@
 #include "field_transition_internal.h"
 /* Original translation unit k_fldLmap.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "sdk_sprite_loader.h"
 #include "sdk_task_registration.h"
 #include "include_asm.h"
@@ -122,7 +123,6 @@ extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referen
 extern f32 sinf(f32 param);
 extern f32 cosf(f32 param);
 extern s16 datGetDateIndex(void);
-extern s32 datGetTimeSlot();
 extern s64 calGetDayEntryByPhase(s64 day, s32 phase);
 extern u8 *func_003e0f80();
 extern void fieldSceneLoad(s32 fieldId, s32 roomId);
@@ -228,8 +228,8 @@ s32 FldLmapLoadUpdate(u8 *task)
     switch (state) {
     case 0:
         dateIndex = (s16)datGetDateIndex();
-        dayEntry = (s8)calGetDayEntryByPhase(dateIndex, datGetTimeSlot() & 0xFF);
-        timeSlot = datGetTimeSlot() & 0xFF;
+        dayEntry = (s8)calGetDayEntryByPhase(dateIndex, (s32)datGetTimeSlot() & 0xFF);
+        timeSlot = (s32)datGetTimeSlot() & 0xFF;
         if (datGetFlag(0x8A) == 1) {
             if ((s8)dayEntry == 1) {
                 sprintf(directoryPath, D_005F1E40);

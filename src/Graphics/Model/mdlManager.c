@@ -1,3 +1,5 @@
+#include "k_clump_material_query_internal.h"
+#include "mdl_attached_owner_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "model_advance_internal.h"
 #include "model_clump_color_api.h"
@@ -34,7 +36,6 @@ extern f32 fGpffff809c;
 extern u8 D_00713180[];
 extern u8 D_007131A0[];
 extern u8 D_007131C0[];
-extern s32 K_Clump_MatUsrDataHasData(void* material, u8* name);
 extern f32 K_Clump_MatUsrDataGetFloat(const RpMaterial* material, const char* name);
 extern s32 mdlSeUpdateRecord(void** owner);
 
@@ -4137,9 +4138,9 @@ void* mdlSetAtomicMaterialVector(void* atomic, void* context)
     count = ((MdlGeometry *)geometry)->count;
     for (materialIndex = 0; materialIndex < count; materialIndex++) {
         material = (void*)(u32)((MdlGeometry *)geometry)->materials[materialIndex];
-        if (K_Clump_MatUsrDataHasData(material, D_00713180) != 0 &&
-            K_Clump_MatUsrDataHasData(material, D_007131A0) != 0 &&
-            K_Clump_MatUsrDataHasData(material, D_007131C0) != 0) {
+        if (K_Clump_MatUsrDataHasData((const struct RpMaterial *)(material), (const char *)(D_00713180)) != 0 &&
+            K_Clump_MatUsrDataHasData((const struct RpMaterial *)(material), (const char *)(D_007131A0)) != 0 &&
+            K_Clump_MatUsrDataHasData((const struct RpMaterial *)(material), (const char *)(D_007131C0)) != 0) {
             vector[0] = K_Clump_MatUsrDataGetFloat((const RpMaterial*)material, (const char*)D_00713180);
             vector[2] = K_Clump_MatUsrDataGetFloat((const RpMaterial*)material, (const char*)D_007131A0);
             vector[1] = K_Clump_MatUsrDataGetFloat((const RpMaterial*)material, (const char*)D_007131C0);

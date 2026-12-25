@@ -1,3 +1,4 @@
+#include "dat_calc_clear_buff_level_internal.h"
 #include "btl_formation_release_internal.h"
 #include "g_data_internal.h"
 #include "btl_unit_rotation_internal.h"
@@ -77,7 +78,6 @@ extern char D_007636D0[8];
 extern u8 D_0062E070[];
 extern void mdlSetFrameColorByName(void *model, s32 name, u8 alpha);
 extern s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
-extern void datCalcClearBuffLevel(u8 *unit, s32 buffIndex);
 extern RtQuat *func_003dc740(RtQuat *out, const RwV3d *axis, f32 angle, s32 mode);
 extern void btlUnitShowModel(u8 *unit);
 
@@ -2003,7 +2003,7 @@ s32 btlUnitApplyPacketEffects(u8 *packet)
             if ((((BtlAction *)node)->unk_1a & 1) != 0) {
                 unit = (u8*)((BtlAction *)node)->unit;
                 if ((((BtlUnit *)unit)->flags3 & 8) != 0 && (u8*)((BtlUnit *)unit)->datUnit != 0)
-                    datCalcClearBuffLevel((u8*)((BtlUnit *)unit)->datUnit, 0x14);
+                    datCalcClearBuffLevel((struct DatUnit *)((u8*)((BtlUnit *)unit)->datUnit), 0x14);
             }
             node = (u8*)((BtlAction *)node)->next;
         }

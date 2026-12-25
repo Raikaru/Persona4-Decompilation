@@ -1,3 +1,4 @@
+#include "dat_calc_clear_buff_level_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "kwln_task_query_internal.h"
 #include "scr_param_int_api.h"
@@ -74,7 +75,6 @@ extern u8 *D_0072449C;
 extern void *D_00609850[];
 extern u32 D_00609600[];
 extern u32 btlActionGetQueueEntry(u16 index);
-extern u32 datCalcClearBuffLevel(u32 unit, u32 buffIndex);
 extern u32 datCalcRandomBelow(u32 limit);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 extern void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode);
@@ -5022,10 +5022,10 @@ s32 btlAICommandScriptSetId2ClearBuffs(void) {
     u32 secondaryId = scrGetParamInt(0) & 0xFFFF;
     u32 data;
     BtlAction *actionRecord = (BtlAction *)action;
-    datCalcClearBuffLevel((u32)((BtlUnit *)((u8 *)((BtlAction *)action)->unit))->datUnit, 8);
-    datCalcClearBuffLevel((u32)actionRecord->unit->datUnit, 9);
-    datCalcClearBuffLevel((u32)actionRecord->unit->datUnit, 0xA);
-    datCalcClearBuffLevel((u32)actionRecord->unit->datUnit, 0xB);
+    datCalcClearBuffLevel((struct DatUnit *)((u32)((BtlUnit *)((u8 *)((BtlAction *)action)->unit))->datUnit), 8);
+    datCalcClearBuffLevel((struct DatUnit *)((u32)actionRecord->unit->datUnit), 9);
+    datCalcClearBuffLevel((struct DatUnit *)((u32)actionRecord->unit->datUnit), 0xA);
+    datCalcClearBuffLevel((struct DatUnit *)((u32)actionRecord->unit->datUnit), 0xB);
     data = (u32)actionRecord->unit->datUnit;
     ((DatUnit *)(data))->id2 = secondaryId;
     return 1;
