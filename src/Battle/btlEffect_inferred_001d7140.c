@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -12,7 +13,7 @@ extern char D_00609558[];
 extern void btlFormationCopyDefault(u8* formation);
 extern u8* btlFormationAllocEntry(u8* table, s32 tableIndex, s32 unit, s32 target, s32 flags);
 extern void mdlEffectDestroyWithNodes(u32 effect);
-extern void mdlDestroyModelObject(u32 model);
+
 
 /* Rebuild dirty visible placements from the selected formation slot, then apply visibility flags
  * and packed color. */
@@ -54,7 +55,7 @@ void btlEffectRefreshPlacementState(u8* placement)
             model = *(s32 *)&((BtlEffectNode *)(node))->model;
             if (model != 0)
             {
-                mdlDestroyModelObject((u32)model);
+                mdlDestroyModelObject((u8 *)((u32)model));
                 *(s32 *)&nodeState->model = 0;
             }
             *(s32 *)&((BtlEffectNode *)(node))->color = -1;

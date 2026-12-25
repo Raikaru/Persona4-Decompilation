@@ -1,3 +1,5 @@
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 
 /* Unit optimizer settings; slot-loop invariant exceptions remain scoped below. */
 #pragma opt_loop_invariants off
@@ -21,7 +23,7 @@ typedef struct { u16 id; u8 pad2[6]; } FldPartyCacheIdentity;
 extern FldPartyCacheIdentity D_007F16F2[];
 typedef struct { u8 *model; u8 pad4[4]; } FldPartyCacheModel;
 extern FldPartyCacheModel D_007F16F4[];
-extern void mdlDestroyModelObject();
+
 extern u8 D_007E8C00[];
 extern void memset(void *dst, s32 value, u32 size);
 extern s32 iGpffffb2e8;
@@ -43,7 +45,7 @@ extern s32 calIsCurrentMonthDay(s32, s32, s32);
 extern s32 datGetTimeSlot(void);
 extern s32 calGetDayEntryByPhase(s16, s32);
 extern s32 D_005F1350[];
-extern void mdlSetColor(void *, void *);
+
 extern void mdlSetLookAtRequested(void *);
 extern void mdlAttachSlotModelFromResource(void *, u16, u32, u16,
                            void *, u32);
@@ -110,7 +112,7 @@ loop_test:
         }
         slotOffset = (u32)savedSlot * 8;
         modelSlot = (s32 *)((u8 *)D_007F16F4 + slotOffset);
-        mdlDestroyModelObject(*modelSlot);
+        mdlDestroyModelObject((u8 *)(*modelSlot));
         *modelSlot = 0;
         ((FldPartyModelCache *)(entry))->type = 0;
         ((FldPartyCacheIdentity *)((u8 *)D_007F16F2 + slotOffset))->id = 0;
@@ -412,14 +414,14 @@ u8 *FldPartyModelGet(u16 field, u16 room, s32 member)
                 for (j = 0; j < 5; j++) {
                     ((FldPartyModelObject *)((FldPartyModelCache *)entry)->model)->attachments[j].flags |= 1;
                 }
-                mdlDestroyModelObject(((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model);
+                mdlDestroyModelObject((u8 *)(((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model));
                 ((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model = NULL;
             }
             ((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model = obj;
             ((FldPartyModelCache *)entry)->type = ((FldPartyModelObject *)obj)->type;
             ((FldPartyCacheIdentity *)((u8 *)D_007F16F2 + slot * 8))->id = ((FldPartyModelObject *)((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model)->id;
         } else {
-            mdlSetColor(obj, &iGpffff9f10);
+            mdlSetColor((struct Model *)(obj), (const struct RwRGBA *)(&iGpffff9f10));
             mdlSetLookAtRequested(obj);
         }
         break;
@@ -439,14 +441,14 @@ u8 *FldPartyModelGet(u16 field, u16 room, s32 member)
                 for (j = 0; j < 5; j++) {
                     ((FldPartyModelObject *)((FldPartyModelCache *)entry)->model)->attachments[j].flags |= 1;
                 }
-                mdlDestroyModelObject(((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model);
+                mdlDestroyModelObject((u8 *)(((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model));
                 ((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model = NULL;
             }
             ((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model = obj;
             ((FldPartyModelCache *)entry)->type = ((FldPartyModelObject *)obj)->type;
             ((FldPartyCacheIdentity *)((u8 *)D_007F16F2 + slot * 8))->id = ((FldPartyModelObject *)((FldPartyCacheModel *)((u8 *)D_007F16F4 + slot * 8))->model)->id;
         } else {
-            mdlSetColor(obj, &iGpffff9f10);
+            mdlSetColor((struct Model *)(obj), (const struct RwRGBA *)(&iGpffff9f10));
             mdlSetLookAtRequested(obj);
         }
         break;

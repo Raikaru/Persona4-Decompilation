@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -162,7 +163,7 @@ u8 *sdkSpriteNewNode(u32, u32);
 f32 sdkSpriteScaledWidth(u8 *);
 f32 sdkSpriteScaledHeight(u8 *);
 void sdkSpriteFreeNode(void *);
-void sdkSpriteRelease(void *);
+
 void yListDestroy(void);
 s64 nmMesWindowAcquire(void *);
 void nmMesWindowSetSlotString(s8, s32, void *);

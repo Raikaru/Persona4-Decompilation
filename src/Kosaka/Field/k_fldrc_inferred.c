@@ -329,7 +329,7 @@ static inline u32 fldTransitionEntryActive(u32 index)
     if ((s32)((FldEventActor *)entry)->unit != 0 && (u8 *)(u32)((FldEventActor *)entry)->active != NULL) active = 1;
     return active != 0;
 }
-extern void fadeBeginTransition(s32 mode, s32 duration);
+extern s32 fadeBeginTransition(s32 mode, s32 duration);
 extern void H_Fade_SetCustomColor(s32 r, s32 g, s32 b);
 extern f32 RwV3dNormalize(f32 *destination, f32 *source);
 extern u8 iGpffff9dd8[8];

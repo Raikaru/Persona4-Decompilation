@@ -28,7 +28,7 @@ extern s32 itfMesWindowPollSelection(u8 *window);
 void itfMesWindowCommitSelection(u8 *window)
 {
     extern s32 frFontListKeepOrRelease(s32 list);
-    extern void frFontRunCommand(s32 stream, s32 mode, s32 command);
+    extern s8 frFontRunCommand(s32 stream, s32 mode, s32 command);
     extern s32 itfMesReleaseTagRun();
     extern s32 itfMesWindowPollSelection(u8 *window);
     u8 *state;

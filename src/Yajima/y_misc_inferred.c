@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "operand_order_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
@@ -6,6 +7,7 @@
 #include "fcl_bounds_packet.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fr_font_copy_internal.h"
 #include "kwln_task_internal.h"
 #include "message_handle.h"
 #include "shd_misc_internal.h"
@@ -58,13 +60,12 @@ extern s32 smapWorldToRow(RwV3d position);
 extern f32 smapPlayerOffsetX(s32 , f32 );
 extern f32 smapPlayerOffsetZ(s32 , f32 );
 extern void mapSymbolMarkerDraw(u8 *, s64 , f32 , s32 );
-extern u8 *mdlGetMatrix(u32 );
+
 extern u32 D_007EFA00[];
 extern u8 D_007EFA04[];
 extern void strcpy(void *, ...);
 extern void strcat(void *, void *);
 extern void strncpy(void *, void *, s32 );
-extern void frFontExCopyString(void *, void *, s32 );
 extern s32 func_00443010(u8 *, u8 *);
 extern s32 fclTagTextLength(u8 *, s64 );
 extern u8 *D_0063F110[];
@@ -629,14 +630,14 @@ u8 *fclExpandNameTags(u8 *text, u8 *firstName, u8 *secondName, u8 *thirdName, u8
                 }
                 size = fclTagTextLength(text, (s8)outer);
                 strncpy(prefix, text, size);
-                frFontExCopyString(prefix, copiedText, 0x40);
+                frFontExCopyString((char *)prefix, (char *)copiedText, 0x40);
                 strcat(expandedText, copiedText);
                 strcat(expandedText, dest);
                 strcpy(text, text + size + offset);
             } while (func_00443010(text, *entry) != 0);
         }
     }
-    frFontExCopyString(text, copiedText, 0x40);
+    frFontExCopyString((char *)text, (char *)copiedText, 0x40);
     strcat(expandedText, copiedText);
     strcpy(text, expandedText);
     return text;
@@ -734,13 +735,13 @@ s32 mapSymbolTaskUpdate(u8 *task)
         out.y = out.y - 2.0f;
     } else if (((YSymbolMarker *)p)->mode == 1) {
         mapPosition = ((f32)smapWorldToColumn(
-                        *(RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30)) *
+                        *(RwV3d *)((u8 *)mdlGetMatrix((void *)(D_007EFA00[0])) + 0x30)) *
                     18.0f) + 172.0f;
         out.x = mapPosition -
                 smapPlayerOffsetX(((ResrcRecord *)((u8 **)D_007EFA04)[0])->handle220,
                               18.0f);
         mapPosition = ((f32)smapWorldToRow(
-                        *(RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30)) *
+                        *(RwV3d *)((u8 *)mdlGetMatrix((void *)(D_007EFA00[0])) + 0x30)) *
                     18.0f) + 9.0f;
         out.y = mapPosition -
                 smapPlayerOffsetZ(((ResrcRecord *)((u8 **)D_007EFA04)[0])->handle220,

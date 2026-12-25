@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "member_access.h"
 #include "sdk_filer_internal.h"
 #include "include_asm.h"
@@ -233,7 +234,7 @@ void filerDrawDirectory(u8 *directory)
     FilerTable *directoryState = (FilerTable *)directory;
     extern u32 func_003e8110(u32 camera);
     extern u32 func_003e8120(u32 camera);
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
     extern char iGpffffb01c;
     extern u8 D_00712A20[];
     extern u8 D_00712A30[];

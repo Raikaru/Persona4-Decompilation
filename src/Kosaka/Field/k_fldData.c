@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -73,8 +74,6 @@ extern s32 NpcTable_InstallFixedTable(u8 *);
 extern s32 FldEnemyLoadTable(u8 *file);
 extern s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *path);
 extern s32 sdkSndStreamTaskReap(void *task);
-extern u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path, s32 flags, s32 source, s32 buffer, s32 byteCount, const char *cacheName, s32 resultKind, s32 memoryKind);
-extern u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultValue);
 extern s32 FldMipmapLoadTaskCreate(u8 *);
 extern s32 kwlnTaskIsLinked(void *target);
 extern void kAssertFail(const void *file, s32 line);

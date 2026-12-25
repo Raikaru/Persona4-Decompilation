@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 
 #include "list_item_internal.h"
 #include "fcl_scale_transition.h"
@@ -22,7 +23,7 @@ extern void fclSpriteStartPosition(u8 *animation, FclVec2 start, FclVec2 end, u3
 extern u8 *iGpffffb588;
 extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
-extern s32 resourceFindByName(const void *name);
+
 extern u8 D_0063FB50[];
 extern u8 D_0063FAA0[];
 extern u8 D_0063FB90[];
@@ -235,7 +236,7 @@ void fclObjSetAnchorAlphaFull(u8 *task, s32 mode, f32 value)
 void fclDrawEquipSprite(s32 spriteId, FclVec2 position, f32 depth, s32 layer, u8 alpha,
                    s32 flags, u8 *drawContext)
 {
-    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName(D_0063FB50), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
+    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName((char *)D_0063FB50), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
 }
 
 /* Queue a sprite from the resource bank identified by D_0063FAA0. */
@@ -243,7 +244,7 @@ void fclDrawEquipSprite(s32 spriteId, FclVec2 position, f32 depth, s32 layer, u8
 void fclDrawResourceSprite(s32 spriteId, FclVec2 position, f32 depth, s32 layer, u8 alpha,
                    s32 flags, u8 *drawContext)
 {
-    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName(D_0063FAA0), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
+    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName((char *)D_0063FAA0), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
 }
 
 /* Queue a sprite from the equipment-help resource bank. */
@@ -251,7 +252,7 @@ void fclDrawResourceSprite(s32 spriteId, FclVec2 position, f32 depth, s32 layer,
 void fclDrawEquipHelpSprite(s32 spriteId, FclVec2 position, f32 depth, s32 layer, u8 alpha,
                    s32 flags, u8 *drawContext)
 {
-    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName(D_0063FB90), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
+    sdkSpriteDrawQueued(position.x, position.y, depth, layer, alpha, spriteId & 0xFFFF, (void *)(u32)resourceFindByName((char *)D_0063FB90), flags, 0, 0, 0.0f, 1.0f, 1.0f, drawContext);
 }
 
 /* Create the bank list manager with a 0x30-byte inline payload and return that payload. */

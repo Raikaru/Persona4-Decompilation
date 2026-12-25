@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "k_view_fov_api.h"
 #include "h_cdvd.h"
@@ -134,7 +135,7 @@ extern void btlShuffleCalcRotateVector(u8 *state, f32 frameOffset, u8 *output);
 extern void btlShuffleDrawReset(u8 *context);
 extern void btlShuffleCalcSetVectors(u8 *state, s32 delay, f32 *start, f32 *middle, f32 *target, f32 angle, f32 duration);
 extern void btlShuffleCalcRotatePointAroundAxis(u8 *center, u8 *axis, u8 *point, f32 angle, u8 *output);
-extern void sdkSpriteRelease(void *node);
+
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern f32 btlShuffleCalcNormalizeOffset(u8 *point);

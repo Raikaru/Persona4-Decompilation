@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 
 #include "fcl_object_internal.h"
@@ -14,7 +15,7 @@
 #include "shd_misc_internal.h"
 #include "fcl_combine_internal.h"
 extern void (*jtbl_008873EC[])(void *);
-extern void sdkSpriteRelease(void *node);
+
 typedef FclVec2 F2_0033;
 
 /* Allocated as 0x2C bytes by fclBustupCreate; start/end/current are Vec2 pairs. */

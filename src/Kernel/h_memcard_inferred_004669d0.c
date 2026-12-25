@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "rw_object_internal.h"
 #include "sdk_filer_internal.h"
 #include "include_asm.h"

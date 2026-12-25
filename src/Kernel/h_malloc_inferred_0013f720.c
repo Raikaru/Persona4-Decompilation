@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -6,6 +7,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "radar_animation_internal.h"
 #include "sdk_snd_internal.h"
 #include "shd_misc_internal.h"
 #include "camp_menu_internal.h"
@@ -18,7 +20,6 @@ struct GDataEntry;
 extern s32 datCalcSkillEffectFlagsById(s16 sourceId, s16 targetId, u32 skillId, u32 flags);
 extern void radarDrawFrame(u8 *work);
 extern void radarResetEntries(u8 *work);
-extern void radarAnimateValue(void *work, s32 frame, s32 mode);
 extern s32 datIsSkillAvailable(s32 skillId);
 extern void func_0010b3b0(s16 work);
 extern s32 datCalcThresholdTriggerById(s16 unitId, u32 skillId);
@@ -50,7 +51,7 @@ extern void cmpSkillRandomizeCellMotions(u8 *work);
 extern void *memset(void *work, s32, u32);
 extern s16 datBuildMemberIdList(s16 *ids);
 extern u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId);
-extern u8 *resourceFindByName(char *name);
+
 extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
 
 extern s32 radarSetMode(u8 *work, s32 value);

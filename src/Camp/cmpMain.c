@@ -7,6 +7,7 @@
 #include "include_asm.h"
 #include "sdktask.h"
 #include "type.h"
+#include "sdk_list_state_api.h"
 #include "rw_game_device_internal.h"
 #include "sdk_snd_internal.h"
 #include "radar_menu_internal.h"
@@ -16,9 +17,6 @@ s32 nLineSelectSet(s32);
 void nLineSetActive(s32);
 void resrcMngUnsuppressRender(void);
 void datGridEffectCreate(s32 style, u8 *color, s32 duration, s32 tailDuration, s64 layout, s32 kind, s32 priority, s32 drawPriority);
-void sdkListStateConfigure(void *, s32, s32, s32, s32);
-void sdkListStateSetSecondaryMasks(void *, s32, s32, s32, s32);
-s32 sdkListStateHandleInput(void *);
 void memset(void *dst, s32 value, u32 size);
 
 
@@ -200,10 +198,10 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
                 nLineSelectSet(2);
                 sdkSndStartStream(0, 2, 0, 4);
             } else {
-                sdkListStateConfigure(&inputState, menu->title.slotCount, menu->title.slotCount,
+                sdkListStateConfigure((u8 *)&inputState, menu->title.slotCount, menu->title.slotCount,
                               menu->title.selection, 0);
-                sdkListStateSetSecondaryMasks(&inputState, 0x4000, 0x1000, 0, 0);
-                if (sdkListStateHandleInput(&inputState) != 0) {
+                sdkListStateSetSecondaryMasks((u8 *)&inputState, 0x4000, 0x1000, 0, 0);
+                if (sdkListStateHandleInput((u8 *)&inputState) != 0) {
                     titleSelectSlot(work + 0x18, ((SdkListState *)&inputState)->cursor);
                 }
             }

@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "dat_calc_death_internal.h"
 #include "list_item_internal.h"
 #include "btl_skill_target_internal.h"
@@ -26,7 +27,6 @@ extern u8 *iGpffffb3cc; /* enemy visual records, stride 0xE8 */
 extern f32 D_005F6D20[];
 
 
-void btlActionFinishPresentation(BtlAction *action);
 BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
 s64 btlPacketEnqueue(u8 *context, u32 value);
 

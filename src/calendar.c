@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "calendar_fade_internal.h"
@@ -45,7 +46,7 @@ extern void datSetTimeSlot(s32 timeSlot);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calGetWeekOfYear(s32 dateIndex);
 extern s32 calDayOfYearFromMonthDay(s32 month, s32 day);
-extern void PrimDrawFlatRectangle(void *colorData, void *rectangleData, f32 depth, s32 preserveState);
+
 extern s32 iGpffff9c54;
 extern const char *D_005E5010[];
 extern u8 D_005E5028[];

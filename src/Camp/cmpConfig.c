@@ -5,6 +5,7 @@
 #include "sdktask.h"
 /* Original translation unit cmpConfig.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "radar_animation_internal.h"
 #include "g_data_internal.h"
 #include "member_access.h"
 #include "sdk_snd_internal.h"
@@ -24,7 +25,6 @@ void nLineSetActive(s32);
 void* resourceFindByName(char*);
 s32 sdkSpriteNewNode();
 void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
-void radarAnimateValue(void*, s32, s32);
 void datSmoothTargetStep(void*);
 void sdkRenderStateSetDefault(void);
 void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset);

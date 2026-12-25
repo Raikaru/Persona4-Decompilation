@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "rw_matrix_optimize_internal.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
@@ -123,7 +124,7 @@ extern u8 D_005EF840[];
 extern u8 D_005EF858[];
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
-extern void *mdlGetMatrix(void *model);
+
 
 extern void func_00440b68();
 extern u8 D_005EF7D0[];

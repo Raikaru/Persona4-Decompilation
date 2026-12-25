@@ -1,3 +1,6 @@
+#include "sdk_filer_request_api.h"
+#include "model_prepare_internal.h"
+#include "model_lifetime_layer_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -55,7 +58,7 @@ extern void mdlEffectSetEulerRotation(s32 object, f32 angleX, f32 angleY, f32 an
 extern void func_003c9d40(void *);
 extern void func_003c0700(void *);
 extern void hMaestroFreeListSet(void *listSet);
-extern void mdlDestroyModelObject(s32 model);
+
 extern void mdlEffectDestroy(s32 model);
 extern void func_003bbb60(void *);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -74,9 +77,8 @@ extern s32 func_003cbc60(s32 world, u8 *camera);
 extern RpWorld *func_003cbc10(RpWorld *world, RwCamera *camera);
 extern RpLight *func_003c38b0(RpLight *light, const RwRGBAReal *color);
 extern RwFrame *func_003e9cb0(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine);
-extern s32 mdlPrepareModel(u32 model);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern RwMatrix *func_003e9700(RwFrame *frame);
 extern void K_Clump_FreeTextureNameList(void *listHead);
 extern s32 mdlEffectCreateFromResource(s32 resource);
@@ -85,7 +87,6 @@ extern s32 func_003e2f60(s32, s32, s32 *);
 extern s32 func_003df3c0(s32, s32 *);
 extern void func_003e2ce0(s32, u32);
 extern void func_003e2e40(s32, s32);
-extern s32 filerEnqueueRequest(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_003dc370(void *);
 extern void func_003ef1b0(s32);
 extern RwBool (*D_00887300[])(RwRenderState state, void *value);
@@ -98,7 +99,6 @@ extern u8 iGpffffba4c;
 extern u8 iGpffffba50;
 extern u8 iGpffffba54;
 extern u8 iGpffffba58;
-extern u8 *filerTakeCompletedRequest(s32 request, s32 *completed, s32 *resultValue);
 extern s32 K_Clump_GeometryHasMatUsrData(u8 *geometry, char *name);
 extern s32 K_Clump_ClumpHasMatUsrData(u8 *clump, char *name);
 extern void *sdkClumpCreateBuckets(void *sourceClump);
@@ -1262,7 +1262,7 @@ void FldResource_ParseChunks(u8 *resource)
                     chunkMemory[1] = memory[1];
                     child = func_003e2f60(3, 1, &chunkMemory[0]);
                     destination = fieldResource->loadWork;
-                    child = filerEnqueueRequest(1, 0, 0, 0, child, 0, 0, 0, 0, 0);
+                    child = (s32)filerEnqueueRequest(1, 0, 0, 0, child, 0, 0, 0, 0, 0);
                     ((FldResourceLoadWork *)(destination + (s32)((FldResourceLoadWork *)destination)->worldCount * 4))->worldReaders[0] = child;
                     func_003e2ce0(streamHandle, chunk[1]);
                     ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->worldCount =
@@ -1273,7 +1273,7 @@ void FldResource_ParseChunks(u8 *resource)
                     chunkMemory[1] = memory[1];
                     child = func_003e2f60(3, 1, &chunkMemory[0]);
                     destination = fieldResource->loadWork;
-                    child = filerEnqueueRequest(2, 0, 0, 0, child, 0, 0, 0, 0, 0);
+                    child = (s32)filerEnqueueRequest(2, 0, 0, 0, child, 0, 0, 0, 0, 0);
                     ((FldResourceLoadWork *)(destination + (s32)((FldResourceLoadWork *)destination)->clumpCount * 4))->clumpReaders[0] = child;
                     func_003e2ce0(streamHandle, chunk[1]);
                     ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->clumpCount =
@@ -1288,14 +1288,14 @@ void FldResource_ParseChunks(u8 *resource)
                 case 22:
                     chunkMemory[0] = memory[0] + MEMBER(s32, (u8 *)streamHandle, struct RwStream, memory.position);
                     chunkMemory[1] = memory[1];
-                    child = filerEnqueueRequest(8, 0, 0, 0, func_003e2f60(3, 1, &chunkMemory[0]), 0, 0, 0, 0, 0);
+                    child = (s32)filerEnqueueRequest(8, 0, 0, 0, func_003e2f60(3, 1, &chunkMemory[0]), 0, 0, 0, 0, 0);
                     ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->textureReader = child;
                     func_003e2ce0(streamHandle, chunk[1]);
                     break;
                 case 12:
                     chunkMemory[0] = memory[0] + MEMBER(s32, (u8 *)streamHandle, struct RwStream, memory.position);
                     chunkMemory[1] = memory[1];
-                    child = filerEnqueueRequest(0xB, 0, 0, 0, func_003e2f60(3, 1, &chunkMemory[0]), 0, 0, 0, 0, 0);
+                    child = (s32)filerEnqueueRequest(0xB, 0, 0, 0, func_003e2f60(3, 1, &chunkMemory[0]), 0, 0, 0, 0, 0);
                     ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->animationReader = child;
                     func_003e2ce0(streamHandle, chunk[1]);
                     break;
@@ -1341,7 +1341,7 @@ s32 FldResource_PollLoads(u8 *resource)
         if (((FldResourceLoadWork *)fieldResource->loadWork)->textureNames != 0) {
             kAssertFail((const char *)D_005EFC80, 0x56C);
         }
-        dictionary = (s32)filerTakeCompletedRequest(((FldResourceLoadWork *)fieldResource->loadWork)->textureReader, &status, &stream);
+        dictionary = (s32)filerTakeCompletedRequest((u8 *)(((FldResourceLoadWork *)fieldResource->loadWork)->textureReader), &status, &stream);
         if (status == 1) {
             func_003ef260((const struct RwTexDictionary *)(u32)dictionary, K_Clump_AppendTextureName, fieldResource->loadWork + 0x128);
             func_003ef1b0(dictionary);
@@ -1355,7 +1355,7 @@ s32 FldResource_PollLoads(u8 *resource)
     }
     for (worldIndex = 0; worldIndex < ((FldResourceLoadWork *)fieldResource->loadWork)->worldCount; worldIndex++) {
         if (((FldResourceLoadWork *)(fieldResource->loadWork + worldIndex * 4))->worldReaders[0] != 0) {
-            world = filerTakeCompletedRequest(((FldResourceLoadWork *)(fieldResource->loadWork + worldIndex * 4))->worldReaders[0], &status, &stream);
+            world = filerTakeCompletedRequest((u8 *)(((FldResourceLoadWork *)(fieldResource->loadWork + worldIndex * 4))->worldReaders[0]), &status, &stream);
             if (status == 1) {
                 if (world == NULL) {
                     kAssertFail((const char *)D_005EFC80, 0x588);
@@ -1382,7 +1382,7 @@ s32 FldResource_PollLoads(u8 *resource)
     }
     for (clumpIndex = 0; clumpIndex < ((FldResourceLoadWork *)fieldResource->loadWork)->clumpCount; clumpIndex++) {
         if (((FldResourceLoadWork *)(fieldResource->loadWork + clumpIndex * 4))->clumpReaders[0] != 0) {
-            clump = filerTakeCompletedRequest(((FldResourceLoadWork *)(fieldResource->loadWork + clumpIndex * 4))->clumpReaders[0], &status, &stream);
+            clump = filerTakeCompletedRequest((u8 *)(((FldResourceLoadWork *)(fieldResource->loadWork + clumpIndex * 4))->clumpReaders[0]), &status, &stream);
             if (status == 1) {
                 if (clump == NULL) {
                     kAssertFail((const char *)D_005EFC80, 0x5B4);
@@ -1409,7 +1409,7 @@ s32 FldResource_PollLoads(u8 *resource)
         }
     }
     if (((FldResourceLoadWork *)fieldResource->loadWork)->animationReader != 0) {
-        fieldResource->animation = (s32)filerTakeCompletedRequest(((FldResourceLoadWork *)fieldResource->loadWork)->animationReader, &status, &stream);
+        fieldResource->animation = (s32)filerTakeCompletedRequest((u8 *)(((FldResourceLoadWork *)fieldResource->loadWork)->animationReader), &status, &stream);
         if (status == 1) {
             if (stream != 0) {
                 func_003e2e40(stream, 0);
@@ -1593,7 +1593,7 @@ s32 FldResource_TryInstallEntries(u8 *resource)
             if ((u32)((FldResource *)resource)->entries[checkIndex].model == 0) {
                 kAssertFail((const char *)D_005EFC80, 0x6E4);
             }
-            if (mdlPrepareModel((u32)((FldResource *)resource)->entries[checkIndex].model) == 0) {
+            if (mdlPrepareModel((u8 *)(u32)((FldResource *)resource)->entries[checkIndex].model) == 0) {
                 return 0;
             }
         } else if (((FldResource *)resource)->entries[checkIndex].type == 1) {
@@ -1684,7 +1684,7 @@ void FldResource_Destroy(u8 *resource)
     for (entryIndex = 0; entryIndex < ((FldResource *)resource)->entryCount; entryIndex++) {
         entryCursor = resource + entryIndex * 0x18;
         if (((FldResource *)entryCursor)->entries[0].type == 0 || ((FldResource *)entryCursor)->entries[0].type == 2) {
-            mdlDestroyModelObject(((FldResource *)entryCursor)->entries[0].model);
+            mdlDestroyModelObject((u8 *)(((FldResource *)entryCursor)->entries[0].model));
         } else if (((FldResource *)entryCursor)->entries[0].type == 1) {
             mdlEffectDestroy(((FldResource *)entryCursor)->entries[0].effect);
         }

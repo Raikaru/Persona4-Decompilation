@@ -1,3 +1,4 @@
+#include "mdl_draw_submit_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "btl_unit_movement_internal.h"
@@ -90,7 +91,7 @@ extern u8 D_005F6020[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 iGpffffa088;
 extern u32 iGpffffa0a8;
-extern void mdlQueueModelForDraw(void *queue, void *model);
+
 extern u8 D_00794150[];
 
 /* measured: optimization_level 1, with the index and value locals declared before the loop, keeps

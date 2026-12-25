@@ -1,3 +1,4 @@
+#include "dat_calc_enemy_flag_internal.h"
 #include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
 
@@ -179,7 +180,6 @@ s32 btlResultSummaryExists(void)
 
 /* Select the encounter camera eye/focus preset from the actor's party ordinal and roster status;
  * the presence predicate's signed halfword is narrowed to the unsigned preset index. */
-extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
 extern s32 datCalcIsGuarding(u16 *unitFlags);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 extern f32 fGpffff80e8;
@@ -254,7 +254,7 @@ void btlCameraSelectEncounterPreset(u8 *camera)
     while (enemy != NULL) {
         if ((((BtlUnit *)enemy)->flags3 & 8) != 0 &&
             (u8 *)((BtlUnit *)enemy)->datUnit != NULL &&
-            datCalcEnemyHasExtendedFlag((u8 *)((BtlUnit *)enemy)->datUnit) != 0) {
+            datCalcEnemyHasExtendedFlag((struct DatUnit *)((u8 *)((BtlUnit *)enemy)->datUnit)) != 0) {
             if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, enemy, BtlUnit, datUnit)), 0x100000) != 0) {
                 hasStatus = 1;
             }
@@ -315,7 +315,6 @@ void btlCameraSelectSkillPreset(u8 *camera)
         RwV3d second;
         RtQuat secondRotation;
     } poses;
-    extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
     extern s32 datCalcIsGuarding(u16 *unitFlags);
     extern s32 btlCurrentUnitId(void);
     extern u32 btlEffectCollectGenusMask(s32 selection);
@@ -372,7 +371,7 @@ void btlCameraSelectSkillPreset(u8 *camera)
     while (enemy != NULL) {
         if ((((BtlUnit *)enemy)->flags3 & 8) != 0) {
             unitData = (s32)((BtlUnit *)enemy)->datUnit;
-            if (unitData != 0 && datCalcEnemyHasExtendedFlag((u8 *)unitData) != 0) {
+            if (unitData != 0 && datCalcEnemyHasExtendedFlag((struct DatUnit *)((u8 *)unitData)) != 0) {
                 if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, enemy, BtlUnit, datUnit)), 0x100000) != 0) {
                     hasStatus = 1;
                 }

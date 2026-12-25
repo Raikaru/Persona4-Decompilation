@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
@@ -7,6 +8,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "kwln_task_internal.h"
 #include "primitive_queue_internal.h"
@@ -20,14 +22,14 @@
 extern void (*jtbl_008873EC[])(void *);
 extern u8 D_005E50D0[];
 extern u8 D_005E5870[];
-extern u8 *resourceFindByName(char *name);
+
 extern void calendarSetMode(s32 mode);
 extern s32 iGpffffb1e0;
 extern u8 *PrimAllocQueueNode(void);
 
 extern void calendarDrawBackdrop(void *unusedNode, void *work);
 extern char D_00795F50[];
-extern s32 datGetTimeSlot(void);
+
 extern s32 calGetDayTableValue(s16 day, s16 phase);
 extern s32 FldStepIndex(void);
 extern s32 evtHasTaskHandle(void);
@@ -48,7 +50,7 @@ extern void sdkSpriteFreeNode(void *node);
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,
                           u8 alphaSubtract, u8 red, u8 green, u8 blue, f32 z, s32 setStates);
 extern void radarAnimateValue(u8 *work, s32 frame, s32 mode);
-extern s32 chkmemAllocSiteTag(const void *file, s32 line);
+extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 calendarStateTask(u8 *unusedTask);
 /* Five initialization records at D_005E50D0 use a 0x20-byte stride. sdkSpr.c allocates 0x2C-byte
@@ -162,7 +164,7 @@ s32 calendarStateTask(u8 *unusedTask)
         break;
     case 1:
         calendar->daysSinceApr5 = (s16)datGetDateIndex();
-        calendar->period = datGetTimeSlot() & 0xFF;
+        calendar->period = (s32)datGetTimeSlot() & 0xFF;
         calendar->field_08 =
             (s8)calGetDayTableValue(calendar->daysSinceApr5, calendar->period);
         calendarSetMode(0);
@@ -481,7 +483,7 @@ void calendarSyncFromDate(void) {
     p = (CalendarState *)iGpffffb1dc;
     if (p != NULL) {
         p->daysSinceApr5 = (s16)datGetDateIndex();
-        t = datGetTimeSlot() & 0xFF;
+        t = (s32)datGetTimeSlot() & 0xFF;
         p->period = (s16)t;
         first = p->daysSinceApr5;
         p->field_08 = (s8)calGetDayTableValue(first, (s16)t);
@@ -806,7 +808,7 @@ s32 clndSceneUpdate(u8 *task)
     extern s32 titleSoundReapTask(s32 task);
     extern s32 mwPlayerCreate(void *parent, s32 movieIndex, void *queueName);
     extern void calendarStart(void);
-    extern void fadeBeginReturnTransition(s32 mode, s32 duration);
+    extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
     extern s32 titleStartLoader(void);
     extern s32 titleLoaderReap(s32 task);
     extern s32 iGpffffb1e4;

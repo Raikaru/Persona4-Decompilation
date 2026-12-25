@@ -94,7 +94,7 @@ extern void memcpy(void *dst, void *src, u32 size);
 extern s32 btlShuffleTaskCreate(s32 parent, void *selection);
 extern s32 btlResultSimpleCreateTask(s32 parentTask);
 
-extern void fadeBeginTransition(s32 mode, s32 duration);
+extern s32 fadeBeginTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern u8 D_00796340[];
 extern s32 btlShuffleUpdateTask(u8 *sdkTaskBytes);

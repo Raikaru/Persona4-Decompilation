@@ -1,3 +1,6 @@
+#include "dat_calc_unit_class_internal.h"
+#include "prim_flat_rectangle_api.h"
+#include "sdk_sprite_release_api.h"
 #include "dat_calc_max_hp_internal.h"
 #include "h_maestro_internal.h"
 #include "sdk_ot_append_api.h"
@@ -33,7 +36,7 @@ extern f32 D_008872F8[];
 extern BtlShuffleRenderStateSet D_00887300[];
 extern void sprintf(u8 *dst, const char *fmt, s32 arg);
 extern void itfMesWindowSetString(u8 *, s32, u8 *);
-extern void frFontListKeepOrRelease(s32);
+extern s32 frFontListKeepOrRelease(s32);
 extern void itfMesWindowClear(s32, s32);
 extern void btlUiSetRenderStates(void);
 extern void btlDamageDrawGaugeBar(u8 *, u8 *);
@@ -56,7 +59,7 @@ extern s32 sdkSpriteRequestLoad(void *);
 extern u8 D_00626C30[];
 extern u8 D_00626CA0[];
 extern void btlEncounterDrawTransition(u8 *drawPayload, s32 workAddress, void *callback);
-extern void sdkSpriteRelease(void *);
+
 extern void (*jtbl_008873EC[])(void *);
 extern s32 btlEncounterIsActive(void);
 extern s32 kwlnTaskGetTaskByName(void *);
@@ -65,7 +68,6 @@ extern void btlUiSetScale(void *, f32, f32);
 extern void btlUiSetRect(s32 *, f32, f32, f32, f32);
 extern void btlUiSetTileOffset(u8 *, s16, s32, f32);
 extern void btlUiSetFactorXY(u8 *, f32, f32);
-extern s32 datCalcUnitClass(u8 *);
 extern s32 btlActionGetQueueFront(void);
 extern void btlPortraitDraw(s32 *, u8 *, f32, f32, s32);
 extern void btlPortraitDrawPulse(s32 *, u8 *, f32, f32, s32);
@@ -2380,7 +2382,7 @@ void btlPortraitDrawRoster(u8 *drawContext, u8 *entry)
                     s32 flags = ((BtlPortraitState *)(old + 0xA10))->flags;
                     flags |= 0xC; ((BtlPortraitState *)(old + 0xA10))->flags = flags;
                     flags &= ~0x10; ((BtlPortraitState *)(old + 0xA10))->flags = flags;
-                    if ((s16)datCalcUnitClass((u8 *)((BtlUnit *)old)->datUnit) == 4) {
+                    if ((s16)datCalcUnitClass((struct DatUnit *)((u8 *)((BtlUnit *)old)->datUnit)) == 4) {
                         flags = ((BtlPortraitState *)(old + 0xA10))->flags;
                         flags |= 0x60; ((BtlPortraitState *)(old + 0xA10))->flags = flags;
                         flags &= ~0x80; ((BtlPortraitState *)(old + 0xA10))->flags = flags;
@@ -2563,7 +2565,7 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
     extern s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32,
                              s32, s32, s32, s32);
     extern s32 itfMesWindowRunEntry(s32 drawContext, s32 panel, s32, s32);
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
     extern void btlUiSetRenderStates(void);
     extern s32 itfMesWindowMeasureText(s32 drawContext, s32 panel, s32, s32);
     extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 opacity);

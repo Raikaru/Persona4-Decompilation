@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "rw_game_device_internal.h"
 
 #include "list_item_internal.h"
@@ -427,7 +428,7 @@ void radarDrawPaletteSet(u8 *work, s64 position, s64 mode, u8 alpha)
 void radarDrawItemCard(u8 *work, s64 inputPosition, u8 inputAlpha, u8 *entry)
 {
     extern u16 datItemValue(s16 itemId);
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
     extern void fclMesWindowDrawTableItem(s32 item, f32 x, f32 y, f32 depth,
                             s32 color, s32 font, s32 mode, s32 table);
     typedef struct { u8 r; u8 g; u8 b; } Rgb;

@@ -1,3 +1,6 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "sdk_filer_request_api.h"
+#include "prim_flat_rectangle_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -10,6 +13,9 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fr_font_copy_internal.h"
+#include "dat_party_list_internal.h"
+#include "radar_animation_internal.h"
 #include "g_data_date_internal.h"
 #include "g_data_internal.h"
 #include "scr_internal.h"
@@ -25,7 +31,7 @@
  * reapplied after the reset. */
 
 extern void datCommunityEntryStep(u8 *);
-extern void nmMesWindowDestroySlot(s64);
+extern s32 nmMesWindowDestroySlot(s64);
 extern void (*D_008873EC[])(void *);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 datMemberIsUnlocked(s64 );
@@ -154,7 +160,6 @@ extern void datGridEffectSetLayout(u8 *, s64 );
 extern void datGridEffectDraw(u8 *, u8 *);
 extern void datPortraitSetValue(u8 *, s8 , s32 );
 extern void datPortraitSetLabel(s32 , u16 , s32 );
-extern void radarAnimateValue(void *, s32 , s32 );
 extern s32 datPortraitUpdate(u8 *);
 extern void datPortraitDestroy(u8 *);
 extern u8 D_0064CC98[];
@@ -163,8 +168,6 @@ extern u8 D_0064CCB0[];
 extern u8 D_0064CCD0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void func_00440b68();
-extern s32 filerEnqueueRequest();
-extern s32 filerTakeCompletedRequest(s32 , void *, s32 );
 extern u8 iGpffffa960;
 extern u8 D_0064B360[];
 extern u8 D_0064B380[];
@@ -181,10 +184,10 @@ extern f32 sinf(f32 );
 extern f32 fGpffff84a4;
 extern void nmMesWindowStepCurrent(s32 );
 extern s32 nmMesWindowCurrentOpenState(void);
-extern void nmMesWindowCloseCurrent(s32 );
+extern u32 nmMesWindowCloseCurrent(s32 );
 extern void nmMesWindowStepSlot(s32 , s32 );
 extern s32 nmMesWindowSlotStatus(s8 );
-extern void nmMesWindowCloseSlot(s64, s32);
+extern s32 nmMesWindowCloseSlot(s64, s32);
 extern s32 nmMesWindowResetCurrent(void);
 extern s32 fclMiscEnsureMesWindow(u8 *object);
 extern s32 fclMesWindowShowItemRecord(s32 );
@@ -625,7 +628,6 @@ void datMemberNoticeSetup(u8 *notice, s32 memberId, s32 modeFlags)
     s32 flagId;
     extern s8 nmMesWindowAcquire(void *);
     extern void datSetFlag(s32, s32);
-    extern void frFontExCopyString(void *, void *, s32);
     extern s32 nmMesWindowShowSlotRecord(s8, s32);
     extern void nmMesWindowSetSlotString(s8, s32, void *);
     extern u8 D_0064B340[];
@@ -660,10 +662,10 @@ void datMemberNoticeSetup(u8 *notice, s32 memberId, s32 modeFlags)
     }
     sprintf(label, &D_0064B340, msgId);
     sdkSndStartChannel(2, (const char *)label);
-    frFontExCopyString((void *)(u32)datMemberNameLabel(memberId), label, 0x40);
+    frFontExCopyString((char *)(u32)datMemberNameLabel(memberId), (char *)label, 0x40);
     nmMesWindowSetSlotString(typedNotice->messageSlot, 0, label);
     sprintf(subLabel, &iGpffffa958, memberId + 1);
-    frFontExCopyString(subLabel, label, 0x40);
+    frFontExCopyString((char *)subLabel, (char *)label, 0x40);
     nmMesWindowSetSlotString(typedNotice->messageSlot, 1, label);
     nmMesWindowShowSlotRecord(typedNotice->messageSlot, mode);
 }
@@ -792,13 +794,13 @@ s32 datTextSlotLoadStep(u8 *slot) {
     case 1:
         if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((DatTextSlot *)slot)->request.handle)) != 0) {
             ((DatTextSlot *)slot)->resource =
-                filerEnqueueRequest(0, slot + MEMBER_OFFSET(DatTextSlot, path), 0, 0, 0, 0, 0, 0, 0, 0);
+                (s32)filerEnqueueRequest(0, (const char *)(slot + MEMBER_OFFSET(DatTextSlot, path)), 0, 0, 0, 0, 0, 0, 0, 0);
             ((DatTextSlot *)slot)->state = 2;
         }
         goto block_15;
     case 2:
         ((DatTextSlot *)slot)->result.handle =
-            filerTakeCompletedRequest(((DatTextSlot *)slot)->resource, &completed, 0);
+            (s32)filerTakeCompletedRequest((u8 *)(((DatTextSlot *)slot)->resource), &completed, 0);
         if (completed != 0) {
             typedSlot->resource = 0;
             H_Cdvd_Destroy((struct HCdvd *)(((DatTextSlot *)slot)->request.node));
@@ -1688,7 +1690,7 @@ void datCommunityMenuInit(u8 *menuWork)
     extern u16 cmmCommunityRecordValue(s32);
     extern s32 cmmCommunityTestBroken(s32);
     extern s32 cmmCommunityTestReversed(s32);
-    extern u8 *resourceFindByName(char *);
+
     extern u8 *sdkSpriteNewNode(u32, u32);
 
     extern s32 cmmAuxTable(void);
@@ -1903,7 +1905,7 @@ void datCommunityListDraw(u8 *work) {
     extern void sdkRenderStateSetDefault(void);
     extern s32 frFontExDrawTextOutB(f32, f32, f32, s32, s8, s32, const char *, s32, s32, s32);
     extern void nLineDrawSet(Vec2f, s32, s32, f32);
-    extern void PrimDrawFlatRectangle(u8 *, f32 *, f32, s32);
+
     extern void datPartyHudDraw(s32, u8 *);
     extern void datScreenWipeSetAlpha(u8 *, u8);
     extern void datScreenWipeDraw(u8 *);
@@ -2791,7 +2793,7 @@ typedef struct {
 void datPartyHudDraw(s32 rowIndex, u8 *menuWork)
 {
     extern void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
-    extern void PrimDrawFlatRectangle(u8 *, u8 *, f32, s32);
+
     /* Declared here with a u16 parameter because the callee masks its argument with 0xFFFF, though
      * cmmMisc.c defines it as taking u32. */
     extern u8 *cmmNameRecord(u16);

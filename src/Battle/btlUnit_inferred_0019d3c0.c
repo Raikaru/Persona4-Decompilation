@@ -1,3 +1,5 @@
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -64,9 +66,8 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
 
 extern void MT_Scene_DestroyRes(u16 resTypeId);
-extern void mdlDestroyModelObject(void *model);
-extern void mdlSetColor(void *model, s32 *color);
-extern void mdlSetLayerWeight(u8 *model, s32 layer, f32 speed);
+
+
 extern u8 iGpffffa4d8;
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
@@ -122,16 +123,16 @@ void btlUnitReleaseModel(u8 *unit)
             btlUnitClearModelState(unit, 1);
             btlUnitClearModelState(unit, 2);
             btlUnitClearModelState(unit, 3);
-            mdlSetColor(typedUnit->layerHandle, (s32 *)&iGpffffa4d8);
+            mdlSetColor((struct Model *)(typedUnit->layerHandle), (const struct RwRGBA *)((s32 *)&iGpffffa4d8));
             mdlSetLayerWeight(typedUnit->layerHandle, 0, 1.0f);
             if (index == 1 && (((BtlUnit *)unit)->flags2 & 8) == 0)
-                mdlDestroyModelObject(typedUnit->layerHandle);
+                mdlDestroyModelObject((u8 *)(typedUnit->layerHandle));
         }
         typedUnit->sceneDrawId = 0;
     } else {
         model = ((BtlUnit *)unit)->layerHandle;
         if (model != NULL)
-            mdlDestroyModelObject(model);
+            mdlDestroyModelObject((u8 *)(model));
     }
     typedUnit->layerHandle = NULL;
     ((BtlUnit *)unit)->flags2 &= ~2;

@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
@@ -5,6 +6,7 @@
 #include "include_asm.h"
 /* Original translation unit cmpPersona.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "radar_animation_internal.h"
 #include "nm_message_window_api_internal.h"
 #include "shd_misc_internal.h"
 #include "datPersona_internal.h"
@@ -22,7 +24,6 @@ struct CmpHead {
 };
 
 s32 nLineIsIdle(void);
-void radarAnimateValue(void*, s32, s32);
 void datCommunityEntryStep(void*);
 u32 RpRandom(void);
 void sdkSpriteFreeNode(void *node);
@@ -128,7 +129,7 @@ void cmpPersonaMenuInit(u8* work) {
  extern void cmpPersonaBuildRosterList(u8* work);
  extern s16 datBuildMemberIdList(s16* ids);
  extern void* memset(void* dst, s32 value, u32 size);
- extern u8* resourceFindByName(char* name);
+
  extern u8* sdkSpriteNewNode(u32 work, u32);
  extern u8 nmMesWindowOpenCurrent(u8* message);
  extern u8* datScreenWipeTaskCreate(s32 work, u16);

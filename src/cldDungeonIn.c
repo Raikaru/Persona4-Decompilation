@@ -1,3 +1,5 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
@@ -97,11 +99,10 @@ s32 cldDungeonInStart(s32 parentTask) {
     return task;
 }
 
-extern void PrimDrawFlatRectangle(u8 *, f32 *, f32, s32);
 extern void H_Fade_SetCustomColor(s32, s32, s32);
 extern void PrimDrawContour(f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 sdkSpriteDrawNow(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32);
-extern u8 *resourceFindByName(char *);
+
 extern u8 *nmListAppendNode(u8 *, u8 *, s32);
 extern void kAssertFail(const void *, s32);
 extern void *memcpy(void *, const void *, u32);

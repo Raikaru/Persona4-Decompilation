@@ -1,3 +1,5 @@
+#include "dat_calc_enemy_flag_internal.h"
+#include "dat_calc_low_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
@@ -114,7 +116,6 @@ extern s32 iGpffffb444;
 extern s32 btlUnitIsMoving(u8 *unit);
 extern s32 btlUnitIdleAnimTick(u8 *action);
 extern u8 *btlUnitCreateLookAtPacket(u8 *unit, f32 *targetPos, s32 flags);
-extern s32 datCalcIsLowHp(u8 *unit);
 extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mode, s32 speed);
 extern s32 datPersonaGetRosterSlot(s32 unitId);
 extern void btlActionSetState(u8 *action, u32 state);
@@ -123,7 +124,6 @@ extern void btlActionSetUnit(u8 *action, u8 *unit);
 extern u8 *btlActionCreate(void);
 extern s32 btlActionQueuePush(u8 *action);
 extern s32 btlUnitApplyEncounterRoster(u8 *action);
-extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
 extern void btlUnitInitChild(u8 *unit, u16 characterId);
 extern void btlUnitApplyBodySizeScale(u8 *unit);
 
@@ -631,7 +631,7 @@ u8 *btlActionCreateWork(s32 genus, u16 characterId, u16 *unitData)
         *(s32 *)&((BtlUnit *)unit)->flags3 = partyFlagsWithTwoHundred | 0x4000;
         break;
     case 1:
-        if (unitData != NULL && datCalcEnemyHasExtendedFlag((u8 *)unitData) != 0) {
+        if (unitData != NULL && datCalcEnemyHasExtendedFlag((struct DatUnit *)((u8 *)unitData)) != 0) {
             enemyFlags = *(s32 *)&((BtlUnit *)unit)->flags3 | 0x20;
             *(s32 *)&((BtlUnit *)unit)->flags3 = enemyFlags;
             enemyFlagsWithHundred = enemyFlags | 0x100;
@@ -676,7 +676,7 @@ s32 btlUnitIdleAnimTick(u8 *action)
         if ((*unitData & 0x200) != 0) {
             return 0;
         }
-        if (datCalcIsLowHp((u8 *)unitData) != 0 ||
+        if (datCalcIsLowHp((struct DatUnit *)((u8 *)unitData)) != 0 ||
             datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit), 0) != 0) {
             return 0;
         }
@@ -743,7 +743,7 @@ void btlUnitRequestLookAtOthers(u8 *excludedAction)
                 btlUnitIsMoving(unit) == 0 &&
                 datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x100000) == 0 &&
                 datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&typedUnit->datUnit), 0xFFFFF) == 0 &&
-                datCalcIsLowHp(*(u8 * *)&typedUnit->datUnit) == 0 &&
+                datCalcIsLowHp((struct DatUnit *)(*(u8 * *)&typedUnit->datUnit)) == 0 &&
                 datCalcIsDead((struct DatUnit *)(*(u8 * *)&typedUnit->datUnit), 0) == 0) {
                 state = ((BtlAction *)action)->currState;
                 switch (state) {

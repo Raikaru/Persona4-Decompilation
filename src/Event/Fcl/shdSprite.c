@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_lookup_internal.h"
 /* Original translation unit shdSprite.c (from __FILE__ assert strings). */

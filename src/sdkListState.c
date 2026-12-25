@@ -1,6 +1,7 @@
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkListState.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_list_state_api.h"
 #include "include_asm.h"
 
 #include "sdk_list_state.h"
@@ -16,9 +17,6 @@ typedef char SdkListStateScrollLowOffset[MEMBER_OFFSET(SdkListState, scrollLow) 
 extern s32 sdkListStateSeek(u8* state, s32 value);
 extern void sdkListStateSetCount(u8* state, s32 value);
 extern void memset(void* dst, s32 value, u32 size);
-extern void sdkListStateConfigure(u8* state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
-extern void sdkListStateSetActive(u8* state, s32 value);
-extern void sdkListStateSetRefresh(u8* state, s32 value);
 extern void sdkListStateEnableClamp(u8* state);
 extern void sdkListStateDisableClamp(u8* state);
 extern s32 sdkListStateStepForward(u8* state);

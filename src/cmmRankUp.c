@@ -1,3 +1,6 @@
+#include "sdk_filer_request_api.h"
+#include "prim_flat_rectangle_api.h"
+#include "model_lifetime_layer_api.h"
 #include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -68,7 +71,6 @@ extern void FldPanel2dTaskCreate();
 extern void MT_Scene_SetResEnabled(s32 resource, s32 enabled);
 extern void func_003ef3a0(s32 value);
 
-extern void mdlSetLayerWeight(u8 *model, s32 layer, f32 speed);
 extern void *memset(void *destination, s32 value, size_t count);
 
 /* 128-bit objects copied with quadword loads and stores. */
@@ -112,7 +114,7 @@ typedef struct {
     s16 height;
 } RankUpSpriteState;
 extern u_long128 D_00636730;
-extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
 static void cmmRankUpLerpState(RankUpSpriteState *out, RankUpSpriteState *a, RankUpSpriteState *b, f32 t);
 
 extern struct RwMatrixTag *RwMatrixRotate(struct RwMatrixTag *matrix,
@@ -3120,10 +3122,8 @@ extern char cGpffffa688;
 extern u8 *datPortraitTaskCreate(s32 parentAddress, s64 portraitId, s32 flags);
 extern void func_00440b68();
 
-extern u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path, s32 flags, s32 source, s32 buffer, s32 byteCount, const char *cacheName, s32 resultKind, s32 memoryKind);
 extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *destination, s32 value, u32 size);
-extern u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultValue);
 extern s32 hsndGetCurrentCue();
 extern s32 hsndGetCurrentTrack();
 extern s32 sdkSndFadeMainChannel();

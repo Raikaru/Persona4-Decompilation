@@ -1,3 +1,8 @@
+#include "dat_calc_unit_class_internal.h"
+#include "dat_calc_default_skill_internal.h"
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_skill_cost_internal.h"
+#include "dat_calc_has_skill_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_equipment_count_internal.h"
@@ -67,7 +72,6 @@ typedef struct DatBuffPercent
 
 
 extern u32 datGetLevelTableFirstValue(s16 unitId);
-extern s32 datCalcHasSkill(DatUnit *unit, s32 skillId);
 
 extern s32 datScriptTargetIsNotEnemy(void);
 extern f32 datScriptCalcFloat(u32 term, s32 parameter);
@@ -139,7 +143,6 @@ extern u8 datCalcGetUnitStat(DatUnit *unit, s32 statIndex);
 extern u8 datPersonaGetTotalStatById(u16 partyId, s32 statIndex);
 extern s32 datEntryGetMiddleBandValue(s16 itemId);
 extern s32 datEntryGetLastBandValue(s16 itemId);
-extern u32 datCalcSkillCost(DatUnit *unit, s32 skillId);
 extern s8 datCalcGetBuffLevel(DatUnit *unit, s32 buffIndex);
 extern u16 datEntryGetPrimaryValue(s16 itemId);
 extern u16 datEntryGetSecondaryValue(s16 itemId);

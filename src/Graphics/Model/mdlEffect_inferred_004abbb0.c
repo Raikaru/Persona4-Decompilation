@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "mdl_file_internal.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -23,7 +24,7 @@ extern PolygonWindColor iGpffffbb64;
 extern u8 *mdlEffectCreateGridForRecord(u8 *parameters);
 extern u8 D_0071413C[];
 extern f32 iGpffff8080;
-extern void mdlDestroyModelObject(u8* model);
+
 
 
 extern s32 D_00724C70;
@@ -62,7 +63,7 @@ extern u8 D_00713408[];
 extern u8 D_007141A0[];
 extern void mdlInitIdentityMatrix(void *matrixWords);
 extern s32 mdlLayerIsPresent(void *model, s32 layer);
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern void mdlSetResetCallback(void *model, void (*size)(void), void *count);
 extern void EffModelResetCallback(void);
 extern u8 D_0071401C[];

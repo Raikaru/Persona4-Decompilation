@@ -1,3 +1,6 @@
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_skill_cost_internal.h"
+#include "dat_calc_default_skill_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_action_internal.h"
@@ -22,8 +25,6 @@ extern s64 scrGetParamInt();
 extern s32 datCalcGetHp();
 
 extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
-extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
-extern s32 datCalcDefaultSkillId(u8 *unit);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 extern u8 *scrGetAiState();
 
@@ -505,7 +506,6 @@ s32 btlEffectScriptChooseBestSkill(void) {
     extern s32 datCalcSkillElement(u8 *unit, s32 skillId);
     extern u16 btlSkillClassifyTargets(u8 *action, u8 *selection, s32 skillId, u32 reverseSides);
     extern s32 datCalcUsesWeaponProperties(s32 skillId);
-    extern u32 datCalcSkillCost(u8 *unit, s32 skillId);
     extern u16 datCalcThresholdKind(u8 *unusedUnit, s32 skillId);
     extern s32 btlAICommandNomalCheck(u8 *formation, s32 index, s32 enabled);
     extern s32 datCalcSkillAmount(s32, u8 *, u8 *, s32, s32, s32, s32, s32);
@@ -557,7 +557,7 @@ s32 btlEffectScriptChooseBestSkill(void) {
     goto outer_test;
 outer_body:
     if (skillIndex == 0) {
-        skill = (u16)(datCalcDefaultSkillId((u8 *)unitFields->datUnit) & 0xFFFF);
+        skill = (u16)(datCalcDefaultSkillId((struct DatUnit *)((u8 *)unitFields->datUnit)) & 0xFFFF);
     } else {
         /* The provider returns exactly eight skills; keep that array extent when indexing. */
         skill = ((u16 (*)[8])table)[0][skillIndex - 1];
@@ -586,7 +586,7 @@ outer_body:
         if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)unitFields->datUnit), 0x80008) != 0) {
             goto outer_next;
         }
-        if (datCalcThresholdTrigger((u8 *)unitFields->datUnit, skill) != 0) {
+        if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)unitFields->datUnit), skill) != 0) {
             goto outer_next;
         }
     }
@@ -646,7 +646,7 @@ scored:
     if (bestScore <= skillScore) {
         if (bestScore == skillScore) {
             if ((datCalcThresholdKind((u8 *)unitFields->datUnit, skill) & 0xFFFF) == 2) {
-                cost = datCalcSkillCost((u8 *)unitFields->datUnit, skill);
+                cost = datCalcSkillCost((struct DatUnit *)((u8 *)unitFields->datUnit), skill);
                 if (cost < bestCost) {
                     bestSkill = skillStore;
                     bestTarget = bestTargetId;

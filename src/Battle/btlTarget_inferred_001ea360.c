@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_target_internal.h"
 #include "member_access.h"
@@ -26,7 +27,6 @@ extern u8 iGpffffa9b0;
 extern s32 *gEncountTbl;
 extern s32 btlCurrentUnitId(void);
 extern s32 D_00724504;
-extern void btlActionFinishPresentation(s32);
 extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
 extern u8 *btlCameraCreateSetStatePacket(s32, s32);
 
@@ -152,7 +152,7 @@ done:
 // FUN_001EA580
 s32 btlEffectScriptFinishWithCameraState21(void)
 {
-    btlActionFinishPresentation((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction));
+    btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
     btlPacketEnqueue(btlCameraCreateSetStatePacket((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction), 0x21), 0);
     return 1;
@@ -163,7 +163,7 @@ s32 btlEffectScriptFinishWithCameraState21(void)
 // FUN_001EA5F0
 s32 btlEffectScriptFinishWithCameraState2C(void)
 {
-    btlActionFinishPresentation((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction));
+    btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
     btlPacketEnqueue(btlCameraCreateSetStatePacket((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction), 0x2C), 0);
     return 1;
@@ -185,7 +185,7 @@ s32 btlEffectScriptFinishWithCameraMove(void)
     struct Vec3 secondCopy;
     f32 value;
 
-    btlActionFinishPresentation((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction));
+    btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
     first.x = scrGetParamFloat(0);
     first.y = scrGetParamFloat(1);
@@ -241,7 +241,7 @@ s32 btlEffectScriptStoreCameraVectorsB(void) {
  * parameter, given in frames. */
 // FUN_001EA8E0
 s32 btlEffectScriptFinishWithStoredCameraMove(void) {
-    btlActionFinishPresentation((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction));
+    btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
     btlPacketEnqueue(btlCameraCreatePoseSequencePacket(
         (s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction),

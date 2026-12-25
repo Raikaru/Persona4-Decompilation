@@ -1,3 +1,5 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "model_matrix_color_api.h"
 #include "kwln_camera_query_internal.h"
 
 /* Unit optimizer settings shared by player-icon and map-tile functions. */
@@ -40,11 +42,11 @@ void FldSmapTileQueueQuad(u8 *, u8 *, s32, s32, s32,
 extern s32 FldPlayerIconUpdate(u8 *);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 sinf(f32);
-extern u8 *resourceFindByName(char *);
+
 extern char D_005E5850[];
 extern f32 iGpffff82fc;
 extern u8 D_00794E70[];
-extern void *mdlGetMatrix(void *);
+
 extern void func_003e42a0(void *dst, void *src, u8 *);
 extern u8 D_007EFA00[];
 extern void sprintf(void *dst, const void *src);

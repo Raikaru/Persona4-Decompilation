@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_skill_target_internal.h"
@@ -12,7 +13,7 @@ extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern s32 btlEffectStepFormationPlacement(u8 *work);
 extern void mdlEffectDestroyWithNodes(s32 effect);
-extern void mdlDestroyModelObject(s32 model);
+
 extern void (*jtbl_008873EC[])(void *);
 extern void btlEffectReleaseNode(u8 *node);
 extern u32 iGpffffb3b8;
@@ -87,7 +88,7 @@ void btlEffectReleaseNode(u8 *node)
         *(s32 *)&nodeState->effect = 0;
     }
     if (*(s32 *)&((BtlEffectNode *)(node))->model != 0) {
-        mdlDestroyModelObject(*(s32 *)&((BtlEffectNode *)(node))->model);
+        mdlDestroyModelObject((u8 *)(*(s32 *)&((BtlEffectNode *)(node))->model));
         *(s32 *)&nodeState->model = 0;
     }
     *(s32 *)&((BtlEffectNode *)(node))->color = -1;

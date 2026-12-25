@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -154,7 +155,6 @@ extern s32 mdlPrepareModel(u8 *);
 extern u32 *mdlCloneModelObject(u8 *);
 extern void mdlAdvanceModelFromFlags(u8 *);
 
-extern void *mdlGetMatrix(void *);
 extern void *mdlTranslateMatrix(void *matrix, const void *translation, s32 combineOp);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);

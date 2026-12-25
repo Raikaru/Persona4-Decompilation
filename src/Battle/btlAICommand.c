@@ -1,3 +1,7 @@
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_has_skill_internal.h"
+#include "dat_calc_default_skill_internal.h"
+#include "dat_calc_level_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
@@ -101,14 +105,10 @@ extern s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPr
 extern s32 btlAICommandPickAiTarget(u8 *action, u32 value);
 extern char D_006095E0[];
 
-extern s32 datCalcHasSkill(u8 *unit, s32 skillId);
-extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb3b8;
 extern void btlAiChooseUsableAttackSkill(u8 *action, u8 *command);
-extern s32 datCalcDefaultSkillId(u8 *unit);
 extern s32 datCalcPickSpecialItem(u8 *unit);
-extern u32 datCalcGetLevel(u32 unit);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb42c;
 extern u8 *iGpffffb3cc;
@@ -142,13 +142,13 @@ static inline s32 btlCommandUsable(u8 *subject, u32 command) {
     if (commandId < 0x1B8) {
         if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)subject)->datUnit), 0x80008) != 0)
             return 0;
-        if (datCalcHasSkill((u8 *)unit->datUnit, commandId) == 0)
+        if (datCalcHasSkill((struct DatUnit *)((u8 *)unit->datUnit), commandId) == 0)
             return 0;
-        if (datCalcThresholdTrigger((u8 *)unit->datUnit, commandId) == 0)
+        if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)unit->datUnit), commandId) == 0)
             goto ret1;
         return 0;
     }
-    if (datCalcHasSkill((u8 *)((BtlUnit *)subject)->datUnit, commandId) != 0)
+    if (datCalcHasSkill((struct DatUnit *)((u8 *)((BtlUnit *)subject)->datUnit), commandId) != 0)
         goto ret1;
     return 0;
 ret1:
@@ -432,7 +432,7 @@ nonzero_genus:
 genus_done:
     {
         u32 genus = (u16)genusValue;
-        u32 current = (u8)datCalcGetLevel((u32)((BtlUnit *)(((BtlAction *)action)->unit))->datUnit);
+        u32 current = (u8)datCalcGetLevel((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)action)->unit))->datUnit));
         s32 unit = (s32)((BtlBattleState *)iGpffffb3ac)->actions;
         u32 candidate;
         u32 comparison;
@@ -442,7 +442,7 @@ genus_done:
             if (((((BtlAction *)unit)->unk_1a & 1) != 0) &&
                 ((((BtlAction *)unit)->unk_1a & 8) != 0) &&
                 ((((BtlAction *)unit))->unit->genus == genus)) {
-                candidate = (u8)datCalcGetLevel((u32)((BtlUnit *)(((BtlAction *)unit)->unit))->datUnit);
+                candidate = (u8)datCalcGetLevel((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)unit)->unit))->datUnit));
                 comparison = candidate < current;
                 if (comparison != 0) {
                     goto next_unit;
@@ -889,7 +889,7 @@ u32 btlCond_LVMIN(u32 action)
         idx32 = index;
         idx32 = idx32 & 0xffff;
         unit = (s32)((BtlAction *)action)->parameters.candidates[idx32];
-        score = (u8)datCalcGetLevel((u32)((BtlUnit *)((s32)((BtlAction *)unit)->unit))->datUnit);
+        score = (u8)datCalcGetLevel((struct DatUnit *)((u32)((BtlUnit *)((s32)((BtlAction *)unit)->unit))->datUnit));
         if (score < best) {
             selected = unit;
             best = score;
@@ -1361,16 +1361,16 @@ s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreferenc
                     usable = 0;
                     goto have_ok;
                 }
-                if (datCalcHasSkill((u8 *)commandUnit->datUnit, command) == 0) {
+                if (datCalcHasSkill((struct DatUnit *)((u8 *)commandUnit->datUnit), command) == 0) {
                     usable = 0;
                     goto have_ok;
                 }
-                if (datCalcThresholdTrigger((u8 *)commandUnit->datUnit, command) != 0) {
+                if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)commandUnit->datUnit), command) != 0) {
                     usable = 0;
                     goto have_ok;
                 }
             } else {
-                if (datCalcHasSkill((u8 *)((BtlUnit *)usabilityUnit)->datUnit, command) == 0) {
+                if (datCalcHasSkill((struct DatUnit *)((u8 *)((BtlUnit *)usabilityUnit)->datUnit), command) == 0) {
                     usable = 0;
                     goto have_ok;
                 }
@@ -1732,7 +1732,7 @@ void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode)
     switch (kindCode & 0xFFFF) {
     case 0x8000:
         ((BtlAiCommandWork *)work)->kind = 1;
-        ((BtlAiCommandWork *)work)->command = datCalcDefaultSkillId((u8 *)(((BtlAction *)action))->unit->datUnit) & 0xFFFF;
+        ((BtlAiCommandWork *)work)->command = datCalcDefaultSkillId((struct DatUnit *)((u8 *)(((BtlAction *)action))->unit->datUnit)) & 0xFFFF;
         break;
     case 0x1000:
         ((BtlAiCommandWork *)work)->kind = 9;
@@ -5344,13 +5344,13 @@ s32 btlAICommandIdScriptQueryCanUseCommand(void) {
     if (command < 0x1B8) {
         if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)subject)->datUnit), 0x80008) != 0)
             usable = 0;
-        else if (datCalcHasSkill((u8 *)subjectUnit->datUnit, command) == 0)
+        else if (datCalcHasSkill((struct DatUnit *)((u8 *)subjectUnit->datUnit), command) == 0)
             usable = 0;
-        else if (datCalcThresholdTrigger((u8 *)subjectUnit->datUnit, command) != 0)
+        else if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)subjectUnit->datUnit), command) != 0)
             usable = 0;
         else
             goto one;
-    } else if (datCalcHasSkill((u8 *)((BtlUnit *)subject)->datUnit, command) != 0)
+    } else if (datCalcHasSkill((struct DatUnit *)((u8 *)((BtlUnit *)subject)->datUnit), command) != 0)
         goto one;
     else
         usable = 0;

@@ -1,3 +1,5 @@
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_default_skill_internal.h"
 #include "member_access.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
@@ -13,8 +15,6 @@ extern void btlCameraLookAtQuat(void *out, const void *first,
                           const void *second, const void *config);
 extern void *D_00609850[];
 
-extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
-extern s32 datCalcDefaultSkillId(u8 *unit);
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
@@ -220,7 +220,7 @@ void btlAiChooseUsableAttackSkill(u8 *action, u8 *command)
             case 0xAB:
             case 0xAC:
             case 0xAD:
-                if (datCalcThresholdTrigger((u8 *)(((BtlUnit *)((u8 *)(MEMBER(u8 *, action, BtlAction, unit))))->datUnit), skill) == 0) {
+                if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)(((BtlUnit *)((u8 *)(MEMBER(u8 *, action, BtlAction, unit))))->datUnit)), skill) == 0) {
                     choices[count & 0xFFFF] = skill;
                     count = (count + 1) & 0xFFFF;
                 }
@@ -232,7 +232,7 @@ void btlAiChooseUsableAttackSkill(u8 *action, u8 *command)
     available = count & 0xFFFF;
     if (available == 0) {
         ((BtlAiCommandWork *)command)->kind = 1;
-        ((BtlAiCommandWork *)command)->command = datCalcDefaultSkillId((u8 *)(((BtlUnit *)((u8 *)(MEMBER(u8 *, action, BtlAction, unit))))->datUnit));
+        ((BtlAiCommandWork *)command)->command = datCalcDefaultSkillId((struct DatUnit *)((u8 *)(((BtlUnit *)((u8 *)(MEMBER(u8 *, action, BtlAction, unit))))->datUnit)));
     } else {
         ((BtlAiCommandWork *)command)->kind = 2;
         ((BtlAiCommandWork *)command)->command = choices[datCalcRandomBelow(available)];

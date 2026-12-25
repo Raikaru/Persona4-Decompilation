@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
@@ -1127,7 +1128,7 @@ void btlShuffleDrawRevealFan(u8 *drawWork)
 // FUN_00387E70
 void btlShuffleDrawRoster(u8 *drawWork)
 {
-    extern u8 *resourceFindByName(char *name);
+
     extern u8 datPersonaGetLevel(int persona);
     extern int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
                              const char *str, int flags, int charWidth);

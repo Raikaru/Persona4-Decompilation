@@ -54,7 +54,7 @@ void mtMiscBuildSceneNodes(u8 *eventWork)
     typedef struct Resrc Resrc;
     typedef struct ResrcManager ResrcManager;
     extern u32 MT_Scene_GetResManager(void);
-    extern Resrc *MT_Scene_GetRes(u16 resTypeId);
+
     extern Resrc *resrcMngGetListHead(ResrcManager *eventWork, u8);
     extern u32 resrcMngGetTotalResInList(u8 *eventWork, u8);
     extern void *evtNodeAlloc(s32 eventWork, s32);

@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_camera_query_internal.h"
@@ -13,8 +14,6 @@
 #include "btl_shuffle_draw_internal.h"
 #include "rw_camera_internal.h"
 
-
-void sdkSpriteRelease(u8 *node);
 
 
 void memset(void* dest, s32 value, s32 size);

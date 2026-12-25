@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "model_callbacks_internal.h"
@@ -132,7 +133,7 @@ extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, 
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
 extern void mdlEffectDestroy(s32 model);
-extern void mdlDestroyModelObject(s32 model);
+
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
 
@@ -736,14 +737,14 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
             }
             handle228 = resourceRecord->handle228;
             if (handle228 != NULL) {
-                mdlDestroyModelObject((s32)handle228);
+                mdlDestroyModelObject((u8 *)((s32)handle228));
                 resourceRecord->handle228 = NULL;
             }
             func_00440b68(&D_005EF890, handle164);
             break;
         case RESRC_TYPE_MODELUNK:
             handle158 = resourceRecord->modelHandle158;
-            mdlDestroyModelObject((s32)handle158);
+            mdlDestroyModelObject((u8 *)((s32)handle158));
             resourceRecord->modelHandle158 = NULL;
             func_00440b68(&D_005EF890, handle158);
             break;
@@ -758,10 +759,10 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
             resourceRecord->handle294 = 0;
             handle22C = resourceRecord->handle22C;
             if (handle22C != NULL) {
-                mdlDestroyModelObject((s32)handle22C);
+                mdlDestroyModelObject((u8 *)((s32)handle22C));
                 resourceRecord->handle22C = NULL;
             }
-            mdlDestroyModelObject((s32)slotValue);
+            mdlDestroyModelObject((u8 *)((s32)slotValue));
             resourceRecord->modelHandle164 = NULL;
             slotIndex = 0;
             while (slotIndex < 2) {
@@ -798,11 +799,11 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
             break;
         case RESRC_TYPE_MODELFLD:
             handle144 = resourceRecord->slotHandle[1];
-            mdlDestroyModelObject((s32)handle144);
+            mdlDestroyModelObject((u8 *)((s32)handle144));
             resourceRecord->slotHandle[1] = NULL;
             handle16C = resourceRecord->handle16C;
             if (handle16C != NULL) {
-                mdlDestroyModelObject((s32)handle16C);
+                mdlDestroyModelObject((u8 *)((s32)handle16C));
                 resourceRecord->handle16C = NULL;
             }
             func_00440b68(&D_005EF8D0, handle144);

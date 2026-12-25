@@ -16,7 +16,7 @@ extern void MT_Scene_EvalCubicBezier(f32 t, f32 *x, f32 *y, f32 *z, f32 *outX, f
 extern f32 fGpffff82d4;
 extern f32 fGpffff83d0;
 extern f32 fGpffff842c;
-extern void MT_Scene_GetDirectionYaw(f32 *direction, f32 *angles);
+extern void MT_Scene_GetDirectionYaw(const f32 *direction, f32 *angles);
 extern f32 RwV3dNormalize(f32 *, f32 *);
 extern char D_005DC824[];
 extern char D_0063B5D8[];

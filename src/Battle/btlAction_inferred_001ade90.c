@@ -1,3 +1,5 @@
+#include "dat_calc_set_status_internal.h"
+#include "dat_calc_get_status_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_packet_callback_internal.h"
@@ -52,7 +54,6 @@ BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 extern u8 *iGpffffb3b8;
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
 extern f32 fGpffff811c;
-extern u32 datCalcGetBadStatus(s32);
 extern s16 btlSoundCalcStatusHpSpDelta(u8 *);
 extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
 extern void btlTargetClearResultBuffer(u8 *);
@@ -160,7 +161,6 @@ void btlActionBadDamageInit(void)
 // FUN_001ADEA0
 void btlActionBadDamageUpdate(u8 *action)
 {
-    u32 datCalcGetBadStatus(s32 unit);
     u8 *unit;
     s64 packetIdentity;
     u32 statusKind;
@@ -181,7 +181,7 @@ void btlActionBadDamageUpdate(u8 *action)
 
     if (btlCountUnitRecordsById(0x700) == 0 && btlCountUnitRecordsById(0x506) == 0 && btlCountUnitRecordsById(0x507) == 0) {
         unit = *(u8* *)&((BtlAction *)action)->unit;
-        badStatus = datCalcGetBadStatus(*(s32 *)&((BtlUnit *)unit)->datUnit);
+        badStatus = datCalcGetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit));
         packetIdentity = *(s64 *)action;
         statusKind = badStatus & 0xFFFFF;
         switch (statusKind) {
@@ -1044,7 +1044,6 @@ void btlActionEndUpdate(u8 *action)
     void datCalcAdvanceSecondaryBuffs(u8 *unit);
     void btlTargetRecordDefeatReward(u8 *action);
     void datCalcSetHp(s32 unit, u16 hp);
-    u32 datCalcSetBadStatus(s32 unit, u32 badStatus);
 
     u16 entryFlags;
     s32 specialOrder;
@@ -1161,7 +1160,7 @@ void btlActionEndUpdate(u8 *action)
             }
             btlOrderRemoveActionAll(action);
             if (((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->genus == 1) {
-                datCalcSetBadStatus(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit, 0x80000);
+                datCalcSetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit), 0x80000);
                 datCalcSetHp(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit, 0);
             }
             if (btlCheckBattleEnd() != 0) {
@@ -1173,7 +1172,7 @@ void btlActionEndUpdate(u8 *action)
         if ((MEMBER(u16, action, BtlAction, flags) & 0x20) != 0) {
             btlOrderRemoveActionAll(action);
             if (((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->genus == 1) {
-                datCalcSetBadStatus(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit, 0x80000);
+                datCalcSetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit), 0x80000);
                 datCalcSetHp(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit, 0);
             }
             btlActionSetState((BtlAction *)action, 0x24);

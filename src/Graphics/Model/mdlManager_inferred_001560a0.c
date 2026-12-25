@@ -1,3 +1,6 @@
+#include "model_prepare_internal.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "field_step_board_internal.h"
 #include "h_cdvd_path_internal.h"
@@ -217,7 +220,7 @@ extern void FldCellCreateResources(u16 parentId, u32 column, u32 row);
 extern s32 FldMap_IsCurrentInEitherBand(void);
 extern void FldFrame_SetStateFlags(s32 task, s32 value);
 extern void MT_Scene_ReleaseWork(s32 task);
-extern void mdlDestroyModelObject(u8 *model);
+
 /* measured: retail adds the offset first at two board scans and the preload-task lookup, so
  * byteAddressAdd is used there. */
 
@@ -225,7 +228,7 @@ extern void mdlDestroyModelObject(u8 *model);
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern s32 mdlGetClump(s32 model);
 extern s32 *MT_Scene_GetFrameState(void);
-extern u8 *mdlGetMatrix(s32 model);
+
 extern s32 K_Clump_ClumpHasMatUsrData(s32 clump, const void *name);
 extern u8 D_005F0690[];
 extern u8 D_005F06A0[];
@@ -265,7 +268,6 @@ static inline void fldPlaceSpecialShape(u8 specialDirection, s32 x, s32 y,
 }
 
 extern s32 kwlnGetCamera(void);
-extern s32 mdlPrepareModel(s32 model);
 extern void (*jtbl_008873EC[])(void *);
 /* Unit settings shared by the surrounding scene, board and step routines. */
 #pragma opt_loop_invariants on
@@ -2071,7 +2073,7 @@ s32 FldStepTaskUpdate(u8 *task)
     case 1:
         if (FldStepCopyLoadedFile(stepWork->filePointer) != 0) {
             ((FldStepWork *)work)->fileHandle = 0;
-            if (((FldStepWork *)work)->modelObject == 0 || mdlPrepareModel(((FldStepWork *)work)->modelObject) != 0) {
+            if (((FldStepWork *)work)->modelObject == 0 || mdlPrepareModel((u8 *)((FldStepWork *)work)->modelObject) != 0) {
                 if (FldStepPreloadCreateTasks() != 0 && FldStepPreloadFinish() != 0) {
                     ((FldStepWork *)work)->entries = D_007E3720;
                     if (((FldStepWork *)work)->stepIndex != 0x9F) {
@@ -2892,11 +2894,11 @@ void FldStepRefreshBandResVisibility(void)
     while (entry != NULL) {
 body:
             modelResource = (SceneFieldModelResource *)entry;
-            cellColumn = (s32)((((RwMatrixTag *)mdlGetMatrix(((SceneFieldModelResource *)entry)->modelAddress))->pos.x +
+            cellColumn = (s32)((((RwMatrixTag *)(u8 *)mdlGetMatrix((void *)(((SceneFieldModelResource *)entry)->modelAddress)))->pos.x +
                              600.0f) /
                             1200.0f);
             /* measured: retail reads the model handle through the typed resource pointer. */
-            cellRow = (s32)((((RwMatrixTag *)mdlGetMatrix(modelResource->modelAddress))->pos.z +
+            cellRow = (s32)((((RwMatrixTag *)(u8 *)mdlGetMatrix((void *)(modelResource->modelAddress)))->pos.z +
                              600.0f) /
                             1200.0f);
             flag = 0;

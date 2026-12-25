@@ -1,3 +1,5 @@
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "rw_v3d_length_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -25,7 +27,7 @@ struct RwMatrixTag;
 struct Resrc;
 struct DatUnitGenusBase;
 struct P4_0015_Vec3;
-void *mdlGetMatrix(void *);
+
 
 
 extern void (*jtbl_008873EC[])(void *);
@@ -75,10 +77,10 @@ s32 datUnitCreateEncounterGroup(s32);
 s32 FldEvent_FieldToBattle(u8 *);
 u32 datUnitGroupIsDefeated(struct DatUnitGenusBase *);
 
-s32 MT_Scene_GetResListHead(s32);
+u8 *MT_Scene_GetResListHead(s32 resourceType);
 s32 FldNpcControlReady(s32);
 u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *, const struct RwV3d *, f32);
-void FldStepCopyTableEntry(s32, s32, s32);
+s32 FldStepCopyTableEntry(s32, s32, s32);
 
 void FldUnit_UpdateFieldState(void);
 s32 MT_Scene_AllResFlagSet(void);
@@ -95,7 +97,7 @@ s32 fldNpcControlIsTurning();
 void FldNpcControlFacePlayer(s32);
 void FldNpcSetPositionLock(s32, s32);
 void FldNpcControlTurnBack(s32);
-void mdlSetLayerWeight(u8 *, s32, f32);
+
 void MT_Scene_BeginValueStep(u8 *, u16, u16, u16);
 
 extern u32 D_005F17D0[];
@@ -426,7 +428,7 @@ s32 FldEvent_FindNearbyEntry(void)
     void *g;
     s32 *t2;
 
-    p = MT_Scene_GetResListHead(3);
+    p = (s32)MT_Scene_GetResListHead(3);
     found = 0;
     while (p != 0) {
         if ((((ResrcRecord *)(p))->unk28 & 0x10000000) != 0 &&
@@ -891,7 +893,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
     u8 *FldEvent_FindNearestVisibleActor(u8 *, f32, f32);
     u32 K_FldEvent_ArePosWithinDist(const struct RwV3d *, const struct RwV3d *, f32);
     u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *, const struct RwV3d *, f32);
-    void *mdlGetMatrix(void *);
+
     s32 FldStepFileTask(s32);
     s32 FldRc_RequestPositionSlot(u8 *, f32 *);
     void FldSlotBroadcastState(s32);

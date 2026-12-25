@@ -25,7 +25,7 @@ typedef struct TitleSoundWork {
     s32 windowTask;
 } TitleSoundWork;
 
-extern s32 chkmemAllocSiteTag(const void *file, s32 line);
+extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_005E57B8[];
 extern u8 D_005E57D0[];

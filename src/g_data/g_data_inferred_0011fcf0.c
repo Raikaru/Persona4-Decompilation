@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_destroy_internal.h"
 
 #include "list_item_internal.h"
@@ -20,7 +21,7 @@ typedef struct KwlnTask KwlnTask;
 
 extern void sdkSpriteDrawOnceAux(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,
                           u8 alphaSubtract, u8 fade, f32 z, s32 setStates);
-extern s32 resourceFindByName(void *name);
+
 extern u16 datEntryGetPrimaryValue(s16 itemId);
 extern u16 datEntryGetMiddleBandValue(s16 itemId);
 extern u16 datEntryGetLastBandValue(s16 itemId);
@@ -91,7 +92,7 @@ void datPanelDrawCompareIcon(Vec2f origin, f32 depth, s32 opacity, u8 *entry, s3
     s32 alpha;
     s32 mode;
 
-    resourceOrColor = resourceFindByName(D_005E4F70);
+    resourceOrColor = (s32)resourceFindByName((char *)D_005E4F70);
     itemId = ((DatPanelEntry*)entry)->item;
     if (resourceOrColor == 0) {
         resourceOrColor = opacity & 0xFF;

@@ -1,3 +1,5 @@
+#include "btl_unit_rotation_internal.h"
+#include "btl_unit_position_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "member_access.h"
@@ -13,7 +15,6 @@
 #include "datCalc_unit_internal.h"
 typedef struct BtlPacket BtlPacket;
 
-extern void btlUnitSetRot(void *unit, void *rot);
 extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
 extern u8 *iGpffffb3ac; /* battle-state allocation */
@@ -30,7 +31,6 @@ extern char D_00794C00[];
 struct RwV3d;
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, struct RwV3d *outCenter,
                           f32 *outTop, f32 *outBottom, u32 options);
-extern void btlUnitSetPos(u8 *unit, f32 *pos);
 extern void btlUnitGetAnimBoundsWorldCenterTowardUnit(u8 *context, s32 value, u8 *option);
 extern u8 *btlUnitGetRecordPtr(u8 *unit, s32 motion);
 extern f32 RwV3dNormalize(f32 *first, f32 *second);
@@ -254,7 +254,7 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
             if (applyPositions != 0) {
                 position.x = (f32)(((BtlUnit *)actor)->unk_94 * 25 - 1750);
                 position.z = (f32)(((BtlUnit *)actor)->unk_96 * 25 - 1750);
-                btlUnitSetPos(actor, (f32 *)&position);
+                btlUnitSetPos((struct BtlUnit *)(actor), (const struct RwV3d *)((f32 *)&position));
             }
             switch (actor[0xA2]) {
             case 0:
@@ -337,7 +337,7 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
                 if (applyPositions != 0) {
                     position.x = (f32)(((BtlUnit *)enemy)->unk_94 * 25 - 1750);
                     position.z = (f32)(((BtlUnit *)enemy)->unk_96 * 25 - 1750);
-                    btlUnitSetPos(enemy, (f32 *)&position);
+                    btlUnitSetPos((struct BtlUnit *)(enemy), (const struct RwV3d *)((f32 *)&position));
                 }
                 switch (enemy[0xA2]) {
                 case 0:
@@ -358,14 +358,14 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
         while (facingUnit != NULL) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
             btlTargetBlendVectors(&rotation, &position, &enemyCenter);
-            btlUnitSetRot(facingUnit, &rotation);
+            btlUnitSetRot((struct BtlUnit *)(facingUnit), (const struct RtQuat *)(&rotation));
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;
         }
         facingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[3];
         while (facingUnit != NULL) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
             btlTargetBlendVectors(&rotation, &position, &actorCenter);
-            btlUnitSetRot(facingUnit, &rotation);
+            btlUnitSetRot((struct BtlUnit *)(facingUnit), (const struct RtQuat *)(&rotation));
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;
         }
         ((BtlBattleState *)iGpffffb3ac)->unkA70 = formation;
@@ -427,20 +427,20 @@ s32 btlCameraNudgeUnitPair(u8 *work)
         frame.value50 = ((BtlUnit *)firstUnit)->pos.x + frame.value60;
         frame.value54 = ((BtlUnit *)firstUnit)->pos.y + frame.value64;
         frame.value58 = ((BtlUnit *)firstUnit)->pos.z + frame.value68;
-        btlUnitSetPos(firstUnit, &frame.value50);
+        btlUnitSetPos((struct BtlUnit *)(firstUnit), (const struct RwV3d *)(&frame.value50));
         childUnit = (u8 *)((BtlUnit *)firstUnit)->childUnit;
         if (childUnit != NULL) {
             frame.value50 = ((BtlUnit *)childUnit)->pos.x + frame.value60;
             frame.value54 = ((BtlUnit *)childUnit)->pos.y + frame.value64;
             frame.value58 = ((BtlUnit *)childUnit)->pos.z + frame.value68;
-            btlUnitSetPos(childUnit, &frame.value50);
+            btlUnitSetPos((struct BtlUnit *)(childUnit), (const struct RwV3d *)(&frame.value50));
         }
     }
     if ((((BtlCameraUnitPair *)work)->flags & 2) != 0) {
         frame.value50 = ((BtlUnit *)secondUnit)->pos.x + frame.value60;
         frame.value54 = ((BtlUnit *)secondUnit)->pos.y + frame.value64;
         frame.value58 = ((BtlUnit *)secondUnit)->pos.z + frame.value68;
-        btlUnitSetPos(secondUnit, &frame.value50);
+        btlUnitSetPos((struct BtlUnit *)(secondUnit), (const struct RwV3d *)(&frame.value50));
     }
     return 1;
 }

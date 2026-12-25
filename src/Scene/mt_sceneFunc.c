@@ -1,3 +1,5 @@
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "rw_v3d_length_api.h"
 #include "k_view_fov_api.h"
 #include "runtime_debug_site_internal.h"
@@ -96,7 +98,7 @@ extern f32 fGpffff8048;
 extern void RwMatrixRotate(void *dst, void *src, f32 angle, s32 mode);
 extern u8 *func_003e4320(void *dst, void *src, void *mat);
 extern s32 mdlIsLayerKeyEmpty(u32 model, u16 layer, s16 animation);
-extern void mdlSetLayerWeight(u32 model, u16 layer, f32 speed);
+
 extern void mdlSetLayerTime(u32 model, u16 layer, f32 frameValue);
 extern void *mdlGetColor();
 extern void mdlEffectGetPackedColor(void *object, s32 *color);
@@ -629,7 +631,7 @@ u32 MT_Scene_SetResMotion(u16 *resource, s32 layer, s32 animation, s32 frame, s3
         flags |= 1;
     }
     if (mdlIsLayerKeyEmpty(model, layer, (s16)animation) == 0) {
-        mdlSetLayerWeight(model, layer, weight);
+        mdlSetLayerWeight((u8 *)model, (u16)layer, weight);
         mdlDispatchAnimIfPresent((u8*)model, (u16)layer, (s16)animation, (u16)frame, flags & 0xFFFF);
         if (startTime > 0) {
             mdlSetLayerTime(model, layer, (f32)startTime);
@@ -876,7 +878,7 @@ extern void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation,
 extern void MT_Scene_GetAngleDelta(f32 *start, f32 *end, f32 *output);
 extern f32 MT_Scene_SampleCurveTable(u32 kind, f32 duration, f32 elapsed);
 extern s32 MT_Scene_GetTerrainAtPoint(u16 *position);
-extern void mdlSetColor(Model *model, const RwRGBA *color);
+
 extern void mdlSetAlphaBlend(void *model);
 extern void mdlClearAlphaBlend(void *model);
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);

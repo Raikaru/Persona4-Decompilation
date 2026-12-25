@@ -11,7 +11,7 @@
 #include "datPersona_internal.h"
 s32 datGetFlag(u32 bit);
 extern void memset(void *dst, s32 value, u32 size);
-extern void nmMesWindowShowCurrentRecord(s32 recordIndex);
+extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);
 /* Build the selected reward roster and populate its message substitutions and trail. */
 // FUN_00380980

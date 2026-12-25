@@ -1,3 +1,4 @@
+#include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
@@ -30,7 +31,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern struct RwFrame *func_003e9320(void);
 extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
 
-extern void mdlQueueModelForDraw(void *queue, u8 *model);
 extern void *mdlGetColor(void *model);
 
 /* k_spipe emits 600 0x24-byte vertices, followed by counts and the projection

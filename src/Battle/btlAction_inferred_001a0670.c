@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_death_internal.h"
 #include "dat_calc_status_internal.h"
@@ -32,7 +33,6 @@ extern f32 D_005F6D20[];
 void btlActionSetState(BtlAction *action, u16 state);
 
 
-void btlActionFinishPresentation(BtlAction *action);
 s64 btlPacketEnqueue(u8 *context, u32 value);
 extern void btlUnitSelectRecordTable(u8 *action);
 extern void btlTargetClearWork(void *work);
@@ -67,7 +67,6 @@ s32 btlTaskSlotLinkedSlot2(void);
 BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
 extern f32 D_0076144C;
 
-extern void btlActionFinishPresentation(BtlAction *action);
 /* Leave standby when the unit requests recovery or has its ready flag set. */
 // FUN_001A0670
 void btlActionStandbyUpdate(BtlAction *action) {

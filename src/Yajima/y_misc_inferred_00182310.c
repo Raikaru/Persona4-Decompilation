@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "sdk_ot_append_api.h"
 #include "member_access.h"
 #include "field_transition_internal.h"
@@ -172,7 +173,7 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 kwlnGetCamera(void);
 extern s16 mdlGetLayerAnimation(s32 model, s32 layer);
-extern u8 *mdlGetMatrix(u32 model);
+
 extern f32 RwV3dNormalize(RainVector *dst, const RainVector *src);
 extern f32 sinf(f32);
 extern u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
@@ -277,7 +278,7 @@ void FldAmbientTrigger(s32 model, u16 mode, u16 id)
     if (((s32 *)iGpffff9db0)[0] >= 200) {
         return;
     }
-    position = (f32 *)&((RainMatrix *)mdlGetMatrix(model))->pos;
+    position = (f32 *)&((RainMatrix *)(u8 *)mdlGetMatrix((void *)(model)))->pos;
     areaNode = (SceneQuadResource *)MT_Scene_GetResListHead(0x15);
     fieldId = ((s32 *)iGpffff9db0)[0];
     roomId = ((s32 *)iGpffff9db0)[1];
@@ -329,8 +330,8 @@ void FldAmbientTrigger(s32 model, u16 mode, u16 id)
         break;
     case 8:
         if (motionState == 1 &&
-            K_FldEvent_ArePosWithinDist(&((RainMatrix *)mdlGetMatrix(model))->pos,
-                                        &((RainMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos, 1600.0f) != 0 &&
+            K_FldEvent_ArePosWithinDist(&((RainMatrix *)(u8 *)mdlGetMatrix((void *)(model)))->pos,
+                                        &((RainMatrix *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos, 1600.0f) != 0 &&
             animation == FldMoveAnimSecondary(mode)) {
             if ((animationFrame > 8.0f && animationFrame < 9.0f) || (animationFrame > 18.0f && animationFrame < 19.0f)) {
                 fldPlayAmbientCue(id, 2, 0x18);
@@ -339,8 +340,8 @@ void FldAmbientTrigger(s32 model, u16 mode, u16 id)
         break;
     default:
         if (motionState == 1 &&
-            K_FldEvent_ArePosWithinDist(&((RainMatrix *)mdlGetMatrix(model))->pos,
-                                        &((RainMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos, 1600.0f) != 0 &&
+            K_FldEvent_ArePosWithinDist(&((RainMatrix *)(u8 *)mdlGetMatrix((void *)(model)))->pos,
+                                        &((RainMatrix *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos, 1600.0f) != 0 &&
             animation == FldMoveAnimSecondary(mode)) {
             if ((animationFrame > 8.0f && animationFrame < 9.0f) || (animationFrame > 18.0f && animationFrame < 19.0f)) {
                 fldPlayAmbientCue(id, 2, area * 4);

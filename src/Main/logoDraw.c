@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "kwln_task_membership_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -16,7 +17,6 @@ extern void func_00440b68(...);
 
 
 
-extern s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *PrimAllocQueueNode(void);
 
 extern s32 fadeStatus(void);

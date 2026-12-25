@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "rw_game_device_internal.h"
 #include "include_asm.h"
@@ -59,7 +60,7 @@ extern s32 datCalcGetLevelById(s32 unitId);
 
 extern void datPanelResetCursor(u8 *entry);
 extern f32 iGpffff84a4;
-extern s32 resourceFindByName(const void *name);
+
 extern void kAssertFail(const void *file, s32 line);
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,
                           u8 alphaSubtract, u8 red, u8 green, u8 blue,
@@ -639,7 +640,7 @@ void sflDataDrawSpritePair(PairBits position, f32 depth, s32 opacity)
     s32 tex;
     s32 alpha;
 
-    tex = resourceFindByName(D_005E5810);
+    tex = (s32)resourceFindByName((char *)D_005E5810);
     if (tex == 0) {
         kAssertFail(D_0064E460, 0xB5);
     }
@@ -668,11 +669,11 @@ void sflDataDrawByteValuePanel(s64 position, f32 depth, s32 opacity, u8 *state)
 
     factor = depth;
     value = ((SflPersonaState *)state)->details.level;
-    tex0 = resourceFindByName(D_005E5810);
+    tex0 = (s32)resourceFindByName((char *)D_005E5810);
     if (tex0 == 0) {
         kAssertFail(D_0064E460, 0xDD);
     }
-    tex1 = resourceFindByName(D_005E5850);
+    tex1 = (s32)resourceFindByName((char *)D_005E5850);
     if (tex1 == 0) {
         kAssertFail(D_0064E460, 0xDF);
     }
@@ -724,11 +725,11 @@ void sflDataDrawNumberValue(s64 position, f32 depth, s32 opacity, u8 *state)
 
     scale = depth;
     y = *((f32 *)&position + 1);
-    tex1 = resourceFindByName(D_005E5810);
+    tex1 = (s32)resourceFindByName((char *)D_005E5810);
     if (tex1 == 0) {
         kAssertFail(D_0064E460, 0x13D);
     }
-    tex2 = resourceFindByName(D_005E5830);
+    tex2 = (s32)resourceFindByName((char *)D_005E5830);
     if (tex2 == 0) {
         kAssertFail(D_0064E460, 0x13F);
     }
@@ -766,11 +767,11 @@ void sflDataDrawTitledIcon(s64 position, f32 depth, s32 opacity, u8 *state)
 
     scale = depth;
     color = (opacity & 0xFF) | 0xFFFFFF00;
-    tex = resourceFindByName(D_005E5810);
+    tex = (s32)resourceFindByName((char *)D_005E5810);
     if (tex == 0) {
         kAssertFail(D_0064E460, 0x174);
     }
-    if (resourceFindByName(D_005E5830) == 0) {
+    if (resourceFindByName((char *)D_005E5830) == 0) {
         kAssertFail(D_0064E460, 0x176);
     }
     y = *((f32 *)&position + 1);
@@ -812,11 +813,11 @@ void sflDataDrawLevelBadge(s64 position, f32 depth, s32 opacity, u8 *state)
 
     value = (u8)datCalcGetLevelById(((SflPersonaState *)state)->details.partyId);
     factor = depth;
-    tex0 = resourceFindByName(D_005E5850);
+    tex0 = (s32)resourceFindByName((char *)D_005E5850);
     if (tex0 == 0) {
         kAssertFail(D_0064E460, 0x1A1);
     }
-    tex1 = resourceFindByName(D_005E57F0);
+    tex1 = (s32)resourceFindByName((char *)D_005E57F0);
     if (tex1 == 0) {
         kAssertFail(D_0064E460, 0x1A3);
     }

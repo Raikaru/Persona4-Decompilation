@@ -9,8 +9,8 @@
 extern void btlTaskCreate(s32 setupAddress);
 extern void btlSetFreeUnitsOnTeardown(void);
 
-extern s32 fclBankNoop(void);
-extern s32 fclBankTaskCreate(void);
+extern void fclBankNoop(void);
+extern void fclBankTaskCreate(void);
 extern void titleStartSoundTask(s32);
 extern s32 btlIsRunning(void);
 extern void scrCreateScriptChildTask(void *);

@@ -1,3 +1,4 @@
+#include "dat_calc_unit_class_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
 #include "model_motion_internal.h"
@@ -38,7 +39,6 @@ extern u8 *iGpffffb3cc;
 extern s64 scrGetParamInt(s32 paramIdx);
 extern u8 *datUnitGetRecord(s16 unitId);
 extern void datCalcSetUnitClass(u8 *unit, s16 tactic);
-extern s32 datCalcUnitClass(u8 *unit);
 extern void scrSetReturnInt(s32 retVal);
 
 extern u8 *iGpffff9db0;
@@ -119,7 +119,7 @@ s32 btlScriptSetUnitClass(void) {
 /* Return the selected character record class to the AI script. */
 // FUN_001936A0
 s32 btlScriptGetUnitClass(void) {
-    scrSetReturnInt((s16)datCalcUnitClass(datUnitGetRecord((s16)scrGetParamInt(0))));
+    scrSetReturnInt((s16)datCalcUnitClass((struct DatUnit *)(datUnitGetRecord((s16)scrGetParamInt(0)))));
     return 1;
 }
 

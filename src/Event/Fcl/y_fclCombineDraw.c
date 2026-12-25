@@ -1,3 +1,5 @@
+#include "sdk_filer_request_api.h"
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -157,7 +159,7 @@ extern u8 *fclSpriteWork(u8 *);
 extern f32 sdkSpriteScaledWidth(u8 *);
 extern void fclCombineDrawListRowPlain(u8 *, s8, FclVec2, s16, s16, s8);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
-extern void sdkSpriteRelease(u8 *node);
+
 extern void func_003ef3a0(u8 *resource);
 extern void itfMesWindowReleaseIfActive(s32 handle);
 extern void (*D_008873EC[])(void *);
@@ -5974,14 +5976,14 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         }
         ((FclCombineLoaderWork *)work)->firstSpriteRequest = sdkSpriteRequestLoad(D_00644D70);
         ((FclCombineLoaderWork *)work)->secondSpriteRequest = sdkSpriteRequestLoad(D_00644D90);
-        ((FclCombineLoaderWork *)work)->firstResourceRequest = filerEnqueueRequest(0, D_00644DB0, 0, 0, 0, 0, 0, 0, 0, 0);
-        ((FclCombineLoaderWork *)work)->secondResourceRequest = filerEnqueueRequest(0, D_00644DD0, 0, 0, 0, 0, 0, 0, 0, 0);
-        ((FclCombineLoaderWork *)work)->thirdResourceRequest = filerEnqueueRequest(0, D_00644DF0, 0, 0, 0, 0, 0, 0, 0, 0);
-        ((FclCombineLoaderWork *)work)->fourthResourceRequest = filerEnqueueRequest(0, D_00644E10, 0, 0, 0, 0, 0, 0, 0, 0);
+        ((FclCombineLoaderWork *)work)->firstResourceRequest = (s32)filerEnqueueRequest(0, D_00644DB0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ((FclCombineLoaderWork *)work)->secondResourceRequest = (s32)filerEnqueueRequest(0, D_00644DD0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ((FclCombineLoaderWork *)work)->thirdResourceRequest = (s32)filerEnqueueRequest(0, D_00644DF0, 0, 0, 0, 0, 0, 0, 0, 0);
+        ((FclCombineLoaderWork *)work)->fourthResourceRequest = (s32)filerEnqueueRequest(0, D_00644E10, 0, 0, 0, 0, 0, 0, 0, 0);
         ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
     case 1:
         if (hMaestroDecodeIsReady((s16 *)(((FclCombineLoaderWork *)work)->firstSpriteRequest)) != 0 && hMaestroDecodeIsReady((s16 *)(((FclCombineLoaderWork *)work)->secondSpriteRequest)) != 0) {
-            ((FclCombineLoaderWork *)work)->firstResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->firstResourceRequest, &firstLoaded, 0);
+            ((FclCombineLoaderWork *)work)->firstResource = (s32)filerTakeCompletedRequest((u8 *)(((FclCombineLoaderWork *)work)->firstResourceRequest), &firstLoaded, 0);
             if (firstLoaded != 0) {
                 H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->firstDirectory));
                 MEMBER(u32, work, FclCombineLoaderWork, firstDirectory) = 0;
@@ -5991,7 +5993,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         }
         break;
     case 2:
-        ((FclCombineLoaderWork *)work)->secondResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->secondResourceRequest, &secondLoaded, 0);
+        ((FclCombineLoaderWork *)work)->secondResource = (s32)filerTakeCompletedRequest((u8 *)(((FclCombineLoaderWork *)work)->secondResourceRequest), &secondLoaded, 0);
         if (secondLoaded != 0) {
             H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->secondDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, secondDirectory) = 0;
@@ -6000,7 +6002,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         }
         break;
     case 3:
-        ((FclCombineLoaderWork *)work)->thirdResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->thirdResourceRequest, &thirdLoaded, 0);
+        ((FclCombineLoaderWork *)work)->thirdResource = (s32)filerTakeCompletedRequest((u8 *)(((FclCombineLoaderWork *)work)->thirdResourceRequest), &thirdLoaded, 0);
         if (thirdLoaded != 0) {
             H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->thirdDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, thirdDirectory) = 0;
@@ -6009,7 +6011,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         }
         break;
     case 4:
-        ((FclCombineLoaderWork *)work)->fourthResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->fourthResourceRequest, &fourthLoaded, 0);
+        ((FclCombineLoaderWork *)work)->fourthResource = (s32)filerTakeCompletedRequest((u8 *)(((FclCombineLoaderWork *)work)->fourthResourceRequest), &fourthLoaded, 0);
         if (fourthLoaded != 0) {
             H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->fourthDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, fourthDirectory) = 0;

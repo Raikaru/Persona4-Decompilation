@@ -8,6 +8,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "sdk_list_state_api.h"
 #include "sdk_list_state.h"
 #include "member_access.h"
 #include "sdk_snd_internal.h"
@@ -34,10 +35,6 @@ extern void shdPersonaSetFlags(u8 *, s32);
 extern void shdPersonaClearFlags(u8 *, s32);
 extern void shdPersonaRefreshDispCtlPosition(u8 *task, u8 *position);
 extern void shdPersonaSetChildDispCtlHandleAndColor(u8 *, s32, s32);
-extern void sdkListStateConfigure(u8 *, s32, s32, s32, s32);
-extern void sdkListStateSetActive(void *, s32);
-extern void sdkListStateSetSecondaryMasks(u8 *, s32, s32, s32, s32);
-extern s32 sdkListStateHandleInput(u8 *);
 extern void cmpPersonaSetSelection(u8 *, s32, s32);
 extern void shdPersonaBeginDisplay(u8 *, s32, s32, s8);
 extern void datPersonaSetLeadSlot(s16);
@@ -49,7 +46,7 @@ extern s32 cmpSkillSetMode(u8 *, s32);
 extern void cmpSkillSetScrollCursorMotion(u8 *);
 extern void cmpEquipSetSelection(u8 *, s32, s32);
 extern void cmpEquipBuildItemList(u8 *);
-extern void cmpEquipSetMode(u8 *, s32);
+extern s32 cmpEquipSetMode(u8 *, s32);
 extern void radarBeginSlideOut(u8 *);
 extern void radarBeginSlideIn(u8 *);
 extern s16 datGetEquippedItemByUnit(s16, s16);
@@ -67,7 +64,7 @@ extern f32 fGpffff82cc; /* gp -0x7d34 */
 extern void datEntryDrawByKind(Vec2f, u8, void *, s32, f32);
 extern void itfMesWindowDrawDefaultEntry(f32 x, f32 y, f32 depth,
                           s32, s32, s32, s32);
-extern void titleStateInit(u8 *);
+extern s32 titleStateInit(u8 *);
 extern s32 titleAdvanceWait(u8 *);
 extern s32 radarPushHistoryValue(s32, s32, s32);
 extern void resrcMngUnsuppressRender(void);
@@ -1280,7 +1277,7 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
     extern s32 cmpPersonaStateStep(u8 *work);
     extern s32 cmpPersonaRowsSettled(u8 *work);
     extern void cmpPersonaMenuRelease(u8 *work);
-    extern void cmpPersonaSetMode(u8 *work, s32 mode);
+    extern s32 cmpPersonaSetMode(u8 *work, s32 mode);
     extern void datScreenWipeSetTextureId(u8 *task, s32 textureId);
     extern void cmpPersonaStartScreenWipe(u8 *task, s32 presetOrColor, s32 initialize, s32 reverse);
     extern void shdPersonaSetDisplayState(u8 *state, s32 active, u32 work, s8);

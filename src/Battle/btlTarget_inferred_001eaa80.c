@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "byte_address_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
@@ -31,7 +32,6 @@ extern void btlDamageSetSource(u8 *, s32);
 extern s32 D_00724504;
 extern void btlTargetEndDamagePhase(void);
 extern s32 btlTargetCanControlDamagePhase(void);
-extern void btlActionFinishPresentation(s32);
 extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
 extern u8 *btlEffectFindUnitByIdAndStatus();
 
@@ -311,7 +311,7 @@ done:
 s32 btlEffectScriptFinishPresentation(void) {
     u8 *o;
 
-    btlActionFinishPresentation((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction));
+    btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     o = (u8 *)btlFormationCreateSlotPacket(3, 0xFFF);
     ((BtlPacket *)o)->delay = 3;
     btlPacketEnqueue(o, 0);

@@ -84,7 +84,7 @@ s32 mdlLayerIsPresent(s32 model, s32 layer);
 f32 mdlGetLayerTime(void *model, s32 layer);
 u32 MT_Scene_SetResMotionRecord(u32 *resource, u32 layer, u32 animation, u32 frame, u32 flags, u32 blend, f32 speed);
 
-void MT_Scene_SetResActive(void *resource, s32 enabled);
+u32 MT_Scene_SetResActive(void *resource, s32 enabled);
 void FldState_SetEventViewMode(s32 mode);
 extern void func_00440b68(char *fmt, ...);
 extern char D_0063C628[];

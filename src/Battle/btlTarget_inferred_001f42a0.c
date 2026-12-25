@@ -1,3 +1,4 @@
+#include "dat_calc_low_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "member_access.h"
@@ -96,7 +97,6 @@ extern s32 btlActionHasNoTargetClass(u32 action);
 extern s32 btlTargetGroupStateMatches(u8 *context);
 extern s32 btlSoundRequestPlayback(s16 channel, s32 playbackId);
 extern void btlSoundCancelPlayback(void);
-extern u32 datCalcIsLowHp(s32 unit);
 extern u8 *btlActionFindByUnit(s32 unit);
 #pragma push
 #pragma pop
@@ -622,7 +622,7 @@ s64 btlActionPickRandomStatusMsg(u8 *context) {
         if (datCalcIsDead((struct DatUnit *)((s32)((u8 *)((BtlUnit *)unit)->datUnit)), 0) == 0) {
             u8 *unitWork = (u8 *)btlActionFindByUnit((s32)unit);
             if ((unitWork == NULL) || !(((BtlAction *)unitWork)->flags & 0x20)) {
-                if (datCalcIsLowHp((s32)((void *)MEMBER(u8 *, unit, BtlUnit, datUnit))) != 0) {
+                if (datCalcIsLowHp((struct DatUnit *)((s32)((void *)MEMBER(u8 *, unit, BtlUnit, datUnit)))) != 0) {
                     struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                     choice->code = 0x8A;
                     choice->actor = ((BtlUnit *)unit)->charId;

@@ -46,7 +46,7 @@ extern u8 *iGpffffb1a8;
 /* Create the sequence task with invalid previous and current identifiers and publish the task handle. */
 // FUN_001028C0
 /* Create the sequence task with both current and previous sequence IDs initially invalid. */
-s32 sequenceCreate(void)
+void sequenceCreate(void)
 {
     u8 *mem;
     s32 handle;

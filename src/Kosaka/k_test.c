@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "member_access.h"
@@ -11,9 +12,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_005F5718[];
 extern u8 D_00763098;
 
-
-
-extern void mdlDestroyModelObject(s32 model);
 extern void *memset(void *dest, s32 value, s32 size);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern s32 *MT_Scene_GetFrameState(void);
@@ -109,7 +107,7 @@ void K_Test_Destroy(u8 *task)
     work = MEMBER(u8 *, task, KwlnTask, work);
     modelHandle = ((TestWork *)work)->modelHandle;
     if (modelHandle != 0) {
-        mdlDestroyModelObject(modelHandle);
+        mdlDestroyModelObject((u8 *)(modelHandle));
     }
     jtbl_008873EC[0](((KwlnTask *)task)->work);
 }

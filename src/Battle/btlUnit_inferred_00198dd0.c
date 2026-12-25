@@ -1,3 +1,4 @@
+#include "dat_calc_low_hp_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -72,7 +73,6 @@ extern f32 DAT_0076112c;
 
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
-extern s32 datCalcIsLowHp(u8 *unit);
 extern s32 datCalcIsGuarding(s32 unitFlags);
 
 extern void (*jtbl_008873EC[])(void *data);
@@ -104,7 +104,7 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
     extern s32 datCalcChkBadStatus();
 
     restMotion = 0;
-    if (datCalcIsLowHp((u8 *)((BtlUnit *)unit)->datUnit) != 0) {
+    if (datCalcIsLowHp((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 0) {
         if ((((BtlUnit *)unit)->flags2 & 2) != 0) {
             motionId = (s16)(btlUnitGetMotionId(unit, 0x12) & 0xFFFF);
             if (mdlLayerHasAnimation(((BtlUnit *)unit)->layerHandle, 0, motionId) == 0) {

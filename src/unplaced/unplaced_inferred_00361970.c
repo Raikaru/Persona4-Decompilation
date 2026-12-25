@@ -4,6 +4,7 @@
 #include "include_asm.h"
 #include "member_access.h"
 #include "type.h"
+#include "sdk_list_state_api.h"
 #include "sdk_list_state.h"
 #include "operand_order_internal.h"
 #include "message_frame_internal.h"
@@ -26,7 +27,7 @@ extern s32 cmpSystemSetSelection(u8 *work, s32 mode, s16 selection);
 extern void datSmoothTargetStep(void *transition);
 extern void sdkSpriteFreeNode(void *node);
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
-extern void nmMesWindowDestroySlot(s64 slotIndex);
+extern s32 nmMesWindowDestroySlot(s64 slotIndex);
 extern f32 iGpffff84a4;
 extern void kAssertFail(const void *file, s32 line);
 extern char D_0064E280[];
@@ -35,7 +36,7 @@ extern void cmpSystemFocusFlaggedRow(u8 *work);
 extern void cmpSystemMenuInit(u8 *work);
 extern s32 datCommunityPanelOpenStepAlt(u8 *work);
 extern s32 cmpSystemSetMode(u8 *work, u32 mode);
-extern void nLineSelectSet(s32 setIndex);
+extern s32 nLineSelectSet(s32 setIndex);
 extern void resrcMngUnsuppressRender(void);
 extern void resrcMngSuppressRender(void);
 extern s32 datCommunityRequestExit(void);
@@ -44,18 +45,15 @@ extern s32 cmpConfigCreate(void *parentTask, s32 mode);
 extern s32 cmpConfigIsStepDone(u8 *task);
 extern s32 cmpConfigIsStepCancelled(u8 *task);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
-extern void nmMesWindowSetSlotParam(s64 slotIndex, s32 recordIndex);
+extern s32 nmMesWindowSetSlotParam(s64 slotIndex, s32 recordIndex);
 extern void nmMesWindowSetSlotFlag(s64 slotIndex, s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern s32 nmMesWindowSlotResult(s64 slotIndex);
-extern void nmMesWindowCloseSlot(s64 slotIndex, s32 release);
+extern s32 nmMesWindowCloseSlot(s64 slotIndex, s32 release);
 extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern void nmMesWindowStepSlot(s32 slotIndex, s32 release);
-extern void sdkListStateConfigure(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
-extern void sdkListStateSetSecondaryMasks(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
-extern s32 sdkListStateHandleInput(void *state);
 
-extern void fadeBeginTransition(s32 mode, s32 duration);
+extern s32 fadeBeginTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern u16 D_008C024E[];
 /* Reset the slide timer and choose its horizontal direction from old/new scroll rows. */

@@ -1,3 +1,5 @@
+#include "prim_flat_rectangle_api.h"
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "prim_points_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -32,7 +34,6 @@ extern u8 D_006376D0[];
 extern u8 D_00638EF0[];
 extern u8 *PrimAllocQueueNode();
 
-extern void sdkSpriteRelease(void *);
 void kAssertFail(const void *file, s32 line);
 void chkmemAllocSiteTag(const void *file, s32 line);
 
@@ -60,10 +61,7 @@ s32 sprintf(char *buf, const char *fmt, ...);
 u8 *sdkSpriteRequestLoad(const char *name);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern u8 D_006376F0[];
-void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
 
-
-/* Creates the day-change display task with its update and destroy callbacks. */
 // FUN_00264D90
 s32 cldDayChangeStartTask(s32 parentTask, s32 value, s32 month, void *sprites) {
     u8 *work;

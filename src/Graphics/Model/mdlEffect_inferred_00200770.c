@@ -1,3 +1,7 @@
+#include "btl_unit_rotation_internal.h"
+#include "btl_unit_position_internal.h"
+#include "mdl_draw_submit_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "dat_calc_death_internal.h"
 #include "operand_order_internal.h"
@@ -90,8 +94,6 @@ extern void btlCameraSetState(s32 state, BtlAction *action, u32 clearUnitFlags);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 *btlActionFindByUnit(s32 unit);
 extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
-extern void btlUnitSetPos(void *unit, void *pos);
-extern void btlUnitSetRot(void *unit, void *rot);
 extern u8 *iGpffffb3ac;
 
 extern s32 D_00881444_abs[];
@@ -131,9 +133,9 @@ void btlUiUpdateModelCurve(u8 *command)
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-    extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
     extern void mdlAdvanceModelFromFlags(void *model);
-    extern s32 mdlCopyIndexedMatrix(void *model, s32 index, void *destination);
+
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern void btlMainCurveReset(u16 *curve, f32 *pose);
     extern u8 *iGpffffb474;
@@ -262,8 +264,8 @@ void btlUiRefreshUnitPositions(u8 *command)
             datUnit = (s32)((BtlUnit *)unit)->datUnit;
             if ((datUnit != 0) && (datCalcIsDead((struct DatUnit *)(datUnit), 0) == 0)) {
                 btlUnitGetAnchorPose(unit, position, rotation, NULL);
-                btlUnitSetPos(unit, position);
-                btlUnitSetRot(unit, rotation);
+                btlUnitSetPos((struct BtlUnit *)(unit), (const struct RwV3d *)(position));
+                btlUnitSetRot((struct BtlUnit *)(unit), (const struct RtQuat *)(rotation));
                 btlUnitUpdateStatusMotion(unit, 0);
                 btlUnitSetMotion(unit, ((BtlUnit *)unit)->restMotion, 0, ((BtlUnit *)unit)->restRate, ((BtlUnit *)unit)->restOption);
             }

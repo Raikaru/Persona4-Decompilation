@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -70,7 +71,7 @@ typedef char CmmWeekdayTableSizeCheck[(sizeof(CmmWeekdayTable) == 0x1C) ? 1 : -1
 extern CmmWeekdayTable D_00635A00[];
 extern s16 D_00635BB8[];
 extern s32 D_00635B38[];
-extern void sdkSpriteRelease(u8* node);
+
 extern void func_00440b68(void* input, void* secondInput, u32 thirdInput);
 extern u8* cmmItemInfoRecord(s32 itemId);
 extern void cmmAdvanceReverseProgress(u16 excludedCommunity);

@@ -3,6 +3,8 @@
 #include "operand_order_internal.h"
 /* Original translation unit cmpSkill.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_party_list_internal.h"
+#include "radar_animation_internal.h"
 #include "include_asm.h"
 #include "shd_misc_internal.h"
 #include "datPersona_internal.h"
@@ -41,7 +43,6 @@ typedef struct {
 void datPersonaSetLeadSlot(s16);
 s32 datPersonaFillSkillCostRow(s32, struct DatPersonaRecord *, s32, u8 *);
 void datCalcSkillOutcomeById(s32, s32, u16, s32, s32 *, s32, s32);
-void radarAnimateValue(void *, s32, s32);
 void sdkSpriteFreeNode(void *);
 s32 nLineIsIdle(void);
 u32 RpRandom(void);
@@ -66,7 +67,6 @@ extern u8 D_0064B2EC[];
 extern u8 D_0064B2F4[];
 void *resourceFindByName(char *);
 s32 sdkSpriteNewNode(void *, u8);
-s16 datBuildPartyIdList(void *);
 
 void memset(void *, s32, s32);
 s32 cmpSkillSetSelection(s16 *, s32, s32);
@@ -249,7 +249,7 @@ loop4_test:
         goto loop4_body;
     }
 
-    ((CmpSkillWork *)work)->partyCount = datBuildPartyIdList(work + 0xF4);
+    ((CmpSkillWork *)work)->partyCount = datBuildPartyIdList((s16 *)(work + 0xF4));
     ((CmpSkillWork *)work)->skillCount = 0;
 
     asset0 = resourceFindByName(D_005E5830);

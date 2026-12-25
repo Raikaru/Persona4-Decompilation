@@ -1,3 +1,7 @@
+#include "dat_calc_get_status_internal.h"
+#include "dat_calc_enemy_flag_internal.h"
+#include "dat_calc_default_skill_internal.h"
+#include "btl_action_presentation_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
@@ -103,7 +107,6 @@ void btlEffectSelectNearestEntry(void *action, void *targets);
 
 s32 btlUnitIsMoving(u8 *unit);
 
-void btlActionFinishPresentation(BtlAction *action);
 void btlAICommandPickAiTarget(void *action, s32 value);
 BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
 s64 btlPacketEnqueue(u8 *context, u32 value);
@@ -143,7 +146,6 @@ BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 u32 btlEffectHasAiProcedure(void *object);
 void btlAICommandSetUnitAction();
 u32 btlAICommandTryReleaseProc();
-s32 datCalcDefaultSkillId(u8 *unit);
 u32 btlFormationCurrentEntry(void *formation);
 void btlFormationEntrySetSelected(s32 selection, u64 *key);
 
@@ -160,7 +162,6 @@ extern void btlTargetResetRecordCounter(u8 *record);
 extern BtlPacket *btlUnitCreateMoveToUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, f32 param, f32 speed, u32 flags);
 extern BtlPacket *btlFormationCreateWaitPacket(u32 actor, u32 target, u16 mode);
 extern f32 fGpffff811c;
-extern u32 datCalcGetBadStatus(s32 unit);
 extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
 extern void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
@@ -215,7 +216,6 @@ extern f32 D_0076144C; /* anchor-return speed multiplier */
 
 extern s32 btlActionAnyTargetDownOrHitFlagged(u8 *action);
 extern void btlActionGetEffectIndices(BtlAction *action, u16 skillId, u8 *effectIndices);
-extern void btlActionFinishPresentation(BtlAction *action);
 extern s32 btlActionLinkedUnitIsActive(BtlAction *action);
 /* Preserve offset-first target copies; canonical action-field rewrites changed TargetUpdate's allocation. */
 
@@ -1027,7 +1027,7 @@ void btlActionAutoUpdate(u8 *action)
 
     ((BtlAction *)action)->unk_6c = 1;
     ((BtlAction *)action)->unk_6e =
-        datCalcDefaultSkillId((u8 *)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit);
+        datCalcDefaultSkillId((struct DatUnit *)((u8 *)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit));
     MEMBER(s32, action, BtlAction, targets[0]) = btlFormationCurrentEntry(action + 0x98);
     ((BtlAction *)action)->unk_6a = 1;
     btlFormationEntrySetSelected((s32)(action + 0x98), (u64*)((BtlAction *)action)->targets[0]);
@@ -1241,7 +1241,7 @@ void btlActionBadUpdate(BtlAction *actionState)
 
     if (btlCountUnitRecordsById(0x506) == 0 && btlCountUnitRecordsById(0x105) == 0) {
         btlActionFinishPresentation((BtlAction *)action);
-        badStatus = datCalcGetBadStatus((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit);
+        badStatus = datCalcGetBadStatus((struct DatUnit *)((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit));
         if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit), 0x100000) != 0 &&
             actionRecord->unk_420 == 0) {
             allowRecovery = 1;
@@ -2039,7 +2039,6 @@ void btlActionMoveTargetInit(u8 *actionBytes)
     extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
 
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *vector);
-    extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
     extern s32 btlActionAnyTargetHitRowFlagged(u8 *action);
     extern s32 btlActionAnyTargetFlagged(u8 *action);
     extern s32 btlActionHasNoTargetClass(u32 action);
@@ -2297,7 +2296,7 @@ range_done:
                 speed = speed * 1.25f;
             }
         }
-        if (datCalcEnemyHasExtendedFlag(((u8 *)(*(BtlAction **)action->unk_38)->unit->datUnit)) == 0) {
+        if (datCalcEnemyHasExtendedFlag((struct DatUnit *)(((u8 *)(*(BtlAction **)action->unk_38)->unit->datUnit))) == 0) {
             proceed = proceed | 0x40;
         }
         packet = (u8 *)btlUnitCreateMoveToUnitPacket((BtlUnit *)action->unit, (BtlUnit *)(*(BtlAction **)action->unk_38)->unit, distance, speed, proceed);
@@ -3375,7 +3374,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern BtlPacket *btlUnitCreateMotionSpeedPacket(BtlUnit *unit, u16 value, f32 speed, u16 mode);
     extern u8 *btlUnitCreateModelLoadPacket(u8 *unit, u16 modelId, s16 motion);
     extern BtlPacket *btlUnitCreateLookAtPacket(BtlUnit *unit, const RwV3d *targetPos, u16 flags);
-    extern void btlActionFinishPresentation(BtlAction *action);
     extern void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint);
     extern s32 btlMainSkillColorDefault(u16 skill); /* lint: allow H011 -- retail passes the lhu skill unconverted */
     extern s32 btlMainSkillTintDefault(s32 skill);
@@ -6137,7 +6135,6 @@ void btlActionWaitUpdate(u8 *action) {
     u16 actionKind;
     u8 *packet;
     u8 *battleUnit;
-    void btlActionFinishPresentation(BtlAction *action);
     u8 *recoveryPacket;
 
     switch (MEMBER(u16, action, BtlAction, unk_6c)) {

@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 
 /* Unit optimizer setting shared by all scene-resource functions. */
 #pragma opt_loop_invariants on
@@ -77,7 +78,7 @@ void MT_Scene_ScaleResColors(u32 *resource, const f32 *color)
         rgba.blue = (s32)(color[2] * 255.0f + 0.5f);
         rgba.alpha = (s32)(color[3] * 255.0f + 0.5f);
         model = (u32)((ResrcRecord *)node)->slotHandle[1];
-        mdlSetColor(model, &rgba);
+        mdlSetColor((struct Model *)(model), (const struct RwRGBA *)(&rgba));
         node = (s32)((ResrcRecord *)node)->next;
     }
 }

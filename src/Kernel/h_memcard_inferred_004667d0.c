@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "sdk_filer_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"
@@ -233,7 +234,7 @@ typedef struct MovieNativeWork {
 /* Allocate a request from the fixed pool and append it under the interrupt lock. */
 u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
                     s32 flags, s32 source, s32 buffer, s32 byteCount,
-                    const char *cacheName, s32 resultKind, s32 memoryKind)
+                    const char *cacheName, const void *resultSchema, s32 memoryKind)
 {
     FilerRequestSlot *filerRequestSlotCursor;
     extern void *memset(void *dst, s32 value, size_t size);
@@ -275,7 +276,7 @@ u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
             ((FilerRequest *)request)->buffer = buffer;
             ((FilerRequest *)request)->byteCount = byteCount;
             ((FilerRequest *)request)->cacheName[0] = 0;
-            ((FilerRequest *)request)->resultKind = resultKind;
+            ((FilerRequest *)request)->resultKind = (s32)resultSchema;
             ((FilerRequest *)request)->memoryKind = memoryKind;
             ((FilerRequest *)request)->unk1D4 = 0;
             if (cacheName != NULL) {

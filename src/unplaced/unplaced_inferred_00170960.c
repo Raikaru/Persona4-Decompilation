@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_task_membership_internal.h"
 #include "field_step_board_internal.h"
 #include "scene_resource_internal.h"
@@ -48,7 +49,7 @@ extern void smapSetPhase(s32, s32);
 extern s32 cmpMainTaskCreate(s32, s32);
 extern void datSetFlag(s32, s32);
 extern u8 *MT_Scene_GetResListHead(s32);
-extern void *mdlGetMatrix(void *);
+
 extern void fclMiscStopAndClose(void);
 extern void fclMiscSetDoneFlag(void);
 /* Start map-view input handling when the map exists and the map button is pressed. */

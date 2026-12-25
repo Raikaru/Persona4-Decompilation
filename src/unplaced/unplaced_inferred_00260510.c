@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -78,7 +79,7 @@ extern s32 calGetWeekdayOfDay(s32 );
 extern s32 calHasDayEntry(s32 );
 extern s32 RpSkyRenderStateSet(s32 state, void *value);
 extern void mdlEffectEmitMaskedTagPair(void);
-extern void PrimDrawFlatRectangle(void *, void *, f32 , s32 );
+
 extern void mdlEffectEmitTagPair(void);
 extern s32 shdSpriteEntryWidth(s32 , s32 , u8 *);
 extern void shdSpriteDrawUniformNumber(f32, f32, f32, s32, u8, const char *, s32, s16, s16, CalendarGlyphCallback, u8 *);
@@ -379,7 +380,7 @@ void calDrawWeather(s32 x, s32 y, f32 depth, u8 opacity, s32 weather, s32 highli
     extern s32 (*D_00887300[])(RwRenderState state, void *value);
     u8 *renderStates;
     extern s32 RpSkyRenderStateSet(s32 state, void *value);
-    extern void PrimDrawFlatRectangle(void *, void *, f32, s32);
+
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);
     WeatherColor sameBackdropColor;

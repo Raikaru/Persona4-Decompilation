@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -106,9 +107,6 @@ extern f32 func_0044b920(f32 value);
 extern s32 fptodp(f32 a);
 extern f32 dptofp(s32 a);
 
-
-
-extern void *mdlGetMatrix(s32 model);
 extern void mdlSetBlendWeight(s32 model, f32 value);
 extern void mdlSetLookAtDirection(s32 model, void *direction);
 extern void mdlSetTrackScaleRange(s32 model, f32 yawOffset, f32 pitchOffset);
@@ -562,9 +560,9 @@ s32 evtModelStepAimAtModel(s32 unusedContext, u8 *recordBytes) {
     }
     state = (u32)rec->phase;
     if (state == 0) {
-        initialSourceMatrix = (EvtAimMatrix *)mdlGetMatrix(handle1);
+        initialSourceMatrix = (EvtAimMatrix *)mdlGetMatrix((void *)(handle1));
         aimScratch.direction = initialSourceMatrix->position;
-        initialTargetMatrix = (EvtAimMatrix *)mdlGetMatrix(handle2);
+        initialTargetMatrix = (EvtAimMatrix *)mdlGetMatrix((void *)(handle2));
         aimScratch.initialTarget = initialTargetMatrix->position;
         deltaX = aimScratch.initialTarget.x - aimScratch.direction.x;
         aimScratch.direction.x = deltaX;
@@ -592,9 +590,9 @@ s32 evtModelStepAimAtModel(s32 unusedContext, u8 *recordBytes) {
         if (mdlHasActiveMode(handle1) == 0) {
             return 1;
         }
-        sourceMatrix = (EvtAimMatrix *)mdlGetMatrix(handle1);
+        sourceMatrix = (EvtAimMatrix *)mdlGetMatrix((void *)(handle1));
         aimScratch.direction = sourceMatrix->position;
-        targetMatrix = (EvtAimMatrix *)mdlGetMatrix(handle2);
+        targetMatrix = (EvtAimMatrix *)mdlGetMatrix((void *)(handle2));
         aimScratch.target = targetMatrix->position;
         aimScratch.direction.x = aimScratch.target.x - aimScratch.direction.x;
         aimScratch.direction.z = aimScratch.target.z - aimScratch.direction.z;

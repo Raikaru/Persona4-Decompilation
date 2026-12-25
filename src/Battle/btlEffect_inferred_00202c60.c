@@ -1,3 +1,7 @@
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_skill_cost_internal.h"
+#include "dat_calc_default_skill_internal.h"
+#include "prim_flat_rectangle_api.h"
 #include "dat_calc_skill_element_internal.h"
 #include "rw_game_device_internal.h"
 #include "btl_skill_target_internal.h"
@@ -100,7 +104,7 @@ extern void btlSelectionDrawList(u8 *state, u8 *selectionState, f32 inputScaleX,
 extern void btlPanelDrawEntry(u8 *work, s32 slot, f32 x, f32 y,
                          u8 opacity, s32 highlighted, s32 showDetail);
 extern void btlPanelDrawCircle(u8 *unused, f32 scaleX, f32 scaleY, f32 depth, s32 color);
-extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
 typedef struct {
     u8 c0;
     u8 c1;
@@ -198,8 +202,6 @@ extern void shdDisableBlendFlag(void);
 typedef struct { u8 b0, b1, b2, b3; } BtlSkillIconColor;
 extern void ShdSkill_DrawIcon(Vec2f position, f32 scale,
                           BtlSkillIconColor color, u16 skill, s32 texture);
-extern u32 datCalcSkillCost(u8 *unit, s32 skillId);
-extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
 extern u16 datCalcThresholdKind(u8 *unusedUnit, s32 skillId);
 extern s16 datGetUnitAiTactic(s16 unitId);
 extern u32 datPersonaNamePart1(s16 unitId);
@@ -1479,7 +1481,7 @@ void btlPanelDrawSkillEntry(u8 *work, s32 slot, f32 x, f32 y,
     glyphs = (u8 *)kwlnTaskGetWork((void*)((void *)((BtlPanelWork *)work)->task));
     unit = (u8 *)((BtlAction *)((BtlPanelWork *)work)->action)->unit->datUnit;
     skill = (s16)((BtlPanelWork *)(byteAddressAdd((u32)(slot * 2), work)))->skills[0];
-    if (skill >= 0x1B8 || datCalcThresholdTrigger(unit, (u16)skill) != 0) {
+    if (skill >= 0x1B8 || datCalcThresholdTrigger((struct DatUnit *)(unit), (u16)skill) != 0) {
         if (highlighted != 0) {
             tone = 0x6E;
         } else {
@@ -1511,7 +1513,7 @@ void btlPanelDrawSkillEntry(u8 *work, s32 slot, f32 x, f32 y,
     }
     frFontClearFlagBits(0x40);
     if (skill < 0x1B8) {
-        cost = datCalcSkillCost(unit, (u16)skill);
+        cost = datCalcSkillCost((struct DatUnit *)(unit), (u16)skill);
         if (cost != 0) {
             digitY = 10.0f + y;
             digitX = 262.0f + x;
@@ -2189,7 +2191,6 @@ s32 btlSelectionHandleInput(u8 *selection, s32 workAddress, u8 **nextPanel)
     extern u32 kwlnTaskGetWork(void *task);
     extern s32 btlTargetCheckCommandAvailability(u8 *action, s64 kind);
     extern s32 btlActionRunTargetCallback(s32 context, u16 argument, s32 option, s32 extra, s32 argumentMode);
-    extern s32 datCalcDefaultSkillId(u8 *unit);
     extern u8 *shdPersonaTaskCreate(s32 parentTask, s32 priority, s32 state, s32 openDuration, s32 closeDuration);
     extern void btlSelectionInit(u8 *selection, s16 pageSize, s16 count, void *initialize, void *handleInput, void *draw, void *saveCursor, u8 *owner);
     extern void btlSelectionSetOwner(u8 *selection, void *callback);
@@ -2263,7 +2264,7 @@ s32 btlSelectionHandleInput(u8 *selection, s32 workAddress, u8 **nextPanel)
         }
         ((BtlAction *)((BtlPanelWork *)work)->action)->unk_6c = 1;
         ((BtlAction *)panelWork->action)->unk_6e =
-            datCalcDefaultSkillId((u8 *)((BtlAction *)((BtlPanelWork *)work)->action)->unit->datUnit);
+            datCalcDefaultSkillId((struct DatUnit *)((u8 *)((BtlAction *)((BtlPanelWork *)work)->action)->unit->datUnit));
         break;
     case 4:
         if (btlTargetCheckCommandAvailability(panelWork->action, 2) == 0) {
@@ -2714,7 +2715,6 @@ u16 btlSelectionHandleSkillInput(u8 *selection, u8 *panel)
 {
     BtlPanelWork *panelWork = (BtlPanelWork *)panel;
 
-    extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
     extern s32 datCalcUsesWeaponProperties(s32 skillId);
     s32 flags;
     u16 result;
@@ -2726,7 +2726,7 @@ u16 btlSelectionHandleSkillInput(u8 *selection, u8 *panel)
     case 2:
         skillOffset = (s32)((BtlSelection *)selection)->selected * 2;
         skill = ((BtlPanelWork *)(skillOffset + (u32)panel))->skills[0];
-        if (datCalcThresholdTrigger((u8 *)((BtlAction *)panelWork->action)->unit->datUnit,
+        if (datCalcThresholdTrigger((struct DatUnit *)((u8 *)((BtlAction *)panelWork->action)->unit->datUnit),
                           
                           skill) == 0) {
             if ((datCalcUsesWeaponProperties(skill) != 0) &&

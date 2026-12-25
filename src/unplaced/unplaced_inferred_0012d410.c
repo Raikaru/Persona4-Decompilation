@@ -1,8 +1,10 @@
+#include "sdk_sprite_lookup_internal.h"
 
 #include "model_motion_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_party_list_internal.h"
 #include "byte_address_internal.h"
 #include "radar_menu_internal.h"
 #include "primitive_point_buffer.h"
@@ -26,7 +28,6 @@ typedef struct RadarSlotTarget {
     s32 startFrame, endFrame;
 } RadarSlotTarget;
 
-extern u8 *resourceFindByName(char *name);
 extern s32 titleSlotSetMode(u8 *, s32 );
 extern void sdkSpriteFreeNode(void *node);
 extern s32 nLineIsIdle(void);
@@ -39,7 +40,6 @@ extern void kAssertFail(const void *file, s32 line);
 extern s32 datItemCount(s16 itemId);
 extern u8 D_005E76C8[];
 extern void memset(void *, s32 , s32 );
-extern s16 datBuildPartyIdList(void *);
 extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
 extern u8 D_005E5F40[];
 extern u8 D_005E7670[];
@@ -488,7 +488,7 @@ s32 titleStateInit(u8 *menu)
         ((RadarMenu *)(menu + (n * 0x30)))->indicators[0].startFrame.s = 0;
         ((RadarMenu *)(menu + (n * 0x30)))->indicators[0].endFrame.s = 3;
     }
-    ((RadarMenu *)(menu))->partyCount = datBuildPartyIdList(menu + 0x34);
+    ((RadarMenu *)(menu))->partyCount = datBuildPartyIdList((s16 *)(menu + 0x34));
     itemSprites = (u8 *)resourceFindByName((char *)D_005E5830);
     if (itemSprites == NULL) {
         kAssertFail(D_005E76C8, 0x1FA);

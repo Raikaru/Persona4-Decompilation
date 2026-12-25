@@ -1,3 +1,4 @@
+#include "dat_calc_level_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
@@ -30,7 +31,6 @@ typedef u8 bool;
 typedef int (*code)();
 
 
-extern s32 datCalcGetLevel(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetAffinity(u8 *unit, s32 elementIndex);
 extern s32 func_0023df20(s32 input);
@@ -121,7 +121,7 @@ s32 btlCond_ENHP_O(u8 *action, u32 conditionValue) {
 // FUN_001D99A0
 s32 btlCond_MYLV_O(u8 *action, u32 conditionValue)
 {
-    return (u32)(datCalcGetLevel((u8 *)((BtlAction *)action)->unit->datUnit) & 0xFF) >= conditionValue;
+    return (u32)(datCalcGetLevel((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit)) & 0xFF) >= conditionValue;
 }
 /* Compare the living allied side average level against the inclusive lower bound. */
 // FUN_001D99E0

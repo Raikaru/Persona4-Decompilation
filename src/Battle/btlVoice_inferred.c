@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -136,7 +137,6 @@ extern u8 *btlUnitFindInSideById(s32 genus, s32 characterId);
 extern void btlUnitHideModel(u8 *unit);
 extern void datCalcClearAllBuffs(u8 *unit);
 extern u8 D_0062D920[];
-extern void btlActionFinishPresentation(s64 *action);
 extern s32 btlFormationAllocWork(u32 mode);
 extern u8 *btlFormationGetRecord(s32 index);
 extern void btlFormationCopyRecord(int destination, u32 source);
@@ -1784,7 +1784,7 @@ void btlEncounterStartSequence(u8 *action)
         ((BtlBattleState *)battle)->actionEndFlags =
             (u16)(((BtlBattleState *)battle)->actionEndFlags | 0x23);
     }
-    btlActionFinishPresentation((s64 *)sequenceAction);
+    btlActionFinishPresentation((struct BtlAction *)((s64 *)sequenceAction));
     formation = btlFormationAllocWork(0);
     btlFormationCopyRecord((int)formation, (u32)btlFormationGetRecord(0xC));
     {
@@ -2403,7 +2403,7 @@ void btlEncounterResetSlots(u8 *action)
         ((BtlBattleState *)battle)->actionEndFlags =
             (u16)(((BtlBattleState *)battle)->actionEndFlags | 0x23);
     }
-    btlActionFinishPresentation((s64 *)action);
+    btlActionFinishPresentation((struct BtlAction *)((s64 *)action));
     formation = btlFormationAllocWork(0);
     btlFormationCopyRecord((int)formation, (u32)btlFormationGetRecord(0xC));
     {

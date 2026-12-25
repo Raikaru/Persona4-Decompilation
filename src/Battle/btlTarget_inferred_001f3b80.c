@@ -1,3 +1,4 @@
+#include "dat_calc_level_internal.h"
 #include "byte_address_internal.h"
 #include "btl_target_message_internal.h"
 #include "btl_sound_internal.h"
@@ -103,7 +104,6 @@ s32 btlTargetGetMessageRecord(s32 messageId) {
 // FUN_001F3BB0
 s32 btlTargetPickAffinityMessage(s32 context, s32 value, s32 option, s32 extra)
 {
-    extern s32 datCalcGetLevel(u8 *unit);
     extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
     typedef struct ResistanceScanNode {
         u8 reserved000[0xA4];
@@ -139,7 +139,7 @@ s32 btlTargetPickAffinityMessage(s32 context, s32 value, s32 option, s32 extra)
     hasSkill = datPersonaFindSkillSlot((u8 *)datPersonaGetRecord(actorId & 0xFFFF), 0x10D) != -1;
 
     averageLevel = func_001ef4d0(2, 0x80000) & 0xFFFF;
-    referenceLevel = datCalcGetLevel(((u8 *)(((BtlUnit *)(((u8 *)(((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit))))->datUnit))) & 0xFF;
+    referenceLevel = datCalcGetLevel((struct DatUnit *)(((u8 *)(((BtlUnit *)(((u8 *)(((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit))))->datUnit)))) & 0xFF;
     levelAdvantage = (averageLevel - referenceLevel) >= 4;
 
     firstNode = ((ResistanceScanNode *)(((BtlBattleState *)(iGpffffb3ac))->unitLists[2]));

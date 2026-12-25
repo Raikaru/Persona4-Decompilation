@@ -1,3 +1,4 @@
+#include "dat_calc_enemy_flag_internal.h"
 #include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "list_item_internal.h"
@@ -398,7 +399,6 @@ outer_check:
 void btlCameraUpdateUnitInRangeFlags(void)
 {
     extern void btlUnitSetFlags();
-    extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
 
     u8 *current;
     s32 counter;
@@ -417,7 +417,7 @@ outer_body:
     goto inner_check;
 inner_body:
     ability = (s32)((BtlUnit *)current)->datUnit;
-    if ((ability != 0 && datCalcEnemyHasExtendedFlag((u8 *)ability) != 0) ||
+    if ((ability != 0 && datCalcEnemyHasExtendedFlag((struct DatUnit *)((u8 *)ability)) != 0) ||
         (((BtlUnit *)current)->flags3 & 8) != 0) {
         btlUnitGetSphereWorldCenter((struct BtlUnit *)(current), (struct RwV3d *)(values));
         delta[0] = ((RwMatrixTag *)base)->pos.x - values[0];

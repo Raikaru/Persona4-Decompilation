@@ -1,3 +1,7 @@
+#include "btl_unit_rotation_internal.h"
+#include "btl_unit_position_internal.h"
+#include "mdl_draw_submit_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_effect_internal.h"
@@ -28,15 +32,13 @@ extern u8 D_00625230[];
 static u8 *D_0072449C;
 
 extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
-extern void btlUnitSetPos(void *unit, void *pos);
-extern void btlUnitSetRot(void *unit, void *rot);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern void mdlAdvanceModelFromFlags(void *model);
-extern s32 mdlCopyIndexedMatrix(void *model, s32 index, void *destination);
+
 extern void RwMatrixScale(void *input, f32 *value, s32 options);
 extern void RwMatrixMultiply(void *input, void *value, void *options);
 extern void RtQuatConvertFromMatrix(void *input, void *value);
@@ -1382,8 +1384,8 @@ void btlEplApplyScaleEffect(u8 *effect) {
                         (btlEplUnitIsSelected(node, &param->select) != 0) &&
                         (datCalcIsDead(node->datUnit, 0) == 0)) {
                         btlUnitGetAnchorPose(node, anchorPosition, rotation, NULL);
-                        btlUnitSetPos(node, anchorPosition);
-                        btlUnitSetRot(node, rotation);
+                        btlUnitSetPos((struct BtlUnit *)(node), (const struct RwV3d *)(anchorPosition));
+                        btlUnitSetRot((struct BtlUnit *)(node), (const struct RtQuat *)(rotation));
                         btlUnitUpdateStatusMotion((u8 *)node, 0);
                         btlUnitSetMotion((u8 *)node, node->motion, 0, node->rate, (u16)node->option);
                     }
@@ -1412,7 +1414,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
                     while (node != NULL) {
                         if ((btlEplUnitIsSelected(node, &param->select) != 0) &&
                             (node->datUnit == 0 || datCalcIsDead(node->datUnit, 0) == 0)) {
-                            btlUnitSetPos(node, modelPosition);
+                            btlUnitSetPos((struct BtlUnit *)(node), (const struct RwV3d *)(modelPosition));
                             inv = 1.0f / scale;
                             scaleVector[2] = inv;
                             scaleVector[1] = inv;
@@ -1421,7 +1423,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
                             RwMatrixMultiply(unitMatrix, basisMatrix, inverseScaleMatrix);
                             RtQuatConvertFromMatrix(rotation, unitMatrix);
                             btlTargetNormalizeVector(rotation, rotation);
-                            btlUnitSetRot(node, rotation);
+                            btlUnitSetRot((struct BtlUnit *)(node), (const struct RtQuat *)(rotation));
                         }
                         node = node->next;
                     }

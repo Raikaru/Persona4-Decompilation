@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **488 C files and 106 headers** relative to unchanged
+The review stack changes **512 C files and 134 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -357,13 +357,57 @@ retail compiler rejected them.
 
 The combined local transitive check matched all 3,389 first-party
 functions across 183 affected default-compiler units, with no errors.
+The initial whole-image trial exposed a newly unresolved direct camera
+callee whose normalized instruction bytes matched. The repaired source
+restores the original explicit guest-word cast and actual camera symbol.
+The scoped relocation comparison checks that no new unknown global
+relocation symbol was introduced. All 33,855 direct target relocations
+resolve to the correct retail addresses; byte matching alone is not
+sufficient.
 The same 707-unit comparative prototype check now has 948 conflicting
 owner names and 1,760 disagreeing sites (866 fewer than 2,626, or 33.0%).
 No new owner or increased disagreement count was introduced. Hard
 direct return-reader leads remain two, with the same caveats; raw
 offset/dereference findings decreased while some typed guest-transport
 casts increased. This is a meaningful source cleanup, not yet the
-curated P3FES quality baseline. Its protected whole-image CI is required.
+curated P3FES quality baseline. The [repaired 488-C-file and 106-header
+checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/a053643028317ac2c9b601c6c3a86502a03a632c)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51730764572)
+with both retail hashes, all 8,104 C placements and all 6,860 exact
+first-party matches, and an unchanged literal eligible list.
+
+### Residual canonical interface pass
+
+A further source-only pass aligns actual sprite resource lookup,
+scene resource return views, filer request/complete APIs and the
+kind-seven schema pointer, date/time getters, result-discarding
+declarations and the actual void sequence-create owner. It also
+aligns remaining battle health/status/movement queries, model
+lifetime and matrix/render submission, and owner-backed UI list,
+radar, party-ID, font and Persona-record interfaces. The original
+retail guest-word/pointer representations and old narrow promotions
+are made explicit where required. Heterogeneous predicate
+callbacks, unprototyped cases and rejected narrow-width variants
+are not rewritten by broad casts.
+
+The merged changes (181 C files and 29 headers relative to the
+prior layout checkpoint) locally match all 3,786 first-party
+functions across 184 impacted default-compiler units. The corrected
+layout-control and candidate relocation reports are identical across
+this entire scope, including all 36,259 direct target relocations,
+with zero unknown or incorrectly resolved targets. All local
+source-quality checks and 941 tests pass; no errors. The same
+preprocessed comparison has 884 owner names with disagreements and
+1,496 disagreeing declaration sites, down from 1,083/2,626 at
+December 22 (1,130 fewer sites, or 43.0%). No new mismatched
+owner or increased disagreement count was introduced. The exact
+protected whole-image build remains required for this candidate.
+
+The remaining task/camera, narrow-ID/return, primitive payload,
+resource, script and heterogeneous callback leads require further
+owner/caller or target proof. Measured rejected spellings remain
+distinct from unreviewed leads. This is not a claim of complete
+P3FES source-quality parity.
 
 ## What runs automatically
 

@@ -1,3 +1,4 @@
+#include "dat_calc_level_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
@@ -27,7 +28,6 @@ extern u8* DAT_007644E8;    /* level-difference float table (0x18 offset) */
 extern u8* DAT_007644F0;    /* parameter table (s16 entries) */
 extern u8* DAT_007644F4;    /* parameter table (s16 entries) */
 
-s32 datCalcGetLevel(u16* unit);
 s32 datCalcGetHp(u16* unit);
 s32 datCalcMaxHp(u16* unit);
 s32 datCalcGetBattleStat(u16* unit, u32 statIndex);
@@ -75,11 +75,11 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
     switch (term) {
     case 1:
         K_ASSERT(D_00881460[0] != 0, 0xA5);
-        result = (f32)(u32)datCalcGetLevel(D_00881460[0]);
+        result = (f32)(u32)datCalcGetLevel((struct DatUnit *)(D_00881460[0]));
         break;
     case 2:
         K_ASSERT(D_00881464[0] != 0, 0xA9);
-        result = (f32)(u32)datCalcGetLevel(D_00881464[0]);
+        result = (f32)(u32)datCalcGetLevel((struct DatUnit *)(D_00881464[0]));
         break;
     case 3:
         K_ASSERT(D_00881460[0] != 0, 0xAD);
@@ -203,8 +203,8 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
     case 23:
         K_ASSERT(D_00881460[0] != 0, 0x139);
         K_ASSERT(D_00881464[0] != 0, 0x13A);
-        sourceLevel = (s16)(datCalcGetLevel(D_00881460[0]) & 0xFF);
-        targetLevel = (s16)(datCalcGetLevel(D_00881464[0]) & 0xFF);
+        sourceLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881460[0])) & 0xFF);
+        targetLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881464[0])) & 0xFF);
         diff = (s16)(sourceLevel - targetLevel);
         if (diff < -0x1F) {
             diff = -0x1F;
@@ -220,8 +220,8 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
     case 24:
         K_ASSERT(D_00881460[0] != 0, 0x160);
         K_ASSERT(D_00881464[0] != 0, 0x161);
-        sourceLevel = (s16)(datCalcGetLevel(D_00881460[0]) & 0xFF);
-        targetLevel = (s16)(datCalcGetLevel(D_00881464[0]) & 0xFF);
+        sourceLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881460[0])) & 0xFF);
+        targetLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881464[0])) & 0xFF);
         if (targetLevel < sourceLevel) {
             step = (s16)((sourceLevel - targetLevel) - 1);
         } else {
@@ -276,8 +276,8 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
     case 33:
         K_ASSERT(D_00881460[0] != 0, 0x199);
         K_ASSERT(D_00881464[0] != 0, 0x19A);
-        sourceLevel = (s16)(datCalcGetLevel(D_00881460[0]) & 0xFF);
-        targetLevel = (s16)(datCalcGetLevel(D_00881464[0]) & 0xFF);
+        sourceLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881460[0])) & 0xFF);
+        targetLevel = (s16)(datCalcGetLevel((struct DatUnit *)(D_00881464[0])) & 0xFF);
         diff = (s16)(sourceLevel - targetLevel);
         if (diff < -0x1F) {
             diff = -0x1F;

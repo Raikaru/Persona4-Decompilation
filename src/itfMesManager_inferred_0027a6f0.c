@@ -67,7 +67,7 @@ void itfMesWindowStepState(u8 *window)
     extern s32 itfMesWindowSendChoiceOpeningStep(s32 handle);
     extern s32 itfMesWindowSendChoiceActiveStep(s32 handle);
     extern s32 itfMesWindowSendChoiceClosingStep(s32 handle);
-    extern void frFontRunCommand(s32 stream, s32 mode, s32 command);
+    extern s8 frFontRunCommand(s32 stream, s32 mode, s32 command);
     s32 value;
     u8 *node;
 

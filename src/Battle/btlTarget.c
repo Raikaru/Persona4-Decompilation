@@ -1,3 +1,5 @@
+#include "dat_calc_low_hp_internal.h"
+#include "dat_calc_level_internal.h"
 #include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -137,20 +139,18 @@ void memcpy(void* dst, const void* src, u32 size);
 void btlTargetPacketReleasePending(void* arg);
 s32 btlTargetApplyHpSpChange(u8* work);
 extern u8* iGpffffb3ac;
-extern void datAddMoney(s32 delta);
+extern s32 datAddMoney(s32 delta);
 extern void datEntryDrawGatedByFlag39(s32, s32, s32, s32);
 extern void btlSoundClearStatusCounters(void* action, s32 previousStatuses);
 extern void btlActionRunTargetCallback(void* action, s32 effect, s32, s32, s32);
 extern void btlPanelStartRingEffect(void* unit);
 extern void btlPanelStartPulseEffect(void* unit);
-extern s32 datCalcGetLevel(void* unit);
 extern void datCalcSetHp(void* unit, s32 hp);
 extern void datCalcAddHp(void* unit, s32 hpDelta);
 extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
 extern void datCalcApplyBuffMask(void* unit, s32 mask, s32 delta);
-extern s32 datCalcIsLowHp(void* unit);
 extern s32 datCalcIsGuarding(void* unitFlags);
 extern void datCalcSetStatusBlocked(void* unitFlags);
 extern void datCalcClearStatusBlocked(void* unitFlags);
@@ -753,7 +753,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
     unit = (u8*)(((BtlAction *)action)->unit);
     targetUnit = (BtlUnit *)unit;
     wasDead = datCalcIsDead((struct DatUnit *)((u8 *)targetUnit->datUnit), 0);
-    wasLowHp = datCalcIsLowHp((u8 *)targetUnit->datUnit);
+    wasLowHp = datCalcIsLowHp((struct DatUnit *)((u8 *)targetUnit->datUnit));
     wasStatusOne = datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 1);
     wasStatusHigh = datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000);
     if (packetWork->targetFlags & BTL_HIT_RESULT_CRITICAL) {
@@ -806,7 +806,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
                 killBattle = iGpffffb3ac;
                 ((BtlBattleState *)killBattle)->unkC5C = ((BtlBattleState *)killBattle)->unkC5C + 1;
             }
-            level = datCalcGetLevel((u8 *)targetUnit->datUnit) & 0xff;
+            level = datCalcGetLevel((struct DatUnit *)((u8 *)targetUnit->datUnit)) & 0xff;
             levelBattle = iGpffffb3ac;
             ((BtlBattleState *)levelBattle)->unkCE4 = ((BtlBattleState *)levelBattle)->unkCE4 + level;
             maxLevel = &((BtlBattleState *)iGpffffb3ac)->maximumDefeatedLevel;
@@ -840,7 +840,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
                 btlActionRunTargetCallback(action, 0x1c, 0, 0, 0);
             }
         }
-    } else if ((datCalcIsLowHp((u8 *)targetUnit->datUnit) != 0) && (wasLowHp == 0)) {
+    } else if ((datCalcIsLowHp((struct DatUnit *)((u8 *)targetUnit->datUnit)) != 0) && (wasLowHp == 0)) {
         btlActionRunTargetCallback(action, 0x1b, 0, 0, 0);
     } else {
         targetGenus = targetAction->unit->genus;

@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"
@@ -20,7 +21,6 @@ typedef struct FldTestLauncherWork {
     s32 model;
 } FldTestLauncherWork;
 
-extern void mdlDestroyModelObject(s32 model);
 extern void (*jtbl_008873EC[])(void *);
 void K_Test_Create(s32 parentTask);
 /* Unit settings shared by the test launcher routines. */
@@ -68,7 +68,7 @@ void K_Test_LauncherDestroy(u8 *task)
     s32 model;
     model = ((FldTestLauncherWork *)((KwlnTask *)task)->work)->model;
     if (model != 0) {
-        mdlDestroyModelObject(model);
+        mdlDestroyModelObject((u8 *)(model));
     }
     jtbl_008873EC[0]((void *)taskRecord->work);
 }

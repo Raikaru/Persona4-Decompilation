@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "kwln_task_internal.h"
@@ -27,8 +28,6 @@ extern void func_003ef3a0(void *handle);
 extern s32 func_003ef6d0(void);
 extern void *func_003ef650(s32 owner, const void *name);
 extern void func_00440b68(const void *file, const void *message, s32 line);
-extern s32 filerEnqueueRequest(s32, const void *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern void filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 extern s32 iGpffffa030;
 
 /* Load four texture archives, wait for their consumer tasks, then release the archive handles. */
@@ -90,17 +89,17 @@ s32 K_ReadTexUpdate(u8 *task)
         if (H_Cdvd_IsFileLoaded((struct HCdvd *)(state->handles[3])) == 0) {
             return 0;
         }
-        state->tasks[0] = filerEnqueueRequest(0, D_005F6040, 0, 0, 0, 0, 0, 0, 0, 0);
-        state->tasks[1] = filerEnqueueRequest(0, D_005F6060, 0, 0, 0, 0, 0, 0, 0, 0);
-        state->tasks[2] = filerEnqueueRequest(0, D_005F6080, 0, 0, 0, 0, 0, 0, 0, 0);
-        state->tasks[3] = filerEnqueueRequest(0, D_005F60A0, 0, 0, 0, 0, 0, 0, 0, 0);
+        state->tasks[0] = (s32)filerEnqueueRequest(0, (const char *)(D_005F6040), 0, 0, 0, 0, 0, 0, 0, 0);
+        state->tasks[1] = (s32)filerEnqueueRequest(0, (const char *)(D_005F6060), 0, 0, 0, 0, 0, 0, 0, 0);
+        state->tasks[2] = (s32)filerEnqueueRequest(0, (const char *)(D_005F6080), 0, 0, 0, 0, 0, 0, 0, 0);
+        state->tasks[3] = (s32)filerEnqueueRequest(0, (const char *)(D_005F60A0), 0, 0, 0, 0, 0, 0, 0, 0);
         state->state += 1;
         /* fall through */
     case 2:
         for (i = 0; i < 4; i++) {
             slot = &state->tasks[i];
             if (*slot != 0) {
-                filerTakeCompletedRequest(*slot, &result, 0);
+                filerTakeCompletedRequest((u8 *)(*slot), &result, 0);
                 if (result != 0) {
                     *slot = 0;
                     continue;

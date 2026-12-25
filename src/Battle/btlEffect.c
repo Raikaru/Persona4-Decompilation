@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -21,9 +22,7 @@ extern void scrSetReturnInt(s32 retVal);
 
 
 extern void mdlEffectDestroyWithNodes(u32 effect);
-extern void mdlDestroyModelObject(u32 model);
 
-/* Work payloads written by the sprite/counter packet constructors below. */
 typedef struct BtlSpriteFrameWork {
     u32 sprite;
     u16 frame;
@@ -88,7 +87,7 @@ void btlEffectResetEntry(u16 *node)
     *(u32 *)&nodeState->effect = 0;
   }
   if (*(int *)&((BtlEffectNode *)(node))->model != 0) {
-    mdlDestroyModelObject(*(int *)&((BtlEffectNode *)(node))->model);
+    mdlDestroyModelObject((u8 *)(*(int *)&((BtlEffectNode *)(node))->model));
     *(u32 *)&nodeState->model = 0;
   }
   ((BtlEffectNode *)(node))->color = 0xffffffff;
@@ -124,7 +123,7 @@ u16 *btlEffectAllocEntry(int pool)
         *(u32 *)&entryState->effect = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->model != 0) {
-        mdlDestroyModelObject(*(int *)&((BtlEffectNode *)(entry))->model);
+        mdlDestroyModelObject((u8 *)(*(int *)&((BtlEffectNode *)(entry))->model));
         *(u32 *)&entryState->model = 0;
       }
       ((BtlEffectNode *)(entry))->color = 0xffffffff;
@@ -162,7 +161,7 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
         *(u32 *)&entryState->effect = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->model != 0) {
-        mdlDestroyModelObject(*(int *)&((BtlEffectNode *)(entry))->model);
+        mdlDestroyModelObject((u8 *)(*(int *)&((BtlEffectNode *)(entry))->model));
         *(u32 *)&entryState->model = 0;
       }
       ((BtlEffectNode *)(entry))->color = 0xffffffff;

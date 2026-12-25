@@ -1,3 +1,4 @@
+#include "mdl_draw_submit_api.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "h_cdvd_internal.h"
@@ -104,7 +105,7 @@ void mtMiscCollectType1Records(u8 *eventWork)
 s32 mtMiscAttachSlotModel(u8 *eventWork, u8 *model, s32 slotIndex, s32 entryIndex, s32 matrixIndex)
 {
     extern void mdlDetachSlotModel(u8 *model, s32 slotIndex);
-    extern s32 mdlCopyIndexedMatrix(u8 *model, s32 index, u8 *destination);
+
     extern void *mdlFindModelObject(u32 type, u16 id, u32 flags);
     extern void mdlAttachSlotModelFromPair(void *eventWork, u16 model, u32 slotIndex, u16 entryIndex, s32 matrixIndex, s32, u32);
     extern void mdlAttachSlotModelFindOrCreate(void *model, u16 slotIndex, u32 type, u16 id, u32 flags);

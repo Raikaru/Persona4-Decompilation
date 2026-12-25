@@ -1,3 +1,5 @@
+#include "sdk_filer_request_api.h"
+#include "model_matrix_color_api.h"
 #include "field_object_internal.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -78,8 +80,6 @@ extern void func_00440b68();
 extern s32 sdkSpriteRequestLoad(const u8 *name);
 extern void sdkSpriteFreeNode(void *node);
 
-extern s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
-extern s32 filerTakeCompletedRequest(s32, s32 *, s32);
 extern s32 smapLoadStep(u8 *task);
 extern s32 smapUpdateOverlay(u8 *task);
 extern void smapDestroyOverlay(u8 *task);
@@ -246,12 +246,12 @@ s32 smapLoadStep(u8 *task) {
         break;
     case 3:
         if (H_Cdvd_IsFileLoaded(((SMapLoadWork *)work)->directory.pointer) != 0) {
-            ((SMapLoadWork *)work)->file = filerEnqueueRequest(0, D_0063EFB0, 0, 0, 0, 0, 0, 0, 0, 0);
+            ((SMapLoadWork *)work)->file = (s32)filerEnqueueRequest(0, D_0063EFB0, 0, 0, 0, 0, 0, 0, 0, 0);
             load->phase += 1;
         }
         break;
     case 4:
-        D_00764648 = filerTakeCompletedRequest(((SMapLoadWork *)work)->file, &loaded, 0);
+        D_00764648 = (s32)filerTakeCompletedRequest((u8 *)(((SMapLoadWork *)work)->file), &loaded, 0);
         if (loaded != 0) {
             load->file = 0;
             H_Cdvd_Destroy(((SMapLoadWork *)work)->directory.pointer);
@@ -1056,7 +1056,7 @@ u8 *smapCreateSymbols(u8 *parent)
     extern s32 mapSymbolPointCreate(s32, s32, YVec3f *);
     extern s32 mapSymbolTargetCreate(s32, YVec2f, s32);
     extern s32 fclSpriteCreateDrawTask(s32, s16, s32);
-    extern void *mdlGetMatrix(void *);
+
     extern u8 *MT_Scene_GetResListHead(s32);
     u8 *task;
     u8 *work;

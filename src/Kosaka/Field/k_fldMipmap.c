@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
@@ -36,9 +37,7 @@ extern void *func_003ef6d0(void);
 extern void *func_003ef650(void *dictionary, const void *name);
 extern void func_003ef3a0(void *texture);
 extern void func_00440b68(void *context, const void *file, s32 line);
-extern s32 filerEnqueueRequest(s32, const void *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *func_003ec590(s32 width, s32 height, s32 depth, s32 flags);
-extern s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 extern void func_003ec6a0(void *raster, s32 mipLevel, s32 mode);
 extern void func_003ec180(void *raster, void *image);
 extern void func_003ec2a0(void *raster);
@@ -85,15 +84,15 @@ s32 FldMipmapLoadUpdate(u8 *task)
             H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[3])) != 0 &&
             H_Cdvd_IsFileLoaded((struct HCdvd *)(work->directories[4])) != 0) {
             work->requests[0] =
-                (u8 *)filerEnqueueRequest(0xA, D_005F5380, 0, 0, 0, 0, 0, 0, 0, 0);
+                (u8 *)filerEnqueueRequest(0xA, (const char *)(D_005F5380), 0, 0, 0, 0, 0, 0, 0, 0);
             work->requests[1] =
-                (u8 *)filerEnqueueRequest(0xA, D_005F53A0, 0, 0, 0, 0, 0, 0, 0, 0);
+                (u8 *)filerEnqueueRequest(0xA, (const char *)(D_005F53A0), 0, 0, 0, 0, 0, 0, 0, 0);
             work->requests[2] =
-                (u8 *)filerEnqueueRequest(0xA, D_005F53C0, 0, 0, 0, 0, 0, 0, 0, 0);
+                (u8 *)filerEnqueueRequest(0xA, (const char *)(D_005F53C0), 0, 0, 0, 0, 0, 0, 0, 0);
             work->requests[3] =
-                (u8 *)filerEnqueueRequest(0xA, D_005F53E0, 0, 0, 0, 0, 0, 0, 0, 0);
+                (u8 *)filerEnqueueRequest(0xA, (const char *)(D_005F53E0), 0, 0, 0, 0, 0, 0, 0, 0);
             work->requests[4] =
-                (u8 *)filerEnqueueRequest(0xA, D_005F5400, 0, 0, 0, 0, 0, 0, 0, 0);
+                (u8 *)filerEnqueueRequest(0xA, (const char *)(D_005F5400), 0, 0, 0, 0, 0, 0, 0, 0);
             work->state += 1;
         }
         break;
@@ -106,7 +105,7 @@ s32 FldMipmapLoadUpdate(u8 *task)
             request = entry + 0x34;
             if (*(u8 **)request != NULL) {
                 ((FldMipmapLoadWork *)entry)->images[0] =
-                    (u8 *)filerTakeCompletedRequest((s32)*(u8 **)request, &out, 0);
+                    (u8 *)filerTakeCompletedRequest(*(u8 **)request, &out, 0);
                 if (out != 0) {
                     *(u8 **)request = NULL;
                 } else {

@@ -2,6 +2,7 @@
 #include "fcl_bank_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "fr_font_copy_internal.h"
 #include "fr_font_objects.h"
 #include "message_frame_internal.h"
 #include "message_handle.h"
@@ -36,7 +37,6 @@ extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 sprintf(void *value, const void *index, s32 count);
 extern u8 iGpffffa738;
 extern s32 calGetWeekOfYear(s32 dateIndex);
-extern void frFontExCopyString(void *src, void *dst, s32 maxlen);
 extern s8 D_0063BAB0[];
 extern s32 cmmCommunityGetCurrentId(void);
 
@@ -419,7 +419,7 @@ s32 itfMesSetSlotNameText(s32 unusedCommand, u8 *context) {
         return 0;
     }
     frFontUpdateTextWork(context);
-    frFontExCopyString(cmmSlotNameRecord(communityId & 0xFFFF), nameBuffer, 0x20);
+    frFontExCopyString((char *)cmmSlotNameRecord(communityId & 0xFFFF), (char *)nameBuffer, 0x20);
     frFontLayoutText(nameBuffer, context);
     return 0;
 }
@@ -488,8 +488,8 @@ s32 itfMesSetWeekdayText(s32 unusedCommand, u8 *context)
     } while (count > 0);
     if (frFontGetMode() != 0)
         return 0;
-    frFontExCopyString(work.weekdayTable + calGetWeekOfYear((s16)datGetDateIndex()) * 8,
-                  work.textBuffer, 0x20);
+    frFontExCopyString((char *)(work.weekdayTable + calGetWeekOfYear((s16)datGetDateIndex()) * 8),
+                  (char *)work.textBuffer, 0x20);
     frFontUpdateTextWork(context);
     frFontLayoutText(work.textBuffer, context);
     return 0;
@@ -527,7 +527,7 @@ s32 itfMesSetCommunityNameText(s32 unusedCommand, u8 *context) {
     } else {
         secondDecodedHigh = cmmNameRecord((u16)communityId);
     }
-    frFontExCopyString(secondDecodedHigh, nameBuffer, 0x40);
+    frFontExCopyString((char *)secondDecodedHigh, (char *)nameBuffer, 0x40);
     frFontUpdateTextWork(context);
     frFontLayoutText(nameBuffer, context);
     return 0;

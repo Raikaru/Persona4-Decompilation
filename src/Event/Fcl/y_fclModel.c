@@ -1,3 +1,5 @@
+#include "mdl_draw_submit_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "k_view_fov_api.h"
 #include "sdk_ot_append_api.h"
@@ -32,7 +34,7 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern s32 debugModelDrawClearScratch(u8 *unusedTask);
 extern void debugModelDrawDestroy(u8 *task);
 extern void fclModelBeginDraw(u8 *task, u8 *context);
-extern void mdlDestroyModelObject(u8 *model);
+
 extern void datFreeBlock(u8 *block);
 extern s32 mdlPrepareModel(u8 *model);
 extern void *kwlnGetCamera(void);
@@ -53,7 +55,7 @@ extern s32 evtGetEventFrame(void);
 extern u8 *PrimAllocQueueNode(void);
 
 extern s16 fclAddClamped(s32, s32, s32, s32, s32);
-extern void mdlQueueModelForDraw(void *, u8 *);
+
 extern void mdlSetAttachedOwner(u8 *, void *);
 extern void kwlnTaskDestroyWithHierarchy(u8 *);
 extern u8 D_00793E80[];

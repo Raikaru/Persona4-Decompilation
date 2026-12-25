@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "dat_calc_skill_element_internal.h"
 #include "sdk_ot_append_api.h"
 #include "btl_runtime_hooks_internal.h"
@@ -58,7 +59,7 @@ extern void btlUiTaskDestroy(u8 *unusedTask);
 extern void btlUiInitComponents(s32 task, u8 *work);
 extern s32 btlPacketBuildHitFlags(u8 *work);
 extern void itfMesWindowReleaseIfActive(s32 handle);
-extern void sdkSpriteRelease(void *node);
+
 extern void EffBattleSetHandlerTable(void *handlers, void *context);
 extern u8 D_00625240[];
 extern f32 fGpffff8184;

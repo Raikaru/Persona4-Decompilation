@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"
@@ -326,7 +327,7 @@ void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f
 #pragma pop
 /* Draw a flat four-corner rectangle, optionally saving the six immediate-mode render states. */
 // FUN_0045D6E0
-void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState)
+void PrimDrawFlatRectangle(void *colorData, const void *rectangleData, f32 depth, s32 preserveState)
 {
     struct {
         P4PrimitiveRenderStateValue saved[6];
@@ -338,7 +339,7 @@ void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 pre
     u32 j;
     P4PrimitiveRenderState *p;
 
-    work.pos = *(Code45Float4 *)rectangleData;
+    work.pos = *(const Code45Float4 *)rectangleData;
     if (preserveState != 0) {
         for (i = 0; i < 6; i++) {
             p = &D_00712490[i];

@@ -1,3 +1,8 @@
+#include "sdk_filer_request_api.h"
+#include "mdl_draw_submit_api.h"
+#include "model_prepare_internal.h"
+#include "prim_flat_rectangle_api.h"
+#include "model_lifetime_layer_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "sdk_snd_transition_internal.h"
@@ -9,6 +14,7 @@ typedef signed __int128 s128;
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -21,15 +27,14 @@ typedef signed __int128 s128;
 
 /* Unit setting shared by the title-scene callbacks and model renderers. */
 #pragma opt_propagation on
-extern void PrimDrawFlatRectangle(void *, void *, f32 , s32 );
-extern s32 mdlCopyIndexedMatrix(void *, s32 , void *);
+
 extern void mdlApplyModelMatrix(void *, void *, s32 );
 extern void titleVisualDrawTintedModel(void *, void *);
 extern void titleVisualSubmitRect(f32 x, f32 y, f32 depth, u8 *color, f32 width, f32 height, s32 flags, void *queue);
 extern void mdlAdvanceModelFromFlags(void *);
 extern void (*jtbl_008873EC[])(void *);
 extern s32 iGpffffb1e8;
-extern s32 datGetTimeSlot(void);
+
 extern void sdkListStateConfigure(void *, s32 , s32 , s32 , s32 );
 extern void sdkListStateSetSecondaryMasks(void *, s32 , s32 , s32 , s32 );
 extern s32 sdkListStateHandleInput(void *);
@@ -37,7 +42,6 @@ extern s32 sdkListStateGetCursor(void *);
 extern u16 D_008C024E[];
 extern void sprintf(void *, const char *, ...);
 extern void *mdlCreateModelObjectFromMemory(u32 , u16 , void *, u32 , u32 );
-extern s32 mdlPrepareModel(void *);
 extern u8 D_005E5560[];
 extern u8 D_005E5570[];
 
@@ -71,7 +75,6 @@ extern void kwlnTaskDestroyWithHierarchy();
 extern void func_003ef3a0(void *);
 extern s32 chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern s32 filerTakeCompletedRequest(s32 , s32 *, s32 );
 extern void kAssertFail(const void *file, s32 line);
 extern u8 D_005E5548[];
 extern u8 D_005E5720[];
@@ -79,7 +82,6 @@ extern s32 titleTaskUpdate(u8 *);
 extern void titleLoaderTeardown(u8 *unusedTask);
 extern void sdkSpritePackDestroy(s32 );
 
-extern void mdlDestroyModelObject(s32 );
 #pragma optimization_level 2
 /* Choose a title scene variant using weighted random branches and the global progression value. */
 // FUN_00124350
@@ -187,7 +189,7 @@ loop_18:
         ready = 0;
     }
     if ((*modelSlot != NULL) &&
-        (mdlPrepareModel(*modelSlot) == 0)) {
+        (mdlPrepareModel((u8 *)*modelSlot) == 0)) {
         ready = 0;
         goto done;
     }
@@ -261,7 +263,7 @@ void taskPrepareSlotModel(s32 modelIndex, u32 packedColor, s32 flags, u32 *conte
     } else {
         baseCursor = (u8 *)(s32)byteAddressAdd(modelIndex * 4, (u8 *)((s32)context));
         baseModel = baseCursor + 0x44;
-        if (mdlPrepareModel(*(u8 **)baseModel) != 0) {
+        if (mdlPrepareModel((u8 *)*(u8 **)baseModel) != 0) {
             baseModel = *(u8 **)baseModel;
         } else {
             baseModel = NULL;
@@ -273,7 +275,7 @@ void taskPrepareSlotModel(s32 modelIndex, u32 packedColor, s32 flags, u32 *conte
         } else {
             attachedCursor = (u8 *)(s32)byteAddressAdd(modelIndex * 4, (u8 *)((s32)context));
             attachedModel = attachedCursor + 0x64;
-            if (mdlPrepareModel(*(u8 **)attachedModel) != 0) {
+            if (mdlPrepareModel((u8 *)*(u8 **)attachedModel) != 0) {
                 attachedModel = *(u8 **)attachedModel;
             } else {
                 attachedModel = NULL;
@@ -378,7 +380,7 @@ void titleTransformSlotModel(s32 modelIndex,
     } else {
         modelCursor = (u8 *)(s32)byteAddressAdd(modelIndex * 4, (u8 *)((s32)context));
         model = modelCursor + 0x44;
-        if (mdlPrepareModel(*(u8 **)model) != 0) {
+        if (mdlPrepareModel((u8 *)*(u8 **)model) != 0) {
             model = *(u8 **)model;
         } else {
             model = NULL;
@@ -893,7 +895,7 @@ void titleLoaderTeardown(u8 *unusedTask)
         break;
     case 3:
         if ((s64)(s16)(s64)datGetDateIndex() == 9 &&
-            (datGetTimeSlot() & 0xFF) == 5) {
+            ((s32)datGetTimeSlot() & 0xFF) == 5) {
             break;
         }
         goto error;
@@ -907,7 +909,7 @@ error:
 loop_10_body:
     model = (s32)((TitleScene *)context)->models[modelIndex];
     if (model != 0) {
-        mdlDestroyModelObject(model);
+        mdlDestroyModelObject((u8 *)(model));
     }
     modelIndex += 1;
 loop_10_test:
@@ -968,7 +970,7 @@ s32 titleFileLoadStep(u8 *unusedTask)
     case 1:
         ((TitleFileWork *)(work))->state = 2;
     case 2:
-        ((TitleFileWork *)(work))->resource = filerTakeCompletedRequest(((TitleFileWork *)(work))->request, &complete, 0);
+        ((TitleFileWork *)(work))->resource = (s32)filerTakeCompletedRequest((u8 *)(((TitleFileWork *)(work))->request), &complete, 0);
         if (complete != 0) {
             ((TitleFileWork *)(work))->state = 3;
             fileWork->request = 0;

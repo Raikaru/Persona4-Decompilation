@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
 
@@ -55,7 +56,7 @@ extern u8 D_005F5330[];
 extern s32 kwlnGetCamera(void);
 extern f32 fGpffff8218;
 extern s16 mdlGetLayerAnimation(s32 model, s32 layer);
-extern u8 *mdlGetMatrix(u32 model);
+
 extern f32 RwV3dNormalize(RainVector *dst, const RainVector *src);
 extern u8 *K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
 extern f32 D_005F2190[];
@@ -535,22 +536,16 @@ void FldNpcControlFacePlayer(u8 *task)
 
     work = ((KwlnTask *)task)->work;
     controlWork = (FldNpcControlWork *)work;
-    matrix = mdlGetMatrix((u32)((ResrcRecord *)(u8 *)((FldNpcControlWork *)work)->actor)->modelHandle164Value);
+    matrix = (u8 *)mdlGetMatrix((void *)((u32)((ResrcRecord *)(u8 *)((FldNpcControlWork *)work)->actor)->modelHandle164Value));
     originalHeading = (f32 *)(work + 0x30);
     *(struct Vec3 *)originalHeading = *(struct Vec3 *)&((SceneLightMatrix *)matrix)->at;
     RwV3dNormalize((RainVector *)originalHeading, (const RainVector *)originalHeading);
-    actorX = ((SceneLightMatrix *)mdlGetMatrix(
-        (u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value))->pos.x;
-    ((FldNpcControlWork *)work)->headingX = ((SceneLightMatrix *)mdlGetMatrix(
-        D_007EFA00[0]))->pos.x - actorX;
-    actorY = ((SceneLightMatrix *)mdlGetMatrix(
-        (u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value))->pos.y;
-    ((FldNpcControlWork *)work)->headingY = ((SceneLightMatrix *)mdlGetMatrix(
-        D_007EFA00[0]))->pos.y - actorY;
-    actorZ = ((SceneLightMatrix *)mdlGetMatrix(
-        (u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value))->pos.z;
-    ((FldNpcControlWork *)work)->headingZ = ((SceneLightMatrix *)mdlGetMatrix(
-        D_007EFA00[0]))->pos.z - actorZ;
+    actorX = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)((u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value)))->pos.x;
+    ((FldNpcControlWork *)work)->headingX = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.x - actorX;
+    actorY = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)((u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value)))->pos.y;
+    ((FldNpcControlWork *)work)->headingY = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.y - actorY;
+    actorZ = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)((u32)((ResrcRecord *)(u8 *)controlWork->actor)->modelHandle164Value)))->pos.z;
+    ((FldNpcControlWork *)work)->headingZ = ((SceneLightMatrix *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.z - actorZ;
     playerHeading = (f32 *)(work + 0x3C);
     RwV3dNormalize((RainVector *)playerHeading, (const RainVector *)playerHeading);
     originalZ = ((FldNpcControlWork *)work)->savedHeading.z;

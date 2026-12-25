@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_task_query_internal.h"
 
@@ -32,7 +33,7 @@ extern void RpSkyRenderStateSet(s32 , s32 );
 extern void RpSkyRenderStateGet(s32 , s32 *);
 extern void shdEnableBlendFlag(void);
 extern void shdDisableBlendFlag(void);
-extern void PrimDrawFlatRectangle(u8 *, f32 *, f32 , s32 );
+
 extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
 extern u8 *PrimAllocQueueNode(void);

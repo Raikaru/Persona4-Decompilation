@@ -6,6 +6,7 @@
 #include "kwln_task_internal.h"
 /* Original translation unit y_fclTalk.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fr_font_copy_internal.h"
 #include "fcl_item_gate_internal.h"
 #include "member_access.h"
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -20,7 +21,6 @@ extern s64 nmMesWindowAcquire(void *message);
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
 extern void *datGetItemNameId(s16);
-extern void frFontExCopyString(void *, void *, s32);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8);
@@ -180,13 +180,13 @@ void wshopMaterialTalkShowRequirement(u8 *task, s32 itemId, s32 materialInfo) {
     nmMesWindowSetSlotString(*(work + 1), 0, datGetItemNameId(materialId));
     category = datEntryEvaluateFlags((s16)itemId);
     if (category == 0xE) {
-        frFontExCopyString((void *)D_0064A07C[0], categoryName, 0x20);
+        frFontExCopyString((char *)D_0064A07C[0], (char *)categoryName, 0x20);
         nmMesWindowSetSlotString(*(work + 1), 1, categoryName);
     } else if (category == 0xF) {
-        frFontExCopyString((void *)D_0064A080[0], categoryName, 0x20);
+        frFontExCopyString((char *)D_0064A080[0], (char *)categoryName, 0x20);
         nmMesWindowSetSlotString(*(work + 1), 1, categoryName);
     } else {
-        frFontExCopyString((void *)D_0064A078[0], categoryName, 0x20);
+        frFontExCopyString((char *)D_0064A078[0], (char *)categoryName, 0x20);
         nmMesWindowSetSlotString(*(work + 1), 1, categoryName);
     }
     nmMesWindowShowSlotRecord(*(work + 1), 0x1F);

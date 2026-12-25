@@ -1,3 +1,8 @@
+#include "dat_calc_threshold_trigger_internal.h"
+#include "dat_calc_skill_cost_internal.h"
+#include "dat_calc_set_status_internal.h"
+#include "dat_calc_level_internal.h"
+#include "dat_calc_clear_status_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -97,7 +102,6 @@ extern u8 D_007981CC[];
 extern u8 D_0079BE2C[];
 
 extern s32 datCalcIsSkillAvailable(s32 skillId);
-extern s32 datCalcThresholdTrigger(u8* unit, s32 skillId);
 
 extern void datPersonaSetRosterMode(s32 rosterMode);
 
@@ -143,15 +147,12 @@ extern u16 cmmCommunityValueForArcana(u8 arcana);
 
 extern void memcpy(void*, void*, u32);
 
-extern s32 datCalcGetLevel(DatUnit* unit);
 extern u32 datCalcGetHp(void* unit);
 extern u32 datCalcGetSp(void* unit);
 struct DatUnit;
 extern u16 datCalcMaxSp(struct DatUnit* unit);
 extern u32 datCalcGetBadStatusNoDown(void* unit);
 extern void datCalcInitUnit(void* unit, s16 id);
-extern void datCalcSetBadStatus(DatUnit *unit, u32 badStatus);
-extern u32 datCalcClearBadStatus(int unit, u32 badStatus);
 
 extern u8 D_007973C4[];
 extern u8 D_00796E50[];
@@ -220,7 +221,6 @@ extern void datSaveRestoreSection(s32 unusedVersion, u32 tag, u32 length, u8* da
 
 extern s32 datCalcSkillEffectFlags(s32 skillId, u8* source, u8* target, s32 options);
 
-extern u32 datCalcSkillCost(u8* unit, s32 skillId);
 
 extern s16 D_00797B84[];
 
@@ -924,11 +924,11 @@ void datCalcClearBadStatusById(s16 unitId, u32 mask)
 {
     if (unitId == 1)
     {
-        datCalcClearBadStatus((int)(DatUnit *)D_007973C4, mask);
+        datCalcClearBadStatus((struct DatUnit *)((int)(DatUnit *)D_007973C4), mask);
     }
     else
     {
-        datCalcClearBadStatus((int)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit), mask);
+        datCalcClearBadStatus((struct DatUnit *)((int)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit)), mask);
     }
 }
 
@@ -2545,7 +2545,7 @@ u32 datCalcSkillCostById(s16 unitId, s32 skillId)
         K_ASSERT(unitId < 0xB, 0x234);
         p = (u8 *)&((DatPartySlot *)D_00796E50)[unitId - 2].character;
     }
-    return datCalcSkillCost(p, skillId);
+    return datCalcSkillCost((struct DatUnit *)(p), skillId);
 }
 
 /* Resolve the character, validate its embedded id and evaluate the requested threshold trigger. */
@@ -2566,7 +2566,7 @@ s32 datCalcThresholdTriggerById(s16 unitId, u32 skillId)
     }
     v = ((DatUnit*)ptr)->id;
     K_ASSERT(v != 0 && v < 0xB, 0xE54);
-    return datCalcThresholdTrigger(ptr, skillId);
+    return datCalcThresholdTrigger((struct DatUnit *)(ptr), skillId);
 }
 
 /* Resolve source and target character ids before applying the skill effect. */

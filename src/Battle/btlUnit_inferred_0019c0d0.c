@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "member_access.h"
 #include "model_battle_internal.h"
@@ -69,7 +70,7 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
 
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
-extern void mdlSetColor(void *model, s32 *color);
+
 extern u8 iGpffffa4d8;
 extern void btlUnitApplyModelState(u8 *unit, s32 mode);
 extern f32 fGpffff80fc;
@@ -306,7 +307,7 @@ void btlUnitUpdateAll(void)
                         RwRGBA *colorPtr = &color;
 
                         ((BtlUnitColorTransition *)(entry + 0x40))->published = *colorPtr;
-                        mdlSetColor(typedEntry->layerHandle, (s32 *)colorPtr);
+                        mdlSetColor((struct Model *)(typedEntry->layerHandle), (const struct RwRGBA *)((s32 *)colorPtr));
                     }
                     btlTargetRefreshRadiusNode(entry);
                     *(s32 *)&typedEntry->flags2 &= ~4;

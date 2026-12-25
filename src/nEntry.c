@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "kwln_task_query_internal.h"
 #include "h_snd_internal.h"
@@ -96,7 +97,7 @@ void timeLimitEntryDestroy(u8 *task)
 {
     TimeLimitEntryWork *work = (TimeLimitEntryWork *)((SdkTask *)task)->work;
     if (work->sprite != 0) {
-        sdkSpriteRelease(work->sprite);
+        sdkSpriteRelease((u8 *)work->sprite);
         work->sprite = 0;
     }
     jtbl_008873EC[0](work);

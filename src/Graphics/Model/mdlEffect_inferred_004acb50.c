@@ -1,3 +1,6 @@
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "member_access.h"
 #include "rw_camera_internal.h"
 #include "mdl_file_internal.h"
@@ -66,7 +69,7 @@ extern u16 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 tr
                           void *indices, s32 flags);
 extern u8 D_00713408[];
 extern u8 D_007141A0[];
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern u8 D_0071401C[];
 extern u8 D_00714014[];
 
@@ -161,7 +164,7 @@ void EffModelDrawCallback(u8 *drawable)
     extern f32 mdlGetLayerWeight(s32 model, s32 layer);
     extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
     extern u8 *func_003e9700(s32 drawable);
-    extern u8 *mdlGetMatrix(s32 model);
+
     extern u8 *RwMatrixMultiply(void *drawable, void *state, void *count);
     extern void RwMatrixRotate(void *drawable, void *state, f32 fparg0, s32 count);
     extern void RwMatrixScale(void *drawable, void *state, s32 count);
@@ -215,7 +218,7 @@ void EffModelDrawCallback(u8 *drawable)
         frame.scale.y = temp;
         frame.scale.x = temp;
         RwMatrixScale(frame.matrix, &frame.scale, 2);
-        object = mdlGetMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
+        object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         RwMatrixMultiply(object, frame.matrix, matrix);
         frame.scale.x =
             width * (0.5f + (-(f32)(((MdlEffectModelDrawable *)drawable)->x +
@@ -228,13 +231,13 @@ void EffModelDrawCallback(u8 *drawable)
         frame.scale.z = ((MdlEffectModelDrawable *)drawable)->offsetZ + depth;
         func_003e4320(&frame.transformed, &frame.scale, matrix);
         scale = ((RwMatrixTag *)matrix)->pos.x + frame.transformed.x;
-        object = mdlGetMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
+        object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         ((RwMatrixTag *)object)->pos.x = scale;
         scale = ((RwMatrixTag *)matrix)->pos.y + frame.transformed.y;
-        object = mdlGetMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
+        object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         ((RwMatrixTag *)object)->pos.y = scale;
         scale = ((RwMatrixTag *)matrix)->pos.z + frame.transformed.z;
-        object = mdlGetMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
+        object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         ((RwMatrixTag *)object)->pos.z = scale;
         mdlUpdateModelMatrix(MEMBER(s32, drawable, MdlEffectModelDrawable, model));
         mdlPrepareItemSlots((s32)((MdlEffectModelDrawable *)drawable)->model);
@@ -248,12 +251,12 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
 {
     extern f32 mdlGetLayerWeight(s32 model, s32 layer);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-    extern void mdlSetColor(void *model, s32 *color);
+
     extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
-    extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
     extern s32 TnGetTableBase(void);
     extern void mdlSetAttachedOwner(void *model, s32 owner);
-    extern void mdlQueueModelForDraw(s32 queue, void *model);
+
     extern f32 D_00761134;
     s32 appliedColor;
     s32 baseColor;
@@ -308,7 +311,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
             : "r"(&sampledColor), "f"(D_00761134)
             : "$2", "$vf2", "$vf10", "$vf11", "memory");
         appliedColor = *(s32 *)&packedColor;
-        mdlSetColor(MEMBER(u8 *, state, MdlEffectModelDrawable, model), &appliedColor);
+        mdlSetColor((struct Model *)(MEMBER(u8 *, state, MdlEffectModelDrawable, model)), (const struct RwRGBA *)(&appliedColor));
         mdlEffectSampleScalarKeys(state + 0x44, frame_index, frame_count);
         ((MdlFileModel *)MEMBER(u8 *, state, MdlEffectModelDrawable, model))->flags &= ~0x100;
         if ((((MdlEffectModelDrawable *)state)->blend != 0) && (((MdlEffectModelDrawable *)state)->blendMode == 0)) {
@@ -318,7 +321,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
         }
         mdlSetLayerWeight(MEMBER(u8 *, state, MdlEffectModelDrawable, model), 0, ((MdlEffectModelDrawable *)state)->progress);
         mdlSetAttachedOwner(MEMBER(u8 *, state, MdlEffectModelDrawable, model), TnGetTableBase());
-        mdlQueueModelForDraw(drawable, ((MdlEffectModelDrawable *)state)->model);
+        mdlQueueModelForDraw((void *)drawable, ((MdlEffectModelDrawable *)state)->model);
         /* The progress float is cleared through its integer zero bit pattern; retain that representation. */
         MEMBER(s32, state, MdlEffectModelDrawable, progress) = 0;
     }

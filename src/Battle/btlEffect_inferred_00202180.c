@@ -1,3 +1,4 @@
+#include "dat_calc_unit_class_internal.h"
 #include "btl_ui_task_internal.h"
 #include "btl_skill_target_internal.h"
 #include "list_item_internal.h"
@@ -26,7 +27,6 @@ extern u8 *D_0076449C;
 extern s32 iGpffffb448;
 extern s32 D_0062656C[];
 extern void btlPanelSetCountdown(s32 task, s32 duration);
-extern s32 datCalcUnitClass(u8 *unit);
 extern void btlPanelStartEntry(s32 task, s32 text);
 extern void btlPanelMarkEntryStarted(s32 task);
 
@@ -95,7 +95,7 @@ s32 btlPacketStepSpriteTable(u8 *work)
 
     if ((((BtlPanelPacketWork *)work)->selector.index != 7) ||
         ((unit = (u8 *)((BtlPanelPacketWork *)work)->unit, ((s32)((BtlUnit *)unit)->flags3 & 0x4000) == 0)) ||
-        ((s16)datCalcUnitClass((u8 *)((BtlUnit *)unit)->datUnit) != 4)) {
+        ((s16)datCalcUnitClass((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 4)) {
         shortDuration = 0;
     } else {
         shortDuration = 1;

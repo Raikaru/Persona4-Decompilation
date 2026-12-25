@@ -1,3 +1,4 @@
+#include "dat_calc_skill_cost_internal.h"
 #include "member_access.h"
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
@@ -63,7 +64,6 @@ extern s32 btlTargetConsumeActionCost(u8 **actionPacket);
 extern s32 datItemCount(s16 itemId);
 extern s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 extern s32 datCalcAddSp(DatUnit *unit, s32 spDelta);
-extern u32 datCalcSkillCost(u8 *unit, s32 skillId);
 
 extern s32 iGpffffb464;
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -109,7 +109,7 @@ s32 btlTargetConsumeActionCost(u8 **actionPacket) {
     switch (actionKind) {
     case 2:
         skillId = ((BtlAction *)action)->unk_6e;
-        cost = datCalcSkillCost((u8 *)((BtlUnit *)unit)->datUnit, skillId);
+        cost = datCalcSkillCost((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), skillId);
         if (cost != 0) {
             base = iGpffffb3b8;
             off = (s32)((skillId & 0xFFFF) * 0x28);

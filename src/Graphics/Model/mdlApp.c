@@ -3,6 +3,7 @@
 #include "g_data_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "model_callbacks_internal.h"
 
 typedef struct MdlAppObj
@@ -27,7 +28,6 @@ typedef struct MdlAppBc
 extern s32 mdlSeIsLoaded(u32 type, u16 id);
 extern void *mdlSeCreateRecord(u32 type, u16 id, s32 kind);
 extern s32 mdlSeAcquireSlot(u32 type, u16 id);
-extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void func_00440b68(char *fmt, ...);
@@ -68,7 +68,7 @@ s32 mdlAppBindObjectRecord(MdlAppObj *obj)
             *bcp = mdlSeCreateRecord(id, subId, 1);
         if (datGetFlag(0x1438) != 0 && (subId & 0xFFFF) == 1)
             sprintf(buf, D_00635820, &D_007636e0, subId & 0xFFFF);
-        else if (calGetDayWindowFlags((s16)datGetDateIndex()) & 1)
+        else if (calGetDayWindowFlags((s16)(s64)datGetDateIndex()) & 1)
             sprintf(buf, D_00635840, &D_007636e0, subId & 0xFFFF);
         else
             sprintf(buf, D_00635860, &D_007636e0, subId & 0xFFFF);

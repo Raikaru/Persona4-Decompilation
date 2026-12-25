@@ -1,3 +1,5 @@
+#include "model_prepare_internal.h"
+#include "model_lifetime_layer_api.h"
 #include "Kosaka/k_misc_work_internal.h"
 #include "kwln_task_internal.h"
 #include "model_callbacks_internal.h"
@@ -117,8 +119,7 @@ extern u8 D_005EF820[];
 extern u8 D_005EF870[];
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
-extern s32 mdlPrepareModel(s32 model);
-extern void mdlDestroyModelObject(s32 model);
+
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
 
@@ -245,7 +246,7 @@ s32 KMisc_DelayMdlFreeUpdate(u8 *task) {
     state = ((DelayMdlFreeWork *)work)->state;
     switch (state) {
     case 0:
-        if (mdlPrepareModel((s32)((DelayMdlFreeWork *)work)->mdl) != 0) {
+        if (mdlPrepareModel((u8 *)(s32)((DelayMdlFreeWork *)work)->mdl) != 0) {
             ((DelayMdlFreeWork *)work)->state = ((DelayMdlFreeWork *)work)->state + 1;
         }
         goto done;
@@ -257,7 +258,7 @@ s32 KMisc_DelayMdlFreeUpdate(u8 *task) {
         }
         ((DelayMdlFreeWork *)work)->state = ((DelayMdlFreeWork *)work)->state + 1;
     case 2:
-        mdlDestroyModelObject((s32)((DelayMdlFreeWork *)work)->mdl);
+        mdlDestroyModelObject((u8 *)((s32)((DelayMdlFreeWork *)work)->mdl));
         return -1;
     default:
     done:

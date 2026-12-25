@@ -170,7 +170,7 @@ extern void nmMesWindowStepCurrent(s32 release);
 
 extern s32 nmMesWindowCurrentOpenState(void);
 
-extern void nmMesWindowCloseCurrent(s32 release);
+extern u32 nmMesWindowCloseCurrent(s32 release);
 
 
 extern void btlShuffleSeqClearA(u8 *context, s32 count);

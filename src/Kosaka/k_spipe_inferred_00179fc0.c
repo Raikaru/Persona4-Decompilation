@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "rw_game_device_internal.h"
 #include "mdl_item_slots_internal.h"
@@ -78,7 +79,6 @@ extern u8 D_00794E70[];
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
-extern void *mdlGetMatrix(void *model);
 
 extern void mdlUpdateModelMatrix(void *model);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,

@@ -1,3 +1,5 @@
+#include "prim_flat_rectangle_api.h"
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -27,7 +29,7 @@ extern s32 D_006291A0[];
 extern s8 D_00629170[];
 extern s32 D_00629560[];
 extern s32 D_006295F0[];
-void sdkSpriteRelease(void *node);
+
 void sdkSpriteFreeNode(void *node);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -727,7 +729,7 @@ void btlResultSimpleDraw(u8 *unusedTask, u8 *work)
     extern s32 (*D_00887300[])(s32, void *);
     void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
     void PrimDrawRectangle(u8 *, u8 *, f32, s32, s32, s32, f32, f32, f32);
-    void PrimDrawFlatRectangle(u8 *, f32 *, f32, s32);
+
     s32 RpSkyRenderStateSet(s32, void *);
     void shdEnableBlendFlag(void);
     void shdDisableBlendFlag(void);

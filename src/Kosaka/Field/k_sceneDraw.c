@@ -1,3 +1,4 @@
+#include "mt_scene_internal.h"
 #include "sdk_lbox_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -12,7 +13,6 @@ typedef struct Resrc
 
 #define SCENEDRAW_RESRC_FLAG_VISIBLE 0x00000002
 
-extern Resrc* MT_Scene_GetRes(u16 resTypeId);
 extern u8* MT_Scene_GetResListHead(s32 resourceType);
 extern void RwMatrixRotate(void *, void *, f32, s32);
 extern f32 fGpffff809c;
@@ -62,7 +62,7 @@ void SceneDraw_SetResVisible(u16 resTypeId, u32 visible)
 {
     Resrc* res;
 
-    res = MT_Scene_GetRes(resTypeId);
+    res = (Resrc *)MT_Scene_GetRes(resTypeId);
     if (res != NULL)
     {
         if (visible == 1)

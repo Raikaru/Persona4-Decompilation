@@ -1,3 +1,4 @@
+#include "dat_calc_clear_status_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_motion_query_internal.h"
@@ -69,7 +70,6 @@ extern BtlPacket *btlSoundCreateChannelCuePacket(u16, u16, u16);
 extern void btlUnitUnlinkAndFree(u8 *);
 extern void func_001b08f0(void *);
 extern void btlCameraReleaseActionRefs(u8 *);
-extern u32 datCalcClearBadStatus(s32, u32);
 extern void datCalcClearAllBuffs(u8 *);
 extern u8 D_0060A0E0[];
 extern f32 fGpffff82f8;
@@ -342,7 +342,7 @@ void btlActionExitUpdate(u8 *action)
                 if (found != NULL) {
                     ((BtlEncounterEntry *)found)->flags &= 0xFFFE;
                 }
-                datCalcClearBadStatus(*(s32 *)&((BtlUnit *)unit)->datUnit, 0xFFF7FFFF);
+                datCalcClearBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0xFFF7FFFF);
                 datCalcClearAllBuffs(*(u8 * *)&((BtlUnit *)unit)->datUnit);
             }
             break;

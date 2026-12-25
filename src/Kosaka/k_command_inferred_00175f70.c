@@ -52,7 +52,7 @@ extern s32 kwlnGetCurrentWorkValue(void);
 extern void fieldSceneUnload(void);
 extern void sdlSchedulerEnable(void);
 extern void *memset(void *dst, s32 value, s32 size);
-extern s32 calCaptureStateImage(void);
+extern void calCaptureStateImage(void);
 /* measured: left unprototyped because retail applies default argument promotion order when masking
  * the u16 arguments in Cmd_PickEncounter. */
 extern s32 iGpffffb284;
@@ -81,8 +81,8 @@ extern u8 D_00794E70[];
 
 
 extern s32 calRestoreStateImage(void);
-extern s32 sdlSchedulerTeardown(void);
-extern s32 FldStepAdvance(s32 stepDelta);
+extern void sdlSchedulerTeardown(void);
+extern void FldStepAdvance(s32 stepDelta);
 
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);

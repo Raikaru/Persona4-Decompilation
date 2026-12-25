@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "dat_calc_status_internal.h"
 #include "byte_address_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -65,7 +66,7 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
 
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
-extern void mdlSetLayerWeight(u8 *model, s32 layer, f32 speed);
+
 extern u8 iGpffffa4d8;
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];

@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
@@ -37,7 +38,6 @@ extern void mdlSetAlphaBlend(void *);
 extern void mdlClearAlphaBlend(void *);
 extern s32 FldFrame_RaycastField(const RwV3d *line, RwV3d *hitPointDst);
 
-extern u8 *mdlGetMatrix(u8 *);
 
 typedef RwV3d FldAIVec3;
 typedef struct { f32 x, y, z, w; } FldAIVec4;
@@ -239,7 +239,7 @@ s32 FldAI_ChaserUpdate(u8 *task)
     extern void *memset(void *, int, size_t);
     extern void kAssertFail(const void *, s32);
     extern s16 mdlGetLayerAnimation(s32, s32);
-    extern void mdlSetColor(void *, const void *);
+
 
     u8 *work;
     u8 *entry;
@@ -369,7 +369,7 @@ discoveryAvailabilityDone:
                 kwlnTaskDestroyWithHierarchy(MEMBER(KwlnTask *, work, FldAIChaserWork, fadeTaskHandle));
                 MEMBER(u8 *, work, FldAIChaserWork, fadeTaskPtr) = NULL;
             }
-            mdlSetColor(((ResrcRecord *)(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->movement))->modelHandle164, &iGpffff9f58);
+            mdlSetColor((struct Model *)(((ResrcRecord *)(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->movement))->modelHandle164), (const struct RwRGBA *)(&iGpffff9f58));
             ((FldAIChaserWork *)work)->cameraNear = 1;
         }
         if (MEMBER(s32, work, FldAIChaserWork, cameraNear) == 1 && !(distance <= 110.0f + ((FldAIChaserWork *)work)->cameraNearPlane)) {
@@ -435,9 +435,9 @@ discoveryAvailabilityDone:
             }
         }
         MEMBER(s32, work, FldAIChaserWork, formation) = 0;
-        matrix = mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model);
+        matrix = (u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model);
         selfForward = ((FldAIMatrix *)matrix)->forward;
-        matrix = mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model);
+        matrix = (u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model);
         selfRight = ((FldAIMatrix *)matrix)->right;
         RwV3dNormalize(&selfForward, &selfForward);
         RwV3dNormalize(&selfRight, &selfRight);
@@ -459,18 +459,18 @@ neighborAvailabilityDone:
             if (neighborReady && MEMBER(u8 *, work, FldAIChaserWork, followerPtr) != entry) {
                 u8 **otherModel = fldFollowerModelSlot(entry);
                 f32 candidate = FldEvent_GetVisibleDistance(
-                    (const struct RwMatrix *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
-                    (const RwV3d *)&((FldAIMatrix *)mdlGetMatrix(*otherModel))->pos,
+                    (const struct RwMatrix *)(u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
+                    (const RwV3d *)&((FldAIMatrix *)(u8 *)mdlGetMatrix(*otherModel))->pos,
                     ((FldAIChaserWork *)work)->visibleAngle, ((FldAIChaserWork *)work)->visibleDistance, 0.0f);
                 if (!(candidate < 0.0f) && candidate <= 80.0f) {
                     u8 **nearbyModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * 0x750u))->model;
                     f32 coordinate;
-                    coordinate = ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
-                    separation.x = ((FldAIMatrix *)mdlGetMatrix(*nearbyModel))->pos.x - coordinate;
-                    coordinate = ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
-                    separation.y = ((FldAIMatrix *)mdlGetMatrix(*nearbyModel))->pos.y - coordinate;
-                    coordinate = ((FldAIMatrix *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->model))->pos.z;
-                    separation.z = ((FldAIMatrix *)mdlGetMatrix(*nearbyModel))->pos.z - coordinate;
+                    coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
+                    separation.x = ((FldAIMatrix *)(u8 *)mdlGetMatrix(*nearbyModel))->pos.x - coordinate;
+                    coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
+                    separation.y = ((FldAIMatrix *)(u8 *)mdlGetMatrix(*nearbyModel))->pos.y - coordinate;
+                    coordinate = ((FldAIMatrix *)(u8 *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->model))->pos.z;
+                    separation.z = ((FldAIMatrix *)(u8 *)mdlGetMatrix(*nearbyModel))->pos.z - coordinate;
                     RwV3dNormalize(&separation, &separation);
                     turnAmount = 800.0f / candidate;
                     speed = iGpffff84e0;
@@ -480,24 +480,24 @@ neighborAvailabilityDone:
                 }
                 if ((u8 *)((FldAIChaserWork *)work)->leader == entry && !(candidate < 0.0f)) {
                     u8 **leaderModel = (u8 **)&((FldAINpc *)(D_007EF9B0 + (u32)index * 0x750u))->model;
-                    ((FldAIChaserWork *)work)->positionSum.x += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->pos.x;
-                    ((FldAIChaserWork *)work)->positionSum.y += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->pos.y;
-                    ((FldAIChaserWork *)work)->positionSum.z += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->pos.z;
-                    ((FldAIChaserWork *)work)->forwardSum.x += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->forward.x;
-                    ((FldAIChaserWork *)work)->forwardSum.y += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->forward.y;
-                    ((FldAIChaserWork *)work)->forwardSum.z += ((FldAIMatrix *)mdlGetMatrix(*leaderModel))->forward.z;
+                    ((FldAIChaserWork *)work)->positionSum.x += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.x;
+                    ((FldAIChaserWork *)work)->positionSum.y += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.y;
+                    ((FldAIChaserWork *)work)->positionSum.z += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->pos.z;
+                    ((FldAIChaserWork *)work)->forwardSum.x += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->forward.x;
+                    ((FldAIChaserWork *)work)->forwardSum.y += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->forward.y;
+                    ((FldAIChaserWork *)work)->forwardSum.z += ((FldAIMatrix *)(u8 *)mdlGetMatrix(*leaderModel))->forward.z;
                     ((FldAIChaserWork *)work)->neighborCount += 1;
                 }
             }
         }
         {
             f32 coordinate;
-            coordinate = ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.x;
-            leaderDelta.x = coordinate - ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
-            coordinate = ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.y;
-            leaderDelta.y = coordinate - ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
-            coordinate = ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.z;
-            leaderDelta.z = coordinate - ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.z;
+            coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.x;
+            leaderDelta.x = coordinate - ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
+            coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.y;
+            leaderDelta.y = coordinate - ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
+            coordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, leaderPtr))->model)))->pos.z;
+            leaderDelta.z = coordinate - ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.z;
         }
         distance = RwV3dNormalize(&leaderDelta, &leaderDelta);
         if (FldEvent_GetMoveStep() <= 0.0f)
@@ -515,7 +515,7 @@ distanceChosen:
         if (((FldAIChaserWork *)work)->neighborCount > 0) {
             memset(&offset, 0, sizeof(offset));
             if (((FldAIChaserWork *)work)->formation == 0) {
-                matrix = mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->leader)->model);
+                matrix = (u8 *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->leader)->model);
                 leaderRight = ((FldAIMatrix *)matrix)->right;
                 RwV3dNormalize(&leaderRight, &leaderRight);
                 switch (((FldAIChaserWork *)work)->followerIndex) {
@@ -560,7 +560,7 @@ distanceChosen:
                     break;
                 }
             } else {
-                matrix = mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->leader)->model);
+                matrix = (u8 *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->leader)->model);
                 leaderRight = ((FldAIMatrix *)matrix)->right;
                 RwV3dNormalize(&leaderRight, &leaderRight);
                 switch (((FldAIChaserWork *)work)->followerIndex) {
@@ -605,18 +605,18 @@ distanceChosen:
                     break;
                 }
             }
-            offset.x += ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
-            offset.y += ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
-            offset.z += ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.z;
+            offset.x += ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
+            offset.y += ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
+            offset.z += ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.z;
             MEMBER(f32, work, FldAIChaserWork, positionSum.x) += offset.x;
             MEMBER(f32, work, FldAIChaserWork, positionSum.y) += offset.y;
             MEMBER(f32, work, FldAIChaserWork, positionSum.z) += offset.z;
             MEMBER(f32, work, FldAIChaserWork, positionSum.x) /= (f32)(((FldAIChaserWork *)work)->neighborCount + 1);
             MEMBER(f32, work, FldAIChaserWork, positionSum.y) /= (f32)(((FldAIChaserWork *)work)->neighborCount + 1);
             MEMBER(f32, work, FldAIChaserWork, positionSum.z) /= (f32)(((FldAIChaserWork *)work)->neighborCount + 1);
-            separation.x = ((FldAIChaserWork *)work)->positionSum.x - ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
-            separation.y = ((FldAIChaserWork *)work)->positionSum.y - ((FldAIMatrix *)(mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
-            separation.z = ((FldAIChaserWork *)work)->positionSum.z - ((FldAIMatrix *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->model))->pos.z;
+            separation.x = ((FldAIChaserWork *)work)->positionSum.x - ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.x;
+            separation.y = ((FldAIChaserWork *)work)->positionSum.y - ((FldAIMatrix *)((u8 *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model)))->pos.y;
+            separation.z = ((FldAIChaserWork *)work)->positionSum.z - ((FldAIMatrix *)(u8 *)mdlGetMatrix(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->model))->pos.z;
             RwV3dNormalize(&separation, &separation);
             dot = selfForward.x * separation.x + selfForward.y * separation.y + selfForward.z * separation.z;
             if (dot < 1.0f) {
@@ -631,7 +631,7 @@ distanceChosen:
             goto moveFollower;
         if (((FldAIChaserWork *)work)->positioned != 0)
             goto moveFollower;
-            matrix = mdlGetMatrix((u8 *)((ResrcRecord *)D_007EFA00[1])->modelHandle164);
+            matrix = (u8 *)mdlGetMatrix((u8 *)((ResrcRecord *)D_007EFA00[1])->modelHandle164);
             FldFrameTask_SetPosition((u8 *)((ResrcRecord *)((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->movement)->handle220, matrix + 0x30);
             ((FldAIChaserWork *)work)->unk4c = -1;
             ((FldAIChaserWork *)work)->unk58 = 0;
@@ -772,17 +772,17 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
         return 0;
     }
     if (((FldAINpc *)actor)->heightSlot == 0) {
-        distanceMatrix = mdlGetMatrix(((FldAINpc *)actor)->model);
+        distanceMatrix = (u8 *)mdlGetMatrix(((FldAINpc *)actor)->model);
         if (K_FldEvent_ArePosWithinDist((const RwV3d *)(distanceMatrix + 0x30),
-                          (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
+                          (const RwV3d *)((u8 *)mdlGetMatrix(D_007EFA00[0]) + 0x30),
                           ((FldAIConfig *)config)->nearbyDistance / 3.0f) == 1) {
             visible = 1;
         }
         return visible;
     }
-    lineSource = mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
+    lineSource = (u8 *)mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
     line[0] = ((FldAIMatrix *)lineSource)->pos;
-    lineDestination = mdlGetMatrix(D_007EFA00[0]);
+    lineDestination = (u8 *)mdlGetMatrix(D_007EFA00[0]);
     line[1] = ((FldAIMatrix *)lineDestination)->pos;
     line[0].y += 90.0f;
     line[1].y += 90.0f;
@@ -797,22 +797,22 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
     if (FldFrame_RaycastField((const RwV3d *)lineSource, (RwV3d *)lineDestination) == 1) {
         return 0;
     }
-    selfMatrix = mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
-    if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)selfMatrix, (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
+    selfMatrix = (u8 *)mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
+    if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)selfMatrix, (const RwV3d *)((u8 *)mdlGetMatrix(D_007EFA00[0]) + 0x30),
                       ((FldAIConfig *)config)->fieldOfView) == 1) {
-        selfCoordinate = ((FldAIMatrix *)(mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.x;
-        separation.x = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.x - selfCoordinate;
-        selfCoordinate = ((FldAIMatrix *)(mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.y;
-        separation.y = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.y - selfCoordinate;
-        selfCoordinate = ((FldAIMatrix *)mdlGetMatrix(((FldAINpc *)actor)->model))->pos.z;
-        separation.z = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.z - selfCoordinate;
+        selfCoordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.x;
+        separation.x = ((FldAIMatrix *)(u8 *)mdlGetMatrix(D_007EFA00[0]))->pos.x - selfCoordinate;
+        selfCoordinate = ((FldAIMatrix *)((u8 *)mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.y;
+        separation.y = ((FldAIMatrix *)(u8 *)mdlGetMatrix(D_007EFA00[0]))->pos.y - selfCoordinate;
+        selfCoordinate = ((FldAIMatrix *)(u8 *)mdlGetMatrix(((FldAINpc *)actor)->model))->pos.z;
+        separation.z = ((FldAIMatrix *)(u8 *)mdlGetMatrix(D_007EFA00[0]))->pos.z - selfCoordinate;
         if (RwV3dLength(&separation) < ((FldAIConfig *)config)->visibleDistance) {
             return 1;
         }
     }
-    selfMatrix = mdlGetMatrix(((FldAINpc *)actor)->model);
+    selfMatrix = (u8 *)mdlGetMatrix(((FldAINpc *)actor)->model);
     if (K_FldEvent_ArePosWithinDist((const RwV3d *)(selfMatrix + 0x30),
-                      (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
+                      (const RwV3d *)((u8 *)mdlGetMatrix(D_007EFA00[0]) + 0x30),
                       ((FldAIConfig *)config)->nearbyDistance) == 1) {
         return 1;
     }
@@ -1082,7 +1082,7 @@ static inline f32 fldAIAccumulateTurn(f32 *angle, f32 turn)
     return total;
 }
 extern u32 RpRandom(void);
-extern void mdlSetColor(void *, const void *);
+
 /* SDK vector normalization reads and writes complete three-float objects and
    returns their original length through the floating-point return register. */
 extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
@@ -1222,11 +1222,11 @@ availabilityDone:
       distance = fGpffff811c * distanceRange + distance + 0.0f;
     }
     turnAmount = ((FldAIPatrolWork *)work)->fadeDistance - distance;
-    otherValue = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+    otherValue = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
     distVec[0] = ((FldAIMatrix *)otherValue)->pos.x - ((FldAIMatrix *)value)->pos.x;
-    otherValue = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+    otherValue = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
     distVec[1] = ((FldAIMatrix *)otherValue)->pos.y - ((FldAIMatrix *)value)->pos.y;
-    otherValue = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+    otherValue = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
     distVec[2] = ((FldAIMatrix *)otherValue)->pos.z - ((FldAIMatrix *)value)->pos.z;
     distanceRange = RwV3dLength((const struct RwV3d *)distVec);
     if (!(distanceRange < ((float *)(int *)(u32)work)[0x21])) {
@@ -1246,7 +1246,7 @@ availabilityDone:
       ((FldAIPatrolWork *)((u8 *)(u32)work))->alpha = (float)(color.a = 0xff);
     }
     if (((FldAINpc *)work[3])->kind == '\x01') {
-      mdlSetColor((void *)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model,&color);
+      mdlSetColor((struct Model *)((void *)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model),(const struct RwRGBA *)(&color));
     }
     for (value = (int)((FldAIModel *)(int)((FldAINpc *)work[3])->model)->effects[0]; value != 0;
         value = (int)((FldAIModelEffect *)value)->next) {
@@ -1285,7 +1285,7 @@ availabilityDone:
     case 1:
       action = FldAI_AdvanceBoundsSample((u8 *)work);
       if (action == 0) {
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         aiPos = ((FldAIMatrix *)value)->pos;
         if (((FldAINpc *)work[3])->unk73c != 0) {
           FldRc_SetAxesTargeted((unsigned char *)work[0x26],1);
@@ -1386,13 +1386,13 @@ availabilityDone:
       }
       break;
     case 2:
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state2Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state2Forward,&state2Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state2Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state2Right,&state2Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       patrolPosition = ((FldAIMatrix *)value)->pos;
       patrolPosition.y = 0.0f;
       state2Delta.x = ((FldAIPatrolWork *)work)->destination.x - patrolPosition.x;
@@ -1440,7 +1440,7 @@ else {
       }
       value = FldAI_ChaserCanSeeTarget((unsigned char *)((FldAIPatrolWork *)work)->actor);
       if (value == 1) {
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         *(FldAIVec3 *)patrolNoticePosition = ((FldAIMatrix *)value)->pos;
         patrolNoticePosition[1] = patrolNoticePosition[1] +
                     ((float (*)[4])D_005F1CC0)[((FldAINpc *)((FldAIPatrolWork *)work)->actor)->kind][((FldAINpc *)((FldAIPatrolWork *)work)->actor)->heightSlot];
@@ -1457,7 +1457,7 @@ else {
                       ((FldAIConfig *)work[5])->walkSpeed * 10.0f * ((FldAIPatrolWork *)work)->turnDirection.value);
         value = FldAI_ChaserCanSeeTarget((unsigned char *)((FldAIPatrolWork *)work)->actor);
         if (value == 1) {
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           *(FldAIVec3 *)turnNoticePosition = ((FldAIMatrix *)value)->pos;
           turnNoticePosition[1] = turnNoticePosition[1] +
                       ((float (*)[4])D_005F1CC0)[((FldAINpc *)((FldAIPatrolWork *)work)->actor)->kind][((FldAINpc *)((FldAIPatrolWork *)work)->actor)->heightSlot];
@@ -1538,26 +1538,26 @@ else {
           ((FldAIPatrolWork *)work)->speed = ((FldAIConfig *)work[5])->walkSpeed;
           ((FldAIPatrolWork *)work)->targetSpeed = ((FldAIConfig *)work[5])->approachSpeed;
           ((FldAIPatrolWork *)work)->speedFrames = 0xf;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           approachOrigin = ((FldAIMatrix *)value)->pos;
           approachOrigin.y = 0.0f;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state6Direction.x = ((FldAIMatrix *)value)->pos.x - approachOrigin.x;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state6Direction.y = ((FldAIMatrix *)value)->pos.y - approachOrigin.y;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state6Direction.z = ((FldAIMatrix *)value)->pos.z - approachOrigin.z;
           RwV3dNormalize(&state6Direction,&state6Direction);
           state6Direction.x = state6Direction.x * 200.0f;
           state6Direction.y = state6Direction.y * 200.0f;
           state6Direction.z = state6Direction.z * 200.0f;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           ((FldAIPatrolWork *)((u8 *)(u32)work))->destination.x = (state6Direction.x + ((FldAIMatrix *)value)->pos.x);
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           ((FldAIPatrolWork *)((u8 *)(u32)work))->destination.y = (state6Direction.y + ((FldAIMatrix *)value)->pos.y);
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           ((FldAIPatrolWork *)((u8 *)(u32)work))->destination.z = (state6Direction.z + ((FldAIMatrix *)value)->pos.z);
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model);
           aiPos6 = ((FldAIMatrix *)value)->pos;
           aiPos6.y = 0.0f;
           state6Delta.x = ((FldAIPatrolWork *)work)->destination.x - aiPos6.x;
@@ -1571,27 +1571,27 @@ else {
           ((FldAIPatrolWork *)work)->speed = ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->walkSpeed;
           ((FldAIPatrolWork *)work)->targetSpeed = ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->approachSpeed;
           ((FldAIPatrolWork *)work)->speedFrames = 0xf;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           ((FldAIPatrolWork *)work)->destination = ((FldAIMatrix *)value)->pos;
           ((FldAIPatrolWork *)work)->state = 10;
         }
       }
       break;
     case 7:
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state7Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state7Forward,&state7Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state7Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state7Right,&state7Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       chasePosition = ((FldAIMatrix *)value)->pos;
       chasePosition.y = 0.0f;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state7Delta.x = ((FldAIMatrix *)value)->pos.x - chasePosition.x;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state7Delta.y = ((FldAIMatrix *)value)->pos.y - chasePosition.y;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state7Delta.z = ((FldAIMatrix *)value)->pos.z - chasePosition.z;
       distance = RwV3dNormalize(&state7Delta,&state7Delta);
       factor = iGpffff830c * ((FldAIPatrolWork *)work)->speed;
@@ -1621,8 +1621,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
+                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1638,11 +1638,11 @@ else {
         }
         value = work[0x24];
         if (value < 1) {
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state7Delta.x = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.x - ((FldAINpc *)work[3])->origin.x;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state7Delta.y = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.y - ((FldAINpc *)work[3])->origin.y;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state7Delta.z = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.z - ((FldAINpc *)work[3])->origin.z;
           distance = RwV3dNormalize(&state7Delta,&state7Delta);
           if (distance >= ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->returnDistance) {
@@ -1659,7 +1659,7 @@ else {
     case 8:
       distance = FldEvent_GetMoveStep();
       if (distance == 0.0f) {
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         aiPos2 = ((FldAIMatrix *)value)->pos;
       }
       else {
@@ -1667,19 +1667,19 @@ else {
         f32 playerFacingZ;
         f32 facingX;
         f32 playerFacingX;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         facingZ = ((FldAIMatrix *)value)->forward.z;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         playerFacingZ = ((FldAIMatrix *)value)->forward.z;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         facingX = ((FldAIMatrix *)value)->forward.x;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         playerFacingX = ((FldAIMatrix *)value)->forward.x;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
-        otherValue = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        otherValue = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         if (playerFacingX * facingX + ((FldAIMatrix *)otherValue)->forward.y * ((FldAIMatrix *)value)->forward.y + playerFacingZ * facingZ > fGpffff8310)
         {
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           aiPos2 = ((FldAIMatrix *)value)->pos;
           ((FldAIPatrolWork *)work)->state = 7;
         }
@@ -1689,36 +1689,36 @@ else {
           if (distance < 0.0f) {
             distance = distance * -1.0f;
           }
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)((FldAIPatrolWork *)work)->actor)->model);
           predictionPosition = ((FldAIMatrix *)value)->pos;
           predictionPosition.y = 0.0f;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state8Delta.x = ((FldAIMatrix *)value)->pos.x - predictionPosition.x;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state8Delta.y = ((FldAIMatrix *)value)->pos.y - predictionPosition.y;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state8Delta.z = ((FldAIMatrix *)value)->pos.z - predictionPosition.z;
           factor = RwV3dNormalize(&state8Delta,&state8Delta);
           factor = factor / distance;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           state8Forward = ((FldAIMatrix *)value)->forward;
           state8Forward.x = state8Forward.x * (factor * FldEvent_GetMoveStep());
           state8Forward.y = state8Forward.y * (factor * FldEvent_GetMoveStep());
           state8Forward.z = state8Forward.z * (factor * FldEvent_GetMoveStep());
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
           aiPos2 = ((FldAIMatrix *)value)->pos;
           aiPos2.x = aiPos2.x + state8Forward.x;
           aiPos2.y = aiPos2.y + state8Forward.y;
           aiPos2.z = aiPos2.z + state8Forward.z;
         }
       }
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state8Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state8Forward,&state8Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state8Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state8Right,&state8Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       aiPos8 = ((FldAIMatrix *)value)->pos;
       aiPos8.y = 0.0f;
       state8Delta.x = aiPos2.x - aiPos8.x;
@@ -1752,8 +1752,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
+                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1769,11 +1769,11 @@ else {
         }
         value = work[0x24];
         if (value < 1) {
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state8Delta.x = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.x - ((FldAINpc *)work[3])->origin.x;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state8Delta.y = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.y - ((FldAINpc *)work[3])->origin.y;
-          value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+          value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
           state8Delta.z = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.z - ((FldAINpc *)work[3])->origin.z;
           distance = RwV3dNormalize(&state8Delta,&state8Delta);
           if (distance >= ((FldAIConfig *)((FldAIPatrolWork *)work)->config)->returnDistance) {
@@ -1788,13 +1788,13 @@ else {
       }
       break;
     case 9:
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state9Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state9Forward,&state9Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state9Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state9Right,&state9Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       weavePosition = ((FldAIMatrix *)value)->pos;
       weavePosition.y = 0.0f;
       turnAmount = sinf(((FldAIPatrolWork *)work)->weavePhase.value);
@@ -1857,21 +1857,21 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
+                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
       }
       break;
     case 10:
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state10Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state10Forward,&state10Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state10Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state10Right,&state10Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       chargePosition = ((FldAIMatrix *)value)->pos;
       chargePosition.y = 0.0f;
       state10Delta.x = ((FldAIPatrolWork *)work)->destination.x - chargePosition.x;
@@ -1916,28 +1916,28 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
+                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
       }
       break;
     case 0xb:
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state11Forward = ((FldAIMatrix *)value)->forward;
       RwV3dNormalize(&state11Forward,&state11Forward);
-      matrix = (float *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      matrix = (float *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       state11Right = ((FldAIMatrix *)matrix)->right;
       RwV3dNormalize(&state11Right,&state11Right);
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
       returnPosition = ((FldAIMatrix *)value)->pos;
       returnPosition.y = 0.0f;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state11Delta.x = ((FldAIMatrix *)value)->pos.x - returnPosition.x;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state11Delta.y = ((FldAIMatrix *)value)->pos.y - returnPosition.y;
-      value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+      value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
       state11Delta.z = ((FldAIMatrix *)value)->pos.z - returnPosition.z;
       RwV3dNormalize(&state11Delta,&state11Delta);
       distance = state11Delta.x * state11Forward.x + state11Delta.y * state11Forward.y + state11Delta.z * state11Forward.z;
@@ -1954,11 +1954,11 @@ else {
       }
       value = FldAI_ChaserCanSeeTarget((unsigned char *)work[3]);
       if (value == 1) {
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         state11Delta.x = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.x - ((FldAINpc *)work[3])->origin.x;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         state11Delta.y = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.y - ((FldAINpc *)work[3])->origin.y;
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]);
         state11Delta.z = ((FldAIMatrix *)(u8 *)(u32)(value))->pos.z - ((FldAINpc *)work[3])->origin.z;
         distance = RwV3dNormalize(&state11Delta,&state11Delta);
         if (distance < ((FldAIConfig *)work[5])->returnDistance) {
@@ -1974,8 +1974,8 @@ else {
       }
       if ((D_00764348 == 0) && (value = ((FldAIPatrolWork *)work)->actor, iGpffffb310 == 0)) {
         configAddress = (u32)iGpffffb2c8 + (unsigned int)((FldAINpc *)value)->kind * 0x180 + (unsigned int)((FldAINpc *)value)->configIndex * 0x40;
-        if (FldEvent_HasLineOfSight((void *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
-                         &((FldAIMatrix *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
+        if (FldEvent_HasLineOfSight((void *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)value)->model),
+                         &((FldAIMatrix *)(u8 *)mdlGetMatrix((u8 *)(unsigned int)D_007EFA00[0]))->pos,
                          ((FldAIConfig *)configAddress)->sightDistance, ((FldAIConfig *)configAddress)->sightAngle) == 1) {
           iGpffffb310 = value;
         }
@@ -1984,7 +1984,7 @@ else {
         ((FldAIPatrolWork *)work)->timer = ((FldAIPatrolWork *)work)->timer - 1;
       }
       else {
-        value = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
+        value = (int)(u8 *)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
         aiHere = ((FldAIMatrix *)value)->pos;
         accepted = 0;
         if ((!(aiHere.x < ((FldAIPatrolWork *)work)->boundsMin.x) && (aiHere.x <= ((FldAIPatrolWork *)work)->boundsMax.x)) &&

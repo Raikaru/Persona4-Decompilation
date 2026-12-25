@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_misc_work_internal.h"
@@ -37,7 +38,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);  /* RwCalloc slot */
 extern void (*jtbl_008873EC[])(void*);      /* RwFree slot */
 
 extern u8* mdlGetColor(void* model);        /* mdlGetColor */
-extern void mdlSetColor(void* model, void* color); /* mdlSetColor */
+
 extern char D_005EFB28[];                   /* "k_misc.c" */
 extern char D_005EFB40[];                   /* "delay model(RMD) destroy" */
 extern char D_005EFB60[];                   /* "script shutdown(kosaka)" */
@@ -124,11 +125,11 @@ s32 KMisc_RmdFadeUpdate(u8 *task)
         alpha = alpha / (f32)work->framesRemaining + work->currentAlpha;
         work->currentAlpha = alpha;
         color.a = (u8)alpha;
-        mdlSetColor(work->mdl, &color);
+        mdlSetColor((struct Model *)(work->mdl), (const struct RwRGBA *)(&color));
         work->framesRemaining--;
         if (work->framesRemaining <= 0) {
             color.a = (u8)work->targetAlpha;
-            mdlSetColor(work->mdl, &color);
+            mdlSetColor((struct Model *)(work->mdl), (const struct RwRGBA *)(&color));
             work->state = 1;
         }
         break;
@@ -176,6 +177,6 @@ s32 KMisc_CreateRmdFade(s32 parent, s32 model, s32 startAlpha, s32 targetAlpha, 
     work->framesRemaining = frames;
     current = (f32)(u32)startAlpha;
     work->currentAlpha = current;
-    mdlSetColor((void*)model, &color);
+    mdlSetColor((struct Model *)((void*)model), (const struct RwRGBA *)(&color));
     return task;
 }

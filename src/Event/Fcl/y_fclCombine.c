@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -31,6 +32,7 @@
 extern s32 fclCombineMenuUpdate(u8 *task);
 extern void fclCombineMenuDestroy(u8 *task);
 #include "type.h"
+#include "fr_font_copy_internal.h"
 #include "fcl_combine_choice_internal.h"
 #include "fcl_cmb_ball_work_internal.h"
 #include "fcl_combine_model_work_internal.h"
@@ -120,11 +122,11 @@ extern void fclCombineDrawSelectedName(u8 *);
 extern s32 fclCombineGetWork(u8 *);
 extern void shdPersonaSetOpacity(u8 *, f32);
 extern void fclDrawSetVisible(u8 *, s8);
-extern u8 datPersonaGetBuffedStat(u8 *, s32);
+extern u8 datPersonaGetBuffedStat(DatPersonaRecord *, s32);
 extern s32 fclCombineApplyDiscount(u16, s32);
 extern void fclAddMoney(s32);
 extern void fclDrawNumber(FclVec2, f32, FclDrawColor, s32, s16, u32, s32, s32, s32, s32, s32);
-extern void *resourceFindByName(void *);
+
 extern u8 D_00641B30[];
 extern void fclCombineMoveRosterCursor(u8 *, s64);
 extern void fclCombineDrawSlotFrames(u8 *, FclVec2, s32, s8);
@@ -200,7 +202,7 @@ extern void *memset(void *, s32, u32);
 extern void yListSlotFillNearLevel(s8, u16 *, s8);
 extern void yListSlotFillByLevel(s8, u16 *, s8);
 extern s32 datPersonaFindSkillSlot(u8 *, u16);
-extern s32 datPersonaCountSkills(u8 *);
+extern s32 datPersonaCountSkills(DatPersonaRecord *);
 extern s32 datPersonaAddSkill(u8 *, u16);
 extern s32 nmMesWindowSlotStatus(s32);
 extern s32 fadeStatus(void);
@@ -280,7 +282,7 @@ extern void nmMesWindowRequestRefresh(void);
 extern s32 datPersonaGetSkillAt(void *, s16);
 extern u16 *iGpffffb3ec;
 extern u8 *iGpffffb594;
-extern void datPersonaCacheRecord(void *);
+extern void datPersonaCacheRecord(u8 *);
 extern void datItemSetCount(s16, s32);
 extern u8 D_00641BE0[];
 extern u8 D_00641C00[];
@@ -331,7 +333,7 @@ extern void fclCombineDrawDetailFrame(u8 *, s32 );
 extern void fclCombineDrawActionList(u8 *);
 extern void fclCombineMoveChoiceCursor(u8 *, s64, u8 *);
 extern s32 fclCombineMenuCreate(u8 *);
-extern void fadeBeginReturnTransition(s32, s32);
+extern s32 fadeBeginReturnTransition(s32, s32);
 extern void fieldSceneLoad(s32, s32);
 extern void fieldSceneRequestRoom(s64);
 extern s16 datCategoryRank(s16);
@@ -2223,7 +2225,7 @@ void fclCombineMenuFusion(u8 *task) {
         menuWork4->f2FA = menuWork4->f11E;
         for (skillIndex = 0; skillIndex < 8; skillIndex++) {
             if ((((1 << skillIndex) & 0xFF & ((FclPartySlot *)(yListSlotWork(menuWork4->f2F9) + menuWork4->f2FA))->f2E4) >> skillIndex) == 1
-                && (s32)datPersonaCountSkills((u8 *)(((u16 *)yListSlotEntry(0xD, entryCount)))) < 8) {
+                && (s32)datPersonaCountSkills((DatPersonaRecord *)(((u16 *)yListSlotEntry(0xD, entryCount)))) < 8) {
                 firstSelection4 = ((u16 *)yListSlotEntry(menuWork4->f128 + 1, menuWork4->f11E))[skillIndex + 6];
                 if (datPersonaFindSkillSlot((u8 *)((u16 *)yListSlotEntry(0xD, entryCount)), firstSelection4) == -1) {
                     datPersonaAddSkill((u8 *)((u16 *)yListSlotEntry(0xD, entryCount)), firstSelection4);
@@ -2270,7 +2272,7 @@ void fclCombineMenuFusion(u8 *task) {
         menuWork4->f2F9 = menuWork4->f128 + 1;
         for (skillIndex2 = 0; skillIndex2 < 8; skillIndex2++) {
             if ((((1 << skillIndex2) & 0xFF & ((FclPartySlot *)(yListSlotWork(menuWork4->f2F9) + menuWork4->f11E))->f2E4) >> skillIndex2) == 1
-                && (s32)datPersonaCountSkills((u8 *)(((u16 *)yListSlotEntry(0xD, resultIndex2)))) < 8) {
+                && (s32)datPersonaCountSkills((DatPersonaRecord *)(((u16 *)yListSlotEntry(0xD, resultIndex2)))) < 8) {
                 resultList4 = ((u16 *)yListSlotEntry(menuWork4->f2F9, menuWork4->f11E))[skillIndex2 + 6];
                 if (datPersonaFindSkillSlot((u8 *)((u16 *)yListSlotEntry(0xD, resultIndex2)), resultList4) == -1) {
                     datPersonaAddSkill((u8 *)((u16 *)yListSlotEntry(0xD, resultIndex2)), resultList4);
@@ -3569,7 +3571,7 @@ restoreTripleResultGrid:
         menuWork->f2FA = (s8)((s8)((s8) menuWork->f11E));
         for (skillIndex = 0; skillIndex < 8; skillIndex++) {
 
-            if (((s32)((s32)(((s32) ((1 << skillIndex) & 0xFF & (*((s8 *)((u8 *)((yListSlotWork(menuWork->f2F9) + menuWork->f2FA)) + (0x2E4))))) >> skillIndex))) == (s32)((s32)(1))) && ((s32)((s32)(datPersonaCountSkills((u8 *)(yListSlotEntry(0xD, selectedResult))))) < (s32)((s32)(8)))) {
+            if (((s32)((s32)(((s32) ((1 << skillIndex) & 0xFF & (*((s8 *)((u8 *)((yListSlotWork(menuWork->f2F9) + menuWork->f2FA)) + (0x2E4))))) >> skillIndex))) == (s32)((s32)(1))) && ((s32)((s32)(datPersonaCountSkills((DatPersonaRecord *)(yListSlotEntry(0xD, selectedResult))))) < (s32)((s32)(8)))) {
                 secondSelection8 = (u16)((u16)((u16)((*((u16 *)((u8 *)((((u16 *)yListSlotEntry((s8)((menuWork->f129 + 1)), menuWork->f11E)) + skillIndex)) + (0xC)))))));
                 if ((s32)((s32)(datPersonaFindSkillSlot((u8 *)(((u16 *)yListSlotEntry(0xD, selectedResult))),  secondSelection8))) == (s32)((s32)(-1))) {
                     datPersonaAddSkill((u8 *)(((u16 *)yListSlotEntry(0xD, selectedResult))),  secondSelection8);
@@ -3624,7 +3626,7 @@ restoreTripleResultGrid:
         menuWork->f2F9 = (s8)((s8)((s8) (menuWork->f129 + 1)));
         for (skillIndex2 = 0; skillIndex2 < 8; skillIndex2++) {
 
-            if (((s32)((s32)(((s32) ((1 << skillIndex2) & 0xFF & (*((s8 *)((u8 *)((yListSlotWork(menuWork->f2F9) + menuWork->f11E)) + (0x2E4))))) >> skillIndex2))) == (s32)((s32)(1))) && ((s32)((s32)(datPersonaCountSkills((u8 *)(yListSlotEntry(0xD, selectedResult))))) < (s32)((s32)(8)))) {
+            if (((s32)((s32)(((s32) ((1 << skillIndex2) & 0xFF & (*((s8 *)((u8 *)((yListSlotWork(menuWork->f2F9) + menuWork->f11E)) + (0x2E4))))) >> skillIndex2))) == (s32)((s32)(1))) && ((s32)((s32)(datPersonaCountSkills((DatPersonaRecord *)(yListSlotEntry(0xD, selectedResult))))) < (s32)((s32)(8)))) {
                 resultList4 = (u16)((u16)((u16)((*((u16 *)((u8 *)((((u16 *)yListSlotEntry(menuWork->f2F9, menuWork->f11E)) + skillIndex2)) + (0xC)))))));
                 if ((s32)((s32)(datPersonaFindSkillSlot((u8 *)(((u16 *)yListSlotEntry(0xD, selectedResult))),  resultList4))) == (s32)((s32)(-1))) {
                     datPersonaAddSkill((u8 *)(((u16 *)yListSlotEntry(0xD, selectedResult))),  resultList4);
@@ -5312,7 +5314,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         }
         break;
     case 0x98:
-        fclDrawNumber(fclMakeVec2(250.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0x56);
+        fclDrawNumber(fclMakeVec2(250.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0x56);
         entryCount = (s16)((FclCombinePersonaListHeader *)yListSlotWork(0))->count;
         if (((FclCombinePersonaListHeader *)(yListSlotWork(0)))->count > 8) {
             entryCount = 8;
@@ -5337,8 +5339,8 @@ void fclCombineMenuPriceInfo(u8 *task) {
             numberSlot = (s8)(rowIndex + 0xC);
             tmpu8 = ((DatPersonaRecord *)(yListSlotEntry(0, index)))->level;
             nmMesWindowSetNumber((u8 *)p->f2BC, numberSlot, tmpu8, fclMakeVec2(74.0f, 151.0f + 23.0f * (f32)rowIndex), fc_colW7, 46.0f, 0x59);
-            total = ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
-            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW7, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0xAA);
+            total = ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
+            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW7, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0xAA);
             if (fclSpriteFlagBit(((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x270)))))->flags, 1) == 0) {
                 if ((s16)index == p->f11E) {
                     ((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x270)))))->alpha = ((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x27D)))))->alpha = 0xFF;
@@ -5488,7 +5490,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         }
         if (nmMesWindowGetSlotState(p->fD) == 0) {
             datPersonaInsertRosterRecord((u8 *)yListSlotEntry(0, p->f11E));
-            total = ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) * ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) + 0x7D0;
+            total = ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) * ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) + 0x7D0;
             saved = fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, p->f11E)))->id, total);
             fclAddMoney(fclGetMoney() - saved);
             nmMesWindowDestroySlot(p->fD);
@@ -5659,7 +5661,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
                 p->f1 = 0x9D;
                 return;
             }
-            total = ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) * ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) + 0x7D0;
+            total = ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) * ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, p->f11E), 4) & 0xFF)) + 0x7D0;
             saved = fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, p->f11E)))->id, total);
             if (fclGetMoney() >= saved) {
                 p->fD = nmMesWindowAcquire((void *)fclCombineGetMesWindow());
@@ -5723,7 +5725,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         p->f13A = 0;
         return;
     case 0x9B:
-        fclDrawNumber(fclMakeVec2(250.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0x56);
+        fclDrawNumber(fclMakeVec2(250.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0x56);
         entryCount = (s16)((FclCombinePersonaListHeader *)yListSlotWork(0))->count;
         if (((FclCombinePersonaListHeader *)(yListSlotWork(0)))->count > 8) {
             entryCount = 8;
@@ -5745,8 +5747,8 @@ void fclCombineMenuPriceInfo(u8 *task) {
             if (fclSpriteFlagBit(((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x2A3)))))->flags, 1) == 0) {
                 ((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x2A3)))))->image = (s16)((datPersonaGetArcana(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id) & 0xFF) + 0x1B);
             }
-            total = ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
-            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW4, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0xAA);
+            total = ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
+            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW4, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0xAA);
             if (fclSpriteFlagBit(((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x270)))))->flags, 1) == 0) {
                 if ((s16)index == p->f11E) {
                     ((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x270)))))->alpha = ((FclCombineRowSprite *)(fclSpriteEntry(((rowIndex + 0x27D)))))->alpha = 0xFF;
@@ -5785,7 +5787,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
             entryCount = 8;
         }
         caption.firstEntry = p->f11E - p->f120;
-        fclDrawNumber(fclMakeVec2(254.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0x56);
+        fclDrawNumber(fclMakeVec2(254.0f + ((FclCombineRowSprite *)fclSpriteEntry(0x69))->position.x, 46.0f), 47.0f, fclMakeDrawColor(0xFF, 0xFF, 0xFF, 0xFF), 0x10, 5, fclGetMoney(), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0x56);
         index = caption.firstEntry;
         rowIndex = 0;
         entryIndex = (s16)entryCount + index;
@@ -5800,8 +5802,8 @@ void fclCombineMenuPriceInfo(u8 *task) {
                 fc_colW2 = fclMakeDrawColor(0xCC, 0xFF, 0xFF, caption.alpha);
             }
             frFontExDrawTextDeferredOutB(172.0f, (f32)(s32)((rowIndex * 0x17) + 0x96), 43.0f, caption.fontColor, 0, 2, (const char *)((iGpffffb440) + ((((DatPersonaRecord *)(yListSlotEntry(0, index)))->id) * 0x11)), 0, 0, D_00795E60, 0x15);
-            total = ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((u8 *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
-            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW2, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName(&D_00641B30), fclCombineGetSpritePool(), 0xAA);
+            total = ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) * ((datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 0) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 1) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 2) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 3) & 0xFF) + (datPersonaGetBuffedStat((DatPersonaRecord *)yListSlotEntry(0, index), 4) & 0xFF)) + 0x7D0;
+            fclDrawNumber(fclMakeVec2(510.0f, (f32)(s32)((rowIndex * 0x17) + 0x9E)), 47.0f, fc_colW2, 0x10, 5, fclCombineApplyDiscount(((DatPersonaRecord *)(yListSlotEntry(0, index)))->id, total), 9, 0x37, (s32)resourceFindByName((char *)&D_00641B30), fclCombineGetSpritePool(), 0xAA);
             index++;
             rowIndex++;
         }
@@ -7849,7 +7851,7 @@ s32 fclCombineFindRandomSkillIndex(u8 *task)
     pairIndex = 0;
     emptyPairCount = 0;
     while ((s16)emptyPairCount < 4) {
-        skillCount = datPersonaCountSkills(datStagedRecord());
+        skillCount = datPersonaCountSkills((DatPersonaRecord *)datStagedRecord());
         randomSkillIndex = (s16)(RpRandom() % skillCount);
     scanSkillPairs:
         skillPair = &iGpffffb3ec[(s16)pairIndex * 2];
@@ -7908,7 +7910,6 @@ void fclCombineMenuResult(u8 *task) {
     extern s32 cmbCardEffCreateSprite(u8 *, void *, s32); /* lint: allow H011 -- keeps the caller's declared types. */
     extern s8 *cmbCardEffWork(s32); /* lint: allow H011 -- keeps the caller's types; the s8 return is dereferenced. */
     extern s32 cmbCardEffSpriteFileLoaded(s32); /* lint: allow H011 -- keeps the caller's declared types. */
-    extern void frFontExCopyString(void *, void *, s32);
     extern s32 cmmCommunityName(s64);
     extern void fclDrawSetState(u8 *, s8);
     extern void fclCombineRollOutcomeList(u8 *);
@@ -8684,7 +8685,6 @@ void fclCombineMenuResultGrowth(u8 *task) {
     extern u8 *shdPersonaLevelUpCreate(s32, s32, u8 *, s32, s32, s32 *);
     extern u8 *shdPersonaSkillReplaceCreate(s32, u8 *, s32, u8 *);
     extern s32 datBlockStageIsEight(u8 *);
-    extern void frFontExCopyString(void *, void *, s32);
     extern void shdPersonaSetPendingSkill(u8 *, s32);
     extern void shdPersonaArmSkillReveal(u8 *);
     extern s32 shdPersonaAddSkill(u8 *, u16);
@@ -9196,7 +9196,7 @@ void fclCombineMenuResultGrowth(u8 *task) {
                     nmMesWindowSetSlotString(menuState->fD, 0, text);
                     nmMesWindowShowSlotRecord(menuState->fD, 0x52);
                     p[1] = 0xB4;
-                } else if ((s32)datPersonaCountSkills(yListSlotEntry(menuState->f2F9, menuState->f2FA)) >= 8) {
+                } else if ((s32)datPersonaCountSkills((DatPersonaRecord *)yListSlotEntry(menuState->f2F9, menuState->f2FA)) >= 8) {
                     p[1] = 0xB5;
                     ((FclCombineWork *)p)->skillReplaceTask = shdPersonaSkillReplaceCreate((s32)task, fclDrawGetResource(((FclCombineWork *)p)->drawTask.task), fclCombineGetMesWindow(), D_00641AD0);
                 }
@@ -9395,7 +9395,7 @@ void fclCombineMenuResultGrowth(u8 *task) {
                 p[1] = 0xB1;
                 ((FclCombineWork *)p)->f2D8 = 0;
                 /* measured: typed field access here changes codegen across the whole function. */
-                if ((s32)datPersonaCountSkills(yListSlotEntry(menuState->f2F9, menuState->f2FA)) >= 8) {
+                if ((s32)datPersonaCountSkills((DatPersonaRecord *)yListSlotEntry(menuState->f2F9, menuState->f2FA)) >= 8) {
                     p[1] = 0xAF;
                     ((FclCombineWork *)p)->skillReplaceTask = shdPersonaSkillReplaceCreate((s32)task, fclDrawGetResource(((FclCombineWork *)p)->drawTask.task), fclCombineGetMesWindow(), D_00641AD0);
                 }
@@ -9469,7 +9469,7 @@ void fclCombineMenuResultGrowth(u8 *task) {
     case 0xB8:
         p[0xD] = nmMesWindowAcquire((void *)fclCombineGetMesWindow());
         do {
-            count = datPersonaCountSkills(yListSlotEntry(menuState->f2F9, menuState->f2FA));
+            count = datPersonaCountSkills((DatPersonaRecord *)yListSlotEntry(menuState->f2F9, menuState->f2FA));
             p[0x27] = RpRandom() % count;
         } while ((s16)datGetSelectorByte(((s16 *)yListSlotEntry(menuState->f2F9, menuState->f2FA))[((FclCombineWork *)p)->unk27 + 6]) == 0);
         sprintf(text, (const char *)&iGpffffa8a4, (const char *)func_00243840(((u16 *)yListSlotEntry(menuState->f2F9, menuState->f2FA))[menuState->unk27 + 6]));

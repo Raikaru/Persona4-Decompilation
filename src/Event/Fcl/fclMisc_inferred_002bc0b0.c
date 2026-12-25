@@ -1,3 +1,4 @@
+#include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
@@ -41,7 +42,7 @@ extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sdkSpriteRequestLoad(void *name);
-extern void sdkSpriteRelease(void *node);
+
 extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern char D_0063F340[];
 extern char D_0063F360[];

@@ -1,3 +1,4 @@
+#include "model_lifetime_layer_api.h"
 #include "rw_game_device_internal.h"
 
 #include "nline_vertex_internal.h"
@@ -64,7 +65,7 @@ do { \
 #pragma opt_propagation off
 void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
 {
-    extern void mdlDestroyModelObject(void *model);
+
     extern void datFreeBlock(void *block);
     extern u8 *datCloneEntryBlock(s8 entryIndex);
     extern void RwMatrixRotate(void *object, void *value, f32 angle, s32 mode);
@@ -96,7 +97,7 @@ void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
         if ((((FclCombineModelWork *)modelWork)->state > 0) && (((FclCombineModelWork *)modelWork)->state <= 2))
             return;
         if (((FclCombineModelWork *)(modelWork))->model != NULL) {
-            mdlDestroyModelObject(((FclCombineModelWork *)(modelWork))->model);
+            mdlDestroyModelObject((u8 *)(((FclCombineModelWork *)(modelWork))->model));
             MEMBER(u8 *, modelWork, FclCombineModelWork, model) = NULL;
         }
         if (((FclCombineModelWork *)(modelWork))->resource != NULL) {

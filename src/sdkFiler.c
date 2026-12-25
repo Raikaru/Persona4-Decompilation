@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "kwln_task_destroy_internal.h"
 /* Original translation unit sdkFiler.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -38,7 +39,7 @@ extern u16 D_008C024E[];
 extern u16 D_008C0252[];
 extern u16 D_008C0256[];
 extern u8 *D_00712AA0[];
-extern void PrimDrawFlatRectangle(void *, void *, f32 , s32 );
+
 extern char iGpffffb030;
 
 void sdkFilerSelectorDraw(u8 *selector);

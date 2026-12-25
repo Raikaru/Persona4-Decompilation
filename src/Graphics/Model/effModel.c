@@ -1,3 +1,6 @@
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -66,9 +69,9 @@ extern void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
 extern void kAssertFail(const char *file, s32 line);
 extern void mdlInitIdentityMatrix(void *matrixWords);
 extern s32 mdlLayerIsPresent(void *model, s32 layer);
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern void mdlSetResetCallback(void *model, void (*callback)(void), void *context);
-extern void mdlDestroyModelObject(u32 model);
+
 extern void memcpy(void *destination, void *source, s32 size);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern char D_007144A8[];
@@ -167,7 +170,7 @@ void *EffModelCreate(void *source) {
 void EffModelFree(void *effect)
 {
     if (((MdlEffectInstance *)effect)->model.pointer != 0) {
-        mdlDestroyModelObject(((MdlEffectInstance *)effect)->model.word);
+        mdlDestroyModelObject((u8 *)(((MdlEffectInstance *)effect)->model.word));
     }
     jtbl_008873EC[0](effect);
 }
@@ -194,7 +197,7 @@ void EffModelRebindModel(u8 *dst, u8 *src)
         kAssertFail(D_007144A8, 0xBB);
     }
     if (((MdlEffectInstance *)dst)->model.pointer != 0) {
-        mdlDestroyModelObject(((MdlEffectInstance *)dst)->model.word);
+        mdlDestroyModelObject((u8 *)(((MdlEffectInstance *)dst)->model.word));
     }
     work = mdlFindOrCreateModelObject(((MdlEffectModel *)MEMBER(u32, src, MdlEffectInstance, model.word))->id, ((MdlEffectModel *)MEMBER(u32, src, MdlEffectInstance, model.word))->subId, 0);
     if (work == 0) {
@@ -234,7 +237,7 @@ extern void EffModelDrawCallback(u8 *drawable);
 extern char D_007144B8[];
 extern void mdlSetAlphaBlend(void *model);
 extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
-extern void mdlSetColor(void *model, s32 *color);
+
 extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
@@ -242,7 +245,7 @@ extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 extern void mdlSetAttachedOwner(void *model, s32 owner);
 extern s32 TnGetTableBase(void);
-extern void mdlQueueModelForDraw(s32 queue, void *model);
+
 extern f32 D_00761134;
 
 /* Samples colour and scale keys, applies the effect transform and layer weight, then queues its model for drawing. */
@@ -316,7 +319,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
             : "r"(&sampledColor), "f"(scale)
             : "$2", "$vf2", "$vf10", "$vf11", "memory");
         outputColor = *(s32 *)&combinedColor;
-        mdlSetColor(((MdlEffectInstance *)effect)->model.bytes, &outputColor);
+        mdlSetColor((struct Model *)(((MdlEffectInstance *)effect)->model.bytes), (const struct RwRGBA *)(&outputColor));
         keyScale = mdlEffectSampleScalarKeys(effect + 0x60, elapsed, duration) / 10.0f;
         mdlEffectBuildBasisRows(matrix, effect + 0x10);
         mdlApplyModelMatrix(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), matrix, 0);
@@ -338,7 +341,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
         }
         mdlSetLayerWeight(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), 0, ((MdlEffectInstance *)effect)->layerWeight.scalar);
         mdlSetAttachedOwner(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), TnGetTableBase());
-        mdlQueueModelForDraw(drawList, MEMBER(u8 *, effect, MdlEffectInstance, model.bytes));
+        mdlQueueModelForDraw((void *)drawList, MEMBER(u8 *, effect, MdlEffectInstance, model.bytes));
         MEMBER(s32, effect, MdlEffectInstance, layerWeight.signedWord) = 0;
     }
 }
@@ -453,7 +456,7 @@ void *EffModelCreateDrawable(void *source) {
 void EffModelFreeDrawable(void *effect)
 {
     if (((MdlDrawableEffect *)effect)->model.pointer != 0) {
-        mdlDestroyModelObject(((MdlDrawableEffect *)effect)->model.word);
+        mdlDestroyModelObject((u8 *)(((MdlDrawableEffect *)effect)->model.word));
     }
     jtbl_008873EC[0](effect);
 }
@@ -483,7 +486,7 @@ void EffModelRebindDrawable(u8 *dst, u8 *src)
         kAssertFail(D_007144A8, 0x1D0);
     }
     if (((MdlDrawableEffect *)dst)->model.pointer != 0) {
-        mdlDestroyModelObject(((MdlDrawableEffect *)dst)->model.word);
+        mdlDestroyModelObject((u8 *)(((MdlDrawableEffect *)dst)->model.word));
     }
     work = mdlFindOrCreateModelObject(((MdlEffectModel *)(sourceForModelId = (MdlDrawableEffect *)(src))->model.word)->id, ((MdlEffectModel *)(sourceForModelSubId = (MdlDrawableEffect *)(src))->model.word)->subId, 0);
     if (work == 0) {

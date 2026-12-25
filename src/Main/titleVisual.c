@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_camera_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "rw_matrix_optimize_internal.h"
@@ -24,7 +25,7 @@ extern void shdEnableBlendFlag(void);
 extern void shdDisableBlendFlag(void);
 extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
-extern void mdlSetColor(void *model, void *color);
+
 extern void mdlApplyColorToAtomics(void *model);
 extern void mdlUpdateModelMatrix(void *model);
 extern void mdlPrepareItemSlots(void *model);
@@ -36,7 +37,7 @@ extern f32 RwV3dNormalize(void *a, void *b);
 extern void RwMatrixScale(void *a0, void *a1, s32 a2);
 extern void RwMatrixMultiply(void *a, void *b, void *c);
 extern void RwMatrixTranslate(void *dst, void *src, s32 mode);
-extern void *mdlGetMatrix(u32 model);
+
 extern void titleVisualDrawSpritePacket(u8 *unused, u8 *packet);
 extern void titleVisualDrawModelPacket(void *unused, u8 *packet);
 
@@ -262,7 +263,7 @@ void titleVisualDrawTintedModel(u8 *model, s8 *color) {
     if ((drawModelState->flags & 0x100000) != 0) {
         mdlEffectEmitMaskedTagPair();
     }
-    mdlSetColor(model, color);
+    mdlSetColor((struct Model *)(model), (const struct RwRGBA *)(color));
     mdlApplyColorToAtomics(model);
     mdlUpdateModelMatrix(model);
     mdlPrepareItemSlots(model);
@@ -315,7 +316,7 @@ void titleVisualSubmitModel(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha, f32 sca
     u8 *restoreMatrixCursor;
     s32 restorePairsRemaining;
 
-    modelMatrix = mdlGetMatrix((u32)(s32)model);
+    modelMatrix = mdlGetMatrix((void *)((u32)(s32)model));
     screenY = (s32)y;
     screenX = (s32)x;
     datScreenPointToWorldPosition(projectedPosition, screenX, screenY, depth);
@@ -386,7 +387,7 @@ void titleVisualSubmitModel(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha, f32 sca
         ((PrimQueueNode *)drawNode)->argument.data = packet;
         PrimAppendNode(queue, drawNode);
     } else {
-        savedMatrixCursor = mdlGetMatrix((u32)(s32)model);
+        savedMatrixCursor = mdlGetMatrix((void *)((u32)(s32)model));
         restoreMatrixCursor = (u8 *)drawMatrix;
         restorePairsRemaining = 8;
         do {

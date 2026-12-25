@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -58,7 +60,6 @@ typedef struct { s32 a, b, c, d; } Quad4;
 typedef void (*Code1_0026Callback)(f32, f32, f32, s32, u8, s8 *, s32, s32, u8 *);
 
 
-extern u8 *kwlnTaskGetWork(void* task);
 extern s32 kwlnTaskIsLinked();
 
 extern s32 sdkSpritePackCreate(u8 *descriptor);
@@ -98,7 +99,7 @@ extern u8 iGpffffa734;
 extern s32 calHasDayEntry(s32 day);
 extern s32 RpSkyRenderStateSet(s32 state, void *value);
 extern void mdlEffectEmitMaskedTagPair(void);
-extern void PrimDrawFlatRectangle(void *colorData, void *rectangleData, f32 depth, s32 preserveState);
+
 extern void mdlEffectEmitTagPair(void);
 extern s32 shdSpriteEntryWidth(s32 entryId, s32 entryOffset, u8 *pack);
 
@@ -154,7 +155,7 @@ static inline const s32 *contourOutlineCount(const s32 *words, s32 shape)
 /* Request a different day by setting bit 0 and recording the requested day. */
 // FUN_00266A40
 s32 cldDayChangeRequest(u32 unused, s32 day) {
-    u8 *work = kwlnTaskGetWork((void*)(unused));
+    u8 *work = (u8 *)kwlnTaskGetWork((void*)(unused));
 
     if (((CldDayChangeRequest *)work)->currentDay != day) {
         ((CldDayChangeRequest *)work)->flags |= 1;
@@ -169,7 +170,7 @@ void cldDayChangeMarkDone(u8 *task) {
     u8 *work;
 
     if (kwlnTaskIsLinked(task) != 0) {
-        work = kwlnTaskGetWork((void*)(task));
+        work = (u8 *)kwlnTaskGetWork((void*)(task));
         ((CldDayChangeRequest *)work)->flags |= 2;
     }
 }
@@ -182,7 +183,7 @@ s32 cldDayChangeIsDone(s32 task)
     s32 flags;
 
     if (kwlnTaskIsLinked() != 0) {
-        work = kwlnTaskGetWork((void*)(task));
+        work = (u8 *)kwlnTaskGetWork((void*)(task));
         flags = ((CldDayChangeRequest *)work)->flags;
         if ((flags & 1) && !(flags & 4)) {
             return 0;
@@ -210,7 +211,7 @@ s32 cldTimeChangeUpdate(u8 *task)
     s32 elapsedFrames;
     s32 state;
 
-    work = kwlnTaskGetWork((void*)(task));
+    work = (u8 *)kwlnTaskGetWork((void*)(task));
     calSplitDayOfYear(((CldTimeChangeWork *)work)->firstPeriod, &month, &day);
     state = ((CldTimeChangeWork *)work)->state;
     switch (state) {
@@ -254,7 +255,7 @@ void cldTimeChangeDraw(s32 unusedQueue, s32 task)
     s32 elapsedFrames;
     s32 alpha;
 
-    work = kwlnTaskGetWork((void*)(task));
+    work = (u8 *)kwlnTaskGetWork((void*)(task));
     firstPeriod = *(s32 *)&((CldTimeChangeWork *)work)->firstPeriod;
     secondPeriod = *(s32 *)&((CldTimeChangeWork *)work)->secondPeriod;
     if (calHasDayEntry(datGetDateIndex()) != 0) {
@@ -337,7 +338,7 @@ void mtSceneSpriteTableTaskDestroy(u8 *unusedTask) {
     u8 *work;
     s32 spriteHandle;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (u8 *)kwlnTaskGetWork((void*)(unusedTask));
     spriteHandle = ((CldTimeChangeWork *)work)->sprites.handle;
     if (spriteHandle != 0) {
         sdkSpritePackDestroy((void *)spriteHandle);

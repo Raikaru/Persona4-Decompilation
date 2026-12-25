@@ -1,3 +1,6 @@
+#include "model_prepare_internal.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "runtime_debug_site_internal.h"
 #include "field_scene_internal.h"
@@ -18,6 +21,7 @@ extern char* strcpy(char* destination, const char* source);
 extern s32 sprintf(char* destination, const char* format, ...);
 extern char* strcat(char* destination, const char* source);
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "scene_event_internal.h"
 #include "model_matrix_internal.h"
 #include "include_asm.h"
@@ -45,15 +49,13 @@ extern s32 datCalcGetLevelById(s32 unitId);
 extern u8* MT_Scene_GetResListHead(s32 resourceType);
 extern void FldFrame_RotateTaskCreate(s32 parentTask, s32 duration, s32 relativeAngle);
 extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteAngle);
-extern s32 mdlPrepareModel(void* model);
 extern void* mdlCloneModelObject(s32 source);
-extern void mdlDestroyModelObject(u32 model);
+
 extern void mdlAdvanceModelFromFlags(s32 model);
 extern void mdlSetLayerTime(s32 model, s32 layer, f32 frameValue);
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
-extern void mdlSetLayerWeight(s32 model, s32 layer, f32 speed);
-extern void* mdlGetMatrix(u32 model);
+
 
 extern f32 KDraw_MatrixPitchDeg(u8* matrix);
 extern f32 KDraw_MatrixYawDeg(u8* matrix);
@@ -149,7 +151,7 @@ s32 Cmd_PlayModelMotion(void)
             {
                 mdlDispatchAnimIfPresent((u8 *)((ResrcRecord *)resource)->modelHandle164, 0, (s16)animationId, (u16)frame, 0);
             }
-            mdlSetLayerWeight((s32)((ResrcRecord *)resource)->modelHandle164, 0, weight);
+            mdlSetLayerWeight((u8 *)((s32)((ResrcRecord *)resource)->modelHandle164), 0, weight);
         }
         break;
     }
@@ -167,7 +169,7 @@ s32 Cmd_PlayModelMotion(void)
             {
                 mdlDispatchAnimIfPresent((u8 *)((ResrcRecord *)resource)->modelHandle164, 0, (s16)animationId, (u16)frame, 0);
             }
-            mdlSetLayerWeight((s32)((ResrcRecord *)resource)->modelHandle164, 0, weight);
+            mdlSetLayerWeight((u8 *)((s32)((ResrcRecord *)resource)->modelHandle164), 0, weight);
         }
         break;
     }
@@ -185,7 +187,7 @@ s32 Cmd_PlayModelMotion(void)
             {
                 mdlDispatchAnimIfPresent((u8 *)((ResrcRecord *)resource)->slotHandle[1], 0, (s16)animationId, (u16)frame, 0);
             }
-            mdlSetLayerWeight((s32)((ResrcRecord *)resource)->slotHandle[1], 0, weight);
+            mdlSetLayerWeight((u8 *)((s32)((ResrcRecord *)resource)->slotHandle[1]), 0, weight);
         }
         break;
     }
@@ -449,7 +451,7 @@ s32 Cmd_PlaceFieldResource(void)
             resource = MT_Scene_GetRes(resourceId & 0xFFFF);
             modelResource = (ResrcRecord *)resource;
             if (resource != 0) {
-                matrix = mdlGetMatrix(modelResource->modelHandle164Value);
+                matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 *(Vec3f *)translation = ((struct RwMatrixTag *)(matrix))->pos;
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
@@ -457,11 +459,11 @@ s32 Cmd_PlaceFieldResource(void)
                 mdlTranslateMatrix(modelResource->modelHandle164Value, negativeTranslation, 2);
                 mdlRotateMatrix((void *)(u32)modelResource->modelHandle164Value, &rotationAxis, placementRecord->heading, 0);
                 mdlTranslateMatrix(modelResource->modelHandle164Value, translation, 2);
-                matrix = mdlGetMatrix(modelResource->modelHandle164Value);
+                matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
-                RwMatrixOptimize(mdlGetMatrix(modelResource->modelHandle164Value), &tolerance);
-                RwMatrixUpdate(mdlGetMatrix((s32)((ResrcRecord *)resource)->modelHandle164));
+                RwMatrixOptimize(mdlGetMatrix((void *)(modelResource->modelHandle164Value)), &tolerance);
+                RwMatrixUpdate(mdlGetMatrix((void *)((s32)((ResrcRecord *)resource)->modelHandle164)));
                 FldFrameTask_UpdateTile((u8 *)((ResrcRecord *)resource)->handle220);
                 FldStepUpdateBandRes();
                 for (i = 0; i < 3; i++) {
@@ -494,7 +496,7 @@ s32 Cmd_PlaceFieldResource(void)
             resource = MT_Scene_GetRes(resourceId & 0xFFFF);
             modelResource = (ResrcRecord *)resource;
             if (resource != 0) {
-                matrix = mdlGetMatrix(modelResource->modelHandle164Value);
+                matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 *(Vec3f *)translation = ((struct RwMatrixTag *)(matrix))->pos;
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
@@ -502,11 +504,11 @@ s32 Cmd_PlaceFieldResource(void)
                 mdlTranslateMatrix(modelResource->modelHandle164Value, negativeTranslation, 2);
                 mdlRotateMatrix((void *)(u32)modelResource->modelHandle164Value, &rotationAxis, placementRecord->heading, 2);
                 mdlTranslateMatrix(modelResource->modelHandle164Value, translation, 2);
-                matrix = mdlGetMatrix(modelResource->modelHandle164Value);
+                matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
-                RwMatrixOptimize(mdlGetMatrix(modelResource->modelHandle164Value), &tolerance);
-                RwMatrixUpdate(mdlGetMatrix((s32)((ResrcRecord *)resource)->modelHandle164));
+                RwMatrixOptimize(mdlGetMatrix((void *)(modelResource->modelHandle164Value)), &tolerance);
+                RwMatrixUpdate(mdlGetMatrix((void *)((s32)((ResrcRecord *)resource)->modelHandle164)));
                 if ((s32)modelResource->handle22C != 0) {
                     uniformScale = FldFrameTask_GetHeight((u8 *)((ResrcRecord *)resource)->handle228);
                     scale[2] = uniformScale;
@@ -529,7 +531,7 @@ s32 Cmd_PlaceFieldResource(void)
             resource = MT_Scene_GetRes(resourceId & 0xFFFF);
             modelResource = (ResrcRecord *)resource;
             if (resource != 0) {
-                matrix = mdlGetMatrix(modelResource->slotHandleValue[1]);
+                matrix = mdlGetMatrix((void *)(modelResource->slotHandleValue[1]));
                 *(Vec3f *)translation = ((struct RwMatrixTag *)(matrix))->pos;
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
@@ -537,11 +539,11 @@ s32 Cmd_PlaceFieldResource(void)
                 mdlTranslateMatrix(modelResource->slotHandleValue[1], negativeTranslation, 2);
                 mdlRotateMatrix((void *)(u32)modelResource->slotHandleValue[1], &rotationAxis, placementRecord->heading, 0);
                 mdlTranslateMatrix(modelResource->slotHandleValue[1], translation, 2);
-                matrix = mdlGetMatrix(modelResource->slotHandleValue[1]);
+                matrix = mdlGetMatrix((void *)(modelResource->slotHandleValue[1]));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
-                RwMatrixOptimize(mdlGetMatrix(modelResource->slotHandleValue[1]), &tolerance);
-                RwMatrixUpdate(mdlGetMatrix((s32)((ResrcRecord *)resource)->slotHandle[1]));
+                RwMatrixOptimize(mdlGetMatrix((void *)(modelResource->slotHandleValue[1])), &tolerance);
+                RwMatrixUpdate(mdlGetMatrix((void *)((s32)((ResrcRecord *)resource)->slotHandle[1])));
             }
             break;
         }
@@ -600,12 +602,12 @@ s32 Cmd_CreateFieldModel(void)
     s32 created = 0;
     u8* placementFrame = 0;
     s32 frameFlag;
-    if (mdlPrepareModel((void*)model) == 1)
+    if (mdlPrepareModel((u8 *)(void*)model) == 1)
     {
         u8* existingResource = MT_Scene_GetRes((resourceIndex & 0x3FF) | 0x2800);
         if (existingResource != 0)
         {
-            mdlDestroyModelObject(model);
+            mdlDestroyModelObject((u8 *)(model));
             scrSetReturnInt(0);
             return 1;
         }
@@ -648,7 +650,7 @@ u32 Cmd_CreateModelResource()
     model = (Model*)scrGetParamInt(0);
     resourceId = 0;
     created = 0;
-    if (mdlPrepareModel(model) == true)
+    if (mdlPrepareModel((u8 *)model) == true)
     {
         resourceId = (u16)MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10), (s32)model);
         created = 1;
@@ -700,7 +702,7 @@ s32 Cmd_CreateSceneResource(void)
     s32 npcId = scrGetParamInt(1);
     s32 resourceId = 0;
     s32 created = 0;
-    if (mdlPrepareModel((void*)model) == 1)
+    if (mdlPrepareModel((u8 *)(void*)model) == 1)
     {
         u8* resource;
         resourceId = (u16)MT_Scene_CreateModelNpcShadowRes(MT_Scene_FindFreeResId(3), (u16)npcId, model);
@@ -797,13 +799,13 @@ s32 Cmd_FaceNearestAxis(void)
     ResrcRecord *modelResource = (ResrcRecord *)entry;
     if (entry != 0)
     {
-        forward = ((struct RwMatrixTag *)((u8*)mdlGetMatrix(modelResource->slotHandleValue[1])))->at;
-        coordinate = ((RwMatrixTag *)mdlGetMatrix(modelResource->slotHandleValue[1]))->pos.x;
-        diff.x = coordinate - ((RwMatrixTag *)mdlGetMatrix(D_007EFA00[0]))->pos.x;
-        coordinate = ((RwMatrixTag *)mdlGetMatrix(modelResource->slotHandleValue[1]))->pos.y;
-        diff.y = coordinate - ((RwMatrixTag *)mdlGetMatrix(D_007EFA00[0]))->pos.y;
-        coordinate = ((RwMatrixTag *)mdlGetMatrix((s32)((ResrcRecord *)entry)->slotHandle[1]))->pos.z;
-        diff.z = coordinate - ((RwMatrixTag *)mdlGetMatrix(D_007EFA00[0]))->pos.z;
+        forward = ((struct RwMatrixTag *)((u8*)mdlGetMatrix((void *)(modelResource->slotHandleValue[1]))))->at;
+        coordinate = ((RwMatrixTag *)mdlGetMatrix((void *)(modelResource->slotHandleValue[1])))->pos.x;
+        diff.x = coordinate - ((RwMatrixTag *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.x;
+        coordinate = ((RwMatrixTag *)mdlGetMatrix((void *)(modelResource->slotHandleValue[1])))->pos.y;
+        diff.y = coordinate - ((RwMatrixTag *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.y;
+        coordinate = ((RwMatrixTag *)mdlGetMatrix((void *)((s32)((ResrcRecord *)entry)->slotHandle[1])))->pos.z;
+        diff.z = coordinate - ((RwMatrixTag *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.z;
         RwV3dNormalize(&diff.x, &diff.x);
         RwV3dNormalize(&forward.x, &forward.x);
         KDraw_MatrixYawDeg((u8*)func_003e9700((s32)((RwCamera *)kwlnGetCamera())->object.object.parent));
@@ -936,12 +938,10 @@ s32 K_Cmd_FLD_RESET_FCL_CHANNEL(void)
     return 1;
 }
 
-
-s32 datGetTimeSlot(void);
 // Script command: return the current time slot as the script return value.
 // FUN_0025C420
 s32 scrGetTimeSlot(void) {
-    scrSetReturnInt(datGetTimeSlot() & 0xFF);
+    scrSetReturnInt((s32)datGetTimeSlot() & 0xFF);
     return 1;
 }
 

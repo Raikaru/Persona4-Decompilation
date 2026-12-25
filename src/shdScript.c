@@ -27,13 +27,13 @@ extern s32 cmmDateTableRangeKind(s32 entryId, s32 value);
 
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern s32 nmMesWindowSlotStatus(s8 slotIndex);
-extern void nmMesWindowRestartSlot(s64 slotIndex);
+extern s32 nmMesWindowRestartSlot(s64 slotIndex);
 extern s16 datCategoryRank(s16 category);
 extern s16 datGetCategoryValueById(s16 unitId, s16 category);
 extern void datSetCategoryValueById(s16 unitId, s16 category, s16 points);
 extern s32 cmmRankStringAt(s16 value, s16 option);
 extern void frFontExCopyString(char *src, char *dst, s32 maxlen);
-extern void nmMesWindowDestroySlot(s64 slotIndex);
+extern s32 nmMesWindowDestroySlot(s64 slotIndex);
 extern void nmMesWindowStepSlotRelease(s32 slotIndex);
 extern s32 shdScriptCategoryTaskUpdate(u8 *task);
 extern u32 kwlnTaskGetWork(void *task);

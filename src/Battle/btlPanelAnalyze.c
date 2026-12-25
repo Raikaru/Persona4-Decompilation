@@ -1,3 +1,7 @@
+#include "dat_calc_level_internal.h"
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "dat_calc_max_hp_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit btlPanelAnalyze.c (from __FILE__ assert strings). */
@@ -384,17 +388,16 @@ void btlPanelLoadModels(u8 *panel) {
     extern f32 fGpffff8480;
     extern f32 fGpffff8484;
     u8 *mdlCloneModelObject(u8 *);
-    void mdlDestroyModelObject(u8 *);
+
     void mdlSetAttachedOwner(u8 *, void *);
     void mdlSetDrawCallback(u8 *, void (*)(u8 *), u8 *);
     void mdlSetResetCallback(u8 *, void (*)(u8 *), u8 *);
     void *func_003e4320(void *, const void *, const void *);
     void *RwMatrixRotate(void *, const void *, f32, s32);
     void *RwMatrixMultiply(void *, const void *, const void *);
-    u8 *mdlGetMatrix(u8 *);
+
     void mdlSetAlphaBlend(u8 *);
-    void mdlSetColor(u8 *, const void *);
-    void mdlQueueModelForDraw(void *, u8 *);
+
     AnalyzeVec3 position;
     AnalyzeVec3 transformed;
     AnalyzeMatrix rotation;
@@ -490,13 +493,13 @@ void btlPanelLoadModels(u8 *panel) {
         RwMatrixRotate(&rotation, D_0060A0E0, analyze->yaw, 0);
         RwMatrixRotate(&rotation, D_0060A0D0, ((BtlAnalyzeModelPlacement *)entry)->pitch, 2);
         RwMatrixRotate(&rotation, D_0060A0E0, 180.0f + ((BtlAnalyzeModelPlacement *)entry)->yaw, 2);
-        RwMatrixMultiply(mdlGetMatrix(analyze->model), &rotation, matrix);
+        RwMatrixMultiply((u8 *)mdlGetMatrix(analyze->model), &rotation, matrix);
         translated = ((RwMatrixTag *)matrix)->pos.x + transformed.x;
-        ((RwMatrixTag *)mdlGetMatrix(analyze->model))->pos.x = translated;
+        ((RwMatrixTag *)(u8 *)mdlGetMatrix(analyze->model))->pos.x = translated;
         translated = ((RwMatrixTag *)matrix)->pos.y + transformed.y;
-        ((RwMatrixTag *)mdlGetMatrix(analyze->model))->pos.y = translated;
+        ((RwMatrixTag *)(u8 *)mdlGetMatrix(analyze->model))->pos.y = translated;
         translated = ((RwMatrixTag *)matrix)->pos.z + transformed.z;
-        ((RwMatrixTag *)mdlGetMatrix(analyze->model))->pos.z = translated;
+        ((RwMatrixTag *)(u8 *)mdlGetMatrix(analyze->model))->pos.z = translated;
         if (analyze->opacity < 0xFF) {
             if (analyze->opacity < 0xD7) {
                 analyze->opacity += 0x28;
@@ -508,7 +511,7 @@ void btlPanelLoadModels(u8 *panel) {
             color[1] = 0xFF;
             color[2] = 0xFF;
             color[3] = analyze->opacity;
-            mdlSetColor(analyze->model, color);
+            mdlSetColor((struct Model *)(analyze->model), (const struct RwRGBA *)(color));
         }
         mdlQueueModelForDraw(D_00795020, analyze->model);
         break;
@@ -547,7 +550,6 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
     void btlUiSetOrigin(u8 *, f32, f32);
     void btlUiSetScale(u8 *, f32, f32);
     f32 btlUiSpriteWidth(u8 *, s32, s32);
-    s32 datCalcGetLevel(void *);
     u16 datCalcMaxSp(void *);
     u8 *datCalcGetIdRecord(s32);
     s32 btlTargetTestUnitFlag(s32, s32);
@@ -600,7 +602,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
             if ((((BtlAnalyzePanel *)panel)->flags & 8) == 0) {
                 f32 nx;
                 nx = 60.0f + nameX;
-                sprintf(text, &iGpffffa59c, datCalcGetLevel(*(u8 * *)&((BtlUnit *)unit)->datUnit) & 0xFF);
+                sprintf(text, &iGpffffa59c, datCalcGetLevel((struct DatUnit *)(*(u8 * *)&((BtlUnit *)unit)->datUnit)) & 0xFF);
                 len = strlen(text);
                 if (len > 2) {
                     kAssertFail(D_00628F80, 0xF4);

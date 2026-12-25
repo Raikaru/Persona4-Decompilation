@@ -2,6 +2,7 @@
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_time_internal.h"
 #include "effect_instance_internal.h"
 
 extern s32 D_006367C0[];
@@ -21,8 +22,6 @@ void datSetPendingTimeSlot(s32 timeSlot);
 void datSetPendingFlag(s32 flags);
 s32 calIsDayInRange(s64 dateIndex, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 
-
-s32 datGetTimeSlot(void);
 s8 calGetDayEntryByPhase(s16 day, s32 phase);
 extern u8 D_00635BF0[];
 extern u8 D_007963D0[];
@@ -39,7 +38,7 @@ s32 K_Cmd_DAY_ENTRY_BY_PHASE(void) {
     s16 dateIndex;
 
     dateIndex = datGetDateIndex();
-    scrSetReturnInt((s32)calGetDayEntryByPhase(dateIndex, datGetTimeSlot() & 0xFF));
+    scrSetReturnInt((s32)calGetDayEntryByPhase(dateIndex, (s32)datGetTimeSlot() & 0xFF));
     return 1;
 }
 

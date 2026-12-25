@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 
 #include "list_item_internal.h"
@@ -69,7 +70,7 @@ typedef struct DatEntryRecord {
 
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 extern u8 *datPersonaGetSkills(DatPersonaRecord *persona);
-extern s32 datPersonaCollectLearnableSkills(u8 *persona, void *outputSkills, void *outputLevels);
+extern s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkills, void *outputLevels);
 typedef struct {
     f32 x;
     f32 y;
@@ -92,7 +93,7 @@ extern void sdkSpriteDrawOnceTinted(s32 parent, s32 , s32 , f32 x, f32 y,
                           u8 , u8 , u8 , u8 ,
                           f32 z, s32 );
 extern u32 datEntryGetFlags(s16 );
-extern s32 resourceFindByName(void *name);
+
 extern u16 datEntryGetPrimaryValue(s16 );
 extern u16 datEntryGetSecondaryValue(s16 );
 extern u16 datEntryGetMiddleBandValue(s16 );
@@ -343,7 +344,6 @@ void datEntryDrawRow(Vec2f position, f32 inputDepth, u8 opacity, u8 *inputEntry)
     
     s32 datItemPrice(s16);
     void sprintf(void *, void *, s32);
-    s32 resourceFindByName(void *);
 
     void datEntryDrawBadges(Vec2f, f32, u8, u8 *, s32, s32);
     void datEntryDrawStatValue(Vec2f, f32, u8, u8 *, s32);
@@ -359,8 +359,8 @@ void datEntryDrawRow(Vec2f position, f32 inputDepth, u8 opacity, u8 *inputEntry)
 
     depth = inputDepth;
     entry = inputEntry;
-    itemTexture = resourceFindByName(D_005E5830);
-    badgeTexture = resourceFindByName(D_005E5850);
+    itemTexture = (s32)resourceFindByName((char *)D_005E5830);
+    badgeTexture = (s32)resourceFindByName((char *)D_005E5850);
     if (itemTexture == 0) {
         kAssertFail(&iGpffff9be0, 0x93);
     }
@@ -807,7 +807,7 @@ void datPersonaFillSkillRows(s32 personaAddress, u8 *rows)
         i++;
     }
     ((DatSkillRows *)rows)->learnedCount = i;
-    count = (s16)datPersonaCollectLearnableSkills((u8 *)(u32)personaAddress, learnableSkills, learnableLevels);
+    count = (s16)datPersonaCollectLearnableSkills((DatPersonaRecord *)(u32)personaAddress, learnableSkills, learnableLevels);
     j = 0;
     while (j < count) {
         index = (s32)j * 0xC;

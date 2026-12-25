@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
@@ -11,6 +12,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit mc.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_list_state_api.h"
 #include "sdk_snd_internal.h"
 #include "fr_font_internal.h"
 #include "h_cdvd.h"
@@ -22,7 +24,6 @@
 extern u32 kwlnTaskGetWork(void *task);
 extern void *PrimAllocQueueNode(void);
 
-extern void PrimDrawFlatRectangle(void *, void *, f32, s32);
 extern void sdkSpritePackDestroy(u32 pack);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern void mcQueueDrawJob(s32);
@@ -54,14 +55,6 @@ extern s32 mcAnimateTransition(s32);
 extern s32 mcTableRandomize(s32, u8 *, u8 *, s32);
 extern s32 mcRunScreenExitFrame(s32);
 extern s32 mcDrawScreenSettled(s32);
-extern void sdkListStateConfigure(void *, s32, s32, s32, s32);
-extern void sdkListStateSetSecondaryMasks(void *, s32, s32, s32, s32);
-extern void sdkListStateSetReservedRows(void *, s32);
-extern void sdkListStateSetRefresh(void *, s32);
-extern s32 sdkListStateHandleInput(void *);
-extern void sdkListStateSetActive(void *, s32);
-extern s32 sdkListStateGetCursor(void *);
-extern s32 sdkListStateGetScroll(void *);
 extern void *memset(void *dst, s32 value, u32 size);
 extern char D_00796370[];
 extern void (*D_008873EC[])(void *);

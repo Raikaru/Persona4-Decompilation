@@ -1,3 +1,4 @@
+#include "btl_action_presentation_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "datCalc_internal.h"
 #include "include_asm.h"
@@ -42,7 +43,6 @@ void btlActionChangeFormationInit(BtlAction* action)
 {
     extern u8* D_0076449C;
     extern f32 fGpffff809c;
-    extern void btlActionFinishPresentation(BtlAction* action);
     extern BtlPacket* btlFormationCreateReturnPacket(u16 flags);
     extern BtlPacket* btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
     extern BtlPacket* func_001f99c0(BtlAction* action, u16 kind, s32 firstValue,

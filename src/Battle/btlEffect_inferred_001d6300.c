@@ -1,3 +1,5 @@
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
 #include "btl_formation_attach_internal.h"
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
@@ -20,12 +22,12 @@ extern u32 iGpffffb3b8;
 
 extern void mdlEffectFlushTreeFrame(s32 effect);
 extern void TnSetTableBase(s32 table);
-extern void mdlSetColor(u8 *model, u32 *color);
+
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 extern void mdlAdvanceModelFromFlags(s32 model);
 extern void mdlEffectCommitTreeFrame(u8 *effect);
 extern void btlFormationUpdateAttachments(s32 work);
-extern void mdlQueueModelForDraw(s32 queue, u8 *model);
+
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
 extern char D_005DC824[];
@@ -226,8 +228,8 @@ void btlEffectUpdateFadeNodes(void)
         if ((node->flags & 0x210) == 0x210 && (color & 0xFF000000) != 0) {
             if (node->model != NULL) {
                 arg = color;
-                mdlSetColor(node->model, &arg);
-                mdlQueueModelForDraw((s32)D_00794150, node->model);
+                mdlSetColor((struct Model *)(node->model), (const struct RwRGBA *)(&arg));
+                mdlQueueModelForDraw(D_00794150, node->model);
             }
             if (node->effect != NULL) {
                 mdlEffectApplyPackedColor(node->effect, (s32)color);

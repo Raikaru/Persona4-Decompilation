@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 
 #include "include_asm.h"
 #include "sdk_dbprt.h"

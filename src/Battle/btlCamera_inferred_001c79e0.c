@@ -1,3 +1,4 @@
+#include "dat_calc_low_hp_internal.h"
 #include "btl_target_quat_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "dat_calc_status_internal.h"
@@ -151,7 +152,6 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
     extern f32 fGpffff8030;
     extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
     extern s32 datCalcIsGuarding(s32 unitFlags);
-    extern s32 datCalcIsLowHp(s32 unit);
     extern f32 tanf(f32 camera);
     extern f32 func_003e41e0(f32 *camera, f32 *unused);
     f32 halfHeight;
@@ -236,7 +236,7 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
             heightFactor = 0.75f;
             angleOrOffset = 15.0f;
             frame.pos138[1] = frame.pos138[1] + fGpffff8118 * halfHeight;
-        } else if (datCalcIsLowHp((s32)((BtlUnit *)unit)->datUnit) != 0) {
+        } else if (datCalcIsLowHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit)) != 0) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = fGpffff8138;
             heightFactor = 1.0f;

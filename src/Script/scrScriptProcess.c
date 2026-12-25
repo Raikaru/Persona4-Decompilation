@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -143,7 +144,7 @@ u32 strlen(void*);
 extern s32 scrLoadScriptStep(u8* sdkTask);
 s32 sdkFilerPollResult(u8* task, s8* resultPath);
 void strcpy(void*, void*);
-void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
 
 
 // Script pool: allocates a fixed-size element pool and threads its free list.

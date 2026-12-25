@@ -1,3 +1,4 @@
+#include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
@@ -24,7 +25,7 @@ extern u8 D_0063EED0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern void (*D_00887300[])(s32 arg0, s32 arg1);
-extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
 extern u8 *PrimAllocQueueNode(void);
 
 extern u8 D_00795E60[];

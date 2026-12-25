@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "field_object_internal.h"
 #include "rw_v3d_length_api.h"
 #include "sdk_ot_append_api.h"
@@ -127,7 +128,7 @@ extern u8 D_005EF858[];
 extern s32 datCalcGetLevelById(s32 );
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
-extern void *mdlGetMatrix(void *model);
+
 
 extern s32 FldEvent_HasLineOfSight(void *, void *, f32 , f32 );
 

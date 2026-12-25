@@ -1,3 +1,5 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "prim_flat_rectangle_api.h"
 #include "kwln_task_query_internal.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -2413,8 +2415,7 @@ void msgCalendarDraw(u8 *unusedTask, u8 *parameters)
         s32 window;
         s32 operation;
     } CalendarArgs;
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
-    extern u8 *resourceFindByName(char *name);
+
     extern s32 (*D_00887300[])(s32 state, void *value);
     extern s32 RpSkyRenderStateSet(s32 state, void *value);
     extern s32 sdkSpriteDrawNow(f32 x, f32 y, f32 depth, s32 rgb, u8 alpha, s32 recordIndex, void *pack, s32 setStates, s16 pivotX, s16 pivotY, f32 angle, f32 scaleX, f32 scaleY);

@@ -1,3 +1,5 @@
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
@@ -128,7 +130,7 @@ extern u8 *K_Clump_GetWorld(void);
 extern void func_003cbe80(void *, void *);
 extern u8 *resrcMngGetColorValue(void);
 extern u8 D_007E8020[];
-extern void *mdlGetMatrix(void *model);
+
 
 extern u8 *func_003e9700(s32);
 
@@ -699,7 +701,7 @@ s32 resrcMngRenderTask(u8 *unusedTask) {
     extern void mdlEffectAdvanceAndFlushWithTable(void *table, void *effect);
     extern s32 hMaestroListSetHasEntries(u8 *listSet);
     extern u32 K_Clump_StateFlagIsSet(const u32 *state);
-    extern void mdlQueueModelForDraw(void *queue, u8 *model);
+
     extern void *mdlGetColor(void *model);
     extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
     extern void mdlEffectFlushWithTable(void *table, void *effect);

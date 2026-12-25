@@ -10,6 +10,8 @@
 #include "sdk_dbprt.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "radar_animation_internal.h"
+#include "sdk_list_state_api.h"
 #include "rw_camera_internal.h"
 #include "effect_update_internal.h"
 #include "scene_event_internal.h"
@@ -183,17 +185,13 @@ extern s32 radarEntriesReady(u8 *work);
 extern void radarDestroy(u8 *work);
 extern void radarLoadSlotCoords(u8 *work);
 extern s32 nLineSelectSet(s32 setIndex);
-extern void nLineSelectSetImmediate(s32 setIndex);
+extern s32 nLineSelectSetImmediate(s32 setIndex);
 extern void resrcMngUnsuppressRender(void);
 extern void resrcMngSuppressRender(void);
 extern s32 datCommunityRequestExit(void);
 extern void datScreenWipeSetTextureId(u8 *task, s32 textureId);
 extern void sflDataResetPersonaState(void *state);
 extern void sflDataLoadPersonaState(void *work, s16 pcId);
-extern void sdkListStateConfigure(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
-extern void sdkListStateSetActive(void *state, s32 value);
-extern void sdkListStateSetSecondaryMasks(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
-extern s32 sdkListStateHandleInput(void *state);
 extern void radarDrawEdge(u8 *work, s32 value, s32 context, s32 option);
 
 

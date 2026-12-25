@@ -1,3 +1,5 @@
+#include "sdk_sprite_release_api.h"
+#include "model_matrix_color_api.h"
 #include "h_maestro_internal.h"
 #include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -101,7 +103,7 @@ extern void (*D_00887300[])(s32, s32);
 
 extern void func_00440b68();
 extern void sprintf(u8 *dst, u8 *src);
-extern void sdkSpriteRelease(void *node);
+
 
 extern void func_003e0f40(u8 *param);
 extern void fieldSceneUnload();
@@ -110,7 +112,7 @@ extern u8 *PrimAllocQueueNode();
 
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 RwV3dNormalize(f32 *param, f32 *out);
-extern u8 *mdlGetMatrix(s32 model);
+
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 #include "kwln_camera_query_internal.h"
 extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
@@ -126,9 +128,9 @@ extern void fieldSceneRequestSecondaryRoom(s64 roomId);
 extern s32 fieldSceneLoadStep();
 extern u8 *MT_Scene_GetCameraResFirst();
 extern f32 MT_Scene_GetCameraFov();
-extern void fadeBeginReturnTransition(s32 mode, s32 duration);
+extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus();
-extern void fadeBeginTransition(s32 mode, s32 duration);
+extern s32 fadeBeginTransition(s32 mode, s32 duration);
 extern s32 kwlnTaskIsLinked(u8 *target);
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
 extern void func_003e9cb0(s32 frame, u8 *transform, s32 combine);
@@ -1117,17 +1119,17 @@ s32 FldLmapMarkerUpdate(u8 *task)
     case 1:
         break;
     case 2:
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.x;
         targetOffset = markerWork->targetSlot * 0xC;
         cursor = (u8 *)(targetOffset + (s32)work);
         direction.x = ((Vec3 *)(cursor + 0xC))->x - coordinate;
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.y;
         targetOffset = markerWork->targetSlot * 0xC;
         cursor = (u8 *)(targetOffset + (s32)work);
         direction.y = ((Vec3 *)(cursor + 0xC))->y - coordinate;
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.z;
         targetOffset = markerWork->targetSlot * 0xC;
         cursor = (u8 *)(targetOffset + (s32)work);
@@ -1138,17 +1140,17 @@ s32 FldLmapMarkerUpdate(u8 *task)
         direction.z = direction.z * ((FldLmapMarkerWork *)work)->speed;
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.x;
         position.x = direction.x + coordinate;
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.y;
         position.y = direction.y + coordinate;
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
-        cursor = mdlGetMatrix((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]);
+        cursor = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(markerWork->marker.data))->slotHandle[1]));
         coordinate = ((RwMatrixTag *)cursor)->pos.z;
         position.z = direction.z + coordinate;
         targetOffset = ((FldLmapMarkerWork *)work)->targetSlot * 0xC;
@@ -1211,7 +1213,7 @@ u8 *FldLmapMarkerTaskCreate(u8 *parent, s32 markerResource, u8 *slotResources)
     ((FldLmapMarkerWork *)work)->selectedSlot = -1;
     slotIndex = 0;
     while (slotIndex < 5) {
-        matrix = mdlGetMatrix((s32)((ResrcRecord *)(((u8 **)slotResources)[slotIndex]))->slotHandle[1]);
+        matrix = (u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(((u8 **)slotResources)[slotIndex]))->slotHandle[1]));
         ((FldLmapMarkerWork *)work)->positions[slotIndex] = *(Vec3 *)&((RwMatrixTag *)(matrix))->pos;
         slotIndex += 1;
     }
@@ -1236,9 +1238,9 @@ void FldLmapMarkerSetTarget(u8 *task, s32 slotIndex, f32 speed)
              * changes it. */
             markerWork->targetSlot = slotIndex;
             ((FldLmapMarkerWork *)work)->selectedSlot = -1;
-            ((FldLmapMarkerWork *)work)->direction.x = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].x) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1])))->pos.x;
-            ((FldLmapMarkerWork *)work)->direction.y = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].y) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1])))->pos.y;
-            ((FldLmapMarkerWork *)work)->direction.z = MEMBER(f32, (u8 *)(((FldLmapMarkerWork *)work)->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].z) - ((RwMatrixTag *)(mdlGetMatrix(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1])))->pos.z;
+            ((FldLmapMarkerWork *)work)->direction.x = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].x) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.x;
+            ((FldLmapMarkerWork *)work)->direction.y = MEMBER(f32, (u8 *)(markerWork->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].y) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(markerWork->marker.data))->slotHandleValue[1]))))->pos.y;
+            ((FldLmapMarkerWork *)work)->direction.z = MEMBER(f32, (u8 *)(((FldLmapMarkerWork *)work)->targetSlot * 0xC) + (u32)work, FldLmapMarkerWork, positions[0].z) - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]))))->pos.z;
             direction = (f32 *)(work + MEMBER_OFFSET(FldLmapMarkerWork, direction));
             RwV3dNormalize(direction, direction);
             ((FldLmapMarkerWork *)work)->state = 2;

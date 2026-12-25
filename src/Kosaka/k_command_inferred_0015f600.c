@@ -1,3 +1,4 @@
+#include "model_prepare_internal.h"
 #include "resrc_manager_internal.h"
 
 #include "mt_scene_internal.h"
@@ -14,7 +15,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern void func_003e8110(s32 camera);
 extern s32 func_003e8120(s32 camera);
 extern s32 kwlnGetCamera(void);
-extern s32 mdlPrepareModel(s32 model);
 #include "Kosaka/k_fldFrame_internal.h"
 #include "scene_event_internal.h"
 #pragma push
@@ -55,7 +55,7 @@ s32 mtSceneResListPrepareAll(void)
     while (work != NULL) {
         resource = (ResrcRecord *)work;
         if (!(((ResrcRecord *)work)->unk28 & 0x10000000)) {
-            if (mdlPrepareModel((s32)((ResrcRecord *)work)->modelHandle164) != 0) {
+            if (mdlPrepareModel((u8 *)(s32)((ResrcRecord *)work)->modelHandle164) != 0) {
                 resource->unk28 |= 0x10000000;
             }
             result = 0;

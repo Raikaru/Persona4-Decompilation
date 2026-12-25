@@ -1,3 +1,5 @@
+#include "mdl_draw_submit_api.h"
+#include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "Kosaka/k_vpad_internal.h"
 #include "include_asm.h"
@@ -77,7 +79,7 @@ typedef struct RuntimeWork
 } RuntimeWork;
 
 extern s32 AfPackIsActive(RuntimeListNode* node);
-extern s32 mdlCopyIndexedMatrix(void* model, s32 index, RuntimeMatrix* destination);
+
 
 /* Matches P3FES func_001eda90. */
 extern void AfPackReleaseByOwner(void* owner);
@@ -98,7 +100,7 @@ extern void (*D_00887300[])(s32 state, s32 value);
 extern void (*D_00887304[])(s32 state, void* value);
 extern void RpSkyRenderStateSet(s32 state, s32 value);
 extern void func_003e9df0(void* object);
-extern void* mdlGetMatrix(void* model);
+
 extern void func_003e9cb0(void* frame, void* transform, s32 combine);
 extern void func_003e0960(void* matrix, const void* source);
 extern void func_003e42a0(void* destination, const void* source,

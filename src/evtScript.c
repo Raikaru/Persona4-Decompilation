@@ -1,3 +1,4 @@
+#include "model_prepare_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -38,7 +39,6 @@ extern void MT_Scene_DestroyRes(u32);
 extern void MT_Scene_SetResActiveById(s32, s32);
 // lint: allow H011 -- a u16 prototype adds masking on the wide id arguments retail passes.
 extern u16 *MT_Scene_GetRes(s32);
-extern s32 mdlPrepareModel(u32 model);
 extern u8 *mdlGetColor(s32);
 extern void evtNodeSetRes(u8 *, s32, u16 *);
 extern s32 evtEnsureEventTask(); /* lint: allow H011 -- caller stores the returned value; the definition is void */
@@ -96,7 +96,7 @@ s32 evtNpcModelTaskUpdate(u8 *unusedTask) {
 
     workOrNode = (u8 *)kwlnTaskGetWork(unusedTask);
     modelOrResource = ((EvtNpcLoadWork *)(workOrNode))->model;
-    if (mdlPrepareModel(modelOrResource) == 1) {
+    if (mdlPrepareModel((u8 *)modelOrResource) == 1) {
         MT_Scene_DestroyRes((u16)((( ((EvtNpcLoadWork *)(workOrNode))->slot + 0x384) & 0x3FF) | 0xC00));
         modelOrResource = (s32)(MT_Scene_CreateModelNpcShadowRes(((slotFields = (EvtNpcLoadWork *)(workOrNode), slotFields)->slot + 0x384) & 0xFFFF, 3, modelOrResource) & 0xFFFF);
         if (modelOrResource == 0) {

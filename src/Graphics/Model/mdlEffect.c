@@ -1,3 +1,4 @@
+#include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "mdl_effect_dispatch_internal.h"
@@ -63,7 +64,7 @@ extern u8 *func_003e9700(s32 input);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void memset(void *dest, s32 value, s32 size);
-extern s32 mdlCopyIndexedMatrix(void *model, s32 index, void *destination);
+
 extern void func_003e0670(void *matrixOut, void *matrixIn);
 extern void RtQuatConvertFromMatrix(void *input, void *data);
 extern void mdlEffectSetMatrixPose(u8 *effect, u8 *matrix);

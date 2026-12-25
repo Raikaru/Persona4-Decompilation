@@ -1,3 +1,8 @@
+#include "sdk_filer_request_api.h"
+#include "mdl_draw_submit_api.h"
+#include "model_prepare_internal.h"
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
@@ -187,9 +192,8 @@ extern void chkmemAllocSiteTag(const void* file, s32 line);
 extern void* memset(void* destination, int value, size_t count);
 extern void* DAT_008873e8[];
 extern s64 DAT_00723cd8;
-extern void mdlDestroyModelObject(u8* model);
+
 extern void mdlEffectEmitTagPair(void);
-extern s32 mdlPrepareModel(u8* model);
 extern void* func_003bfae0(void *atomic);
 extern int RwCameraFrustumTestSphere(void* a, void* b);
 extern void* D_008872E0[];
@@ -3446,8 +3450,7 @@ extern u8 *K_Clump_GetLightB(void);
 extern u8 *K_Clump_GetLightC(void);
 extern void mdlUpdateBlendTrack(u8* state, u8* layer);
 extern void mdlDrawVisibleAtomics(void* clump);
-extern void* mdlGetMatrix(void* model);
-extern s32 mdlCopyIndexedMatrix(void* model, s32 index, void* destination);
+
 extern s32 mdlPrepareSlotModel(u8* model, u16 slotIndex);
 extern void mdlEffectListBuildTransforms(u8** list, u8* model);
 extern void mdlEffectListSetUniformScale(s32* list, f32* scale);
@@ -4888,8 +4891,8 @@ void mdlUpdateModelMatrix(Model* model)
 
 extern void mdlAdvanceAnimControl(void* controlData, void* layerData);
 extern u8* mdlAdvanceLayer(u8* layer, u8* previousLayer, s32 updatePose);
-extern s32 mdlCopyIndexedMatrix(void* model, s32 index, void* destination);
-extern void* mdlGetMatrix(void* model);
+
+
 extern void mdlEffectListReleaseHandles(u32 *list);
 extern void mdlClearWrapperHandle(u32 wrapper);
 extern void mdlSetWrapperValue(u32 wrapper, void* value);
@@ -4897,7 +4900,7 @@ extern void mdlRefreshSecondaryEffect(u8* attachment, void* model);
 extern void mdlEffectListSetUniformScale(s32* list, f32* scale);
 extern void mdlEffectListBuildTransforms(u8** list, u8* model);
 extern void mdlTickMotionState(void* state);
-extern void mdlSetLayerWeight(u8* model, s32 layer, f32 speed);
+
 extern void mdlCopyScale(void* model, RwV3d* scale);
 extern int mdlHasActiveMode(void* model);
 /* measured: CSE-off keeps the per-phase matrix addresses and propagation-off keeps the frame-ID
@@ -5139,9 +5142,7 @@ extern void mdlEffectListSetColor(u8**, s32*);
 extern void mdlEffectListInvokeEach(s32, u8**);
 extern void mdlSetAttachmentColor(u8*, const u8*);
 extern void mdlMarkSecondaryDirty(u8*, u8*);
-extern void mdlSetColor(Model*, const RwRGBA*);
 
-/* Queues the model, its effects and attached children with their draw-state callbacks. */
 // FUN_00479100
 void mdlQueueModelForDraw(void* queue, u8* model)
 {
@@ -6322,9 +6323,6 @@ s32 mdlReadAuxChunks(u8 *model)
     /* Pointer parameters keep D_0070B610 an address constant per call; the u32 definition in
      * rtanim.c would get hoisted. */
     extern u32 func_003d60e0(void *object, void *value);
-    extern u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
-        s32 flags, s32 source, s32 buffer, s32 byteCount, const char *cacheName,
-        const void *resultKind, s32 memoryKind);
     extern u32 mdlEffectListCreate(void);
     extern u32 *mdlEffectListAppendBlock(u32 **list, s32 source, u32 size, u16 matrixIndex, u32 flags);
     extern u32 *mdlEffectListAppendNode(u32 *list, u32 *sourceNode, u16 matrixIndex);
@@ -6758,13 +6756,9 @@ s32 mdlReadAuxChunks(u8 *model)
 }
 
 
-extern u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultValue);
 extern s32 func_003ef1b0(void* dictionary);
 extern s32 func_003e2e40(void* stream, void* data);
 extern void* func_003d60e0(void* object, void* value);
-extern u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
-    s32 flags, s32 source, s32 buffer, s32 byteCount, const char *cacheName,
-    s32 resultKind, s32 memoryKind);
 extern s32 *mdlMatAnimCreateList(void);
 extern s32 mdlMatAnimLoadChunk(void *stream, u8 **list, u32 chunkTag, void *clump);
 extern u8 D_0070B610[];

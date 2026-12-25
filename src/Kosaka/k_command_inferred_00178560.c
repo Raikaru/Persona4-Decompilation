@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "scr_data_internal.h"
@@ -85,7 +86,7 @@ extern u8 *scrGetContext(void);
 extern void fclMiscOrStateFlags(s32 flags);
 extern void fclMiscSetStatusCode(s32 value);
 extern void fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s32 entryFlags);
-extern void *mdlGetMatrix(void *model);
+
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
 extern S_00178590 *FldEvent_GetNearestEntry(void);

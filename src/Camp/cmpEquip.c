@@ -3,9 +3,9 @@
 #include "include_asm.h"
 /* Original translation unit cmpEquip.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_party_list_internal.h"
+#include "radar_animation_internal.h"
 
-
-void radarAnimateValue(void *, s32, s32);
 void cmpEquipStepTabAnimations(u8 *);
 void cmpEquipMenuDraw(u8 *);
 s32 cmpEquipSetMode(u8 *workArea, s32 mode);
@@ -13,7 +13,6 @@ s16 datGetEquippedItemByUnit(s16, s16);
 s32 datItemCount(s16 itemId);
 s32 datEntryHasFlag(s16, s16);
 s32 datIdBand(s16);
-s16 datBuildMemberIdListExcluding5(void *);
 void memset(void *, s32, s32);
 void *resourceFindByName(void *);
 s32 sdkSpriteNewNode(void *, s8);
@@ -147,7 +146,7 @@ void cmpEquipMenuInit(u8 *workArea)
         ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].startFrame = 0;
         ((CmpEquipWork *)(base + tabIndex * (s32)sizeof(CmpEquipMotion)))->tabMotion[0].endFrame = 3;
     }
-    value = datBuildMemberIdListExcluding5(base + 0x38);
+    value = datBuildMemberIdListExcluding5((s16 *)(base + 0x38));
     ((CmpEquipWork *)base)->partyCount = value;
     for (partyIndex = 0; partyIndex < ((CmpEquipWork *)base)->partyCount; partyIndex++) {
         value = ((CmpEquipWork *)(base + partyIndex * 2))->partyIds[0];

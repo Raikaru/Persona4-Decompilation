@@ -1,3 +1,5 @@
+#include "sdk_filer_request_api.h"
+#include "sdk_sprite_release_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -17,8 +19,6 @@ void strcpy(void *, const char *);
 void func_00440b68(char *, const char *, s32);
 void memcpy(void *, void *, s32);
 void func_003ec330(void *ptr);
-s32 filerEnqueueRequest(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 void sdkSpriteDraw(u8 *sample, s32 setStates);
 
 /* Sprite dispatcher slot at 0x008873EC (absolute, outside gp window). */
@@ -316,7 +316,7 @@ void sdkSpriteLoadStep(u8 *pack)
                                           ((SdkSpritePack *)pack)->cursor), 8);
             spritePack->cursor += 8;
             ((SdkSpritePack *)pack)->rasterRequests[((SdkSpritePack *)pack)->rasterIndex] =
-                filerEnqueueRequest(9, 0, 0, 0, 0,
+                (s32)filerEnqueueRequest(9, 0, 0, 0, 0,
                               spritePack->blobAddress + ((SdkSpriteBlobEntry *)rasterEntry)->offset,
                               0, 0, 0, 0);
             ((SdkSpritePack *)pack)->rasters[spritePack->rasterIndex] = 0;
@@ -332,7 +332,7 @@ void sdkSpriteLoadStep(u8 *pack)
             u32 *slot = &((SdkSpritePack *)entry)->rasters[0];
 
             if (*slot == 0) {
-                *slot = filerTakeCompletedRequest(((SdkSpritePack *)entry)->rasterRequests[0],
+                *slot = (s32)filerTakeCompletedRequest((u8 *)(((SdkSpritePack *)entry)->rasterRequests[0]),
                                       &complete, 0);
                 if (complete == 0) {
                     *slot = 0;

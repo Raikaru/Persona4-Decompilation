@@ -1,3 +1,5 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "prim_flat_rectangle_api.h"
 #include "runtime_debug_site_internal.h"
 #include "message_window_internal.h"
 #include "shd_sprite_pack.h"
@@ -48,8 +50,7 @@ void calDrawScreen(u8 *unusedTask, MsgProcWindowEntry *entry)
     typedef union { u8 rgba[4]; f32 value; } CalendarColor;
     extern s32 msgCalResourceGet(s32 index);
     extern f32 sinf(f32);
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
-    extern u8 *resourceFindByName(char *name);
+
     extern s32 (*D_00887300[])(s32 state, void *value);
     extern s32 RpSkyRenderStateSet(s32 state, void *value);
     extern s32 sdkSpriteDrawNow(f32 x, f32 y, f32 depth, s32 rgb, u8 alpha, s32 recordIndex, void *pack, s32 setStates, s16 pivotX, s16 pivotY, f32 angle, f32 scaleX, f32 scaleY);

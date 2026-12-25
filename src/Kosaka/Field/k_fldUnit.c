@@ -1,3 +1,5 @@
+#include "model_matrix_color_api.h"
+#include "model_lifetime_layer_api.h"
 #include "field_object_internal.h"
 #include "mdl_scale_api.h"
 #include "rw_v3d_length_api.h"
@@ -166,13 +168,13 @@ s32 FldUnit_SetupEncounter(u8 *task);
 
 f32 sinf(f32);
 u8 *mdlGetColor(s32 model);
-void mdlSetColor(s32 model, u8 *color);
+
 void mdlEffectGetPackedColor(u8 *object, u8 *color);
 void mdlEffectSetPackedColor(u8 *object, u8 *packedColor);
-void *mdlGetMatrix(void *model);
+
 void MT_Scene_DestroyRes(u16 resTypeId);
 void mdlClearAlphaBlend(s32 model);
-void mdlDestroyModelObject(u8 *model);
+
 s32 FldRoomIsListed(u16 field, u16 room);
 s32 FldStepIndex(void);
 s32 FldUnit_UpdatePartyState(u8 *task);
@@ -1712,7 +1714,7 @@ void FldUnit_SetSlotModel(u8 *unit, s32 destroyModel)
         MEMBER(u32, slot, FieldUnitRecord, scene) = 0;
         if (MEMBER(u32, slot, FieldUnitRecord, model) != 0) {
             mdlClearAlphaBlend(MEMBER(u32, slot, FieldUnitRecord, model));
-            mdlSetColor(MEMBER(u32, slot, FieldUnitRecord, model), D_00763010);
+            mdlSetColor((struct Model *)(MEMBER(u32, slot, FieldUnitRecord, model)), (const struct RwRGBA *)(D_00763010));
         }
         if (MEMBER(u32, slot, FieldUnitRecord, model) != 0 && destroyModel == 1) {
             for (i = 0; i < 5; i++) {
@@ -2061,9 +2063,9 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId)
             effectNode = *(u8 * *)&((FieldUnitEffectNode *)effectNode)->next;
         }
         if (variant == 1) {
-            mdlSetColor((s32)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), (u8 *)&iGpffff9f24);
+            mdlSetColor((struct Model *)((s32)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1])), (const struct RwRGBA *)((u8 *)&iGpffff9f24));
         } else {
-            mdlSetColor((s32)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), D_005F1570 + ((FldStepIndex() / 20U) * 4));
+            mdlSetColor((struct Model *)((s32)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1])), (const struct RwRGBA *)(D_005F1570 + ((FldStepIndex() / 20U) * 4)));
         }
         markerModel = (u8 *)mdlCloneModelObject((u8 *)(D_00764364));
         *(u8 * *)&((ResrcRecord *)sceneResource)->handle16C = markerModel;
@@ -2475,7 +2477,7 @@ s32 FldUnit_PulseTintStep(u8 *task)
             mdlEffectSetPackedColor(effectEntry->effect, markerColor);
         }
     }
-    mdlSetColor((u32)(((FieldUnitRecord *)(u32)(tintWork->unit))->model), modelColor);
+    mdlSetColor((struct Model *)((u32)(((FieldUnitRecord *)(u32)(tintWork->unit))->model)), (const struct RwRGBA *)(modelColor));
     return 0;
 }
 
@@ -2574,7 +2576,7 @@ loop_16_check:
         }
     }
 mode_done:
-    mdlSetColor((s32)(((FieldUnitRecord *)tintWork->unit)->model), modelColor);
+    mdlSetColor((struct Model *)((s32)(((FieldUnitRecord *)tintWork->unit)->model)), (const struct RwRGBA *)(modelColor));
     return 0;
 }
 
@@ -2672,7 +2674,7 @@ loop_16_check:
         }
     }
 mode_done:
-    mdlSetColor((s32)(((FieldUnitRecord *)tintWork->unit)->model), modelColor);
+    mdlSetColor((struct Model *)((s32)(((FieldUnitRecord *)tintWork->unit)->model)), (const struct RwRGBA *)(modelColor));
     return 0;
 }
 

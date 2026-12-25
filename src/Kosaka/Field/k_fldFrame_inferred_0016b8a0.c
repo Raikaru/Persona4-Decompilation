@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "k_view_fov_api.h"
 #include "kwln_task_destroy_internal.h"
@@ -160,7 +161,7 @@ extern f32 K_View_GetFov(u8 *camera);
 extern u8 *iGpffffb2c8;
 extern u8 *iGpffffb2cc;
 extern u8 D_007E7B20[];
-extern u8 *mdlGetMatrix();
+
 extern u8 D_005F12E0[];
 extern u8 D_005F15F8[];
 extern u8 D_005F1630[];
@@ -181,7 +182,7 @@ extern s32 FldStepIndex();
 extern s32 FldDayEventActive();
 extern s32 FldRoomIsListed(u16 field, u16 room);
 extern s32 D_005F1350[];
-extern void mdlSetColor(void *model, void *color);
+
 extern void mdlAttachSlotModelFromResource(void *model, u16 slotIndex, u32 type, u16 id,
                            void *resource, u32 flags);
 extern u8 iGpffff9f10;
@@ -1518,7 +1519,7 @@ s32 FldCameraTaskUpdate(u8 *task)
             kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((void *)((FldCameraData *)cameraData)->fadeTask));
             ((FldCameraData *)cameraData)->fadeTask = 0;
           }
-          mdlSetColor((void *)(u32)((ResrcRecord *)(((FldCameraData *)cameraData)->targetResource))->modelHandle164,((s32 *)&fadeColour));
+          mdlSetColor((struct Model *)((void *)(u32)((ResrcRecord *)(((FldCameraData *)cameraData)->targetResource))->modelHandle164),(const struct RwRGBA *)(((s32 *)&fadeColour)));
           ((FldCameraData *)cameraData)->faded = 1;
         }
         if (((FldCameraData *)cameraData)->faded != 1) goto LAB_0016e0c0;
@@ -2331,7 +2332,7 @@ u8 *FldFrame_RotateTaskCreate(u8 *parentTask, s32 duration, s32 relativeAngle)
             result = (u8 *)(s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_005F16E0), 0xF, 0, 0, FldFrame_RotateTaskUpdate, FldFrame_RotateTaskDestroy, (u8 *)(rotationData));
             ((FldCameraRotation *)rotationData)->duration = duration;
             targetYaw = KDraw_MatrixYawDeg(
-                mdlGetMatrix(*(s32 *)D_007EFA00));
+                (u8 *)mdlGetMatrix((void *)*(s32 *)D_007EFA00));
             if (targetYaw < 0.0f) {
                 targetYaw += 360.0f;
             }
@@ -2388,7 +2389,7 @@ u8 *FldFrameRotateTaskCreate(u8 *parentTask, s32 duration, s32 absoluteAngle)
         }
         result = (u8 *)(s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_005F16E0), 0xF, 0, 0, FldFrame_RotateTaskUpdate, FldFrame_RotateTaskDestroy, (u8 *)(rotationData));
         ((FldCameraRotation *)rotationData)->duration = duration;
-        KDraw_MatrixYawDeg(mdlGetMatrix(*(s32 *)D_007EFA00));
+        KDraw_MatrixYawDeg((u8 *)mdlGetMatrix((void *)*(s32 *)D_007EFA00));
         cameraYaw = KDraw_MatrixYawDeg(
             func_003e9700((s32)((RwObject *)(kwlnGetCamera()))->parent));
         if (cameraYaw < 0.0f) {

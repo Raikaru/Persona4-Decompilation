@@ -1,3 +1,7 @@
+#include "btl_unit_rotation_internal.h"
+#include "btl_action_presentation_internal.h"
+#include "dat_calc_clear_status_internal.h"
+#include "btl_unit_position_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "mdl_scale_api.h"
 #include "h_cdvd.h"
@@ -73,8 +77,6 @@ extern void mdlSetFrameColorByName(void *model, s32 name, u8 alpha);
 extern s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 extern void datCalcClearBuffLevel(u8 *unit, s32 buffIndex);
 extern RtQuat *func_003dc740(RtQuat *out, const RwV3d *axis, f32 angle, s32 mode);
-extern void btlUnitSetRot(BtlUnit *unit, const RtQuat *rot);
-extern u32 datCalcClearBadStatus(s32 unit, u32 badStatus);
 extern void btlUnitShowModel(u8 *unit);
 extern u32 datGetFlag(s32 bit);
 
@@ -160,7 +162,6 @@ extern u8 D_0062C330[];
 extern s32 btlActionGetActiveOrQueueFront(void);
 extern f32 fGpffff834c;
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
-extern void btlUnitSetPos(u8 *unit, s32 *pos);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
 extern u8 *iGpffffb3e0;
 extern s32 btlActionHasNoTargetClass(u32 action);
@@ -172,7 +173,6 @@ extern s64 btlPacketEnqueue(u8 *context, u32 value);
 extern u8 D_00632240[];
 extern u8 *btlUnitFindInSideById(s32 genus, s32 characterId);
 extern u8 D_0062D920[];
-extern void btlActionFinishPresentation(s64 *action);
 extern s32 btlFormationAllocWork(u32 mode);
 extern void btlFormationSetSlot(s32 formation, u32 resource);
 extern u8 *btlFormationGetRecord(s32 index);
@@ -261,7 +261,7 @@ void btlActionRunFormationSequence(u8 *action)
     actor = (u8*)((BtlAction *)action)->unit;
     ((BtlBattleState *)DAT_0076449c)->flags |= 0x400000;
     ((BtlBattleState *)DAT_0076449c)->actionEndFlags |= 0x23;
-    btlActionFinishPresentation((s64 *)action);
+    btlActionFinishPresentation((struct BtlAction *)((s64 *)action));
     openingFormation = btlFormationAllocWork(0);
     closingFormation = btlFormationAllocWork(0);
     btlFormationCopyRecord(openingFormation, (u32)btlFormationGetRecord(0xC));
@@ -1834,7 +1834,7 @@ loop_body:
             position.z = fGpffff834c;
             btlTargetPositionToCell((s16 *)&((BtlUnit *)unit)->unk_94, (s16 *)&((BtlUnit *)unit)->unk_96,
                           (f32 *)&position.xBits);
-            btlUnitSetPos(unit, &position.xBits);
+            btlUnitSetPos((struct BtlUnit *)(unit), (const struct RwV3d *)(&position.xBits));
         }
         unit = (u8 *)((BtlUnit *)unit)->nextUnit;
 loop_check:
@@ -2019,7 +2019,7 @@ s32 btlUnitApplyPacketEffects(u8 *packet)
             ((BtlUnit *)(u8*)((BtlAction *)target)->unit)->unk44 = iGpffffb45c;
             ((BtlUnit *)(u8*)((BtlAction *)target)->unit)->unk48 = iGpffffb45c;
             btlUnitSetColor((BtlUnit *)(u8*)((BtlAction *)target)->unit, iGpffffb45c);
-            datCalcClearBadStatus((s32)(u8 *)((BtlUnit *)MEMBER(u8 *, target, BtlAction, unit))->datUnit, 0xFFF7FFFF);
+            datCalcClearBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)MEMBER(u8 *, target, BtlAction, unit))->datUnit), 0xFFF7FFFF);
             unit = MEMBER(u8 *, target, BtlAction, unit);
             if ((((BtlUnit *)unit)->flags2 & 2) != 0)
                 ((BtlUnit *)unit)->unk_9d8 |= 0x10;
@@ -2035,7 +2035,7 @@ targets_body:
             ((BtlUnit *)(u8*)((BtlAction *)target)->unit)->unk44 = iGpffffb45c;
             ((BtlUnit *)(u8*)((BtlAction *)target)->unit)->unk48 = iGpffffb45c;
             btlUnitSetColor((BtlUnit *)(u8*)((BtlAction *)target)->unit, iGpffffb45c);
-            datCalcClearBadStatus((s32)(u8 *)((BtlUnit *)MEMBER(u8 *, target, BtlAction, unit))->datUnit, 0xFFF7FFFF);
+            datCalcClearBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)MEMBER(u8 *, target, BtlAction, unit))->datUnit), 0xFFF7FFFF);
             unit = MEMBER(u8 *, target, BtlAction, unit);
             if ((((BtlUnit *)unit)->flags2 & 2) != 0)
                 ((BtlUnit *)unit)->unk_9d8 |= 0x10;

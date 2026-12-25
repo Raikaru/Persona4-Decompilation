@@ -112,7 +112,7 @@ extern u32 DAT_008816D0_abs[];
 extern u32 DAT_008817B0_abs[];
 extern char D_0063BB00[];
 extern char D_0063BC10[];
-extern void fmGslContFreeNode(int payloadAddress);
+extern u32 fmGslContFreeNode(int payloadAddress);
 extern void frFontRasterDestroyCache(void);
 extern void frFontReleaseSlots(void);
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);

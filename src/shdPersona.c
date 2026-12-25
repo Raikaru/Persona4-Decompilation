@@ -1,3 +1,5 @@
+#include "sdk_filer_request_api.h"
+#include "prim_flat_rectangle_api.h"
 #include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -170,7 +172,7 @@ void shdPersonaDrawFramePair(s64, f32, u8, u8 *, s32 *);
 void shdPersonaDrawArcanaBadge(s64, f32, u8, u8 *, s32 *);
 void shdPersonaDrawAffinityPanel(Vec2f, f32, u8, u8 *, s32 *);
 void shdPersonaDrawGaugeBar(Vec2f, f32, u8, u8, u8, s16, s32);
-void PrimDrawFlatRectangle(u8 *, f32 *, f32, s32);
+
 /* Canonical nLine order is (position, alpha, setIndex, depthOffset). Reordering
  * these calls changes evaluation/regalloc (nd 35); see docs/port/retail_argument_repairs.md. */
 void nLineDrawSet(Vec2f, f32, u8, s32);
@@ -235,7 +237,6 @@ f32 sinf(f32);
 f32 cosf(f32);
 extern f32 D_007613EC;
 extern f32 D_00761184;
-s32 filerTakeCompletedRequest();
 s32 func_00440b68();
 extern char D_005E4ED0[];
 extern char D_005E4EF0[];
@@ -3597,7 +3598,6 @@ s32 shdPersonaGetChildTask(u8 *task)
 
 
 s32 kwlnTaskGetTaskByName(void *name);
-s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern char D_005E4E60[];
 extern char D_005E4E90[];
 extern char iGpffff9c18;
@@ -3634,12 +3634,12 @@ s32 shdPersonaLoadModelStep(u8 *task)
         break;
     case 1:
         if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((ShdPersonaModelWork *)work)->directory)) != 0) {
-            ((ShdPersonaModelWork *)work)->stream = filerEnqueueRequest(0, (const char *)(work + 0x54), 0, 0, 0, 0, 0, 0, 0, 0);
+            ((ShdPersonaModelWork *)work)->stream = (s32)filerEnqueueRequest(0, (const char *)(work + 0x54), 0, 0, 0, 0, 0, 0, 0, 0);
             ((ShdPersonaModelWork *)work)->state = 2;
         }
         break;
     case 2:
-        ((ShdPersonaModelWork *)work)->loaded = filerTakeCompletedRequest(((ShdPersonaModelWork *)work)->stream, &completed, 0);
+        ((ShdPersonaModelWork *)work)->loaded = (s32)filerTakeCompletedRequest((u8 *)(((ShdPersonaModelWork *)work)->stream), &completed, 0);
         if (completed != 0) {
             MEMBER(s32, work, ShdPersonaModelWork, stream) = 0;
             H_Cdvd_Destroy((struct HCdvd *)(((ShdPersonaModelWork *)work)->directory));
@@ -3939,7 +3939,7 @@ s32 shdPersonaDispCtlUpdate(u8 *task)
     s32 r;
 
     w = ((SdkTask *)task)->work;
-    r = filerTakeCompletedRequest(*(s32 *)w, &out, 0);
+    r = (s32)filerTakeCompletedRequest((u8 *)(*(s32 *)w), &out, 0);
     if (out != 0) {
         p4c = ((ShdPersonaStreamWork *)w)->directory;
         if (p4c != 0) {

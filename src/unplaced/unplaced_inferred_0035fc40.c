@@ -1,15 +1,17 @@
+#include "prim_flat_rectangle_api.h"
 #include "rw_game_device_internal.h"
 
 #include "include_asm.h"
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fr_font_copy_internal.h"
+#include "radar_animation_internal.h"
 #include "g_data_internal.h"
 #include "scr_internal.h"
 #include "sdk_snd_internal.h"
 #include "shd_misc_internal.h"
 #include "radar_menu_internal.h"
-extern void radarAnimateValue(void *work, s32 frame, s32 mode);
 extern void radarStepBarWave(u8 *work);
 extern void radarStepValueAnimation(u8 *work);
 extern void datCommunityMenuDraw(u8 *work);
@@ -83,7 +85,6 @@ void datCommunityMenuDraw(u8 *work)
     extern void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset);
     extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
     extern void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
-    extern void frFontExCopyString(void *src, void *dst, s32 maxlen);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id,
                             const char *str, s32 flags, s32 unused);
     extern void fclMesWindowDrawTableItem(s32 item, f32 x, f32 y, f32 depth,
@@ -91,7 +92,7 @@ void datCommunityMenuDraw(u8 *work)
     extern void radarDrawColumn(s32 rowIndex, u8 *work);
     extern s32 RpSkyRenderStateSet(s32 cmd, void *val);
     extern void effMiscDrawScreenColor(u8 *colors, s32 enabled);
-    extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
+
     extern void mdlEffectEmitMaskedTagPair(void);
     extern void mdlEffectEmitTagPair(void);
     extern u8 D_0064B2E8[];

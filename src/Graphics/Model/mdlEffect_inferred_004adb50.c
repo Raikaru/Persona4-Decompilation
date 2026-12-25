@@ -1,3 +1,5 @@
+#include "mdl_draw_submit_api.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "rw_camera_internal.h"
 #include "mdl_effect_drawable_internal.h"
@@ -54,8 +56,7 @@ extern u8 D_00714144[];
 
 extern u8 D_00714368[];
 extern f32 D_008872F8[];
- 
-extern s32 mdlCopyIndexedMatrix(u8 *model, s32 index, u8 *destination);
+
 extern f32 fGpffff80f4;
 extern f32 fGpffff81f4;
 
@@ -63,7 +64,7 @@ extern u16 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 tr
                           void *indices, s32 flags);
 extern u8 D_00713408[];
 extern u8 D_007141A0[];
-extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
+
 extern u8 D_0071401C[];
 extern u8 D_00714014[];
 

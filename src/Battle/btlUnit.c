@@ -1,3 +1,6 @@
+#include "btl_unit_rotation_internal.h"
+#include "btl_unit_position_internal.h"
+#include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
 #include "rw_v3d_length_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -32,7 +35,6 @@ typedef struct BtlUnitBoundsFilters {
 
 extern u16 btlFindFreeCharResId(void);
 
-extern void mdlDestroyModelObject(); /* old-style: retail calls this with the second argument still holding the compared coordinate. */
 extern void *mdlFindModelObject(u32 type, u16 id, u32 flags);
 extern void *mdlCreateModelObjectFromResource(u32 type, u16 id, void *resourceOrModel, u32 flags);
 extern u32 *mdlCloneModelObject(u8 *source);
@@ -1023,7 +1025,7 @@ void btlUnitModelLoadPacketInit(u8 *packetData)
                     return;
                 }
             }
-            mdlDestroyModelObject(obj);
+            mdlDestroyModelObject((u8 *)(obj));
             pFields->layerHandle = NULL;
         }
         made = mdlFindModelObject((u16)((BtlUnitModelLoadPacket *)packetData)->genus, (u16)((BtlUnitModelLoadPacket *)packetData)->modelId, 0);

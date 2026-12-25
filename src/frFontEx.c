@@ -1,6 +1,7 @@
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "type.h"
+#include "fr_font_copy_internal.h"
 #include "include_asm.h"
 #include "fr_font_internal.h"
 #include "fr_font_objects.h"

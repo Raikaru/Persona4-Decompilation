@@ -1,3 +1,4 @@
+#include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "model_battle_internal.h"
@@ -203,7 +204,7 @@ void btlFormationAttachRotation(u8 *work, u8 *unit, u8 *attachment, u8 *output)
 
     extern void RtQuatTransformVectors(f32 *work, f32 *unit, s32 attachment, u8 *output);
     extern f32 func_0044b950(f32 left, f32 right);
-    extern s32 mdlCopyIndexedMatrix(u8 *model, s32 index, f32 *destination);
+
     extern void effMiscMatrixToQuatVU(f32 *matrix);
     extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
 

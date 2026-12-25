@@ -1,3 +1,4 @@
+#include "model_matrix_color_api.h"
 #include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "smap_reveal_internal.h"
@@ -67,7 +68,7 @@ extern u8 *D_007EFA04[];
 
 
 extern f32 KDraw_MatrixYawDeg(u8 *matrix);
-extern void *mdlGetMatrix(void *model);
+
 extern s32 smapGetSpriteHandle(void);
 extern s32 smapWorldToColumn(RwV3d position);
 extern s32 smapWorldToRow(RwV3d position);

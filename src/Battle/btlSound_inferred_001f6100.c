@@ -1,3 +1,6 @@
+#include "dat_calc_has_skill_internal.h"
+#include "dat_calc_get_status_internal.h"
+#include "dat_calc_level_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -32,7 +35,6 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern s32 datCalcGetBadStatus(s32 unit);
 extern u8 *iGpffffb3c4;
 extern s32 datCalcGetSp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
@@ -185,7 +187,6 @@ void btlSoundCancelPlayback(void) {
 // FUN_001F62F0
 s32 btlSoundPickResistVoice(u8 *unit)
 {
-    extern s32 datCalcGetLevel(u8 *unit);
     extern s32 datCalcGetAffinity(u8 *unit, s32 elementIndex);
     extern u32 effMiscRand(struct EffRandState *state);
     s32 code;
@@ -201,7 +202,7 @@ s32 btlSoundPickResistVoice(u8 *unit)
     base = datGetFlag(0x38) != 0 ? 0xFA : 0xC8;
     random = func_001ef4d0(2, 0x80000) & 0xFFFF;
     flags = datCalcGetLevel(
-        (u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit->datUnit) &
+        (struct DatUnit *)((u8 *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit->datUnit)) &
         0xFF;
     if ((*(s32 *)&((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) != 0) {
         mode = 0;
@@ -331,7 +332,6 @@ u8 *btlSoundCreateLoadPlaybackPacket(s32 bank) {
 s32 btlSoundRollStatusCure(u8 *action)
 {
     extern u32 datCalcRandomBelow(s32 limit);
-    extern s32 datCalcHasSkill(u8 *unit, s32 skillId);
     u16 chance;
     u8 *status;
     u32 mask;
@@ -360,7 +360,7 @@ s32 btlSoundRollStatusCure(u8 *action)
         return 1;
     }
     chance = datCalcRandomBelow(100) < chance;
-    if (chance == 0 && datCalcHasSkill(status, 0x230) != 0) {
+    if (chance == 0 && datCalcHasSkill((struct DatUnit *)(status), 0x230) != 0) {
         one = 1;
         i = 0;
         while (i < 0x18U) {
@@ -403,7 +403,6 @@ s32 btlSoundCanReceiveStatus(u8 *action)
 s32 btlSoundSelectCureableStatuses(u8 *action)
 {
     BtlUnit *unitState;
-    extern s32 datCalcHasSkill(s32 unit, s32 skillId);
     extern s32 func_00244f60(u32 action, u16 *value, u16 *option, u16 extra, s32 flags);
     s32 cureMask;
     u32 statusIndex;
@@ -424,7 +423,7 @@ s32 btlSoundSelectCureableStatuses(u8 *action)
     unit = *(u8 **)&((BtlAction *)action)->unit;
     unitState = (BtlUnit *)unit;
     /* The untyped DatUnit load keeps retail register allocation across the status and skill calls. */
-    statuses = datCalcGetBadStatus(*(s32 *)&unitState->datUnit);
+    statuses = datCalcGetBadStatus((struct DatUnit *)(*(s32 *)&unitState->datUnit));
     cureMask = 0;
     statusIndex = 0;
     goto loop_31_test;
@@ -476,13 +475,13 @@ loop_31_body:
             break;
         }
         if ((hasTurnThreshold == 1) && (requiredTurns != 0)) {
-            if (datCalcHasSkill(*(s32 *)&unitState->datUnit, 0x22F) != 0) {
+            if (datCalcHasSkill((struct DatUnit *)(*(s32 *)&unitState->datUnit), 0x22F) != 0) {
                 requiredTurns = requiredTurns >> 1;
                 if (requiredTurns <= 0) {
                     requiredTurns = 1;
                 }
             }
-            if (datCalcHasSkill(*(s32 *)&((BtlUnit *)unit)->datUnit, 0x230) != 0) {
+            if (datCalcHasSkill((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x230) != 0) {
                 requiredTurns = 1;
             }
         }
@@ -536,7 +535,7 @@ void btlSoundClearStatusCounters(u8 *action, s32 previousStatuses)
     u32 statusIndex;
 
     if (previousStatuses != 0) {
-        statuses = datCalcGetBadStatus(*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit);
+        statuses = datCalcGetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit));
         statusIndex = 0;
         goto loop_test_6;
 loop_6:
@@ -563,7 +562,7 @@ void btlSoundBumpStatusCounters(u8 *action)
     u8 *statusBase;
     u8 *counter;
 
-    statuses = datCalcGetBadStatus(*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit);
+    statuses = datCalcGetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit));
     statusIndex = 0;
     goto loop_test_5;
 loop_5:

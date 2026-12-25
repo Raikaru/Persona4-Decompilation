@@ -1,3 +1,4 @@
+#include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkWrap.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -52,7 +53,6 @@ extern u8 D_00712A00[];
 extern u8 D_007129A0[];
 extern u8 D_007129C0[];
 extern s32 sdkWrapStreamCloseUpdate(u8 *task);
-extern s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 extern void func_003ef3a0(s32);
 extern void sdkWrapPollRequests(void);
 
@@ -303,7 +303,7 @@ s32 sdkWrapStreamCloseUpdate(u8 *task)
 
     streamWork = ((SdkTask *)task)->work;
     typedStreamWork = (SdkWrapStreamWork *)streamWork;
-    result = filerTakeCompletedRequest(((SdkWrapStreamWork *)streamWork)->handle, &completed, 0);
+    result = (s32)filerTakeCompletedRequest((u8 *)(((SdkWrapStreamWork *)streamWork)->handle), &completed, 0);
     if (completed != 0) {
         if (((SdkWrapStreamWork *)streamWork)->directory != NULL) {
             func_00440b68((const char *)D_007129A0, ((SdkWrapStreamWork *)streamWork)->directory + 0x10);
