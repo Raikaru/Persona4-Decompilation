@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "rw_camera_internal.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -98,7 +99,7 @@ u8 *instance;
 {
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-    extern void mdlScale(void *model, void *scale, s32 combineOp);
+
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
     extern void mdlAdvanceModelFromFlags(void *model);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
@@ -144,7 +145,7 @@ u8 *instance;
         vec[2] = uniformScale;
         vec[1] = uniformScale;
         vec[0] = uniformScale;
-        mdlScale((void *)sprite->model, vec, 2);
+        mdlScale((struct Model *)((void *)sprite->model), (const struct RwV3d *)vec, 2);
         vec[0] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[0];
         vec[1] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[1];
         vec[2] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[2];

@@ -1,3 +1,5 @@
+#include "btl_target_quat_internal.h"
+#include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
@@ -43,7 +45,7 @@ extern f32 fGpffff8110;
 extern f32 DAT_00761278;
 extern f32 fGpffff8100;
 extern f32 RwV3dNormalize(RwV3d *first, const RwV3d *second);
-extern f32 RwV3dLength(f32 *first);
+
 extern void btlCameraCopyPose();
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
@@ -1852,7 +1854,6 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 func_003e41e0(f32 *camera, f32 *first);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
     extern f32 tanf(f32 camera);
 
@@ -1972,7 +1973,7 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
     poses.second.pos.z = eye.z + direction.z;
 
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
-    if (!(btlTargetQuatAngle((BtlFrameQuaternion*)(&poses.first.rot), (BtlFrameQuaternion*)(&poses.second.rot)) <= fGpffff8158)) {
+    if (!(btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(&poses.first.rot)), (struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(&poses.second.rot))) <= fGpffff8158)) {
         btlCameraCopyPoseTarget((f32 *)&poses.first, (f32 *)&poses.second);
         RtQuatTransformVectors((RwV3d *)&direction, (const RwV3d *)D_0060A100, 1, (const RtQuat *)&poses.first.rot);
         direction.x *= 150.0f;
@@ -2073,7 +2074,7 @@ void btlCameraFrameFlagged(u8 *camera, s32 first)
             delta.x = optionCenter.x - actorPos.x;
             delta.y = optionCenter.y - actorPos.y;
             delta.z = optionCenter.z - actorPos.z;
-            len = RwV3dLength((f32 *)&delta);
+            len = RwV3dLength(&delta);
             if (!(len <= maxLen)) {
                 farthest = actorPos;
                 maxLen = len;
@@ -2086,7 +2087,7 @@ void btlCameraFrameFlagged(u8 *camera, s32 first)
     delta.x = optionCenter.x - actorPos.x;
     delta.y = optionCenter.y - actorPos.y;
     delta.z = optionCenter.z - actorPos.z;
-    len = RwV3dLength((f32 *)&delta);
+    len = RwV3dLength(&delta);
     if (!(len <= maxLen)) {
         farthest = actorPos;
         farthest = actorPos;

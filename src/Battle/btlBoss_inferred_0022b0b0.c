@@ -1,3 +1,5 @@
+#include "dat_calc_max_hp_internal.h"
+#include "mdl_scale_api.h"
 #include "h_cdvd.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -52,11 +54,10 @@ typedef struct RwMatrix RwMatrix;
 extern u8 *iGpffff9db0;
 extern u8 D_006355C0[], D_006355E0[], D_00635600[];
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
-extern u16 datCalcMaxHp(DatUnit *unit);
 extern u32 datGetScriptValue(s32 index);
 extern void datSetScriptValue(s32 index, u32 value);
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
-extern void mdlScale(Model *model, const RwV3d *scale, int combineOp);
+
 /* Retail forwards the matrix result as well as all three inputs. */
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 typedef struct BtlAction BtlAction;

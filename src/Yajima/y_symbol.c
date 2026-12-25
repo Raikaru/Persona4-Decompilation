@@ -1,3 +1,4 @@
+#include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "smap_reveal_internal.h"
 #include "Kosaka/k_fld_predicate_internal.h"
@@ -511,12 +512,12 @@ vtest1:
             origin.values[0] += 17.0f;
             origin.values[1] += 264.0f;
             coordinate = origin.values[0] + 18.0f * (f32)columnDelta -
-                   smapPositionOffsetX(18.0f, (YVec3f *)((u8 *)&D_007E80A0 + targetData->targetIndex * 0x168 + 0x150));
+                   smapPositionOffsetX(18.0f, (YVec3f *)((u8 *)&D_007E80A0 + targetData->targetIndex * (s32)sizeof(FieldUnitObject) + MEMBER_OFFSET(FieldUnitObject, placement.position)));
             coordinate += smapPlayerOffsetX((u8 *)((ResrcRecord *)D_007EFA04[0])->handle220, 18.0f);
             coordinate -= 13.0f;
             position.point.x = coordinate;
             coordinate = origin.values[1] + 18.0f * (f32)rowDelta -
-                   smapPositionOffsetZ(18.0f, (YVec3f *)((u8 *)&D_007E80A0 + targetData->targetIndex * 0x168 + 0x150));
+                   smapPositionOffsetZ(18.0f, (YVec3f *)((u8 *)&D_007E80A0 + targetData->targetIndex * (s32)sizeof(FieldUnitObject) + MEMBER_OFFSET(FieldUnitObject, placement.position)));
             coordinate += smapPlayerOffsetZ((u8 *)((ResrcRecord *)D_007EFA04[0])->handle220, 18.0f);
             coordinate -= 13.0f;
             position.point.y = coordinate;
@@ -577,7 +578,7 @@ s32 mapSymbolTargetCreate(s32 parent, Vec2 position, s32 targetIndex)
     taskHandle = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0063F160), 0xF, 0, 0, mapSymbolTargetUpdate, mapSymbolTargetDestroy, (u8 *)(work));
     ((MapSymbolTarget *)work)->position = position;
     ((MapSymbolTarget *)work)->mode = 0;
-    targetPosition = (u8 *)&D_007E80A0 + (targetIndex & 0xFF) * 0x168 + 0x150;
+    targetPosition = (u8 *)&D_007E80A0 + (targetIndex & 0xFF) * (s32)sizeof(FieldUnitObject) + MEMBER_OFFSET(FieldUnitObject, placement.position);
     ((MapSymbolTarget *)work)->column = smapWorldToColumn(*(RwV3d *)targetPosition);
     ((MapSymbolTarget *)work)->row = smapWorldToRow(*(RwV3d *)targetPosition);
     ((MapSymbolTarget *)work)->targetIndex = targetIndex;

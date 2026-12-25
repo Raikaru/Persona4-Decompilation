@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_lookup_internal.h"
@@ -57,7 +58,7 @@ extern char iGpffff9e20;
 extern void memcpy(void *, void *, u32 );
 extern void memset(void *, s32 , u32 );
 #include "kwln_camera_query_internal.h"
-extern void K_View_SetFov(void *, f32 );
+
 extern void func_003e9cb0(void *, void *, s32 );
 extern s32 *MT_Scene_GetFrameState(void);
 #include "field_camera_api_internal.h"
@@ -787,7 +788,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         s32 first;
         s32 second;
 
-        K_View_SetFov((u8 *)kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
+        K_View_SetFov((struct RwCamera *)kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
         func_003e9cb0((void *)(s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent,
                       data + MEMBER_OFFSET(FldCameraFile, cameraMatrix), 0);
         FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->curve);

@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "kwln_camera_query_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -58,7 +59,7 @@ extern void fclShopDrawSetMode(s32 task, s32 state);
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
 extern s32 MT_Scene_GetCameraResFirst(void);
 extern f32 MT_Scene_GetCameraFov(void);
-extern void K_View_SetFov(void *camera, f32 fov);
+
 extern u8 D_0063F3B0[];
 
 
@@ -165,7 +166,7 @@ s32 fclShopMainUpdate(u8 *task)
             }
             sdkSndPlayCue(0x15, 1);
             camera = (u8 *)kwlnGetCamera();
-            K_View_SetFov(camera, MT_Scene_GetCameraFov());
+            K_View_SetFov((struct RwCamera *)camera, MT_Scene_GetCameraFov());
             sceneCamera = (u8 *)kwlnGetCamera();
             func_003e9cb0(((KwlnView *)sceneCamera)->camera, (void *)MT_Scene_GetCameraResFirst(), 0);
             work->state = 3;

@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "dat_calc_death_internal.h"
 #include "member_access.h"
 #include "rw_object_internal.h"
@@ -70,7 +71,7 @@ extern void primAxisLine3D(f32 *mat, f32 saveAndRestoreRenderState, s32 length);
 extern u8 *btlEncounterGetRecord(s32 index);
 extern void func_003e9cb0(void *frame, void *transform, s32 combine);
 extern s32 kwlnGetCamera(void);
-extern void K_View_SetFov(void *camera, f32 fov);
+
 extern f32 fGpffff8048;
 extern u8 D_005F74C0[];
 extern void btlCameraUpdateUnitInRangeFlags(void);
@@ -213,7 +214,7 @@ void btlCameraApplyView(void)
         matrix.pos = *(CameraBasisVector *)&((BtlBattleState *)D_0076449C)->camera.pose.pos;
         view = ((u8 *)kwlnGetCamera());
         func_003e9cb0((u8 *)((RwObject *)(view))->parent, &matrix, 0);
-        K_View_SetFov(((u8 *)kwlnGetCamera()),
+        K_View_SetFov((struct RwCamera *)kwlnGetCamera(),
                       fGpffff8048 * ((BtlBattleState *)D_0076449C)->camera.fovRad);
     }
     if ((((BtlBattleState *)D_0076449C)->camera.flags & 2) != 0) {
@@ -332,7 +333,7 @@ void btlCameraInitSystem(void)
     u8 *cameraAfterTag;
 
     func_003e8180(((u8 *)kwlnGetCamera()), 35.0f);
-    K_View_SetFov(((u8 *)kwlnGetCamera()), 40.0f);
+    K_View_SetFov((struct RwCamera *)kwlnGetCamera(), 40.0f);
     {
         u8 *base;
 

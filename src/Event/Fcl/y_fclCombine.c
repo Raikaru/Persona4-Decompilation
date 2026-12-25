@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "kwln_camera_query_internal.h"
@@ -29,6 +31,10 @@
 extern s32 fclCombineMenuUpdate(u8 *task);
 extern void fclCombineMenuDestroy(u8 *task);
 #include "type.h"
+#include "fcl_combine_choice_internal.h"
+#include "fcl_cmb_ball_work_internal.h"
+#include "fcl_combine_model_work_internal.h"
+#include "fcl_sprite_record_internal.h"
 #include "g_data_internal.h"
 
 /* measured: loop-invariant code motion is enabled for this whole unit. */
@@ -89,12 +95,6 @@ typedef struct {
     u8 claimedSlots[4];
 } FclCombineSnapshot;
 
-/* Two interleaved bytes per option: dispatch kind and label-resource offset. */
-typedef struct {
-    union { u8 kind; s8 signedKind; };
-    union { u8 resourceOffset; s8 signedResourceOffset; };
-} FclCombineChoice;
-
 /* The reward table has two eight-byte entries (root states 0x14..0x16). */
 typedef struct {
     s8 chance;
@@ -103,59 +103,11 @@ typedef struct {
     s32 flag;
 } FclCombineReward;
 
-/* Tail of the shared draw-record prefix; y_draw.c allocates 0x100 bytes
-   and updates the independent scale and value channels at these offsets. */
-typedef struct {
-    FclCombineRowSprite row;
-    u8 pad8C[0x14];
-    f32 scaleX;
-    u8 padA4[8];
-    f32 scaleY;
-    u8 padB0[0x20];
-    f32 value;
-    u8 padD4[0x2C];
-} FclCombineMenuSprite;
-
-/* fclCombineSlotRecord returns slot +0x104 in each 0x200-byte ball record.
-   The animation fields are relative to that returned pointer, not the task. */
-typedef struct {
-    s16 flags;
-    u8 pad2[2];
-    f32 depth;
-    u8 pad8[0x10];
-    FclVec2 positionStart;
-    FclVec2 positionEnd;
-    FclVec2 position;
-    u8 pad30[0x2E];
-    u8 alpha;
-    u8 pad5F[0x16];
-    FclDrawColor color;
-    u8 pad79[0x83];
-} FclCombineBallSlot;
-
-/* fclCombineGetWork exposes this child model state; the provider's
-   FclCombineModelWork clears +4 and reserves the byte at +1. */
-typedef struct {
-    s8 state;
-    s8 unk1;
-    u8 pad2[2];
-    u8 cleared;
-    u8 pad5[0xEF];
-} FclCombineModelWork;
-
 /* The camera handle's +4 word is forwarded to func_003e9cb0 unchanged. */
 typedef struct {
     u8 pad0[4];
     u32 unk4;
 } FclCombineCamera;
-
-/* y_draw.c allocates 0x130-byte panel work and tests this hidden byte
-   before writing its four vertex packets. */
-typedef struct {
-    u8 pad0[0x124];
-    u8 hidden;
-    u8 pad125[0xB];
-} FclCombinePanelWork;
 
 typedef FclVec2 FclVec2f;
 
@@ -379,7 +331,6 @@ extern void fclCombineDrawDetailFrame(u8 *, s32 );
 extern void fclCombineDrawActionList(u8 *);
 extern void fclCombineMoveChoiceCursor(u8 *, s64, u8 *);
 extern s32 fclCombineMenuCreate(u8 *);
-extern s32 kwlnTaskIsLinked(s32 );
 extern void fadeBeginReturnTransition(s32, s32);
 extern void fieldSceneLoad(s32, s32);
 extern void fieldSceneRequestRoom(s64);
@@ -388,7 +339,7 @@ extern void cmmCommunityAllocRecord(s32);
 extern s32 fieldSceneLoadStep(void);
 extern u8 *MT_Scene_GetResListHead(s32);
 extern f32 MT_Scene_GetCameraFov(void);
-extern void K_View_SetFov(u8 *, f32 );
+
 extern s32 MT_Scene_GetCameraResFirst(void);
 extern void func_003e9cb0(s32, s32, s32);
 extern void fclCombineCdvdTaskCreate(void);
@@ -400,7 +351,6 @@ extern s32 fclCombineGetSpriteList(void);
 extern u8 D_00641B10[];
 extern s32 fclDrawIsActive(s32);
 extern s32 evtGetEventFrame(void);
-extern s32 kwlnTaskIsLinked(s32);
 extern s32 hsndGetCurrentCue(void);
 extern void fclCombineConsumeMaterials(u8 *, s16 *);
 extern s32 fclDrawTaskCreate(u8 *);
@@ -457,7 +407,7 @@ s32 fclCombineMenuCreate(u8 *parentTask) {
         for (segmentIndex = 0; segmentIndex < 0xC; segmentIndex++) {
             menuColor = fclMakeDrawColor(0, 0, 0x99, 0xFF);
             e = fclCombineSlotRecord(menuState->ballTask.task, (s8)segmentIndex);
-            ((FclCombineBallSlot *)e)->color = menuColor;
+            ((FclCmbBallSlotState *)e)->color = menuColor;
         }
     }
     ((FclCombineWork *)out)->spritePoolTask = (s32)fclSpritePoolCreate((s32)parentTask, fclCombineGetSpritePool());
@@ -805,7 +755,7 @@ void fclCombineMenuRoot(u8 *task)
         color2 = fclMakeDrawColor(0x49, 0x72, 0xFF, 0xFF);
         ((FclCombineRowSprite *)fclSpriteEntry(0x81))->color = color2;
         fclSpriteStartAlphaAt(0x81, 0, 0xFF, 0, 0xA, 0);
-        ((FclCombineMenuSprite *)fclSpriteEntry(0x81))->value = 90.0f;
+        ((FclSpriteRecord *)fclSpriteEntry(0x81))->animation.value.value = 90.0f;
         vec = (FclVec2 *)D_00640C50;
         pos7 = fclMakeVec2(vec->x, vec->y);
         fclSpriteCreate(0x84, pos7, 217.0f, 0x40);
@@ -1691,7 +1641,7 @@ void fclCombineMenuFusion(u8 *task) {
             && *(s8 *)yListSlotWork(2) == 1 && *(s8 *)yListSlotWork(0xD) == 1) {
             for (rosterIndex = 0; rosterIndex < (datPersonaRosterCapacity() & 0xFFFF); rosterIndex++) {
                 gridBaseColor = fclMakeDrawColor(0, 0, 0x99, 0xFF);
-                ((FclCombineBallSlot *)fclCombineSlotRecord((u8 *)menuWork4->f188, rosterIndex))->color = gridBaseColor;
+                ((FclCmbBallSlotState *)fclCombineSlotRecord((u8 *)menuWork4->f188, rosterIndex))->color = gridBaseColor;
             }
             fclCombineSlideInSlotSprites(task, 0x93, 0x96);
             fclCombineSetupPairGrid(task, 0);
@@ -2392,19 +2342,19 @@ typedef struct {
         if (grid) { \
             fclSpriteStartEntrance(fclCombineSlotRecord(list->list, (s8)inner), \
                 (cellPosition = fclMakeVec2((f32)(inner * 23 + 329), (f32)y)), \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                32.0f, ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, transition, 0); \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                32.0f, ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, transition, 0); \
         } else { \
             fclSpriteStartEntrance(fclCombineSlotRecord(list->list, (s8)inner), \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->position, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                32.0f, ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, transition, 0); \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->position, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                32.0f, ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, transition, 0); \
         } \
     } \
 } while (0)
@@ -2680,7 +2630,7 @@ void fclCombineMenuFusionTriple(u8 *task) {
         if (fclCombineRowsBusy(task) != 1 && *(s8 *)yListSlotWork(0) == 1) {
             for (partyRow = 0; partyRow < (datPersonaRosterCapacity() & 0xFFFF); partyRow++) {
                 color = fclMakeDrawColor(0, 0, 0x99, 0xFF);
-                ((FclCombineBallSlot *)fclCombineSlotRecord((u8 *)menuWork->f188, partyRow))->color = color;
+                ((FclCmbBallSlotState *)fclCombineSlotRecord((u8 *)menuWork->f188, partyRow))->color = color;
             }
             fclCombineSlideInSlotSprites(task, 0x93, 0x96);
             fclCombineSetupPairGrid(task, 1);
@@ -2717,8 +2667,8 @@ void fclCombineMenuFusionTriple(u8 *task) {
             position2 = fclMakeVec2(position.x - coordinate3, position.y - coordinate4);
             fclSpriteCreate(0x7E, position2, 156.0f, 0x56);
             fclSpriteStartAlphaAt(0x7E, 0, 0xFF, 0, 2, 0);
-            ((FclCombineMenuSprite *)fclSpriteEntry(0x7E))->scaleY = coordinate2;
-            ((FclCombineMenuSprite *)fclSpriteEntry(0x7E))->scaleX = coordinate2;
+            ((FclSpriteRecord *)fclSpriteEntry(0x7E))->animation.scaleY.value = coordinate2;
+            ((FclSpriteRecord *)fclSpriteEntry(0x7E))->animation.scaleX.value = coordinate2;
             switch (datPersonaRosterCapacity() & 0xFFFF) {
             case 12:
                 position4 = fclMakeVec2(position2.x, position2.y - 20.0f);
@@ -3024,9 +2974,9 @@ restoreTriplePartnerGrid:
                         value = (s16)(candidateIndex);
                             fclSpriteStartEntrance(fclCombineSlotRecord(entry->list, (s8)candidateIndex),
                                 (position34 = fclMakeVec2((f32)(value * 23 + 329), (f32)(gridColumnIndex2 * 23 + 127))),
-                                ((FclCombineBallSlot *)fclCombineSlotRecord(entry->list, (s8)candidateIndex))->color,
+                                ((FclCmbBallSlotState *)fclCombineSlotRecord(entry->list, (s8)candidateIndex))->color,
                                 (color10 = fclMakeDrawColor(0, 0, 0x99, 0xA5)), 0xA5, 0xA5,
-                                32.0f, ((FclCombineBallSlot *)fclCombineSlotRecord(entry->list, (s8)candidateIndex))->depth, 6, 0, 1, 1);
+                                32.0f, ((FclCmbBallSlotState *)fclCombineSlotRecord(entry->list, (s8)candidateIndex))->depth, 6, 0, 1, 1);
                             candidateIndex = (s16)((candidateIndex + 1));
                         }
                     }
@@ -3794,7 +3744,7 @@ void fclCombineMenuMaterialPick(u8 *task) {
         ((FclCombineWork *)p)->f11E = -1;
         for (i = 0; i < (u16)datPersonaRosterCapacity(); i++) {
             color0 = fclMakeDrawColor(0, 0, 0x99, 0xFF);
-            ((FclCombineBallSlot *)fclCombineSlotRecord(((FclCombineWork *)p)->ballTask.task, i))->color = color0;
+            ((FclCmbBallSlotState *)fclCombineSlotRecord(((FclCombineWork *)p)->ballTask.task, i))->color = color0;
         }
         fclCombineMaterialListBuild(p[0x1A]);
         fclCombineDrawSidePanels(task, 2, 0);
@@ -4405,7 +4355,7 @@ void fclCombineMenuPreview(u8 *task) {
         }
         for (i = 0; i < (u16)datPersonaRosterCapacity(); i++) {
             slotColor = fclMakeDrawColor(0, 0, 0x99, 0xFF);
-            ((FclCombineBallSlot *)fclCombineSlotRecord(((FclCombineWork *)p)->ballTask.task, i))->color = slotColor;
+            ((FclCmbBallSlotState *)fclCombineSlotRecord(((FclCombineWork *)p)->ballTask.task, i))->color = slotColor;
         }
         p[0x129] = -1;
         p[0x128] = -1;
@@ -5515,7 +5465,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         if (p->f122 == 1) {
             fclCombineDrawSelectedName(task);
         } else {
-            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->unk1 = 1;
+            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->selectionFlag = 1;
             shdPersonaSetOpacity(fclDrawGetResource(p->f148), 0.0f);
         }
         if (nmMesWindowSlotStatus(p->fD) != 0) {
@@ -5529,7 +5479,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         if (p->f122 == 1) {
             fclCombineDrawSelectedName(task);
         } else {
-            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->unk1 = 1;
+            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->selectionFlag = 1;
             shdPersonaSetOpacity(fclDrawGetResource(p->f148), 0.0f);
         }
         if (nmMesWindowSlotStatus(p->fD) != 0) {
@@ -5560,7 +5510,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         if (p->f122 == 1) {
             fclCombineDrawSelectedName(task);
         } else {
-            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->unk1 = 1;
+            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->selectionFlag = 1;
             shdPersonaSetOpacity(fclDrawGetResource(p->f148), 0.0f);
         }
         if (nmMesWindowSlotStatus(p->fD) != 0) {
@@ -5595,7 +5545,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
         if (p->f122 == 1) {
             fclCombineDrawSelectedName(task);
         } else {
-            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->unk1 = 1;
+            ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->selectionFlag = 1;
             shdPersonaSetOpacity(fclDrawGetResource(p->f148), 0.0f);
         }
         if ((s8)fclDrawGetState(p->f148) != 5) {
@@ -5757,7 +5707,7 @@ void fclCombineMenuPriceInfo(u8 *task) {
                 }
                 fclCombineDrawRosterList(task, 0, entryCount, 0);
                 p->f1 = 0x9B;
-                ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->unk1 = 1;
+                ((FclCombineModelWork *)fclCombineGetWork((u8 *)p->f254))->selectionFlag = 1;
                 fclCombineInitView((u8 *)p->f254);
                 fclSpriteSetFlag(0x80, 0, 0);
                 fclSpriteSetFlag(0x20C, 0, 0);
@@ -6135,7 +6085,7 @@ void fclCombineMenuDetailPanels(u8 *task) {
         *(FclVec2f *)fclSpriteWork(((FclCombineWork *)p)->clipTasks[3]) = position36;
         if ((s16)fclSpriteFlagBit(((FclCombineRowSprite *)fclSpriteEntry(0x1CA))->flags, 1) != 1) {
             for (i = 0; i < 4; i++) {
-                ((FclCombinePanelWork *)fclSpriteWork(((FclCombineWork *)p)->clipTasks[i]))->hidden = 1;
+                ((FclSpritePanel *)fclSpriteWork(((FclCombineWork *)p)->clipTasks[i]))->hidden = 1;
             }
             fclCombineSlideInSlotSprites(task, 0x96, 0x1E7);
             fclSpriteSetHidden((u8 *)(((FclCombineWork *)p)->headerTask.handle), 0);
@@ -6179,7 +6129,7 @@ s32 fclCombineCheckRules(u8 *task, s8 sourceCount, u16 *personaIds)
     if (index == -1) {
         return 1;
     }
-    rule = D_0063FCA0 + index * 0x1C;
+    rule = D_0063FCA0 + index * (s32)sizeof(FclCombineRule);
     i = 0;
     count = sourceCount;
     last = personaIds + count;
@@ -6591,19 +6541,19 @@ typedef struct {
         if (grid) { \
             fclSpriteStartEntrance(fclCombineSlotRecord(list->list, (s8)inner), \
                 (cellPosition = fclMakeVec2((f32)(inner * 23 + 329), (f32)y)), \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                32.0f, ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, 1, 0); \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                32.0f, ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, 1, 0); \
         } else { \
             fclSpriteStartEntrance(fclCombineSlotRecord(list->list, (s8)inner), \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->position, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
-                32.0f, ((FclCombineBallSlot *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, 1, 0); \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->position, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->color, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->alpha, \
+                32.0f, ((FclCmbBallSlotState *)fclCombineSlotRecord(list->list, (s8)inner))->depth, 3, 0, 1, 0); \
         } \
     } \
 } while (0)
@@ -6896,7 +6846,7 @@ void fclCombineMenuRosterFusion(u8 *task) {
         } else {
             for (rosterIndex = 0; rosterIndex < (datPersonaRosterCapacity() & 0xFFFF); rosterIndex++) {
                 gridBaseColor = fclMakeDrawColor(0, 0, 0x99, 0xFF);
-                ((FclCombineBallSlot *)fclCombineSlotRecord((u8 *)work->ballTask.handle, rosterIndex))->color = gridBaseColor;
+                ((FclCmbBallSlotState *)fclCombineSlotRecord((u8 *)work->ballTask.handle, rosterIndex))->color = gridBaseColor;
             }
             fclCombineSlideInSlotSprites(task, 0x93, 0x96);
             fclCombineFadeLabelSprites(task, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0);
@@ -9717,7 +9667,7 @@ void fclCombineMenuFinish(u8 *task) {
                 *((s8 *)fclCombineGetWork(menuState->detailTask.task)) = 4;
             }
             if (datGetPersonaArcanaCommunityValue((u16)cls) > 0) {
-                if (kwlnTaskIsLinked(((FclCombineWork *)p)->cardSpriteTask) != 0) {
+                if (kwlnTaskIsLinked((void *)((FclCombineWork *)p)->cardSpriteTask) != 0) {
                     kwlnTaskDestroyWithHierarchy((KwlnTask *)(u32)menuState->cardSpriteTask);
                     menuState->cardSpriteTask = 0;
                 }
@@ -9743,7 +9693,7 @@ void fclCombineMenuFinish(u8 *task) {
         }
         break;
     case 0xD7:
-        if (kwlnTaskIsLinked(((FclCombineWork *)p)->eventTask) == 1) {
+        if (kwlnTaskIsLinked((void *)((FclCombineWork *)p)->eventTask) == 1) {
             break;
         }
         if (kwlnTaskGetTaskByName((const char *)(D_00641BB0)) != 0) {
@@ -9819,7 +9769,7 @@ void fclCombineMenuFinish(u8 *task) {
             fclSpriteCreate(0x81, w6, 215.0f, 0x56);
             c2 = fclMakeDrawColor(0x49, 0x72, 0xFF, 0xFF);
             ((FclCombineRowSprite *)fclSpriteEntry(0x81))->color = c2;
-            ((FclCombineMenuSprite *)fclSpriteEntry(0x81))->value = 90.0f;
+            ((FclSpriteRecord *)fclSpriteEntry(0x81))->animation.value.value = 90.0f;
             base = (FclVec2f *)D_00640C50;
             w7 = fclMakeVec2(base->x, base->y);
             fclSpriteCreate(0x84, w7, 217.0f, 0x40);
@@ -10076,7 +10026,7 @@ s32 fclCombineTaskUpdate(u8 *task) {
         taskState->childTask = fclCombineMenuCreate(task);
         break;
     case 2:
-        if (kwlnTaskIsLinked(((FclCombineTaskState *)p)->childTask) == 0) {
+        if (kwlnTaskIsLinked((void *)((FclCombineTaskState *)p)->childTask) == 0) {
             p[0] = 0;
             p[0] = 5;
         }
@@ -10147,7 +10097,7 @@ s32 fclCombineTaskUpdate(u8 *task) {
                 q = (u8 *)((ResrcHeader *)q)->next;
             }
             if (datGetFlag(0x1459) == 0) {
-                K_View_SetFov((u8 *)kwlnGetCamera(), MT_Scene_GetCameraFov());
+                K_View_SetFov((struct RwCamera *)kwlnGetCamera(), MT_Scene_GetCameraFov());
                 t2 = (u8 *)kwlnGetCamera();
                 r2 = MT_Scene_GetCameraResFirst();
                 func_003e9cb0(((FclCombineCamera *)t2)->unk4, r2, 0);
@@ -10175,7 +10125,7 @@ s32 fclCombineTaskUpdate(u8 *task) {
         }
         break;
     case 11:
-        if (kwlnTaskIsLinked(((FclCombineTaskState *)p)->childTask) == 0) {
+        if (kwlnTaskIsLinked((void *)((FclCombineTaskState *)p)->childTask) == 0) {
             return -1;
         }
         break;
@@ -10185,7 +10135,7 @@ s32 fclCombineTaskUpdate(u8 *task) {
         }
         break;
     case 14:
-        if (kwlnTaskIsLinked(((FclCombineTaskState *)p)->childTask) == 0) {
+        if (kwlnTaskIsLinked((void *)((FclCombineTaskState *)p)->childTask) == 0) {
             p[0xD] = nmMesWindowAcquire((void *)(u32)((HCdvdRequest *)((FclCombineTaskState *)p)->directory.pointer)->data);
             nmMesWindowShowSlotRecord(p[0xD], (cmmCommunityRecordValue(0x14) & 0xFFFF) - 2);
             p[0] = 0xF;

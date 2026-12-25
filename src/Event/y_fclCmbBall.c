@@ -8,6 +8,7 @@ extern s32 fclCmbBallSlotsUpdate(u8 *task);
 extern void fclCmbBallSlotsDestroy(u8 *task);
 /* Original translation unit y_fclCmbBall.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_cmb_ball_work_internal.h"
 #include "sdktask.h"
 
 extern void (*jtbl_008873EC[])(void *);
@@ -28,20 +29,6 @@ extern s32 fclCombineGetTexture(void);
 extern void RpSkyRenderStateSet(s32, s32);
 
 
-/* PrimQueueDrawPrimitive uses four 0x40-byte vertices per ball. UVs are
- * written as IEEE-754 words (0 or 0x3F800000) before submission. */
-typedef struct {
-    f32 x, y, z;
-    u8 pad0C[4];
-    s32 uBits, vBits;
-    f32 reciprocalDepth;
-    u8 pad1C[4];
-    f32 red, green, blue, alpha;
-    u8 pad30[0x10];
-} FclBallVertex;
-typedef FclBallVertex FclBallQuad[4];
-typedef char FclBallVertexSizeCheck[sizeof(FclBallVertex) == 0x40 ? 1 : -1];
-typedef char FclBallQuadSizeCheck[sizeof(FclBallQuad) == 0x100 ? 1 : -1];
 typedef struct {
     u8 pad00[8];
     void *draw;
@@ -52,45 +39,6 @@ typedef struct {
     u8 pad00[0x80];
     f32 depth;
 } FclBallCamera;
-
-/* The allocator reserves 0xF10 bytes. Fourteen 0x100-byte quad packets
- * precede the animation fields; drawPacket is reset before queue traversal. */
-typedef struct {
-    s16 drawOrder, drawPacket;
-    u8 pad04[0xC];
-    FclBallQuad quads[14];
-    s16 flags;
-    u8 padE12[2];
-    f32 depth;
-    u8 padE18[0x20];
-    FclVec2 position;
-    u8 padE40[0x28];
-    s16 alphaDuration, alphaFrame;
-    u8 startAlpha, endAlpha, alpha;
-    u8 padE6F;
-    s16 alphaDelay;
-    s8 easeMode, alphaLoop;
-    u8 padE74[0x8C];
-    s8 colorMode;
-    u8 padF01[0xF];
-} FclCmbBall;
-typedef char FclCmbBallSizeCheck[sizeof(FclCmbBall) == 0xF10 ? 1 : -1];
-
-/* Twelve records, each 0x200 bytes, followed by a count byte. */
-typedef struct {
-    u8 pad00[0x100];
-    s16 order;
-    u8 pad102[2];
-    s16 state;
-    u8 pad106[0xFA];
-} FclCmbBallSlot;
-typedef struct {
-    FclCmbBallSlot slots[12];
-    s8 count;
-    u8 pad1801[0xF];
-} FclCmbBallSlots;
-typedef char FclCmbBallSlotSizeCheck[sizeof(FclCmbBallSlot) == 0x200 ? 1 : -1];
-typedef char FclCmbBallSlotsSizeCheck[sizeof(FclCmbBallSlots) == 0x1810 ? 1 : -1];
 
 /* Allocate twelve slot records, initialize their order, and store the requested count. */
 // FUN_0034AD70
@@ -103,10 +51,10 @@ s32 fclCmbBallTaskCreateSlots(s32 parent, u8 count, s16 order) {
     work = (u8 *)D_008873F4[0](1, sizeof(FclCmbBallSlots), 0x40000);
     handle = (s32)kwlnTaskCreateChild((void *)((void *)(parent)), (const void *)(D_0064A750), 0xF, 0, 0, fclCmbBallSlotsUpdate, fclCmbBallSlotsDestroy, (u8 *)(work));
     for (slotIndex = 0; slotIndex < 0xC; slotIndex++) {
-        ((FclCmbBallSlots *)work)->slots[slotIndex].state = 0;
+        ((FclCmbBallSlots *)work)->slots[slotIndex].state.flags = 0;
         ((FclCmbBallSlots *)work)->slots[slotIndex].order = order;
     }
-    ((FclCmbBallSlots *)work)->count = count;
+    ((FclCmbBallSlots *)work)->signedCount = count;
     return handle;
 }
 

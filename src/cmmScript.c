@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "cmm_date_table_internal.h"
@@ -62,11 +63,14 @@ extern s32 K_Cmd_TASK_LOOKUP(void);
 extern s32 D_00635A78[];
 extern s32 D_006359F0[];
 extern s32 D_00635A20[];
-extern s32 D_00635A00[];
+typedef struct CmmWeekdayTable {
+    s32 stringAddresses[7];
+} CmmWeekdayTable;
+typedef char CmmWeekdayTableSizeCheck[(sizeof(CmmWeekdayTable) == 0x1C) ? 1 : -1];
+extern CmmWeekdayTable D_00635A00[];
 extern s16 D_00635BB8[];
 extern s32 D_00635B38[];
 extern void sdkSpriteRelease(u8* node);
-extern u32 hMaestroDecodeIsReady(s16* state);
 extern void func_00440b68(void* input, void* secondInput, u32 thirdInput);
 extern u8* cmmItemInfoRecord(s32 itemId);
 extern void cmmAdvanceReverseProgress(u16 excludedCommunity);
@@ -81,7 +85,7 @@ extern s32 func_002438b0(s32 input);
 extern u8* cmmLabelRecord(u32 labelId);
 extern u16 cmmCommunityRecordValue(s32 communityId);
 extern s32 cmmNextUnlistedDate(s32 startDate);
-extern s32 calGetWeekdayOfDay(s32 input, s32* secondInput, s32* thirdInput);
+extern s32 calGetWeekdayOfDay(s32 input);
 extern u8* cmmTextRecord(u32 textId);
 extern u32 datGetItemNameId(s16 itemId);
 extern u8* cmmDateTableFindRecord(s32 seed);
@@ -352,13 +356,9 @@ s32 cmmPersonaDetailShow(void)
     s32 id;
     s32 mesMgr;
     u8 buf[0x80];
-    s32 tbl[7];
+    CmmWeekdayTable tbl;
     s32 key;
     s32 idx;
-    s32 i;
-    s32 tmp;
-    s32* src;
-    s32* dst;
 
     id = scrGetParamInt(0);
     if (id == 0) {
@@ -384,15 +384,9 @@ s32 cmmPersonaDetailShow(void)
     }
     idx = cmmNextUnlistedDate(datGetDateIndex());
     if (idx != 0) {
-        src = D_00635A00;
-        dst = tbl;
-        i = 7;
-        do {
-            tmp = *src++;
-            i--;
-            *dst++ = tmp;
-        } while (i > 0);
-        frFontExCopyString(tbl[calGetWeekdayOfDay(idx, dst, src)], buf, 0x80);
+        /* Copy the seven weekday string addresses before indexing the table. */
+        tbl = D_00635A00[0];
+        frFontExCopyString(tbl.stringAddresses[calGetWeekdayOfDay(idx)], buf, 0x80);
         itfMesWindowSetString(mesMgr, 6, buf);
     }
     frFontExCopyString(cmmTextRecord(id & 0xFFFF), buf, 0x80);

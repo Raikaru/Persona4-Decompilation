@@ -1,3 +1,5 @@
+#include "rw_v3d_length_api.h"
+#include "k_view_fov_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
@@ -85,7 +87,7 @@ typedef struct FldCameraRotation {
 
 extern s32 iGpffff9ef8;
 extern void func_003e9cb0(void *frame, void *transform, s32 combine);
-extern void K_View_SetFov(void *camera, f32 fov);
+
 extern void FldCameraAdvanceCurve();
 extern s32 iGpffff9f08;
 
@@ -485,7 +487,7 @@ extern void KDraw_SetCylinderHeight(u8 *, f32);
 extern s32 FldFrame_CollideSphereSelected(const RwV3d *, f32, RwV3d *, RwV3d *);
 extern void FldCameraSetDistance(u8 *, f32);
 extern f32 FldEvent_GetMoveStep(void);
-extern f32 RwV3dLength(f32 *);
+
 
 extern void mdlSetAlphaBlend(void *);
 extern void mdlClearAlphaBlend(void *);
@@ -850,7 +852,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           pathProjectionDelta[1] = originY34 - closestY34;
           pathProjectionDelta[2] = originZ34 - closestZ34;
         }
-        pathDistance = RwV3dLength(&pathProjectionDelta[0]);
+        pathDistance = RwV3dLength((const struct RwV3d *)pathProjectionDelta);
         {
           f32 acc = keyTimeStep;
           s32 last;
@@ -1112,7 +1114,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           orbitRayHit[0] = orbitRayHit[0] - segment[0].x;
           orbitRayHit[1] = orbitRayHit[1] - segment[0].y;
           orbitRayHit[2] = orbitRayHit[2] - segment[0].z;
-          orbitHitDistance = RwV3dLength(&orbitRayHit[0]);
+          orbitHitDistance = RwV3dLength((const struct RwV3d *)orbitRayHit);
           if (!(orbitHitDistance <= 0.0f)) {
             {
               f32 negativeX, negativeY, negativeZ;
@@ -1325,12 +1327,12 @@ s32 FldCameraTaskUpdate(u8 *task)
             /* Retail keeps camera Z across both vector-length calls. */
             cameraPositionZ = collisionPosition.z;
             wallDelta[2] = cameraPositionZ - hitZ;
-            wallPushDistance = RwV3dLength(&wallDelta[0]);
+            wallPushDistance = RwV3dLength((const struct RwV3d *)wallDelta);
           }
           wallDelta[0] = orbitTarget.x - projectedPoint[0];
           wallDelta[1] = orbitTarget.y - projectedPoint[1];
           wallDelta[2] = orbitTarget.z - projectedPoint[2];
-          correctionAmount = RwV3dLength(&wallDelta[0]);
+          correctionAmount = RwV3dLength((const struct RwV3d *)wallDelta);
           forwardWallDistance = (orbitTarget.z - cameraPositionZ) / collisionForward[2];
           wallPushDistance = (55.0f - wallPushDistance) / ((correctionAmount - wallPushDistance) / forwardWallDistance);
           if (forwardWallDistance < 0.0f) {
@@ -1499,7 +1501,7 @@ s32 FldCameraTaskUpdate(u8 *task)
         orbitCorrection[0] = orbitTarget.x - orbitFramePosition.x;
         orbitCorrection[1] = orbitTarget.y - orbitFramePosition.y;
         orbitCorrection[2] = orbitTarget.z - orbitFramePosition.z;
-        orbitMoveAmount = RwV3dLength(&orbitCorrection[0]);
+        orbitMoveAmount = RwV3dLength((const struct RwV3d *)orbitCorrection);
         {
           u8 *fadeTask = (u8 *)((FldCameraData *)cameraData)->fadeTask;
           if (fadeTask != (u8 *)0x0 &&
@@ -1853,7 +1855,7 @@ void FldCameraAdvanceCurve(u8 *task, s32 mode)
     extern s32 func_003bb330(u8 *task);
     extern void func_003bb3a0(u8 *task, s32 mode, void *);
     extern void func_003bb5b0(u8 *curve, s32 mode, f32 time, void *copyDestination, void *aux);
-    extern f32 RwV3dLength(void *task);
+
 
     RwV3d difference;
     RwV3d previousPoint;
@@ -1911,7 +1913,7 @@ skip:
         copySource = (u8 *)((RwObject *)(kwlnGetCamera()))->parent + 0x10;
         copyDestination = orbitMatrix;
         *(RwMatrixTag *)copyDestination = *(RwMatrixTag *)copySource;
-        timeOrDistance = RwV3dLength(orbitMatrix + 0x30);
+        timeOrDistance = RwV3dLength((const struct RwV3d *)(orbitMatrix + 0x30));
         ((FldCameraData *)work)->desiredDistance = timeOrDistance;
         ((FldCameraData *)work)->currentDistance = timeOrDistance;
         ((FldCameraData *)(work))->anchor = *(RwV3d *)&((RwMatrixTag *)(orbitMatrix))->pos;
@@ -1921,7 +1923,7 @@ skip:
         *(RwMatrixTag *)copyDestination = *(RwMatrixTag *)copySource;
         ((FldCameraData *)(work))->anchor = *(RwV3d *)&((RwMatrixTag *)(chaseMatrix))->pos;
         ((RwMatrixTag *)(chaseMatrix))->pos.y = 0.0f;
-        timeOrDistance = RwV3dLength(chaseMatrix + 0x30);
+        timeOrDistance = RwV3dLength((const struct RwV3d *)(chaseMatrix + 0x30));
         ((FldCameraData *)work)->desiredDistance = timeOrDistance;
         ((FldCameraData *)work)->currentDistance = timeOrDistance;
     }
@@ -2488,7 +2490,7 @@ void FldCameraApplyRecord(u8 *task, u8 *record)
     u16 recordMode;
 
     cameraData = MEMBER(u8 *, task, FldCameraTask, data);
-    K_View_SetFov((u8 *)kwlnGetCamera(), ((FldCameraSnapshotScratch *)record)->fov);
+    K_View_SetFov((struct RwCamera *)kwlnGetCamera(), ((FldCameraSnapshotScratch *)record)->fov);
     func_003e9cb0(((RwObject *)(kwlnGetCamera()))->parent, record, 0);
     recordMode = (u16)((FldCameraSnapshotScratch *)record)->mode;
     FldCameraAdvanceCurve(task, recordMode);

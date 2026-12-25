@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -14,6 +15,10 @@
 #include "shdPersona_internal.h"
 /* Original translation unit y_fclCombineDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_combine_choice_internal.h"
+#include "fcl_cmb_ball_work_internal.h"
+#include "fcl_combine_model_work_internal.h"
+#include "fcl_sprite_record_internal.h"
 #include "fcl_persona_draw_work_internal.h"
 #include "g_data_internal.h"
 #include "sdk_snd_internal.h"
@@ -70,53 +75,6 @@ typedef struct {
     s16 secondPersona;
     FclCombineDetailEffect effects[5];
 } FclCombineCalendarRule;
-
-/* The ball allocator reserves 0xF10 bytes; fourteen inline quad packets and
-   the animation state precede the color-mode byte used by the row renderer. */
-typedef struct {
-    u8 pad00[0xF00];
-    s8 colorMode;
-    u8 padF01[0xF];
-} FclCombineBallWork;
-
-/* Model work is 0xF4 bytes; the selected-name path clears byte +1. */
-typedef struct {
-    s8 state;
-    u8 unk1;
-    u8 pad02[0xF2];
-} FclCombineModelState;
-
-/* Extend the shared sprite prefix (sizeof 0x8C) only for fields exercised
-   here: the color-animation flag and the independent X/Y scale values. */
-typedef struct {
-    FclCombineRowSprite row;
-    u8 pad8C[5];
-    s8 colorTransitionActive;
-    u8 pad92[0xE];
-    f32 scaleX;
-    u8 padA4[8];
-    f32 scaleY;
-    u8 padB0[0x20];
-    f32 unkD0;
-} FclCombineDrawSprite;
-
-/* fclSpriteWork clip records: position and 16-byte bounds precede depth;
-   row/column setup writes the order and state byte at 0x120/0x124. */
-typedef struct {
-    FclVec2 position;
-    FclBoundsPacket bounds;
-    f32 depth;
-    u8 pad1C[0x104];
-    s32 order;
-    u8 unk124;
-} FclCombineClipWork;
-
-/* Choice records have a kind and a label-resource byte, with stride two. */
-typedef struct {
-    u8 kind;
-    u8 resource;
-} FclCombineChoice;
-
 
 /* Copy the two-coordinate position through its existing storage representation. measured: retail
  * copies the position as one storage-typed block; direct struct assignment changes code in both
@@ -487,10 +445,10 @@ void fclCombineDrawListRow(u8 *task, s8 row, FclVec2 position, s16 resource, s16
     *(FclVec2 *)fclSpriteWork(*slot) = drawPosition1;
     x = sdkSpriteScaledWidth(h);
     boundsPacket1 = fclMakeBoundsPacket(x, sdkSpriteScaledHeight(h));
-    ((FclBoundsPacket *)(fclSpriteWork(*slot) + 8))->representation = boundsPacket1.representation;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->order = order;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->depth = 152.0f;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->unk124 = 0;
+    ((FclBoundsPacket *)(fclSpriteWork(*slot) + MEMBER_OFFSET(FclSpritePanel, bounds)))->representation = boundsPacket1.representation;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->order = order;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->depth = 152.0f;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->hidden = 0;
     sdkSpriteFreeNode(h);
     if (kind == -1) {
         return;
@@ -568,10 +526,10 @@ void fclCombineDrawListRowPlain(u8 *task, s8 row, FclVec2 position, s16 resource
     *(FclVec2 *)fclSpriteWork(*slot) = drawPosition1;
     x = sdkSpriteScaledWidth(h);
     boundsPacket1 = fclMakeBoundsPacket(x, sdkSpriteScaledHeight(h));
-    ((FclBoundsPacket *)(fclSpriteWork(*slot) + 8))->representation = boundsPacket1.representation;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->order = order;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->depth = 149.0f;
-    ((FclCombineClipWork *)fclSpriteWork(*slot))->unk124 = 0;
+    ((FclBoundsPacket *)(fclSpriteWork(*slot) + MEMBER_OFFSET(FclSpritePanel, bounds)))->representation = boundsPacket1.representation;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->order = order;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->depth = 149.0f;
+    ((FclSpritePanel *)fclSpriteWork(*slot))->hidden = 0;
     sdkSpriteFreeNode(h);
     fclSpriteReset(resource, resource);
     drawPosition4 = fclMakeVec2(6.0f + position.x, 8.0f + position.y);
@@ -1146,8 +1104,8 @@ void fclCombineDrawEntryCell(u8 *task, FclVec2 startPosition, FclVec2 endPositio
     fclSpriteCreate(sprite, fclMakeVec2(6.0f + pos.x, 4.0f + pos.y), (f32)depth, orderUp);
     drawColor1 = fclMakeDrawColor(0x46, 0x6A, 0x82, 0xFF);
     ((FclCombineRowSprite *)fclSpriteEntry(sprite))->color = drawColor1;
-    ((FclCombineDrawSprite *)fclSpriteEntry(sprite))->scaleX = 1.0f;
-    ((FclCombineDrawSprite *)fclSpriteEntry(sprite))->scaleY = 1.0f;
+    ((FclSpriteRecord *)fclSpriteEntry(sprite))->animation.scaleX.value = 1.0f;
+    ((FclSpriteRecord *)fclSpriteEntry(sprite))->animation.scaleY.value = 1.0f;
     fclSpriteStartPositionAt(sprite, fclMakeVec2(6.0f + pos.x, 4.0f + pos.y), fclMakeVec2(6.0f + endPosition.x, 4.0f + endPosition.y), 0, 8, delay);
     frameId = frame = entry + 0x20D;
     depthUp = depth + 1;
@@ -1161,8 +1119,8 @@ void fclCombineDrawEntryCell(u8 *task, FclVec2 startPosition, FclVec2 endPositio
     if (entry == (&MEMBER(s16, work, FclCombineWork, commandRows[0].id))[((FclCombineWork *)work)->commandCursor * 5]) {
         fclSpriteCreate(sprite, fclMakeVec2(6.0f + pos.x, 4.0f + pos.y), 59.0f, 0xAB);
         scale = iGpffff8360;
-        ((FclCombineDrawSprite *)fclSpriteEntry(sprite))->scaleX = scale;
-        ((FclCombineDrawSprite *)fclSpriteEntry(sprite))->scaleY = scale;
+        ((FclSpriteRecord *)fclSpriteEntry(sprite))->animation.scaleX.value = scale;
+        ((FclSpriteRecord *)fclSpriteEntry(sprite))->animation.scaleY.value = scale;
         node = sdkSpriteNewNode(fclCombineGetSpritePool(), (s16)sprite);
         fclSpriteStartPositionAt(sprite, fclMakeVec2((5.0f + pos.x) - 2.0f * (sdkSpriteScaledWidth(node) / 10.0f), pos.y - 3.0f),
                       fclMakeVec2((5.0f + endPosition.x) - 2.0f * (sdkSpriteScaledWidth(node) / 10.0f), endPosition.y - 3.0f), 0, 8, delay);
@@ -1272,8 +1230,8 @@ void fclCombineUpdateEntryHighlight(u8 *task, s8 row, s8 entry, s16 depth, s16 l
         ((FclCombineRowSprite *)fclSpriteEntry(0x21A))->position = fclMakeVec2(33.0f + pos.x, pos.y - 44.0f);
         ((FclCombineRowSprite *)fclSpriteEntry(0x21B))->position = fclMakeVec2(20.0f + pos.x, pos.y - 44.0f);
         scale = iGpffff8360;
-        ((FclCombineDrawSprite *)fclSpriteEntry(icon))->scaleX = scale;
-        ((FclCombineDrawSprite *)fclSpriteEntry(icon))->scaleY = scale;
+        ((FclSpriteRecord *)fclSpriteEntry(icon))->animation.scaleX.value = scale;
+        ((FclSpriteRecord *)fclSpriteEntry(icon))->animation.scaleY.value = scale;
         ((FclCombineRowSprite *)fclSpriteEntry(icon))->depth = 59.0f;
         ((FclCombineRowSprite *)fclSpriteEntry(icon))->order = 0xAB;
         h = sdkSpriteNewNode(fclCombineGetSpritePool(), icon);
@@ -1299,8 +1257,8 @@ void fclCombineUpdateEntryHighlight(u8 *task, s8 row, s8 entry, s16 depth, s16 l
     fclSpriteSetFlag(resource, 0, 0);
     drawColor3 = fclMakeDrawColor(0x42, 0x6E, 0xFF, 0xFF);
     ((FclCombineRowSprite *)fclSpriteEntry(resource))->color = drawColor3;
-    ((FclCombineDrawSprite *)fclSpriteEntry(icon))->scaleX = 1.0f;
-    ((FclCombineDrawSprite *)fclSpriteEntry(icon))->scaleY = 1.0f;
+    ((FclSpriteRecord *)fclSpriteEntry(icon))->animation.scaleX.value = 1.0f;
+    ((FclSpriteRecord *)fclSpriteEntry(icon))->animation.scaleY.value = 1.0f;
     ((FclCombineRowSprite *)fclSpriteEntry(icon))->depth = depth;
     ((FclCombineRowSprite *)fclSpriteEntry(icon))->order = layer + 1;
     ((FclCombineRowSprite *)fclSpriteEntry(icon))->position = fclMakeVec2(6.0f + pos.x, 4.0f + pos.y);
@@ -1333,8 +1291,8 @@ void fclCombineMarkRow(s16 row) {
     fclSpriteCreate(0x2F2, drawPosition2, 58.0f, 0xAB);
     fclSpriteStartAlphaAt(0x2F2, 0xFF, 0, 0, 0xF, 0);
     fv = iGpffff8360;
-    ((FclCombineDrawSprite *)fclSpriteEntry(0x2F2))->scaleX = fv;
-    ((FclCombineDrawSprite *)fclSpriteEntry(0x2F2))->scaleY = fv;
+    ((FclSpriteRecord *)fclSpriteEntry(0x2F2))->animation.scaleX.value = fv;
+    ((FclSpriteRecord *)fclSpriteEntry(0x2F2))->animation.scaleY.value = fv;
     drawColor1 = fclMakeDrawColor(0xE0, 0xFF, 0x33, 0xFF);
     ((FclCombineRowSprite *)fclSpriteEntry(0x2F2))->color = drawColor1;
 }
@@ -1609,9 +1567,9 @@ void fclCombinePartyRow(u8 *task, FclVec2 position, s32 row, s32 persona, s16 le
         pp = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)) + c2;
         fclCombineSetSprite(*pp, fclMakeVec2(30.0f + position.x, 7.0f + y), 0x59, fclMakeDrawColor(0, 0, 0x66, 0xFF), 157.0f);
         fclCombineSetTint(*pp, 0, 0xFF, 0, 3, delay);
-        ((FclCombineBallWork *)(fclCombineGetWorkAlt(*pp)))->colorMode = 0;
+        ((FclCmbBall *)(fclCombineGetWorkAlt(*pp)))->colorMode = 0;
         if (MEMBER(s16, work, FclCombineRowWork, cursorRow) == c2) {
-            ((FclCombineBallWork *)(fclCombineGetWorkAlt(*pp)))->colorMode = 1;
+            ((FclCmbBall *)(fclCombineGetWorkAlt(*pp)))->colorMode = 1;
         }
     }
     fclSpriteSetFlag((s16)(c + 0x250), 0, 1);
@@ -1975,7 +1933,7 @@ void fclCombineSelectSlotEntry(u8 *task, s8 slot, s8 firstSelectedSlot, s64 seco
     }
     if (((FclCombineRowWork *)work)->cursorRow == v) {
         result = fclCombineApplySlotState(task, slot, 1, 0xFF);
-        ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[(s32)v])))->colorMode = 1;
+        ((FclCmbBall *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[(s32)v])))->colorMode = 1;
         if ((s8)skipRoster == 0) {
             s16 i = 0;
             s8 row = slot;
@@ -2005,7 +1963,7 @@ void fclCombineSelectSlotEntry(u8 *task, s8 slot, s8 firstSelectedSlot, s64 seco
             ((FclCombineRowSprite *)p)->color = drawColor3;
             q = fclSpriteEntry((s16)(overflowSlot + 0x238));
             ((FclCombineRowSprite *)q)->color = MEMBER(FclDrawColor, p, FclCombineRowSprite, color);
-            ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[overflowSlot])))->colorMode = 0;
+            ((FclCmbBall *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[overflowSlot])))->colorMode = 0;
         }
         if ((s8)firstSelectedSlot == v || (s8)secondSelectedSlot == v) {
             s32 highlightedSlot = (s8)slot;
@@ -2163,22 +2121,22 @@ void fclCombineFlashSlot(u8 *task, s8 slot) {
     p1 = fclSpriteEntry(n1);
     drawColor1 = fclMakeDrawColor(0xFF, 0xFF, 0x9E, 0xFF);
     fclSpriteStartColorAt(n1, ((FclCombineRowSprite *)p1)->color, drawColor1, 1, 6, 0);
-    ((FclCombineDrawSprite *)fclSpriteEntry(n1))->colorTransitionActive = 1;
+    ((FclSpriteRecord *)fclSpriteEntry(n1))->animation.colorReverse = 1;
     n2 = (s16)(idx + 0x22B);
     p2 = fclSpriteEntry(n2);
     drawColor2 = fclMakeDrawColor(0xFF, 0xFF, 0x9E, 0xFF);
     fclSpriteStartColorAt(n2, ((FclCombineRowSprite *)p2)->color, drawColor2, 1, 6, 0);
-    ((FclCombineDrawSprite *)fclSpriteEntry(n2))->colorTransitionActive = 1;
+    ((FclSpriteRecord *)fclSpriteEntry(n2))->animation.colorReverse = 1;
     n3 = (s16)(idx + 0x238);
     p3 = fclSpriteEntry(n3);
     drawColor3 = fclMakeDrawColor(0xFF, 0xFF, 0x9E, 0xFF);
     fclSpriteStartColorAt(n3, ((FclCombineRowSprite *)p3)->color, drawColor3, 1, 6, 0);
-    ((FclCombineDrawSprite *)fclSpriteEntry(n3))->colorTransitionActive = 1;
+    ((FclSpriteRecord *)fclSpriteEntry(n3))->animation.colorReverse = 1;
     n4 = (s16)(idx + 0x244);
     p4 = fclSpriteEntry(n4);
     drawColor4 = fclMakeDrawColor(0xFF, 0xFF, 0x9E, 0xFF);
     fclSpriteStartColorAt(n4, ((FclCombineRowSprite *)p4)->color, drawColor4, 1, 6, 0);
-    ((FclCombineDrawSprite *)fclSpriteEntry(n4))->colorTransitionActive = 1;
+    ((FclSpriteRecord *)fclSpriteEntry(n4))->animation.colorReverse = 1;
     q1 = fclCombineSlotRecord((u8 *)((FclCombineWork *)work)->f188, slot);
     q2 = fclCombineSlotRecord(MEMBER(u8 *, work, FclCombineWork, ballTask.task), slot);
     drawColor5 = fclMakeDrawColor(0xFF, 0xFF, 0x9E, 0xFF);
@@ -4476,9 +4434,9 @@ void fclCombineDrawPanelBorder(u8 *task, s8 mode) {
         {
             f32 scale = 1.0f;
         p = fclSpriteEntry(0x2E2);
-        ((FclCombineDrawSprite *)p)->scaleY = scale;
+        ((FclSpriteRecord *)p)->animation.scaleY.value = scale;
         p = fclSpriteEntry(0x2E2);
-        ((FclCombineDrawSprite *)p)->scaleX = scale;
+        ((FclSpriteRecord *)p)->animation.scaleX.value = scale;
         }
         fclSpriteStartAlphaAt(0x2E2, 0, 0x66, 0, 5, 3);
     } else {
@@ -4495,9 +4453,9 @@ void fclCombineDrawPanelBorder(u8 *task, s8 mode) {
         {
             f32 scale = 1.0f;
         p = fclSpriteEntry(0x2E3);
-        ((FclCombineDrawSprite *)p)->scaleY = scale;
+        ((FclSpriteRecord *)p)->animation.scaleY.value = scale;
         p = fclSpriteEntry(0x2E3);
-        ((FclCombineDrawSprite *)p)->scaleX = scale;
+        ((FclSpriteRecord *)p)->animation.scaleX.value = scale;
         }
         fclSpriteStartAlphaAt(0x2E3, 0, 0x66, 0, 5, 3);
         return;
@@ -4827,15 +4785,6 @@ void fclCombineMoveRosterCursor(u8 *task, s64 command) {
     ((FclCombineRowSprite *)fclSpriteEntry(0xB5))->position.y = facc;
 }
 
-typedef struct {
-    u8 pad00[0x11E];
-    s16 selection;
-    u8 pad120[0x28];
-    u8 *draw;
-    u8 pad14C[0x108];
-    u8 *model;
-} FclCombineModelWork;
-
 /* Retrieve the persona handle from the draw task work area. measured: inlining the nested
  * work/handle load at the call site changes the caller's code. */
 static inline u8 *fclDrawPersonaTask(u8 *draw)
@@ -4848,22 +4797,22 @@ static inline u8 *fclDrawPersonaTask(u8 *draw)
 void fclCombineDrawSelectedName(u8 *task)
 {
     FclVec2 drawPosition1;
-    FclCombineModelWork *obj;
+    FclCombineWork *obj;
     s32 n;
 
-    obj = (FclCombineModelWork *)((struct KwlnTask *)task)->work;
+    obj = (FclCombineWork *)((struct KwlnTask *)task)->work;
     frFontExDrawTextDeferredOutB(140.0f, 101.0f, 1.0f, fclPackRgba(0, 0, 0, 0xFF), 0, 2,
-        (const char *)((u8 *)iGpffffb440 + ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId * 0x11),
+        (const char *)((u8 *)iGpffffb440 + ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->f11E))->personaId * 0x11),
         0, 0, D_00796310, 0x15);
-    n = (s16)((datPersonaGetArcana(((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId) & 0xFF) + 0x1B);
+    n = (s16)((datPersonaGetArcana(((FclCombinePersonaHeader *)yListSlotEntry(0, obj->f11E))->personaId) & 0xFF) + 0x1B);
     drawPosition1 = fclMakeVec2(54.0f, 103.0f);
     fclCombineDrawResourceAt(n, drawPosition1, 1.0f, 0xFF000000, 0xFF, 1, 1.0f, 1.0f, D_00796310);
     n = (s16)fclCombineGetRowCount();
     itfMesWindowQueueEntry(54.0f, 138.0f, 1.0f, -1, 1, 0, 1, n,
-        ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId, D_00796370);
-    fclCombineSetModel((u8 *)obj->model, ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId, 1);
-    ((FclCombineModelState *)(fclCombineGetWork(obj->model)))->unk1 = 0;
-    shdPersonaSetOpacity(fclDrawPersonaTask(obj->draw), 64000.0f);
+        ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->f11E))->personaId, D_00796370);
+    fclCombineSetModel((u8 *)obj->detailTask.task, ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->f11E))->personaId, 1);
+    ((FclCombineModelWork *)(fclCombineGetWork(obj->detailTask.task)))->selectionFlag = 0;
+    shdPersonaSetOpacity(fclDrawPersonaTask(obj->drawTask.task), 64000.0f);
 }
 
 /* Slides column slot's panel (0 or 1) in when mode is 1, otherwise out to origin or hiddenPosition
@@ -5197,10 +5146,10 @@ void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVe
         *(FclVec2 *)upperClipPositionWork = drawPosition28;
         boundsPacket1 = fclMakeBoundsPacket(250.0f, 250.0f);
         upperClipBoundsWork = fclSpriteWork(*upperClipSlot);
-        ((FclBoundsPacket *)(upperClipBoundsWork + 8))->representation = boundsPacket1.representation;
-        ((FclCombineClipWork *)fclSpriteWork(*upperClipSlot))->order = (s32) (s16)upperOrder;
-        ((FclCombineClipWork *)fclSpriteWork(*upperClipSlot))->depth = 110.0f;
-        ((FclCombineClipWork *)fclSpriteWork(*upperClipSlot))->unk124 = 0;
+        ((FclBoundsPacket *)(upperClipBoundsWork + MEMBER_OFFSET(FclSpritePanel, bounds)))->representation = boundsPacket1.representation;
+        ((FclSpritePanel *)fclSpriteWork(*upperClipSlot))->order = (s32) (s16)upperOrder;
+        ((FclSpritePanel *)fclSpriteWork(*upperClipSlot))->depth = 110.0f;
+        ((FclSpritePanel *)fclSpriteWork(*upperClipSlot))->hidden = 0;
         sdkSpriteFreeNode(upperClipResource);
     }
     origin = fclMakeVec2(origin.x, 99.0f + origin.y);
@@ -5391,10 +5340,10 @@ void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVe
         *(FclVec2 *)lowerClipPositionWork = drawPosition59;
         boundsPacket2 = fclMakeBoundsPacket(250.0f, 250.0f);
         lowerClipBoundsWork = fclSpriteWork(*lowerClipSlot);
-        ((FclBoundsPacket *)(lowerClipBoundsWork + 8))->representation = boundsPacket2.representation;
-        ((FclCombineClipWork *)fclSpriteWork(*lowerClipSlot))->order = (s32) (s16)lowerOrder;
-        ((FclCombineClipWork *)fclSpriteWork(*lowerClipSlot))->depth = 110.0f;
-        ((FclCombineClipWork *)fclSpriteWork(*lowerClipSlot))->unk124 = 0;
+        ((FclBoundsPacket *)(lowerClipBoundsWork + MEMBER_OFFSET(FclSpritePanel, bounds)))->representation = boundsPacket2.representation;
+        ((FclSpritePanel *)fclSpriteWork(*lowerClipSlot))->order = (s32) (s16)lowerOrder;
+        ((FclSpritePanel *)fclSpriteWork(*lowerClipSlot))->depth = 110.0f;
+        ((FclSpritePanel *)fclSpriteWork(*lowerClipSlot))->hidden = 0;
         sdkSpriteFreeNode(lowerClipResource);
     }
 }
@@ -5450,9 +5399,9 @@ void fclCombineDrawDetailPanel(u8 *task) {
     v = (&MEMBER(s8, work, FclCombineWork, ruleIndices[0]))[MEMBER(s8, work, FclCombineWork, detailSide)];
     if (v == -1) {
         if (MEMBER(s8, work, FclCombineWork, f122) == 1) {
-            base = D_00643D00 + (s8)calGetDayEntryForMonthDay(fclCalendarMonth() & 0xFF, fclCalendarDay() & 0xFF) * 0x14;
+            base = D_00643D00 + (s8)calGetDayEntryForMonthDay(fclCalendarMonth() & 0xFF, fclCalendarDay() & 0xFF) * (s32)(5 * sizeof(FclCombineDetailEffect));
         } else if (MEMBER(s8, work, FclCombineWork, f122) == 0) {
-            base = D_00643D00 + (s8)calGetDayEntryForMonthDay(((FclCombineWork *)work)->calendarMonth, ((FclCombineWork *)work)->calendarDay) * 0x14;
+            base = D_00643D00 + (s8)calGetDayEntryForMonthDay(((FclCombineWork *)work)->calendarMonth, ((FclCombineWork *)work)->calendarDay) * (s32)(5 * sizeof(FclCombineDetailEffect));
         }
         fclCombineDrawResourceAt(0x1D2, fclMakeVec2(135.0f, 96.0f), 43.0f, fclPackRgba(0, 0x42, 0x42, 0xCA), alpha, 0, 1.0f, 1.0f, D_00795E60);
         frFontExDrawTextDeferred(153.0f, 86.0f, 43.0f, fclPackRgba(0xFF, 0xFF, 0xFF, alpha), 0, 1, D_00644D18[0], 0, 0, D_00795E60);
@@ -5460,7 +5409,7 @@ void fclCombineDrawDetailPanel(u8 *task) {
             if (((FclCombineWork *)(work + MEMBER(s8, work, FclCombineWork, detailSide) * 5 + j1))->detailFlags[0][0] == 1) {
                 off = n1 * 0x22;
                 fclCombineDrawResourceAt(0x1D2, fclMakeVec2(135.0f, (f32)(off + 0xC3)), 43.0f, fclPackRgba(0, 0x42, 0x42, 0xCA), alpha, 0, 1.0f, 1.0f, D_00795E60);
-                e = base + j1 * 4;
+                e = base + j1 * (s32)sizeof(FclCombineDetailEffect);
                 id = *(s8 *)e;
                 if (id == 0xA) {
                     strcpy(text, func_00243840(((FclCombineDetailEffect *)e)->argument));
@@ -5479,7 +5428,7 @@ void fclCombineDrawDetailPanel(u8 *task) {
             frFontExDrawTextDeferred(153.0f, 185.0f, 43.0f, fclPackRgba(0xFF, 0xFF, 0xFF, alpha), 0, 1, D_00644D1C[0], 0, 0, D_00795E60);
         }
     } else {
-        ent = D_006432B0 + v * 0x1C;
+        ent = D_006432B0 + v * (s32)sizeof(FclCombineCalendarRule);
         fclCombineDrawResourceAt(0x1D2, fclMakeVec2(135.0f, 96.0f), 43.0f, fclPackRgba(0, 0x42, 0x42, 0xCA), alpha, 0, 1.0f, 1.0f, D_00795E60);
         if (((FclCombineCalendarRule *)ent)->kind != 0) {
             k = 0;
@@ -5502,7 +5451,7 @@ void fclCombineDrawDetailPanel(u8 *task) {
             if (((FclCombineWork *)(work + MEMBER(s8, work, FclCombineWork, detailSide) * 5 + j))->detailFlags[0][0] == 1) {
                 off = n * 0x22;
                 fclCombineDrawResourceAt(0x1D2, fclMakeVec2(135.0f, (f32)(off + 0xC3)), 43.0f, fclPackRgba(0, 0x42, 0x42, 0xCA), alpha, 0, 1.0f, 1.0f, D_00795E60);
-                e = ent + j * 4;
+                e = ent + j * (s32)sizeof(FclCombineDetailEffect);
                 id = ((FclCombineCalendarRule *)e)->effects[0].kind;
                 if (id == 0xA) {
                     strcpy(text, func_00243840(((FclCombineCalendarRule *)e)->effects[0].argument));
@@ -5540,7 +5489,7 @@ void fclCombineDrawDetailFrame(u8 *task, s32 mode) {
         drawColor1 = fclMakeDrawColor(0xFF, 0xCC, 0xFF, 0xFF);
         ((FclCombineRowSprite *)fclSpriteEntry(0x162))->color = drawColor1;
         spriteValue = -15.0f;
-        ((FclCombineDrawSprite *)fclSpriteEntry(0x162))->unkD0 = spriteValue;
+        ((FclSpriteRecord *)fclSpriteEntry(0x162))->animation.value.value = spriteValue;
         fclSpriteStartAlphaAt(0x162, 0, 0xFF, 0, 0xA, 0);
     } else {
         fclSpriteStartAlphaAt(0x162, 0xFF, 0, 0, 0xA, 0);
@@ -5552,7 +5501,7 @@ void fclCombineDrawDetailFrame(u8 *task, s32 mode) {
         drawColor2 = fclMakeDrawColor(0, 0, 0x66, 0xFF);
         ((FclCombineRowSprite *)fclSpriteEntry(0x163))->color = drawColor2;
         spriteValue = -15.0f;
-        ((FclCombineDrawSprite *)fclSpriteEntry(0x163))->unkD0 = spriteValue;
+        ((FclSpriteRecord *)fclSpriteEntry(0x163))->animation.value.value = spriteValue;
         fclSpriteStartAlphaAt(0x163, 0, 0xFF, 0, 0xA, 0);
     } else {
         fclSpriteStartAlphaAt(0x163, 0xFF, 0, 0, 0xA, 0);
@@ -5918,31 +5867,31 @@ void fclCombineMoveChoiceCursor(u8 *task, s64 command, s32 choiceTable) {
     u8 *p1, *p2;
 
     drawColor1 = fclMakeDrawColor(0, 0, 0x66, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + ((FclCombineRowWork *)obj)->cursorRow * 2))->kind * 2 + 0x1F5));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + ((FclCombineRowWork *)obj)->cursorRow * (s32)sizeof(FclCombineChoice)))->kind * 2 + 0x1F5));
     ((FclCombineRowSprite *)p1)->color = drawColor1;
-    p2 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind * 2 + 0x1F4));
+    p2 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind * 2 + 0x1F4));
     ((FclCombineRowSprite *)p2)->color = MEMBER(FclDrawColor, p1, FclCombineRowSprite, color);
     drawColor2 = fclMakeDrawColor(0xCC, 0xFF, 0xFF, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2, (u32)choiceTable)))->resource + 0x168));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice), (u32)choiceTable)))->resourceOffset + 0x168));
     ((FclCombineRowSprite *)p1)->color = drawColor2;
     drawColor3 = fclMakeDrawColor(0x25, 0x2F, 0x94, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind + 0x2FB));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind + 0x2FB));
     ((FclCombineRowSprite *)p1)->color = drawColor3;
-    if ((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind == 1) {
+    if ((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind == 1) {
         drawColor4 = fclMakeDrawColor(0xCC, 0xFF, 0xFF, 0xFF);
         p1 = fclSpriteEntry(0x175);
         ((FclCombineRowSprite *)p1)->color = drawColor4;
     }
-    choiceKind = (s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind;
+    choiceKind = (s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind;
     if (choiceKind == 0xA) {
         if (((s8)((FclCombineWork *)obj)->choiceFlags & 1) == 1) {
             drawColor5 = fclMakeDrawColor(0xFF, 0xCC, 0xFF, 0xFF);
-            p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2, (u32)choiceTable)))->resource + 0x168));
+            p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice), (u32)choiceTable)))->resourceOffset + 0x168));
             ((FclCombineRowSprite *)p1)->color = drawColor5;
         }
     } else if ((choiceKind == 0xB) && (((s32)((s8)((FclCombineWork *)obj)->choiceFlags & 2) >> 1) == 1)) {
         drawColor6 = fclMakeDrawColor(0xFF, 0xCC, 0xFF, 0xFF);
-        p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2, (u32)choiceTable)))->resource + 0x168));
+        p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice), (u32)choiceTable)))->resourceOffset + 0x168));
         ((FclCombineRowSprite *)p1)->color = drawColor6;
     }
     ((FclCombineWork *)obj)->redrawRequested = 1;
@@ -5974,17 +5923,17 @@ void fclCombineMoveChoiceCursor(u8 *task, s64 command, s32 choiceTable) {
         break;
     }
     drawColor7 = fclMakeDrawColor(0xC6, 0xEE, 1, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind * 2 + 0x1F5));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind * 2 + 0x1F5));
     ((FclCombineRowSprite *)p1)->color = drawColor7;
-    p2 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind * 2 + 0x1F4));
+    p2 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind * 2 + 0x1F4));
     ((FclCombineRowSprite *)p2)->color = MEMBER(FclDrawColor, p1, FclCombineRowSprite, color);
     drawColor8 = fclMakeDrawColor(0x2D, 0x2D, 0x2D, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2, (u32)choiceTable)))->resource + 0x168));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(operandOrderAddUnsigned(MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice), (u32)choiceTable)))->resourceOffset + 0x168));
     ((FclCombineRowSprite *)p1)->color = drawColor8;
     drawColor9 = fclMakeDrawColor(0x92, 0xC8, 7, 0xFF);
-    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind + 0x2FB));
+    p1 = fclSpriteEntry((s16)((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind + 0x2FB));
     ((FclCombineRowSprite *)p1)->color = drawColor9;
-    if ((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * 2))->kind == 1) {
+    if ((s8)((FclCombineChoice *)(choiceTable + MEMBER(s16, obj, FclCombineRowWork, cursorRow) * (s32)sizeof(FclCombineChoice)))->kind == 1) {
         drawColor10 = fclMakeDrawColor(0x2D, 0x2D, 0x2D, 0xFF);
         p1 = fclSpriteEntry(0x175);
         ((FclCombineRowSprite *)p1)->color = drawColor10;
@@ -6031,7 +5980,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         ((FclCombineLoaderWork *)work)->fourthResourceRequest = filerEnqueueRequest(0, D_00644E10, 0, 0, 0, 0, 0, 0, 0, 0);
         ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
     case 1:
-        if (hMaestroDecodeIsReady(((FclCombineLoaderWork *)work)->firstSpriteRequest) != 0 && hMaestroDecodeIsReady(((FclCombineLoaderWork *)work)->secondSpriteRequest) != 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FclCombineLoaderWork *)work)->firstSpriteRequest)) != 0 && hMaestroDecodeIsReady((s16 *)(((FclCombineLoaderWork *)work)->secondSpriteRequest)) != 0) {
             ((FclCombineLoaderWork *)work)->firstResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->firstResourceRequest, &firstLoaded, 0);
             if (firstLoaded != 0) {
                 H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->firstDirectory));

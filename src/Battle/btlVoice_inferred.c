@@ -1,3 +1,4 @@
+#include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_sphere_internal.h"
@@ -166,7 +167,6 @@ extern s32 btlUnitSlotValueOrOne(s32 unitId);
 extern u8 D_006354C0[], D_006354D0[], D_00635500[];
 extern BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
 extern f32 fGpffff80e4;
-extern f32 btlTargetQuatAngle(void *right, void *left);
 extern s32 CrossfadeRequest(s16 frameLimit);
 
 /* Inferred translation unit (no __FILE__ evidence); boundaries taken from scheduling gaps, covering
@@ -373,7 +373,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
         }
         btlCameraLookAtQuat(&poses.secondRotation, &poses.second, &groupCenter, D_0060A0E0);
     }
-    len = btlTargetQuatAngle(&poses.firstRotation, &poses.secondRotation);
+    len = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&poses.firstRotation), (struct BtlTargetQuaternionHolder *)(&poses.secondRotation));
     if (specialPose != 0 || (!(len <= fGpffff80e4) && allowCut == 1)) {
         btlMainApplyUnitBaseColors(NULL);
         if (unitOwner->genus == 1 && datCalcEnemyHasTableFlag((u8 *)((BtlUnit *)unit)->datUnit) != 0) {
@@ -1734,7 +1734,7 @@ allow_cut:
     if (geometry.poses.second.y < 25.0f) {
         geometry.poses.second.y = 25.0f;
     }
-    angle = btlTargetQuatAngle(&geometry.poses.firstRotation, &geometry.poses.secondRotation);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&geometry.poses.firstRotation), (struct BtlTargetQuaternionHolder *)(&geometry.poses.secondRotation));
     if (forceActorSide == 1 || !(angle <= fGpffff80e4)) {
         if (allowCut == 1) {
             geometry.poses.firstRotation = geometry.poses.secondRotation;

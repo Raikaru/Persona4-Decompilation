@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkPrimitive.c (from __FILE__ assert strings). */
@@ -151,13 +152,13 @@ void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void 
 /* Draws count points from raw float positions and packed colour bytes: fills PrimVertex rows with the camera-derived inverse term and submits them as primitive arg3, optionally saving render state when arg4 is nonzero. */
 // FUN_0045DFD0
 
-void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primitiveType, s32 preserveState) {
+void PrimDrawPoints(const void *colors, const void *positions, f32 depth, s32 count, s32 primitiveType, s32 preserveState) {
     P4PrimitiveRenderStateValue saved[6];
     P4PrimitiveRenderState *renderState;
     PrimVertex *out;
     PrimVertex *vertex;
-    u8 *color;
-    PrimPoint *position;
+    const u8 *color;
+    const PrimPoint *position;
     f32 z;
     f32 inv;
     u32 i;
@@ -179,12 +180,12 @@ void PrimDrawPoints(u8 *colors, u8 *positions, f32 depth, s32 count, s32 primiti
     inv = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     z = rwGlobals.device.zBufferFar - depth;
     for (k = 0; k < (u32)count; k++) {
-        position = &((PrimPoint *)positions)[k];
+        position = &((const PrimPoint *)positions)[k];
         vertex = &out[k];
         vertex->x = position->v[0];
         vertex->y = position->v[1];
         vertex->z = z;
-        color = colors + k * 4;
+        color = (const u8 *)colors + k * 4;
         vertex->color[0] = (f32)(u32)color[0];
         vertex->color[1] = (f32)(u32)color[1];
         vertex->color[2] = (f32)(u32)color[2];

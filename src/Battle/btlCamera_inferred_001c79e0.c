@@ -1,3 +1,5 @@
+#include "btl_target_quat_internal.h"
+#include "kwln_camera_query_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_sphere_internal.h"
@@ -64,7 +66,6 @@ extern void btlCameraFrameSideView(u8 *camera, s32 immediate);
 extern void btlCameraUpdateOcclusion(u8 *camera);
 extern void btlCameraMarkUnitFramed(u8 *unit);
 extern void btlCameraClearUnitFramed(u8 *unitAddress);
-extern u8 *kwlnGetCamera(void);
 extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
 extern void btlCameraSetDuration(u8 *work, f32 value);
 extern u8 D_005F7CA0[];
@@ -713,7 +714,6 @@ void btlCameraBuildPosePair(u8 *camera, BtlCameraFrame *first, BtlCameraFrame *s
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern void btlUnitGetSphereCenterTowardTarget(BtlUnit *unit, BtlUnit *target, RwV3d *outPosition);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion *right, BtlFrameQuaternion *left);
     extern void func_003dcc70(const void *first, const void *second, void *out);
     extern RtQuat *func_003dc740(RtQuat *quat, const RwV3d *axis, f32 angle, s32 combine);
     extern f32 tanf(f32 angle);
@@ -762,7 +762,7 @@ void btlCameraBuildPosePair(u8 *camera, BtlCameraFrame *first, BtlCameraFrame *s
     height = 0.0f + span;
     height += MEMBER(f32, actor, BtlUnit, sphereRadius) * MEMBER(f32, actor, BtlUnit, scale);
     height += MEMBER(f32, target, BtlUnit, sphereRadius) * MEMBER(f32, target, BtlUnit, scale);
-    angle = btlTargetQuatAngle(&first->rot, &second->rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&first->rot), (struct BtlTargetQuaternionHolder *)(&second->rot));
     threshold = fGpffff815c;
     if (!(angle <= threshold)) {
         ratio = threshold / angle;
@@ -840,11 +840,11 @@ void btlCameraBuildPosePair(u8 *camera, BtlCameraFrame *first, BtlCameraFrame *s
         alternateEye.x = 0.0f + basePosition.x + direction.z * height;
         alternateEye.z = 0.0f + baseZ - direction.x * height;
         btlCameraLookAtQuat(&firstRotation, &alternateEye, &focus, D_0060A0E0);
-        firstAngle = btlTargetQuatAngle(&first->rot, &firstRotation);
+        firstAngle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&first->rot), (struct BtlTargetQuaternionHolder *)(&firstRotation));
         alternateEye.x = 0.0f + basePosition.x - direction.z * height;
         alternateEye.z = 0.0f + baseZ + direction.x * height;
         btlCameraLookAtQuat(&secondRotation, &alternateEye, &focus, D_0060A0E0);
-        secondAngle = btlTargetQuatAngle(&first->rot, &secondRotation);
+        secondAngle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&first->rot), (struct BtlTargetQuaternionHolder *)(&secondRotation));
         if (firstAngle < secondAngle) second->rot = firstRotation;
         else second->rot = secondRotation;
         RtQuatTransformVectors(&viewDirection, (const RwV3d *)D_0060A100, 1, (const RtQuat *)&second->rot);
@@ -941,7 +941,6 @@ void btlCameraSetLimitFrame(u8 *camera, f32 suppliedLimit, s32 reverse, s32 pres
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion *right, BtlFrameQuaternion *left);
     extern f32 tanf(f32 angle);
 
     angleLimit = suppliedLimit;
@@ -1080,7 +1079,7 @@ void btlCameraSetLimitFrame(u8 *camera, f32 suppliedLimit, s32 reverse, s32 pres
         frames[1].pos.y = eye.y + direction.y;
         frames[1].pos.z = eye.z + direction.z;
     }
-    difference = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    difference = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     if (angleLimit > 0.0f) {
         angleLimit = operandOrderMultiply(fGpffff816c, angleLimit);
         if (difference <= angleLimit) goto limitedTransition;
@@ -1148,7 +1147,7 @@ limitedTransition:
     btlCameraSetupActionGeometry((u8 *)((BtlCamera *)camera)->action, otherUnit + 4, (f32 *)&frames[1], actorRadius, 0xC3);
     if (frames[0].pos.y < 25.0f) frames[0].pos.y = 25.0f;
     if (frames[1].pos.y < 25.0f) frames[1].pos.y = 25.0f;
-    difference = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    difference = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     forwardDot = 1.25f;
     if (!(difference <= 0.0f)) {
         scale = angleLimit / difference;

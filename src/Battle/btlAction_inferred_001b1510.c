@@ -1,3 +1,4 @@
+#include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -169,7 +170,6 @@ extern u8 *datUnitGetRecord(s16);
 extern void btlPanelReset(s32);
 extern void datCalcSetHp(s32, u16);
 extern void datCalcSetSp(s32, u16);
-extern u16 datCalcMaxHp(DatUnit *);
 extern u16 datCalcMaxSp(DatUnit *);
 extern s32 datCalcAddHp(DatUnit *, s32);
 extern s32 datCalcAddSp(DatUnit *, s32);

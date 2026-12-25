@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -259,7 +260,6 @@ s32 fclShopStateUpdate(u8 *task)
     extern void fclShopDrawScrollThumb(void *);
     extern s8 fclObjHasStatusFlags(void *);
     extern s32 sdkSndStartStream(s16, s16, s16, s16);
-    extern s32 hMaestroDecodeIsReady(s32);
     extern u8 D_0063FAA0[];
     extern u8 D_0063FAD0[];
     extern u8 D_00795FE0[];
@@ -579,7 +579,7 @@ s32 fclShopStateUpdate(u8 *task)
         ((FclShopWork *)work)->state = 0xA;
         /* fallthrough */
     case 0xA:
-        if ((hMaestroDecodeIsReady((shopWork->spriteResource.signedWord)) != 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((((FclShopWork *)work)->loadedFile))) != 0)) {
+        if ((hMaestroDecodeIsReady((s16 *)((shopWork->spriteResource.signedWord))) != 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((((FclShopWork *)work)->loadedFile))) != 0)) {
             ((FclShopWork *)work)->state = 0xB;
             ((FclShopWork *)work)->ready = 1;
             for (index17 = 0; index17 < 0x91; index17++) {

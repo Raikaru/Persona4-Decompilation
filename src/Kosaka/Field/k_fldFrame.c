@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "include_asm.h"
 #include "byte_address_internal.h"
 #include "type.h"
@@ -222,7 +223,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
     u8 *context = data;
     extern f32 fabsf(f32 x);
     extern s32 K_FldFrame_IsPointInTriangle(f32 *, f32 **, f32 *);
-    extern f32 RwV3dLength(f32 *vec);
+
 
     RwV3d projected;
     RwV3d edgePoint;
@@ -292,7 +293,7 @@ RpCollisionTriangle *FldFrame_SectorSphereHit(RpIntersection *intersection, RpWo
             delta.x = point->x - edgePoint.x;
             delta.y = point->y - edgePoint.y;
             delta.z = point->z - edgePoint.z;
-            edgeDistance = RwV3dLength((f32*)&delta);
+            edgeDistance = RwV3dLength(&delta);
             {
             s32 index;
             s32 count;
@@ -495,7 +496,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
 {
     extern f32 fabsf(f32 value);
     extern s32 K_FldFrame_IsPointInTriangle(f32 *point, f32 **vertices, f32 *normal);
-    extern f32 RwV3dLength(f32 *vector);
+
     extern RwV3d *func_003e4360(RwV3d *dst, const RwV3d *src, s32 count, const void *matrix);
     extern RwV3d *func_003e42e0(RwV3d *dst, const RwV3d *src, s32 count, const void *matrix);
     extern f32 D_0076122C;
@@ -628,7 +629,7 @@ RpCollisionTriangle *FldFrame_CollectSphereHits(RpIntersection *intersection,
             delta.x = point->x - edgePoint.x;
             delta.y = point->y - edgePoint.y;
             delta.z = point->z - edgePoint.z;
-            edgeDistance = RwV3dLength(&delta.x);
+            edgeDistance = RwV3dLength(&delta);
             index = fldFrameFindLocalPlane(collector, &normal);
             count = collector->count;
             if (index >= 0)
@@ -702,7 +703,7 @@ s32 FldFrame_RaycastFieldObjects(s32 collisionWorld, f32 *origin, f32 *vector, f
     FldFrameCollisionCollector *correctionDistanceRecord;
     FldFrameCollisionCollector *correctionRecord;
     extern void *mdlGetClump(void *model);
-    extern f32 RwV3dLength(f32 *vec);
+
     extern FldFrameObjectTable D_007E8020;
     extern u32 FldFrame_RaycastWorld(void *collisionWorld, const RwV3d *line, RwV3d *hitPointDst);
     typedef struct FldFrameWork6A110
@@ -945,7 +946,7 @@ s32 FldFrame_RaycastFieldObjects(s32 collisionWorld, f32 *origin, f32 *vector, f
     }
     if (allHit == 0 && work.collector.count > 1)
     {
-        RwV3dLength(vector);
+        RwV3dLength((const struct RwV3d *)vector);
         for (q = 0; q < work.collector.count - 1; q++)
         {
             for (r = q + 1; r < work.collector.count; r++)

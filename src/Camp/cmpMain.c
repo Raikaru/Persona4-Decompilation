@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -24,7 +25,6 @@ void memset(void *dst, s32 value, u32 size);
 void func_00440b68();
 void cmpMainSetDefaultTableIndex(void);
 s32 sdkSpriteCreateFromName(u32 name);
-s32 hMaestroDecodeIsReady(s32 state);
 
 /* Camp-family helpers declared locally; the retail TUs are separate objects. */
 void titleSlotTableInit(u8 *);
@@ -569,7 +569,7 @@ state1:
 
 state2:
     for (readyIndex = 0; readyIndex < 6; readyIndex++) {
-        if (hMaestroDecodeIsReady(((CmpAssetLoaderWork *)(work + readyIndex * 4))->sprites[0]) != 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((CmpAssetLoaderWork *)(work + readyIndex * 4))->sprites[0])) != 0) {
         } else {
             result = 0;
             goto done;

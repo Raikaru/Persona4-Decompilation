@@ -1,3 +1,5 @@
+#include "mdl_scale_api.h"
+#include "rw_v3d_length_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "dat_calc_status_internal.h"
@@ -158,7 +160,7 @@ u8* btlUnitGetRecordPtr(u8* unit, s32 motion);
 RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
                      s32 numPoints, const void* quat);
 void btlTargetBlendVectors(RwV3d* rotation, const RwV3d* first, const RwV3d* second);
-extern f32 RwV3dLength(RwV3d *value);
+
 extern u8 *iGpffffb3ac;
 extern RwV3d D_00881430;
 void btlUnitHoldPendingMove(BtlUnitPacketMove* packetWork);
@@ -1218,7 +1220,7 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
             mat.flags = 3;
             mdlApplyModelMatrix(unit->layerHandle, &mat, 0);
             transformVector[0] = transformVector[1] = transformVector[2] = unit->scale;
-            mdlScale(unit->layerHandle, transformVector, 2);
+            mdlScale((struct Model *)(unit->layerHandle), (const struct RwV3d *)transformVector, 2);
             transformVector[0] = unit->pos.x + unit->posOffset.x;
             transformVector[1] = unit->pos.y + unit->posOffset.y;
             transformVector[2] = unit->pos.z + unit->posOffset.z;

@@ -7,6 +7,8 @@
 #include "fcl_combine_internal.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_cmb_ball_work_internal.h"
+#include "fcl_combine_model_work_internal.h"
 #include "rw/plcore/barenderstate.h"
 
 #include "kwln_task_internal.h"
@@ -16,65 +18,6 @@ typedef struct FclModelResource {
     u8 pad00[8];
     s32 modelData;
 } FclModelResource;
-
-typedef struct FclCombineModelWork {
-    s8 state;
-    u8 pad1[3];
-    u8 cleared;
-    u8 initialized;
-    s8 ready;
-    u8 pad7;
-    u16 modelId;
-    u8 padA[2];
-    u8 *model;
-    s32 modelData;
-    u8 *resource;
-    u8 pad18[0x10];
-    s8 kind;
-    u8 pad29[7];
-    u8 matrix[0x40];
-    u8 pad70[0x70];
-    s32 viewState;
-    s32 viewCounter;
-    u8 padE8[4];
-    u8 *firstSprite;
-    u8 *secondSprite;
-} FclCombineModelWork;
-
-typedef struct FclBallVertex {
-    f32 x, y, z;
-    u8 padC[4];
-    s32 u, v;
-    f32 reciprocal;
-    u8 pad1C[4];
-    f32 red, green, blue, alpha;
-    u8 pad30[0x10];
-} FclBallVertex;
-
-typedef struct FclBallSlot {
-    FclBallVertex vertices[4];
-    s16 order;
-    u8 pad102[2];
-    s16 flags;
-    u8 pad106[2];
-    f32 depth;
-    u8 pad10C[0x20];
-    f32 x, y;
-    u8 pad134[0x2E];
-    u8 alpha;
-    u8 pad163[0x16];
-    u8 red, green, blue;
-    u8 pad17C[0x18];
-    f32 width;
-    u8 pad198[8];
-    f32 height;
-    u8 pad1A4[0x5C];
-} FclBallSlot;
-
-typedef struct FclBallSlots {
-    FclBallSlot slots[12];
-    u8 count;
-} FclBallSlots;
 
 typedef struct FclBallPacket {
     u8 pad0[8];
@@ -252,41 +195,41 @@ void fclCombineDrawPacket(u8 *packet, s32 data, void *callback)
     state[0](0xA, (void *)5);
     RpSkyRenderStateSet(2, (void *)0x44);
     RpSkyRenderStateSet(3, (void *)0x717FB);
-    ((FclBallSlot *)data)->vertices[0].u = 0;
-    ((FclBallSlot *)data)->vertices[0].v = 0;
-    ((FclBallSlot *)data)->vertices[1].u = 0x3F800000;
-    ((FclBallSlot *)data)->vertices[1].v = 0;
-    ((FclBallSlot *)data)->vertices[2].u = 0;
-    ((FclBallSlot *)data)->vertices[2].v = 0x3F800000;
-    ((FclBallSlot *)data)->vertices[3].u = 0x3F800000;
-    ((FclBallSlot *)data)->vertices[3].v = 0x3F800000;
+    ((FclCmbBallSlot *)data)->vertices[0].uBits = 0;
+    ((FclCmbBallSlot *)data)->vertices[0].vBits = 0;
+    ((FclCmbBallSlot *)data)->vertices[1].uBits = 0x3F800000;
+    ((FclCmbBallSlot *)data)->vertices[1].vBits = 0;
+    ((FclCmbBallSlot *)data)->vertices[2].uBits = 0;
+    ((FclCmbBallSlot *)data)->vertices[2].vBits = 0x3F800000;
+    ((FclCmbBallSlot *)data)->vertices[3].uBits = 0x3F800000;
+    ((FclCmbBallSlot *)data)->vertices[3].vBits = 0x3F800000;
     i = 0;
     while ((s64)(s16)i < 4) {
         f32 farZ;
         f32 depth;
         v = (u8 *)data + ((s32)(s64)(s16)(s64)i << 6);
         farZ = rwGlobals.device.zBufferFar;
-        depth = ((FclBallSlot *)data)->depth;
+        depth = ((FclCmbBallSlot *)data)->state.depth;
         ((FclBallVertex *)v)->z = farZ - depth;
-        ((FclBallVertex *)v)->reciprocal = reciprocal;
-        ((FclBallVertex *)v)->red = (f32)(u32)((FclBallSlot *)data)->red;
-        ((FclBallVertex *)v)->green = (f32)(u32)((FclBallSlot *)data)->green;
-        ((FclBallVertex *)v)->blue = (f32)(u32)((FclBallSlot *)data)->blue;
-        ((FclBallVertex *)v)->alpha = (f32)(u32)((FclBallSlot *)data)->alpha;
+        ((FclBallVertex *)v)->reciprocalDepth = reciprocal;
+        ((FclBallVertex *)v)->red = (f32)(u32)((FclCmbBallSlot *)data)->state.color.c0;
+        ((FclBallVertex *)v)->green = (f32)(u32)((FclCmbBallSlot *)data)->state.color.c1;
+        ((FclBallVertex *)v)->blue = (f32)(u32)((FclCmbBallSlot *)data)->state.color.c2;
+        ((FclBallVertex *)v)->alpha = (f32)(u32)((FclCmbBallSlot *)data)->state.alpha;
         i = (s64)(s16)(i + 1);
     }
-    ((FclBallSlot *)data)->vertices[0].x = ((FclBallSlot *)data)->x;
-    ((FclBallSlot *)data)->vertices[0].y = ((FclBallSlot *)data)->y;
+    ((FclCmbBallSlot *)data)->vertices[0].x = ((FclCmbBallSlot *)data)->state.position.x;
+    ((FclCmbBallSlot *)data)->vertices[0].y = ((FclCmbBallSlot *)data)->state.position.y;
     {
         f32 width;
-        width = ((FclBallSlot *)data)->width;
-        ((FclBallSlot *)data)->vertices[1].x = width * 32.0f + ((FclBallSlot *)data)->x;
+        width = ((FclCmbBallSlot *)data)->state.width;
+        ((FclCmbBallSlot *)data)->vertices[1].x = width * 32.0f + ((FclCmbBallSlot *)data)->state.position.x;
     }
-    ((FclBallSlot *)data)->vertices[1].y = ((FclBallSlot *)data)->y;
-    ((FclBallSlot *)data)->vertices[2].x = ((FclBallSlot *)data)->x;
-    ((FclBallSlot *)data)->vertices[2].y = ((FclBallSlot *)data)->height * 32.0f + ((FclBallSlot *)data)->y;
-    ((FclBallSlot *)data)->vertices[3].x = ((FclBallSlot *)data)->width * 32.0f + ((FclBallSlot *)data)->x;
-    ((FclBallSlot *)data)->vertices[3].y = ((FclBallSlot *)data)->height * 32.0f + ((FclBallSlot *)data)->y;
+    ((FclCmbBallSlot *)data)->vertices[1].y = ((FclCmbBallSlot *)data)->state.position.y;
+    ((FclCmbBallSlot *)data)->vertices[2].x = ((FclCmbBallSlot *)data)->state.position.x;
+    ((FclCmbBallSlot *)data)->vertices[2].y = ((FclCmbBallSlot *)data)->state.height * 32.0f + ((FclCmbBallSlot *)data)->state.position.y;
+    ((FclCmbBallSlot *)data)->vertices[3].x = ((FclCmbBallSlot *)data)->state.width * 32.0f + ((FclCmbBallSlot *)data)->state.position.x;
+    ((FclCmbBallSlot *)data)->vertices[3].y = ((FclCmbBallSlot *)data)->state.height * 32.0f + ((FclCmbBallSlot *)data)->state.position.y;
     state[0](1, (void *)*raster);
 }
 #pragma pop
@@ -312,20 +255,20 @@ s32 fclCmbBallSlotsUpdate(u8 *task)
     base = ((KwlnTask *)task)->work;
     kwlnGetCamera();
     counter = 0;
-    while ((s64)(s16)counter < ((FclBallSlots *)base)->count) {
+    while ((s64)(s16)counter < ((FclCmbBallSlots *)base)->count) {
         entry = base + ((s32)(s64)(s16)(s64)counter << 9);
         sub = entry + 0x104;
         memcpy(sub, fclSpriteUpdateTweens(sub), 0xF0);
-        if ((((FclBallSlot *)entry)->flags & 1) == 1) {
+        if ((((FclCmbBallSlot *)entry)->state.flags & 1) == 1) {
             f32 field;
             f32 global;
-            field = ((FclBallSlot *)entry)->width;
+            field = ((FclCmbBallSlot *)entry)->state.width;
             global = fGpffff8504;
             if ((!(field <= global)) &&
-                (((FclBallSlot *)entry)->height > global) &&
-                (((FclBallSlot *)entry)->alpha > 0)) {
+                (((FclCmbBallSlot *)entry)->state.height > global) &&
+                (((FclCmbBallSlot *)entry)->state.alpha > 0)) {
                 entry2 = base + ((s32)(s16)counter << 9);
-                index = ((FclBallSlot *)entry2)->order;
+                index = ((FclCmbBallSlot *)entry2)->order;
                 offset = index << 1;
                 offset += index;
                 offset <<= 4;

@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "field_transition_internal.h"
@@ -8,7 +9,6 @@
 #include "scene_light_override_internal.h"
 #include "evt_internal.h"
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern s32 D_0063C368[];
 
 
@@ -63,7 +63,7 @@ s32 evtNoopCallback(void) {
 /* Return the event task lookup result to the caller. */
 // FUN_002853C0
 s32 evtLookupTask(void) {
-    return (s32)kwlnTaskGetTaskByName(&iGpffffa790);
+    return (s32)kwlnTaskGetTaskByName((const char *)&iGpffffa790);
 }
 
 /* measured: retail hoists the lookup table address out of the search loop. */

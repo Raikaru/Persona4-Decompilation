@@ -1,3 +1,5 @@
+#include "h_maestro_internal.h"
+#include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_lookup_internal.h"
@@ -99,7 +101,6 @@ extern void (*D_00887300[])(s32, s32);
 
 extern void func_00440b68();
 extern void sprintf(u8 *dst, u8 *src);
-extern s32 hMaestroDecodeIsReady(s32 state);
 extern void sdkSpriteRelease(void *node);
 
 extern void func_003e0f40(u8 *param);
@@ -131,7 +132,7 @@ extern void fadeBeginTransition(s32 mode, s32 duration);
 extern s32 kwlnTaskIsLinked(u8 *target);
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
 extern void func_003e9cb0(s32 frame, u8 *transform, s32 combine);
-extern void K_View_SetFov(u8 *camera, f32 fov);
+
 extern void FldLmapCameraMoveTo(u8 *task, s32 mode, s32 preset, f32 speed);
 void FldLmapSkyState71009(void);
 void FldLmapSkyState7100D(void);
@@ -263,7 +264,7 @@ s32 FldLmapLoadUpdate(u8 *task)
         }
         break;
     case 2:
-        if ((hMaestroDecodeIsReady(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[5].value) != 0) && (hMaestroDecodeIsReady(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[6].value) != 0) && (hMaestroDecodeIsReady(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[7].value) != 0) && (hMaestroDecodeIsReady(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[8].value) != 0) && (hMaestroDecodeIsReady(((FldLmapWork *)((u8 *)((FldLmapLoadWork *)work)->map))->sprites[9].value) != 0)) {
+        if ((hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[5].value)) != 0) && (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[6].value)) != 0) && (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[7].value)) != 0) && (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[8].value)) != 0) && (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)((u8 *)((FldLmapLoadWork *)work)->map))->sprites[9].value)) != 0)) {
             ((FldLmapLoadWork *)work)->state = ((FldLmapLoadWork *)work)->state + 1;
         }
         break;
@@ -529,7 +530,7 @@ s32 FldLmapUpdate(u8 *task)
         *(FldLmapMatrix *)mapWork->camera = *(FldLmapMatrix *)MT_Scene_GetCameraResFirst();
         {
             u8 *camera = (u8 *)kwlnGetCamera();
-            K_View_SetFov(camera, MT_Scene_GetCameraFov());
+            K_View_SetFov((struct RwCamera *)camera, MT_Scene_GetCameraFov());
         }
         {
             u8 *camera = (u8 *)kwlnGetCamera();
@@ -545,19 +546,19 @@ s32 FldLmapUpdate(u8 *task)
     }
     /* fallthrough */
     case 3:
-        if (hMaestroDecodeIsReady(((FldLmapWork *)work)->sprites[0].value) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[0].value)) == 0) {
             break;
         }
-        if (hMaestroDecodeIsReady(((FldLmapWork *)work)->sprites[2].value) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[2].value)) == 0) {
             break;
         }
-        if (hMaestroDecodeIsReady(((FldLmapWork *)work)->sprites[3].value) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[3].value)) == 0) {
             break;
         }
-        if (hMaestroDecodeIsReady(((FldLmapWork *)work)->sprites[1].value) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[1].value)) == 0) {
             break;
         }
-        if (hMaestroDecodeIsReady(((FldLmapWork *)work)->sprites[4].value) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[4].value)) == 0) {
             break;
         }
         if (kwlnTaskIsLinked(((FldLmapWork *)work)->scriptTask.data) == 1) {

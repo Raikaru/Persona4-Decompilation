@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "rw_game_device_internal.h"
@@ -46,7 +47,6 @@ extern s32 mcIconTaskPoll(void);
 extern void sdkSpriteFreeNode(void *node);
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,
                           u8 alphaSubtract, u8 red, u8 green, u8 blue, f32 z, s32 setStates);
-extern s32 kwlnTaskIsLinked();
 extern void radarAnimateValue(u8 *work, s32 frame, s32 mode);
 extern s32 chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -877,7 +877,7 @@ s32 clndSceneUpdate(u8 *task)
         ((CalendarSceneWork *)work)->state = 5;
         break;
     case 5:
-        if (kwlnTaskIsLinked(((CalendarSceneWork *)work)->childTask) != 1) {
+        if (kwlnTaskIsLinked((void *)((CalendarSceneWork *)work)->childTask) != 1) {
             ((CalendarSceneWork *)work)->state = 6;
         }
         break;

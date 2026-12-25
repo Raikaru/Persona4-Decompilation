@@ -1,3 +1,5 @@
+#include "dat_calc_max_hp_internal.h"
+#include "kwln_camera_query_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "dat_calc_death_internal.h"
@@ -145,7 +147,6 @@ extern s32 datCalcGetLevel(DatUnit* unit);
 extern u32 datCalcGetHp(void* unit);
 extern u32 datCalcGetSp(void* unit);
 struct DatUnit;
-extern u16 datCalcMaxHp(struct DatUnit* unit);
 extern u16 datCalcMaxSp(struct DatUnit* unit);
 extern u32 datCalcGetBadStatusNoDown(void* unit);
 extern void datCalcInitUnit(void* unit, s16 id);
@@ -190,7 +191,6 @@ extern u16 datCalcThresholdKind(u8* unusedUnit, s32 skillId);
 
 extern f32 RwV3dNormalize(f32* a, f32* b);
 
-extern u8* kwlnGetCamera(void);
 
 extern u8* func_003e9700(s32 a0);
 
@@ -2924,7 +2924,7 @@ u8* datScreenPointToWorldPosition(u8* output, s32 screenX, s32 screenY, f32 dist
     {
         FUN_0046d730(__FILE__, 0xFB8);
     }
-    obj = kwlnGetCamera();
+    obj = (u8 *)kwlnGetCamera();
     buf[0] = -((f32)screenX - 320.0f) * ((RwCamera*)obj)->viewWindow[0] / 320.0f;
     buf[1] = -((f32)screenY - 224.0f) * ((RwCamera*)obj)->viewWindow[1] / 224.0f;
     buf[2] = 1.0f;

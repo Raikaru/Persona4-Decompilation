@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "calendar_fade_internal.h"
 #include "field_scene_internal.h"
 #include "resrc_manager_internal.h"
@@ -107,7 +108,6 @@ extern u8 D_005EF6C8[];
 extern f32 fGpffff8110;
 
 
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void MT_Scene_DestroyRes(u16 resTypeId);
 extern void resrcMngDestroy(u8 *resManager);
 extern u8 *resrcMngGetListHead(u8 *resManager, s32 resType);
@@ -710,12 +710,12 @@ void fieldSceneUnload(void) {
     resourceManager = ((FieldSceneState *)scene)->resourceManager;
     sceneTask = ((FieldSceneState *)scene)->sceneTask;
     if (sceneTask != NULL) {
-        kwlnTaskDestroyWithHierarchy((s32)sceneTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)sceneTask);
         ((FieldSceneState *)iGpffff9db0)->sceneTask = NULL;
     }
     if (((FieldSceneState *)iGpffff9db0)->filterTask != NULL) {
         kwlnTaskDumpAll();
-        kwlnTaskDestroyWithHierarchy(*(s32 *)&(((FieldSceneState *)iGpffff9db0)->filterTask));
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)*(s32 *)&(((FieldSceneState *)iGpffff9db0)->filterTask));
         ((FieldSceneState *)iGpffff9db0)->filterTask = NULL;
     }
     primaryIndex = 0;
@@ -726,7 +726,7 @@ loop_8:
     scene += taskOffset;
     primaryTask = ((FieldSceneState *)scene)->primaryTasks[0];
     if (primaryTask != NULL) {
-        kwlnTaskDestroyWithHierarchy((s32)primaryTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)primaryTask);
         fieldSceneStateCursor = (FieldSceneState *)(iGpffff9db0 + taskOffset);
         *(s32 *)&(fieldSceneStateCursor->primaryTasks[0]) = 0;
     }
@@ -743,7 +743,7 @@ loop_13:
     scene += taskOffset;
     secondaryTask = ((FieldSceneState *)scene)->secondaryTasks[0];
     if (secondaryTask != NULL) {
-        kwlnTaskDestroyWithHierarchy((s32)secondaryTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)secondaryTask);
         fieldSceneStateCursor = (FieldSceneState *)(iGpffff9db0 + taskOffset);
         *(s32 *)&(fieldSceneStateCursor->secondaryTasks[0]) = 0;
     }

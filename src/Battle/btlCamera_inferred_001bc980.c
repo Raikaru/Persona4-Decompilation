@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "list_item_internal.h"
 #include "rw_geometry_internal.h"
@@ -398,7 +399,7 @@ void btlCameraUpdateUnitInRangeFlags(void)
 {
     extern void btlUnitSetFlags();
     extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
-    extern f32 RwV3dLength(f32 *value);
+
     u8 *current;
     s32 counter;
     u8 *base;
@@ -422,7 +423,7 @@ inner_body:
         delta[0] = ((RwMatrixTag *)base)->pos.x - values[0];
         delta[1] = ((RwMatrixTag *)base)->pos.y - values[1];
         delta[2] = ((RwMatrixTag *)base)->pos.z - values[2];
-        if (RwV3dLength(delta) <=
+        if (RwV3dLength((const struct RwV3d *)delta) <=
             0.0f + 200.0f +
             ((BtlUnit *)current)->sphereRadius * ((BtlUnit *)current)->scale) {
             btlUnitSetFlags(current, 1);

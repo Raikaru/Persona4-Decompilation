@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "h_maestro_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -16,11 +18,9 @@
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 
-extern u8 *kwlnTaskGetTaskByName(s8 *name);
 
 extern s32 shdSpriteEnsureLoaded(void *pack);
 extern void sdkSpritePackDestroy(u32 pack);
-extern void hMaestroDecodeIsReady(void *state);
 
 extern s32 sdkSpritePackCreate(char *descriptor);
 extern s32 mtSceneBuildSpriteTable(void);
@@ -258,10 +258,10 @@ s32 msgWinUpdateEntries(u8 *unusedTask)
     s32 entryIndex;
 
     if (D_007245C8 != 0) {
-        hMaestroDecodeIsReady((void *)D_007245C8);
+        hMaestroDecodeIsReady((s16 *)D_007245C8);
     }
     if (D_007245CC != 0) {
-        hMaestroDecodeIsReady((void *)D_007245CC);
+        hMaestroDecodeIsReady((s16 *)D_007245CC);
     }
     for (entryIndex = 0; entryIndex < 8; entryIndex++) {
         if ((D_008820B0[entryIndex].flags & 1) != 0) {
@@ -1065,7 +1065,7 @@ void msgWinSelectionPoll(void)
 {
     MsgProcWindowResource *work = &D_007245D0;
 
-    if (kwlnTaskGetTaskByName((s8 *)&D_00723868) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)&D_00723868) != 0) {
         work->flags |= 1;
     }
 }
@@ -1077,11 +1077,11 @@ static inline s32 msgWinSelectionResource(void)
 {
     MsgProcWindowResource *work = &D_007245D0;
 
-    if (kwlnTaskGetTaskByName((s8 *)&D_00723868) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)&D_00723868) != 0) {
         if (work->state >= 2) {
             return work->sprite;
         }
-    } else if (kwlnTaskGetTaskByName((s8 *)&D_00723868) == 0) {
+    } else if (kwlnTaskGetTaskByName((const char *)&D_00723868) == 0) {
         memset(work, 0, 8);
         kwlnTaskCreateChild(NULL, &D_00723868, 15, 0, 0, msgWinSelectionUpdate, msgWinSelectionDestroy, NULL);
     }
@@ -2350,7 +2350,7 @@ void msgCalResourcePoll(void)
 {
     u8 *work = (u8 *)&D_00882098;
 
-    if (kwlnTaskGetTaskByName((s8 *)D_0063C180) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)D_0063C180) != 0) {
         ((MsgProcWindowWork *)work)->flags |= 1;
     }
 }
@@ -2361,12 +2361,12 @@ s32 msgCalResourceGet(s32 index)
 {
     MsgProcWindowWork *work = &D_00882098;
 
-    if (kwlnTaskGetTaskByName((s8 *)D_0063C180) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)D_0063C180) != 0) {
         if (work->state >= 2) {
             u32 *resources = work->resources;
             return resources[index];
         }
-    } else if (kwlnTaskGetTaskByName((s8 *)D_0063C180) == 0) {
+    } else if (kwlnTaskGetTaskByName((const char *)D_0063C180) == 0) {
         memset(work, 0, 0xC);
         (s32)kwlnTaskCreateChild((void *)((void *)0), (const void *)(D_0063C180), 0xF, 0, 0, msgCalResourceUpdate, msgCalResourceDestroy, (u8 *)((void *)0));
     }
@@ -2381,12 +2381,12 @@ static inline u8 *msgCalendarResource(s32 index)
 {
     MsgProcWindowWork *work = &D_00882098;
 
-    if (kwlnTaskGetTaskByName((s8 *)D_0063C180) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)D_0063C180) != 0) {
         if (work->state >= 2) {
             u32 *resources = work->resources;
             return (u8 *)resources[index];
         }
-    } else if (kwlnTaskGetTaskByName((s8 *)D_0063C180) == 0) {
+    } else if (kwlnTaskGetTaskByName((const char *)D_0063C180) == 0) {
         memset(work, 0, 0xC);
         (s32)kwlnTaskCreateChild((void *)((void *)0), (const void *)(D_0063C180), 0xF, 0, 0, msgCalResourceUpdate, msgCalResourceDestroy, (u8 *)((void *)0));
     }
@@ -2693,11 +2693,11 @@ static inline u32 msgWinResource(void)
 {
     MsgProcWindowWork *work = &D_00882098;
 
-    if (kwlnTaskGetTaskByName((s8 *)D_0063C180) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)D_0063C180) != 0) {
         if (work->state >= 2) {
             return work->resources[0];
         }
-    } else if (kwlnTaskGetTaskByName((s8 *)D_0063C180) == 0) {
+    } else if (kwlnTaskGetTaskByName((const char *)D_0063C180) == 0) {
         memset(work, 0, 12);
         kwlnTaskCreateChild(NULL, D_0063C180, 15, 0, 0, msgCalResourceUpdate, msgCalResourceDestroy, NULL);
     }

@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "runtime_debug_site_internal.h"
 #include "field_scene_internal.h"
 #include "rw_camera_internal.h"
@@ -53,7 +54,7 @@ extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 extern void mdlSetLayerWeight(s32 model, s32 layer, f32 speed);
 extern void* mdlGetMatrix(u32 model);
-extern void mdlScale(s32 model, void* scale, s32 combineOp);
+
 extern f32 KDraw_MatrixPitchDeg(u8* matrix);
 extern f32 KDraw_MatrixYawDeg(u8* matrix);
 extern f32 KDraw_MatrixRollDeg(u8* matrix);
@@ -340,7 +341,7 @@ s32 Cmd_SetModelScale(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlScale((s32)((ResrcRecord *)resource)->modelHandle164, scale, 2);
+            mdlScale((struct Model *)((s32)((ResrcRecord *)resource)->modelHandle164), (const struct RwV3d *)scale, 2);
         }
         break;
     }
@@ -349,7 +350,7 @@ s32 Cmd_SetModelScale(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlScale((s32)((ResrcRecord *)resource)->modelHandle164, scale, 2);
+            mdlScale((struct Model *)((s32)((ResrcRecord *)resource)->modelHandle164), (const struct RwV3d *)scale, 2);
         }
         break;
     }
@@ -358,7 +359,7 @@ s32 Cmd_SetModelScale(void)
         u8* resource = MT_Scene_GetRes(resourceId & 0xFFFF);
         if (resource != 0)
         {
-            mdlScale((s32)((ResrcRecord *)resource)->slotHandle[1], scale, 2);
+            mdlScale((struct Model *)((s32)((ResrcRecord *)resource)->slotHandle[1]), (const struct RwV3d *)scale, 2);
         }
         break;
     }
@@ -512,7 +513,7 @@ s32 Cmd_PlaceFieldResource(void)
                     scale[1] = uniformScale;
                     scale[0] = uniformScale;
                     mdlRotateMatrix((void *)(u32)modelResource->handle22C, &rotationAxis, placementRecord->heading, 2);
-                    mdlScale((s32)modelResource->handle22C, scale, 2);
+                    mdlScale((struct Model *)((s32)modelResource->handle22C), (const struct RwV3d *)scale, 2);
                     mdlTranslateMatrix((s32)modelResource->handle22C, placement + 0x140, 2);
                     mdlAdvanceModelFromFlags((s32)((ResrcRecord *)resource)->handle22C);
                 }
@@ -743,7 +744,7 @@ s32 Cmd_SetFieldFloat(void)
                 scale[2] = height;
                 scale[1] = height;
                 scale[0] = height;
-                mdlScale((s32)modelResource->handle22C, scale, 2);
+                mdlScale((struct Model *)((s32)modelResource->handle22C), (const struct RwV3d *)scale, 2);
                 mdlAdvanceModelFromFlags((s32)((ResrcRecord *)resource)->handle22C);
             }
         }

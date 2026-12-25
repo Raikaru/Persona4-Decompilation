@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_effect_internal.h"
 #include "datCalc_internal.h"
@@ -31,7 +32,7 @@ extern void btlUnitSetPos(void *unit, void *pos);
 extern void btlUnitSetRot(void *unit, void *rot);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-extern void mdlScale(void *model, void *scale, s32 combineOp);
+
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
 extern void mdlAdvanceModelFromFlags(void *model);
@@ -348,7 +349,7 @@ void btlEplStepUnitFadeInOut(u8 *effect)
         mdlEffectBuildBasisRows(matrix, ((BtlEplEffect *)effect)->rotation);
         mdlApplyModelMatrix(*model, matrix, 0);
         vec[0] = vec[1] = vec[2] = ((BtlEplEffect *)effect)->scale * param->scale;
-        mdlScale(*model, vec, 2);
+        mdlScale((struct Model *)(*model), (const struct RwV3d *)vec, 2);
         vec[0] = ((BtlEplEffect *)effect)->position[0];
         vec[1] = ((BtlEplEffect *)effect)->position[1];
         vec[2] = ((BtlEplEffect *)effect)->position[2];
@@ -1136,7 +1137,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         mdlEffectBuildBasisRows(&matrix, ((BtlEplEffect *)effect)->rotation);
         mdlApplyModelMatrix(target->model, &matrix, 0);
         vec[0] = vec[1] = vec[2] = ((BtlEplEffect *)effect)->scale * param->scale;
-        mdlScale(target->model, vec, 2);
+        mdlScale((struct Model *)(target->model), (const struct RwV3d *)vec, 2);
         vec[0] = ((BtlEplEffect *)effect)->position[0];
         vec[1] = ((BtlEplEffect *)effect)->position[1];
         vec[2] = ((BtlEplEffect *)effect)->position[2];
@@ -1398,7 +1399,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
             scaleVector[2] = scale;
             scaleVector[1] = scale;
             scaleVector[0] = scale;
-            mdlScale(*target, scaleVector, 2);
+            mdlScale((struct Model *)(*target), (const struct RwV3d *)scaleVector, 2);
             scaleVector[0] = ((BtlEplEffect *)effect)->position[0];
             scaleVector[1] = ((BtlEplEffect *)effect)->position[1];
             scaleVector[2] = ((BtlEplEffect *)effect)->position[2];

@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "rw_game_device_internal.h"
 #include "mdl_item_slots_internal.h"
 #include "member_access.h"
@@ -78,7 +79,7 @@ extern u8 D_00794E70[];
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 
 extern void *mdlGetMatrix(void *model);
-extern void mdlScale(void *model, void *scale, s32 combineOp);
+
 extern void mdlUpdateModelMatrix(void *model);
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
@@ -532,7 +533,7 @@ loop_11_cond:
         goto loop_11_body;
     /* Model flag 4 selects the reflected pass; 0x40 requests matrix propagation. */
     ((Model *)shadow->model)->flags |= 4;
-    mdlScale(shadow->model, scratch + 0x50, 2);
+    mdlScale((struct Model *)(shadow->model), (const struct RwV3d *)(scratch + 0x50), 2);
     matrix = mdlGetMatrix(shadow->model);
     modelMatrix = (RwMatrixTag *)matrix;
     component = ((FldShadowMirrorScratch *)scratch)->matrix.pos.x;

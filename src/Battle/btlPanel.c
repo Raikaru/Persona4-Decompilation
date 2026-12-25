@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "g_data_internal.h"
@@ -19,7 +20,6 @@ struct BtlPanel
 
 s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 s32 sdkSpriteCreateFromName(u32 name);
-s32 hMaestroDecodeIsReady(s32 state);
 s32 resourceFindByName(u32 name);
 extern u32 kwlnTaskGetWork(void* task);
 extern char iGpffffa578;
@@ -85,7 +85,7 @@ s32 btlPanelIsEnabled(void* panelData)
                 } else if (index < 0xC) {
                     resources->resources[index] = sdkSpriteCreateFromName(D_00626720[index]);
                 }
-            } else if (hMaestroDecodeIsReady(resources->resources[panel->index]) != 0) {
+            } else if (hMaestroDecodeIsReady((s16 *)(resources->resources[panel->index])) != 0) {
                 if (++panel->index == 0xC) {
                     H_Cdvd_Destroy((HCdvd *)panel->records);
                     panel->records = NULL;

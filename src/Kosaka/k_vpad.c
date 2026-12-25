@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "Kosaka/k_vpad_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -91,7 +92,7 @@ typedef struct RuntimeDistanceWork
 } RuntimeDistanceWork;
 
 extern s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
-extern f32 RwV3dLength(RuntimeVec3* vector);
+
 
 extern void (*D_00887300[])(s32 state, s32 value);
 extern void (*D_00887304[])(s32 state, void* value);
@@ -490,7 +491,7 @@ void Vpad_SetColor(RuntimeWork* work, const u8* color)
 // FUN_004B7300
 f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
 {
-    extern f32 RwV3dLength(RuntimeVec3* vector);
+
     s32 firstIndex;
     s32 nextIndex;
     RuntimeVec3 delta;
@@ -506,12 +507,12 @@ f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
     delta.x = work->firstVectors[nextIndex].x - work->firstVectors[firstIndex].x;
     delta.y = work->firstVectors[nextIndex].y - work->firstVectors[firstIndex].y;
     delta.z = work->firstVectors[nextIndex].z - work->firstVectors[firstIndex].z;
-    total += RwV3dLength(&delta);
+    total += RwV3dLength((const struct RwV3d *)(&delta));
 
     delta.x = work->secondVectors[nextIndex].x - work->secondVectors[firstIndex].x;
     delta.y = work->secondVectors[nextIndex].y - work->secondVectors[firstIndex].y;
     delta.z = work->secondVectors[nextIndex].z - work->secondVectors[firstIndex].z;
-    length = RwV3dLength(&delta);
+    length = RwV3dLength((const struct RwV3d *)(&delta));
     sum = total + length;
 
     zero = 0.0f;

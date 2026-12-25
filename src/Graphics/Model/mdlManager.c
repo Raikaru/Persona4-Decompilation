@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"

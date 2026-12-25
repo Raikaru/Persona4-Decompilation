@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "kwln_task_query_internal.h"
 #include "h_snd_internal.h"
 #include "sdktask.h"
@@ -13,7 +14,6 @@ extern u8 D_0063E8E0[];
 extern u8 D_0063E918[];
 extern void yTimeLimitReset(void);
 extern s32 sdkSpriteRequestLoad(u8 *name);
-extern s32 hMaestroDecodeIsReady(s32 state);
 extern s32 yTimeLimitTaskUpdate(u8 *task);
 extern void yTimeLimitTaskDestroy(u8 *task);
 extern u8 D_0063E900[];
@@ -53,7 +53,7 @@ s32 timeLimitEntryUpdate(u8 *task) {
         work->state = 2;
         break;
     case 2:
-        if (hMaestroDecodeIsReady(work->sprite) != 1) {
+        if (hMaestroDecodeIsReady((s16 *)(work->sprite)) != 1) {
             break;
         }
         D_00764630 = work->sprite;

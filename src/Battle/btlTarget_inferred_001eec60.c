@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_runtime_hooks_internal.h"
@@ -15,7 +16,7 @@
 #include "btl_cond_internal.h"
 extern void btlCameraLookAtQuat(void *out, const void *first,
                           const void *second, const void *config);
-extern f32 RwV3dLength(f32 *vector);
+
 extern void func_003dcc70(const void *first, const void *second, void *result);
 extern void *RtQuatTransformVectors(void *out, const void *in, s32 count, const void *rotation);
 extern void *D_00609850[];
@@ -341,7 +342,7 @@ s32 btlRouteBuildArc(u8 *route, const f32 *startXZ,
     direction[0] = center[0] - endpoint[0];
     direction[1] = center[1] - endpoint[1];
     direction[2] = center[2] - endpoint[2];
-    startLength = RwV3dLength(direction);
+    startLength = RwV3dLength((const struct RwV3d *)direction);
 
     endpoint[0] = endXZ[0];
     endpoint[2] = endXZ[1];
@@ -349,7 +350,7 @@ s32 btlRouteBuildArc(u8 *route, const f32 *startXZ,
     direction[0] = center[0] - endpoint[0];
     direction[1] = center[1] - endpoint[1];
     direction[2] = center[2] - endpoint[2];
-    lengthDelta = RwV3dLength(direction);
+    lengthDelta = RwV3dLength((const struct RwV3d *)direction);
     blend = 0.0f;
     func_003dcc70(&startRotation, &endRotation, &interpolation);
     index = 0;

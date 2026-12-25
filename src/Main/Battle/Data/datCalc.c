@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_equipment_count_internal.h"
 #include "byte_address_internal.h"
@@ -139,7 +140,6 @@ extern u8 datPersonaGetTotalStatById(u16 partyId, s32 statIndex);
 extern s32 datEntryGetMiddleBandValue(s16 itemId);
 extern s32 datEntryGetLastBandValue(s16 itemId);
 extern u32 datCalcSkillCost(DatUnit *unit, s32 skillId);
-extern s32 datCalcSkillElement(DatUnit *unit, u16 skillId);
 extern s8 datCalcGetBuffLevel(DatUnit *unit, s32 buffIndex);
 extern u16 datEntryGetPrimaryValue(s16 itemId);
 extern u16 datEntryGetSecondaryValue(s16 itemId);

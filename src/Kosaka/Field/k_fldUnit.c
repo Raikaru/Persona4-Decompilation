@@ -1,3 +1,6 @@
+#include "field_object_internal.h"
+#include "mdl_scale_api.h"
+#include "rw_v3d_length_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "kwln_task_destroy_internal.h"
@@ -68,7 +71,7 @@ extern u32 RpRandom(void);
 extern void mdlSetAttachedOwner(u8 *model, u8 *owner);
 extern s32 FldEvent_AverageEntryValue(void);
 extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
-extern void mdlScale(Model *model, const RwV3d *scale, s32 combineOp);
+
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
 extern u32 *mdlCloneModelObject(u8 *source);
@@ -78,7 +81,7 @@ extern s32 FldCharacterAnimSelect(s32 characterType);
 extern s32 FldAI_SpawnChaser(s32 parent, u8 *follower, u8 *leader);
 extern void FldAI_ChaserEnable(s32 task);
 extern s32 FldPlayerIconTaskCreate(u8 *task);
-extern f32 RwV3dLength(f32 *);
+
 extern s32 Encount_PickEncounter(s32 field, s32 room, s32 encounter, s32 level);
 extern u8 *FldUnit_FindNearestUnits(s32 unused, u32 limit, f32 minimumDistance);
 extern u8 *FldEvent_GetGridCellEntry(s32 column, s32 row);
@@ -202,14 +205,6 @@ typedef struct {
     s32 fieldId;
     s32 roomId;
 } FieldUnitRoomKey;
-typedef struct FieldUnitPlacement {
-    u16 resourceId;                       /* 0x000: low 10 bits are the ID */
-    u8 unknown002[0x136];
-    struct FieldUnitPlacement *next;      /* 0x138 */
-    u8 unknown13C[4];
-    RwV3d position;                       /* 0x140 */
-    f32 yawDegrees;                       /* 0x14C */
-} FieldUnitPlacement;
 typedef struct {
     u8 flags;                            /* bit 0 is changed by the date test */
     u8 unknown01[3];
@@ -339,13 +334,6 @@ typedef struct FieldUnitModelCacheGroup {
 typedef struct FieldUnitNearbySelection {
     u8 *units[8], *objects[8];
 } FieldUnitNearbySelection;
-typedef struct FieldUnitObject {
-    s32 active, flags, unk08;
-    u16 resourceId, placementIndex;
-    FieldUnitPlacement placement;
-    u8 *encounter;
-    u8 *marker;
-} FieldUnitObject;
 
 typedef struct FldPairSelection {
     s32 active;
@@ -480,7 +468,7 @@ party_body:
         model = (u8 *)mdlGetMatrix(*modelSlot);
         coordinate = ((FieldUnitMatrix *)model)->position.z;
         delta->z = ((FieldUnitPlacement *)choice)->position.z - coordinate;
-        if (RwV3dLength(&delta->x) < 3000.0f) {
+        if (RwV3dLength((const struct RwV3d *)delta) < 3000.0f) {
             goto checked_party;
         }
     }
@@ -1355,7 +1343,7 @@ primary_party_body:
                         modelOrEntry = (u8 *)mdlGetMatrix(*(void **)modelSlot);
                         primaryDelta.z = positionZ - ((FieldUnitMatrix *)modelOrEntry)->position.z;
                     }
-                    if (RwV3dLength(&primaryDelta.x) < 3000.0f) {
+                    if (RwV3dLength((const struct RwV3d *)&primaryDelta) < 3000.0f) {
                         goto primary_party_checked;
                     }
                 }
@@ -1387,7 +1375,7 @@ primary_neighbor_body:
                     primaryDelta.x = primaryPosition.x - ((FieldUnitPlacement *)source)->position.x;
                     primaryDelta.y = positionY - ((FieldUnitPlacement *)source)->position.y;
                     primaryDelta.z = positionZ - ((FieldUnitPlacement *)source)->position.z;
-                    primaryDistance = RwV3dLength(&primaryDelta.x);
+                    primaryDistance = RwV3dLength((const struct RwV3d *)&primaryDelta);
                     if (!(primaryDistance <= bestDistance)) {
                         bestDistance = primaryDistance;
                         best = candidate;
@@ -1436,7 +1424,7 @@ secondary_party_body:
                 modelX = (u8 *)mdlGetMatrix(*(void **)modelSlot);
                 secondaryDelta.z = positionZ - ((FieldUnitMatrix *)modelX)->position.z;
             }
-            if (RwV3dLength(&secondaryDelta.x) < 3000.0f) {
+            if (RwV3dLength((const struct RwV3d *)&secondaryDelta) < 3000.0f) {
                 goto secondary_party_checked;
             }
         }
@@ -1464,7 +1452,7 @@ secondary_neighbor_body:
             secondaryDelta.x = secondaryPosition.x - ((FieldUnitPlacement *)secondarySource)->position.x;
             secondaryDelta.y = positionY - ((FieldUnitPlacement *)secondarySource)->position.y;
             secondaryDelta.z = positionZ - ((FieldUnitPlacement *)secondarySource)->position.z;
-            secondaryDistance = RwV3dLength(&secondaryDelta.x);
+            secondaryDistance = RwV3dLength((const struct RwV3d *)&secondaryDelta);
             if (!(secondaryDistance <= bestDistance)) {
                 bestDistance = secondaryDistance;
                 best = selection;
@@ -2046,8 +2034,8 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId)
         scaleOffset = variant * 0xC;
         mdlScale((Model *)(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1])), (const RwV3d *)(D_005F1530 + scaleOffset), 2);
         mdlRotateMatrix(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), D_00756510, ((FieldUnitPlacement *)placement)->yawDegrees, 2);
-        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), (const RwV3d *)(placement + 0x140), 2);
-        if (((FieldUnitObject *)entry)->unk08 != 0) {
+        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), (const RwV3d *)(placement + MEMBER_OFFSET(FieldUnitPlacement, position)), 2);
+        if (((FieldUnitObject *)entry)->mode != 0) {
             mdlDispatchAnimIfPresent(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), 0, 2, 0, 0);
         } else if (variant == 1) {
             mdlDispatchAnimIfPresent(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), 0, 3, 0, 0);
@@ -2081,7 +2069,7 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId)
         *(u8 * *)&((ResrcRecord *)sceneResource)->handle16C = markerModel;
         mdlRotateMatrix(markerModel, D_00756510, spawnPlacement->yawDegrees, 2);
         mdlScale((Model *)(MEMBER(u8 *, sceneResource, ResrcRecord, handle16C)), (const RwV3d *)(D_005F1550 + scaleOffset), 2);
-        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, handle16C), (const RwV3d *)(placement + 0x140), 2);
+        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, handle16C), (const RwV3d *)(placement + MEMBER_OFFSET(FieldUnitPlacement, position)), 2);
         attachedMarker = MEMBER(u8 *, sceneResource, ResrcRecord, handle16C);
         ((FieldUnitObject *)entry)->marker = attachedMarker;
         mdlAdvanceModelFromFlags(attachedMarker);
@@ -2117,7 +2105,7 @@ void FldUnit_UpdateEnemySlot(void)
     if (iGpffffb260 == 1) {
         return;
     }
-    memset(D_007E80A0, 0, 0xB40);
+    memset(D_007E80A0, 0, FIELD_UNIT_OBJECT_SLOT_COUNT * sizeof(FieldUnitObject));
     iGpffffb2e4 = 0;
     fieldId = *(u16 *)iGpffff9db0;
     roomId = *(u16 *)&((FieldUnitRoomKey *)iGpffff9db0)->roomId;
@@ -2139,17 +2127,17 @@ void FldUnit_UpdateEnemySlot(void)
         slot = NULL;
         j = 0;
         slotTable = D_007E80A0;
-        for (; j < 8; j++) {
-            if (((FieldUnitObject *)(slotTable + j * 0x168))->active == 0) {
-                slot = slotTable + j * 0x168;
+        for (; j < FIELD_UNIT_OBJECT_SLOT_COUNT; j++) {
+            if (((FieldUnitObject *)(slotTable + j * (s32)sizeof(FieldUnitObject)))->active == 0) {
+                slot = slotTable + j * (s32)sizeof(FieldUnitObject);
                 break;
             }
         }
-        *(s32 *)slot = 1;
+        MEMBER(s32, slot, FieldUnitObject, active) = 1;
         *(s32 *)&((FieldUnitObject *)slot)->encounter = (s32)encounter;
         *(s16 *)&((FieldUnitObject *)slot)->placementIndex = (s16)placementIndex;
-        copyDestination = slot + 0x10;
-        copyCount = 0x2A;
+        copyDestination = slot + MEMBER_OFFSET(FieldUnitObject, placement);
+        copyCount = sizeof(FieldUnitPlacement) / sizeof(S8);
         copySource = placement;
         do {
             u32 w0 = *(u32 *)copySource;
@@ -2176,9 +2164,9 @@ void FldUnit_UpdateAllEnemySlots(void)
     u8 *node;
     u8 *p;
     if (D_00764350 != 1) {
-        for (i = 0; i < 8; i++) {
-            p = D_007E80A0 + i * 360;
-            if (*(s32 *)p != 0) {
+        for (i = 0; i < FIELD_UNIT_OBJECT_SLOT_COUNT; i++) {
+            p = D_007E80A0 + i * (s32)sizeof(FieldUnitObject);
+            if (MEMBER(s32, p, FieldUnitObject, active) != 0) {
                 node = MT_Scene_GetResListHead(0x10);
                 if (node == 0) {
                     return;
@@ -2193,8 +2181,8 @@ void FldUnit_UpdateAllEnemySlots(void)
                     u8 *s;
                     u8 *d;
                     s32 n;
-                    d = D_007E80A0 + (u32)i * 360 + 0x10;
-                    n = 0x2A;
+                    d = D_007E80A0 + (u32)i * sizeof(FieldUnitObject) + MEMBER_OFFSET(FieldUnitObject, placement);
+                    n = sizeof(FieldUnitPlacement) / sizeof(S8);
                     s = node;
                     do {
                         u32 w0 = *(u32 *)s;
@@ -2206,7 +2194,7 @@ void FldUnit_UpdateAllEnemySlots(void)
                         d += 8;
                     } while (n > 0);
                 }
-                FldUnit_ApplySlotTint(D_007E80A0 + (u32)i * 360, node, 0x3FE - j);
+                FldUnit_ApplySlotTint(D_007E80A0 + (u32)i * sizeof(FieldUnitObject), node, 0x3FE - j);
                 j++;
             }
         }
@@ -2243,7 +2231,7 @@ u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex)
                 vec.x = pos.x - ((FieldUnitMatrix *)mdlGetMatrix(*(u8 **)D_007EFA00))->position.x;
                 vec.y = pos.y - ((FieldUnitMatrix *)mdlGetMatrix(*(u8 **)D_007EFA00))->position.y;
                 vec.z = pos.z - ((FieldUnitMatrix *)mdlGetMatrix(*(u8 **)D_007EFA00))->position.z;
-                if (RwV3dLength(&vec.x) < 500.0f) {
+                if (RwV3dLength((const struct RwV3d *)&vec) < 500.0f) {
                     candidate = *(u8 * *)&((FieldUnitPlacement *)candidate)->next;
                     candidateIndex += 1;
                 } else {
@@ -2253,13 +2241,13 @@ u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex)
                     distanceSum = 1.1754944e-38f;
                     tooClose = 0;
                     entryIndex = 0;
-                    while (entryIndex < 8) {
-                        entry = D_007E80A0 + entryIndex * 0x168;
-                        if (*(s32 *)entry != 0) {
+                    while (entryIndex < FIELD_UNIT_OBJECT_SLOT_COUNT) {
+                        entry = D_007E80A0 + entryIndex * (s32)sizeof(FieldUnitObject);
+                        if (MEMBER(s32, entry, FieldUnitObject, active) != 0) {
                             vec.x = pos.x - ((FieldUnitObject *)entry)->placement.position.x;
                             vec.y = pos.y - ((FieldUnitObject *)entry)->placement.position.y;
                             vec.z = pos.z - ((FieldUnitObject *)entry)->placement.position.z;
-                            distance = RwV3dLength(&vec.x);
+                            distance = RwV3dLength((const struct RwV3d *)&vec);
                             if (distance < 100.0f) {
                                 tooClose = 1;
                                 break;
@@ -2797,10 +2785,10 @@ void FldUnit_UpdateFieldState(void)
         }
         objectIndex = 0;
         objectCount = 0;
-        while (objectIndex < 8) {
-            offset = objectIndex * 0x168;
+        while (objectIndex < FIELD_UNIT_OBJECT_SLOT_COUNT) {
+            offset = objectIndex * (s32)sizeof(FieldUnitObject);
             object = D_007E80A0 + offset;
-            if (*(s32 *)object != 0) {
+            if (MEMBER(s32, object, FieldUnitObject, active) != 0) {
                 f32 center;
                 f32 gridSize;
                 f32 positionX;
@@ -2819,7 +2807,7 @@ void FldUnit_UpdateFieldState(void)
                     if (objectCount >= 8) {
                         kAssertFail(D_005F1500, 0xE3C);
                     }
-                    selected = D_007E80A0 + objectIndex * 0x168;
+                    selected = D_007E80A0 + objectIndex * (s32)sizeof(FieldUnitObject);
                     ((FieldUnitObject *)selected)->flags |= 1;
                     ((FieldUnitNearbySelection *)D_007E8020)->objects[objectCount] = selected;
                     objectCount += 1;

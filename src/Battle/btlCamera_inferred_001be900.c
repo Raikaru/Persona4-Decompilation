@@ -1,3 +1,5 @@
+#include "btl_target_quat_internal.h"
+#include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
@@ -94,7 +96,6 @@ extern void func_003dcc70(f32 *first, f32 *second, f32 *third);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern void btlCameraUpdateUnitInRangeFlags(void);
 struct RwV3d;
-extern f32 btlTargetQuatAngle(BtlFrameQuaternion *, BtlFrameQuaternion *);
 extern RwV3d *RtQuatTransformVectors(RwV3d *, const RwV3d *, s32, const RtQuat *);
 extern void btlMainCurveSetPoses(u16 *, f32 *, f32 *, u16);
 /* measured: opt_rebuildconditionals is off because func_001b19c0 feeds a scalar through a branch.
@@ -214,7 +215,7 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
             }
         }
         btlCameraLookAtQuat(&frames[1].rot, &scaled, &candidate, &D_0060A0E0);
-        angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+        angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
         x = (f32)nearScale;
         nearDistance = fGpffff8190 * x;
         if (!(angle <= nearDistance))
@@ -305,7 +306,7 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
         {
             frames[1].pos.y = 25.0f;
         }
-        angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+        angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
         radius = 2.15f;
         if (!(angle <= 0.0f)) {
             ratio = nearDistance / angle;
@@ -494,7 +495,7 @@ void btlCameraFrameActionPair(u8 *camera)
     typedef BtlFrameQuaternion PairQuat;
     typedef struct { PairVec3 pos; PairQuat rot; } PairFrame;
     typedef struct { PairQuat first, second; f32 scalar; s32 flag; } PairBlend;
-    extern f32 RwV3dLength(f32 *);
+
     extern f32 func_003e41e0(f32 *, f32 *);
     extern f32 RwV3dNormalize(PairVec3 *, const PairVec3 *);
     extern void btlCameraSetDuration(u8 *, f32);
@@ -536,7 +537,7 @@ void btlCameraFrameActionPair(u8 *camera)
     dir.x = frames[0].pos.x - center1.x;
     dir.y = frames[0].pos.y - center1.y;
     dir.z = frames[0].pos.z - center1.z;
-    len2 = RwV3dLength((f32 *)&dir);
+    len2 = RwV3dLength(&dir);
     len2 = len2 * fGpffff80fc;
     hs[2] = dir.x;
     hs[3] = dir.z;
@@ -573,7 +574,7 @@ void btlCameraFrameActionPair(u8 *camera)
     dir.z = secondPos.z - center1.z;
     RwV3dNormalize(&dir, &dir);
     btlCameraLookAtQuat(&frames[1].rot, &secondPos, &firstPos, &D_0060A0E0);
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     if (angle > fGpffff8158)
     {
         ratio = fGpffff8158 / angle;
@@ -756,7 +757,7 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
     height = radius;
     height += MEMBER(f32, unit, BtlUnit, sphereRadius) * MEMBER(f32, unit, BtlUnit, scale);
     height += MEMBER(f32, target, BtlUnit, sphereRadius) * MEMBER(f32, target, BtlUnit, scale);
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     if (angle > fGpffff815c)
     {
         ratio = fGpffff815c / angle;
@@ -854,11 +855,11 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
         candidate.x = selectedCenter.x + direction.z * selectedRadius;
         candidate.z = selectedCenter.z - direction.x * selectedRadius;
         btlCameraLookAtQuat(&rots[0], &candidate, &center, &D_0060A0E0);
-        angle = btlTargetQuatAngle(&frames[0].rot, &rots[0]);
+        angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&rots[0]));
         candidate.x = selectedCenter.x - direction.z * selectedRadius;
         candidate.z = selectedCenter.z + direction.x * selectedRadius;
         btlCameraLookAtQuat(&rots[1], &candidate, &center, &D_0060A0E0);
-        ratio = btlTargetQuatAngle(&frames[0].rot, &rots[1]);
+        ratio = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&rots[1]));
         if (angle < ratio)
         {
             frames[1].rot = rots[0];

@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **473 C files and 90 headers** relative to unchanged
+The review stack changes **488 C files and 106 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -327,6 +327,43 @@ canonical typed interfaces need explicit guest-word transport in some
 routines; a lexical cast hit is not automatically a design defect.
 This is substantial measured source progress, not a claim that the
 full P3FES curated quality baseline has been reached.
+
+### Shared object and remaining owner records
+
+The [473-C-file, 90-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/4ae38a05265611779d601e5d8d7dd54e98fe4d65) passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51728572623) with both hashes and all existing C placements and matches intact.
+
+This pass removes the giant battle-action translation unit's local
+packet timing mirror in favor of the proven 0x90 allocated packet
+owner. Explicit signed views preserve the original load, store and
+timing interpretation, including the measured target-sensitive
+cases. Twenty-two byte offsets become actual named packet fields.
+It also shares the field encounter-object table (eight 0x168-byte
+records, with a 0x150 placement record and actual position/marker
+fields), the object-particle direction records, the CDVD 0x364
+request node, 0x100 archive header and eight-byte Sofdec worker queue.
+Duplicate partial drawing, panel, model and choice layouts in the
+fusion UI are replaced by the actual owner records and named
+bounds/strides. Do not infer larger Sofdec layouts are identical.
+
+The CMM source now uses the actual 28-byte weekday table aggregate and
+single-argument weekday getter; no fabricated extra argument is needed.
+The entire CMM unit matches all 51 marked functions, compiles at both
+host optimization levels, and has no remaining H011 declaration finding.
+Other owner families in this pass include actual scheduler/camera
+interfaces, battle skill/maximum-HP/quaternion queries, Maestro state,
+and the known primitive/vector/model function call contracts.
+Known target-sensitive width/arity changes remain where the exact
+retail compiler rejected them.
+
+The combined local transitive check matched all 3,389 first-party
+functions across 183 affected default-compiler units, with no errors.
+The same 707-unit comparative prototype check now has 948 conflicting
+owner names and 1,760 disagreeing sites (866 fewer than 2,626, or 33.0%).
+No new owner or increased disagreement count was introduced. Hard
+direct return-reader leads remain two, with the same caveats; raw
+offset/dereference findings decreased while some typed guest-transport
+casts increased. This is a meaningful source cleanup, not yet the
+curated P3FES quality baseline. Its protected whole-image CI is required.
 
 ## What runs automatically
 

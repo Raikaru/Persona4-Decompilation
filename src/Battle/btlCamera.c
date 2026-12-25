@@ -1,3 +1,5 @@
+#include "btl_target_quat_internal.h"
+#include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "btl_camera_internal.h"
@@ -90,7 +92,6 @@ void btlMainCurveSetPoses(u16* curve, f32* firstPose, f32* lastPose, u16 mode);
 void btlCameraCopyPose(f32 *destination, f32 *source);
 void btlCameraFrameSlerpTarget(u8 *camera, f32 *out);
 void btlCameraStartEffect(u8* camera, void* script, s32 options);
-extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
 extern void func_003dcc70(f32* first, f32* second, void* result);
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fGpffff8104;
@@ -466,7 +467,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     typedef struct { Vec3 pos; Quat rot; } Pose;
     typedef struct { Quat first, second; f32 scalar; s32 flag; } Blend;
     extern f32 RwV3dNormalize(Vec3 *, const Vec3 *);
-    extern f32 RwV3dLength(const Vec3 *);
+
     extern f32 func_003e41e0(f32 *, f32 *);
     extern void btlCameraSetDuration(u8 *, f32);
     extern f32 tanf(f32);
@@ -550,7 +551,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     candidate.y += pointNear.y;
     candidate.z += pointNear.z;
     btlCameraLookAtQuat(&frames[1].rot, &candidate, &pointNear, &D_0060A0E0);
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     nearAngle = fGpffff816c * nearDegrees;
     if (!(angle <= nearAngle)) {
         if (!(angle <= fGpffff816c * farDegrees)) {
@@ -569,7 +570,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
             candidate.y = frames[0].pos.y;
         }
         btlCameraLookAtQuat(&blended, &candidate, &pointNear, &D_0060A0E0);
-        if (btlTargetQuatAngle(&frames[0].rot, &blended) <= nearAngle) {
+        if (btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&blended)) <= nearAngle) {
             frames[1].rot = blended;
         } else {
             ratio = nearAngle / angle;
@@ -634,7 +635,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     frames[1].pos.z = pointNear.z + delta.z;
     if (frames[0].pos.y < 100.0f) frames[0].pos.y = 100.0f;
     if (frames[1].pos.y < 100.0f) frames[1].pos.y = 100.0f;
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     duration = 1.75f;
     if (!(angle <= 0.0f)) {
         ratio = nearAngle / angle;
@@ -663,7 +664,6 @@ void btlCameraFrameActionTarget(u8* camera)
     extern void btlCameraCopyPose(f32*, f32*);
     extern RwV3d D_0060A100;
     extern void btlUnitGetAnchorPose(u8*, u8*, f32*, f32*);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void func_003dcc70(f32*, f32*, void*);
     extern f32 tanf(f32);
     extern f32 func_003e41e0(f32*, f32*);
@@ -702,7 +702,7 @@ void btlCameraFrameActionTarget(u8* camera)
     eyeAdj = frames[0].pos;
     eyeAdj.y = height;
     btlCameraLookAtQuat(&frames[1].rot, &eyeAdj, &center, &D_0060A0E0);
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     if (angle > fGpffff815c)
     {
         ratio = fGpffff815c / angle;
@@ -1149,7 +1149,7 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
     candidate.z = candidate.z + target.z;
     direction = unitPosition;
     btlCameraLookAtQuat(&frames[1].rot, &direction, &candidate, &D_0060A0E0);
-    if (!(btlTargetQuatAngle(&frames[0].rot, &frames[1].rot) <= fGpffff8094)) {
+    if (!(btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot)) <= fGpffff8094)) {
         resultCode = 1;
     }
     {
@@ -1377,7 +1377,7 @@ void btlCameraSelectPreset(int cameraAddress)
 
 extern f32 fGpffff8118;
 extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
-extern f32 RwV3dLength(f32 *vector);
+
 extern RwV3d D_0060A0D0;
 
 /* Frame actor and first target using their relative heights and horizontal directions. */
@@ -1514,7 +1514,7 @@ void btlCameraFrameFreshPose(u8 *camera)
     dir.y = target.y - eye.y;
     dir.z = target.z - eye.z;
 
-    len = RwV3dLength((f32 *)&dir);
+    len = RwV3dLength(&dir);
 
     tanVal = tanf(DAT_00761200 * (0.5f * ((BtlCamera *)camera)->fovRad));
     dist = len + (dist / tanVal);
@@ -1584,7 +1584,7 @@ void btlCameraFrameSlerpTarget(u8 *camera, f32 *out)
     work.position[1] = work.distance;
     work.position[2] = -value;
     btlCameraLookAtQuat(out + 3, work.position, work.target, &D_0060A0E0);
-    blend = btlTargetQuatAngle((BtlFrameQuaternion*)(camera + 0xA8), (BtlFrameQuaternion*)(out + 3));
+    blend = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(camera + 0xA8)), (struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(out + 3)));
     if (blend > fGpffff80d8[1]) {
         blend = fGpffff80d8[1] / blend;
         func_003dcc70((f32 *)(camera + 0xA8), out + 3, &work.result);
@@ -1804,7 +1804,7 @@ void btlAct_NOP(u8 *camera)
     extern void mdlBlendTranslationRotation(f32 *result, f32 *from, f32 *to, f32 blend);
     extern void btlMainCurveSetThreePoses(u16 *curve, f32 *firstPose, f32 *middlePose, f32 *lastPose, u16 mode);
     extern RtQuat *func_003dc740(RtQuat *rotation, const RwV3d *axis, f32 angle, s32 mode);
-    extern f32 RwV3dLength(const RwV3d *vector);
+
     extern f32 fGpffff8128;
     extern f32 fGpffff8030;
     extern f32 fGpffff803c;
@@ -2116,7 +2116,7 @@ void btlAct_CONDITION(u8 *camera)
     btlCameraLookAtQuat(work.targetRotation, &work.currentPosition,
                   work.unitPosition, &D_0060A0E0);
     work.targetPosition = work.currentPosition;
-    blend = btlTargetQuatAngle((BtlFrameQuaternion*)(&work.currentRotation), (BtlFrameQuaternion*)(work.targetRotation));
+    blend = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(&work.currentRotation)), (struct BtlTargetQuaternionHolder *)((BtlFrameQuaternion*)(work.targetRotation)));
     if (blend > fGpffff8184)
     {
         blend = fGpffff8184 / blend;
@@ -2195,11 +2195,10 @@ void btlCameraFrameActionFocus(u8* camera)
 {
     BtlCamera *cameraData = (BtlCamera *)camera;
     extern void btlCameraCopyPose(f32*, f32*);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern void func_003dcc70(f32*, f32*, void*);
     extern f32 tanf(f32);
     extern f32 func_003e41e0(f32*, f32*);
-    extern f32 RwV3dLength(f32*);
+
     extern f32 fGpffff8110;
     extern f32 fGpffff811c, fGpffff80dc, fGpffff8194;
     extern f32 fGpffff8054, fGpffff8058, fGpffff805c, fGpffff8060, fGpffff8108;
@@ -2230,7 +2229,7 @@ void btlCameraFrameActionFocus(u8* camera)
     delta.x = frames[0].pos.x - center.x;
     delta.y = frames[0].pos.y - center.y;
     delta.z = frames[0].pos.z - center.z;
-    halfDistance = RwV3dLength((f32*)&delta);
+    halfDistance = RwV3dLength(&delta);
     halfDistance = halfDistance * 0.5f;
     desiredDistance = (1.5f * radius) /
                       tanf(0.5f * ((BtlCamera *)camera)->fovRad);
@@ -2255,7 +2254,7 @@ void btlCameraFrameActionFocus(u8* camera)
 
     btlCameraLookAtQuat(&frames[1].rot, &candidate,
                  &pointNear, &D_0060A0E0);
-    angle = btlTargetQuatAngle(&frames[0].rot, &frames[1].rot);
+    angle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&frames[1].rot));
     if (angle > fGpffff80dc)
     {
         ratio = fGpffff80dc / angle;

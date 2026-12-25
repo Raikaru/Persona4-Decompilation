@@ -1,4 +1,5 @@
 #include "type.h"
+#include "sdk_wrap_worker_internal.h"
 
 typedef struct EeThreadStatus
 {
@@ -19,19 +20,10 @@ static s32 sSfdResumePending;
 typedef struct HCdvd HCdvd;
 
 typedef struct HSfdAsyncEntry HSfdAsyncEntry;
-typedef struct HSfdQueueSlot HSfdQueueSlot;
-
-struct HSfdQueueSlot
-{
-    s16 state;
-    s16 padding02;
-    HSfdAsyncEntry* entry;
-};
-
 struct HSfdAsyncEntry
 {
     HSfdAsyncEntry* next;
-    HSfdQueueSlot* queue;
+    SdkWrapWorker* queue;
     void* source;
     void* resultC;
     void* resultD;
@@ -62,13 +54,12 @@ struct HSfdAsyncEntry
 typedef struct HSfdQueueEntry
 {
     HSfdAsyncEntry* next;
-    HSfdQueueSlot* queue;
+    SdkWrapWorker* queue;
     u8 reserved08[0x1d0];
 } HSfdQueueEntry;
 
 extern s32 func_004215e0(void* threadParam);
 extern s32 func_00422920(s32 threadId, void* arg);
-extern void sdkWrapWorkerThread(HSfdQueueSlot* worker);
 extern u8 D_00902930[];
 extern u32 D_007690F0;
 extern s32 uGpffffb230;
@@ -76,7 +67,7 @@ extern s32 uGpffffb230;
 static HSfdQueueEntry sSfdQueueEntries[1];
 /* Setup and resume share the single worker ID at 0x00764bc8. */
 extern s32 sSfdThreadIds[HSFD_QUEUE_COUNT];
-extern HSfdQueueSlot sSfdQueue[1];
+extern SdkWrapWorker sSfdQueue[1];
 static HSfdAsyncEntry sSfdEntries[HSFD_ENTRY_COUNT];
 
 
@@ -110,7 +101,7 @@ void hsfdInitWorker(void)
     typedef struct HSfdThreadParam
     {
         s32 status;
-        void (*function)(HSfdQueueSlot*);
+        void (*function)(SdkWrapWorker*);
         void* stack;
         s32 stackSize;
         void* gpReg;
@@ -139,7 +130,7 @@ void hsfdInitWorker(void)
         queueEntry = &sSfdQueueEntries[queueIndex];
         queueEntry->next = NULL;
         queueEntry->queue = NULL;
-        sSfdQueue[queueIndex].state = 0;
+        sSfdQueue[queueIndex].ready = 0;
         thread.function = sdkWrapWorkerThread;
         thread.stack = D_00902930;
         thread.stackSize = 0x20000;

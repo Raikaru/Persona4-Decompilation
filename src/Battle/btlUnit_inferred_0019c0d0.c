@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "member_access.h"
 #include "model_battle_internal.h"
 #include "mdl_file_internal.h"
@@ -143,7 +144,7 @@ void btlUnitUpdateAll(void)
     extern void SceneDraw_SetResPersona(u16 resTypeId, u32 persona);
     extern void btlUnitUpdateModelLight(u8 *unit);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-    extern void mdlScale(void *model, void *scale, s32 combineOp);
+
     extern void *mdlTranslateMatrix(void *matrix, void *translation, s32 combineOp);
     extern void mdlAdvanceModelFromFlags(void *model);
     extern s32 btlTargetRefreshRadiusNode(u8 *unit);
@@ -266,7 +267,7 @@ void btlUnitUpdateAll(void)
                     matrix.flags = 3;
                     mdlApplyModelMatrix(((BtlUnit *)entry)->layerHandle, &matrix, 0);
                     translation[0] = translation[1] = translation[2] = ((BtlUnit *)entry)->scale;
-                    mdlScale(typedEntry->layerHandle, translation, 2);
+                    mdlScale((struct Model *)(typedEntry->layerHandle), (const struct RwV3d *)translation, 2);
                     translation[0] = ((BtlUnit *)entry)->pos.x + ((BtlUnit *)entry)->posOffset.x;
                     translation[1] = ((BtlUnit *)entry)->pos.y + ((BtlUnit *)entry)->posOffset.y;
                     translation[2] = ((BtlUnit *)entry)->pos.z + ((BtlUnit *)entry)->posOffset.z;

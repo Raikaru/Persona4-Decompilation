@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -23,7 +24,6 @@ extern u8 D_005F6CA0[];
 extern f32 D_005F6C10[];
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb3b8;
-extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
 extern u8 *iGpffffb3c0;
 extern u8 *iGpffffb3cc;
 
@@ -555,7 +555,7 @@ s32 btlUnitOpeningMotionMode(s32 unused, u8 *unit, s16 skill, s32 openingMode)
         }
         return 0;
     }
-    skillElement = datCalcSkillElement((u8 *)((BtlUnit *)unit)->datUnit, (u16)skill);
+    skillElement = datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), (u16)skill);
     element = (s16)skillElement;
     switch (element) {
     case 0x10:

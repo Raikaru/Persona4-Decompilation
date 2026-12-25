@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 
@@ -16,8 +17,7 @@ extern u8 iGpffffb1d4;
 extern u8 iGpffffb1d0;
 extern f32 sinf(f32 angle);
 extern void PrimDrawFlatRectangle(void *, void *, f32 , s32 );
-extern void PrimDrawPoints(void *, void *, f32 , s32 ,
-                          s32 , s32 );
+
 extern f32 fGpffff8478;
 extern f32 cosf(f32 );
 extern void (*jtbl_008873EC[])(void *);

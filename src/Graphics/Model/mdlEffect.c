@@ -3233,7 +3233,7 @@ normalized_done:
         break;
     case 2:
         ((MdlEffectDirectionEntry *)entry)->face.value =
-            (u8)(((u32)((u8 *)entry - ((MdlEffectDirectionParameters *)parameters)->entries) / 0x18) % 6);
+            (u8)(((u32)((u8 *)entry - ((MdlEffectDirectionParameters *)parameters)->entries) / sizeof(MdlEffectDirectionEntry)) % 6);
         break;
     default:
         ((MdlEffectDirectionEntry *)entry)->face.signedValue = -1;

@@ -1,3 +1,4 @@
+#include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
 
 #include "rw_types_internal.h"
@@ -100,7 +101,6 @@ extern s32 btlCurrentUnitId(void);
 extern void btlCameraSetupActionGeometry(u8 *, u8 *, f32 *, f32, u16);
 extern u8 *iGpffffb3ac;
 extern s32 datCalcIsGuarding(u16 *unitFlags);
-extern f32 btlTargetQuatAngle(void *right, void *left);
 /* Unit setting: propagate ordinary local values. */
 #pragma opt_propagation on
 // Result summary event callback; same body as the overlay callback.
@@ -775,8 +775,8 @@ void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration)
         poses.second.y = 22.5f;
     }
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
-    if (!(btlTargetQuatAngle(&poses.firstRotation,
-                        &poses.secondRotation) <= fGpffff80dc)) {
+    if (!(btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&poses.firstRotation),
+                        (struct BtlTargetQuaternionHolder *)(&poses.secondRotation)) <= fGpffff80dc)) {
         btlCameraCopyPoseTarget((f32 *)&poses.first, (f32 *)&poses.second);
         flags = 3;
     } else {

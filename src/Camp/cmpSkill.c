@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit cmpSkill.c (from __FILE__ assert strings). */
@@ -44,7 +45,6 @@ void radarAnimateValue(void *, s32, s32);
 void sdkSpriteFreeNode(void *);
 s32 nLineIsIdle(void);
 u32 RpRandom(void);
-s32 datCalcSkillElement(u8 *, u16);
 void sdkRenderStateSetDefault(void);
 void nLineDrawSet(Vec2f, s32, s32, f32);
 void sdkSpriteDrawSized(u8 *, f32, f32, f32,

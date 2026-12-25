@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -32,7 +33,6 @@ s32 datCalcMaxHp(u16* unit);
 s32 datCalcGetBattleStat(u16* unit, u32 statIndex);
 s32 datCalcGetAffinity(u8* unit, s32 elementIndex);
 s32 datCalcStatusElement(s16 skillId, s32 statusMask);
-s32 datCalcSkillElement(u8* unit, u16 skillId);
 s32 datCalcGetWeaponProperty(u16* unitWords, s32 propertyKind);
 s32 datCalcGetArmorProperty(u16* unit, s32 propertyKindArg);
 s32 datCalcEnemyHasTableFlag(u16* unit);
@@ -116,13 +116,13 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
     case 11:
         K_ASSERT(D_00881460[0] != 0, 0xCD);
         result = (f32)(u32)(datCalcGetAffinity((u8 *)D_00881460[0],
-                     (s16)datCalcSkillElement((u8 *)D_00881460[0], D_0088146C[0])) & 0xFFFF) / 100.0f;
+                     (s16)datCalcSkillElement((struct DatUnit *)((u8 *)D_00881460[0]), D_0088146C[0])) & 0xFFFF) / 100.0f;
         break;
     case 12:
         K_ASSERT(D_00881460[0] != 0, 0xD3);
         K_ASSERT(D_00881464[0] != 0, 0xD4);
         result = (f32)(u32)(datCalcGetAffinity((u8 *)D_00881464[0],
-                     (s16)datCalcSkillElement((u8 *)D_00881460[0], D_0088146C[0])) & 0xFFFF) / 100.0f;
+                     (s16)datCalcSkillElement((struct DatUnit *)((u8 *)D_00881460[0]), D_0088146C[0])) & 0xFFFF) / 100.0f;
         break;
     case 15:
     case 16:

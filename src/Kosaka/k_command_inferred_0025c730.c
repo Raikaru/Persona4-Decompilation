@@ -20,8 +20,7 @@ extern u8 D_00635BF0[];
 extern u8 D_007963D0[];
 extern u16 D_008C024E[];
 extern f32 fGpffff8200;
-extern void PrimDrawPoints(void *colors, void *positions, f32 depth,
-                           s32 count, s32 primitiveType, s32 preserveState);
+
 extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 radius,
                            f32 angle, f32 depth, s32 preserveState);
 

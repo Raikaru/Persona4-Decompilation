@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -94,7 +95,7 @@ extern f32 sinf(f32);
 extern f32 iGpffff81e0;
 extern void shdEnableBlendFlag(void);
 extern void shdDisableBlendFlag(void);
-extern void PrimDrawPoints(void *, void *, f32, s32, s32, s32);
+
 extern void mcDrawCircleFan(f32, f32, f32, s32, s32, f32, f32, s32);
 extern void PrimDrawFlatTriangle(void *, void *, s32, f32);
 typedef struct { s32 a, b, c, d; } Quad4;

@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "include_asm.h"
 #include "list_item_internal.h"
 #include "sdk_task_registration.h"
@@ -69,7 +70,7 @@ extern char D_0063BA50[];
 extern char D_0063BA80[];
 extern s32 D_008815B0[];
 extern u8 iGpffffa734;
-extern f32 RwV3dLength(f32 *);
+
 
 extern f32 D_007612C4;
 #pragma push
@@ -145,7 +146,7 @@ f32 mtSceneSamplePath(s8 *pathData, f32 elapsedDistance, f32 totalDistance,
         endDelta.x = ax1 - ax0;
         endDelta.y = ay1 - ay0;
         endDelta.z = az1 - az0;
-        RwV3dLength((f32 *)&endDelta);
+        RwV3dLength((const struct RwV3d *)&endDelta);
         at.x = ax1;
         at.y = ay1;
         at.z = az1;
@@ -173,7 +174,7 @@ f32 mtSceneSamplePath(s8 *pathData, f32 elapsedDistance, f32 totalDistance,
             sampleDelta.x = bx1 - bx0;
             sampleDelta.y = by1 - by0;
             sampleDelta.z = bz1 - bz0;
-            sampleLength = RwV3dLength((f32 *)&sampleDelta);
+            sampleLength = RwV3dLength((const struct RwV3d *)&sampleDelta);
             sx = bx0;
             sy = by0;
             sz = bz0;
@@ -197,7 +198,7 @@ f32 mtSceneSamplePath(s8 *pathData, f32 elapsedDistance, f32 totalDistance,
                 backDelta.x = cx1 - cx0;
                 backDelta.y = cy1 - cy0;
                 backDelta.z = cz1 - cz0;
-                RwV3dLength((f32 *)&backDelta);
+                RwV3dLength((const struct RwV3d *)&backDelta);
                 back.x = cx0 - cx1;
                 back.y = cy0 - cy1;
                 back.z = cz0 - cz1;

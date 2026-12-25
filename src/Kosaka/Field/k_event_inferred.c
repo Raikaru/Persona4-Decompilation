@@ -1,3 +1,5 @@
+#include "field_object_internal.h"
+#include "rw_v3d_length_api.h"
 #include "sdk_ot_append_api.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
@@ -126,7 +128,7 @@ extern s32 datCalcGetLevelById(s32 );
 extern u8 D_007EF9B0[];
 extern u8 D_007E8020[];
 extern void *mdlGetMatrix(void *model);
-extern f32 RwV3dLength(f32 *);
+
 extern s32 FldEvent_HasLineOfSight(void *, void *, f32 , f32 );
 
 extern u8 D_005EF7D0[];
@@ -249,13 +251,6 @@ extern s32 datCalcGetLevelById(s32 unitId);
 #pragma pop
 
 
-/* Eight region entries use the same 0x168-byte placement stride. */
-typedef struct FldEventRegion {
-    s32 active;
-    u8 pad04[0x14C];
-    RwV3d position;
-    u8 pad15c[0xC];
-} FldEventRegion;
 /* Marker task storage: only the callback's consumed prefix and queue link are known. */
 typedef struct FldEventMarker {
     s32 enabled;
@@ -335,7 +330,7 @@ loop_body_0014c540:
             stack.v80.y += 100.0f;
             stack.v8c.y += 100.0f;
             if (FldFrame_RaycastSelectedWorld(&stack.v80, &stack.hitPoint) == 0) {
-                distance = RwV3dLength(stack.diffB0);
+                distance = RwV3dLength((const struct RwV3d *)stack.diffB0);
                 if ((distance < maxDistance) && (distance < best)) {
                     result = *savedEntry;
                     best = distance;
@@ -470,11 +465,11 @@ s32 FldEvent_NextGridCell(s32 *columnOut, s32 *rowOut)
                 s32 cellY;
 
                 clear = 1;
-                for (i = 0; i < 8; i++) {
-                    entry = D_007E80A0 + i * 0x168;
-                    if (*(s32 *)entry != 0) {
-                        cellX = (s32)((600.0f + ((FldEventRegion *)(entry))->position.x) / 1200.0f);
-                        cellY = (s32)((600.0f + ((FldEventRegion *)(entry))->position.z) / 1200.0f);
+                for (i = 0; i < FIELD_UNIT_OBJECT_SLOT_COUNT; i++) {
+                    entry = D_007E80A0 + i * (s32)sizeof(FieldUnitObject);
+                    if (MEMBER(s32, entry, FieldUnitObject, active) != 0) {
+                        cellX = (s32)((600.0f + ((FieldUnitObject *)(entry))->placement.position.x) / 1200.0f);
+                        cellY = (s32)((600.0f + ((FieldUnitObject *)(entry))->placement.position.z) / 1200.0f);
                         if (FLD_GRID_HITS(cellX, cellY, x, y)) {
                             fldGridMark(x, y);
                             clear = 0;

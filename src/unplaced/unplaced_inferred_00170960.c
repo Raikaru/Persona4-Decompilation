@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "field_step_board_internal.h"
 #include "scene_resource_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
@@ -29,7 +30,6 @@ extern s32 FldStepIndex(void);
 extern void FldSlotBroadcastState(s32);
 extern void FldFrameObjSetActive(s32, s32);
 extern s32 scrStartProcedureIndex(s32, u8 *, s32);
-extern s32 kwlnTaskIsLinked(s32);
 extern s32 iGpffffb284;
 extern s32 FldMap_IsCurrentInBandA(void);
 extern s32 FldMap_IsCurrentInBandB(void);
@@ -48,7 +48,6 @@ extern void smapSetPhase(s32, s32);
 extern s32 cmpMainTaskCreate(s32, s32);
 extern void datSetFlag(s32, s32);
 extern u8 *MT_Scene_GetResListHead(s32);
-extern s32 kwlnTaskIsLinked(s32);
 extern void *mdlGetMatrix(void *);
 extern void fclMiscStopAndClose(void);
 extern void fclMiscSetDoneFlag(void);
@@ -158,7 +157,7 @@ s32 FldCampTriggerRun(u8 *task)
         eventWork->state += 1;
         break;
     case 1:
-        if (kwlnTaskIsLinked(((FldEventWork *)work)->scriptTask) != 1) {
+        if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
             if (((FldFrame *)MT_Scene_GetFrameState())->panelTask != 0)
                 FldPanel2dSetState((s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 0);
             if (datGetFlag(0x1401) != 0) {
@@ -224,7 +223,7 @@ s32 FldFieldScriptTriggerRun(u8 *task)
         eventWork->state += 1;
         break;
     case 1:
-        if (kwlnTaskIsLinked(((FldEventWork *)work)->scriptTask) == 1)
+        if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) == 1)
             break;
         frame = (u8 *)MT_Scene_GetFrameState();
         FldFrameObjSetActive((s32)((FldFrame *)frame)->supporterTask, 0);
@@ -364,7 +363,7 @@ s32 FldStepAreaTriggerRun(u8 *task)
         eventWork->state += 1;
         break;
     case 1:
-        if (kwlnTaskIsLinked(((FldEventWork *)work)->scriptTask) != 1) {
+        if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
             FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
             FldSlotBroadcastState(0);
             eventWork->state += 1;
@@ -429,7 +428,7 @@ s32 FldStepAreaAltTriggerRun(u8 *task)
         eventWork->state += 1;
         break;
     case 1:
-        if (kwlnTaskIsLinked(((FldEventWork *)work)->scriptTask) != 1) {
+        if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
             FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
             FldSlotBroadcastState(0);
             eventWork->scriptTask = 0;

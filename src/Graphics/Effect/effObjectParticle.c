@@ -2,19 +2,18 @@
 #include "include_asm.h"
 #include "type.h"
 #include "effect_instance_internal.h"
+#include "mdl_effect_internal.h"
+#include "member_access.h"
 #include "Kosaka/k_clump_internal.h"
 #include "texture_callback_internal.h"
 #include "effect_vu0_internal.h"
 #include "particle_spawn_internal.h"
 
-/* The object-specific table advances 0x18 bytes; the emitter advances 0x20. */
-typedef struct ObjectParticleRecord {
-    f32 axis[3];
-    f32 angle;
-    f32 angularVelocity;
-    s8 rotationMode;
-    u8 pad15[3];
-} ObjectParticleRecord;
+/* The initializer and draw use the same 0x18-byte direction entry.
+ * In the draw path the initializer's speed is angular velocity. */
+typedef char ObjectParticleRecordSizeCheck[sizeof(MdlEffectDirectionEntry) == 0x18 ? 1 : -1];
+typedef char ObjectParticleInstanceSizeCheck[sizeof(ObjectParticleInstance) == 0x94 ? 1 : -1];
+typedef char ObjectParticleSpawnSizeCheck[sizeof(SpawnParticle) == 0x20 ? 1 : -1];
 
 /* RpClump starts with RwObject; its parent at +4 is the attached frame. */
 typedef struct RpClump {
@@ -32,7 +31,7 @@ extern u8 *func_003c0520(void *ptr);
 extern char D_00714520[];
 extern void *mdlEffectSetFlag40(void *instance, void *data);
 extern void mdlEffectAdvanceEmitter(void *object);
-extern void mdlEffectInitDirectionEntry(void *parameters, void *entry);
+extern void mdlEffectInitDirectionEntry(u8 *parameters, u8 *entry);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *mdlEffectAllocateTrackPath(u16 kind, u32 primaryCount, void *parameters);
 
@@ -78,21 +77,21 @@ void *ObjectParticleCreateFromSource(void *opaqueSource)
         recordCapacity = 0x64;
     }
     chkmemAllocSiteTag(D_00714508, 0x171);
-    inst = (ObjectParticleInstance *)jtbl_008873E8[0](0x94, 0x40000);
-    memset(inst, 0, 0x94);
+    inst = (ObjectParticleInstance *)jtbl_008873E8[0](sizeof(ObjectParticleInstance), 0x40000);
+    memset(inst, 0, sizeof(ObjectParticleInstance));
     if (inst == NULL) {
         kAssertFail(D_00714520, 0xC5);
     }
     inst->recordCount = recordCapacity;
     inst->packedColour = -1;
     *(u32 *)&inst->field_0x08 = 0x3F800000;
-    inst->recordStride = 0x18;
+    inst->recordStride = sizeof(MdlEffectDirectionEntry);
     inst->self = inst;
     if (inst == NULL) {
         kAssertFail(D_00714520, 0xFF);
     }
-    memcpy((u8 *)inst + 0x10, src, 0x44);
-    ObjectParticleRebuildRecords((u8 *)inst, desc->id, (u8 *)src + 0x44);
+    memcpy((u8 *)inst + 0x10, src, sizeof(src->header));
+    ObjectParticleRebuildRecords((u8 *)inst, desc->id, (u8 *)src + MEMBER_OFFSET(EffSourceBlock, field_0x44));
     if (((WaveSpawnEmitter *)inst->list)->totalCount == 0) {
         return inst;
     }
@@ -167,21 +166,21 @@ void *ObjectParticleCreateFromParent(void *opaqueSource)
         recordCapacity = 0x64;
     }
     chkmemAllocSiteTag(D_00714508, 0x171);
-    createdObject = (u8 *)jtbl_008873E8[0](0x94, 0x40000);
+    createdObject = (u8 *)jtbl_008873E8[0](sizeof(ObjectParticleInstance), 0x40000);
     created = (ObjectParticleInstance *)createdObject;
-    memset(createdObject, 0, 0x94);
+    memset(createdObject, 0, sizeof(ObjectParticleInstance));
     if (createdObject == 0) {
         kAssertFail(D_00714520, 0xC5);
     }
     created->recordCount = recordCapacity;
     created->packedColour = -1;
     *(u32 *)&created->field_0x08 = 0x3F800000;
-    created->recordStride = 0x18;
+    created->recordStride = sizeof(MdlEffectDirectionEntry);
     created->self = (ObjectParticleInstance *)createdObject;
     if (createdObject == 0) {
         kAssertFail(D_00714520, 0x14C);
     }
-    memcpy(createdObject + 0x10, particle + 0x10, 0x44);
+    memcpy(createdObject + 0x10, particle + 0x10, sizeof(((EffSourceBlock *)0)->header));
     ObjectParticleRebuildRecords(createdObject, ((WaveSpawnEmitter *)parent->list)->kind, parameters);
     if (((WaveSpawnEmitter *)created->list)->totalCount == 0) {
         return createdObject;
@@ -236,7 +235,7 @@ void ObjectParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *sourceData)
     }
     recordCount = ((WaveSpawnEmitter *)inst->list)->totalCount;
     chkmemAllocSiteTag(D_00714520, 0x195);
-    inst->recordTable = (u8 *)jtbl_008873E8[0](recordCount * 0x18, 0x40000);
+    inst->recordTable = (u8 *)jtbl_008873E8[0](recordCount * sizeof(MdlEffectDirectionEntry), 0x40000);
     if (inst->recordTable == 0) {
         kAssertFail(D_00714520, 0x196);
     }
@@ -246,7 +245,7 @@ void ObjectParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *sourceData)
     while (recordIndex < recordCount) {
         mdlEffectInitDirectionEntry(particle, recordCursor);
         recordIndex++;
-        recordCursor += 0x18;
+        recordCursor += sizeof(MdlEffectDirectionEntry);
     }
 }
 
@@ -327,8 +326,8 @@ void ObjectParticleUpdateRecords(u8 *particle)
                     mdlEffectInitDirectionEntry(particle, objectRecord);
                 }
                 entryIndex++;
-                sourceRecord += 0x20;
-                objectRecord += 0x18;
+                sourceRecord += sizeof(SpawnParticle);
+                objectRecord += sizeof(MdlEffectDirectionEntry);
             }
             break;
         default:
@@ -476,7 +475,7 @@ void ObjectParticleDraw(u8 *particle)
             base.pos[0] = snap[3].lane[0];
             base.pos[1] = snap[3].lane[1];
             base.pos[2] = snap[3].lane[2];
-            for (i = 0; i < count; i++, sourceRecord += 0x20, objectRecord += 0x18) {
+            for (i = 0; i < count; i++, sourceRecord += sizeof(SpawnParticle), objectRecord += sizeof(MdlEffectDirectionEntry)) {
                 s32 life = ((SpawnParticle *)sourceRecord)->age;
                 spawnRecord = (SpawnParticle *)sourceRecord;
 
@@ -487,7 +486,7 @@ void ObjectParticleDraw(u8 *particle)
                     effectVuUnpackColor10V0(&colorA, cscale);
                     effectVuLoad11(&colorBase);
                     __asm__ volatile("vmul.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
-                    if (((ObjectParticleRecord *)objectRecord)->rotationMode >= 0) {
+                    if (((MdlEffectDirectionEntry *)objectRecord)->face.signedValue >= 0) {
                         mdlEffectMultiplyPaletteColorVU((u8 *)self, objectRecord, life);
                     }
                     __asm__ volatile(
@@ -504,7 +503,7 @@ void ObjectParticleDraw(u8 *particle)
                     {
                         f32 age = (f32)spawnRecord->age;
 
-                        f = ((ObjectParticleRecord *)objectRecord)->angularVelocity * age;
+                        f = ((MdlEffectDirectionEntry *)objectRecord)->speed * age;
                         f = f + 0.5f * (age * (self->ageFactor * age));
                     }
                     if (f < 0.0f) {
@@ -514,10 +513,10 @@ void ObjectParticleDraw(u8 *particle)
                         matA.pos[0] = matA.pos[1] = matA.pos[2] = 0.0f;
                         matA.flags = matA.flags | 0x20003;
                     } else {
-                        axisA[0] = ((ObjectParticleRecord *)objectRecord)->axis[0];
-                        axisA[1] = ((ObjectParticleRecord *)objectRecord)->axis[1];
-                        axisA[2] = ((ObjectParticleRecord *)objectRecord)->axis[2];
-                        RwMatrixRotate(&matA, axisA, fGpffff8048 * (f + ((ObjectParticleRecord *)objectRecord)->angle), 0);
+                        axisA[0] = ((MdlEffectDirectionEntry *)objectRecord)->direction[0];
+                        axisA[1] = ((MdlEffectDirectionEntry *)objectRecord)->direction[1];
+                        axisA[2] = ((MdlEffectDirectionEntry *)objectRecord)->direction[2];
+                        RwMatrixRotate(&matA, axisA, fGpffff8048 * (f + ((MdlEffectDirectionEntry *)objectRecord)->angle), 0);
                     }
                     RwMatrixMultiply(&matB, &matA, &base);
                     if (self->field_0x30 == 0) {
@@ -559,7 +558,7 @@ void ObjectParticleDraw(u8 *particle)
             zero = 0.0f;
             mask = 0x20003;
             gscale = fGpffff8048;
-            for (; i < count; i++, sourceRecord += 0x20, objectRecord += 0x18) {
+            for (; i < count; i++, sourceRecord += sizeof(SpawnParticle), objectRecord += sizeof(MdlEffectDirectionEntry)) {
                 spawnRecord = (SpawnParticle *)sourceRecord;
                 if (((SpawnParticle *)sourceRecord)->age >= 0) {
                     f32 f;
@@ -583,7 +582,7 @@ void ObjectParticleDraw(u8 *particle)
                     effectVuUnpackColor10V0(&colorB, cscale);
                     effectVuLoad11(&colorBase);
                     __asm__ volatile("vmul.xyzw $vf10, $vf10, $vf11" : : : "$vf10");
-                    if (((ObjectParticleRecord *)objectRecord)->rotationMode >= 0) {
+                    if (((MdlEffectDirectionEntry *)objectRecord)->face.signedValue >= 0) {
                         mdlEffectMultiplyPaletteColorVU((u8 *)self, objectRecord, ((SpawnParticle *)sourceRecord)->age);
                     }
                     effectVuScale10(full);
@@ -598,7 +597,7 @@ void ObjectParticleDraw(u8 *particle)
                     {
                         f32 age = (f32)spawnRecord->age;
 
-                        f = ((ObjectParticleRecord *)objectRecord)->angularVelocity * age;
+                        f = ((MdlEffectDirectionEntry *)objectRecord)->speed * age;
                         f = f + half * (age * (self->ageFactor * age));
                     }
                     if (f < zero) {
@@ -608,10 +607,10 @@ void ObjectParticleDraw(u8 *particle)
                         matB.pos[0] = matB.pos[1] = matB.pos[2] = zero;
                         matB.flags = matB.flags | mask;
                     } else {
-                        axisB[0] = ((ObjectParticleRecord *)objectRecord)->axis[0];
-                        axisB[1] = ((ObjectParticleRecord *)objectRecord)->axis[1];
-                        axisB[2] = ((ObjectParticleRecord *)objectRecord)->axis[2];
-                        RwMatrixRotate(&matB, axisB, gscale * (f + ((ObjectParticleRecord *)objectRecord)->angle), 0);
+                        axisB[0] = ((MdlEffectDirectionEntry *)objectRecord)->direction[0];
+                        axisB[1] = ((MdlEffectDirectionEntry *)objectRecord)->direction[1];
+                        axisB[2] = ((MdlEffectDirectionEntry *)objectRecord)->direction[2];
+                        RwMatrixRotate(&matB, axisB, gscale * (f + ((MdlEffectDirectionEntry *)objectRecord)->angle), 0);
                     }
                     effectVuLoad10(&D_00713CE0);
                     if (self->field_0x30 == 0) {

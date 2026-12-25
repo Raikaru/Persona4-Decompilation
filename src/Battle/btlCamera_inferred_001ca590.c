@@ -1,3 +1,4 @@
+#include "btl_target_quat_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
@@ -140,7 +141,6 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 RwV2dLength(f32 *in);
     extern f32 fabsf(f32 x);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion* right, BtlFrameQuaternion* left);
     extern f32 tanf(f32 angle);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
 
@@ -227,11 +227,11 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
         alternateEye.x = 0.0f + basePosition.x + direction.z * extent;
         alternateEye.z = 0.0f + baseZ - direction.x * extent;
         btlCameraLookAtQuat(&firstRotation, &alternateEye, &focus, D_0060A0E0);
-        firstAngle = btlTargetQuatAngle(&frames[0].rot, &firstRotation);
+        firstAngle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&firstRotation));
         alternateEye.x = 0.0f + basePosition.x - direction.z * extent;
         alternateEye.z = 0.0f + baseZ + direction.x * extent;
         btlCameraLookAtQuat(&secondRotation, &alternateEye, &focus, D_0060A0E0);
-        secondAngle = btlTargetQuatAngle(&frames[0].rot, &secondRotation);
+        secondAngle = btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&frames[0].rot), (struct BtlTargetQuaternionHolder *)(&secondRotation));
         if (firstAngle < secondAngle) {
             frames[1].rot = firstRotation;
         } else {
@@ -689,7 +689,6 @@ void btlCameraApplyPreset(u8 *camera, f32 duration, s32 initialize)
     u8 *action;
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 func_003e41e0(f32 *out, f32 *in);
-    extern f32 btlTargetQuatAngle(BtlFrameQuaternion *right, BtlFrameQuaternion *left);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
     extern f32 tanf(f32 angle);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
@@ -795,7 +794,7 @@ void btlCameraApplyPreset(u8 *camera, f32 duration, s32 initialize)
     if (poses[1].pos.y < 12.5f) poses[1].pos.y = 12.5f;
     btlCameraCopyPose((f32 *)&poses[0], (f32 *)(camera + 0x9C));
     if (initialize != 0) {
-        if (!(btlTargetQuatAngle(&poses[0].rot, &poses[1].rot) <= fGpffff80dc)) {
+        if (!(btlTargetQuatAngle((struct BtlTargetQuaternionHolder *)(&poses[0].rot), (struct BtlTargetQuaternionHolder *)(&poses[1].rot)) <= fGpffff80dc)) {
             btlCameraCopyPoseTarget((f32 *)&poses[0], (f32 *)&poses[1]);
             mode = 3;
         } else {

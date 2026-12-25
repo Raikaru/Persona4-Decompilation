@@ -1,3 +1,4 @@
+#include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -12,7 +13,6 @@
 #include "btl_cond_internal.h"
 #include "datCalc_unit_internal.h"
 
-extern u16 datCalcMaxHp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
@@ -191,7 +191,7 @@ mode1_select:
                 work = (u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit;
                 workFields = (BtlUnit *)work;
                 value = datCalcGetHp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit));
-                alternate = datCalcMaxHp((u8 *)workFields->datUnit);
+                alternate = datCalcMaxHp((struct DatUnit *)((u8 *)workFields->datUnit));
                 if (value < best_value1 && value < alternate) {
                     best_value1 = value;
                     best_index1 = (s16)index;

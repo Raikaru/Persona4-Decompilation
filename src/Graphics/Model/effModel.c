@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
 /* Original translation unit effModel.c (from __FILE__ assert strings). */
@@ -237,7 +238,7 @@ extern void mdlSetColor(void *model, s32 *color);
 extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-extern void mdlScale(void *model, f32 *scale, s32 combineOp);
+
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 extern void mdlSetAttachedOwner(void *model, s32 owner);
 extern s32 TnGetTableBase(void);
@@ -323,7 +324,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
         vector[2] = uniformScale;
         vector[1] = uniformScale;
         vector[0] = uniformScale;
-        mdlScale(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), vector, 2);
+        mdlScale((struct Model *)(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes)), (const struct RwV3d *)vector, 2);
         vector[0] = ((MdlEffectInstance *)effect)->positionX;
         vector[1] = ((MdlEffectInstance *)effect)->positionY;
         vector[2] = ((MdlEffectInstance *)effect)->positionZ;

@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -41,7 +42,6 @@ typedef struct EvtPMScanContext {
 } EvtPMScanContext;
 
 
-extern s32 kwlnTaskIsLinked();
 extern u32 kwlnTaskGetWork(void *task);
 extern u8 D_0063C970[];
 extern u8 D_0063C990[];
@@ -270,7 +270,7 @@ s32 evtPMFileReaderCreate(s32 eventId, s32 variantId, s32 value, s32 useAllocate
 // Returns 1 when the reader task has finished loading (state 7).
 // FUN_00293FC0
 s32 evtPMFileReaderIsDone(s32 task) {
-    if (kwlnTaskIsLinked(task) == 0) {
+    if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C970, 0x123);
     }
     if (((EvtPMReader *)kwlnTaskGetWork((void *)task))->state == 7) {
@@ -282,7 +282,7 @@ s32 evtPMFileReaderIsDone(s32 task) {
 // Returns the reader task's work block; asserts the task is linked.
 // FUN_00294040
 u8 *evtPMFileReaderGetWork(s32 task) {
-    if (kwlnTaskIsLinked(task) == 0) {
+    if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C970, 0x131);
     }
     return (u8 *)kwlnTaskGetWork((void *)task);
@@ -301,11 +301,11 @@ s32 evtPMFileReaderGetFirstEntry(s32 task, s32 *firstValue, s32 *secondValue, s3
     EvtPMFirstRecord *record;
 
     memset(context, 0, sizeof(*context));
-    if (kwlnTaskIsLinked(task) == 0) {
+    if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail((char *)D_0063C970, 0x123);
     }
     if (((EvtPMReader *)kwlnTaskGetWork((void *)task))->state != 7) {
-        if (kwlnTaskIsLinked(task) == 0) {
+        if (kwlnTaskIsLinked((void *)task) == 0) {
             kAssertFail((char *)D_0063C970, 0x123);
         }
         if (((EvtPMReader *)kwlnTaskGetWork((void *)task))->state != 7) {

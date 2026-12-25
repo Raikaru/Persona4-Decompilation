@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -42,7 +43,6 @@ void func_00440b68(void *msg, const void *file, s32 line);
 void kAssertFail(const void *file, s32 line);
 s32 resourceFindByName(u32 name);
 u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-s32 hMaestroDecodeIsReady(s32 state);
 void btlResultSimpleDraw(u8 *unusedTask, u8 *work);
 void btlResultSimpleTaskDestroy(u8 *unusedTask);
 void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
@@ -368,7 +368,7 @@ s32 btlResultSimpleLoadAssets(BtlResultSimpleWork *work)
         readyCount = 0;
         while (bankIndex < 3) {
             spriteBank = ((BtlResultSimpleWork *)workBytes)->adoptedBanks[bankIndex];
-            if (spriteBank != 0 && hMaestroDecodeIsReady(spriteBank) != 0) {
+            if (spriteBank != 0 && hMaestroDecodeIsReady((s16 *)(spriteBank)) != 0) {
                 readyCount += 1;
             }
             bankIndex += 1;

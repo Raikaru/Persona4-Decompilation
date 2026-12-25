@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
 #include "include_asm.h"
@@ -121,7 +122,7 @@ extern u8 *iGpffffb2c8;
 extern u8 *iGpffffb2cc;
 extern u8 D_007E7B20[];
 extern u8 *mdlGetMatrix();
-extern void mdlScale(void *model, void *scale, s32 combineOp);
+
 extern u8 D_005F12E0[];
 extern u8 D_005F15F8[];
 extern u8 D_005F1630[];
@@ -563,10 +564,8 @@ void FldFrameTask_SetOrientation(u8 *task, u8 *orientation)
         RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(s32, work, FldMoveData, model)));
         record = ((FldMoveData *)(work))->actor;
         if (record != NULL) {
-            mdlScale(
-                MEMBER(void *, work, FldMoveData, model),
-                D_005F12E0 + ((FldActorHistory *)(record))->scaleGroup * 0x30 +
-                    ((FldActorHistory *)(record))->scaleIndex * 0xC,
+            mdlScale((struct Model *)(MEMBER(void *, work, FldMoveData, model)),(const struct RwV3d *)(D_005F12E0 + ((FldActorHistory *)(record))->scaleGroup * 0x30 +
+                    ((FldActorHistory *)(record))->scaleIndex * 0xC),
                 2);
         }
         entry = mdlGetMatrix(MEMBER(s32, work, FldMoveData, model));

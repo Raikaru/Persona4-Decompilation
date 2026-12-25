@@ -6,6 +6,7 @@
 #include "h_cdvd_internal.h"
 #include "sdktask.h"
 #include "member_access.h"
+#include "sdk_wrap_worker_internal.h"
 /* Request offsets are shared by the polling loop and worker dispatch below.
  * The 0x80-byte path regions end at the next path/state field. */
 typedef union SdkWrapDirectory {
@@ -36,11 +37,6 @@ typedef struct SdkWrapQueue {
     u8 *head;
     u8 pad4[0x1D4];
 } SdkWrapQueue;
-typedef struct SdkWrapWorker {
-    s16 ready;
-    u8 pad2[2];
-    u8 *request;
-} SdkWrapWorker;
 typedef struct SdkWrapStreamWork {
     s32 handle;
     u8 *directory;
@@ -59,7 +55,6 @@ extern s32 sdkWrapStreamCloseUpdate(u8 *task);
 extern s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
 extern void func_003ef3a0(s32);
 extern void sdkWrapPollRequests(void);
-extern void sdkWrapWorkerThread(u8 *);
 
 extern u8 D_008E4B50[];
 extern s32 func_0042ba20(void);
@@ -111,8 +106,8 @@ void sdkWrapPollRequests(void)
                         }
                         locked = 0;
                 enqueue:
-                        ((SdkWrapWorker *)(iGpffffbae0 + queueIndex * 8))->ready = 1;
-                        ((SdkWrapWorker *)(iGpffffbae0 + queueIndex * 8))->request = request;
+                        ((SdkWrapWorker *)(iGpffffbae0 + queueIndex * (s32)sizeof(SdkWrapWorker)))->ready = 1;
+                        ((SdkWrapWorker *)(iGpffffbae0 + queueIndex * (s32)sizeof(SdkWrapWorker)))->request = request;
                         MEMBER(s32, request, SdkWrapRequest, state) = 2;
                         WakeupThread(*((s32 *)&D_00724BC8 + queueIndex));
                     }
@@ -147,10 +142,10 @@ next_queue:
 #pragma opt_loop_invariants reset
 /* Resource worker loop: dispatch a ready request and release its directory. */
 // FUN_00466E80
-void sdkWrapWorkerThread(u8 *worker)
+void sdkWrapWorkerThread(SdkWrapWorker *worker)
 {
     SdkWrapRequest *typedRequest;
-    SdkWrapWorker *typedWorker = (SdkWrapWorker *)worker;
+    SdkWrapWorker *typedWorker = worker;
     SdkWrapRequest *typedNextRequest;
     extern void func_00421700(void);
     extern void func_003eaa80(u8 *worker);
@@ -179,7 +174,7 @@ void sdkWrapWorkerThread(u8 *worker)
 wait_start:
     for (;;) {
         func_00421700();
-        ready = ((SdkWrapWorker *)worker)->ready;
+        ready = worker->ready;
         switch (ready) {
         case 0:
             goto wait;
@@ -193,7 +188,7 @@ wait_start:
     }
 process:
     for (;;) {
-        request = ((SdkWrapWorker *)worker)->request;
+        request = worker->request;
         typedRequest = (SdkWrapRequest *)request;
         switch (((SdkWrapRequest *)request)->operation) {
         case 0:
@@ -201,7 +196,7 @@ process:
                 func_003eaa80(((SdkWrapRequest *)request)->contextPath);
             }
             ((SdkWrapRequest *)typedWorker->request)->unk1B4 =
-                func_003ef740(typedWorker->request + 0x24, 0);
+                func_003ef740(typedWorker->request + MEMBER_OFFSET(SdkWrapRequest, path), 0);
             func_003eaa80((u8 *)&iGpffffb01c - 4);
             break;
         case 1:
@@ -270,8 +265,8 @@ process:
             }
         }
         locked = func_0042ba20();
-        ((SdkWrapRequest *)((SdkWrapWorker *)worker)->request)->state = 3;
-        request = ((SdkWrapWorker *)worker)->request;
+        ((SdkWrapRequest *)worker->request)->state = 3;
+        request = worker->request;
         typedRequest = (SdkWrapRequest *)request;
         if (((SdkWrapRequest *)request)->operation != 8 &&
             ((SdkWrapRequest *)request)->operation != 2) {
@@ -288,7 +283,7 @@ process:
                 continue;
             }
         }
-        ((SdkWrapWorker *)worker)->ready = 0;
+        worker->ready = 0;
         if (locked == 0) {
             goto wait_start;
         }

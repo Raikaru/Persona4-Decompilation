@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "rw_matrix_optimize_internal.h"
 #include "include_asm.h"
@@ -30,7 +31,6 @@ extern void mdlPrepareItemSlots(void *model);
 extern void mdlDrawVisibleAtomics(s32 clump);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern void datScreenPointToWorldPosition(void *output, s32 screenX, s32 screenY, f32 distance);
-extern void *kwlnGetCamera(void);
 extern u8 *func_003e9700(s32);
 extern f32 RwV3dNormalize(void *a, void *b);
 extern void RwMatrixScale(void *a0, void *a1, s32 a2);

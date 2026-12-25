@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "sdk_ot_append_api.h"
@@ -771,7 +772,7 @@ extern u8 D_00635CE0[];
 extern f32 D_00761174, D_0076118C, D_00761308, D_0076132C, D_0076139C;
 s32 shdSpriteDrawNow(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 entryId, s32 entryOffset, u8 *pack, s32 flags);
 s32 shdSpriteDrawNowEx(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 entryId, s32 entryOffset, u8 *pack, s32 flags, s16 width, s16 height, f32 rotation, f32 scaleX, f32 scaleY);
-void PrimDrawPoints(void *colors, void *positions, f32 depth, s32 count, s32 primitiveType, s32 preserveState);
+
 u8 *resourceFindByName(char *name);
 f32 sdkSpriteEntryWidth(void *blob, s32 index);
 void sdkSpriteDrawNowUnscaled(f32 x, f32 y, f32 depth, s32 rgb, u8 alpha, s32 recordIndex, void *pack, s32 setStates);
@@ -1105,7 +1106,7 @@ extern u8 D_006362D0[], D_00635CC0[], D_00635CE0[];
 extern f32 D_0076118C;
 s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 s32 shdSpriteDrawNowEx(f32, f32, f32, s32, u8, s32, s32, u8 *, s32, s16, s16, f32, f32, f32);
-void PrimDrawPoints(void *, void *, f32, s32, s32, s32);
+
 u8 *resourceFindByName(char *);
 f32 sdkSpriteEntryWidth(void *, s32);
 void sdkSpriteDrawNowUnscaled(f32, f32, f32, s32, u8, s32, void *, s32);

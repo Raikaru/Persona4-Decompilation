@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "sdk_lbox_internal.h"
 #include "include_asm.h"
 #include "type.h"

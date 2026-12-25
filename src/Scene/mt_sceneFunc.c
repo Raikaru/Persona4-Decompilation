@@ -1,3 +1,5 @@
+#include "rw_v3d_length_api.h"
+#include "k_view_fov_api.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 #include "rw_matrix_optimize_internal.h"
@@ -66,7 +68,7 @@ extern float fGpffff8428;
 // Matches P3FES func_003bbd40.
 
 extern void MT_Scene_EvalCubicBezier(float t, float *x, float *y, float *z, float *outX, float *outY, float *outZ);
-extern f32 RwV3dLength(const RwV3d *vector);
+
 
 // Matches P3FES FUN_003bc0e0.
 
@@ -104,7 +106,7 @@ extern void mdlEffectGetPackedColor(void *object, s32 *color);
 extern void func_00440b68(const void *msg, u32 value);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u32 *jtbl_008873E8[];
-extern s32 K_View_SetFov(void *camera, f32 fov);
+
 #include "kwln_camera_query_internal.h"
 extern u8 *func_003e0f80(void);
 extern void RwMatrixTranslate(void *dst, void *src, s32 mode);
@@ -1905,7 +1907,7 @@ void MT_Scene_UpdateCameraResource(u8 *resource)
     func_003e9df0((void *)model);
     func_003e9cb0((void *)model, matrix, 0);
     func_003e0f40(matrix);
-    K_View_SetFov(scene, *(f32 *)&((SceneCameraUpdate *)resource)->fov);
+    K_View_SetFov((struct RwCamera *)scene, *(f32 *)&((SceneCameraUpdate *)resource)->fov);
 }
 #pragma pop
 

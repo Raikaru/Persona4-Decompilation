@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "member_access.h"
 #include "resrc_manager_internal.h"
 #include "rw_camera_internal.h"
@@ -25,7 +26,7 @@ extern s32 D_007D2510[];
 extern s32 FldMap_IsCurrentInEitherBand(void);
 extern u8 *MT_Scene_GetResListHead(s32 );
 #include "field_frame_state_internal.h"
-extern void K_View_SetFov(void *, f32 );
+
 extern void func_003e0670(void *, s32 );
 extern void func_003e9cb0(s32 , void *, s32 );
 #include "field_camera_api_internal.h"
@@ -46,7 +47,7 @@ void MT_Scene_ApplyCameraParams(void)
 
     cameraResource = MT_Scene_GetResListHead(0x14);
     if (cameraResource != NULL) {
-        K_View_SetFov((void *)kwlnGetCamera(), ((ResrcRecord *)(cameraResource))->cameraFov);
+        K_View_SetFov((struct RwCamera *)kwlnGetCamera(), ((ResrcRecord *)(cameraResource))->cameraFov);
         func_003e0670(slotMatrix, ((ResrcRecord *)(cameraResource))->cameraMatrix);
         func_003e9cb0((s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent, slotMatrix, 0);
         FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraCurve);

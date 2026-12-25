@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "dat_calc_status_internal.h"
@@ -45,7 +46,7 @@ extern f32 fGpffff8110;
 extern f32 DAT_00761278;
 extern f32 fGpffff8100;
 extern f32 RwV3dNormalize(RwV3d *first, const RwV3d *second);
-extern f32 RwV3dLength(f32 *first);
+
 extern void btlCameraCopyPose();
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern void btlUnitGetAnimBoundsWorldCenter(BtlUnit *unit, RwV3d *outPosition);
@@ -962,7 +963,7 @@ void btlAct_TARGET_ONLY(u8 *camera)
         fr.first[1] - source.y;
     fr.second.direction.z =
         fr.first[2] - source.z;
-    length = RwV3dLength((f32 *)(&fr.second.direction));
+    length = RwV3dLength((const struct RwV3d *)&fr.second.direction);
     length *= fGpffff811c;
     fr.second.direction.x =
         fr.first[0] - source.x;

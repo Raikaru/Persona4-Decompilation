@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "model_motion_internal.h"
@@ -86,7 +87,6 @@ extern f32 DAT_0076112c;
 extern s32 iGpffffb444;
 
 /* RwCameraGetCurrentCamera (reads curCamera); cf. src/renderware/core/bacamera.c */
-extern u8 *kwlnGetCamera(void);
 /* RwCameraBeginUpdate-equivalent, cf. src/renderware/core/bacamera.c */
 extern s32 func_003e8120(u8 *camera);
 /* RpAtomicRender-equivalent atomic render guard, cf. src/renderware/world/baclump.c */
@@ -106,10 +106,10 @@ extern u8 D_00794150[];
  * RwCameraBeginUpdate/RwCameraEndUpdate. */
 // FUN_00191E20
 void *K_Clump_RenderAtomicCallBack(void *atomic, void *data) {
-    if (func_003e8120(kwlnGetCamera()) != 0) {
+    if (func_003e8120((u8 *)kwlnGetCamera()) != 0) {
         func_003c1bd0((s32)(uintptr_t)atomic);
     }
-    func_003e8110(kwlnGetCamera());
+    func_003e8110((u8 *)kwlnGetCamera());
     return atomic;
 }
 

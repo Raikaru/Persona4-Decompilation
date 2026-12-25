@@ -1,3 +1,5 @@
+#include "kwln_camera_query_internal.h"
+#include "rw_v3d_length_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit btlShuffleCalc.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -12,10 +14,9 @@ typedef struct BtlShuffleCameraWindow { f32 x, y; } BtlShuffleCameraWindow;
 
 
 extern u32 D_0064E9C0[];
-extern u8 *kwlnGetCamera(void);
 extern u8 *func_003e9700(s32 a0);
 extern void func_003e42a0(void *a0, void *a1, void *a2);
-extern f32 RwV3dLength(void *vector);
+
 extern void btlShuffleCalcRotatePointAroundAxis(u8 *center, u8 *axis, u8 *point, f32 angle, u8 *output);
 extern f32 RwV3dNormalize(f32 *a0, f32 *a1);
 extern void func_003dc740(void *dst, void *src, s32 c, f32 d);
@@ -58,7 +59,7 @@ void btlShuffleCalcResetPose(u8 *output) {
     f32 depth;
 
     depth = 100.0f;
-    cameraWindow = kwlnGetCamera() + 0x68;
+    cameraWindow = (u8 *)kwlnGetCamera() + 0x68;
     if (((BtlShuffleCameraWindow *)cameraWindow)->x * depth <= 0.0f) {
         kAssertFail(D_0064E9C0, 0x109);
     }
@@ -77,7 +78,7 @@ void btlShuffleCalcResetTrack(u8 *output) {
     f32 depth;
 
     depth = 84.0f;
-    cameraWindow = kwlnGetCamera() + 0x68;
+    cameraWindow = (u8 *)kwlnGetCamera() + 0x68;
     if (((BtlShuffleCameraWindow *)cameraWindow)->x * depth <= 0.0f) {
         kAssertFail(D_0064E9C0, 0x109);
     }
@@ -93,7 +94,7 @@ void btlShuffleCalcScaleStep(u8 *screen, f32 depth, u8 *output) {
     s32 viewport[8];
     u8 *cameraWindow;
 
-    cameraWindow = kwlnGetCamera() + 0x68;
+    cameraWindow = (u8 *)kwlnGetCamera() + 0x68;
     func_003e8970(&viewport[0], func_003e89c0());
     ((RwV3d *)output)->x = depth * (((BtlShuffleCameraWindow *)cameraWindow)->x * (1.0f + (-(((RwV3d *)screen)->x) / (f32)(viewport[0] >> 1))));
     ((RwV3d *)output)->y = depth * (((BtlShuffleCameraWindow *)cameraWindow)->y * (1.0f + (-(((RwV3d *)screen)->y) / (f32)(viewport[1] >> 1))));
@@ -108,7 +109,7 @@ void btlShuffleCalcStepPose(u8 *screen, u8 *output, f32 depth) {
     u8 *cameraWindow;
 
     scale = btlShuffleCalcEase(depth);
-    cameraWindow = kwlnGetCamera() + 0x68;
+    cameraWindow = (u8 *)kwlnGetCamera() + 0x68;
     func_003e8970(&viewport[0], func_003e89c0());
     ((RwV3d *)output)->x = scale * (((BtlShuffleCameraWindow *)cameraWindow)->x * (1.0f + (-(((RwV3d *)screen)->x) / (f32)(viewport[0] >> 1))));
     ((RwV3d *)output)->y = scale * (((BtlShuffleCameraWindow *)cameraWindow)->y * (1.0f + (-(((RwV3d *)screen)->y) / (f32)(viewport[1] >> 1))));
@@ -121,7 +122,7 @@ f32 btlShuffleCalcEase(f32 depth) {
     s32 viewport[8];
     u8 *cameraWindow;
 
-    cameraWindow = kwlnGetCamera() + 0x68;
+    cameraWindow = (u8 *)kwlnGetCamera() + 0x68;
     if (depth * ((BtlShuffleCameraWindow *)cameraWindow)->x <= 0.0f) {
         kAssertFail(D_0064E9C0, 0x145);
     }
@@ -146,7 +147,7 @@ s32 btlShuffleCalcUpdateSpeed(u8 *point, u8 *screen) {
     RwV3d *pointVector = (RwV3d *)point;
     RwV3d *screenVector = (RwV3d *)screen;
 
-    cameraWindow = (BtlShuffleCameraWindow *)(kwlnGetCamera() + 0x68);
+    cameraWindow = (BtlShuffleCameraWindow *)((u8 *)kwlnGetCamera() + 0x68);
     if (pointVector->z <= 0.0f || cameraWindow->x <= 0.0f ||
         cameraWindow->y <= 0.0f) {
         kAssertFail(D_0064E9C0, 0x15F);

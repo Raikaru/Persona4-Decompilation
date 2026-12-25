@@ -1,3 +1,5 @@
+#include "field_object_internal.h"
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -73,7 +75,6 @@ extern void smapDrawPanel(s32, u8 *);
 extern void smapSetRenderStates(void);
 
 extern void func_00440b68();
-extern s32 hMaestroDecodeIsReady(s32 state);
 extern s32 sdkSpriteRequestLoad(const u8 *name);
 extern void sdkSpriteFreeNode(void *node);
 
@@ -87,15 +88,6 @@ extern void FldFrameTask_GetPosition(u8 *destination, u8 *task);
 extern s32 FldFrameTask_GetTileX(u8 *task);
 extern s32 FldFrameTask_GetTileZ(u8 *task);
 
-/* Field-object slots advance by 0x168; k_fldUnit stores their placement position at +0x150. */
-typedef struct SMapTarget {
-    s32 active;
-    u8 pad04[0x14C];
-    RwV3d position;
-    u8 pad15C[0xC];
-} SMapTarget;
-
-typedef char SMapTargetSize[sizeof(SMapTarget) == 0x168 ? 1 : -1];
 typedef char SMapActorStrideCheck[sizeof(FldEventActor) == 0x750 ? 1 : -1];
 typedef RwV3d YVec3f;
 typedef FclVec2 YVec2f;
@@ -243,7 +235,7 @@ s32 smapLoadStep(u8 *task) {
         load->phase += 1;
         break;
     case 1:
-        if (hMaestroDecodeIsReady(D_00764640) != 0 && hMaestroDecodeIsReady(D_00764644) != 0) {
+        if (hMaestroDecodeIsReady((s16 *)(D_00764640)) != 0 && hMaestroDecodeIsReady((s16 *)(D_00764644)) != 0) {
             load->phase += 1;
         }
         break;
@@ -1252,15 +1244,15 @@ u8 *smapCreateSymbols(u8 *parent)
         YVec3f *enemyPosition;
         s32 enemyIndex;
         sprite = sdkSpriteNewNode(D_00764644, 0x12);
-        for (enemyIndex = 0; enemyIndex < 8; enemyIndex++) {
+        for (enemyIndex = 0; enemyIndex < FIELD_UNIT_OBJECT_SLOT_COUNT; enemyIndex++) {
             u8 *entry;
-            entry = D_007E80A0 + enemyIndex * (s32)sizeof(SMapTarget);
-            if (((SMapTarget *)entry)->active != 0) {
+            entry = D_007E80A0 + enemyIndex * (s32)sizeof(FieldUnitObject);
+            if (((FieldUnitObject *)entry)->active != 0) {
                 f32 screenX;
                 f32 screenY;
                 f32 relativeX;
                 f32 relativeY;
-                enemyPosition = &((SMapTarget *)entry)->position;
+                enemyPosition = &((FieldUnitObject *)entry)->placement.position;
                 screenX = (f32)smapWorldToColumn(*(RwV3d *)enemyPosition) * 18.0f + 172.0f;
                 relativeX = smapPositionOffsetX(18.0f, enemyPosition);
                 foePosition.x = (screenX - relativeX) - 2.0f;
@@ -1316,8 +1308,8 @@ void smapRefreshCells(u8 *task, s8 mode)
         if ((u8)(valid != 0) == 1)
             mapSymbolTargetSetState(((SMapWork *)work)->actorMarkers[markerIndex], mode);
     }
-    for (markerIndex = 0; markerIndex < 8; markerIndex++) {
-        if (((SMapTarget *)(D_007E80A0 + markerIndex * (s32)sizeof(SMapTarget)))->active != 0)
+    for (markerIndex = 0; markerIndex < FIELD_UNIT_OBJECT_SLOT_COUNT; markerIndex++) {
+        if (((FieldUnitObject *)(D_007E80A0 + markerIndex * (s32)sizeof(FieldUnitObject)))->active != 0)
             fclFadeRectSetControl(((SMapWork *)work)->targetMarkers[markerIndex], mode);
     }
     for (markerIndex = 0; markerIndex < 2; markerIndex++) {

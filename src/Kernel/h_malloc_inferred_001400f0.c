@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
@@ -112,7 +113,6 @@ extern void datScreenWipeSetScale(u8 *task, u8 *scale);
 
 
 extern void sdkSpriteFreeNode(void *node);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern u8 D_005EF890[];
 extern u8 D_005EF8B0[];
 extern u8 D_005EF8D0[];
@@ -822,7 +822,7 @@ s32 i;
     }
     wipeTask = ((CampMenu *)work)->wipeTask.handle;
     if (wipeTask != 0) {
-        kwlnTaskDestroyWithHierarchy(wipeTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)wipeTask);
         menuState->wipeTask.handle = 0;
     }
     ((CampMenu *)work)->flags = 0;

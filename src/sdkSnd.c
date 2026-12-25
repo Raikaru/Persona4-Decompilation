@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -176,7 +177,6 @@ extern void memset(void *, s32, s32);
 extern void func_00440b68(s32 fmt, ...);
 extern s32 sprintf(void *buf, void *fmt, ...);
 extern void strcpy();
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void kwlnTaskAddChild(void *parent, void *child);
 extern void H_Cdvd_StreamOpenHandle(void*, const char*);
 extern s32 H_Cdvd_StartStreamLoad(s32 channel, void *path, s32 flags, void *completion);
@@ -1101,7 +1101,7 @@ s32 sdkSndStreamTaskReap(void *task)
 {
     if (((SdkSndStreamWork *)((SdkTask *)task)->work)->state == 2)
     {
-        kwlnTaskDestroyWithHierarchy((s32)task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
         return 1;
     }
     return 0;

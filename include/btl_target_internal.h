@@ -5,6 +5,7 @@
 #include "btl_ai_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_sound_internal.h"
+#include "btl_target_quat_internal.h"
 
 /* The angle helper consumes the nested quaternion; the arc builder passes the
  * endpoint pair, angle and mode to the existing quaternion interpolator. */

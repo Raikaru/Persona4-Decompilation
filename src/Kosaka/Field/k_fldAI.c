@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -35,7 +36,7 @@ extern struct RwMatrixTag *func_003e9700(struct RwFrame *);
 extern void mdlSetAlphaBlend(void *);
 extern void mdlClearAlphaBlend(void *);
 extern s32 FldFrame_RaycastField(const RwV3d *line, RwV3d *hitPointDst);
-extern f32 RwV3dLength(f32 *);
+
 extern u8 *mdlGetMatrix(u8 *);
 
 typedef RwV3d FldAIVec3;
@@ -356,7 +357,7 @@ discoveryAvailabilityDone:
         cameraDelta.x = focusPosition.x - cameraPosition.x;
         cameraDelta.y = focusPosition.y - cameraPosition.y;
         cameraDelta.z = focusPosition.z - cameraPosition.z;
-        distance = RwV3dLength(&cameraDelta.x);
+        distance = RwV3dLength(&cameraDelta);
         if (MEMBER(u8 *, work, FldAIChaserWork, fadeTaskPtr) != NULL && KDraw_IsEffectDone((u8 *)((FldAIChaserWork *)work)->fadeTask) == 1) {
             mdlClearAlphaBlend(((ResrcRecord *)(((FldAINpc *)(u8 *)((FldAIChaserWork *)work)->follower)->movement))->modelHandle164);
             kwlnTaskDestroyWithHierarchy(MEMBER(KwlnTask *, work, FldAIChaserWork, fadeTaskHandle));
@@ -657,7 +658,7 @@ moveFollower:
                 historyDelta.x = historyPoint.value.x - historyDelta.x;
                 historyDelta.y = historyPoint.value.y - historyDelta.y;
                 historyDelta.z = historyPoint.value.z - historyDelta.z;
-                if (RwV3dLength(&historyDelta.x) < speed) active = 1;
+                if (RwV3dLength(&historyDelta) < speed) active = 1;
             }
             if (speed == 0.0f || active == 1) {
                 if (MEMBER(s32, work, FldAIChaserWork, idleFrames) < 30) ((FldAIChaserWork *)work)->idleFrames += 1;
@@ -805,7 +806,7 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
         separation.y = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.y - selfCoordinate;
         selfCoordinate = ((FldAIMatrix *)mdlGetMatrix(((FldAINpc *)actor)->model))->pos.z;
         separation.z = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.z - selfCoordinate;
-        if (RwV3dLength((f32 *)&separation) < ((FldAIConfig *)config)->visibleDistance) {
+        if (RwV3dLength(&separation) < ((FldAIConfig *)config)->visibleDistance) {
             return 1;
         }
     }
@@ -1227,7 +1228,7 @@ availabilityDone:
     distVec[1] = ((FldAIMatrix *)otherValue)->pos.y - ((FldAIMatrix *)value)->pos.y;
     otherValue = (int)mdlGetMatrix((u8 *)(unsigned int)((FldAINpc *)work[3])->model);
     distVec[2] = ((FldAIMatrix *)otherValue)->pos.z - ((FldAIMatrix *)value)->pos.z;
-    distanceRange = RwV3dLength(&distVec[0]);
+    distanceRange = RwV3dLength((const struct RwV3d *)distVec);
     if (!(distanceRange < ((float *)(int *)(u32)work)[0x21])) {
       ((FldAIPatrolWork *)work)->alpha = (float)(color.a = 0);
     }

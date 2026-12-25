@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit btlShuffleCard.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -39,7 +40,6 @@ extern void pscResReleaseArcanaCard(s32 group, s32 cardIndex);
 extern void pscResReleasePersonaCard(s32 personaId);
 extern void pscResReleaseMiscCardW00(void);
 extern void pscResReleaseMiscCardW01(void);
-extern void *kwlnGetCamera(void);
 
 extern char D_0064E5B0[];
 

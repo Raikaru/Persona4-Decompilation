@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "btl_unit_internal.h"
@@ -185,7 +186,7 @@ u32 btlFormationPlaceUnits(u32 *work)
     extern void btlTargetBlendVectors(u8 *, u8 *, u8 *);
     extern f32 btlTargetAngleBetween(u8 *, u8 *, u8 *, u8 *);
     extern struct RwV3d *RtQuatTransformVectors(struct RwV3d *, const struct RwV3d *, s32, const struct RtQuat *);
-    extern f32 RwV3dLength(f32 *vector);
+
     extern f32 RwV2dLength(f32 *vector);
     extern s32 btlActionHasNoTargetClass(u32 action);
     extern s32 btlTargetIsEntryActive(s16 context);
@@ -290,13 +291,13 @@ u32 btlFormationPlaceUnits(u32 *work)
                     position[0] = centerX * scale;
                     position[1] = ((BtlUnit *)targetUnit)->sphereCenter.y * scale;
                     position[2] = ((BtlUnit *)targetUnit)->sphereCenter.z * scale;
-                    RtQuatTransformVectors((struct RwV3d *)(direction), (const struct RwV3d *)(position), 1, (const struct RtQuat *)(rotation));
+                    RtQuatTransformVectors((struct RwV3d *)(direction), (const struct RwV3d *)position, 1, (const struct RtQuat *)(rotation));
                     position[0] = candidateCenter.v[0] - direction[0];
                     position[1] = candidateCenter.v[1] - direction[1];
                     position[2] = candidateCenter.v[2] - direction[2];
                     candidateCenter.v[1] = ((BtlUnit *)targetUnit)->pos.y;
                     position[1] = candidateCenter.v[1];
-                    btlUnitSetPos((struct BtlUnit *)(targetUnit), (const struct RwV3d *)(position));
+                    btlUnitSetPos((struct BtlUnit *)(targetUnit), (const struct RwV3d *)position);
                     btlTargetBlendVectors((u8 *)(rotation), (u8 *)(position), (u8 *)(actor + 4));
                     btlUnitSetRot((struct BtlUnit *)(targetUnit), (const struct RtQuat *)(rotation));
                     targetCenter = candidateCenter;
@@ -356,7 +357,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     companionVector[1] = position[1] - targetCenter.v[1];
                     companionVector[2] = position[2] - targetCenter.v[2];
                     companionVector[1] = 0.0f;
-                    extent = RwV3dLength(companionVector);
+                    extent = RwV3dLength((const struct RwV3d *)companionVector);
                     companionScale = ((BtlUnit *)companion)->scale;
                     companionRadius = ((BtlUnit *)companion)->sphereRadius * companionScale;
                     separation = extent - companionRadius;
@@ -381,7 +382,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                         companionDelta[0] = position[0] - actorCenter[0];
                         companionDelta[1] = position[1] - actorCenter[1];
                         companionDelta[2] = position[2] - actorCenter[2];
-                        extraDistance = RwV3dLength(companionDelta);
+                        extraDistance = RwV3dLength((const struct RwV3d *)companionDelta);
                         if (extraDistance + (separation + companionRadius) <= distance) {
                             extraDistance = 0.0f;
                         } else {
@@ -408,7 +409,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     position[0] = targetCenter.v[0] + direction[0];
                     position[1] = targetCenter.v[1] + direction[1];
                     position[2] = targetCenter.v[2] + direction[2];
-                    btlUnitSetPos((struct BtlUnit *)(actor), (const struct RwV3d *)(position));
+                    btlUnitSetPos((struct BtlUnit *)(actor), (const struct RwV3d *)position);
                 }
             }
         } else {
@@ -475,7 +476,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     position[0] = nearestCenter.v[0] + direction[0];
                     position[1] = projectedY + direction[1];
                     position[2] = projectedZ + direction[2];
-                    btlUnitSetPos((struct BtlUnit *)(actor), (const struct RwV3d *)(position));
+                    btlUnitSetPos((struct BtlUnit *)(actor), (const struct RwV3d *)position);
                 }
             } else if ((((BtlBattleState *)iGpffffb3ac)->battleFlags & 0x80) != 0) {
                 btlUnitGetGroupBounds(2, 0, (struct RwV3d *)((f32 *)&targetCenter), NULL, NULL, 1);
@@ -494,7 +495,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                         position[0] += direction[0];
                         position[1] += direction[1];
                         position[2] += direction[2];
-                        btlUnitSetPos((struct BtlUnit *)(spacingNode), (const struct RwV3d *)(position));
+                        btlUnitSetPos((struct BtlUnit *)(spacingNode), (const struct RwV3d *)position);
                     }
                 }
                 ((BtlBattleState *)iGpffffb3ac)->flags |= 0x400000;
@@ -529,7 +530,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     direction[0] = targetCenter.v[0] - candidateCenter.v[0];
                     direction[1] = targetCenter.v[1] - candidateCenter.v[1];
                     direction[2] = targetCenter.v[2] - candidateCenter.v[2];
-                    extent = RwV3dLength(direction);
+                    extent = RwV3dLength((const struct RwV3d *)direction);
                     if (!(extent <= farthestDistance)) {
                         farthestCenter = candidateCenter;
                         farthestDistance = extent;
@@ -558,7 +559,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     position[1] = actorCenter[1] + direction[1];
                     position[2] = actorCenter[2] + direction[2];
                     position[1] = 0.0f;
-                    btlUnitSetPos((struct BtlUnit *)(groupNode), (const struct RwV3d *)(position));
+                    btlUnitSetPos((struct BtlUnit *)(groupNode), (const struct RwV3d *)position);
                     movedAny = 1;
                 }
             }

@@ -1,3 +1,5 @@
+#include "dat_calc_skill_element_internal.h"
+#include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -32,7 +34,6 @@ typedef s32 (*code)();
 
 
 typedef struct DatUnit DatUnit;
-extern u16 datCalcMaxHp(DatUnit *unit);
 
 
 s32 btlAICommandNomalCheck(u8 *formation, s32 index, s32 enabled);
@@ -58,7 +59,6 @@ extern s32 datCalcSkillAmount(s32 skill, u8 *source, u8 *target, s32 count, s32 
 extern void datCalcClearField18(u32 object);
 extern s32 btlEffectSelectNearestEntry(u32 action, u8 *targets);
 extern u32 btlFormationCurrentEntry(u8 *formation);
-extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
 extern s32 datCalcElementBit(s16 element);
 extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
 extern u32 datCalcUnderlyingSkillId(s64 personaSkillId);
@@ -230,7 +230,7 @@ s32 btlCond_MYATTRSKIL(u8 *action, s32 value)
     s16 queried;
 
     unit = MEMBER(u8 *, action, BtlAction, unit);
-    queried = datCalcSkillElement((u8 *)((BtlUnit *)unit)->datUnit, 0);
+    queried = datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0);
     if (queried != value)
         goto scan;
     return 1;
@@ -242,7 +242,7 @@ scan:
     while (index < limit) {
         entry = &commands[index];
         if (*entry != 0 && *entry < 0x1B8) {
-            queried = datCalcSkillElement(MEMBER(u8 *, unit, BtlUnit, datUnit), *entry);
+            queried = datCalcSkillElement((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)), *entry);
             if (queried != value)
                 goto next;
             if (btlCommandUsable(action, *entry))
@@ -1326,7 +1326,7 @@ s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreferenc
 
     candidateCount = 0;
     sourceUnit = (u8 *)((BtlAction *)action)->unit;
-    defaultElement = (s16)datCalcSkillElement((u8 *)((BtlUnit *)sourceUnit)->datUnit, 0);
+    defaultElement = (s16)datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)sourceUnit)->datUnit), 0);
     if (btlAICommandNomalCheck(target, defaultElement, 1) != 0) {
         candidates[0] = 0;
         candidateCount++;
@@ -1339,7 +1339,7 @@ s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreferenc
         entry = commands + commandIndex;
         listCommand = *entry;
         if (listCommand != 0 && listCommand < 0x1B8) {
-            commandElement = (s16)datCalcSkillElement(MEMBER(u8 *, sourceUnit, BtlUnit, datUnit), listCommand);
+            commandElement = (s16)datCalcSkillElement((struct DatUnit *)(MEMBER(u8 *, sourceUnit, BtlUnit, datUnit)), listCommand);
             elementFlags = datCalcElementBit(commandElement);
             if (effectFilter == 0) {
                 if ((elementFlags & 0x7E) == 0)
@@ -1573,7 +1573,7 @@ s32 btlAICommandCollectCommandsOfType(u8 *action, u8 *target, s16 element, s32 c
 
     candidateCount = 0;
     unit = (u8 *)((BtlAction *)action)->unit;
-    queried = datCalcSkillElement((u8 *)((BtlUnit *)unit)->datUnit, 0);
+    queried = datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0);
     if (queried == element && btlAICommandNomalCheck(target, queried, 1) != 0) {
         candidates[0] = 0;
         candidateCount++;
@@ -1586,7 +1586,7 @@ s32 btlAICommandCollectCommandsOfType(u8 *action, u8 *target, s16 element, s32 c
         entry = commands + commandIndex;
         if (*entry == 0 || *entry >= 0x1B8)
             goto next;
-        queried = datCalcSkillElement(MEMBER(u8 *, unit, BtlUnit, datUnit), *entry);
+        queried = datCalcSkillElement((struct DatUnit *)(MEMBER(u8 *, unit, BtlUnit, datUnit)), *entry);
         if (queried != element)
             goto next;
         command = *entry;
@@ -5202,7 +5202,7 @@ s32 btlAICommandScriptAverageOppLevel(void) {
 s32 btlAICommandScriptGetCommandRow(void) {
     u8 *action = scrGetAiState();
     short commandId = (short)scrGetParamInt(0);
-    scrSetReturnInt((s16)datCalcSkillElement((u8 *)(((BtlAction *)action))->unit->datUnit, (u16)commandId));
+    scrSetReturnInt((s16)datCalcSkillElement((struct DatUnit *)((u8 *)(((BtlAction *)action))->unit->datUnit), (u16)commandId));
     return -1;
 }
 

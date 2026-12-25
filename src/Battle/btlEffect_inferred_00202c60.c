@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "rw_game_device_internal.h"
 #include "btl_skill_target_internal.h"
 #include "list_item_internal.h"
@@ -3895,7 +3896,6 @@ void btlPanelDrawSkyFrame(s32 unused, u8 *panel)
 #pragma opt_propagation on
 extern u32 btlEffectCollectGenusMask(u8 *selection);
 extern u16 datGetSkillPropertyByte(s32 skillId);
-extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
 extern s32 datCalcElementBit(s16 element);
 extern s8 datCalcGetBuffStatus(u8 *unit, s32 buffIndex);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
@@ -3981,7 +3981,7 @@ loop_body:
         rowState = 3;
     } else {
         rowState = 0;
-        element = (s16)datCalcSkillElement((u8 *)((BtlUnit *)unit)->datUnit, skillId);
+        element = (s16)datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), skillId);
         elementMask = datCalcElementBit((s64)(s16)element);
         if (!(elementMask & 0xE0001)) {
             if (elementMask & 2) {

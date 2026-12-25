@@ -1,3 +1,5 @@
+#include "dat_calc_max_hp_internal.h"
+#include "h_maestro_internal.h"
 #include "sdk_ot_append_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
@@ -49,7 +51,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void chkmemAllocSiteTag(const void *, s32);
 
 extern u8 D_00796340[];
-extern s32 hMaestroDecodeIsReady(s32);
 extern u8 *iGpffffb3c4; /* enemy table: 0x3C-byte records */
 extern s32 sdkSpriteRequestLoad(void *);
 extern u8 D_00626C30[];
@@ -70,7 +71,6 @@ extern void btlPortraitDraw(s32 *, u8 *, f32, f32, s32);
 extern void btlPortraitDrawPulse(s32 *, u8 *, f32, f32, s32);
 extern void btlPortraitDrawFlash(s32 *, u8 *, f32, f32, s32);
 extern f32 fGpffff84a0;
-extern s32 datCalcMaxHp(s32);
 extern void btlDamageDrawPanel(u8 *, u8 *);
 extern void btlTransitionDrawFrame(u8 *, u8 *);
 typedef struct BtlUnit BtlUnit;
@@ -1126,7 +1126,7 @@ s32 btlEncounterUpdateTask(u8 *sdkTaskBytes)
     case 0:
         break;
     case 1:
-        if (hMaestroDecodeIsReady(((BtlEncounterWork *)work)->sprite) != 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((BtlEncounterWork *)work)->sprite)) != 0) {
             ((BtlEncounterWork *)work)->state = 2;
         }
         break;
@@ -1624,7 +1624,6 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     extern void btlUiSetRenderMode(s32 mode);
     extern void btlUiSetFactorXY(u8 *work, f32 x, f32 y);
     extern u16 datCalcGetSp(s32 unit);
-    extern u16 datCalcMaxHp(DatUnit *unit);
     extern u16 datCalcMaxSp(DatUnit *unit);
     extern void *memset(void *dst, s32 value, u32 size);
     extern f32 fGpffff815c;

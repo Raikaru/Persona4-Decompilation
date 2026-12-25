@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -62,7 +63,7 @@ extern u8 D_0063C5F0[];
 extern u8 D_0063C610[];
 extern s32 (**D_00882204[])(s32, s32, s32, u8 *, u8 *);
 void evtTintTaskKill(void);
-void K_View_SetFov(void *camera, f32 fov);
+
 void mtMiscDestroyIconResources(void);
 static void evtNodeUnlink(int nodeAddress, int ownerAddress);
 void evtCreateTintTask(s32 parentTask, s32 *parameters, s32 duration);
@@ -2742,7 +2743,7 @@ u8 *evtCreateEventState(void) {
     if (work->waitFlags & 0x80000000) {
         ((EvtEventWork *)event)->initialized = 1;
     }
-    K_View_SetFov(kwlnGetCamera(), 35.0f);
+    K_View_SetFov((struct RwCamera *)kwlnGetCamera(), 35.0f);
     FldState_SetEventViewMode(1);
     evtSetKindExclusiveRes(event, 0);
     return event;

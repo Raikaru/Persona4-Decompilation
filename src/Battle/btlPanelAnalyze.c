@@ -1,3 +1,4 @@
+#include "dat_calc_max_hp_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit btlPanelAnalyze.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -547,7 +548,6 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
     void btlUiSetScale(u8 *, f32, f32);
     f32 btlUiSpriteWidth(u8 *, s32, s32);
     s32 datCalcGetLevel(void *);
-    u16 datCalcMaxHp(void *);
     u16 datCalcMaxSp(void *);
     u8 *datCalcGetIdRecord(s32);
     s32 btlTargetTestUnitFlag(s32, s32);
@@ -637,7 +637,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
             frFontExDrawTextWithCharWidth(112.0f + nameX, 136.0f, 0.0f, 0x89FF1FFF, 0, 1, iGpffffb444 + (u32)enemyIndex * 0x15, 0, -1);
             if ((((BtlAnalyzePanel *)panel)->flags & 8) == 0) {
                 nameX = operandOrderAddFloat(15.0f, nameX);
-                hp = datCalcMaxHp(*(u8 * *)&((BtlUnit *)unit)->datUnit) & 0xFFFF;
+                hp = datCalcMaxHp((struct DatUnit *)(*(u8 * *)&((BtlUnit *)unit)->datUnit)) & 0xFFFF;
                 if (hp > 999U) {
                     hp = 999;
                 }

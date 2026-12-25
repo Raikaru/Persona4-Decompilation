@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 
 #include "rw_types_internal.h"
 #include "member_access.h"
@@ -61,7 +62,7 @@ void btlLogoDrawTitle(u8 *work, u32 alpha)
     extern s32 RpSkyRenderStateSet(s32, s32);
     extern void shdEnableBlendFlag(void);
     extern void shdDisableBlendFlag(void);
-    extern void PrimDrawPoints(u8 *, u8 *, f32, s32, s32, s32);
+
     extern f32 fGpffff8384;
     extern f32 fGpffff8388;
     f32 redSlide;

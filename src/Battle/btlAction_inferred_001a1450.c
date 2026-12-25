@@ -1,3 +1,5 @@
+#include "dat_calc_skill_element_internal.h"
+#include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "sdk_snd_internal.h"
@@ -55,20 +57,8 @@ typedef struct BtlCutinRequestStack16 {
 typedef char BtlCutinRequestStack16SizeCheck[
     sizeof(BtlCutinRequestStack16) == 0x10 ? 1 : -1];
 
-/* Signed scheduling header of the BtlPacket object; delay is read as s16. dependencyKind 4 waits
- * for the packet whose uid is dependencyUid. */
-typedef struct BtlPacketTiming {
-    s8 dependencyKind;  /* 0x00: 4 waits for dependencyUid */
-    u8 pad01[7];
-    s64 dependencyUid;  /* 0x08 */
-    u8 pad10[0x37];
-    u8 flags;           /* 0x47 */
-    s16 delay;          /* 0x48 */
-    s16 duration;       /* 0x4A */
-    u8 pad4C[0xC];
-    s64 uid;            /* 0x58 */
-    s64 actionUid;      /* 0x60 */
-} BtlPacketTiming;
+/* Use the allocated BtlPacket owner throughout; retain signed scheduling reads and stores
+ * by explicitly viewing the underlying byte, halfword and UID fields where required. */
 typedef struct BtlPacket BtlPacket;
 extern BtlPacket *btlFormationCreateNamedPacket(u32 resource, const char *path, u16 mode);
 u32 datCalcRandomBelow(u32 limit);
@@ -195,7 +185,6 @@ s64 *btlActionGetQueueFront(void);
 s32 btlEffectFindUnitMatchingCallback(u8 *context, s32 value, s32 mode, s32 flags, s32 options,
                   s32 (*predicate)(u8 *context, s64 value));
 s32 btlTargetGetStatusEffectMsgCode(u8 *action, u8 *target);
-s32 datCalcSkillElement(u8 *unit, u16 skillId);
 u8 *btlSoundStopTaskStart(void);
 u32 btlCountUnitRecordsById(u32 id);
 extern void btlMessageStartLong(u8 *task, u8 *action);
@@ -1262,14 +1251,14 @@ void btlActionBadUpdate(BtlAction *actionState)
             }
             if (allowRecovery != 0) {
                 cameraPacket = (u8 *)btlCameraCreateSetStatePacket(actionState, 0x31);
-                ((BtlPacketTiming *)cameraPacket)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)cameraPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(cameraPacket, 0);
                 if (((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) {
                     u8 *packet;
                     btlUnitGetAnchorPose((u8 *)(actionRecord->unit), NULL, NULL, rotation);
                     packet = (u8 *)btlUnitCreateRotatePacket(((BtlAction *)action)->unit,
                                                             (const RwV3d *)rotation, 2);
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 0);
                 }
                 {
@@ -1286,51 +1275,51 @@ void btlActionBadUpdate(BtlAction *actionState)
                 }
                 animationPacket = (u8 *)btlUnitCreateAnimPacket(actionRecord->unit,
                                                                11, 0, animationSpeed, 0);
-                animationPacket[0] = 4;
-                ((BtlPacketTiming *)animationPacket)->dependencyUid = ((BtlPacketTiming *)cameraPacket)->uid;
-                ((BtlPacketTiming *)animationPacket)->delay = animationDelay;
-                ((BtlPacketTiming *)animationPacket)->actionUid = *(s64 *)action;
+                ((BtlPacket *)animationPacket)->dependencyKind = 4;
+                (*(s64 *)&((BtlPacket *)animationPacket)->dependencyUID) = (*(s64 *)&((BtlPacket *)cameraPacket)->uid);
+                (*(s16 *)&((BtlPacket *)animationPacket)->delay) = animationDelay;
+                (*(s64 *)&((BtlPacket *)animationPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(animationPacket, 0);
                 {
                     u8 *packet = (u8 *)btlVoiceCreatePacket(actionState, 3, 0, 0, 0);
-                    packet[0] = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
+                    ((BtlPacket *)packet)->dependencyKind = 4;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
                     btlPacketEnqueue(packet, 1);
                 }
                 btlTargetClearResultBuffer((u8 *)&result);
                 result.removedStatus = 0x100001;
                 {
                     u8 *packet = (u8 *)btlTargetCreateDataPacket((s32)action, (s32)action, &result, 1, 1);
-                    packet[0] = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    ((BtlPacket *)packet)->dependencyKind = 4;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 1);
                 }
                 {
                     u8 *packet = (u8 *)btlUnitCreateMotionSettlePacket(actionRecord->unit);
-                    packet[0] = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-                    ((BtlPacketTiming *)packet)->duration = animationDuration;
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    ((BtlPacket *)packet)->dependencyKind = 4;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+                    (*(s16 *)&((BtlPacket *)packet)->duration) = animationDuration;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 0);
                 }
                 {
                     u8 *packet = (u8 *)btlTargetCreateTargetPacket((u32)action, 0x11, 0, 0, 0);
-                    packet[0] = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)animationPacket)->uid;
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    ((BtlPacket *)packet)->dependencyKind = 4;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)animationPacket)->uid);
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 1);
                 }
                 ((BtlAction *)action)->unk_41c = 1;
             } else {
                 {
                     u8 *packet = (u8 *)btlCameraCreateSetStatePacket(actionState, 10);
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 0);
                 }
                 {
                     u8 *packet = (u8 *)btlTargetCreateTargetPacket((u32)action, 0x12, 0, 0, 0);
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 1);
                 }
                 {
@@ -1343,7 +1332,7 @@ void btlActionBadUpdate(BtlAction *actionState)
                         message = 0x69;
                     }
                     packet = (u8 *)btlPacketCreateEffectCounter((s32)unit, message);
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 3);
                 }
                 ((BtlAction *)action)->unk_41c = 0;
@@ -1359,20 +1348,20 @@ void btlActionBadUpdate(BtlAction *actionState)
             s32 message;
             {
                 u8 *packet = (u8 *)btlCameraCreateSetStatePacket(actionState, 10);
-                ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(packet, 0);
             }
             btlTargetClearResultBuffer((u8 *)&result);
             result.removedStatus = resultFlags;
             {
                 u8 *packet = (u8 *)btlTargetCreateDataPacket((s32)action, (s32)action, &result, 1, 1);
-                ((BtlPacketTiming *)packet)->delay = 0x12;
+                (*(s16 *)&((BtlPacket *)packet)->delay) = 0x12;
                 btlPacketEnqueue(packet, 1);
             }
             message = btlSoundPickStatusTalkVoiceB(action);
             if (message > 0) {
                 u8 *packet = (u8 *)btlPacketCreateEffectCounter((s32)((BtlAction *)action)->unit, message);
-                ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(packet, 3);
             }
             return;
@@ -1386,19 +1375,19 @@ void btlActionBadUpdate(BtlAction *actionState)
                 if (message > 0) {
                     {
                         u8 *packet = (u8 *)btlCameraCreateSetStatePacket(actionState, 10);
-                        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                         btlPacketEnqueue(packet, 0);
                     }
                     {
                         u8 *packet = (u8 *)btlPacketCreateEffectCounter((s32)((BtlAction *)action)->unit, message);
-                        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                         btlPacketEnqueue(packet, 3);
                     }
                 }
                 {
                     u8 *packet = (u8 *)btlTargetCreateTargetPacket((u32)action, 0x1E, 0, 0, 0);
-                    ((BtlPacketTiming *)packet)->delay = 0x18;
-                    ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+                    (*(s16 *)&((BtlPacket *)packet)->delay) = 0x18;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
                     btlPacketEnqueue(packet, 1);
                 }
                 btlActionSetState(actionState, 15);
@@ -1489,7 +1478,7 @@ void btlActionCooperateInit(register BtlAction *actionState)
             u8 *packet;
             packet = (u8 *)btlVoiceCreatePacket((BtlAction *)action, beforeVoice,
                              ((BtlUnit *)((u8*)((BtlAction *)target)->unit))->charId, 0, 0);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 1);
         }
     }
@@ -1497,40 +1486,40 @@ void btlActionCooperateInit(register BtlAction *actionState)
         {
             u8 *packet;
             packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 25);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
         }
         movementPacket = (u8 *)btlUnitCreateMoveToUnitPacket(((BtlAction *)action)->unit,
                         ((BtlAction *)target)->unit, distance, fGpffff811c, 10);
-        ((BtlPacketTiming *)movementPacket)->actionUid = *(s64 *)action;
+        (*(s64 *)&((BtlPacket *)movementPacket)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(movementPacket, 0);
     } else {
         movementPacket = btlPacketCreateImmediate();
-        ((BtlPacketTiming *)movementPacket)->actionUid = *(s64 *)action;
+        (*(s64 *)&((BtlPacket *)movementPacket)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(movementPacket, 0);
     }
     {
         u8 *packet;
         packet = btlPacketCreateSpriteTable(MEMBER(u32, action, BtlAction, unit), displayMode);
-        packet[0] = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, movementPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        ((BtlPacket *)packet)->dependencyKind = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, movementPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 3);
     }
     {
         u8 *packet;
         packet = (u8 *)btlFormationCreateWaitPacket(MEMBER(u32, action, BtlAction, unit), MEMBER(u32, target, BtlAction, unit), formationMode);
-        packet[0] = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, movementPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        ((BtlPacket *)packet)->dependencyKind = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, movementPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 0);
     }
     {
         u8 *packet;
         packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 42);
-        packet[0] = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, movementPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        ((BtlPacket *)packet)->dependencyKind = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, movementPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 0);
     }
     if ((u16)afterVoice != 0) {
@@ -1538,9 +1527,9 @@ void btlActionCooperateInit(register BtlAction *actionState)
             u8 *packet;
             packet = (u8 *)btlVoiceCreatePacket((BtlAction *)action, afterVoice,
                              ((BtlUnit *)((u8*)((BtlAction *)target)->unit))->charId, 0, 0);
-            packet[0] = 4;
-            ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)movementPacket)->uid;
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            ((BtlPacket *)packet)->dependencyKind = 4;
+            (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)movementPacket)->uid);
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 1);
         }
     }
@@ -1548,19 +1537,19 @@ void btlActionCooperateInit(register BtlAction *actionState)
         u8 *packet;
         packet = (u8 *)btlUnitCreateAnimPacket(MEMBER(BtlUnit *, action, BtlAction, unit),
                                              (s16)sourceAnimation, 0, 1.0f, 0);
-        packet[0] = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, movementPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
-        ((BtlPacketTiming *)packet)->duration = btlUnitMotionModelFrames(MEMBER(u8 *, action, BtlAction, unit), sourceAnimation, 1.0f);
+        ((BtlPacket *)packet)->dependencyKind = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, movementPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
+        (*(s16 *)&((BtlPacket *)packet)->duration) = btlUnitMotionModelFrames(MEMBER(u8 *, action, BtlAction, unit), sourceAnimation, 1.0f);
         btlPacketEnqueue(packet, 0);
     }
     animationPacket = (u8 *)btlUnitCreateAnimPacket(((BtlAction *)target)->unit,
                                                   (s16)targetAnimation, 0, 1.0f, 0);
-    animationPacket[0] = 4;
-    ((BtlPacketTiming *)animationPacket)->dependencyUid = MEMBER(s64, movementPacket, BtlPacketTiming, uid);
-    ((BtlPacketTiming *)animationPacket)->actionUid = *(s64 *)action;
+    ((BtlPacket *)animationPacket)->dependencyKind = 4;
+    (*(s64 *)&((BtlPacket *)animationPacket)->dependencyUID) = MEMBER(s64, movementPacket, BtlPacket, uid);
+    (*(s64 *)&((BtlPacket *)animationPacket)->actionUID) = *(s64 *)action;
     delayedFrame = (s16)targetFrame;
-    ((BtlPacketTiming *)animationPacket)->delay = targetFrame;
+    (*(s16 *)&((BtlPacket *)animationPacket)->delay) = targetFrame;
     btlPacketEnqueue(animationPacket, 0);
     if (selectedEffect.slot != -1) {
         {
@@ -1569,10 +1558,10 @@ void btlActionCooperateInit(register BtlAction *actionState)
             resourceBase = (const BtlBattleState *)iGpffffb3ac;
             packet = (u8 *)btlFormationCreatePacket(((u32)(resourceBase)->formations[(selectedEffect.slot)]),
                                         (u32)((BtlAction *)action)->unit, MEMBER(u32, target, BtlAction, unit), 1, 0);
-            packet[0] = 4;
-            ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)movementPacket)->uid;
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
-            ((BtlPacketTiming *)packet)->delay = delayedFrame;
+            ((BtlPacket *)packet)->dependencyKind = 4;
+            (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)movementPacket)->uid);
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
+            (*(s16 *)&((BtlPacket *)packet)->delay) = delayedFrame;
             btlPacketEnqueue(packet, 2);
         }
     }
@@ -1581,10 +1570,10 @@ void btlActionCooperateInit(register BtlAction *actionState)
     {
         u8 *packet;
         packet = (u8 *)btlTargetCreateDataPacket((s32)target, (s32)target, &result, 1, 1);
-        packet[0] = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)animationPacket)->uid;
-        ((BtlPacketTiming *)packet)->delay = delayedFrame;
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        ((BtlPacket *)packet)->dependencyKind = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)animationPacket)->uid);
+        (*(s16 *)&((BtlPacket *)packet)->delay) = delayedFrame;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 1);
     }
 }
@@ -1640,7 +1629,7 @@ loop_test:
         status = btlEffectFindUnitMatchingCallback(
             (u8 *)action,
             datCalcSkillElement(
-                (u8 *)((BtlUnit *)((u8 *)((BtlAction *)action)->unit))->datUnit,
+                (struct DatUnit *)((u8 *)((BtlUnit *)((u8 *)((BtlAction *)action)->unit))->datUnit),
                 btlTargetGetStatusEffectMsgCode((u8 *)action, ((BtlAction *)action)->parameters.supportTarget) & 0xFFFF) & 0xFFFF,
             2, 0x80000, 2, btlAICommandNomalStatusCheck);
     }
@@ -1704,7 +1693,7 @@ void btlActionPursuitMesUpdate(u8 *action)
             btlPacketEnqueue(
                 btlEffectCreateFormationPacket((s32)((BtlBattleState *)D_0076449C)->formations[35],
                               (s32)((BtlAction *)action)->unit, 0,
-                              ((BtlPacketTiming *)waitPacket)->uid, 0xC000),
+                              (*(s64 *)&((BtlPacket *)waitPacket)->uid), 0xC000),
                 2);
             if (btlTargetCanControlDamagePhase() == 1) {
                 ((BtlBattleState *)D_0076449C)->flags |= 0x2000;
@@ -1717,9 +1706,9 @@ void btlActionPursuitMesUpdate(u8 *action)
             if (btlMessageGetResultAlt(((BtlBattleState *)D_0076449C)->uiTask) != 0) {
                 btlPacketEnqueue((u8 *)btlVoiceCreatePacket((BtlAction *)action, 8, 0, 0, 0), 1);
                 effectPacket = btlCutinCreateStartPacket();
-                ((BtlPacketTiming *)effectPacket)->dependencyKind = 0xA;
+                (*(s8 *)&((BtlPacket *)effectPacket)->dependencyKind) = 0xA;
                 ((BtlPacketCondition *)effectPacket)->value.id = 0xC00;
-                ((BtlPacketTiming *)effectPacket)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)effectPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(effectPacket, 1);
                 btlPacketEnqueue(btlFormationCreateDefaultPacket(), 1);
             }
@@ -1792,7 +1781,7 @@ void btlActionPursuitUpdate(u8 *action)
     referenceAction = ((BtlAction *)action)->parameters.supportTarget;
     skill = btlTargetGetStatusEffectMsgCode(action, referenceAction);
     targetMode = btlSkillClassifyTargets(action, action + 0x98, skill, 0);
-    rawElement = datCalcSkillElement((u8*)((BtlUnit *)((BtlAction *)action)->unit)->datUnit, skill);
+    rawElement = datCalcSkillElement((struct DatUnit *)((u8*)((BtlUnit *)((BtlAction *)action)->unit)->datUnit), skill);
     hasReferenceAction = 0;
     otherCount = 0;
     preferredCount = 0;
@@ -1897,8 +1886,8 @@ void btlActionPursuitUpdate(u8 *action)
     ((BtlPacket *)workspace)->actionUID = *(u64 *)action;
     btlPacketEnqueue(workspace, 1);
     task = btlFormationCreateDefaultPacket();
-    task[0] = 4;
-    ((BtlPacketTiming *)task)->dependencyUid = ((BtlPacket *)workspace)->uid;
+    ((BtlPacket *)task)->dependencyKind = 4;
+    (*(s64 *)&((BtlPacket *)task)->dependencyUID) = ((BtlPacket *)workspace)->uid;
     btlPacketEnqueue(task, 1);
     btlActionSetState((BtlAction *)action, 0xF);
 }
@@ -2048,7 +2037,7 @@ void btlActionMoveTargetInit(u8 *actionBytes)
     extern void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion,
                             f32 *outPosition, f32 *outRotation, s32 slot);
     extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
-    extern f32 RwV3dLength(const RwV3d *vector);
+
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *vector);
     extern s32 datCalcEnemyHasExtendedFlag(u8 *unit);
     extern s32 btlActionAnyTargetHitRowFlagged(u8 *action);
@@ -2710,12 +2699,12 @@ void btlActionAttackUpdate(s64 *actionWords) {
     btlActionGetEffectIndices((BtlAction *)actionBytes, (actionBytesRecord->unk_6e), (u8 *)effectIndices);
     if ((actionBytesRecord->unk_6a) == 1) {
         rotatePacket = (u8 *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)actionBytesRecord->unit, (BtlUnit *)((BtlAction *)((BtlAction *)actionBytes)->targets[0])->unit, 0));
-        (((BtlPacketTiming *)rotatePacket)->actionUid) = actionUid;
+        ((*(s64 *)&((BtlPacket *)rotatePacket)->actionUID)) = actionUid;
         btlPacketEnqueue(rotatePacket, 0);
     } else {
         btlUnitGetGroupBounds(btlTargetGetUnitIndex((BtlTarget *)(actionBytes + 0x38)) & 0xFFFF, 1, &targetPosition, 0, 0, 1);
         rotateToPointPacket = (u8 *)(btlUnitCreateRotatePacket((((BtlAction *)actionBytes)->unit), &targetPosition, 0));
-        (((BtlPacketTiming *)rotateToPointPacket)->actionUid) = actionUid;
+        ((*(s64 *)&((BtlPacket *)rotateToPointPacket)->actionUID)) = actionUid;
         btlPacketEnqueue(rotateToPointPacket, 0);
     }
     unitIndex = 0;
@@ -2798,10 +2787,10 @@ void btlActionAttackUpdate(s64 *actionWords) {
     }
     leadPacket = (u8 *)(btlUnitCreateAnimPacket((BtlUnit *)battleUnit, (s16)actionKind, 0, timeScale, actionVariant & 0xFFFF));
     leadPacketSaved = (u8 *)(leadPacket);
-    (((BtlPacketTiming *)leadPacket)->delay) = (s16) earlyDelta;
-    (((BtlPacketTiming *)leadPacket)->actionUid) = actionUid;
+    ((*(s16 *)&((BtlPacket *)leadPacket)->delay)) = (s16) earlyDelta;
+    ((*(s64 *)&((BtlPacket *)leadPacket)->actionUID)) = actionUid;
     btlPacketEnqueue(leadPacket, 0);
-    animUid = ((BtlPacketTiming *)leadPacket)->uid;
+    animUid = (*(s64 *)&((BtlPacket *)leadPacket)->uid);
     if (hasCounterUnit == 0) {
         if ((((BtlAction *)actionBytes)->unk_6a) == 1) {
             if (((battleUnit)[0xA2]) == 0) {
@@ -2828,9 +2817,9 @@ void btlActionAttackUpdate(s64 *actionWords) {
         } else {
             cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x2C));
         }
-        (((BtlPacketTiming *)cameraPacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)cameraPacket)->dependencyUid) = animUid;
-        (((BtlPacketTiming *)cameraPacket)->actionUid) = actionUid;
+        ((*(s8 *)&((BtlPacket *)cameraPacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)cameraPacket)->dependencyUID)) = animUid;
+        ((*(s64 *)&((BtlPacket *)cameraPacket)->actionUID)) = actionUid;
         btlPacketEnqueue(cameraPacket, 0);
     }
     if (unitFlag10E != 0) {
@@ -2842,49 +2831,49 @@ void btlActionAttackUpdate(s64 *actionWords) {
         animDuration = (s32) (btlUnitMotionFollowFrames(battleUnit, actionKind, timeScale));
         if (((battleUnit)[0xA2]) == 0) {
             cameraEventPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xE));
-            (((BtlPacketTiming *)cameraEventPacket)->dependencyKind) = 4;
-            (((BtlPacketTiming *)cameraEventPacket)->dependencyUid) = (s64) (((BtlPacketTiming *)leadPacketSaved)->uid);
-            (((BtlPacketTiming *)cameraEventPacket)->delay) = startDelay;
-            (((BtlPacketTiming *)cameraEventPacket)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)cameraEventPacket)->dependencyKind)) = 4;
+            ((*(s64 *)&((BtlPacket *)cameraEventPacket)->dependencyUID)) = (s64) ((*(s64 *)&((BtlPacket *)leadPacketSaved)->uid));
+            ((*(s16 *)&((BtlPacket *)cameraEventPacket)->delay)) = startDelay;
+            ((*(s64 *)&((BtlPacket *)cameraEventPacket)->actionUID)) = actionUid;
             btlPacketEnqueue(cameraEventPacket, 0);
         }
         cuePacket = (u8 *)(btlSoundCreateChannelCuePacket(0xC, 2, 9));
-        (((BtlPacketTiming *)cuePacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)cuePacket)->dependencyUid) = animUid;
+        ((*(s8 *)&((BtlPacket *)cuePacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)cuePacket)->dependencyUID)) = animUid;
         if (animDuration > 8) {
             animDelay = animDuration - 8;
         } else {
             animDelay = 0;
         }
-        (((BtlPacketTiming *)cuePacket)->delay) = animDelay;
-        (((BtlPacketTiming *)cuePacket)->actionUid) = actionUid;
+        ((*(s16 *)&((BtlPacket *)cuePacket)->delay)) = animDelay;
+        ((*(s64 *)&((BtlPacket *)cuePacket)->actionUID)) = actionUid;
         btlPacketEnqueue(cuePacket, 1);
         effectPacket = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[31]), battleUnit, battleUnit, 1, 0));
-        (((BtlPacketTiming *)effectPacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)effectPacket)->dependencyUid) = animUid;
-        (((BtlPacketTiming *)effectPacket)->delay) = (s16) animDuration;
-        (((BtlPacketTiming *)effectPacket)->actionUid) = actionUid;
+        ((*(s8 *)&((BtlPacket *)effectPacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)effectPacket)->dependencyUID)) = animUid;
+        ((*(s16 *)&((BtlPacket *)effectPacket)->delay)) = (s16) animDuration;
+        ((*(s64 *)&((BtlPacket *)effectPacket)->actionUID)) = actionUid;
         btlPacketEnqueue(effectPacket, 2);
         effectPacketB = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[28]), battleUnit, battleUnit, 1, 0));
-        (((BtlPacketTiming *)effectPacketB)->dependencyKind) = 5;
-        (((BtlPacketTiming *)effectPacketB)->dependencyUid) = animUid;
-        (((BtlPacketTiming *)effectPacketB)->delay) = startDelay;
-        (((BtlPacketTiming *)effectPacketB)->actionUid) = actionUid;
+        ((*(s8 *)&((BtlPacket *)effectPacketB)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)effectPacketB)->dependencyUID)) = animUid;
+        ((*(s16 *)&((BtlPacket *)effectPacketB)->delay)) = startDelay;
+        ((*(s64 *)&((BtlPacket *)effectPacketB)->actionUID)) = actionUid;
         btlPacketEnqueue(effectPacketB, 2);
         btlTargetClearResultBuffer((u8 *)&result);
         result.addedStatus = 0x100000;
         resultPacket = (u8 *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
-        (((BtlPacketTiming *)resultPacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)resultPacket)->dependencyUid) = animUid;
+        ((*(s8 *)&((BtlPacket *)resultPacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)resultPacket)->dependencyUID)) = animUid;
         scaledBase = (s16)baseDurationSaved;
-        (((BtlPacketTiming *)resultPacket)->delay) = (s16) (scaledBase - (scaledBase >> 2));
-        (((BtlPacketTiming *)resultPacket)->actionUid) = actionUid;
+        ((*(s16 *)&((BtlPacket *)resultPacket)->delay)) = (s16) (scaledBase - (scaledBase >> 2));
+        ((*(s64 *)&((BtlPacket *)resultPacket)->actionUID)) = actionUid;
         btlPacketEnqueue(resultPacket, 1);
         if ((actionFlagSaved == 0) && ((((BtlUnit *)((u8 *)(((u8*)((BtlAction *)actionBytes)->unit))))->genus) == 0)) {
             reactionPacket = (u8 *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x19, 0, 0, 0));
-            (((BtlPacketTiming *)reactionPacket)->dependencyKind) = 4;
-            (((BtlPacketTiming *)reactionPacket)->dependencyUid) = (s64) (((BtlPacketTiming *)resultPacket)->uid);
-            (((BtlPacketTiming *)reactionPacket)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)reactionPacket)->dependencyKind)) = 4;
+            ((*(s64 *)&((BtlPacket *)reactionPacket)->dependencyUID)) = (s64) ((*(s64 *)&((BtlPacket *)resultPacket)->uid));
+            ((*(s64 *)&((BtlPacket *)reactionPacket)->actionUID)) = actionUid;
             btlPacketEnqueue(reactionPacket, 1);
         }
     }
@@ -2909,11 +2898,11 @@ void btlActionAttackUpdate(s64 *actionWords) {
         }
         if (hasCounterUnit == 0) {
             rotatePacketTarget = (u8 *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)targetView->unit, (BtlUnit *)battleUnit, 2));
-            (((BtlPacketTiming *)rotatePacketTarget)->dependencyKind) = 5;
-            (((BtlPacketTiming *)rotatePacketTarget)->dependencyUid) = animUid;
-            (((BtlPacketTiming *)rotatePacketTarget)->delay) = hitTimingBase;
-            (((BtlPacketTiming *)rotatePacketTarget)->flags) = (u8) ((((BtlPacketTiming *)rotatePacketTarget)->flags) & 0xDF);
-            (((BtlPacketTiming *)rotatePacketTarget)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)rotatePacketTarget)->dependencyKind)) = 5;
+            ((*(s64 *)&((BtlPacket *)rotatePacketTarget)->dependencyUID)) = animUid;
+            ((*(s16 *)&((BtlPacket *)rotatePacketTarget)->delay)) = hitTimingBase;
+            (((BtlPacket *)rotatePacketTarget)->flags) = (u8) ((((BtlPacket *)rotatePacketTarget)->flags) & 0xDF);
+            ((*(s64 *)&((BtlPacket *)rotatePacketTarget)->actionUID)) = actionUid;
             btlPacketEnqueue(rotatePacketTarget, 1);
             if ((((BtlAction *)targetView)->targetBlock.specialHitFlag) != 0) {
                 selectedTarget = (BtlAttackTarget *)actionBytes;
@@ -2924,29 +2913,29 @@ void btlActionAttackUpdate(s64 *actionWords) {
         } else {
             focusTarget = (BtlAttackTarget *)((((BtlAction *)actionBytes)->parameters.followUp));
             actionPacket = (u8 *)(btlVoiceCreatePacket((BtlAction *)focusTarget, 0xD, 0U, 0, 0));
-            (((BtlPacketTiming *)actionPacket)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)actionPacket)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)actionPacket)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)actionPacket)->actionUID)) = actionUid;
             btlPacketEnqueue(actionPacket, 1);
             rotatePacketFocus = (u8 *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)targetView->unit, (BtlUnit *)battleUnit, 2));
-            (((BtlPacketTiming *)rotatePacketFocus)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)rotatePacketFocus)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)rotatePacketFocus)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)rotatePacketFocus)->actionUID)) = actionUid;
             btlPacketEnqueue(rotatePacketFocus, 0);
             cameraPacketFocus = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x11));
-            (((BtlPacketTiming *)cameraPacketFocus)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)cameraPacketFocus)->actionUid) = actionUid;
-            (((BtlPacketTiming *)cameraPacketFocus)->duration) = (s16) timingValueShifted;
+            ((*(s16 *)&((BtlPacket *)cameraPacketFocus)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)cameraPacketFocus)->actionUID)) = actionUid;
+            ((*(s16 *)&((BtlPacket *)cameraPacketFocus)->duration)) = (s16) timingValueShifted;
             btlPacketEnqueue(cameraPacketFocus, 0);
             movePacket = (u8 *)(btlFormationCreateWaitPacket((u32)focusTarget->unit, (u32)targetView->unit, 2));
-            (((BtlPacketTiming *)movePacket)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)movePacket)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)movePacket)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)movePacket)->actionUID)) = actionUid;
             btlPacketEnqueue(movePacket, 0);
             animPacketFocus = (u8 *)(btlUnitCreateAnimPacket((BtlUnit *)focusTarget->unit, 0x1A, 0, 1.0f, 0));
-            (((BtlPacketTiming *)animPacketFocus)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)animPacketFocus)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)animPacketFocus)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)animPacketFocus)->actionUID)) = actionUid;
             btlPacketEnqueue(animPacketFocus, 0);
             animPacketTarget = (u8 *)(btlUnitCreateAnimPacket((BtlUnit *)targetView->unit, 0x1A, 0, 1.0f, 2));
-            (((BtlPacketTiming *)animPacketTarget)->delay) = (s16) lateDelta;
-            (((BtlPacketTiming *)animPacketTarget)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)animPacketTarget)->delay)) = (s16) lateDelta;
+            ((*(s64 *)&((BtlPacket *)animPacketTarget)->actionUID)) = actionUid;
             btlPacketEnqueue(animPacketTarget, 0);
             setEffectFlags = 1;
         }
@@ -2966,9 +2955,9 @@ void btlActionAttackUpdate(s64 *actionWords) {
                 shortRangeDistance = 400.0f;
             }
             nearMovePacket = (u8 *)(btlFormationCreateMovePacket((u32)battleUnit, *(u32 *)&targetView->unit, shortRangeDistance, 3));
-            (((BtlPacketTiming *)nearMovePacket)->dependencyKind) = 5;
-            (((BtlPacketTiming *)nearMovePacket)->dependencyUid) = animUid;
-            (((BtlPacketTiming *)nearMovePacket)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)nearMovePacket)->dependencyKind)) = 5;
+            ((*(s64 *)&((BtlPacket *)nearMovePacket)->dependencyUID)) = animUid;
+            ((*(s64 *)&((BtlPacket *)nearMovePacket)->actionUID)) = actionUid;
             btlPacketEnqueue(nearMovePacket, 0);
             setEffectFlags = 1;
         }
@@ -2998,8 +2987,8 @@ void btlActionAttackUpdate(s64 *actionWords) {
                 }
                 hitAnimPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)focusTarget->unit, (s16)hitMotion, 0, 1.0f, 0));
                 hitAnimPacketSaved = hitAnimPacket;
-                (((BtlPacketTiming *)hitAnimPacket)->dependencyKind) = 5;
-                (((BtlPacketTiming *)hitAnimPacket)->dependencyUid) = animUid;
+                ((*(s8 *)&((BtlPacket *)hitAnimPacket)->dependencyKind)) = 5;
+                ((*(s64 *)&((BtlPacket *)hitAnimPacket)->dependencyUID)) = animUid;
                 switch (hitMotion) {
                 case 0x17:
                 case -3:
@@ -3008,54 +2997,54 @@ void btlActionAttackUpdate(s64 *actionWords) {
                     } else {
                         hitDelay = 0;
                     }
-                    (((BtlPacketTiming *)hitAnimPacketSaved)->delay) = hitDelay;
+                    ((*(s16 *)&((BtlPacket *)hitAnimPacketSaved)->delay)) = hitDelay;
                     break;
                 default:
-                    (((BtlPacketTiming *)hitAnimPacketSaved)->delay) = (s16) hitTiming;
+                    ((*(s16 *)&((BtlPacket *)hitAnimPacketSaved)->delay)) = (s16) hitTiming;
                     break;
                 }
                 if ((((BtlAction *)((u8 *)(u32)(targetView)))->targetBlock.specialHitFlag) != 0) {
-                    (((BtlPacketTiming *)hitAnimPacketSaved)->delay) = (s16) ((((BtlPacketTiming *)hitAnimPacketSaved)->delay) + 5);
+                    ((*(s16 *)&((BtlPacket *)hitAnimPacketSaved)->delay)) = (s16) (((*(s16 *)&((BtlPacket *)hitAnimPacketSaved)->delay)) + 5);
                     hitTimingBase += 5;
                 }
-                (((BtlPacketTiming *)hitAnimPacketSaved)->actionUid) = actionUid;
+                ((*(s64 *)&((BtlPacket *)hitAnimPacketSaved)->actionUID)) = actionUid;
                 btlPacketEnqueue((u8 *)hitAnimPacketSaved, 0);
-                hitPacketUid = ((BtlPacketTiming *)hitAnimPacketSaved)->uid;
+                hitPacketUid = (*(s64 *)&((BtlPacket *)hitAnimPacketSaved)->uid);
                 if ((targetView->effect & 4) && (unitFlag10E == 0)) {
                     cuePacketB = (u8 *)(btlSoundCreateChannelCuePacket(0xD, 1, 0xF));
-                    (((BtlPacketTiming *)cuePacketB)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)cuePacketB)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)cuePacketB)->delay) = (s16) hitTiming;
+                    ((*(s8 *)&((BtlPacket *)cuePacketB)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)cuePacketB)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)cuePacketB)->delay)) = (s16) hitTiming;
                     btlPacketEnqueue(cuePacketB, 1);
                 }
                 if ((((BtlAction *)targetView)->targetBlock.specialHitFlag) != 0) {
                     effectPacketC = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[9]), battleUnit, targetView->unit, 1, 0));
-                    (((BtlPacketTiming *)effectPacketC)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)effectPacketC)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)effectPacketC)->delay) = (s16) hitTiming;
+                    ((*(s8 *)&((BtlPacket *)effectPacketC)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)effectPacketC)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)effectPacketC)->delay)) = (s16) hitTiming;
                     btlPacketEnqueue(effectPacketC, 1);
                     cuePacketC = (u8 *)(btlSoundCreateChannelCuePacket(0xD, 2, 0xB));
-                    (((BtlPacketTiming *)cuePacketC)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)cuePacketC)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)cuePacketC)->delay) = (s16) hitTiming;
+                    ((*(s8 *)&((BtlPacket *)cuePacketC)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)cuePacketC)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)cuePacketC)->delay)) = (s16) hitTiming;
                     btlPacketEnqueue(cuePacketC, 1);
                 }
                 if (targetView->effect == 0x400) {
                     effectPacketD = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[10]), battleUnit, focusTarget->unit, 1, 0));
-                    (((BtlPacketTiming *)effectPacketD)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)effectPacketD)->dependencyUid) = hitPacketUid;
+                    ((*(s8 *)&((BtlPacket *)effectPacketD)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)effectPacketD)->dependencyUID)) = hitPacketUid;
                     btlPacketEnqueue(effectPacketD, 1);
                     cuePacketD = (u8 *)(btlSoundCreateChannelCuePacket(0xC, 2, 0xC));
-                    (((BtlPacketTiming *)cuePacketD)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)cuePacketD)->dependencyUid) = hitPacketUid;
+                    ((*(s8 *)&((BtlPacket *)cuePacketD)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)cuePacketD)->dependencyUID)) = hitPacketUid;
                     btlPacketEnqueue(cuePacketD, 1);
                 }
                 btlSoundGetPrimaryVoiceSlots(battleUnit, hitIndex, hasTargetFlags6, &hitCue, &hitVariant);
                 if ((hitCue >= 0) && (hitVariant >= 0)) {
                     cuePacketE = (u8 *)(btlSoundCreateChannelCuePacket(0xD, hitCue, hitVariant));
-                    (((BtlPacketTiming *)cuePacketE)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)cuePacketE)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)cuePacketE)->delay) = hitTimingBase;
+                    ((*(s8 *)&((BtlPacket *)cuePacketE)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)cuePacketE)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)cuePacketE)->delay)) = hitTimingBase;
                     btlPacketEnqueue(cuePacketE, 1);
                 }
                 if (isPrimaryHit != 0) {
@@ -3065,58 +3054,58 @@ void btlActionAttackUpdate(s64 *actionWords) {
                         } else {
                             effectPacketK = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[7]), battleUnit, focusTarget->unit, 1, 0));
                         }
-                        (((BtlPacketTiming *)effectPacketK)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)effectPacketK)->dependencyUid) = animUid;
-                        (((BtlPacketTiming *)effectPacketK)->delay) = hitTimingBase;
-                        (((BtlPacketTiming *)effectPacketK)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)effectPacketK)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)effectPacketK)->dependencyUID)) = animUid;
+                        ((*(s16 *)&((BtlPacket *)effectPacketK)->delay)) = hitTimingBase;
+                        ((*(s64 *)&((BtlPacket *)effectPacketK)->actionUID)) = actionUid;
                         btlPacketEnqueue(effectPacketK, 2);
                         if (hitIndex == lastHitIndex) {
                             cuePacketF = (u8 *)(btlSoundCreateChannelCuePacket(0xC, 0, 9));
-                            (((BtlPacketTiming *)cuePacketF)->dependencyKind) = 5;
-                            (((BtlPacketTiming *)cuePacketF)->dependencyUid) = animUid;
-                            (((BtlPacketTiming *)cuePacketF)->delay) = hitTimingBase;
+                            ((*(s8 *)&((BtlPacket *)cuePacketF)->dependencyKind)) = 5;
+                            ((*(s64 *)&((BtlPacket *)cuePacketF)->dependencyUID)) = animUid;
+                            ((*(s16 *)&((BtlPacket *)cuePacketF)->delay)) = hitTimingBase;
                             btlPacketEnqueue(cuePacketF, 1);
                         }
                     }
                     effectPacketE = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[effectIndices[0]]), battleUnit, focusTarget->unit, 1, 0));
-                    (((BtlPacketTiming *)effectPacketE)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)effectPacketE)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)effectPacketE)->delay) = hitTimingBase;
+                    ((*(s8 *)&((BtlPacket *)effectPacketE)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)effectPacketE)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)effectPacketE)->delay)) = hitTimingBase;
                     btlPacketEnqueue(effectPacketE, 2);
                     if (effectIndices[1] >= 0) {
                         effectPacketF = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[effectIndices[1]]), battleUnit, focusTarget->unit, 1, 0));
-                        (((BtlPacketTiming *)effectPacketF)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)effectPacketF)->dependencyUid) = animUid;
-                        (((BtlPacketTiming *)effectPacketF)->delay) = hitTimingBase;
+                        ((*(s8 *)&((BtlPacket *)effectPacketF)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)effectPacketF)->dependencyUID)) = animUid;
+                        ((*(s16 *)&((BtlPacket *)effectPacketF)->delay)) = hitTimingBase;
                         btlPacketEnqueue(effectPacketF, 2);
                     }
                     if (actionFlagSaved == 0) {
                         btlSoundGetSecondaryVoiceSlots(battleUnit, hitIndex, hasTargetFlags6, &hitCue, &hitVariant);
                         if ((hitCue >= 0) && (hitVariant >= 0)) {
                             cuePacketG = (u8 *)(btlSoundCreateChannelCuePacket(0xA, hitCue, hitVariant));
-                            (((BtlPacketTiming *)cuePacketG)->dependencyKind) = 5;
-                            (((BtlPacketTiming *)cuePacketG)->dependencyUid) = animUid;
-                            (((BtlPacketTiming *)cuePacketG)->delay) = hitTimingBase;
+                            ((*(s8 *)&((BtlPacket *)cuePacketG)->dependencyKind)) = 5;
+                            ((*(s64 *)&((BtlPacket *)cuePacketG)->dependencyUID)) = animUid;
+                            ((*(s16 *)&((BtlPacket *)cuePacketG)->delay)) = hitTimingBase;
                             btlPacketEnqueue(cuePacketG, 1);
                         }
                         if ((hitIndex == lastHitIndex) && ((((BtlAction *)targetView)->targetBlock.reactionFlag) == 0) && (hitRow->result.addedStatus & 0x7FFFE)) {
                             cuePacketH = (u8 *)(btlSoundCreateChannelCuePacket(0xF, 2, 0xF));
-                            (((BtlPacketTiming *)cuePacketH)->dependencyKind) = 5;
-                            (((BtlPacketTiming *)cuePacketH)->dependencyUid) = animUid;
-                            (((BtlPacketTiming *)cuePacketH)->delay) = hitTimingBase;
+                            ((*(s8 *)&((BtlPacket *)cuePacketH)->dependencyKind)) = 5;
+                            ((*(s64 *)&((BtlPacket *)cuePacketH)->dependencyUID)) = animUid;
+                            ((*(s16 *)&((BtlPacket *)cuePacketH)->delay)) = hitTimingBase;
                             btlPacketEnqueue(cuePacketH, 1);
                         }
                     } else {
                         cuePacketI = (u8 *)(btlSoundCreateChannelCuePacket(0xA, 2, 0x14));
-                        (((BtlPacketTiming *)cuePacketI)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)cuePacketI)->dependencyUid) = animUid;
-                        (((BtlPacketTiming *)cuePacketI)->delay) = hitTimingBase;
+                        ((*(s8 *)&((BtlPacket *)cuePacketI)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)cuePacketI)->dependencyUID)) = animUid;
+                        ((*(s16 *)&((BtlPacket *)cuePacketI)->delay)) = hitTimingBase;
                         btlPacketEnqueue(cuePacketI, 1);
                     }
                     effectPacketG = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[8]), battleUnit, focusTarget->unit, 1, 0));
-                    (((BtlPacketTiming *)effectPacketG)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)effectPacketG)->dependencyUid) = animUid;
-                    (((BtlPacketTiming *)effectPacketG)->delay) = hitTimingBase;
+                    ((*(s8 *)&((BtlPacket *)effectPacketG)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)effectPacketG)->dependencyUID)) = animUid;
+                    ((*(s16 *)&((BtlPacket *)effectPacketG)->delay)) = hitTimingBase;
                     btlPacketEnqueue(effectPacketG, 2);
                 }
                 if (hitIndex != lastHitIndex) {
@@ -3132,42 +3121,42 @@ void btlActionAttackUpdate(s64 *actionWords) {
                     focusUnitB = (u8 *)(focusTarget->unit);
                     counterAnimPacket = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[hitEffectIndex]), focusUnitB, focusUnitB, 1, 0));
                     counterAnimPacketSaved = (u8 *)(counterAnimPacket);
-                    (((BtlPacketTiming *)counterAnimPacket)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)counterAnimPacket)->dependencyUid) = hitPacketUid;
-                    (((BtlPacketTiming *)counterAnimPacket)->delay) = 1;
-                    (((BtlPacketTiming *)counterAnimPacket)->actionUid) = actionUid;
+                    ((*(s8 *)&((BtlPacket *)counterAnimPacket)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)counterAnimPacket)->dependencyUID)) = hitPacketUid;
+                    ((*(s16 *)&((BtlPacket *)counterAnimPacket)->delay)) = 1;
+                    ((*(s64 *)&((BtlPacket *)counterAnimPacket)->actionUID)) = actionUid;
                     btlPacketEnqueue(counterAnimPacket, 2);
                     if (shortRangeFlag != 0) {
                         focusUnitC = (u8 *)(focusTarget->unit);
                         effectPacketH = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[32]), focusUnitC, focusUnitC, 1, 0));
-                        (((BtlPacketTiming *)effectPacketH)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)effectPacketH)->dependencyUid) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacketTiming, uid));
-                        (((BtlPacketTiming *)effectPacketH)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)effectPacketH)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)effectPacketH)->dependencyUID)) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacket, uid));
+                        ((*(s64 *)&((BtlPacket *)effectPacketH)->actionUID)) = actionUid;
                         btlPacketEnqueue(effectPacketH, 2);
                         focusUnitD = (u8 *)(focusTarget->unit);
                         effectPacketI = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[31]), focusUnitD, focusUnitD, 1, 0));
-                        (((BtlPacketTiming *)effectPacketI)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)effectPacketI)->dependencyUid) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacketTiming, uid));
-                        (((BtlPacketTiming *)effectPacketI)->delay) = 0x14;
-                        (((BtlPacketTiming *)effectPacketI)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)effectPacketI)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)effectPacketI)->dependencyUID)) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacket, uid));
+                        ((*(s16 *)&((BtlPacket *)effectPacketI)->delay)) = 0x14;
+                        ((*(s64 *)&((BtlPacket *)effectPacketI)->actionUID)) = actionUid;
                         btlPacketEnqueue(effectPacketI, 2);
                         focusUnitE = (u8 *)(focusTarget->unit);
                         effectPacketJ = (u8 *)(btlFormationCreatePacket(((s32)((BtlBattleState *)iGpffffb3ac)->formations[31]), focusUnitE, focusUnitE, 1, 0));
-                        (((BtlPacketTiming *)effectPacketJ)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)effectPacketJ)->dependencyUid) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacketTiming, uid));
-                        (((BtlPacketTiming *)effectPacketJ)->delay) = 0x1A;
-                        (((BtlPacketTiming *)effectPacketJ)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)effectPacketJ)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)effectPacketJ)->dependencyUID)) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacket, uid));
+                        ((*(s16 *)&((BtlPacket *)effectPacketJ)->delay)) = 0x1A;
+                        ((*(s64 *)&((BtlPacket *)effectPacketJ)->actionUID)) = actionUid;
                         btlPacketEnqueue(effectPacketJ, 2);
                     } else {
                         hitPacket = (u8 *)(btlUnitCreateArcMovePacket(focusTarget->unit, (s16) (((BtlAction *)actionBytes)->unk_6e), 0));
-                        (((BtlPacketTiming *)hitPacket)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)hitPacket)->dependencyUid) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacketTiming, uid));
-                        (((BtlPacketTiming *)hitPacket)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)hitPacket)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)hitPacket)->dependencyUID)) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacket, uid));
+                        ((*(s64 *)&((BtlPacket *)hitPacket)->actionUID)) = actionUid;
                         btlPacketEnqueue(hitPacket, 1);
                         shakePacket = (u8 *)(btlCameraCreatePacketCommand(0x14, 0x32, 0, 5));
-                        (((BtlPacketTiming *)shakePacket)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)shakePacket)->dependencyUid) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacketTiming, uid));
-                        (((BtlPacketTiming *)shakePacket)->actionUid) = actionUid;
+                        ((*(s8 *)&((BtlPacket *)shakePacket)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)shakePacket)->dependencyUID)) = (s64) (MEMBER(s64, (counterAnimPacketSaved), BtlPacket, uid));
+                        ((*(s64 *)&((BtlPacket *)shakePacket)->actionUID)) = actionUid;
                         btlPacketEnqueue(shakePacket, 1);
                     }
                 }
@@ -3176,40 +3165,40 @@ void btlActionAttackUpdate(s64 *actionWords) {
             hitResultPtr = (LargeBattleHitResult *)btlActionGetIndexedHitResult((u8 *)targetView, &hitRowIndex);
             hitResultSaved = hitResultPtr;
             resultPacketB = (u8 *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(focusTarget), hitResultPtr, targetView->effect, targetView->targetFlags));
-            (((BtlPacketTiming *)resultPacketB)->dependencyKind) = 5;
-            (((BtlPacketTiming *)resultPacketB)->dependencyUid) = animUid;
-            (((BtlPacketTiming *)resultPacketB)->delay) = hitTimingBase;
-            (((BtlPacketTiming *)resultPacketB)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)resultPacketB)->dependencyKind)) = 5;
+            ((*(s64 *)&((BtlPacket *)resultPacketB)->dependencyUID)) = animUid;
+            ((*(s16 *)&((BtlPacket *)resultPacketB)->delay)) = hitTimingBase;
+            ((*(s64 *)&((BtlPacket *)resultPacketB)->actionUID)) = actionUid;
             btlPacketEnqueue(resultPacketB, 1);
             statusPacket = (u8 *)(btlPacketCreateHitDisplay((s32)(battleUnit), *(s32 *)&focusTarget->unit, (((BtlAction *)actionBytes)->unk_6e), targetView->effect, targetView->targetFlags, 0, 1, hitResultSaved, 0));
-            (((BtlPacketTiming *)statusPacket)->dependencyKind) = 5;
-            (((BtlPacketTiming *)statusPacket)->dependencyUid) = animUid;
-            (((BtlPacketTiming *)statusPacket)->delay) = hitTimingBase;
+            ((*(s8 *)&((BtlPacket *)statusPacket)->dependencyKind)) = 5;
+            ((*(s64 *)&((BtlPacket *)statusPacket)->dependencyUID)) = animUid;
+            ((*(s16 *)&((BtlPacket *)statusPacket)->delay)) = hitTimingBase;
             if (hitTimingBase < timingValueWide) {
                 timingRemaining = timingValueWide - hitTimingBase;
             } else {
                 timingRemaining = 0;
             }
-            (((BtlPacketTiming *)statusPacket)->duration) = timingRemaining;
-            (((BtlPacketTiming *)statusPacket)->actionUid) = actionUid;
+            ((*(s16 *)&((BtlPacket *)statusPacket)->duration)) = timingRemaining;
+            ((*(s64 *)&((BtlPacket *)statusPacket)->actionUID)) = actionUid;
             btlPacketEnqueue(statusPacket, 3);
             if ((hitRowNumber == 0) && (hitResultSaved->hpDelta != 0)) {
                 statPacket = (u8 *)(btlPacketCreateUnitCounter((s32)(focusTarget->unit), 0, 0));
-                (((BtlPacketTiming *)statPacket)->dependencyKind) = 5;
-                (((BtlPacketTiming *)statPacket)->dependencyUid) = animUid;
-                (((BtlPacketTiming *)statPacket)->delay) = hitTimingBase;
-                (((BtlPacketTiming *)statPacket)->flags) = (u8) ((((BtlPacketTiming *)statPacket)->flags) & 0xDF);
-                (((BtlPacketTiming *)statPacket)->actionUid) = actionUid;
+                ((*(s8 *)&((BtlPacket *)statPacket)->dependencyKind)) = 5;
+                ((*(s64 *)&((BtlPacket *)statPacket)->dependencyUID)) = animUid;
+                ((*(s16 *)&((BtlPacket *)statPacket)->delay)) = hitTimingBase;
+                (((BtlPacket *)statPacket)->flags) = (u8) ((((BtlPacket *)statPacket)->flags) & 0xDF);
+                ((*(s64 *)&((BtlPacket *)statPacket)->actionUID)) = actionUid;
                 btlPacketEnqueue(statPacket, 3);
             }
             /* Retail retains this address and reloads its word at the later branch. */
             addedStatus = &hitRow->result.addedStatus;
             if ((hitRow->result.addedStatus & 0x100000) && ((((BtlUnit *)((u8 *)(focusTarget->unit)))->genus) == 1)) {
                 cuePacketJ = (u8 *)(btlSoundCreateChannelCuePacket(0xD, 2, 8));
-                (((BtlPacketTiming *)cuePacketJ)->dependencyKind) = 5;
-                (((BtlPacketTiming *)cuePacketJ)->dependencyUid) = animUid;
-                (((BtlPacketTiming *)cuePacketJ)->delay) = hitTimingBase;
-                (((BtlPacketTiming *)cuePacketJ)->actionUid) = actionUid;
+                ((*(s8 *)&((BtlPacket *)cuePacketJ)->dependencyKind)) = 5;
+                ((*(s64 *)&((BtlPacket *)cuePacketJ)->dependencyUID)) = animUid;
+                ((*(s16 *)&((BtlPacket *)cuePacketJ)->delay)) = hitTimingBase;
+                ((*(s64 *)&((BtlPacket *)cuePacketJ)->actionUID)) = actionUid;
                 btlPacketEnqueue(cuePacketJ, 1);
             }
             if ((actionFlagSaved == 0) && ((((BtlUnit *)((u8 *)(focusTarget->unit)))->genus) == 1)) {
@@ -3255,33 +3244,33 @@ block_222:
                         if (reactionCueFlag != 0) {
 createReaction:
                             reactionPacketB = (u8 *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x13, reactionUnitCount, 0, 0));
-                            (((BtlPacketTiming *)reactionPacketB)->dependencyKind) = 4;
-                            (((BtlPacketTiming *)reactionPacketB)->dependencyUid) = hitPacketUid;
-                            (((BtlPacketTiming *)reactionPacketB)->actionUid) = actionUid;
+                            ((*(s8 *)&((BtlPacket *)reactionPacketB)->dependencyKind)) = 4;
+                            ((*(s64 *)&((BtlPacket *)reactionPacketB)->dependencyUID)) = hitPacketUid;
+                            ((*(s64 *)&((BtlPacket *)reactionPacketB)->actionUID)) = actionUid;
                             btlPacketEnqueue(reactionPacketB, 1);
                         } else {
                             actionPacketB = (u8 *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x10, reactionUnitCount, 0, 0));
-                            (((BtlPacketTiming *)actionPacketB)->dependencyKind) = 4;
-                            (((BtlPacketTiming *)actionPacketB)->dependencyUid) = hitPacketUid;
+                            ((*(s8 *)&((BtlPacket *)actionPacketB)->dependencyKind)) = 4;
+                            ((*(s64 *)&((BtlPacket *)actionPacketB)->dependencyUID)) = hitPacketUid;
                             btlPacketEnqueue(actionPacketB, 1);
                         }
                     }
                 } else if (*addedStatus & 0x100000) {
                     reactionPacketC = (u8 *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x18, (s32) targetView->targetFlags, 1, 0));
-                    (((BtlPacketTiming *)reactionPacketC)->dependencyKind) = 5;
-                    (((BtlPacketTiming *)reactionPacketC)->dependencyUid) = hitPacketUid;
-                    (((BtlPacketTiming *)reactionPacketC)->actionUid) = actionUid;
+                    ((*(s8 *)&((BtlPacket *)reactionPacketC)->dependencyKind)) = 5;
+                    ((*(s64 *)&((BtlPacket *)reactionPacketC)->dependencyUID)) = hitPacketUid;
+                    ((*(s64 *)&((BtlPacket *)reactionPacketC)->actionUID)) = actionUid;
                     btlPacketEnqueue(reactionPacketC, 1);
                 } else if (reactionUnitCount == 0) {
                     if (btlActionTargetsHaveDamageResult((s64 *)actionBytes, 1) != 0) {
                         actionPacketC = (u8 *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0xF, 0U, 0, 0));
-                        (((BtlPacketTiming *)actionPacketC)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)actionPacketC)->dependencyUid) = hitPacketUid;
+                        ((*(s8 *)&((BtlPacket *)actionPacketC)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)actionPacketC)->dependencyUID)) = hitPacketUid;
                         btlPacketEnqueue(actionPacketC, 1);
                     } else if ((btlActionAnyTargetHasSpecialResult(actionBytes) == 1) && (btlActionAnyTargetSpecialHit(actionBytes) == 0)) {
                         actionPacketD = (u8 *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x11, 0U, 0, 0));
-                        (((BtlPacketTiming *)actionPacketD)->dependencyKind) = 5;
-                        (((BtlPacketTiming *)actionPacketD)->dependencyUid) = hitPacketUid;
+                        ((*(s8 *)&((BtlPacket *)actionPacketD)->dependencyKind)) = 5;
+                        ((*(s64 *)&((BtlPacket *)actionPacketD)->dependencyUID)) = hitPacketUid;
                         btlPacketEnqueue(actionPacketD, 1);
                     }
                 }
@@ -3289,46 +3278,46 @@ createReaction:
             hitRowIndex += 1;
         }
         unitStatePacket = (u8 *)(btlTargetCreateRecordPacket(targetView));
-        (((BtlPacketTiming *)unitStatePacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)unitStatePacket)->dependencyUid) = animUid;
-        (((BtlPacketTiming *)unitStatePacket)->delay) = hitTimingBase;
-        (((BtlPacketTiming *)unitStatePacket)->actionUid) = actionUid;
+        ((*(s8 *)&((BtlPacket *)unitStatePacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)unitStatePacket)->dependencyUID)) = animUid;
+        ((*(s16 *)&((BtlPacket *)unitStatePacket)->delay)) = hitTimingBase;
+        ((*(s64 *)&((BtlPacket *)unitStatePacket)->actionUID)) = actionUid;
         btlPacketEnqueue(unitStatePacket, 1);
         auxEffectIndex = (s16)(((s16)((BtlAction *)actionBytes)->targetBlock.message.messageCode));
         if ((auxEffectIndex != 0) && !((((BtlAction *)actionBytes)->targetBlock.unk_d8) & 1)) {
             unitStatePacketB = (u8 *)(btlPacketCreateEffectCounter((s32)((BtlAction *)actionBytes)->unit, auxEffectIndex));
-            (((BtlPacketTiming *)unitStatePacketB)->dependencyKind) = 5;
-            (((BtlPacketTiming *)unitStatePacketB)->dependencyUid) = animUid;
-            (((BtlPacketTiming *)unitStatePacketB)->delay) = hitTimingBase;
-            (((BtlPacketTiming *)unitStatePacketB)->flags) = (u8) ((((BtlPacketTiming *)unitStatePacketB)->flags) & 0xDF);
-            (((BtlPacketTiming *)unitStatePacketB)->actionUid) = actionUid;
+            ((*(s8 *)&((BtlPacket *)unitStatePacketB)->dependencyKind)) = 5;
+            ((*(s64 *)&((BtlPacket *)unitStatePacketB)->dependencyUID)) = animUid;
+            ((*(s16 *)&((BtlPacket *)unitStatePacketB)->delay)) = hitTimingBase;
+            (((BtlPacket *)unitStatePacketB)->flags) = (u8) ((((BtlPacket *)unitStatePacketB)->flags) & 0xDF);
+            ((*(s64 *)&((BtlPacket *)unitStatePacketB)->actionUID)) = actionUid;
             btlPacketEnqueue(unitStatePacketB, 3);
         } else {
             auxEffectIndexTarget = (s16)(((s16)((BtlAction *)targetView)->targetBlock.message.messageCode));
             if (auxEffectIndexTarget != 0) {
                 unitStatePacketC = (u8 *)(btlPacketCreateEffectCounter((s32)targetView->unit, auxEffectIndexTarget));
-                (((BtlPacketTiming *)unitStatePacketC)->dependencyKind) = 5;
-                (((BtlPacketTiming *)unitStatePacketC)->dependencyUid) = animUid;
-                (((BtlPacketTiming *)unitStatePacketC)->delay) = hitTimingBase;
-                (((BtlPacketTiming *)unitStatePacketC)->flags) = (u8) ((((BtlPacketTiming *)unitStatePacketC)->flags) & 0xDF);
-                (((BtlPacketTiming *)unitStatePacketC)->actionUid) = actionUid;
+                ((*(s8 *)&((BtlPacket *)unitStatePacketC)->dependencyKind)) = 5;
+                ((*(s64 *)&((BtlPacket *)unitStatePacketC)->dependencyUID)) = animUid;
+                ((*(s16 *)&((BtlPacket *)unitStatePacketC)->delay)) = hitTimingBase;
+                (((BtlPacket *)unitStatePacketC)->flags) = (u8) ((((BtlPacket *)unitStatePacketC)->flags) & 0xDF);
+                ((*(s64 *)&((BtlPacket *)unitStatePacketC)->actionUID)) = actionUid;
                 btlPacketEnqueue(unitStatePacketC, 3);
             }
         }
         targetIndex += 1;
     }
     unitStatePacketD = (u8 *)(btlTargetCreateRecordPacket(actionBytes));
-    (((BtlPacketTiming *)unitStatePacketD)->dependencyKind) = 5;
-    (((BtlPacketTiming *)unitStatePacketD)->dependencyUid) = animUid;
-    (((BtlPacketTiming *)unitStatePacketD)->delay) = hitTimingBase;
-    (((BtlPacketTiming *)unitStatePacketD)->actionUid) = actionUid;
+    ((*(s8 *)&((BtlPacket *)unitStatePacketD)->dependencyKind)) = 5;
+    ((*(s64 *)&((BtlPacket *)unitStatePacketD)->dependencyUID)) = animUid;
+    ((*(s16 *)&((BtlPacket *)unitStatePacketD)->delay)) = hitTimingBase;
+    ((*(s64 *)&((BtlPacket *)unitStatePacketD)->actionUID)) = actionUid;
     btlPacketEnqueue(unitStatePacketD, 1);
     if (!((((BtlAction *)actionBytes)->flags) & 4)) {
         statePacket = (u8 *)(btlTargetCreateActionPacket(actionBytes, (((BtlAction *)actionBytes)->targetBlock.resultFlags)));
-        (((BtlPacketTiming *)statePacket)->dependencyKind) = 5;
-        (((BtlPacketTiming *)statePacket)->dependencyUid) = animUid;
-        (((BtlPacketTiming *)statePacket)->delay) = hitTimingBase;
-        (((BtlPacketTiming *)statePacket)->actionUid) = actionUid;
+        ((*(s8 *)&((BtlPacket *)statePacket)->dependencyKind)) = 5;
+        ((*(s64 *)&((BtlPacket *)statePacket)->dependencyUID)) = animUid;
+        ((*(s16 *)&((BtlPacket *)statePacket)->delay)) = hitTimingBase;
+        ((*(s64 *)&((BtlPacket *)statePacket)->actionUID)) = actionUid;
         btlPacketEnqueue(statePacket, 1);
     }
     if (setEffectFlags != 0) {
@@ -3482,7 +3471,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
         LargeBattleHitResult result;
     } BtlActionHitCursor;
     s64 chainUid;
-    BtlPacketTiming *animPacket;
+    BtlPacket *animPacket;
     s32 cameraFirst;
     s32 cameraSecond;
     /* 0022d540 returns the three formation effect handles together. */
@@ -3496,12 +3485,12 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     u8 *spRow;
     u8 *primaryTarget;
     u8 *linkedUnit;
-    BtlPacketTiming *skillSoundPacket;
+    BtlPacket *skillSoundPacket;
     BtlPacket *targetRecoveryCameraPacket;
-    BtlPacketTiming *reactionFormationPacket;
-    BtlPacketTiming *reflectedFormationPacket;
-    BtlPacketTiming *followMovementPacket;
-    BtlPacketTiming *impactFormationPacket;
+    BtlPacket *reactionFormationPacket;
+    BtlPacket *reflectedFormationPacket;
+    BtlPacket *followMovementPacket;
+    BtlPacket *impactFormationPacket;
     s32 formationHandle;
     s64 sceneUid;
     s64 animEndUid;
@@ -3628,141 +3617,141 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     u32 statusTotal2;
     u8 stateBitsCopy;
     s32 hitSide;
-    BtlPacketTiming *sourceOpeningAnimationPacket;
+    BtlPacket *sourceOpeningAnimationPacket;
     u8 *unit;
-    BtlPacketTiming *hitElementFormationPacket;
-    BtlPacketTiming *hitModelFramePacket;
+    BtlPacket *hitElementFormationPacket;
+    BtlPacket *hitModelFramePacket;
     u8 *cameraTargetUnit;
-    BtlPacketTiming *impactCameraCommandPacket;
-    BtlPacketTiming *hitMotionSettlePacket;
-    BtlPacketTiming *hitTargetRotationPacket;
-    BtlPacketTiming *applyEffectsPacket;
-    BtlPacketTiming *hitResultPacket;
-    BtlPacketTiming *targetHitPacket;
-    BtlPacketTiming *targetRecordPacket;
-    BtlPacketTiming *sourceRecordPacket;
-    BtlPacketTiming *sourceActionPacket;
-    BtlPacketTiming *sourceEffectCounterPacket;
-    BtlPacketTiming *targetEffectCounterPacket;
-    BtlPacketTiming *followEffectCounterPacket;
-    BtlPacketTiming *targetUnitCounterPacket;
-    BtlPacketTiming *targetDownSoundPacket;
+    BtlPacket *impactCameraCommandPacket;
+    BtlPacket *hitMotionSettlePacket;
+    BtlPacket *hitTargetRotationPacket;
+    BtlPacket *applyEffectsPacket;
+    BtlPacket *hitResultPacket;
+    BtlPacket *targetHitPacket;
+    BtlPacket *targetRecordPacket;
+    BtlPacket *sourceRecordPacket;
+    BtlPacket *sourceActionPacket;
+    BtlPacket *sourceEffectCounterPacket;
+    BtlPacket *targetEffectCounterPacket;
+    BtlPacket *followEffectCounterPacket;
+    BtlPacket *targetUnitCounterPacket;
+    BtlPacket *targetDownSoundPacket;
     u8 *hitRowBase;
-    BtlPacketTiming *hitDisplayPacket;
-    BtlPacketTiming *skillSpritePacket;
-    BtlPacketTiming *transferResultPacket;
-    BtlPacketTiming *transferDisplayPacket;
-    BtlPacketTiming *sourceHpRatioPacket;
-    BtlPacketTiming *transferCounterPacket;
-    BtlPacketTiming *followSkillPacket;
-    BtlPacketTiming *reactionVoicePacket;
-    BtlPacketTiming *reactionTargetPacket;
-    BtlPacketTiming *statusTargetPacket;
-    BtlPacketTiming *sameSideVoicePacket;
-    BtlPacketTiming *followUpVoicePacket;
-    BtlPacketTiming *actionSpritePacket;
-    BtlPacketTiming *specialHitVoicePacket;
-    BtlPacketTiming *actorResultDisplayPacket;
-    BtlPacketTiming *actorResultCounterPacket;
-    BtlPacketTiming *actorResultSettlePacket;
-    BtlPacketTiming *actorHideWaitPacket;
-    BtlPacketTiming *actorHidePacket;
-    BtlPacketTiming *actorHideFormationPacket;
-    BtlPacketTiming *actorHideSoundPacket;
-    BtlPacketTiming *recoverySettlePacket;
+    BtlPacket *hitDisplayPacket;
+    BtlPacket *skillSpritePacket;
+    BtlPacket *transferResultPacket;
+    BtlPacket *transferDisplayPacket;
+    BtlPacket *sourceHpRatioPacket;
+    BtlPacket *transferCounterPacket;
+    BtlPacket *followSkillPacket;
+    BtlPacket *reactionVoicePacket;
+    BtlPacket *reactionTargetPacket;
+    BtlPacket *statusTargetPacket;
+    BtlPacket *sameSideVoicePacket;
+    BtlPacket *followUpVoicePacket;
+    BtlPacket *actionSpritePacket;
+    BtlPacket *specialHitVoicePacket;
+    BtlPacket *actorResultDisplayPacket;
+    BtlPacket *actorResultCounterPacket;
+    BtlPacket *actorResultSettlePacket;
+    BtlPacket *actorHideWaitPacket;
+    BtlPacket *actorHidePacket;
+    BtlPacket *actorHideFormationPacket;
+    BtlPacket *actorHideSoundPacket;
+    BtlPacket *recoverySettlePacket;
     u8 *linkedGroupLookAtStopPacket;
-    BtlPacketTiming *recoveryTimingPacket;
-    BtlPacketTiming *recoveryFadePacket;
-    BtlPacketTiming *recoveryColorFadePacket;
-    BtlPacketTiming *recoveryColorSetPacket;
-    BtlPacketTiming *recoveryCameraPacket;
-    BtlPacketTiming *recoveryGroupCameraPacket;
-    BtlPacketTiming *sourceColorRestorePacket;
-    BtlPacketTiming *linkedFadePacket;
-    BtlPacketTiming *linkedReleaseEffectPacket;
-    BtlPacketTiming *endEncounterFlagsPacket;
-    BtlPacketTiming *cutinStartPacket;
-    BtlPacketTiming *endSequencePacket;
-    BtlPacketTiming *cutinEndPacket;
-    BtlPacketTiming *cutinVoicePacket;
-    BtlPacketTiming *cutinSoundPacket;
-    BtlPacketTiming *openingFormationPacket;
-    BtlPacketTiming *linkedTurnPacket;
-    BtlPacketTiming *cutinModelLoadPacket;
+    BtlPacket *recoveryTimingPacket;
+    BtlPacket *recoveryFadePacket;
+    BtlPacket *recoveryColorFadePacket;
+    BtlPacket *recoveryColorSetPacket;
+    BtlPacket *recoveryCameraPacket;
+    BtlPacket *recoveryGroupCameraPacket;
+    BtlPacket *sourceColorRestorePacket;
+    BtlPacket *linkedFadePacket;
+    BtlPacket *linkedReleaseEffectPacket;
+    BtlPacket *endEncounterFlagsPacket;
+    BtlPacket *cutinStartPacket;
+    BtlPacket *endSequencePacket;
+    BtlPacket *cutinEndPacket;
+    BtlPacket *cutinVoicePacket;
+    BtlPacket *cutinSoundPacket;
+    BtlPacket *openingFormationPacket;
+    BtlPacket *linkedTurnPacket;
+    BtlPacket *cutinModelLoadPacket;
     u8 *linkedModelLoadPacket;
     u8 *linkedModelWaitPacket;
-    BtlPacketTiming *linkedEffectWaitPacket;
-    BtlPacketTiming *linkedOpeningEffectPacket;
-    BtlPacketTiming *linkedOpeningSoundPacket;
-    BtlPacketTiming *sourceCastAnimationPacket;
-    BtlPacketTiming *clearUnitSoundFlagPacket;
-    BtlPacketTiming *clearSoundReadyPacket;
-    BtlPacketTiming *linkedCastEffectPacket;
-    BtlPacketTiming *linkedCastSoundPacket;
-    BtlPacketTiming *linkedCastTrailPacket;
-    BtlPacketTiming *sourceDimPacket;
-    BtlPacketTiming *linkedCastAnimationPacket;
-    BtlPacketTiming *linkedAlphaPacket;
-    BtlPacketTiming *linkedCastCuePacket;
-    BtlPacketTiming *linkedHitCameraPacket;
+    BtlPacket *linkedEffectWaitPacket;
+    BtlPacket *linkedOpeningEffectPacket;
+    BtlPacket *linkedOpeningSoundPacket;
+    BtlPacket *sourceCastAnimationPacket;
+    BtlPacket *clearUnitSoundFlagPacket;
+    BtlPacket *clearSoundReadyPacket;
+    BtlPacket *linkedCastEffectPacket;
+    BtlPacket *linkedCastSoundPacket;
+    BtlPacket *linkedCastTrailPacket;
+    BtlPacket *sourceDimPacket;
+    BtlPacket *linkedCastAnimationPacket;
+    BtlPacket *linkedAlphaPacket;
+    BtlPacket *linkedCastCuePacket;
+    BtlPacket *linkedHitCameraPacket;
     u8 *alternateLookAtStopPacket;
-    BtlPacketTiming *alternateCastAnimationPacket;
-    BtlPacketTiming *alternateFormationPacket;
-    BtlPacketTiming *alternateCastCameraPacket;
-    BtlPacketTiming *alternateGroupCameraPacket;
-    BtlPacketTiming *alternateCastEffectPacket;
+    BtlPacket *alternateCastAnimationPacket;
+    BtlPacket *alternateFormationPacket;
+    BtlPacket *alternateCastCameraPacket;
+    BtlPacket *alternateGroupCameraPacket;
+    BtlPacket *alternateCastEffectPacket;
     u8 *enemyLookAtStopPacket;
-    BtlPacketTiming *enemyCastAnimationPacket;
-    BtlPacketTiming *enemyMotionWaitPacket;
-    BtlPacketTiming *enemyCastCameraPacket;
-    BtlPacketTiming *enemyCastWaitPacket;
-    BtlPacketTiming *enemyFormationPacket;
-    BtlPacketTiming *selectedTargetRotationPacket;
-    BtlPacketTiming *enemyFormationCameraPacket;
-    BtlPacketTiming *enemyCastEffectPacket;
-    BtlPacketTiming *enemyCastSoundPacket;
-    BtlPacketTiming *sourceOpeningEffectPacket;
-    BtlPacketTiming *sourceOpeningSoundPacket;
-    BtlPacketTiming *sourceOpeningCameraPacket;
-    BtlPacketTiming *sourceActionAnimationPacket;
-    BtlPacketTiming *sourceTargetWaitPacket;
-    BtlPacketTiming *sourceActionCameraPacket;
-    BtlPacketTiming *targetGroupRotationPacket;
-    BtlPacketTiming *skillColorLerpPacket;
-    BtlPacketTiming *skillColorWorkPacket;
-    BtlPacketTiming *skillTintPacket;
-    BtlPacketTiming *sourceTintPacket;
-    BtlPacketTiming *followActionCameraPacket;
-    BtlPacketTiming *followActionVoicePacket;
-    BtlPacketTiming *followActionAnimationPacket;
-    BtlPacketTiming *followTargetAnimationPacket;
-    BtlPacketTiming *encounterRotationPacket;
-    BtlPacketTiming *followFormationCameraPacket;
-    BtlPacketTiming *followTargetWaitPacket;
-    BtlPacketTiming *followTargetRotationPacket;
-    BtlPacketTiming *followTargetRecoveryPacket;
-    BtlPacketTiming *followSourceRotationPacket;
-    BtlPacketTiming *skillNameWaitPacket;
-    BtlPacketTiming *openingSkillFormationPacket;
-    BtlPacketTiming *openingCueQueuePacket;
-    BtlPacketTiming *targetHpRatioPacket;
+    BtlPacket *enemyCastAnimationPacket;
+    BtlPacket *enemyMotionWaitPacket;
+    BtlPacket *enemyCastCameraPacket;
+    BtlPacket *enemyCastWaitPacket;
+    BtlPacket *enemyFormationPacket;
+    BtlPacket *selectedTargetRotationPacket;
+    BtlPacket *enemyFormationCameraPacket;
+    BtlPacket *enemyCastEffectPacket;
+    BtlPacket *enemyCastSoundPacket;
+    BtlPacket *sourceOpeningEffectPacket;
+    BtlPacket *sourceOpeningSoundPacket;
+    BtlPacket *sourceOpeningCameraPacket;
+    BtlPacket *sourceActionAnimationPacket;
+    BtlPacket *sourceTargetWaitPacket;
+    BtlPacket *sourceActionCameraPacket;
+    BtlPacket *targetGroupRotationPacket;
+    BtlPacket *skillColorLerpPacket;
+    BtlPacket *skillColorWorkPacket;
+    BtlPacket *skillTintPacket;
+    BtlPacket *sourceTintPacket;
+    BtlPacket *followActionCameraPacket;
+    BtlPacket *followActionVoicePacket;
+    BtlPacket *followActionAnimationPacket;
+    BtlPacket *followTargetAnimationPacket;
+    BtlPacket *encounterRotationPacket;
+    BtlPacket *followFormationCameraPacket;
+    BtlPacket *followTargetWaitPacket;
+    BtlPacket *followTargetRotationPacket;
+    BtlPacket *followTargetRecoveryPacket;
+    BtlPacket *followSourceRotationPacket;
+    BtlPacket *skillNameWaitPacket;
+    BtlPacket *openingSkillFormationPacket;
+    BtlPacket *openingCueQueuePacket;
+    BtlPacket *targetHpRatioPacket;
     u8 *sourceFocusPacket;
-    BtlPacketTiming *targetCueQueuePacket;
-    BtlPacketTiming *reflectedSkillFormationPacket;
-    BtlPacketTiming *reflectedCueQueuePacket;
-    BtlPacketTiming *targetFocusPacket;
-    BtlPacketTiming *targetLookAtSourcePacket;
-    BtlPacketTiming *targetLookAtStopPacket;
-    BtlPacketTiming *targetGroupLookAtPacket;
-    BtlPacketTiming *linkedHidePacket;
-    BtlPacketTiming *earlyColorRestorePacket;
+    BtlPacket *targetCueQueuePacket;
+    BtlPacket *reflectedSkillFormationPacket;
+    BtlPacket *reflectedCueQueuePacket;
+    BtlPacket *targetFocusPacket;
+    BtlPacket *targetLookAtSourcePacket;
+    BtlPacket *targetLookAtStopPacket;
+    BtlPacket *targetGroupLookAtPacket;
+    BtlPacket *linkedHidePacket;
+    BtlPacket *earlyColorRestorePacket;
     u8 *sourceLookAtStopPacket;
-    BtlPacketTiming *earlyTargetRotationPacket;
-    BtlPacketTiming *earlyFinishEffectPacket;
-    BtlPacketTiming *reflectedSoundPacket;
-    BtlPacketTiming *absorbedSoundPacket;
-    BtlPacketTiming *hitAnimationPacket;
-    BtlPacketTiming *hitArcMovePacket;
+    BtlPacket *earlyTargetRotationPacket;
+    BtlPacket *earlyFinishEffectPacket;
+    BtlPacket *reflectedSoundPacket;
+    BtlPacket *absorbedSoundPacket;
+    BtlPacket *hitAnimationPacket;
+    BtlPacket *hitArcMovePacket;
     u8 *groupLookAtStopPacket;
     u8 *specialStateBattle;
     u8 *sourceStateBattle;
@@ -3792,14 +3781,14 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     u8 *elementTargetUnit;
     u8 *impactTargetUnit;
     u8 *hidingEffectUnit;
-    BtlPacketTiming *openingAnimationPacket;
-    BtlPacketTiming *linkedAnimationPacket;
-    BtlPacketTiming *skillFormationPacket;
-    BtlPacketTiming *actorResultPacket;
-    BtlPacketTiming *openingCameraPacket;
-    BtlPacketTiming *skillNamePacket;
-    BtlPacketTiming *earlyMotionRecoveryPacket;
-    BtlPacketTiming *targetElementCuePacket;
+    BtlPacket *openingAnimationPacket;
+    BtlPacket *linkedAnimationPacket;
+    BtlPacket *skillFormationPacket;
+    BtlPacket *actorResultPacket;
+    BtlPacket *openingCameraPacket;
+    BtlPacket *skillNamePacket;
+    BtlPacket *earlyMotionRecoveryPacket;
+    BtlPacket *targetElementCuePacket;
 
     BtlSkillAction *act = (BtlSkillAction *)actionBytes;
 
@@ -3882,20 +3871,20 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             rotateFlags = 0;
         }
         if (rotateFirst != 0) {
-            selectedTargetRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)act->unit, (BtlUnit *)((BtlAction *)act->target)->unit, rotateFlags));
-            selectedTargetRotationPacket->actionUid = actionId;
+            selectedTargetRotationPacket = (BtlPacket *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)act->unit, (BtlUnit *)((BtlAction *)act->target)->unit, rotateFlags));
+            (*(s64 *)&selectedTargetRotationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)selectedTargetRotationPacket, 0);
         } else if (side == 0) {
             btlUnitGetGroupBounds((u16)btlTargetGetUnitIndex((BtlTarget *)(actionBytes + 0x38)), 1, &targetPosition, 0, 0, 1);
-            targetGroupRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotatePacket(((BtlAction *)actionBytes)->unit, &targetPosition, rotateFlags));
-            targetGroupRotationPacket->actionUid = actionId;
+            targetGroupRotationPacket = (BtlPacket *)(btlUnitCreateRotatePacket(((BtlAction *)actionBytes)->unit, &targetPosition, rotateFlags));
+            (*(s64 *)&targetGroupRotationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)targetGroupRotationPacket, 0);
         } else {
             rotationBattle = (u8 *)(iGpffffb3ac);
             if (((BtlBattleState *)rotationBattle)->flags & 0x200000) {
                 btlUnitGetGridSphereCenter((((BtlAction *)((BtlBattleState *)rotationBattle)->selectedAction)->unit), &targetPosition);
-                encounterRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotatePacket(((BtlAction *)actionBytes)->unit, &targetPosition, rotateFlags));
-                encounterRotationPacket->actionUid = actionId;
+                encounterRotationPacket = (BtlPacket *)(btlUnitCreateRotatePacket(((BtlAction *)actionBytes)->unit, &targetPosition, rotateFlags));
+                (*(s64 *)&encounterRotationPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)encounterRotationPacket, 0);
             }
         }
@@ -3912,8 +3901,8 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             btlPacketEnqueue((u8 *)groupLookAtStopPacket, 1);
         }
         act->flags = (u16) (act->flags | 0x200);
-        targetHitPacket = (BtlPacketTiming *)(btlTargetCreateHitPacket(actionBytes));
-        targetHitPacket->actionUid = actionId;
+        targetHitPacket = (BtlPacket *)(btlTargetCreateHitPacket(actionBytes));
+        (*(s64 *)&targetHitPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)targetHitPacket, 1);
     }
     skillFlagsOffset = skillIndex * 4;
@@ -3924,14 +3913,14 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     }
     hitModeDelay = (s16)hitMode;
     if (isKind3 == 0) {
-        skillSpritePacket = (BtlPacketTiming *)(btlEffectCreateSpriteFramePacket(MEMBER(u32, actionBytes, BtlAction, unit), (u16) skill));
-        skillSpritePacket->delay = (s16) hitModeDelay;
-        skillSpritePacket->actionUid = actionId;
+        skillSpritePacket = (BtlPacket *)(btlEffectCreateSpriteFramePacket(MEMBER(u32, actionBytes, BtlAction, unit), (u16) skill));
+        (*(s16 *)&skillSpritePacket->delay) = (s16) hitModeDelay;
+        (*(s64 *)&skillSpritePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)skillSpritePacket, 3);
     } else {
-        actionSpritePacket = (BtlPacketTiming *)(btlPacketCreateSpriteStep((u32)((BtlAction *)actionBytes)->unit, act->field70));
-        actionSpritePacket->delay = (s16) hitModeDelay;
-        actionSpritePacket->actionUid = actionId;
+        actionSpritePacket = (BtlPacket *)(btlPacketCreateSpriteStep((u32)((BtlAction *)actionBytes)->unit, act->field70));
+        (*(s16 *)&actionSpritePacket->delay) = (s16) hitModeDelay;
+        (*(s64 *)&actionSpritePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)actionSpritePacket, 3);
     }
     if (altCamera == 1) {
@@ -4003,13 +3992,13 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 btlPacketEnqueue((u8 *)(btlSoundCreateMarkReadyPacket((u32)act->unit)), 0);
             }
             if (reuseLinkedModel != 0) {
-                openingAnimationPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+                openingAnimationPacket = (BtlPacket *)(btlPacketCreateImmediate());
             } else {
-                openingAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0xD, (u16)blendFrames, 1.0f, 4));
+                openingAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0xD, (u16)blendFrames, 1.0f, 4));
             }
-            openingAnimationPacket->actionUid = actionId;
+            (*(s64 *)&openingAnimationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)openingAnimationPacket, 0);
-            cutinUid = openingAnimationPacket->uid;
+            cutinUid = (*(s64 *)&openingAnimationPacket->uid);
             if (reuseLinkedModel == 0) {
                 recoveryFrames = btlUnitMotionModelFrames(act->unit, 0xD, 1.0f);
                 recoveryFrames += (s16)blendFrames;
@@ -4017,164 +4006,164 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 recoveryFrames = 0;
             }
             if (reuseLinkedModel != 0) {
-                openingCameraPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+                openingCameraPacket = (BtlPacket *)(btlPacketCreateImmediate());
             } else {
                 if (side == 0) {
                     cameraStateB = 0x14;
                 } else {
                     cameraStateB = 0x15;
                 }
-                openingCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateB));
+                openingCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateB));
             }
-            openingCameraPacket->actionUid = actionId;
+            (*(s64 *)&openingCameraPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)openingCameraPacket, 0);
-            sceneUid = openingCameraPacket->uid;
+            sceneUid = (*(s64 *)&openingCameraPacket->uid);
             if (hasCutin != 0) {
                 cutin.kind = 4;
                 cutin.rawIds[0] = (u16)((((BtlUnit *)((u8 *)(act->unit)))->charId));
-                cutinStartPacket = (BtlPacketTiming *)(btlCutinCreatePacket((u8 *)&cutin));
-                cutinStartPacket->dependencyKind = 4;
-                cutinStartPacket->dependencyUid = cutinUid;
-                cutinStartPacket->actionUid = actionId;
+                cutinStartPacket = (BtlPacket *)(btlCutinCreatePacket((u8 *)&cutin));
+                (*(s8 *)&cutinStartPacket->dependencyKind) = 4;
+                (*(s64 *)&cutinStartPacket->dependencyUID) = cutinUid;
+                (*(s64 *)&cutinStartPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)cutinStartPacket, 1);
-                cutinEndPacket = (BtlPacketTiming *)btlCutinCreateEndPacket();
-                cutinEndPacket->dependencyKind = 4;
-                cutinEndPacket->dependencyUid = cutinStartPacket->uid;
-                cutinEndPacket->actionUid = actionId;
+                cutinEndPacket = (BtlPacket *)btlCutinCreateEndPacket();
+                (*(s8 *)&cutinEndPacket->dependencyKind) = 4;
+                (*(s64 *)&cutinEndPacket->dependencyUID) = (*(s64 *)&cutinStartPacket->uid);
+                (*(s64 *)&cutinEndPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)cutinEndPacket, 1);
-                cutinVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 1, ((BtlUnit *)(linkedUnit))->charId, 0, 1));
-                cutinVoicePacket->dependencyKind = 5;
-                cutinVoicePacket->dependencyUid = cutinEndPacket->uid;
-                cutinVoicePacket->actionUid = actionId;
+                cutinVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 1, ((BtlUnit *)(linkedUnit))->charId, 0, 1));
+                (*(s8 *)&cutinVoicePacket->dependencyKind) = 5;
+                (*(s64 *)&cutinVoicePacket->dependencyUID) = (*(s64 *)&cutinEndPacket->uid);
+                (*(s64 *)&cutinVoicePacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)cutinVoicePacket, 1);
-                cutinSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xA, 2, 0xB));
-                cutinSoundPacket->dependencyKind = 5;
-                cutinSoundPacket->dependencyUid = cutinEndPacket->uid;
-                cutinSoundPacket->actionUid = *(s64 *)actionBytes;
+                cutinSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xA, 2, 0xB));
+                (*(s8 *)&cutinSoundPacket->dependencyKind) = 5;
+                (*(s64 *)&cutinSoundPacket->dependencyUID) = (*(s64 *)&cutinEndPacket->uid);
+                (*(s64 *)&cutinSoundPacket->actionUID) = *(s64 *)actionBytes;
                 btlPacketEnqueue((u8 *)cutinSoundPacket, 1);
-                cutinUid = cutinEndPacket->uid;
+                cutinUid = (*(s64 *)&cutinEndPacket->uid);
                 cutinEndTime = cutinUid;
                 recoveryFrames = 0;
             }
-            openingFormationPacket = (BtlPacketTiming *)(btlFormationCreateStepPacket(actionBytes,(s32)((act->flags & 0x10)) != (s32)(0), 1));
-            openingFormationPacket->dependencyKind = 4;
-            openingFormationPacket->dependencyUid = cutinUid;
-            openingFormationPacket->delay = (s16) (recoveryFrames - (recoveryFrames >> 3));
-            openingFormationPacket->actionUid = actionId;
+            openingFormationPacket = (BtlPacket *)(btlFormationCreateStepPacket(actionBytes,(s32)((act->flags & 0x10)) != (s32)(0), 1));
+            (*(s8 *)&openingFormationPacket->dependencyKind) = 4;
+            (*(s64 *)&openingFormationPacket->dependencyUID) = cutinUid;
+            (*(s16 *)&openingFormationPacket->delay) = (s16) (recoveryFrames - (recoveryFrames >> 3));
+            (*(s64 *)&openingFormationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)openingFormationPacket, 0);
-            formationEndUid = openingFormationPacket->uid;
+            formationEndUid = (*(s64 *)&openingFormationPacket->uid);
             if (rotateFirst != 0) {
                 targetList = (s32 *)(act->target);
             } else {
                 targetList = 0;
             }
-            linkedTurnPacket = (BtlPacketTiming *)(btlFormationCreateTurnPacket((u32)linkedUnit, (u32)actionBytes, (u32)targetList, skillU16));
-            linkedTurnPacket->dependencyKind = 5;
-            linkedTurnPacket->dependencyUid = formationEndUid;
-            linkedTurnPacket->actionUid = actionId;
+            linkedTurnPacket = (BtlPacket *)(btlFormationCreateTurnPacket((u32)linkedUnit, (u32)actionBytes, (u32)targetList, skillU16));
+            (*(s8 *)&linkedTurnPacket->dependencyKind) = 5;
+            (*(s64 *)&linkedTurnPacket->dependencyUID) = formationEndUid;
+            (*(s64 *)&linkedTurnPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedTurnPacket, 0);
             if (reuseLinkedModel == 0) {
                 if (hasCutin != 0) {
-                    cutinModelLoadPacket = (BtlPacketTiming *)(btlUnitCreateModelLoadPacket((u8 *)linkedUnit, ((BtlUnit *)(linkedUnit))->charId, 0x1D));
-                    linkedAnimationPacket = (BtlPacketTiming *)((u8 *)cutinModelLoadPacket);
-                    cutinModelLoadPacket->dependencyKind = 5;
-                    cutinModelLoadPacket->dependencyUid = cutinEndTime;
+                    cutinModelLoadPacket = (BtlPacket *)(btlUnitCreateModelLoadPacket((u8 *)linkedUnit, ((BtlUnit *)(linkedUnit))->charId, 0x1D));
+                    linkedAnimationPacket = (BtlPacket *)((u8 *)cutinModelLoadPacket);
+                    (*(s8 *)&cutinModelLoadPacket->dependencyKind) = 5;
+                    (*(s64 *)&cutinModelLoadPacket->dependencyUID) = cutinEndTime;
                     (((BtlPacket *)cutinModelLoadPacket)->dependencyKind3) = 5;
                     (((BtlPacket *)cutinModelLoadPacket)->dependencyUID3) = formationEndUid;
                 } else {
                     linkedModelLoadPacket = (u8 *)(btlUnitCreateModelLoadPacket((u8 *)linkedUnit, ((BtlUnit *)(linkedUnit))->charId, 0xD));
-                    linkedAnimationPacket = (BtlPacketTiming *)(linkedModelLoadPacket);
-                    ((BtlPacketTiming *)linkedModelLoadPacket)->delay = recoveryFrames;
+                    linkedAnimationPacket = (BtlPacket *)(linkedModelLoadPacket);
+                    (*(s16 *)&((BtlPacket *)linkedModelLoadPacket)->delay) = recoveryFrames;
                 }
-                linkedAnimationPacket->actionUid = actionId;
+                (*(s64 *)&linkedAnimationPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)linkedAnimationPacket, 1);
             } else {
                 linkedModelWaitPacket = (u8 *)(btlPacketCreateImmediate());
-                linkedAnimationPacket = (BtlPacketTiming *)(linkedModelWaitPacket);
-                ((BtlPacketTiming *)linkedModelWaitPacket)->delay = recoveryFrames;
+                linkedAnimationPacket = (BtlPacket *)(linkedModelWaitPacket);
+                (*(s16 *)&((BtlPacket *)linkedModelWaitPacket)->delay) = recoveryFrames;
                 btlPacketEnqueue((u8 *)linkedAnimationPacket, 0);
             }
-            linkedEffectWaitPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
-            linkedEffectWaitPacket->dependencyKind = 4;
-            linkedEffectWaitPacket->dependencyUid = linkedAnimationPacket->uid;
-            linkedEffectWaitPacket->delay = 0xC;
-            linkedEffectWaitPacket->actionUid = actionId;
+            linkedEffectWaitPacket = (BtlPacket *)(btlPacketCreateImmediate());
+            (*(s8 *)&linkedEffectWaitPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedEffectWaitPacket->dependencyUID) = (*(s64 *)&linkedAnimationPacket->uid);
+            (*(s16 *)&linkedEffectWaitPacket->delay) = 0xC;
+            (*(s64 *)&linkedEffectWaitPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedEffectWaitPacket, 1);
-            linkedOpeningEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket(effectHandles[0], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, (linkedEffectWaitPacket->uid), 0x100));
-            linkedOpeningEffectPacket->actionUid = actionId;
+            linkedOpeningEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket(effectHandles[0], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, ((*(s64 *)&linkedEffectWaitPacket->uid)), 0x100));
+            (*(s64 *)&linkedOpeningEffectPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedOpeningEffectPacket, 2);
-            linkedOpeningSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xA, 2, 3));
-            linkedOpeningSoundPacket->actionUid = actionId;
+            linkedOpeningSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xA, 2, 3));
+            (*(s64 *)&linkedOpeningSoundPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedOpeningSoundPacket, 1);
             openingSourceUnit = (u8 *)(act->unit);
             skillFramesKey = (s16)btlUnitOpeningMotionMode((s32)((BtlUnit *)(openingSourceUnit))->childUnit, openingSourceUnit, skill, rotateFirst);
             skillFrames = (s32)(btlUnitMotionFrames(((u8 *)((BtlUnit *)((u8 *)(act->unit)))->childUnit), (u16)skillFramesKey, 1.0f));
             damageFrames = (s32) skillFrames;
             windupFrames = (u16)(btlUnitGetMotionTableFrames(act->unit, 0x10));
-            chainUid = linkedAnimationPacket->uid;
+            chainUid = (*(s64 *)&linkedAnimationPacket->uid);
             skillEndFrame = skillFrames + 0x12;
             if (baseDelay < skillEndFrame) {
                 timingFrames = skillEndFrame - baseDelay;
             } else {
                 timingFrames = 0;
             }
-            sourceCastAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0xF, 0, 1.0f, 5));
-            sourceCastAnimationPacket->dependencyKind = 4;
-            sourceCastAnimationPacket->dependencyUid = chainUid;
-            sourceCastAnimationPacket->actionUid = actionId;
+            sourceCastAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0xF, 0, 1.0f, 5));
+            (*(s8 *)&sourceCastAnimationPacket->dependencyKind) = 4;
+            (*(s64 *)&sourceCastAnimationPacket->dependencyUID) = chainUid;
+            (*(s64 *)&sourceCastAnimationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)sourceCastAnimationPacket, 0);
             if (hasCutin != 0) {
-                clearUnitSoundFlagPacket = (BtlPacketTiming *)(btlSoundCreateUnitFlagClearPacket((BtlUnit *)act->unit));
-                clearUnitSoundFlagPacket->dependencyKind = 4;
-                clearUnitSoundFlagPacket->dependencyUid = sourceCastAnimationPacket->uid;
-                clearUnitSoundFlagPacket->actionUid = actionId;
+                clearUnitSoundFlagPacket = (BtlPacket *)(btlSoundCreateUnitFlagClearPacket((BtlUnit *)act->unit));
+                (*(s8 *)&clearUnitSoundFlagPacket->dependencyKind) = 4;
+                (*(s64 *)&clearUnitSoundFlagPacket->dependencyUID) = (*(s64 *)&sourceCastAnimationPacket->uid);
+                (*(s64 *)&clearUnitSoundFlagPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)clearUnitSoundFlagPacket, 0);
             } else if (isSkill16 != 0) {
-                clearSoundReadyPacket = (BtlPacketTiming *)(btlSoundCreateClearReadyPacket((u32)act->unit));
-                clearSoundReadyPacket->dependencyKind = 4;
-                clearSoundReadyPacket->dependencyUid = sourceCastAnimationPacket->uid;
-                clearSoundReadyPacket->actionUid = actionId;
+                clearSoundReadyPacket = (BtlPacket *)(btlSoundCreateClearReadyPacket((u32)act->unit));
+                (*(s8 *)&clearSoundReadyPacket->dependencyKind) = 4;
+                (*(s64 *)&clearSoundReadyPacket->dependencyUID) = (*(s64 *)&sourceCastAnimationPacket->uid);
+                (*(s64 *)&clearSoundReadyPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)clearSoundReadyPacket, 0);
             }
             recoveryBase = (s32)(btlUnitMotionFrames(act->unit, 0xFU, 1.0f));
-            linkedCastEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket(effectHandles[1], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, 0, 0x100));
-            linkedCastEffectPacket->dependencyKind = 4;
-            linkedCastEffectPacket->dependencyUid = chainUid;
-            linkedCastEffectPacket->delay = (s16) recoveryBase;
-            linkedCastEffectPacket->actionUid = actionId;
+            linkedCastEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket(effectHandles[1], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, 0, 0x100));
+            (*(s8 *)&linkedCastEffectPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedCastEffectPacket->dependencyUID) = chainUid;
+            (*(s16 *)&linkedCastEffectPacket->delay) = (s16) recoveryBase;
+            (*(s64 *)&linkedCastEffectPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedCastEffectPacket, 2);
-            linkedCastSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xC, 2, 4));
-            linkedCastSoundPacket->dependencyKind = 4;
-            linkedCastSoundPacket->dependencyUid = chainUid;
-            linkedCastSoundPacket->delay = (s16)recoveryBase + 2;
-            linkedCastSoundPacket->actionUid = actionId;
+            linkedCastSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xC, 2, 4));
+            (*(s8 *)&linkedCastSoundPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedCastSoundPacket->dependencyUID) = chainUid;
+            (*(s16 *)&linkedCastSoundPacket->delay) = (s16)recoveryBase + 2;
+            (*(s64 *)&linkedCastSoundPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedCastSoundPacket, 1);
-            linkedCastTrailPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket(effectHandles[2], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, 0, 0x100));
-            linkedCastTrailPacket->dependencyKind = 4;
-            linkedCastTrailPacket->dependencyUid = chainUid;
-            linkedCastTrailPacket->actionUid = actionId;
+            linkedCastTrailPacket = (BtlPacket *)(btlEffectCreateFormationPacket(effectHandles[2], (MEMBER(s32, actionBytes, BtlAction, unit)), 0, 0, 0x100));
+            (*(s8 *)&linkedCastTrailPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedCastTrailPacket->dependencyUID) = chainUid;
+            (*(s64 *)&linkedCastTrailPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedCastTrailPacket, 2);
-            sourceDimPacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, 0xFF808080, 0, 0xC, 4, 0));
-            sourceDimPacket->dependencyKind = 4;
-            sourceDimPacket->dependencyUid = chainUid;
-            sourceDimPacket->actionUid = actionId;
+            sourceDimPacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, 0xFF808080, 0, 0xC, 4, 0));
+            (*(s8 *)&sourceDimPacket->dependencyKind) = 4;
+            (*(s64 *)&sourceDimPacket->dependencyUID) = chainUid;
+            (*(s64 *)&sourceDimPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)sourceDimPacket, 1);
-            linkedCastAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)linkedUnit, skillFramesKey, 0, 1.0f, 2));
-            animPacket = (BtlPacketTiming *)(linkedCastAnimationPacket);
-            linkedCastAnimationPacket->dependencyKind = 4;
-            linkedCastAnimationPacket->dependencyUid = chainUid;
-            linkedCastAnimationPacket->delay = 0xF;
-            linkedCastAnimationPacket->actionUid = actionId;
+            linkedCastAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)linkedUnit, skillFramesKey, 0, 1.0f, 2));
+            animPacket = (BtlPacket *)(linkedCastAnimationPacket);
+            (*(s8 *)&linkedCastAnimationPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedCastAnimationPacket->dependencyUID) = chainUid;
+            (*(s16 *)&linkedCastAnimationPacket->delay) = 0xF;
+            (*(s64 *)&linkedCastAnimationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)animPacket, 0);
-            linkedAlphaPacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, (u32)(btlUnitGetPersonaAlphaColor(linkedUnit)), 8, 0, 3, 1));
-            linkedAlphaPacket->dependencyKind = 4;
-            linkedAlphaPacket->dependencyUid = animPacket->uid;
-            linkedAlphaPacket->actionUid = actionId;
+            linkedAlphaPacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, (u32)(btlUnitGetPersonaAlphaColor(linkedUnit)), 8, 0, 3, 1));
+            (*(s8 *)&linkedAlphaPacket->dependencyKind) = 4;
+            (*(s64 *)&linkedAlphaPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+            (*(s64 *)&linkedAlphaPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedAlphaPacket, 1);
-            linkedCastCuePacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xD, 2, 5));
-            linkedCastCuePacket->dependencyKind = 4;
-            linkedCastCuePacket->dependencyUid = animPacket->uid;
-            linkedCastCuePacket->actionUid = actionId;
+            linkedCastCuePacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xD, 2, 5));
+            (*(s8 *)&linkedCastCuePacket->dependencyKind) = 4;
+            (*(s64 *)&linkedCastCuePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+            (*(s64 *)&linkedCastCuePacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)linkedCastCuePacket, 1);
             if ((randomFlag == 1) && (restoreBeforeHits == 0) && !((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x40)) {
                 if (side == 0) {
@@ -4182,19 +4171,19 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 } else {
                     cameraStateC = 0x1A;
                 }
-                linkedHitCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateC));
-                linkedHitCameraPacket->dependencyKind = 4;
-                linkedHitCameraPacket->dependencyUid = animPacket->uid;
+                linkedHitCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateC));
+                (*(s8 *)&linkedHitCameraPacket->dependencyKind) = 4;
+                (*(s64 *)&linkedHitCameraPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                 if (damageFrames >= baseDelay) {
                     cameraDelay = damageFrames - baseDelay;
                 } else {
                     cameraDelay = 0;
                 }
-                linkedHitCameraPacket->delay = cameraDelay;
-                linkedHitCameraPacket->actionUid = actionId;
+                (*(s16 *)&linkedHitCameraPacket->delay) = cameraDelay;
+                (*(s64 *)&linkedHitCameraPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)linkedHitCameraPacket, 0);
             }
-            animEndUid = animPacket->uid;
+            animEndUid = (*(s64 *)&animPacket->uid);
         } else if ((isKind3 == 1) || (noOverride == 1)) {
             if ((side == 0) && (btlTargetGroupStateMatches(actionBytes) != 0) && (skillIndex != 0xF4)) {
                 restoreBeforeHits = 1;
@@ -4207,39 +4196,39 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 alternateStateBattle = (u8 *)(iGpffffb3ac);
                 ((BtlBattleState *)alternateStateBattle)->actionEndFlags = (u16) (((BtlBattleState *)alternateStateBattle)->actionEndFlags | 6);
             }
-            alternateCastAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0x16, 6, 1.0f, 0));
-            animPacket = (BtlPacketTiming *)(alternateCastAnimationPacket);
-            alternateCastAnimationPacket->actionUid = actionId;
+            alternateCastAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 0x16, 6, 1.0f, 0));
+            animPacket = (BtlPacket *)(alternateCastAnimationPacket);
+            (*(s64 *)&alternateCastAnimationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)animPacket, 0);
-            sceneUid = animPacket->uid;
+            sceneUid = (*(s64 *)&animPacket->uid);
             chainUid = 0;
                     timingFrames = btlUnitMotionFrames(act->unit, 0x16U, 1.0f) + 6;
             if (!((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x40)) {
                 if ((s32)(btlActionHasNoTargetClass((u32)(actionBytes))) == (s32)(1)) {
-                    alternateFormationPacket = (BtlPacketTiming *)(btlFormationCreateStepPacket(actionBytes, 0, 1));
-                    alternateFormationPacket->dependencyKind = 4;
-                    alternateFormationPacket->dependencyUid = animPacket->uid;
-                    alternateFormationPacket->actionUid = actionId;
+                    alternateFormationPacket = (BtlPacket *)(btlFormationCreateStepPacket(actionBytes, 0, 1));
+                    (*(s8 *)&alternateFormationPacket->dependencyKind) = 4;
+                    (*(s64 *)&alternateFormationPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s64 *)&alternateFormationPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)alternateFormationPacket, 0);
                 }
                 if (randomFlag == 0) {
-                    alternateCastCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x19));
-                    alternateCastCameraPacket->dependencyKind = 4;
-                    alternateCastCameraPacket->dependencyUid = animPacket->uid;
-                    alternateCastCameraPacket->actionUid = actionId;
+                    alternateCastCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x19));
+                    (*(s8 *)&alternateCastCameraPacket->dependencyKind) = 4;
+                    (*(s64 *)&alternateCastCameraPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s64 *)&alternateCastCameraPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)alternateCastCameraPacket, 0);
                 } else {
-                    alternateGroupCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1B));
-                    alternateGroupCameraPacket->dependencyKind = 4;
-                    alternateGroupCameraPacket->dependencyUid = animPacket->uid;
-                    alternateGroupCameraPacket->actionUid = actionId;
+                    alternateGroupCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1B));
+                    (*(s8 *)&alternateGroupCameraPacket->dependencyKind) = 4;
+                    (*(s64 *)&alternateGroupCameraPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s64 *)&alternateGroupCameraPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)alternateGroupCameraPacket, 0);
                 }
             }
             if (noOverride == 0) {
-                alternateCastEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[33], ((s32)((BtlAction *)actionBytes)->unit), btlActionAddEffectDelay(timingFrames), 0, 0x100));
-                alternateCastEffectPacket->dependencyKind = 4;
-                alternateCastEffectPacket->dependencyUid = animPacket->uid;
+                alternateCastEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[33], ((s32)((BtlAction *)actionBytes)->unit), btlActionAddEffectDelay(timingFrames), 0, 0x100));
+                (*(s8 *)&alternateCastEffectPacket->dependencyKind) = 4;
+                (*(s64 *)&alternateCastEffectPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                 btlPacketEnqueue((u8 *)alternateCastEffectPacket, 1);
             }
         }
@@ -4290,51 +4279,51 @@ void btlActionSkillUpdate(u8 *actionBytes) {
         }
         if (!((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x100)) {
             if ((s32)(btlUnitSlotIsOpen(actionBytes, animMotion)) != (s32)(0)) {
-                enemyCastAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, animMotion, 6, animSpeed, animBlend));
-                animPacket = (BtlPacketTiming *)(enemyCastAnimationPacket);
-                enemyCastAnimationPacket->actionUid = actionId;
+                enemyCastAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, animMotion, 6, animSpeed, animBlend));
+                animPacket = (BtlPacket *)(enemyCastAnimationPacket);
+                (*(s64 *)&enemyCastAnimationPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)animPacket, 0);
             } else {
-                enemyMotionWaitPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
-                animPacket = (BtlPacketTiming *)(enemyMotionWaitPacket);
-                enemyMotionWaitPacket->actionUid = actionId;
+                enemyMotionWaitPacket = (BtlPacket *)(btlPacketCreateImmediate());
+                animPacket = (BtlPacket *)(enemyMotionWaitPacket);
+                (*(s64 *)&enemyMotionWaitPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)animPacket, 0);
             }
             if ((actionFlag4000 == 0) && ((s32)(btlBossActionBlocked(actionBytes, skillIndex)) != (s32)(0))) {
-                enemyCastCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x15));
-                enemyCastCameraPacket->dependencyKind = 4;
-                enemyCastCameraPacket->dependencyUid = animPacket->uid;
-                enemyCastCameraPacket->actionUid = actionId;
+                enemyCastCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x15));
+                (*(s8 *)&enemyCastCameraPacket->dependencyKind) = 4;
+                (*(s64 *)&enemyCastCameraPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                (*(s64 *)&enemyCastCameraPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)enemyCastCameraPacket, 0);
             }
         } else {
-            enemyCastWaitPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
-            animPacket = (BtlPacketTiming *)(enemyCastWaitPacket);
-            enemyCastWaitPacket->actionUid = actionId;
+            enemyCastWaitPacket = (BtlPacket *)(btlPacketCreateImmediate());
+            animPacket = (BtlPacket *)(enemyCastWaitPacket);
+            (*(s64 *)&enemyCastWaitPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)animPacket, 0);
         }
-        sceneUid = animPacket->uid;
+        sceneUid = (*(s64 *)&animPacket->uid);
         chainUid = 0;
             timingFrames = btlUnitMotionFrames(act->unit, (u16) animMotion, animSpeed) + 6;
         if (!((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x40) && (restoreBeforeHits == 0)) {
-            enemyFormationPacket = (BtlPacketTiming *)(btlFormationCreateStepPacket(actionBytes,(s32)((act->flags & 0x10)) != (s32)(0), 1));
-            enemyFormationPacket->dependencyKind = 4;
-            enemyFormationPacket->dependencyUid = animPacket->uid;
+            enemyFormationPacket = (BtlPacket *)(btlFormationCreateStepPacket(actionBytes,(s32)((act->flags & 0x10)) != (s32)(0), 1));
+            (*(s8 *)&enemyFormationPacket->dependencyKind) = 4;
+            (*(s64 *)&enemyFormationPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
             if (actionFlag4000 == 0) {
                 if (timingFrames > 0xc) {
                     formationDelay = timingFrames - 0xC;
                 } else {
                     formationDelay = 0;
                 }
-                enemyFormationPacket->delay = formationDelay;
+                (*(s16 *)&enemyFormationPacket->delay) = formationDelay;
             }
-            enemyFormationPacket->actionUid = actionId;
+            (*(s64 *)&enemyFormationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)enemyFormationPacket, 0);
-            formationEndUid = enemyFormationPacket->uid;
-            enemyFormationCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1A));
-            enemyFormationCameraPacket->dependencyKind = 4;
-            enemyFormationCameraPacket->dependencyUid = formationEndUid;
-            enemyFormationCameraPacket->actionUid = actionId;
+            formationEndUid = (*(s64 *)&enemyFormationPacket->uid);
+            enemyFormationCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1A));
+            (*(s8 *)&enemyFormationCameraPacket->dependencyKind) = 4;
+            (*(s64 *)&enemyFormationCameraPacket->dependencyUID) = formationEndUid;
+            (*(s64 *)&enemyFormationCameraPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)enemyFormationCameraPacket, 0);
         }
         if ((skillFlag2 == 0) && (noOverride == 0)) {
@@ -4342,54 +4331,54 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             if (followState == 0) {
                 followState = (s32)((BtlBattleState *)iGpffffb3ac)->formations[15];
             }
-            enemyCastEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket(followState, (MEMBER(s32, actionBytes, BtlAction, unit)), ((timingFrames) + 6), 0, 0x100));
-            enemyCastEffectPacket->dependencyKind = 4;
-            enemyCastEffectPacket->dependencyUid = animPacket->uid;
+            enemyCastEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket(followState, (MEMBER(s32, actionBytes, BtlAction, unit)), ((timingFrames) + 6), 0, 0x100));
+            (*(s8 *)&enemyCastEffectPacket->dependencyKind) = 4;
+            (*(s64 *)&enemyCastEffectPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
             btlPacketEnqueue((u8 *)enemyCastEffectPacket, 1);
-            enemyCastSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xA, 2, 7));
-            enemyCastSoundPacket->dependencyKind = 4;
-            enemyCastSoundPacket->dependencyUid = animPacket->uid;
+            enemyCastSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xA, 2, 7));
+            (*(s8 *)&enemyCastSoundPacket->dependencyKind) = 4;
+            (*(s64 *)&enemyCastSoundPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
             btlPacketEnqueue((u8 *)enemyCastSoundPacket, 1);
         }
     } else if ((altCamera == 0) && (side == 0)) {
         skipMotionRecovery = 1;
-        sourceOpeningEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[45], ((s32)((BtlAction *)actionBytes)->unit), 0, 0, 0x100));
-        sourceOpeningEffectPacket->actionUid = actionId;
+        sourceOpeningEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[45], ((s32)((BtlAction *)actionBytes)->unit), 0, 0, 0x100));
+        (*(s64 *)&sourceOpeningEffectPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)sourceOpeningEffectPacket, 2);
-        sourceOpeningAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 6, 0, 1.0f, 2));
-        sourceOpeningAnimationPacket->duration = (s16)(btlUnitMotionModelFrames(act->unit, 6, 1.0f));
-        sourceOpeningAnimationPacket->actionUid = actionId;
+        sourceOpeningAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 6, 0, 1.0f, 2));
+        (*(s16 *)&sourceOpeningAnimationPacket->duration) = (s16)(btlUnitMotionModelFrames(act->unit, 6, 1.0f));
+        (*(s64 *)&sourceOpeningAnimationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)sourceOpeningAnimationPacket, 0);
-        sourceOpeningSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xA, 2, 0x11));
-        sourceOpeningSoundPacket->delay = 1;
-        sourceOpeningSoundPacket->actionUid = actionId;
+        sourceOpeningSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xA, 2, 0x11));
+        (*(s16 *)&sourceOpeningSoundPacket->delay) = 1;
+        (*(s64 *)&sourceOpeningSoundPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)sourceOpeningSoundPacket, 1);
-        sourceOpeningCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x12));
-        sourceOpeningCameraPacket->actionUid = actionId;
+        sourceOpeningCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x12));
+        (*(s64 *)&sourceOpeningCameraPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)sourceOpeningCameraPacket, 0);
-        sourceActionAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 7, 6, 1.0f, 2));
-        animPacket = (BtlPacketTiming *)(sourceActionAnimationPacket);
-        sourceActionAnimationPacket->dependencyKind = 4;
-        sourceActionAnimationPacket->dependencyUid = sourceOpeningAnimationPacket->uid;
-        sourceActionAnimationPacket->actionUid = actionId;
+        sourceActionAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)act->unit, 7, 6, 1.0f, 2));
+        animPacket = (BtlPacket *)(sourceActionAnimationPacket);
+        (*(s8 *)&sourceActionAnimationPacket->dependencyKind) = 4;
+        (*(s64 *)&sourceActionAnimationPacket->dependencyUID) = (*(s64 *)&sourceOpeningAnimationPacket->uid);
+        (*(s64 *)&sourceActionAnimationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)animPacket, 0);
         sceneUid = 0;
-        chainUid = animPacket->uid;
+        chainUid = (*(s64 *)&animPacket->uid);
         timingFrames = btlUnitMotionFrames(act->unit, 7U, 1.0f) + 6;
         if (act->targetCount == 1) {
             firstTarget = (u8 *)(act->target);
             if ((s32)(firstTarget) != (s32)(0)) {
-                sourceTargetWaitPacket = (BtlPacketTiming *)(btlFormationCreateWaitPacket((u32)act->unit, (u32)((u8*)((BtlAction *)firstTarget)->unit), 4));
-                sourceTargetWaitPacket->dependencyKind = 4;
-                sourceTargetWaitPacket->dependencyUid = chainUid;
-                sourceTargetWaitPacket->actionUid = actionId;
+                sourceTargetWaitPacket = (BtlPacket *)(btlFormationCreateWaitPacket((u32)act->unit, (u32)((u8*)((BtlAction *)firstTarget)->unit), 4));
+                (*(s8 *)&sourceTargetWaitPacket->dependencyKind) = 4;
+                (*(s64 *)&sourceTargetWaitPacket->dependencyUID) = chainUid;
+                (*(s64 *)&sourceTargetWaitPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)sourceTargetWaitPacket, 0);
             }
         }
-        sourceActionCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x13));
-        sourceActionCameraPacket->dependencyKind = 4;
-        sourceActionCameraPacket->dependencyUid = chainUid;
-        sourceActionCameraPacket->actionUid = actionId;
+        sourceActionCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x13));
+        (*(s8 *)&sourceActionCameraPacket->dependencyKind) = 4;
+        (*(s64 *)&sourceActionCameraPacket->dependencyUID) = chainUid;
+        (*(s64 *)&sourceActionCameraPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)sourceActionCameraPacket, 0);
         sourceFlagsBattle = (u8 *)(iGpffffb3ac);
         ((BtlBattleState *)sourceFlagsBattle)->flags = (s32) (((BtlBattleState *)sourceFlagsBattle)->flags | 0x400000);
@@ -4398,95 +4387,95 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     }
     skillKey = (s16)skill;
     btlMainSkillColorPairDefaults(skillKey, &cameraFirst, &cameraSecond);
-    skillColorLerpPacket = (BtlPacketTiming *)(btlMainCreateColorLerpPacket(cameraFirst, cameraSecond, 0x10));
-    skillColorLerpPacket->dependencyKind = 4;
-    skillColorLerpPacket->dependencyUid = sceneUid;
-    skillColorLerpPacket->actionUid = actionId;
+    skillColorLerpPacket = (BtlPacket *)(btlMainCreateColorLerpPacket(cameraFirst, cameraSecond, 0x10));
+    (*(s8 *)&skillColorLerpPacket->dependencyKind) = 4;
+    (*(s64 *)&skillColorLerpPacket->dependencyUID) = sceneUid;
+    (*(s64 *)&skillColorLerpPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)skillColorLerpPacket, 1);
     cameraKind = (s32)(btlMainSkillColorDefault(skillKey));
     btlMainSkillColorPairDefaultsAlt(skillKey, &cameraFirst, &cameraSecond);
-    skillColorWorkPacket = (BtlPacketTiming *)(btlMainCreateColorWorkPacket(cameraKind, cameraFirst, cameraSecond, 0x10, ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags & 2) ? 1 : 0)));
-    skillColorWorkPacket->dependencyKind = 4;
-    skillColorWorkPacket->dependencyUid = sceneUid;
-    skillColorWorkPacket->actionUid = actionId;
+    skillColorWorkPacket = (BtlPacket *)(btlMainCreateColorWorkPacket(cameraKind, cameraFirst, cameraSecond, 0x10, ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags & 2) ? 1 : 0)));
+    (*(s8 *)&skillColorWorkPacket->dependencyKind) = 4;
+    (*(s64 *)&skillColorWorkPacket->dependencyUID) = sceneUid;
+    (*(s64 *)&skillColorWorkPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)skillColorWorkPacket, 1);
-    skillTintPacket = (BtlPacketTiming *)(btlMainCreateTintPacket(btlMainSkillTintDefault((u16) skill), 0x10));
-    skillTintPacket->dependencyKind = 4;
-    skillTintPacket->dependencyUid = sceneUid;
-    skillTintPacket->actionUid = actionId;
+    skillTintPacket = (BtlPacket *)(btlMainCreateTintPacket(btlMainSkillTintDefault((u16) skill), 0x10));
+    (*(s8 *)&skillTintPacket->dependencyKind) = 4;
+    (*(s64 *)&skillTintPacket->dependencyUID) = sceneUid;
+    (*(s64 *)&skillTintPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)skillTintPacket, 1);
-    sourceTintPacket = (BtlPacketTiming *)(btlMainCreateUnitTintPacket((BtlAction *)actionBytes, (u16) skill, 8));
-    sourceTintPacket->dependencyKind = 4;
-    sourceTintPacket->dependencyUid = sceneUid;
-    sourceTintPacket->actionUid = actionId;
+    sourceTintPacket = (BtlPacket *)(btlMainCreateUnitTintPacket((BtlAction *)actionBytes, (u16) skill, 8));
+    (*(s8 *)&sourceTintPacket->dependencyKind) = 4;
+    (*(s64 *)&sourceTintPacket->dependencyUID) = sceneUid;
+    (*(s64 *)&sourceTintPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)sourceTintPacket, 1);
     if (hasFollowAction != 0) {
         followActionPtr = (u8 *)(act->followAction);
         firstTargetEntry = (u8 *)(act->target);
         primaryTarget = (u8 *)(firstTargetEntry);
-        followMovementPacket = (BtlPacketTiming *)(btlFormationCreateWaitPacket((u32)(MEMBER(u8 *, followActionPtr, BtlAction, unit)), (u32)(MEMBER(u8 *, firstTargetEntry, BtlAction, unit)), 2));
-        followMovementPacket->dependencyKind = 4;
-        followMovementPacket->dependencyUid = chainUid;
-        followMovementPacket->delay = timingFrames;
-        followMovementPacket->duration = (s16) ((btlUnitMotionModelFrames(((u8 *)(((BtlAction *)((u8 *)((s32 *)(u32)followActionPtr)))->unit)), 0x1A, 1.0f)) - 1);
-        followMovementPacket->actionUid = actionId;
+        followMovementPacket = (BtlPacket *)(btlFormationCreateWaitPacket((u32)(MEMBER(u8 *, followActionPtr, BtlAction, unit)), (u32)(MEMBER(u8 *, firstTargetEntry, BtlAction, unit)), 2));
+        (*(s8 *)&followMovementPacket->dependencyKind) = 4;
+        (*(s64 *)&followMovementPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followMovementPacket->delay) = timingFrames;
+        (*(s16 *)&followMovementPacket->duration) = (s16) ((btlUnitMotionModelFrames(((u8 *)(((BtlAction *)((u8 *)((s32 *)(u32)followActionPtr)))->unit)), 0x1A, 1.0f)) - 1);
+        (*(s64 *)&followMovementPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followMovementPacket, 0);
-        followActionCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1E));
-        followActionCameraPacket->dependencyKind = 4;
-        followActionCameraPacket->dependencyUid = chainUid;
-        followActionCameraPacket->delay = timingFrames;
-        followActionCameraPacket->actionUid = actionId;
+        followActionCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1E));
+        (*(s8 *)&followActionCameraPacket->dependencyKind) = 4;
+        (*(s64 *)&followActionCameraPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followActionCameraPacket->delay) = timingFrames;
+        (*(s64 *)&followActionCameraPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followActionCameraPacket, 0);
-        followActionVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)(u32)followActionPtr, 0xD, 0U, 0, 0));
-        followActionVoicePacket->dependencyKind = 4;
-        followActionVoicePacket->dependencyUid = chainUid;
-        followActionVoicePacket->delay = timingFrames;
-        followActionVoicePacket->actionUid = actionId;
+        followActionVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)(u32)followActionPtr, 0xD, 0U, 0, 0));
+        (*(s8 *)&followActionVoicePacket->dependencyKind) = 4;
+        (*(s64 *)&followActionVoicePacket->dependencyUID) = chainUid;
+        (*(s16 *)&followActionVoicePacket->delay) = timingFrames;
+        (*(s64 *)&followActionVoicePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followActionVoicePacket, 1);
-        followActionAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, followActionPtr, BtlAction, unit), 0x1A, 0, 1.0f, 0));
-        followActionAnimationPacket->dependencyKind = 4;
-        followActionAnimationPacket->dependencyUid = chainUid;
-        followActionAnimationPacket->delay = timingFrames;
-        followActionAnimationPacket->actionUid = actionId;
+        followActionAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, followActionPtr, BtlAction, unit), 0x1A, 0, 1.0f, 0));
+        (*(s8 *)&followActionAnimationPacket->dependencyKind) = 4;
+        (*(s64 *)&followActionAnimationPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followActionAnimationPacket->delay) = timingFrames;
+        (*(s64 *)&followActionAnimationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followActionAnimationPacket, 0);
-        followTargetAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, firstTargetEntry, BtlAction, unit), 0x1A, 0, 1.0f, 2));
-        followTargetAnimationPacket->dependencyKind = 4;
-        followTargetAnimationPacket->dependencyUid = chainUid;
-        followTargetAnimationPacket->delay = timingFrames;
-        followTargetAnimationPacket->actionUid = actionId;
+        followTargetAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, firstTargetEntry, BtlAction, unit), 0x1A, 0, 1.0f, 2));
+        (*(s8 *)&followTargetAnimationPacket->dependencyKind) = 4;
+        (*(s64 *)&followTargetAnimationPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followTargetAnimationPacket->delay) = timingFrames;
+        (*(s64 *)&followTargetAnimationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followTargetAnimationPacket, 0);
-        chainUid = followMovementPacket->uid;
+        chainUid = (*(s64 *)&followMovementPacket->uid);
         timingFrames = 0;
-        followFormationCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1A));
-        followFormationCameraPacket->dependencyKind = 4;
-        followFormationCameraPacket->dependencyUid = chainUid;
-        followFormationCameraPacket->delay = 0;
-        followFormationCameraPacket->actionUid = actionId;
+        followFormationCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1A));
+        (*(s8 *)&followFormationCameraPacket->dependencyKind) = 4;
+        (*(s64 *)&followFormationCameraPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followFormationCameraPacket->delay) = 0;
+        (*(s64 *)&followFormationCameraPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followFormationCameraPacket, 0);
-        followTargetWaitPacket = (BtlPacketTiming *)(btlFormationCreateWaitPacket((u32)(MEMBER(u8 *, followActionPtr, BtlAction, unit)), (u32)(MEMBER(u8 *, firstTargetEntry, BtlAction, unit)), 3));
-        followTargetWaitPacket->dependencyKind = 4;
-        followTargetWaitPacket->dependencyUid = chainUid;
-        followTargetWaitPacket->delay = 0;
-        followTargetWaitPacket->actionUid = actionId;
+        followTargetWaitPacket = (BtlPacket *)(btlFormationCreateWaitPacket((u32)(MEMBER(u8 *, followActionPtr, BtlAction, unit)), (u32)(MEMBER(u8 *, firstTargetEntry, BtlAction, unit)), 3));
+        (*(s8 *)&followTargetWaitPacket->dependencyKind) = 4;
+        (*(s64 *)&followTargetWaitPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followTargetWaitPacket->delay) = 0;
+        (*(s64 *)&followTargetWaitPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followTargetWaitPacket, 0);
-        followTargetRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket(MEMBER(BtlUnit *, firstTargetEntry, BtlAction, unit), (BtlUnit *)act->unit, 2));
-        followTargetRotationPacket->dependencyKind = 4;
-        followTargetRotationPacket->dependencyUid = chainUid;
-        followTargetRotationPacket->delay = 0;
-        followTargetRotationPacket->actionUid = actionId;
+        followTargetRotationPacket = (BtlPacket *)(btlUnitCreateRotateTowardUnitPacket(MEMBER(BtlUnit *, firstTargetEntry, BtlAction, unit), (BtlUnit *)act->unit, 2));
+        (*(s8 *)&followTargetRotationPacket->dependencyKind) = 4;
+        (*(s64 *)&followTargetRotationPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followTargetRotationPacket->delay) = 0;
+        (*(s64 *)&followTargetRotationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followTargetRotationPacket, 1);
-        followTargetRecoveryPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)(u8*)((BtlAction *)firstTargetEntry)->unit, 0xA, 0, 1.0f, 1));
-        followTargetRecoveryPacket->dependencyKind = 4;
-        followTargetRecoveryPacket->dependencyUid = chainUid;
-        followTargetRecoveryPacket->delay = 0;
-        followTargetRecoveryPacket->actionUid = actionId;
+        followTargetRecoveryPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)(u8*)((BtlAction *)firstTargetEntry)->unit, 0xA, 0, 1.0f, 1));
+        (*(s8 *)&followTargetRecoveryPacket->dependencyKind) = 4;
+        (*(s64 *)&followTargetRecoveryPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followTargetRecoveryPacket->delay) = 0;
+        (*(s64 *)&followTargetRecoveryPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followTargetRecoveryPacket, 0);
-        followSourceRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)followActionPtr)->unit, (BtlUnit *)act->unit, 2));
-        followSourceRotationPacket->dependencyKind = 4;
-        followSourceRotationPacket->dependencyUid = chainUid;
-        followSourceRotationPacket->delay = 0;
+        followSourceRotationPacket = (BtlPacket *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)followActionPtr)->unit, (BtlUnit *)act->unit, 2));
+        (*(s8 *)&followSourceRotationPacket->dependencyKind) = 4;
+        (*(s64 *)&followSourceRotationPacket->dependencyUID) = chainUid;
+        (*(s16 *)&followSourceRotationPacket->delay) = 0;
         followSourceRotationPacket->flags = (u8) (followSourceRotationPacket->flags & 0xDF);
-        followSourceRotationPacket->actionUid = actionId;
+        (*(s64 *)&followSourceRotationPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followSourceRotationPacket, 1);
         followFlagsBattle = (u8 *)(iGpffffb3ac);
         ((BtlBattleState *)followFlagsBattle)->flags = (s32) (((BtlBattleState *)followFlagsBattle)->flags | 0x400000);
@@ -4495,66 +4484,66 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     }
     btlFormationFormatName(skillKey, formation);
     if (hasCutin != 0) {
-        skillNameWaitPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
-        skillNameWaitPacket->dependencyKind = 4;
-        skillNameWaitPacket->dependencyUid = chainUid;
-        skillNameWaitPacket->delay = timingFrames;
+        skillNameWaitPacket = (BtlPacket *)(btlPacketCreateImmediate());
+        (*(s8 *)&skillNameWaitPacket->dependencyKind) = 4;
+        (*(s64 *)&skillNameWaitPacket->dependencyUID) = chainUid;
+        (*(s16 *)&skillNameWaitPacket->delay) = timingFrames;
         btlPacketEnqueue((u8 *)skillNameWaitPacket, 1);
         if (actionFlag4000 == 0) {
-            skillNamePacket = (BtlPacketTiming *)(btlFormationCreateNamedPacket(formationHandle, formation, 1));
+            skillNamePacket = (BtlPacket *)(btlFormationCreateNamedPacket(formationHandle, formation, 1));
         } else {
-            skillNamePacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+            skillNamePacket = (BtlPacket *)(btlPacketCreateImmediate());
         }
-        skillNamePacket->dependencyKind = 5;
-        skillNamePacket->dependencyUid = cutinEndTime;
+        (*(s8 *)&skillNamePacket->dependencyKind) = 5;
+        (*(s64 *)&skillNamePacket->dependencyUID) = cutinEndTime;
         (((BtlPacket *)skillNamePacket)->dependencyKind3) = 5;
-        ((BtlPacket *)skillNamePacket)->dependencyUID3 = skillNameWaitPacket->uid;
-        skillNamePacket->actionUid = actionId;
+        ((BtlPacket *)skillNamePacket)->dependencyUID3 = (*(s64 *)&skillNameWaitPacket->uid);
+        (*(s64 *)&skillNamePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)skillNamePacket, 1);
         if (actionFlag4000 == 0) {
-            skillSoundPacket = (BtlPacketTiming *)(btlSoundCreateSkillSEPacket(skillKey, 1));
+            skillSoundPacket = (BtlPacket *)(btlSoundCreateSkillSEPacket(skillKey, 1));
         } else {
-            skillSoundPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+            skillSoundPacket = (BtlPacket *)(btlPacketCreateImmediate());
         }
-        skillSoundPacket->dependencyKind = 5;
-        skillSoundPacket->dependencyUid = cutinEndTime;
+        (*(s8 *)&skillSoundPacket->dependencyKind) = 5;
+        (*(s64 *)&skillSoundPacket->dependencyUID) = cutinEndTime;
         btlPacketEnqueue((u8 *)skillSoundPacket, 1);
     } else {
         if (actionFlag4000 == 0) {
-            skillNamePacket = (BtlPacketTiming *)(btlFormationCreateNamedPacket(formationHandle, formation, 0));
+            skillNamePacket = (BtlPacket *)(btlFormationCreateNamedPacket(formationHandle, formation, 0));
         } else {
-            skillNamePacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+            skillNamePacket = (BtlPacket *)(btlPacketCreateImmediate());
         }
-        skillNamePacket->dependencyKind = 4;
-        skillNamePacket->dependencyUid = chainUid;
-        skillNamePacket->delay = timingFrames;
-        skillNamePacket->actionUid = actionId;
+        (*(s8 *)&skillNamePacket->dependencyKind) = 4;
+        (*(s64 *)&skillNamePacket->dependencyUID) = chainUid;
+        (*(s16 *)&skillNamePacket->delay) = timingFrames;
+        (*(s64 *)&skillNamePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)skillNamePacket, 1);
         if (actionFlag4000 == 0) {
-            skillSoundPacket = (BtlPacketTiming *)(btlSoundCreateSkillSEPacket(skillKey, 0));
+            skillSoundPacket = (BtlPacket *)(btlSoundCreateSkillSEPacket(skillKey, 0));
         } else {
-            skillSoundPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
+            skillSoundPacket = (BtlPacket *)(btlPacketCreateImmediate());
         }
-        skillSoundPacket->dependencyKind = 4;
-        skillSoundPacket->dependencyUid = skillNamePacket->uid;
+        (*(s8 *)&skillSoundPacket->dependencyKind) = 4;
+        (*(s64 *)&skillSoundPacket->dependencyUID) = (*(s64 *)&skillNamePacket->uid);
         btlPacketEnqueue((u8 *)skillSoundPacket, 1);
     }
     primaryTarget = (act->targetCount == 1) ? ((hasFollowAction != 0) ? (u8 *)(act->followAction) : primaryTarget) : (u8 *)(actionBytes);
-    openingSkillFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, primaryTarget, BtlAction, unit), 0, 0));
-    skillFormationPacket = (BtlPacketTiming *)(openingSkillFormationPacket);
-    openingSkillFormationPacket->dependencyKind = 4;
-    openingSkillFormationPacket->dependencyUid = skillNamePacket->uid;
+    openingSkillFormationPacket = (BtlPacket *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, primaryTarget, BtlAction, unit), 0, 0));
+    skillFormationPacket = (BtlPacket *)(openingSkillFormationPacket);
+    (*(s8 *)&openingSkillFormationPacket->dependencyKind) = 4;
+    (*(s64 *)&openingSkillFormationPacket->dependencyUID) = (*(s64 *)&skillNamePacket->uid);
     (((BtlPacket *)openingSkillFormationPacket)->dependencyKind2) = 4;
-    ((BtlPacket *)openingSkillFormationPacket)->dependencyUID2 = skillSoundPacket->uid;
+    ((BtlPacket *)openingSkillFormationPacket)->dependencyUID2 = (*(s64 *)&skillSoundPacket->uid);
     if ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x80) {
-        skillFormationPacket->actionUid = actionId;
+        (*(s64 *)&skillFormationPacket->actionUID) = actionId;
     }
     btlPacketEnqueue((u8 *)skillFormationPacket, 2);
-    formationEndUid2 = skillFormationPacket->uid;
+    formationEndUid2 = (*(s64 *)&skillFormationPacket->uid);
     if (actionFlag4000 == 0) {
-        openingCueQueuePacket = (BtlPacketTiming *)(btlSoundCreateCueQueuePacket(0));
-        openingCueQueuePacket->dependencyKind = 5;
-        openingCueQueuePacket->dependencyUid = skillFormationPacket->uid;
+        openingCueQueuePacket = (BtlPacket *)(btlSoundCreateCueQueuePacket(0));
+        (*(s8 *)&openingCueQueuePacket->dependencyKind) = 5;
+        (*(s64 *)&openingCueQueuePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
         btlPacketEnqueue((u8 *)openingCueQueuePacket, 1);
     }
     targetRecoveryCameraPacket = 0;
@@ -4599,100 +4588,100 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             if ((targetHitValue != 0) || (((BtlAction *)targetAction)->targetBlock.specialHitFlag != 0)) {
                 cameraState = 0x1E;
             }
-            targetHpRatioPacket = (BtlPacketTiming *)(btlPacketCreateHpRatio(hitTargetUnit));
-            targetHpRatioPacket->actionUid = actionId;
+            targetHpRatioPacket = (BtlPacket *)(btlPacketCreateHpRatio(hitTargetUnit));
+            (*(s64 *)&targetHpRatioPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)targetHpRatioPacket, 1);
             if ((MEMBER(u16, targetAction, BtlAction, targetBlock.hitOutcome) != 0x400) && (((BtlAction *)targetAction)->targetBlock.specialHitFlag != 1)) {
-                skillFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0x1000));
+                skillFormationPacket = (BtlPacket *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0x1000));
                 if ((s32)(targetRecoveryCameraPacket) == (s32)(0)) {
                     if (!((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x2000)) {
-                        skillFormationPacket->dependencyKind = 4;
-                        skillFormationPacket->dependencyUid = skillNamePacket->uid;
+                        (*(s8 *)&skillFormationPacket->dependencyKind) = 4;
+                        (*(s64 *)&skillFormationPacket->dependencyUID) = (*(s64 *)&skillNamePacket->uid);
                         (((BtlPacket *)skillFormationPacket)->dependencyKind2) = 4;
-                        ((BtlPacket *)skillFormationPacket)->dependencyUID2 = skillSoundPacket->uid;
+                        ((BtlPacket *)skillFormationPacket)->dependencyUID2 = (*(s64 *)&skillSoundPacket->uid);
                     } else {
-                        skillFormationPacket->dependencyKind = 4;
-                        skillFormationPacket->dependencyUid = formationEndUid2;
+                        (*(s8 *)&skillFormationPacket->dependencyKind) = 4;
+                        (*(s64 *)&skillFormationPacket->dependencyUID) = formationEndUid2;
                     }
-                    (((BtlPacketTiming *)skillFormationPacket)->delay) = hitTimeTotal;
+                    ((*(s16 *)&((BtlPacket *)skillFormationPacket)->delay)) = hitTimeTotal;
                 } else {
-                    skillFormationPacket->dependencyKind = 4;
-                    skillFormationPacket->dependencyUid = ((BtlPacket *)(u8 *)targetRecoveryCameraPacket)->uid;
+                    (*(s8 *)&skillFormationPacket->dependencyKind) = 4;
+                    (*(s64 *)&skillFormationPacket->dependencyUID) = ((BtlPacket *)(u8 *)targetRecoveryCameraPacket)->uid;
                 }
                 if ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x80) {
-                    skillFormationPacket->actionUid = actionId;
+                    (*(s64 *)&skillFormationPacket->actionUID) = actionId;
                 }
                 btlPacketEnqueue((u8 *)skillFormationPacket, 2);
                 if (actionFlag4000 == 0) {
-                    targetCueQueuePacket = (BtlPacketTiming *)(btlSoundCreateCueQueuePacket(1));
-                    targetCueQueuePacket->dependencyKind = 5;
-                    targetCueQueuePacket->dependencyUid = skillFormationPacket->uid;
+                    targetCueQueuePacket = (BtlPacket *)(btlSoundCreateCueQueuePacket(1));
+                    (*(s8 *)&targetCueQueuePacket->dependencyKind) = 5;
+                    (*(s64 *)&targetCueQueuePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                     btlPacketEnqueue((u8 *)targetCueQueuePacket, 1);
                 } else {
                     skillKindRow = (s16)datCalcSkillElement(NULL, skillKeyCopy);
                     switch (skillKindRow) {                /* switch 2; irregular */
                     case 16:
-                        targetElementCuePacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x16));
+                        targetElementCuePacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x16));
                         break;
                     case 17:
-                        targetElementCuePacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x19));
+                        targetElementCuePacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x19));
                         break;
                     default:
-                        targetElementCuePacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x15));
+                        targetElementCuePacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xC, 2, 0x15));
                         break;
                     }
-                    targetElementCuePacket->dependencyKind = 5;
-                    targetElementCuePacket->dependencyUid = skillFormationPacket->uid;
+                    (*(s8 *)&targetElementCuePacket->dependencyKind) = 5;
+                    (*(s64 *)&targetElementCuePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                     btlPacketEnqueue((u8 *)targetElementCuePacket, 1);
                 }
             } else {
-                reflectedSkillFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0xC00));
-                skillFormationPacket = (BtlPacketTiming *)(reflectedSkillFormationPacket);
-                reflectedSkillFormationPacket->dependencyKind = 4;
-                reflectedSkillFormationPacket->dependencyUid = skillNamePacket->uid;
+                reflectedSkillFormationPacket = (BtlPacket *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0xC00));
+                skillFormationPacket = (BtlPacket *)(reflectedSkillFormationPacket);
+                (*(s8 *)&reflectedSkillFormationPacket->dependencyKind) = 4;
+                (*(s64 *)&reflectedSkillFormationPacket->dependencyUID) = (*(s64 *)&skillNamePacket->uid);
                 (((BtlPacket *)reflectedSkillFormationPacket)->dependencyKind2) = 4;
-                ((BtlPacket *)reflectedSkillFormationPacket)->dependencyUID2 = skillSoundPacket->uid;
-                (((BtlPacketTiming *)reflectedSkillFormationPacket)->delay) = hitTimeTotal;
+                ((BtlPacket *)reflectedSkillFormationPacket)->dependencyUID2 = (*(s64 *)&skillSoundPacket->uid);
+                ((*(s16 *)&((BtlPacket *)reflectedSkillFormationPacket)->delay)) = hitTimeTotal;
                 if ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x80) {
-                    skillFormationPacket->actionUid = actionId;
+                    (*(s64 *)&skillFormationPacket->actionUID) = actionId;
                 }
                 btlPacketEnqueue((u8 *)skillFormationPacket, 2);
                 targetActionRecord = (BtlAction *)(targetAction);
                 if ((((BtlAction *)targetAction)->targetBlock.hitOutcome != 0x400) && (targetActionRecord->targetBlock.specialHitFlag == 1) && (targetPos == 0)) {
-                    reflectedFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0x1000));
-                    reflectedFormationPacket->dependencyKind = 5;
-                    reflectedFormationPacket->dependencyUid = skillFormationPacket->uid;
+                    reflectedFormationPacket = (BtlPacket *)(btlFormationCreatePacket(formationHandle, MEMBER(u32, actionBytes, BtlAction, unit), MEMBER(u32, effectiveAction, BtlAction, unit), 1, hitFlags | 0x1000));
+                    (*(s8 *)&reflectedFormationPacket->dependencyKind) = 5;
+                    (*(s64 *)&reflectedFormationPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                     if ((((BtlAction *)targetAction)->targetBlock.specialHitFlag != 0) && ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 8)) {
-                        reflectedFormationPacket->delay = 8;
+                        (*(s16 *)&reflectedFormationPacket->delay) = 8;
                     }
-                    reflectedFormationPacket->actionUid = actionId;
+                    (*(s64 *)&reflectedFormationPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)reflectedFormationPacket, 2);
                     if (actionFlag4000 == 0) {
-                        reflectedCueQueuePacket = (BtlPacketTiming *)(btlSoundCreateCueQueuePacket(1));
-                        reflectedCueQueuePacket->dependencyKind = 5;
-                        reflectedCueQueuePacket->dependencyUid = reflectedFormationPacket->uid;
+                        reflectedCueQueuePacket = (BtlPacket *)(btlSoundCreateCueQueuePacket(1));
+                        (*(s8 *)&reflectedCueQueuePacket->dependencyKind) = 5;
+                        (*(s64 *)&reflectedCueQueuePacket->dependencyUID) = (*(s64 *)&reflectedFormationPacket->uid);
                         btlPacketEnqueue((u8 *)reflectedCueQueuePacket, 1);
                     }
                 }
             }
             if (rotateFirst != 0) {
                 if (bossCheck != 0) {
-                    targetFocusPacket = (BtlPacketTiming *)(((u8 *)btlUnitCreateLookAtUnitPacket((BtlUnit *)(0), (BtlUnit *)(MEMBER(u8 *, effectiveAction, BtlAction, unit)), (u16)(3))));
-                    targetFocusPacket->dependencyKind = 5;
-                    targetFocusPacket->dependencyUid = skillFormationPacket->uid;
-                    targetFocusPacket->actionUid = *(s64 *)actionBytes;
+                    targetFocusPacket = (BtlPacket *)(((u8 *)btlUnitCreateLookAtUnitPacket((BtlUnit *)(0), (BtlUnit *)(MEMBER(u8 *, effectiveAction, BtlAction, unit)), (u16)(3))));
+                    (*(s8 *)&targetFocusPacket->dependencyKind) = 5;
+                    (*(s64 *)&targetFocusPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                    (*(s64 *)&targetFocusPacket->actionUID) = *(s64 *)actionBytes;
                     btlPacketEnqueue((u8 *)targetFocusPacket, 1);
                     if ((s32)(effectiveAction) != (s32)(actionBytes)) {
-                        targetLookAtSourcePacket = (BtlPacketTiming *)(((u8 *)btlUnitCreateLookAtUnitPacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit), (BtlUnit *)(act->unit), (u16)(0))));
-                        targetLookAtSourcePacket->dependencyKind = 5;
-                        targetLookAtSourcePacket->dependencyUid = skillFormationPacket->uid;
-                        targetLookAtSourcePacket->actionUid = *(s64 *)actionBytes;
+                        targetLookAtSourcePacket = (BtlPacket *)(((u8 *)btlUnitCreateLookAtUnitPacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit), (BtlUnit *)(act->unit), (u16)(0))));
+                        (*(s8 *)&targetLookAtSourcePacket->dependencyKind) = 5;
+                        (*(s64 *)&targetLookAtSourcePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                        (*(s64 *)&targetLookAtSourcePacket->actionUID) = *(s64 *)actionBytes;
                         btlPacketEnqueue((u8 *)targetLookAtSourcePacket, 1);
                     } else {
-                        targetLookAtStopPacket = (BtlPacketTiming *)(btlUnitCreateLookAtDeactivatePacket((BtlUnit *)((BtlAction *)effectiveAction)->unit, 0));
-                        targetLookAtStopPacket->dependencyKind = 5;
-                        targetLookAtStopPacket->dependencyUid = skillFormationPacket->uid;
-                        targetLookAtStopPacket->actionUid = *(s64 *)actionBytes;
+                        targetLookAtStopPacket = (BtlPacket *)(btlUnitCreateLookAtDeactivatePacket((BtlUnit *)((BtlAction *)effectiveAction)->unit, 0));
+                        (*(s8 *)&targetLookAtStopPacket->dependencyKind) = 5;
+                        (*(s64 *)&targetLookAtStopPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                        (*(s64 *)&targetLookAtStopPacket->actionUID) = *(s64 *)actionBytes;
                         btlPacketEnqueue((u8 *)targetLookAtStopPacket, 1);
                     }
                     act->flags = (u16) (act->flags | 0x200);
@@ -4701,96 +4690,96 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                 targetGroup2 = (s32)((u16)btlTargetGetUnitIndex((BtlTarget *)(actionBytes + 0x38)));
                 if (targetGroup2 == 2) {
                     btlUnitGetGroupBounds(targetGroup2, 1, &targetPosition, 0, 0, 1);
-                    targetGroupLookAtPacket = (BtlPacketTiming *)(btlUnitCreateLookAtPacket(0, &targetPosition, 1));
-                    targetGroupLookAtPacket->dependencyKind = 5;
-                    targetGroupLookAtPacket->dependencyUid = skillFormationPacket->uid;
-                    targetGroupLookAtPacket->actionUid = *(s64 *)actionBytes;
+                    targetGroupLookAtPacket = (BtlPacket *)(btlUnitCreateLookAtPacket(0, &targetPosition, 1));
+                    (*(s8 *)&targetGroupLookAtPacket->dependencyKind) = 5;
+                    (*(s64 *)&targetGroupLookAtPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                    (*(s64 *)&targetGroupLookAtPacket->actionUID) = *(s64 *)actionBytes;
                     btlPacketEnqueue((u8 *)targetGroupLookAtPacket, 1);
                 }
             }
             if (restoreBeforeHits == 1) {
                 if ((s32)(targetRecoveryCameraPacket) == (s32)(0)) {
                     if ((altCamera == 1) && (isKind3 == 0) && (noOverride == 0)) {
-                        linkedHidePacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, 0, 0, 0, 4, 0));
-                        linkedHidePacket->dependencyKind = 5;
-                        linkedHidePacket->dependencyUid = skillFormationPacket->uid;
-                        linkedHidePacket->actionUid = actionId;
+                        linkedHidePacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, 0, 0, 0, 4, 0));
+                        (*(s8 *)&linkedHidePacket->dependencyKind) = 5;
+                        (*(s64 *)&linkedHidePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                        (*(s64 *)&linkedHidePacket->actionUID) = actionId;
                         btlPacketEnqueue((u8 *)linkedHidePacket, 0);
                     }
                     if (skipMotionRecovery == 0) {
                         if (restoreMotionSpeed == 0) {
-                            earlyMotionRecoveryPacket = (BtlPacketTiming *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                            earlyMotionRecoveryPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
                         } else {
                             /* Retail passes a speed of 1.0f here. */
-                            earlyMotionRecoveryPacket = (BtlPacketTiming *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
+                            earlyMotionRecoveryPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
                         }
-                        earlyMotionRecoveryPacket->dependencyKind = 5;
-                        earlyMotionRecoveryPacket->dependencyUid = skillFormationPacket->uid;
-                        earlyMotionRecoveryPacket->actionUid = actionId;
+                        (*(s8 *)&earlyMotionRecoveryPacket->dependencyKind) = 5;
+                        (*(s64 *)&earlyMotionRecoveryPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                        (*(s64 *)&earlyMotionRecoveryPacket->actionUID) = actionId;
                         btlPacketEnqueue((u8 *)earlyMotionRecoveryPacket, 0);
                     }
-                    earlyColorRestorePacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, -1, 0, 0, 3, 0));
-                    earlyColorRestorePacket->dependencyKind = 5;
-                    earlyColorRestorePacket->dependencyUid = skillFormationPacket->uid;
-                    earlyColorRestorePacket->actionUid = actionId;
+                    earlyColorRestorePacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, -1, 0, 0, 3, 0));
+                    (*(s8 *)&earlyColorRestorePacket->dependencyKind) = 5;
+                    (*(s64 *)&earlyColorRestorePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                    (*(s64 *)&earlyColorRestorePacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)earlyColorRestorePacket, 1);
                 }
                 if ((s32)(effectiveAction) != (s32)(actionBytes)) {
-                    earlyTargetRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)effectiveAction)->unit, (BtlUnit *)act->unit, 2));
-                    earlyTargetRotationPacket->dependencyKind = 5;
-                    earlyTargetRotationPacket->dependencyUid = skillFormationPacket->uid;
-                    earlyTargetRotationPacket->actionUid = actionId;
+                    earlyTargetRotationPacket = (BtlPacket *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)effectiveAction)->unit, (BtlUnit *)act->unit, 2));
+                    (*(s8 *)&earlyTargetRotationPacket->dependencyKind) = 5;
+                    (*(s64 *)&earlyTargetRotationPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                    (*(s64 *)&earlyTargetRotationPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)earlyTargetRotationPacket, 0);
                 }
-                earlyFinishEffectPacket = (BtlPacketTiming *)(btlPacketCreateFinishEffect());
-                earlyFinishEffectPacket->dependencyKind = 5;
-                earlyFinishEffectPacket->dependencyUid = skillFormationPacket->uid;
-                earlyFinishEffectPacket->actionUid = actionId;
+                earlyFinishEffectPacket = (BtlPacket *)(btlPacketCreateFinishEffect());
+                (*(s8 *)&earlyFinishEffectPacket->dependencyKind) = 5;
+                (*(s64 *)&earlyFinishEffectPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                (*(s64 *)&earlyFinishEffectPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)earlyFinishEffectPacket, 0);
                 targetRecoveryCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)effectiveAction, 0x1C));
-                (((BtlPacketTiming *)targetRecoveryCameraPacket)->dependencyKind) = 5;
-                ((BtlPacketTiming *)targetRecoveryCameraPacket)->dependencyUid = skillFormationPacket->uid;
+                ((*(s8 *)&((BtlPacket *)targetRecoveryCameraPacket)->dependencyKind)) = 5;
+                (*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                 if (!((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 0x80)) {
                     (((BtlPacket *)targetRecoveryCameraPacket)->dependencyKind3) = 0xB;
-                    ((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID3 = skillFormationPacket->uid;
-                    (((BtlPacketTiming *)targetRecoveryCameraPacket)->duration) = 0x12;
+                    ((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID3 = (*(s64 *)&skillFormationPacket->uid);
+                    ((*(s16 *)&((BtlPacket *)targetRecoveryCameraPacket)->duration)) = 0x12;
                 } else {
                     (((BtlPacket *)targetRecoveryCameraPacket)->dependencyKind3) = 4;
-                    ((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID3 = skillFormationPacket->uid;
+                    ((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID3 = (*(s64 *)&skillFormationPacket->uid);
                 }
-                (((BtlPacketTiming *)targetRecoveryCameraPacket)->actionUid) = actionId;
+                ((*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->actionUID)) = actionId;
                 btlPacketEnqueue((u8 *)targetRecoveryCameraPacket, 0);
             }
             targetActionRecord = (BtlAction *)(targetAction);
             if (targetActionRecord->targetBlock.specialHitFlag != 0) {
-                reactionFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[9], (u32)((BtlAction *)actionBytes)->unit, (u32)(((BtlAction *)(targetAction))->unit), 1, 0));
+                reactionFormationPacket = (BtlPacket *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[9], (u32)((BtlAction *)actionBytes)->unit, (u32)(((BtlAction *)(targetAction))->unit), 1, 0));
                 if ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 4) {
-                    reactionFormationPacket->dependencyKind = 0xB;
-                    reactionFormationPacket->dependencyUid = skillFormationPacket->uid;
+                    (*(s8 *)&reactionFormationPacket->dependencyKind) = 0xB;
+                    (*(s64 *)&reactionFormationPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                 } else {
-                    reactionFormationPacket->dependencyKind = 5;
-                    reactionFormationPacket->dependencyUid = formationEndUid2;
+                    (*(s8 *)&reactionFormationPacket->dependencyKind) = 5;
+                    (*(s64 *)&reactionFormationPacket->dependencyUID) = formationEndUid2;
                 }
                 btlPacketEnqueue((u8 *)reactionFormationPacket, 1);
-                reflectedSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xD, 2, 0xB));
-                reflectedSoundPacket->dependencyKind = 5;
-                reflectedSoundPacket->dependencyUid = reactionFormationPacket->uid;
+                reflectedSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xD, 2, 0xB));
+                (*(s8 *)&reflectedSoundPacket->dependencyKind) = 5;
+                (*(s64 *)&reflectedSoundPacket->dependencyUID) = (*(s64 *)&reactionFormationPacket->uid);
                 btlPacketEnqueue((u8 *)reflectedSoundPacket, 1);
             }
             targetActionRecord = (BtlAction *)(targetAction);
             if (targetActionRecord->targetBlock.hitOutcome == 0x400) {
-                reactionFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[10], (u32)((BtlAction *)actionBytes)->unit, (u32)(((BtlAction *)(effectiveAction))->unit), 1, 0));
+                reactionFormationPacket = (BtlPacket *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[10], (u32)((BtlAction *)actionBytes)->unit, (u32)(((BtlAction *)(effectiveAction))->unit), 1, 0));
                 if ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 4) {
-                    reactionFormationPacket->dependencyKind = 0xB;
-                    reactionFormationPacket->dependencyUid = skillFormationPacket->uid;
+                    (*(s8 *)&reactionFormationPacket->dependencyKind) = 0xB;
+                    (*(s64 *)&reactionFormationPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
                 } else {
-                    reactionFormationPacket->dependencyKind = 5;
-                    reactionFormationPacket->dependencyUid = formationEndUid2;
+                    (*(s8 *)&reactionFormationPacket->dependencyKind) = 5;
+                    (*(s64 *)&reactionFormationPacket->dependencyUID) = formationEndUid2;
                 }
                 btlPacketEnqueue((u8 *)reactionFormationPacket, 1);
-                absorbedSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xC, 2, 0xC));
-                absorbedSoundPacket->dependencyKind = 5;
-                absorbedSoundPacket->dependencyUid = reactionFormationPacket->uid;
+                absorbedSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xC, 2, 0xC));
+                (*(s8 *)&absorbedSoundPacket->dependencyKind) = 5;
+                (*(s64 *)&absorbedSoundPacket->dependencyUID) = (*(s64 *)&reactionFormationPacket->uid);
                 btlPacketEnqueue((u8 *)absorbedSoundPacket, 1);
                 hitDelay = 0xA;
             }
@@ -4809,16 +4798,16 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                         motionFrames = 0xA;
                     }
                 }
-                hitAnimationPacket = (BtlPacketTiming *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, effectiveAction, BtlAction, unit), *hitMotion, 0, motionSpeed, 0));
-                animPacket = (BtlPacketTiming *)(hitAnimationPacket);
-                hitAnimationPacket->dependencyKind = 0xB;
-                hitAnimationPacket->dependencyUid = skillFormationPacket->uid;
-                (((BtlPacketTiming *)hitAnimationPacket)->delay) = hitTimer;
+                hitAnimationPacket = (BtlPacket *)(btlUnitCreateAnimPacket((BtlUnit *)MEMBER(u8 *, effectiveAction, BtlAction, unit), *hitMotion, 0, motionSpeed, 0));
+                animPacket = (BtlPacket *)(hitAnimationPacket);
+                (*(s8 *)&hitAnimationPacket->dependencyKind) = 0xB;
+                (*(s64 *)&hitAnimationPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+                ((*(s16 *)&((BtlPacket *)hitAnimationPacket)->delay)) = hitTimer;
                 targetActionRecord = (BtlAction *)(targetAction);
                 if ((targetActionRecord->targetBlock.specialHitFlag != 0) && ((((BtlSkillFlags *)(skillFlagsOffset + (s32)((u8 *)iGpffffb3bc)))->flags) & 8)) {
-                    (((BtlPacketTiming *)animPacket)->delay) = (u16) ((s16) (((BtlPacket *)animPacket)->delay) + 8);
+                    ((*(s16 *)&((BtlPacket *)animPacket)->delay)) = (u16) ((s16) (((BtlPacket *)animPacket)->delay) + 8);
                 }
-                animPacket->actionUid = actionId;
+                (*(s64 *)&animPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)animPacket, 0);
                 if ((hitIndexS32 == (s32)rowHitCount - 1) && (hitRow->result.addedStatus & 0x100000) && (actionFlag4000 == 0) && (sameSideTarget == 1) && (((BtlAction *)targetAction)->targetBlock.reactionFlag == 0) && (*hitMotion == 9) && ((s32)(datCalcUsesWeaponProperties(skillKeyCopy)) == (s32)(0))) {
                     motionFramesS32 = (s32) motionFrames;
@@ -4827,13 +4816,13 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                     } else {
                         motionDelay = 0x19 - motionFramesS32;
                     }
-                    hitArcMovePacket = (BtlPacketTiming *)(btlUnitCreateArcMovePacket(MEMBER(s32, effectiveAction, BtlAction, unit), skill, (s16)motionDelay));
-                    hitArcMovePacket->dependencyKind = 4;
-                    hitArcMovePacket->dependencyUid = animPacket->uid;
-                    hitArcMovePacket->actionUid = actionId;
+                    hitArcMovePacket = (BtlPacket *)(btlUnitCreateArcMovePacket(MEMBER(s32, effectiveAction, BtlAction, unit), skill, (s16)motionDelay));
+                    (*(s8 *)&hitArcMovePacket->dependencyKind) = 4;
+                    (*(s64 *)&hitArcMovePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s64 *)&hitArcMovePacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)hitArcMovePacket, 0);
                     if (act->targetCount == 1) {
-                        skillKindUnit = (s16)datCalcSkillElement((u8 *)((BtlUnit *)act->unit)->datUnit, skillKeyCopy);
+                        skillKindUnit = (s16)datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)act->unit)->datUnit), skillKeyCopy);
                         switch (skillKindUnit) {            /* switch 3; irregular */
                         case 1:
                             motionIdRaw = 0x29;
@@ -4854,29 +4843,29 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                         motionId = (s16)motionIdRaw;
                         if (motionId != -1) {
                             elementTargetUnit = (u8 *)((u8*)((BtlAction *)effectiveAction)->unit);
-                            hitElementFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[motionId], (u32)elementTargetUnit, (u32)elementTargetUnit, 1, 0));
-                            hitElementFormationPacket->dependencyKind = 4;
-                            hitElementFormationPacket->dependencyUid = animPacket->uid;
-                            hitElementFormationPacket->actionUid = actionId;
+                            hitElementFormationPacket = (BtlPacket *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[motionId], (u32)elementTargetUnit, (u32)elementTargetUnit, 1, 0));
+                            (*(s8 *)&hitElementFormationPacket->dependencyKind) = 4;
+                            (*(s64 *)&hitElementFormationPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                            (*(s64 *)&hitElementFormationPacket->actionUID) = actionId;
                             btlPacketEnqueue((u8 *)hitElementFormationPacket, 2);
                         }
                     }
                     if (motionFramesS32 > 0x19) {
-                        hitModelFramePacket = (BtlPacketTiming *)(btlUnitCreateModelFramePacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit), (s16)(motionFramesS32 - 0x19)));
-                        hitModelFramePacket->dependencyKind = 4;
-                        hitModelFramePacket->dependencyUid = animPacket->uid;
-                        hitModelFramePacket->actionUid = actionId;
+                        hitModelFramePacket = (BtlPacket *)(btlUnitCreateModelFramePacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit), (s16)(motionFramesS32 - 0x19)));
+                        (*(s8 *)&hitModelFramePacket->dependencyKind) = 4;
+                        (*(s64 *)&hitModelFramePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                        (*(s64 *)&hitModelFramePacket->actionUID) = actionId;
                         btlPacketEnqueue((u8 *)hitModelFramePacket, 0);
                     }
                     impactTargetUnit = (u8 *)(MEMBER(u8 *, effectiveAction, BtlAction, unit));
-                    impactFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[31], (u32)impactTargetUnit, (u32)impactTargetUnit, 1, 0));
-                    impactFormationPacket->dependencyKind = 4;
-                    impactFormationPacket->dependencyUid = animPacket->uid;
+                    impactFormationPacket = (BtlPacket *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[31], (u32)impactTargetUnit, (u32)impactTargetUnit, 1, 0));
+                    (*(s8 *)&impactFormationPacket->dependencyKind) = 4;
+                    (*(s64 *)&impactFormationPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                     if (motionFramesS32 >= 0x19) {
                         motionFramesS32 = 0x19;
                     }
-                    impactFormationPacket->delay = (s16) motionFramesS32;
-                    impactFormationPacket->actionUid = actionId;
+                    (*(s16 *)&impactFormationPacket->delay) = (s16) motionFramesS32;
+                    (*(s64 *)&impactFormationPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)impactFormationPacket, 2);
                     cameraTargetUnit = (u8 *)(MEMBER(u8 *, effectiveAction, BtlAction, unit));
                     targetScale = ((BtlUnit *)(cameraTargetUnit))->scale;
@@ -4890,68 +4879,68 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                             areaScale = scaleLimit;
                         }
                     }
-                    impactCameraCommandPacket = (BtlPacketTiming *)(btlCameraCreatePacketCommand(0x12, (s16)(s32)((80.0f * areaScale) / 5.0f), 0, 6));
-                    impactCameraCommandPacket->dependencyKind = 5;
-                    impactCameraCommandPacket->dependencyUid = impactFormationPacket->uid;
-                    impactCameraCommandPacket->actionUid = actionId;
+                    impactCameraCommandPacket = (BtlPacket *)(btlCameraCreatePacketCommand(0x12, (s16)(s32)((80.0f * areaScale) / 5.0f), 0, 6));
+                    (*(s8 *)&impactCameraCommandPacket->dependencyKind) = 5;
+                    (*(s64 *)&impactCameraCommandPacket->dependencyUID) = (*(s64 *)&impactFormationPacket->uid);
+                    (*(s64 *)&impactCameraCommandPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)impactCameraCommandPacket, 1);
-                    hitMotionSettlePacket = (BtlPacketTiming *)(btlUnitCreateMotionSettlePacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit)));
-                    hitMotionSettlePacket->dependencyKind = 5;
-                    hitMotionSettlePacket->dependencyUid = animPacket->uid;
-                    hitMotionSettlePacket->actionUid = actionId;
+                    hitMotionSettlePacket = (BtlPacket *)(btlUnitCreateMotionSettlePacket((BtlUnit *)((u8*)((BtlAction *)effectiveAction)->unit)));
+                    (*(s8 *)&hitMotionSettlePacket->dependencyKind) = 5;
+                    (*(s64 *)&hitMotionSettlePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s64 *)&hitMotionSettlePacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)hitMotionSettlePacket, 0);
                 }
                 targetActionRecord = (BtlAction *)(targetAction);
                 if ((restoreBeforeHits == 0) && ((*hitMotion != -1) || ((s32)((((BtlUnit *)((u8 *)((u8*)((BtlAction *)targetAction)->unit)))->genus)) != (s32)((((BtlUnit *)((u8 *)(act->unit)))->genus)))) && ((s32)(datCalcChkBadStatus((struct DatUnit *)((s32)((u8 *)((BtlUnit *)((u8 *)((u8 *)(targetActionRecord->unit))))->datUnit)), 0x180001)) == (s32)(0))) {
-                    hitTargetRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)targetAction)->unit, (BtlUnit *)act->unit, 2));
+                    hitTargetRotationPacket = (BtlPacket *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)targetAction)->unit, (BtlUnit *)act->unit, 2));
                     if ((((BtlAction *)targetAction)->targetBlock.specialHitFlag != 0) && ((s32)((u8 *)reactionFormationPacket) != (s32)(0))) {
-                        hitTargetRotationPacket->dependencyKind = 5;
-                        hitTargetRotationPacket->dependencyUid = reactionFormationPacket->uid;
+                        (*(s8 *)&hitTargetRotationPacket->dependencyKind) = 5;
+                        (*(s64 *)&hitTargetRotationPacket->dependencyUID) = (*(s64 *)&reactionFormationPacket->uid);
                     } else {
-                        hitTargetRotationPacket->dependencyKind = 5;
-                        hitTargetRotationPacket->dependencyUid = animPacket->uid;
+                        (*(s8 *)&hitTargetRotationPacket->dependencyKind) = 5;
+                        (*(s64 *)&hitTargetRotationPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                     }
                     hitTargetRotationPacket->flags = (u8) (hitTargetRotationPacket->flags & 0xDF);
-                    hitTargetRotationPacket->actionUid = actionId;
+                    (*(s64 *)&hitTargetRotationPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)hitTargetRotationPacket, 1);
                 }
                 if (((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) {
-                    applyEffectsPacket = (BtlPacketTiming *)(btlPacketAllocZeroed((void *)btlUnitApplyPacketEffects, (void *)actionBytes));
-                    applyEffectsPacket->dependencyKind = 5;
-                    applyEffectsPacket->dependencyUid = animPacket->uid;
-                    applyEffectsPacket->delay = hitDelay;
-                    applyEffectsPacket->actionUid = actionId;
+                    applyEffectsPacket = (BtlPacket *)(btlPacketAllocZeroed((void *)btlUnitApplyPacketEffects, (void *)actionBytes));
+                    (*(s8 *)&applyEffectsPacket->dependencyKind) = 5;
+                    (*(s64 *)&applyEffectsPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&applyEffectsPacket->delay) = hitDelay;
+                    (*(s64 *)&applyEffectsPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)applyEffectsPacket, 1);
                 }
                 hitResult = (s32 *)&hitRow->result;
                 hitResultPtr = (s32 *)(hitResult);
                 targetActionRecord = (BtlAction *)(targetAction);
-                hitResultPacket = (BtlPacketTiming *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(effectiveAction), hitResult, targetActionRecord->targetBlock.hitOutcome, targetActionRecord->targetBlock.targetFlags));
-                hitResultPacket->dependencyKind = 5;
-                hitResultPacket->dependencyUid = animPacket->uid;
-                hitResultPacket->delay = hitDelay;
-                hitResultPacket->actionUid = actionId;
+                hitResultPacket = (BtlPacket *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(effectiveAction), hitResult, targetActionRecord->targetBlock.hitOutcome, targetActionRecord->targetBlock.targetFlags));
+                (*(s8 *)&hitResultPacket->dependencyKind) = 5;
+                (*(s64 *)&hitResultPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                (*(s16 *)&hitResultPacket->delay) = hitDelay;
+                (*(s64 *)&hitResultPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)hitResultPacket, 1);
-                targetRecordPacket = (BtlPacketTiming *)(btlTargetCreateRecordPacket(targetAction));
-                targetRecordPacket->dependencyKind = 5;
-                targetRecordPacket->dependencyUid = animPacket->uid;
-                targetRecordPacket->delay = hitDelay;
-                targetRecordPacket->actionUid = actionId;
+                targetRecordPacket = (BtlPacket *)(btlTargetCreateRecordPacket(targetAction));
+                (*(s8 *)&targetRecordPacket->dependencyKind) = 5;
+                (*(s64 *)&targetRecordPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                (*(s16 *)&targetRecordPacket->delay) = hitDelay;
+                (*(s64 *)&targetRecordPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)targetRecordPacket, 1);
                 if (((s32)(targetPos) == (s32)((act->targetCount - 1))) && (hitIndexS32 == (s32)((((BtlAction *)targetAction)->targetBlock.hitRowCount - 1)))) {
-                    sourceRecordPacket = (BtlPacketTiming *)(btlTargetCreateRecordPacket(actionBytes));
-                    sourceRecordPacket->dependencyKind = 5;
-                    sourceRecordPacket->dependencyUid = animPacket->uid;
-                    sourceRecordPacket->delay = hitDelay;
-                    sourceRecordPacket->actionUid = actionId;
+                    sourceRecordPacket = (BtlPacket *)(btlTargetCreateRecordPacket(actionBytes));
+                    (*(s8 *)&sourceRecordPacket->dependencyKind) = 5;
+                    (*(s64 *)&sourceRecordPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&sourceRecordPacket->delay) = hitDelay;
+                    (*(s64 *)&sourceRecordPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)sourceRecordPacket, 1);
                 }
                 if ((targetPos == 0) && (hitIndexS32 == 0) && !(act->flags & 4)) {
-                    sourceActionPacket = (BtlPacketTiming *)(btlTargetCreateActionPacket(actionBytes, act->stateBits));
-                    sourceActionPacket->dependencyKind = 5;
-                    sourceActionPacket->dependencyUid = animPacket->uid;
-                    sourceActionPacket->delay = hitDelay;
-                    sourceActionPacket->actionUid = actionId;
+                    sourceActionPacket = (BtlPacket *)(btlTargetCreateActionPacket(actionBytes, act->stateBits));
+                    (*(s8 *)&sourceActionPacket->dependencyKind) = 5;
+                    (*(s64 *)&sourceActionPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&sourceActionPacket->delay) = hitDelay;
+                    (*(s64 *)&sourceActionPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)sourceActionPacket, 1);
                 }
                 if (hitIndexS32 == (s32)((((BtlAction *)targetAction)->targetBlock.hitRowCount - 1))) {
@@ -4960,11 +4949,11 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                         if (hitRowWord != 0) {
                             btlPanelSetValueText((u8 *)(((BtlBattleState *)iGpffffb3ac)->messageWindow), func_0043c6a0(hitRowWord));
                         }
-                        sourceEffectCounterPacket = (BtlPacketTiming *)(btlPacketCreateEffectCounter(MEMBER(s32, actionBytes, BtlAction, unit), act->fieldEC));
-                        sourceEffectCounterPacket->dependencyKind = 5;
-                        sourceEffectCounterPacket->dependencyUid = animPacket->uid;
+                        sourceEffectCounterPacket = (BtlPacket *)(btlPacketCreateEffectCounter(MEMBER(s32, actionBytes, BtlAction, unit), act->fieldEC));
+                        (*(s8 *)&sourceEffectCounterPacket->dependencyKind) = 5;
+                        (*(s64 *)&sourceEffectCounterPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                         sourceEffectCounterPacket->flags = (u8) (sourceEffectCounterPacket->flags & 0xDF);
-                        sourceEffectCounterPacket->actionUid = actionId;
+                        (*(s64 *)&sourceEffectCounterPacket->actionUID) = actionId;
                         btlPacketEnqueue((u8 *)sourceEffectCounterPacket, 3);
                     } else {
                         targetActionRecord = (BtlAction *)(targetAction);
@@ -4973,40 +4962,40 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                             if (hitField14 != 0) {
                                 btlPanelSetValueText((u8 *)(((BtlBattleState *)iGpffffb3ac)->messageWindow), func_0043c6a0(hitField14));
                             }
-                            targetEffectCounterPacket = (BtlPacketTiming *)(btlPacketCreateEffectCounter(MEMBER(s32, targetAction, BtlAction, unit), (s16)((BtlAction *)targetAction)->targetBlock.message.messageCode));
-                            targetEffectCounterPacket->dependencyKind = 5;
-                            targetEffectCounterPacket->dependencyUid = animPacket->uid;
+                            targetEffectCounterPacket = (BtlPacket *)(btlPacketCreateEffectCounter(MEMBER(s32, targetAction, BtlAction, unit), (s16)((BtlAction *)targetAction)->targetBlock.message.messageCode));
+                            (*(s8 *)&targetEffectCounterPacket->dependencyKind) = 5;
+                            (*(s64 *)&targetEffectCounterPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                             targetEffectCounterPacket->flags = (u8) (targetEffectCounterPacket->flags & 0xDF);
-                            targetEffectCounterPacket->actionUid = actionId;
+                            (*(s64 *)&targetEffectCounterPacket->actionUID) = actionId;
                             btlPacketEnqueue((u8 *)targetEffectCounterPacket, 3);
                         } else if (hasFollowAction != 0) {
                             targetFieldEC = (s16)((s16)((BtlAction *)effectiveAction)->targetBlock.message.messageCode);
                             if (targetFieldEC != 0) {
-                                followEffectCounterPacket = (BtlPacketTiming *)(btlPacketCreateEffectCounter((s32)((BtlAction *)effectiveAction)->unit, targetFieldEC));
-                                followEffectCounterPacket->dependencyKind = 5;
-                                followEffectCounterPacket->dependencyUid = animPacket->uid;
+                                followEffectCounterPacket = (BtlPacket *)(btlPacketCreateEffectCounter((s32)((BtlAction *)effectiveAction)->unit, targetFieldEC));
+                                (*(s8 *)&followEffectCounterPacket->dependencyKind) = 5;
+                                (*(s64 *)&followEffectCounterPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
                                 followEffectCounterPacket->flags = (u8) (followEffectCounterPacket->flags & 0xDF);
-                                followEffectCounterPacket->actionUid = actionId;
+                                (*(s64 *)&followEffectCounterPacket->actionUID) = actionId;
                                 btlPacketEnqueue((u8 *)followEffectCounterPacket, 3);
                             }
                         }
                     }
                 }
                 if ((s32)(*hitResultPtr) != (s32)(0)) {
-                    targetUnitCounterPacket = (BtlPacketTiming *)(btlPacketCreateUnitCounter((s32)((u8*)((BtlAction *)effectiveAction)->unit), 0, 0));
-                    targetUnitCounterPacket->dependencyKind = 5;
-                    targetUnitCounterPacket->dependencyUid = animPacket->uid;
-                    targetUnitCounterPacket->delay = hitDelay;
+                    targetUnitCounterPacket = (BtlPacket *)(btlPacketCreateUnitCounter((s32)((u8*)((BtlAction *)effectiveAction)->unit), 0, 0));
+                    (*(s8 *)&targetUnitCounterPacket->dependencyKind) = 5;
+                    (*(s64 *)&targetUnitCounterPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&targetUnitCounterPacket->delay) = hitDelay;
                     targetUnitCounterPacket->flags = (u8) (targetUnitCounterPacket->flags & 0xDF);
-                    targetUnitCounterPacket->actionUid = actionId;
+                    (*(s64 *)&targetUnitCounterPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)targetUnitCounterPacket, 3);
                 }
                 if ((hitRow->result.addedStatus & 0x100000) && ((s32)((((BtlUnit *)((u8 *)((u8*)((BtlAction *)effectiveAction)->unit)))->genus)) == (s32)(1))) {
-                    targetDownSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xD, 2, 8));
-                    targetDownSoundPacket->dependencyKind = 5;
-                    targetDownSoundPacket->dependencyUid = animPacket->uid;
-                    targetDownSoundPacket->delay = hitDelay;
-                    targetDownSoundPacket->actionUid = actionId;
+                    targetDownSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xD, 2, 8));
+                    (*(s8 *)&targetDownSoundPacket->dependencyKind) = 5;
+                    (*(s64 *)&targetDownSoundPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&targetDownSoundPacket->delay) = hitDelay;
+                    (*(s64 *)&targetDownSoundPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)targetDownSoundPacket, 1);
                 }
                 if (((BtlActionHitCursor *)(hitRow))->result.flags & 0x20) {
@@ -5017,12 +5006,12 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                     sacrificeActor = 1;
                 }
                 hitRowBase = btlActionGetIndexedHitBase(targetAction, &hitIndex);
-                hitDisplayPacket = (BtlPacketTiming *)(btlPacketCreateHitDisplay((s32)(act->unit), (s32)((u8*)((BtlAction *)effectiveAction)->unit), skillS32, ((BtlAction *)targetAction)->targetBlock.hitOutcome, ((BtlAction *)targetAction)->targetBlock.targetFlags, hitIndex, rowHitCount, hitResultPtr, 0));
-                hitDisplayPacket->dependencyKind = 5;
-                hitDisplayPacket->dependencyUid = animPacket->uid;
-                hitDisplayPacket->delay = hitDelay;
+                hitDisplayPacket = (BtlPacket *)(btlPacketCreateHitDisplay((s32)(act->unit), (s32)((u8*)((BtlAction *)effectiveAction)->unit), skillS32, ((BtlAction *)targetAction)->targetBlock.hitOutcome, ((BtlAction *)targetAction)->targetBlock.targetFlags, hitIndex, rowHitCount, hitResultPtr, 0));
+                (*(s8 *)&hitDisplayPacket->dependencyKind) = 5;
+                (*(s64 *)&hitDisplayPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                (*(s16 *)&hitDisplayPacket->delay) = hitDelay;
                 hitDisplayPacket->flags = (u8) (hitDisplayPacket->flags & 0xDF);
-                hitDisplayPacket->actionUid = actionId;
+                (*(s64 *)&hitDisplayPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)hitDisplayPacket, 3);
                 hpTransfer = (s16 *)(hitRowBase + 0x108);
                 if ((((BtlAction *)hitRowBase)->targetBlock.hitRows[0].hpTransfer > 0) || (hitRow->result.spTransfer > 0)) {
@@ -5031,30 +5020,30 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                     spRow = btlActionGetIndexedHitResult(targetAction, &hitIndex);
                     result.hpDelta = *hpTransfer;
                     result.spDelta = (s32) ((LargeBattleHitResult *)spRow)->spTransfer;
-                    transferResultPacket = (BtlPacketTiming *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
-                    transferResultPacket->dependencyKind = 4;
-                    transferResultPacket->dependencyUid = animPacket->uid;
-                    transferResultPacket->delay = hitDelayS16;
-                    transferResultPacket->actionUid = actionId;
+                    transferResultPacket = (BtlPacket *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
+                    (*(s8 *)&transferResultPacket->dependencyKind) = 4;
+                    (*(s64 *)&transferResultPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&transferResultPacket->delay) = hitDelayS16;
+                    (*(s64 *)&transferResultPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)transferResultPacket, 1);
                     transferSourceUnit = (u8 *)(act->unit);
-                    transferDisplayPacket = (BtlPacketTiming *)(btlPacketCreateHitDisplay((s32)(transferSourceUnit), (s32)(transferSourceUnit), -1, 1U, 1U, hitIndex, rowHitCount, &result, 0));
-                    transferDisplayPacket->dependencyKind = 4;
-                    transferDisplayPacket->dependencyUid = animPacket->uid;
-                    transferDisplayPacket->delay = hitDelayS16;
-                    transferDisplayPacket->actionUid = actionId;
+                    transferDisplayPacket = (BtlPacket *)(btlPacketCreateHitDisplay((s32)(transferSourceUnit), (s32)(transferSourceUnit), -1, 1U, 1U, hitIndex, rowHitCount, &result, 0));
+                    (*(s8 *)&transferDisplayPacket->dependencyKind) = 4;
+                    (*(s64 *)&transferDisplayPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                    (*(s16 *)&transferDisplayPacket->delay) = hitDelayS16;
+                    (*(s64 *)&transferDisplayPacket->actionUID) = actionId;
                     btlPacketEnqueue((u8 *)transferDisplayPacket, 3);
                     if (result.hpDelta != 0) {
                         if (hitIndexS32 == 0) {
-                            sourceHpRatioPacket = (BtlPacketTiming *)(btlPacketCreateHpRatio(act->unit));
-                            sourceHpRatioPacket->actionUid = actionId;
+                            sourceHpRatioPacket = (BtlPacket *)(btlPacketCreateHpRatio(act->unit));
+                            (*(s64 *)&sourceHpRatioPacket->actionUID) = actionId;
                             btlPacketEnqueue((u8 *)sourceHpRatioPacket, 1);
                         }
-                        transferCounterPacket = (BtlPacketTiming *)(btlPacketCreateUnitCounter((s32)(act->unit), 0, 0));
-                        transferCounterPacket->dependencyKind = 4;
-                        transferCounterPacket->dependencyUid = animPacket->uid;
-                        transferCounterPacket->delay = hitDelayS16;
-                        transferCounterPacket->actionUid = actionId;
+                        transferCounterPacket = (BtlPacket *)(btlPacketCreateUnitCounter((s32)(act->unit), 0, 0));
+                        (*(s8 *)&transferCounterPacket->dependencyKind) = 4;
+                        (*(s64 *)&transferCounterPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
+                        (*(s16 *)&transferCounterPacket->delay) = hitDelayS16;
+                        (*(s64 *)&transferCounterPacket->actionUID) = actionId;
                         btlPacketEnqueue((u8 *)transferCounterPacket, 3);
                     }
                 }
@@ -5067,14 +5056,14 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             hitTimeTotal += hitDelta;
             targetIndex += 1;
     }
-    lateChainUid = animPacket->uid;
+    lateChainUid = (*(s64 *)&animPacket->uid);
     followSkill = (s16)(act->fieldEE);
     if (followSkill != -1) {
-        followSkillPacket = (BtlPacketTiming *)(btlTargetCreateTargetPacket((u32)actionBytes, (u16)followSkill, 0, 0, 0));
-        followSkillPacket->dependencyKind = 5;
-        followSkillPacket->dependencyUid = lateChainUid;
-        followSkillPacket->delay = (s16) hitWait;
-        followSkillPacket->actionUid = actionId;
+        followSkillPacket = (BtlPacket *)(btlTargetCreateTargetPacket((u32)actionBytes, (u16)followSkill, 0, 0, 0));
+        (*(s8 *)&followSkillPacket->dependencyKind) = 5;
+        (*(s64 *)&followSkillPacket->dependencyUID) = lateChainUid;
+        (*(s16 *)&followSkillPacket->delay) = (s16) hitWait;
+        (*(s64 *)&followSkillPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)followSkillPacket, 1);
     } else if (crossSideHits > 0) {
         if (side == 0) {
@@ -5109,141 +5098,141 @@ block_406:
             }
             if (chanceMiss != 0) {
 reactionPacket:
-                reactionTargetPacket = (BtlPacketTiming *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x13, crossSideHits, 0, 0));
-                reactionTargetPacket->dependencyKind = 5;
-                reactionTargetPacket->dependencyUid = lateChainUid;
-                reactionTargetPacket->delay = (s16) hitWait;
-                reactionTargetPacket->actionUid = actionId;
+                reactionTargetPacket = (BtlPacket *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x13, crossSideHits, 0, 0));
+                (*(s8 *)&reactionTargetPacket->dependencyKind) = 5;
+                (*(s64 *)&reactionTargetPacket->dependencyUID) = lateChainUid;
+                (*(s16 *)&reactionTargetPacket->delay) = (s16) hitWait;
+                (*(s64 *)&reactionTargetPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)reactionTargetPacket, 1);
                         } else {
-                reactionVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x10, crossSideHits, 0, 0));
-                reactionVoicePacket->dependencyKind = 5;
-                reactionVoicePacket->dependencyUid = lateChainUid;
-                reactionVoicePacket->delay = (s16) hitWait;
+                reactionVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x10, crossSideHits, 0, 0));
+                (*(s8 *)&reactionVoicePacket->dependencyKind) = 5;
+                (*(s64 *)&reactionVoicePacket->dependencyUID) = lateChainUid;
+                (*(s16 *)&reactionVoicePacket->delay) = (s16) hitWait;
                 btlPacketEnqueue((u8 *)reactionVoicePacket, 1);
             }
         }
     } else if ((statusHits > 0) && (stateBitsCopy = act->stateBits, ((stateBitsCopy & 1) != 0)) && !(stateBitsCopy & 2) && ((s64)((((BtlUnit *)((u8 *)(act->unit)))->genus)) == (s64)(0))) {
-        statusTargetPacket = (BtlPacketTiming *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x18, (s32) statusMask, statusHits, 0));
-        statusTargetPacket->dependencyKind = 5;
-        statusTargetPacket->dependencyUid = lateChainUid;
-        statusTargetPacket->delay = (s16) hitWait;
-        statusTargetPacket->actionUid = actionId;
+        statusTargetPacket = (BtlPacket *)(btlTargetCreateTargetPacket((u32)actionBytes, 0x18, (s32) statusMask, statusHits, 0));
+        (*(s8 *)&statusTargetPacket->dependencyKind) = 5;
+        (*(s64 *)&statusTargetPacket->dependencyUID) = lateChainUid;
+        (*(s16 *)&statusTargetPacket->delay) = (s16) hitWait;
+        (*(s64 *)&statusTargetPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)statusTargetPacket, 1);
     } else if ((rotateFirst != 0) && (side == 0) && (btlActionSameGenusTargetsHaveDelta(actionBytes) != 0) && (btlActionAnyTargetClearsDeathStatus(actionBytes) == 0)) {
-        sameSideVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)act->target, 0x12, 0U, 0, 0));
-        sameSideVoicePacket->dependencyKind = 5;
-        sameSideVoicePacket->dependencyUid = lateChainUid;
-        sameSideVoicePacket->delay = (s16) hitWait;
+        sameSideVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)act->target, 0x12, 0U, 0, 0));
+        (*(s8 *)&sameSideVoicePacket->dependencyKind) = 5;
+        (*(s64 *)&sameSideVoicePacket->dependencyUID) = lateChainUid;
+        (*(s16 *)&sameSideVoicePacket->delay) = (s16) hitWait;
         btlPacketEnqueue((u8 *)sameSideVoicePacket, 1);
     } else if (crossSideHits == 0) {
         if ((s32)(btlActionTargetsHaveDamageResult(actionBytes, 1)) != (s32)(0)) {
-            followUpVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0xF, 0U, 0, 0));
-            followUpVoicePacket->dependencyKind = 5;
-            followUpVoicePacket->dependencyUid = lateChainUid;
-            followUpVoicePacket->delay = (s16) hitWait;
+            followUpVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0xF, 0U, 0, 0));
+            (*(s8 *)&followUpVoicePacket->dependencyKind) = 5;
+            (*(s64 *)&followUpVoicePacket->dependencyUID) = lateChainUid;
+            (*(s16 *)&followUpVoicePacket->delay) = (s16) hitWait;
             btlPacketEnqueue((u8 *)followUpVoicePacket, 1);
         } else if (((s32)(btlActionAnyTargetHasSpecialResult(actionBytes)) == (s32)(1)) && ((s32)(btlActionAnyTargetSpecialHit(actionBytes)) == (s32)(0)) && (sacrificeActor == 0)) {
-            specialHitVoicePacket = (BtlPacketTiming *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x11, 0U, 0, 0));
-            specialHitVoicePacket->dependencyKind = 5;
-            specialHitVoicePacket->dependencyUid = lateChainUid;
-            specialHitVoicePacket->delay = (s16) hitWait;
+            specialHitVoicePacket = (BtlPacket *)(btlVoiceCreatePacket((BtlAction *)actionBytes, 0x11, 0U, 0, 0));
+            (*(s8 *)&specialHitVoicePacket->dependencyKind) = 5;
+            (*(s64 *)&specialHitVoicePacket->dependencyUID) = lateChainUid;
+            (*(s16 *)&specialHitVoicePacket->delay) = (s16) hitWait;
             btlPacketEnqueue((u8 *)specialHitVoicePacket, 1);
         }
     }
     if (sacrificeActor != 0) {
         if (restoreBeforeHits == 1) {
             targetRecoveryCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1B));
-            (((BtlPacketTiming *)targetRecoveryCameraPacket)->dependencyKind) = 0xB;
-            ((BtlPacketTiming *)targetRecoveryCameraPacket)->dependencyUid = skillFormationPacket->uid;
-            (((BtlPacketTiming *)targetRecoveryCameraPacket)->delay) = 0x18;
-            (((BtlPacketTiming *)targetRecoveryCameraPacket)->actionUid) = actionId;
+            ((*(s8 *)&((BtlPacket *)targetRecoveryCameraPacket)->dependencyKind)) = 0xB;
+            (*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+            ((*(s16 *)&((BtlPacket *)targetRecoveryCameraPacket)->delay)) = 0x18;
+            ((*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->actionUID)) = actionId;
             btlPacketEnqueue((u8 *)targetRecoveryCameraPacket, 0);
         }
         if ((s32)((((BtlUnit *)((u8 *)(act->unit)))->genus)) == (s32)(0)) {
             btlTargetClearResultBuffer((u8 *)&result);
             result.hpDelta = -((s32)(datCalcGetHp((DatUnit *)((BtlUnit *)((u8 *)(act->unit)))->datUnit) & 0xFFFF) - 1);
-            actorResultPacket = (BtlPacketTiming *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
+            actorResultPacket = (BtlPacket *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
             if (restoreBeforeHits == 1) {
-                actorResultPacket->dependencyKind = 4;
-                actorResultPacket->dependencyUid = (s64)((s64) (((BtlPacketTiming *)targetRecoveryCameraPacket)->uid));
+                (*(s8 *)&actorResultPacket->dependencyKind) = 4;
+                (*(s64 *)&actorResultPacket->dependencyUID) = (s64)((s64) ((*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->uid)));
             } else {
-                actorResultPacket->dependencyKind = 0xB;
-                actorResultPacket->dependencyUid = (s64)((s64) skillFormationPacket->uid);
+                (*(s8 *)&actorResultPacket->dependencyKind) = 0xB;
+                (*(s64 *)&actorResultPacket->dependencyUID) = (s64)((s64) (*(s64 *)&skillFormationPacket->uid));
             }
-            actorResultPacket->actionUid = actionId;
+            (*(s64 *)&actorResultPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorResultPacket, 1);
             resultSourceUnit = (u8 *)(act->unit);
-            actorResultDisplayPacket = (BtlPacketTiming *)(btlPacketCreateHitDisplay((s32)(resultSourceUnit), (s32)(resultSourceUnit), -1, 0U, 0U, 0U, 1U, &result, 0));
-            actorResultDisplayPacket->dependencyKind = 4;
-            actorResultDisplayPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
+            actorResultDisplayPacket = (BtlPacket *)(btlPacketCreateHitDisplay((s32)(resultSourceUnit), (s32)(resultSourceUnit), -1, 0U, 0U, 0U, 1U, &result, 0));
+            (*(s8 *)&actorResultDisplayPacket->dependencyKind) = 4;
+            (*(s64 *)&actorResultDisplayPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
             actorResultDisplayPacket->flags = (u8) (actorResultDisplayPacket->flags & 0xDF);
-            actorResultDisplayPacket->actionUid = actionId;
+            (*(s64 *)&actorResultDisplayPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorResultDisplayPacket, 3);
-            actorResultCounterPacket = (BtlPacketTiming *)(btlPacketCreateUnitCounter((s32)(act->unit), 0, 0));
-            actorResultCounterPacket->dependencyKind = 4;
-            actorResultCounterPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
+            actorResultCounterPacket = (BtlPacket *)(btlPacketCreateUnitCounter((s32)(act->unit), 0, 0));
+            (*(s8 *)&actorResultCounterPacket->dependencyKind) = 4;
+            (*(s64 *)&actorResultCounterPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
             actorResultCounterPacket->flags = (u8) (actorResultCounterPacket->flags & 0xDF);
-            actorResultCounterPacket->actionUid = actionId;
+            (*(s64 *)&actorResultCounterPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorResultCounterPacket, 3);
         } else {
             btlTargetClearResultBuffer((u8 *)&result);
             result.addedStatus = 0x80000;
-            actorResultPacket = (BtlPacketTiming *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
+            actorResultPacket = (BtlPacket *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
             if (restoreBeforeHits == 1) {
-                actorResultPacket->dependencyKind = 4;
-                actorResultPacket->dependencyUid = (s64)((s64) (((BtlPacketTiming *)targetRecoveryCameraPacket)->uid));
+                (*(s8 *)&actorResultPacket->dependencyKind) = 4;
+                (*(s64 *)&actorResultPacket->dependencyUID) = (s64)((s64) ((*(s64 *)&((BtlPacket *)targetRecoveryCameraPacket)->uid)));
             } else {
-                actorResultPacket->dependencyKind = 0xB;
-                actorResultPacket->dependencyUid = (s64)((s64) skillFormationPacket->uid);
+                (*(s8 *)&actorResultPacket->dependencyKind) = 0xB;
+                (*(s64 *)&actorResultPacket->dependencyUID) = (s64)((s64) (*(s64 *)&skillFormationPacket->uid));
             }
-            actorResultPacket->actionUid = actionId;
+            (*(s64 *)&actorResultPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorResultPacket, 1);
         }
         if (skipMotionRecovery == 0) {
             if (settleMotion == 0) {
                 if (restoreMotionSpeed == 0) {
-                    animPacket = (BtlPacketTiming *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                    animPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
                 } else {
-                    animPacket = (BtlPacketTiming *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
+                    animPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
                 }
-                animPacket->dependencyKind = 4;
-                animPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-                animPacket->actionUid = actionId;
+                (*(s8 *)&animPacket->dependencyKind) = 4;
+                (*(s64 *)&animPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+                (*(s64 *)&animPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)animPacket, 0);
             } else {
-                actorResultSettlePacket = (BtlPacketTiming *)(btlUnitCreateMotionSettlePacket((BtlUnit *)act->unit));
-                animPacket = (BtlPacketTiming *)(actorResultSettlePacket);
-                actorResultSettlePacket->dependencyKind = 4;
-                actorResultSettlePacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-                actorResultSettlePacket->actionUid = actionId;
+                actorResultSettlePacket = (BtlPacket *)(btlUnitCreateMotionSettlePacket((BtlUnit *)act->unit));
+                animPacket = (BtlPacket *)(actorResultSettlePacket);
+                (*(s8 *)&actorResultSettlePacket->dependencyKind) = 4;
+                (*(s64 *)&actorResultSettlePacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+                (*(s64 *)&actorResultSettlePacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)animPacket, 0);
             }
         }
         hidingSourceUnit = (u8 *)(act->unit);
         if ((s32)((BtlUnit *)hidingSourceUnit)->flags3 & 0x20) {
-            actorHideWaitPacket = (BtlPacketTiming *)(btlPacketCreateImmediate());
-            actorHideWaitPacket->dependencyKind = 4;
-            actorHideWaitPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-            actorHideWaitPacket->duration = 0x3C;
-            actorHideWaitPacket->actionUid = actionId;
+            actorHideWaitPacket = (BtlPacket *)(btlPacketCreateImmediate());
+            (*(s8 *)&actorHideWaitPacket->dependencyKind) = 4;
+            (*(s64 *)&actorHideWaitPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+            (*(s16 *)&actorHideWaitPacket->duration) = 0x3C;
+            (*(s64 *)&actorHideWaitPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorHideWaitPacket, 1);
         } else {
-            actorHidePacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)hidingSourceUnit, 0xFFFFFF, 6, 0, 4, 0));
-            actorHidePacket->dependencyKind = 4;
-            actorHidePacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-            actorHidePacket->actionUid = actionId;
+            actorHidePacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)hidingSourceUnit, 0xFFFFFF, 6, 0, 4, 0));
+            (*(s8 *)&actorHidePacket->dependencyKind) = 4;
+            (*(s64 *)&actorHidePacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+            (*(s64 *)&actorHidePacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorHidePacket, 1);
             hidingEffectUnit = (u8 *)(act->unit);
-            actorHideFormationPacket = (BtlPacketTiming *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[17], (u32)hidingEffectUnit, (u32)hidingEffectUnit, 0, 0));
-            actorHideFormationPacket->dependencyKind = 4;
-            actorHideFormationPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-            actorHideFormationPacket->actionUid = actionId;
+            actorHideFormationPacket = (BtlPacket *)(btlFormationCreatePacket((u32)((BtlBattleState *)iGpffffb3ac)->formations[17], (u32)hidingEffectUnit, (u32)hidingEffectUnit, 0, 0));
+            (*(s8 *)&actorHideFormationPacket->dependencyKind) = 4;
+            (*(s64 *)&actorHideFormationPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+            (*(s64 *)&actorHideFormationPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorHideFormationPacket, 2);
-            actorHideSoundPacket = (BtlPacketTiming *)(btlSoundCreateChannelCuePacket(0xA, 2, 0xA));
-            actorHideSoundPacket->dependencyKind = 4;
-            actorHideSoundPacket->dependencyUid = (s64)((s64) actorResultPacket->uid);
-            actorHideSoundPacket->actionUid = actionId;
+            actorHideSoundPacket = (BtlPacket *)(btlSoundCreateChannelCuePacket(0xA, 2, 0xA));
+            (*(s8 *)&actorHideSoundPacket->dependencyKind) = 4;
+            (*(s64 *)&actorHideSoundPacket->dependencyUID) = (s64)((s64) (*(s64 *)&actorResultPacket->uid));
+            (*(s64 *)&actorHideSoundPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)actorHideSoundPacket, 1);
             hiddenSourceUnit = (u8 *)(act->unit);
             ((BtlUnit *)hiddenSourceUnit)->flags3 |= 0x100;
@@ -5251,63 +5240,63 @@ reactionPacket:
     } else if (skipMotionRecovery == 0) {
         if (settleMotion == 0) {
             if (restoreMotionSpeed == 0) {
-                animPacket = (BtlPacketTiming *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
+                animPacket = (BtlPacket *)(btlUnitCreateMotionRequestPacket(act->unit, windupFrames));
             } else {
-                animPacket = (BtlPacketTiming *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
+                animPacket = (BtlPacket *)(btlUnitCreateMotionSpeedPacket((BtlUnit *)((u8*)((BtlAction *)actionBytes)->unit), 0, 1.0f, 0));
             }
-            animPacket->dependencyKind = 0xB;
-            animPacket->dependencyUid = skillFormationPacket->uid;
+            (*(s8 *)&animPacket->dependencyKind) = 0xB;
+            (*(s64 *)&animPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
             if (side == 0) {
-                animPacket->delay = cameraState;
+                (*(s16 *)&animPacket->delay) = cameraState;
             } else {
-                animPacket->delay = 8;
+                (*(s16 *)&animPacket->delay) = 8;
                 if (cameraState > 8) {
                     animDuration = cameraState - 8;
                 } else {
                     animDuration = 0;
                 }
-                animPacket->duration = animDuration;
+                (*(s16 *)&animPacket->duration) = animDuration;
             }
-            animPacket->actionUid = actionId;
+            (*(s64 *)&animPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)animPacket, 0);
         } else {
-            recoverySettlePacket = (BtlPacketTiming *)(btlUnitCreateMotionSettlePacket((BtlUnit *)act->unit));
-            animPacket = (BtlPacketTiming *)(recoverySettlePacket);
-            recoverySettlePacket->dependencyKind = 0xB;
-            recoverySettlePacket->dependencyUid = skillFormationPacket->uid;
-            recoverySettlePacket->delay = cameraState;
-            recoverySettlePacket->actionUid = actionId;
+            recoverySettlePacket = (BtlPacket *)(btlUnitCreateMotionSettlePacket((BtlUnit *)act->unit));
+            animPacket = (BtlPacket *)(recoverySettlePacket);
+            (*(s8 *)&recoverySettlePacket->dependencyKind) = 0xB;
+            (*(s64 *)&recoverySettlePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+            (*(s16 *)&recoverySettlePacket->delay) = cameraState;
+            (*(s64 *)&recoverySettlePacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)animPacket, 0);
         }
     }
-    recoveryTimingPacket = (BtlPacketTiming *)(btlCreateTimingPacket(0x10));
-    recoveryTimingPacket->dependencyKind = 4;
-    recoveryTimingPacket->dependencyUid = animPacket->uid;
+    recoveryTimingPacket = (BtlPacket *)(btlCreateTimingPacket(0x10));
+    (*(s8 *)&recoveryTimingPacket->dependencyKind) = 4;
+    (*(s64 *)&recoveryTimingPacket->dependencyUID) = (*(s64 *)&animPacket->uid);
     recoveryTimingPacket->flags = (u8) (recoveryTimingPacket->flags & 0xDF);
-    recoveryTimingPacket->actionUid = actionId;
+    (*(s64 *)&recoveryTimingPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)recoveryTimingPacket, 1);
     if (endsEncounter != 0) {
         cameraMode = 2;
     } else {
         cameraMode = 0;
     }
-    recoveryFadePacket = (BtlPacketTiming *)(btlMainCreateFadePacket(0x10, (u16)cameraMode));
-    recoveryFadePacket->dependencyKind = 4;
-    recoveryFadePacket->dependencyUid = animPacket->uid;
+    recoveryFadePacket = (BtlPacket *)(btlMainCreateFadePacket(0x10, (u16)cameraMode));
+    (*(s8 *)&recoveryFadePacket->dependencyKind) = 4;
+    (*(s64 *)&recoveryFadePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
     recoveryFadePacket->flags = (u8) (recoveryFadePacket->flags & 0xDF);
-    recoveryFadePacket->actionUid = actionId;
+    (*(s64 *)&recoveryFadePacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)recoveryFadePacket, 1);
-    recoveryColorFadePacket = (BtlPacketTiming *)(btlMainCreateColorFadePacket(0x10));
-    recoveryColorFadePacket->dependencyKind = 4;
-    recoveryColorFadePacket->dependencyUid = animPacket->uid;
+    recoveryColorFadePacket = (BtlPacket *)(btlMainCreateColorFadePacket(0x10));
+    (*(s8 *)&recoveryColorFadePacket->dependencyKind) = 4;
+    (*(s64 *)&recoveryColorFadePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
     recoveryColorFadePacket->flags = (u8) (recoveryColorFadePacket->flags & 0xDF);
-    recoveryColorFadePacket->actionUid = actionId;
+    (*(s64 *)&recoveryColorFadePacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)recoveryColorFadePacket, 1);
-    recoveryColorSetPacket = (BtlPacketTiming *)(btlMainCreateColorSetPacket(8));
-    recoveryColorSetPacket->dependencyKind = 4;
-    recoveryColorSetPacket->dependencyUid = skillFormationPacket->uid;
+    recoveryColorSetPacket = (BtlPacket *)(btlMainCreateColorSetPacket(8));
+    (*(s8 *)&recoveryColorSetPacket->dependencyKind) = 4;
+    (*(s64 *)&recoveryColorSetPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
     recoveryColorSetPacket->flags = (u8) (recoveryColorSetPacket->flags & 0xDF);
-    recoveryColorSetPacket->actionUid = actionId;
+    (*(s64 *)&recoveryColorSetPacket->actionUID) = actionId;
     btlPacketEnqueue((u8 *)recoveryColorSetPacket, 0);
     if ((altCamera == 1) && (isKind3 == 0) && (noOverride == 0)) {
         if (randomFlag == 0) {
@@ -5317,51 +5306,51 @@ reactionPacket:
                 } else {
                     cameraStateA = 0x1A;
                 }
-                recoveryCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateA));
-                recoveryCameraPacket->dependencyKind = 5;
-                recoveryCameraPacket->dependencyUid = formationEndUid;
-                recoveryCameraPacket->actionUid = actionId;
+                recoveryCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, (u16)cameraStateA));
+                (*(s8 *)&recoveryCameraPacket->dependencyKind) = 5;
+                (*(s64 *)&recoveryCameraPacket->dependencyUID) = formationEndUid;
+                (*(s64 *)&recoveryCameraPacket->actionUID) = actionId;
                 btlPacketEnqueue((u8 *)recoveryCameraPacket, 0);
             }
         } else {
-            recoveryGroupCameraPacket = (BtlPacketTiming *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1D));
-            recoveryGroupCameraPacket->dependencyKind = 5;
-            recoveryGroupCameraPacket->dependencyUid = formationEndUid;
-            recoveryGroupCameraPacket->actionUid = actionId;
+            recoveryGroupCameraPacket = (BtlPacket *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x1D));
+            (*(s8 *)&recoveryGroupCameraPacket->dependencyKind) = 5;
+            (*(s64 *)&recoveryGroupCameraPacket->dependencyUID) = formationEndUid;
+            (*(s64 *)&recoveryGroupCameraPacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)recoveryGroupCameraPacket, 0);
         }
         if (endsEncounter == 0) {
-            sourceColorRestorePacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, -1, 0, 0xC, 3, 0));
-            sourceColorRestorePacket->dependencyKind = 0xB;
-            sourceColorRestorePacket->dependencyUid = skillFormationPacket->uid;
-            sourceColorRestorePacket->actionUid = actionId;
+            sourceColorRestorePacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)act->unit, -1, 0, 0xC, 3, 0));
+            (*(s8 *)&sourceColorRestorePacket->dependencyKind) = 0xB;
+            (*(s64 *)&sourceColorRestorePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+            (*(s64 *)&sourceColorRestorePacket->actionUID) = actionId;
             btlPacketEnqueue((u8 *)sourceColorRestorePacket, 1);
         }
-        linkedFadePacket = (BtlPacketTiming *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, 0xFFFFFF, 8, 0, 4, 0));
-        linkedFadePacket->dependencyKind = 0xB;
-        linkedFadePacket->dependencyUid = skillFormationPacket->uid;
+        linkedFadePacket = (BtlPacket *)(btlUnitCreateColorPacket((BtlUnit *)linkedUnit, 0xFFFFFF, 8, 0, 4, 0));
+        (*(s8 *)&linkedFadePacket->dependencyKind) = 0xB;
+        (*(s64 *)&linkedFadePacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
         colorDelay = (rotateFirst != 0 && skillSpecial != 0) ? 7 : 0xF;
-        linkedFadePacket->delay = colorDelay;
-        linkedFadePacket->actionUid = actionId;
+        (*(s16 *)&linkedFadePacket->delay) = colorDelay;
+        (*(s64 *)&linkedFadePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)linkedFadePacket, 1);
-        linkedReleaseEffectPacket = (BtlPacketTiming *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[27], (s32)linkedUnit, damageFrames, 0, 0x2100));
-        linkedReleaseEffectPacket->dependencyKind = 4;
-        linkedReleaseEffectPacket->dependencyUid = animEndUid;
-        linkedReleaseEffectPacket->actionUid = actionId;
+        linkedReleaseEffectPacket = (BtlPacket *)(btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[27], (s32)linkedUnit, damageFrames, 0, 0x2100));
+        (*(s8 *)&linkedReleaseEffectPacket->dependencyKind) = 4;
+        (*(s64 *)&linkedReleaseEffectPacket->dependencyUID) = animEndUid;
+        (*(s64 *)&linkedReleaseEffectPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)linkedReleaseEffectPacket, 2);
     }
     if (endsEncounter == 1) {
-        endEncounterFlagsPacket = (BtlPacketTiming *)(btlCreateSetFlagsPacket(0x80));
-        endEncounterFlagsPacket->dependencyKind = 4;
-        endEncounterFlagsPacket->dependencyUid = skillFormationPacket->uid;
-        endEncounterFlagsPacket->delay = 0xC;
-        endEncounterFlagsPacket->actionUid = actionId;
+        endEncounterFlagsPacket = (BtlPacket *)(btlCreateSetFlagsPacket(0x80));
+        (*(s8 *)&endEncounterFlagsPacket->dependencyKind) = 4;
+        (*(s64 *)&endEncounterFlagsPacket->dependencyUID) = (*(s64 *)&skillFormationPacket->uid);
+        (*(s16 *)&endEncounterFlagsPacket->delay) = 0xC;
+        (*(s64 *)&endEncounterFlagsPacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)endEncounterFlagsPacket, 1);
-        endSequencePacket = (BtlPacketTiming *)(btlPacketCreateEndSequence());
-        endSequencePacket->dependencyKind = 4;
-        endSequencePacket->dependencyUid = animPacket->uid;
+        endSequencePacket = (BtlPacket *)(btlPacketCreateEndSequence());
+        (*(s8 *)&endSequencePacket->dependencyKind) = 4;
+        (*(s64 *)&endSequencePacket->dependencyUID) = (*(s64 *)&animPacket->uid);
         endSequencePacket->flags = (u8) (endSequencePacket->flags & 0xDF);
-        endSequencePacket->actionUid = actionId;
+        (*(s64 *)&endSequencePacket->actionUID) = actionId;
         btlPacketEnqueue((u8 *)endSequencePacket, 1);
     }
     if (actionFlag4000 == 0) {
@@ -5474,41 +5463,41 @@ void btlActionSummonUpdate(s64 *actionBytes)
     {
         u8 *packet;
         packet = (u8 *)btlEffectCreateSpriteFramePacket((u32)action->unitRef.pointer, skillKey);
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 3);
     }
     {
         u8 *packet;
         packet = btlTargetCreateHitPacket((u8 *)action);
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = btlTargetCreateActionPacket((u8 *)action, 0);
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     castingPacket = (u8 *)btlUnitCreateAnimPacket((BtlUnit *)action->unitRef.pointer, 8, 6, 1.0f, 0);
-    ((BtlPacketTiming *)castingPacket)->actionUid = actionUid;
+    (*(s64 *)&((BtlPacket *)castingPacket)->actionUID) = actionUid;
     btlPacketEnqueue(castingPacket, 0);
     {
         u8 *packet;
         packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x15);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, castingPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, castingPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 0);
     }
-    castingUid = MEMBER(s64, castingPacket, BtlPacketTiming, uid);
+    castingUid = MEMBER(s64, castingPacket, BtlPacket, uid);
     castingFrames = btlUnitMotionFrames((u8 *)action->unitRef.pointer, 8, 1.0f);
     btlMainSkillColorPairDefaults(skillValue, &firstColor, &secondColor);
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateColorLerpPacket((u32)firstColor, (u32)secondColor, 0x10);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = castingUid;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = castingUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
@@ -5518,68 +5507,68 @@ void btlActionSummonUpdate(s64 *actionBytes)
         btlMainSkillColorPairDefaultsAlt(skillValue, &firstColor, &secondColor);
         packet = (u8 *)btlMainCreateColorWorkPacket(kind, firstColor, secondColor, 0x10, 0);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = castingUid;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = castingUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateTintPacket(btlMainSkillTintDefault(skillValue), 0x10);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = castingUid;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = castingUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateUnitTintPacket((BtlAction *)action, skillValue, 0x10);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = castingUid;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = castingUid;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     btlFormationFormatName(skillValue, formationName);
     formationNamePacket = (u8 *)btlFormationCreateNamedPacket(formationHandle, formationName, 0);
     *formationNamePacket = 4;
-    ((BtlPacketTiming *)formationNamePacket)->dependencyUid = 0;
-    ((BtlPacketTiming *)formationNamePacket)->delay = castingFrames + 6;
-    ((BtlPacketTiming *)formationNamePacket)->actionUid = actionUid;
+    (*(s64 *)&((BtlPacket *)formationNamePacket)->dependencyUID) = 0;
+    (*(s16 *)&((BtlPacket *)formationNamePacket)->delay) = castingFrames + 6;
+    (*(s64 *)&((BtlPacket *)formationNamePacket)->actionUID) = actionUid;
     btlPacketEnqueue(formationNamePacket, 1);
     skillSoundPacket = (u8 *)btlSoundCreateSkillSEPacket(skillKey, 0);
     *skillSoundPacket = 4;
-    ((BtlPacketTiming *)skillSoundPacket)->dependencyUid = MEMBER(s64, formationNamePacket, BtlPacketTiming, uid);
+    (*(s64 *)&((BtlPacket *)skillSoundPacket)->dependencyUID) = MEMBER(s64, formationNamePacket, BtlPacket, uid);
     btlPacketEnqueue(skillSoundPacket, 1);
     {
         u8 *packet;
         u8 *nextPacket;
         packet = (u8 *)btlFormationCreatePacket(formationHandle, action->unitRef.address, action->unitRef.address, 0, 0);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, formationNamePacket, BtlPacketTiming, uid);
-        *(packet + 0x10) = 4;
-        ((BtlPacket *)packet)->dependencyUID2 = MEMBER(s64, skillSoundPacket, BtlPacketTiming, uid);
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, formationNamePacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->dependencyKind2 = 4;
+        ((BtlPacket *)packet)->dependencyUID2 = MEMBER(s64, skillSoundPacket, BtlPacket, uid);
         btlPacketEnqueue(packet, 2);
         nextPacket = (u8 *)btlSoundCreateCueQueuePacket(0);
         *nextPacket = 5;
-        ((BtlPacketTiming *)nextPacket)->dependencyUid = ((BtlPacketTiming *)packet)->uid;
+        (*(s64 *)&((BtlPacket *)nextPacket)->dependencyUID) = (*(s64 *)&((BtlPacket *)packet)->uid);
         btlPacketEnqueue(nextPacket, 1);
     }
-    sequenceUid = ((BtlPacketTiming *)formationNamePacket)->uid;
+    sequenceUid = (*(s64 *)&((BtlPacket *)formationNamePacket)->uid);
     lastPacket = btlPacketCreateImmediate();
     *lastPacket = 4;
-    ((BtlPacketTiming *)lastPacket)->dependencyUid = sequenceUid;
-    ((BtlPacketTiming *)lastPacket)->delay = 0x18;
-    ((BtlPacketTiming *)lastPacket)->actionUid = actionUid;
+    (*(s64 *)&((BtlPacket *)lastPacket)->dependencyUID) = sequenceUid;
+    (*(s16 *)&((BtlPacket *)lastPacket)->delay) = 0x18;
+    (*(s64 *)&((BtlPacket *)lastPacket)->actionUID) = actionUid;
     btlPacketEnqueue(lastPacket, 1);
-    lastPacket = btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[15], action->unitRef.signedAddress, 0, ((BtlPacketTiming *)lastPacket)->uid, 0x100);
+    lastPacket = btlEffectCreateFormationPacket((s32)((BtlBattleState *)iGpffffb3ac)->formations[15], action->unitRef.signedAddress, 0, (*(s64 *)&((BtlPacket *)lastPacket)->uid), 0x100);
     *lastPacket = 4;
-    ((BtlPacketTiming *)lastPacket)->dependencyUid = MEMBER(s64, castingPacket, BtlPacketTiming, uid);
-    ((BtlPacketTiming *)lastPacket)->actionUid = actionUid;
+    (*(s64 *)&((BtlPacket *)lastPacket)->dependencyUID) = MEMBER(s64, castingPacket, BtlPacket, uid);
+    (*(s64 *)&((BtlPacket *)lastPacket)->actionUID) = actionUid;
     btlPacketEnqueue(lastPacket, 1);
     {
         u8 *packet;
         packet = (u8 *)btlSoundCreateChannelCuePacket(10, 2, 7);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)castingPacket)->uid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)castingPacket)->uid);
         btlPacketEnqueue(packet, 1);
     }
     formationStarted = 0;
@@ -5607,16 +5596,16 @@ void btlActionSummonUpdate(s64 *actionBytes)
                 u8 *packet;
                 packet = (u8 *)btlFormationCreateReturnPacket(0);
                 *packet = 4;
-                ((BtlPacketTiming *)packet)->dependencyUid = sequenceUid;
-                ((BtlPacketTiming *)packet)->actionUid = actionUid;
+                (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = sequenceUid;
+                (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
                 btlPacketEnqueue(packet, 0);
             }
             {
                 u8 *packet;
                 packet = (u8 *)btlFormationCreateSlotPacket(1, 0xFFF);
                 *packet = 4;
-                ((BtlPacketTiming *)packet)->dependencyUid = sequenceUid;
-                ((BtlPacketTiming *)packet)->actionUid = actionUid;
+                (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = sequenceUid;
+                (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
                 btlPacketEnqueue(packet, 0);
             }
             if ((((BtlSkillFlags *)((u32)skillFlagsOffset + (u32)((u8 *)iGpffffb3bc)))[0].flags & 0x40) == 0) {
@@ -5624,16 +5613,16 @@ void btlActionSummonUpdate(s64 *actionBytes)
                     u8 *packet;
                     packet = (u8 *)btlEffectCreateReleasePacket(5);
                     *packet = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = sequenceUid;
-                    ((BtlPacketTiming *)packet)->actionUid = actionUid;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = sequenceUid;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
                     btlPacketEnqueue(packet, 0);
                 }
                 {
                     u8 *packet;
                     packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x2D);
                     *packet = 4;
-                    ((BtlPacketTiming *)packet)->dependencyUid = sequenceUid;
-                    ((BtlPacketTiming *)packet)->actionUid = actionUid;
+                    (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = sequenceUid;
+                    (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
                     btlPacketEnqueue(packet, 0);
                 }
             }
@@ -5645,91 +5634,91 @@ void btlActionSummonUpdate(s64 *actionBytes)
             u8 *formationPacket;
             modelPacket = btlUnitCreateModelLoadPacket((u8 *)unit, unitId, 0x7E);
             *modelPacket = 4;
-            ((BtlPacketTiming *)modelPacket)->dependencyUid = sequenceUid;
-            ((BtlPacketTiming *)modelPacket)->actionUid = actionUid;
+            (*(s64 *)&((BtlPacket *)modelPacket)->dependencyUID) = sequenceUid;
+            (*(s64 *)&((BtlPacket *)modelPacket)->actionUID) = actionUid;
             btlPacketEnqueue(modelPacket, 1);
             resourcePacket = (u8 *)btlUnitCreateResourceLoadPacket((BtlUnit *)unit, unitId, 0x10);
             *resourcePacket = 4;
-            ((BtlPacketTiming *)resourcePacket)->dependencyUid = ((BtlPacketTiming *)modelPacket)->uid;
+            (*(s64 *)&((BtlPacket *)resourcePacket)->dependencyUID) = (*(s64 *)&((BtlPacket *)modelPacket)->uid);
             btlPacketEnqueue(resourcePacket, 1);
             formationPacket = (u8 *)btlFormationCreatePacket(formationHandle, action->unitRef.address, ((BtlSummonUnitReference *)(summonedAction + 0x30))->address, 1, 0x100);
             *formationPacket = 4;
-            ((BtlPacketTiming *)formationPacket)->dependencyUid = MEMBER(s64, resourcePacket, BtlPacketTiming, uid);
-            *(formationPacket + 0x10) = 4;
-            ((BtlPacket *)formationPacket)->dependencyUID2 = ((BtlPacketTiming *)skillSoundPacket)->uid;
-            ((BtlPacketTiming *)formationPacket)->actionUid = actionUid;
+            (*(s64 *)&((BtlPacket *)formationPacket)->dependencyUID) = MEMBER(s64, resourcePacket, BtlPacket, uid);
+            ((BtlPacket *)formationPacket)->dependencyKind2 = 4;
+            ((BtlPacket *)formationPacket)->dependencyUID2 = (*(s64 *)&((BtlPacket *)skillSoundPacket)->uid);
+            (*(s64 *)&((BtlPacket *)formationPacket)->actionUID) = actionUid;
             btlPacketEnqueue(formationPacket, 2);
             lastPacket = formationPacket;
             {
                 u8 *cuePacket;
                 cuePacket = (u8 *)btlSoundCreateCueQueuePacket(1);
                 *cuePacket = 5;
-                ((BtlPacketTiming *)cuePacket)->dependencyUid = MEMBER(s64, formationPacket, BtlPacketTiming, uid);
+                (*(s64 *)&((BtlPacket *)cuePacket)->dependencyUID) = MEMBER(s64, formationPacket, BtlPacket, uid);
                 btlPacketEnqueue(cuePacket, 1);
             }
             if (((u16)summonIndex == 0) && (action->ids[1] == 0)) {
                 u8 *messagePacket;
                 messagePacket = (u8 *)btlPacketCreateEffectCounter(((BtlSummonUnitReference *)(summonedAction + 0x30))->signedAddress, 0x9F);
                 *messagePacket = 5;
-                ((BtlPacketTiming *)messagePacket)->dependencyUid = ((BtlPacketTiming *)formationPacket)->uid;
-                ((BtlPacketTiming *)messagePacket)->delay = 0x1C;
+                (*(s64 *)&((BtlPacket *)messagePacket)->dependencyUID) = (*(s64 *)&((BtlPacket *)formationPacket)->uid);
+                (*(s16 *)&((BtlPacket *)messagePacket)->delay) = 0x1C;
                 btlPacketEnqueue(messagePacket, 3);
             }
             {
                 u8 *colorPacket;
                 colorPacket = (u8 *)btlUnitCreateColorPacket((BtlUnit *)unit, -1, 0xC, 0, 3, 1);
                 *colorPacket = 4;
-                ((BtlPacketTiming *)colorPacket)->dependencyUid = MEMBER(s64, resourcePacket, BtlPacketTiming, uid);
-                *(colorPacket + 0x10) = 0xB;
-                ((BtlPacket *)colorPacket)->dependencyUID2 = ((BtlPacketTiming *)formationPacket)->uid;
-                ((BtlPacketTiming *)colorPacket)->delay = 1;
-                ((BtlPacketTiming *)colorPacket)->actionUid = actionUid;
+                (*(s64 *)&((BtlPacket *)colorPacket)->dependencyUID) = MEMBER(s64, resourcePacket, BtlPacket, uid);
+                ((BtlPacket *)colorPacket)->dependencyKind2 = 0xB;
+                ((BtlPacket *)colorPacket)->dependencyUID2 = (*(s64 *)&((BtlPacket *)formationPacket)->uid);
+                (*(s16 *)&((BtlPacket *)colorPacket)->delay) = 1;
+                (*(s64 *)&((BtlPacket *)colorPacket)->actionUID) = actionUid;
                 btlPacketEnqueue(colorPacket, 1);
             }
-            sequenceUid = ((BtlPacketTiming *)resourcePacket)->uid;
+            sequenceUid = (*(s64 *)&((BtlPacket *)resourcePacket)->uid);
         }
     }
     {
         u8 *packet;
         packet = (u8 *)((u8 *)btlTargetCreateTargetPacket((u32)((u8 *)action), (9), (0), (0), (0)));
         *packet = 0xB;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, lastPacket, BtlPacketTiming, uid);
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, lastPacket, BtlPacket, uid);
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlCreateTimingPacket(0x10);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, lastPacket, BtlPacketTiming, uid);
-        *(packet + 0x47) &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, lastPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateFadePacket(0x10, 0);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, lastPacket, BtlPacketTiming, uid);
-        *(packet + 0x47) &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, lastPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateColorFadePacket(0x10);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, lastPacket, BtlPacketTiming, uid);
-        *(packet + 0x47) &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, lastPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateColorSetPacket(8);
         *packet = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)lastPacket)->uid;
-        *(packet + 0x47) &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = actionUid;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)lastPacket)->uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 0);
     }
     btlFormationSetPlacement(formationHandle);
@@ -5842,13 +5831,13 @@ void btlActionErrorUpdate(u8 *action) {
         u8 *packet;
         packet = (u8 *)btlEffectCreateSpriteFramePacket((s32)(actionRecord->unit),
                                ((BtlAction *)action)->unk_6e);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 3);
     } else {
         u8 *packet;
         packet = (u8 *)btlPacketCreateSpriteStep((s32)((BtlAction *)action)->unit,
                                ((BtlAction *)action)->parameters.item);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 3);
     }
     if (((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->genus == 0) {
@@ -5882,74 +5871,74 @@ void btlActionErrorUpdate(u8 *action) {
     }
     animationPacket = (u8 *)btlUnitCreateAnimPacket(actionRecord->unit,
                                  (s16)selection.animation, 6, speed, 0);
-    ((BtlPacketTiming *)animationPacket)->actionUid = packetIdentity;
-    ((BtlPacketTiming *)animationPacket)->duration = (s16)((selection.frames & 0xFFFF) + 6);
+    (*(s64 *)&((BtlPacket *)animationPacket)->actionUID) = packetIdentity;
+    (*(s16 *)&((BtlPacket *)animationPacket)->duration) = (s16)((selection.frames & 0xFFFF) + 6);
     btlPacketEnqueue(animationPacket, 0);
     {
         u8 *packet;
         packet = btlEffectCreateFormationPacket(
             btlActionGetFormationAddress((BtlBattleState *)D_0076449C, (u16)selection.resource),
             (s32)((BtlAction *)action)->unit, 0,
-            MEMBER(s64, animationPacket, BtlPacketTiming, uid), 0x100);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+            MEMBER(s64, animationPacket, BtlPacket, uid), 0x100);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 2);
     }
     {
         u8 *packet;
         packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, selection.cameraState);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 0);
     }
     {
         u8 *packet;
         packet = (u8 *)((void *)btlPacketCreateEffectCounter((MEMBER(s32, action, BtlAction, unit)), ((s16)((BtlAction *)action)->targetBlock.message.messageCode)));
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 3);
     }
     {
         u8 *packet;
         packet = btlTargetCreateActionPacket(action, 0);
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlCreateTimingPacket(0x10);
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->flags &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateFadePacket(0x10, 0);
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->flags &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateColorFadePacket(0x10);
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, animationPacket, BtlPacketTiming, uid);
-        ((BtlPacketTiming *)packet)->flags &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, animationPacket, BtlPacket, uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 1);
     }
     {
         u8 *packet;
         packet = (u8 *)btlMainCreateColorSetPacket(8);
-        ((BtlPacketTiming *)packet)->dependencyKind = 4;
-        ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)animationPacket)->uid;
-        ((BtlPacketTiming *)packet)->flags &= ~0x20;
-        ((BtlPacketTiming *)packet)->actionUid = packetIdentity;
+        (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+        (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)animationPacket)->uid);
+        ((BtlPacket *)packet)->flags &= ~0x20;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = packetIdentity;
         btlPacketEnqueue(packet, 0);
     }
     if (btlSoundCanReceiveStatus(action) != 0) {
@@ -6074,12 +6063,12 @@ void btlActionEndureUpdate(u8 *action) {
         }
         value = (s16)messageId;
         messagePacket = ((void *)btlPacketCreateEffectCounter(((s32)(u8*)((BtlAction *)action)->unit), (value)));
-        ((BtlPacketTiming *)messagePacket)->delay = 8;
+        (*(s16 *)&((BtlPacket *)messagePacket)->delay) = 8;
         ((BtlPacket *)messagePacket)->actionUID = *(s64 *)action;
         btlPacketEnqueue(messagePacket, 3);
         firstPacketTag = ((BtlPacket *)messagePacket)->uid;
         messagePacket = btlPacketCreateImmediate();
-        ((BtlPacketTiming *)messagePacket)->delay = 8;
+        (*(s16 *)&((BtlPacket *)messagePacket)->delay) = 8;
         ((BtlPacket *)messagePacket)->actionUID = *(s64 *)action;
         btlPacketEnqueue(messagePacket, 0);
         secondPacketTag = ((BtlPacket *)messagePacket)->uid;
@@ -6095,31 +6084,31 @@ void btlActionEndureUpdate(u8 *action) {
             damageResult.hpDelta = value - (datCalcGetHp((DatUnit *)((BtlUnit *)battleUnit)->datUnit) & 0xFFFF);
             damagePacket = (u8 *)btlTargetCreateDataPacket((s32)action, (s32)action,
                                      &damageResult, 1, 1);
-            ((BtlPacketTiming *)damagePacket)->dependencyKind = 4;
-            ((BtlPacketTiming *)damagePacket)->dependencyUid = secondPacketTag;
+            (*(s8 *)&((BtlPacket *)damagePacket)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)damagePacket)->dependencyUID) = secondPacketTag;
             ((BtlPacket *)damagePacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(damagePacket, 1);
             unitPacket = btlPacketCreateHpRatio(battleUnit);
-            ((BtlPacketTiming *)unitPacket)->dependencyKind = 4;
-            ((BtlPacketTiming *)unitPacket)->dependencyUid = secondPacketTag;
+            (*(s8 *)&((BtlPacket *)unitPacket)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)unitPacket)->dependencyUID) = secondPacketTag;
             ((BtlPacket *)unitPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(unitPacket, 1);
             statusPacket = btlPacketCreateHitDisplay((s32)battleUnit, (s32)battleUnit, -1, 0, 0,
                                      0, 1, (u8 *)&damageResult, 0);
-            ((BtlPacketTiming *)statusPacket)->dependencyKind = 4;
-            ((BtlPacketTiming *)statusPacket)->dependencyUid = secondPacketTag;
+            (*(s8 *)&((BtlPacket *)statusPacket)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)statusPacket)->dependencyUID) = secondPacketTag;
             ((BtlPacket *)statusPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(statusPacket, 3);
             statPacket = btlPacketCreateUnitCounter((s32)battleUnit, 0, 0);
-            ((BtlPacketTiming *)statPacket)->dependencyKind = 4;
-            ((BtlPacketTiming *)statPacket)->dependencyUid = secondPacketTag;
+            (*(s8 *)&((BtlPacket *)statPacket)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)statPacket)->dependencyUID) = secondPacketTag;
             ((BtlPacket *)statPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(statPacket, 3);
         }
         if (flagAdded != 0) {
             removeFlagsPacket = btlCreateRemoveFlagsPacket(0x80000);
-            ((BtlPacketTiming *)removeFlagsPacket)->dependencyKind = 4;
-            ((BtlPacketTiming *)removeFlagsPacket)->dependencyUid = firstPacketTag;
+            (*(s8 *)&((BtlPacket *)removeFlagsPacket)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)removeFlagsPacket)->dependencyUID) = firstPacketTag;
             ((BtlPacket *)removeFlagsPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(removeFlagsPacket, 0);
         }
@@ -6155,11 +6144,11 @@ void btlActionWaitUpdate(u8 *action) {
     case 7:
         btlActionFinishPresentation((BtlAction *)action);
         packet = (u8 *)btlUnitCreateLookAtDeactivatePacket(0, 3);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 0);
         if ((s16)(actionRecord->targetBlock.message.messageCode) != 0) {
             packet = ((void *)btlPacketCreateEffectCounter(((s32)(actionRecord->unit)), ((s16)((BtlAction *)action)->targetBlock.message.messageCode)));
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 3);
         } else {
             battleUnit = (u8*)((BtlAction *)action)->unit;
@@ -6169,40 +6158,40 @@ void btlActionWaitUpdate(u8 *action) {
                 actionKind = 8;
             }
             packet = btlPacketCreateSpriteTable((u32)battleUnit, actionKind & 0xFFFF);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 3);
         }
         packet = (u8 *)btlVoiceCreatePacket((BtlAction *)action, 0x16, 0, 0, 0);
-        ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+        (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
         btlPacketEnqueue(packet, 1);
         if (((s32)((BtlUnit *)(u8 *)(actionRecord->unit))->flags3 & 0x4000) != 0) {
             packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x32);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
             if ((s16)btlUnitGetMotionState((u8 *)(actionRecord->unit)) != 0x11) {
                 recoveryPacket = ((u8 *)btlUnitCreateMotionSettlePacket(((BtlUnit *)(u8*)((BtlAction *)action)->unit)));
-                ((BtlPacketTiming *)recoveryPacket)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)recoveryPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(recoveryPacket, 0);
             } else {
                 recoveryPacket = btlPacketCreateImmediate();
-                ((BtlPacketTiming *)recoveryPacket)->actionUid = *(s64 *)action;
+                (*(s64 *)&((BtlPacket *)recoveryPacket)->actionUID) = *(s64 *)action;
                 btlPacketEnqueue(recoveryPacket, 0);
             }
             btlTargetClearResultBuffer((u8 *)&result);
             result.flags |= 0x80;
             packet = (u8 *)btlTargetCreateDataPacket((s32)action, (s32)action, &result, 1, 1);
-            ((BtlPacketTiming *)packet)->dependencyKind = 4;
-            ((BtlPacketTiming *)packet)->dependencyUid = MEMBER(s64, recoveryPacket, BtlPacketTiming, uid);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = MEMBER(s64, recoveryPacket, BtlPacket, uid);
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 1);
             packet = (u8 *)btlUnitCreateAnimPacket((BtlUnit *)(u8*)((BtlAction *)action)->unit, 0x18, 6, 1.0f, 1);
-            ((BtlPacketTiming *)packet)->dependencyKind = 4;
-            ((BtlPacketTiming *)packet)->dependencyUid = ((BtlPacketTiming *)recoveryPacket)->uid;
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s8 *)&((BtlPacket *)packet)->dependencyKind) = 4;
+            (*(s64 *)&((BtlPacket *)packet)->dependencyUID) = (*(s64 *)&((BtlPacket *)recoveryPacket)->uid);
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
         } else {
             packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0xA);
-            ((BtlPacketTiming *)packet)->actionUid = *(s64 *)action;
+            (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
         }
         break;
@@ -6335,7 +6324,7 @@ void btlActionEscapeUpdate(s64 *actionBytes)
     action = (BtlAction *)actionBytes;
     btlActionFinishPresentation((BtlAction *)actionBytes);
     spritePacket = btlPacketCreateSpriteTable((u32)action->unit, 6);
-    ((BtlPacketTiming *)spritePacket)->actionUid = action->uid;
+    (*(s64 *)&((BtlPacket *)spritePacket)->actionUID) = action->uid;
     btlPacketEnqueue(spritePacket, 3);
     collectedParty = 0;
     groupEscape = 0;
@@ -6377,7 +6366,7 @@ void btlActionEscapeUpdate(s64 *actionBytes)
         {
             u8 *pkt;
             pkt = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)collected[0], 0xA);
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 0);
         }
     }
@@ -6386,16 +6375,16 @@ void btlActionEscapeUpdate(s64 *actionBytes)
             u8 *pkt;
             pkt = (u8 *)btlSoundCreateCuePacket(0xF, 2, 0);
             *pkt = 5;
-            ((BtlPacketTiming *)pkt)->dependencyUid = MEMBER(s64, spritePacket, BtlPacketTiming, uid);
-            ((BtlPacketTiming *)pkt)->delay = 0x1A;
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s64 *)&((BtlPacket *)pkt)->dependencyUID) = MEMBER(s64, spritePacket, BtlPacket, uid);
+            (*(s16 *)&((BtlPacket *)pkt)->delay) = 0x1A;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 1);
         }
         if (action->unk_6c == 0xC) {
             {
                 u8 *pkt;
                 pkt = ((u8 *)btlTargetCreateTargetPacket((u32)((u8 *)action), (7), (0), (0), (0)));
-                ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+                (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
                 btlPacketEnqueue(pkt, 1);
             }
         } else if (groupEscape == 1) {
@@ -6403,9 +6392,9 @@ void btlActionEscapeUpdate(s64 *actionBytes)
                 u8 *pkt;
                 pkt = btlPacketCreateEndSequence();
                 *pkt = 5;
-                ((BtlPacketTiming *)pkt)->dependencyUid = ((BtlPacketTiming *)spritePacket)->uid;
-                ((BtlPacketTiming *)pkt)->delay = 0x10;
-                ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+                (*(s64 *)&((BtlPacket *)pkt)->dependencyUID) = (*(s64 *)&((BtlPacket *)spritePacket)->uid);
+                (*(s16 *)&((BtlPacket *)pkt)->delay) = 0x10;
+                (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
                 btlPacketEnqueue(pkt, 1);
             }
         }
@@ -6414,16 +6403,16 @@ void btlActionEscapeUpdate(s64 *actionBytes)
             u8 *pkt;
             pkt = (u8 *)btlSoundCreateChannelCuePacket(0xC, 2, 0xF);
             *pkt = 5;
-            ((BtlPacketTiming *)pkt)->dependencyUid = ((BtlPacketTiming *)spritePacket)->uid;
-            ((BtlPacketTiming *)pkt)->delay = 0x16;
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s64 *)&((BtlPacket *)pkt)->dependencyUID) = (*(s64 *)&((BtlPacket *)spritePacket)->uid);
+            (*(s16 *)&((BtlPacket *)pkt)->delay) = 0x16;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 1);
         }
         {
             u8 *pkt;
             pkt = ((u8 *)btlTargetCreateTargetPacket((u32)((u8 *)action), (6), (0), (0), (0)));
-            ((BtlPacketTiming *)pkt)->delay = 0xC;
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s16 *)&((BtlPacket *)pkt)->delay) = 0xC;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 1);
         }
     }
@@ -6454,19 +6443,19 @@ void btlActionEscapeUpdate(s64 *actionBytes)
             movementPacket = (u8 *)btlUnitCreateMovePacket((BtlUnit *)escapingAction->unit, &escapeDestination, fGpffff8218, 4);
         }
         *movementPacket = 5;
-        ((BtlPacketTiming *)movementPacket)->dependencyUid = ((BtlPacketTiming *)spritePacket)->uid;
-        ((BtlPacketTiming *)movementPacket)->delay = 0x10;
-        ((BtlPacketTiming *)movementPacket)->actionUid = action->uid;
+        (*(s64 *)&((BtlPacket *)movementPacket)->dependencyUID) = (*(s64 *)&((BtlPacket *)spritePacket)->uid);
+        (*(s16 *)&((BtlPacket *)movementPacket)->delay) = 0x10;
+        (*(s64 *)&((BtlPacket *)movementPacket)->actionUID) = action->uid;
         btlPacketEnqueue(movementPacket, 1);
         {
             u8 *pkt;
             pkt = (u8 *)btlUnitCreateColorPacket((BtlUnit *)escapingAction->unit, 0xFFFFFF, 8, 0, 4, 0);
             *pkt = 5;
-            ((BtlPacketTiming *)pkt)->dependencyUid = ((BtlPacketTiming *)movementPacket)->uid;
-            ((BtlPacketTiming *)pkt)->delay = 0xC;
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s64 *)&((BtlPacket *)pkt)->dependencyUID) = (*(s64 *)&((BtlPacket *)movementPacket)->uid);
+            (*(s16 *)&((BtlPacket *)pkt)->delay) = 0xC;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 1);
-            lastPacketUid = ((BtlPacketTiming *)pkt)->uid;
+            lastPacketUid = (*(s64 *)&((BtlPacket *)pkt)->uid);
         }
     }
     if (groupEscape != 0) {
@@ -6474,10 +6463,10 @@ void btlActionEscapeUpdate(s64 *actionBytes)
             u8 *pkt;
             pkt = (u8 *)btlCreateSetFlagsPacket(0x80);
             *pkt = 4;
-            ((BtlPacketTiming *)pkt)->dependencyUid = lastPacketUid;
-            *(pkt + 0x10) = 0xA;
+            (*(s64 *)&((BtlPacket *)pkt)->dependencyUID) = lastPacketUid;
+            ((BtlPacket *)pkt)->dependencyKind2 = 0xA;
             ((BtlPacketCondition *)pkt)[1].value.id = 0x801;
-            ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+            (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
             btlPacketEnqueue(pkt, 1);
         }
         ((BtlBattleState *)iGpffffb3ac)->endState = 3;
@@ -6485,7 +6474,7 @@ void btlActionEscapeUpdate(s64 *actionBytes)
     {
         u8 *pkt;
         pkt = btlTargetCreateActionPacket((u8 *)action, 0);
-        ((BtlPacketTiming *)pkt)->actionUid = action->uid;
+        (*(s64 *)&((BtlPacket *)pkt)->actionUID) = action->uid;
         btlPacketEnqueue(pkt, 1);
     }
     btlActionSetState((BtlAction *)action, 0x20);
@@ -6569,12 +6558,12 @@ void btlActionPersonaInit(s64 *action)
         (s32)((BtlBattleState *)D_0076449C)->formations[14],
         unit, unit,
         0, 0);
-    ((BtlPacketTiming *)resultPacket)->delay = 0xF;
+    (*(s16 *)&((BtlPacket *)resultPacket)->delay) = 0xF;
     ((BtlPacket *)resultPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(resultPacket, 2);
     followPacket = (u8 *)btlSoundCreateChannelCuePacket(0xA, 2, 6);
-    ((BtlPacketTiming *)followPacket)->dependencyKind = 5;
-    ((BtlPacketTiming *)followPacket)->dependencyUid = ((BtlPacket *)resultPacket)->uid;
+    (*(s8 *)&((BtlPacket *)followPacket)->dependencyKind) = 5;
+    (*(s64 *)&((BtlPacket *)followPacket)->dependencyUID) = ((BtlPacket *)resultPacket)->uid;
     ((BtlPacket *)followPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(followPacket, 1);
     ((BtlBattleState *)D_0076449C)->flags |= 0x400000;

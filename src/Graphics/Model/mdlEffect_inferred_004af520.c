@@ -1,3 +1,4 @@
+#include "member_access.h"
 #include "sdk_ot_append_api.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -98,7 +99,7 @@ void ObjectParticleAppendNode(u8 *instance) {
         ((ObjectParticleInstance *)instance)->previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
         ((ObjectParticleInstance *)instance)->next = 0;
-        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + 0x64);
+        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(ObjectParticleInstance, previous));
     }
 }
 
@@ -115,7 +116,7 @@ void ObjectParticleUpdateAndAppendNode(u8 *instance) {
         ((ObjectParticleInstance *)instance)->previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
         ((ObjectParticleInstance *)instance)->next = 0;
-        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + 0x64);
+        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(ObjectParticleInstance, previous));
     }
 }
 

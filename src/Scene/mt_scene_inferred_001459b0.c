@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
@@ -858,7 +859,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
     extern u8 D_005EF9D0[];
     extern u8 D_005EF9F0[];
     typedef struct Model Model;
-    extern void mdlScale(Model *model, const RwV3d *scale, s32 combineOp);
+
     extern void mdlEffectSetMatrixPose(s32 effect, u8 *matrix);
     RwV3d axisY = {0.0f, 1.0f, 0.0f};
     RwV3d axisX = {1.0f, 0.0f, 0.0f};

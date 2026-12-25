@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
@@ -40,7 +41,6 @@ extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sdkSpriteRequestLoad(void *name);
-extern s32 hMaestroDecodeIsReady(s32 state);
 extern void sdkSpriteRelease(void *node);
 extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern char D_0063F340[];
@@ -380,7 +380,7 @@ s32 fclMiscUpdateSlots(u8 *manager)
                 sprintf(path, &D_0063F380, MEMBER(s32, pendingSlot, FclAssistSlot, index));
             }
             MEMBER(s32, pendingSlot, FclAssistSlot, sprite) = sdkSpriteRequestLoad(path);
-        } else if (hMaestroDecodeIsReady(sprite) != 0) {
+        } else if (hMaestroDecodeIsReady((s16 *)(sprite)) != 0) {
             ((FclAssistSlot *)pendingSlot)->flags = ((FclAssistSlot *)pendingSlot)->flags | 2;
             list = (u8 *)managerFields->pending;
             comuDataRemoveAndReleaseNode(list, list + 4, pendingNode);
@@ -394,7 +394,7 @@ loop_20:
     if (flags & 4) {
         loadedSprite = ((FclAssistSlot *)slot)->sprite;
         if (loadedSprite != 0) {
-            if (hMaestroDecodeIsReady(loadedSprite) != 0) {
+            if (hMaestroDecodeIsReady((s16 *)(loadedSprite)) != 0) {
                 retiringFlags = ((FclAssistSlot *)slot)->flags & ~4;
                 ((FclAssistSlot *)slot)->flags = retiringFlags;
                 ((FclAssistSlot *)slot)->flags = retiringFlags & ~2;

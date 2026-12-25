@@ -1,3 +1,5 @@
+#include "h_maestro_internal.h"
+#include "prim_points_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
@@ -44,8 +46,7 @@ void cldDayChangeAddRenderTask(s32 task, u8 *renderList);
 void cldDayChangeTaskDestroy(u8 *task);
 void shdEnableBlendFlag(void);
 void shdDisableBlendFlag(void);
-void PrimDrawPoints(void *colors, void *positions, f32 depth, s32 count, s32 primitiveType,
-                   s32 preserveState);
+
 extern f32 iGpffff84a4;
 extern f32 iGpffff84a4;
 extern f32 cosf(f32 floatValue);
@@ -57,7 +58,6 @@ void cldDayChangeDrawPolygon(s32 x, s32 y, f32 depth, u32 rgb, s32 opacity,
                    u8 *points, s32 pointCount, f32 scaleX, f32 scaleY);
 s32 sprintf(char *buf, const char *fmt, ...);
 u8 *sdkSpriteRequestLoad(const char *name);
-s32 hMaestroDecodeIsReady(s32 state);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern u8 D_006376F0[];
 void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
@@ -128,7 +128,7 @@ s32 cldDayChangeUpdateState(u8 *task) {
         }
         break;
     case 3:
-        if (hMaestroDecodeIsReady(work->sprites) != 0) {
+        if (hMaestroDecodeIsReady((s16 *)(work->sprites)) != 0) {
             work->state = 4;
             work->flags |= 4;
         }

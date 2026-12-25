@@ -3,6 +3,9 @@
 #include "h_cdvd_cache_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_node_internal.h"
+#include "h_cdvd_archive_internal.h"
+#include "member_access.h"
 /* Original translation unit sdkCdvd.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -22,37 +25,6 @@ typedef struct HCdvdStreamSlot {
     s32 bufferSize;
     u8 pad70[0xA0];
 } HCdvdStreamSlot;
-
-typedef struct HCdvdArchiveHeader {
-    u8 pad00[0xFC];
-    s32 size;
-} HCdvdArchiveHeader;
-
-typedef void *ADXF;
-
-typedef struct HCdvd {
-    struct HCdvd *prev;          /* 0x000 */
-    struct HCdvd *next;          /* 0x004 */
-    s32 hasExternalMemory;       /* 0x008 */
-    s32 readState;               /* 0x00C */
-    char path[0x100];            /* 0x010 */
-    void *fileMemory;            /* 0x110 */
-    void *unalignedFileMemory;   /* 0x114 */
-    s32 fileSize;                /* 0x118 */
-    s32 unk11C;                  /* 0x11C */
-    s32 unk120;                  /* 0x120 */
-    s32 readByteSize;            /* 0x124 */
-    u8 unk128[0x28];             /* 0x128 */
-    s32 flags;                  /* 0x150 */
-    ADXF adxf;                   /* 0x154 */
-    char fileName[0x100];        /* 0x158 */
-    u8 dir[0x102];               /* 0x258 */
-    s16 refCount;                /* 0x35A */
-    s16 pendingDestroyCount;     /* 0x35C */
-    s16 readPollCount;           /* 0x35E */
-    u16 unk360;
-    s16 classes;                /* 0x362 */
-} HCdvd;                         /* 0x364 allocation */
 
 extern HCdvdCache D_008C8780[];
 extern u8 D_008C8784[];
@@ -117,8 +89,8 @@ void H_Cdvd_UpdateRequests(void)
         return;
     }
 loop:
-    if (node->readState != 4) {
-        switch (node->readState) {
+    if (node->signedReadState != 4) {
+        switch (node->signedReadState) {
         case 0:
             node->readPollCount = 0;
             H_Cdvd_SelectDirectory((const char *)node->dir);
@@ -128,9 +100,9 @@ loop:
                 goto tail;
             }
             offset = func_004c9670(handle);
-            node->readByteSize = offset;
-            node->fileSize = offset;
-            node->readState = 1;
+            node->signedReadByteSize = offset;
+            node->signedFileSize = offset;
+            node->signedReadState = 1;
         case 1:
             if (node->fileMemory == NULL) {
                 chkmemAllocSiteTag(D_00710870, 0xFA);
@@ -154,20 +126,20 @@ loop:
             if (blocks != func_004c95f8(node->adxf)) {
                 func_004c8a60(node->adxf);
                 node->adxf = NULL;
-                if (node->hasExternalMemory == 0) {
+                if (node->signedHasExternalMemory == 0) {
                     (*jtbl_008873EC)(node->unalignedFileMemory);
                     node->fileMemory = NULL;
                     node->unalignedFileMemory = NULL;
                 }
-                node->readState = 0;
+                node->signedReadState = 0;
                 goto tail;
             }
-            node->readState = 2;
+            node->signedReadState = 2;
         case 2:
             node->readPollCount = (s16)(node->readPollCount + 1);
             state = func_004c9820(node->adxf);
             if (state == 3) {
-                node->readState = 3;
+                node->signedReadState = 3;
                 goto do_state3;
             }
             {
@@ -175,8 +147,8 @@ loop:
                     func_00440b68(D_007108A0);
                     func_004c8a60(node->adxf);
                     node->adxf = NULL;
-                    node->readState = 0;
-                    if (node->hasExternalMemory == 0) {
+                    node->signedReadState = 0;
+                    if (node->signedHasExternalMemory == 0) {
                         (*jtbl_008873EC)(node->unalignedFileMemory);
                         node->fileMemory = NULL;
                         node->unalignedFileMemory = NULL;
@@ -187,8 +159,8 @@ loop:
             }
 do_state3:
         case 3:
-            H_Cdvd_ParseArchive(&node->hasExternalMemory);
-            node->readState = 4;
+            H_Cdvd_ParseArchive(&node->signedHasExternalMemory);
+            node->signedReadState = 4;
             func_004c8a60(node->adxf);
             node->adxf = NULL;
             func_00440b68(D_007108C0, node->path);
@@ -197,7 +169,7 @@ do_state3:
         goto tail;
     }
 tail:
-    if (node->readState == 4) {
+    if (node->signedReadState == 4) {
         next = node->next;
         node->refCount -= node->pendingDestroyCount;
         if (node->refCount < 0) {
@@ -211,14 +183,14 @@ tail:
             if (link != NULL) {
                 link->prev = prev;
             }
-            if (node->fileMemory != NULL && node->hasExternalMemory == 0) {
+            if (node->fileMemory != NULL && node->signedHasExternalMemory == 0) {
                 (*jtbl_008873EC)(node->unalignedFileMemory);
                 node->fileMemory = NULL;
                 node->unalignedFileMemory = NULL;
             }
             for (i = 0; i < 0x100; i++) {
                 slot = &D_008C8780[i];
-                if (slot->signedValid != 0 && slot->ownerKeyWords == &node->hasExternalMemory) {
+                if (slot->signedValid != 0 && slot->ownerKeyWords == &node->signedHasExternalMemory) {
                     slot->signedValid = 0;
                 }
             }
@@ -250,7 +222,7 @@ u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags) {
     func_00440b68(D_00710910, path);
     if (D_008D1B84[0] != NULL) {
         while (1) {
-            if (strcmp(normalizedPath, node + 0x10) == 0) {
+            if (strcmp(normalizedPath, node + MEMBER_OFFSET(HCdvd, path)) == 0) {
                 ((HCdvd *)node)->refCount = (s16)(((HCdvd *)node)->refCount + 1);
                 return node;
             }
@@ -261,16 +233,16 @@ u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags) {
         }
     }
     chkmemAllocSiteTag(D_00710870, 0x198);
-    newNode = D_008873F4[0](1, 0x364, 0x40000);
-    H_Cdvd_BuildPathUppercase((const char *)path, (char *)(newNode + 0x10));
-    H_Cdvd_BuildVolumePaths((const char *)(newNode + 0x10), (char *)(newNode + 0x158), (char *)(newNode + 0x258));
-    ((HCdvd *)newNode)->readState = 0;
+    newNode = D_008873F4[0](1, sizeof(HCdvd), 0x40000);
+    H_Cdvd_BuildPathUppercase((const char *)path, (char *)(newNode + MEMBER_OFFSET(HCdvd, path)));
+    H_Cdvd_BuildVolumePaths((const char *)(newNode + MEMBER_OFFSET(HCdvd, path)), (char *)(newNode + MEMBER_OFFSET(HCdvd, fileName)), (char *)(newNode + MEMBER_OFFSET(HCdvd, dir)));
+    ((HCdvd *)newNode)->signedReadState = 0;
     *(u8* *)&(((HCdvd *)node)->next) = newNode;
     *(u8* *)&(((HCdvd *)newNode)->prev) = node;
     *(s32 *)&(((HCdvd *)newNode)->next) = 0;
     *(s32 *)&(((HCdvd *)newNode)->fileMemory) = 0;
-    ((HCdvd *)newNode)->hasExternalMemory = 0;
-    ((HCdvd *)newNode)->flags = flags;
+    ((HCdvd *)newNode)->signedHasExternalMemory = 0;
+    ((HCdvd *)newNode)->signedFlags = flags;
     ((HCdvd *)newNode)->refCount = 1;
     *(s32 *)&(((HCdvd *)newNode)->adxf) = 0;
     ((HCdvd *)newNode)->classes = chkmemGetClasses();
@@ -479,7 +451,7 @@ void H_Cdvd_RegisterRequest(void *ownerKey, void *fileMemory, u32 fileSize, cons
  * `entry += 0x100`. */
 // FUN_00455EA0
 u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size) {
-    u8 header[0x100];
+    u8 header[sizeof(ArchiveEntryHeader)];
     s32 localSize;
     s32 i;
     u8 *entry;
@@ -489,13 +461,13 @@ u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size) {
     }
     entry = (u8 *)((HCdvd *)request)->fileMemory;
     for (i = 0; i < entryIndex; i++) {
-        memcpy(header, entry, 0x100);
-        entry += 0x100;
-        entry += ((((HCdvdArchiveHeader *)header)->size + 0x3F) / 64) * 64;
+        memcpy(header, entry, sizeof(header));
+        entry += (s32)sizeof(ArchiveEntryHeader);
+        entry += ((((ArchiveEntryHeader *)header)->signedFileSize + 0x3F) / 64) * 64;
     }
-    memcpy(header, entry, 0x100);
-    *size = ((HCdvdArchiveHeader *)header)->size;
-    return entry + 0x100;
+    memcpy(header, entry, sizeof(header));
+    *size = ((ArchiveEntryHeader *)header)->signedFileSize;
+    return entry + sizeof(ArchiveEntryHeader);
 }
 // Finds the registered request whose normalised path matches pathAddress; writes its slot to slot
 // and returns its value, or 0 when none matches.

@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 #include "model_callbacks_internal.h"
@@ -128,7 +129,7 @@ extern void func_003cbe80(void *, void *);
 extern u8 *resrcMngGetColorValue(void);
 extern u8 D_007E8020[];
 extern void *mdlGetMatrix(void *model);
-extern f32 RwV3dLength(f32 *);
+
 extern u8 *func_003e9700(s32);
 
 extern u8 D_005EF7D0[];
@@ -625,8 +626,8 @@ s32 resrcMngCompareDistanceArrA(const void *left, const void *right) {
     frame.rightDelta[0] = ((struct RwMatrix *)mdlGetMatrix(((ResrcRecord *)rightResource)->modelHandle164))->pos.x - frame.cameraPosition[0];
     frame.rightDelta[1] = ((struct RwMatrix *)mdlGetMatrix(rightRecord->modelHandle164))->pos.y - cameraY;
     frame.rightDelta[2] = ((struct RwMatrix *)mdlGetMatrix(rightRecord->modelHandle164))->pos.z - distanceOrCameraZ;
-    distanceOrCameraZ = RwV3dLength(frame.leftDelta);
-    return (s32)(distanceOrCameraZ - RwV3dLength(frame.rightDelta));
+    distanceOrCameraZ = RwV3dLength((const struct RwV3d *)frame.leftDelta);
+    return (s32)(distanceOrCameraZ - RwV3dLength((const struct RwV3d *)frame.rightDelta));
 }
 
 /* Compare two resource records by their models' distance from the camera, returning the difference
@@ -674,8 +675,8 @@ s32 resrcMngCompareDistanceArrB(const void *left, const void *right) {
     frame.rightDelta[0] = ((struct RwMatrix *)mdlGetMatrix(((ResrcRecord *)rightResource)->modelHandle164))->pos.x - frame.cameraPosition[0];
     frame.rightDelta[1] = ((struct RwMatrix *)mdlGetMatrix(rightRecord->modelHandle164))->pos.y - cameraY;
     frame.rightDelta[2] = ((struct RwMatrix *)mdlGetMatrix(rightRecord->modelHandle164))->pos.z - distanceOrCameraZ;
-    distanceOrCameraZ = RwV3dLength(frame.leftDelta);
-    return (s32)(distanceOrCameraZ - RwV3dLength(frame.rightDelta));
+    distanceOrCameraZ = RwV3dLength((const struct RwV3d *)frame.leftDelta);
+    return (s32)(distanceOrCameraZ - RwV3dLength((const struct RwV3d *)frame.rightDelta));
 }
 
 /* measured: resrcMngRenderTask and resrcMngSetDrawEnabled need constant propagation back on to

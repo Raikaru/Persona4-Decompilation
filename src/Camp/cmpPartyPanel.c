@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_camera_query_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -32,7 +33,6 @@ u16 datCalcMaxSpById(s16);
 s16 datBuildPartyIdList(s16* ids);
 u8 *sdkSpriteRequestLoad(const char *name);
 s32 sprintf(char *dst, const char *format, ...);
-u32 hMaestroDecodeIsReady(s16 *state);
 
 extern u8 D_0064E2A0[];
 extern u8 D_0064E2C0[];

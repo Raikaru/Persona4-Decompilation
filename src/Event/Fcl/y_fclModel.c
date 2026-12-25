@@ -1,3 +1,5 @@
+#include "mdl_scale_api.h"
+#include "k_view_fov_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
@@ -34,7 +36,7 @@ extern void mdlDestroyModelObject(u8 *model);
 extern void datFreeBlock(u8 *block);
 extern s32 mdlPrepareModel(u8 *model);
 extern void *kwlnGetCamera(void);
-extern void K_View_SetFov(void *camera, f32 fov);
+
 extern void *K_Clump_GetLightA(void);
 extern void func_003c38b0(void *task, void *context);
 extern void *K_Clump_GetLightB(void);
@@ -135,7 +137,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
     extern f32 K_View_GetFov(void *camera);
     extern void *RwMatrixMultiply(void *a, void *b, void *c);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-    extern void mdlScale(void *model, void *scale, s32 combineOp);
+
     extern void memcpy(void *dst, void *src, u32 size);
     extern s32 K_Clump_GetWorld(void);
     extern u8 *K_Clump_GetLightC(void);
@@ -238,7 +240,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
         RwMatrixMultiply(tmpA, mat, parent);
         *(M64 *)mat = *(M64 *)tmpA;
         mdlApplyModelMatrix(modelWork->model, mat, 0);
-        mdlScale(modelWork->model, scale, 1);
+        mdlScale((struct Model *)(modelWork->model), (const struct RwV3d *)scale, 1);
         {
             u16 idx = modelWork->modelId;
             if (idx == 0x1B) {
@@ -314,7 +316,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
             win[0] = (f32)tbl[((FclModelWork *)obj)->modelId].viewOffsetX / 640.0f;
             win[1] = (f32)tbl[((FclModelWork *)obj)->modelId].viewOffsetY / 448.0f;
         }
-        K_View_SetFov(kwlnGetCamera(), 40.0f);
+        K_View_SetFov((struct RwCamera *)kwlnGetCamera(), 40.0f);
         func_003c38b0((u8 *)K_Clump_GetLightA(), (u8 *)&colA);
         func_003c38b0((u8 *)K_Clump_GetLightB(), (u8 *)&colB);
         {
@@ -390,7 +392,7 @@ void fclModelRestoreDrawState(u8 *task, u8 *context)
     /* The light object flag byte is set after restoring its frame matrix. */
     model = ((FclModelWork *)context)->model;
     if ((model != NULL) && (mdlPrepareModel(model) != 0)) {
-        K_View_SetFov(kwlnGetCamera(), ((FclModelWork *)context)->savedFov);
+        K_View_SetFov((struct RwCamera *)kwlnGetCamera(), ((FclModelWork *)context)->savedFov);
         func_003c38b0(K_Clump_GetLightA(), (u8 *)&((FclModelWork *)context)->savedLightA);
         func_003c38b0(K_Clump_GetLightB(), (u8 *)&((FclModelWork *)context)->savedLightB);
         func_003e9cb0(((SceneRenderLight *)K_Clump_GetLightB())->frame, (u8 *)&((FclModelWork *)context)->savedLightMatrix, 0);

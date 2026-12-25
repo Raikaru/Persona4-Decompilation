@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_skill_target_internal.h"
@@ -53,7 +54,7 @@ extern s32 btlTargetClearFlaggedBuffs(u8 **);
 extern s32 btlTargetConsumeActionCost(u8 **);
 extern void btlSoundRequestPlayback(u16 channel, u32 playbackId); /* lint: allow H011 -- argument view used by the target packet callers, as in code1_001f */
 extern u32 btlActionCachedDispatch(void* context); /* lint: allow H011 -- packet callback view (u32 return), as in code1_001f */
-extern f32 RwV3dLength(const RwV3d* vector);
+
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fabsf(f32 x);
 extern u8 *iGpffffb3ac;

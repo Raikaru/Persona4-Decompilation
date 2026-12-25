@@ -1,3 +1,4 @@
+#include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -47,14 +48,6 @@ typedef struct EncRecord {
     u8 flags;
     u8 pad08[4];
 } EncRecord;
-typedef struct EncActiveSlot {
-    s32 enabled;
-    u8 pad04[4];
-    s32 state;
-    u8 pad0C[0x154];
-    EncRecord *record;
-    u8 pad164[4];
-} EncActiveSlot;
 typedef struct EncWeightedEntry { u16 id, weight; } EncWeightedEntry;
 typedef struct EncWeightedTable {
     u8 normalRates[2], specialRates[2], rareRates[2], pad06[2];
@@ -132,11 +125,11 @@ s32 Encount_IsEncounterActive(s16 id) {
     result = 0;
     for (i = 0; ((s16 *)D_005F1260)[i] != -1; i++) {
         if (((s16 *)D_005F1260)[i] == id) {
-            for (j = 0; j < 8; j++) {
-                p = D_007E80A0 + j * 0x168;
-                if (((EncActiveSlot *)p)->enabled != 0) {
-                    q = (u8 *)((EncActiveSlot *)p)->record;
-                    if (q != NULL && ((EncActiveSlot *)p)->state != 1 && id == ((EncRecord *)q)->id) {
+            for (j = 0; j < FIELD_UNIT_OBJECT_SLOT_COUNT; j++) {
+                p = D_007E80A0 + j * (s32)sizeof(FieldUnitObject);
+                if (((FieldUnitObject *)p)->active != 0) {
+                    q = (u8 *)((FieldUnitObject *)p)->encounter;
+                    if (q != NULL && ((FieldUnitObject *)p)->mode != 1 && id == ((EncRecord *)q)->id) {
                         result = 1;
                         break;
                     }
@@ -300,11 +293,11 @@ u8 *Encount_FindRecord(s32 field, s32 room, u16 index, u16 mode)
                 s16 fieldId = *pid;
                 s32 present = 0;
                 s32 k;
-                for (k = 0; k < 8; k++) {
-                    u8 *p = D_007E80A0 + k * 0x168;
-                    if (((EncActiveSlot *)p)->enabled != 0) {
-                        u8 *q = (u8 *)((EncActiveSlot *)p)->record;
-                        if (q != NULL && ((EncActiveSlot *)p)->state != 1 && fieldId == ((EncRecord *)q)->id) {
+                for (k = 0; k < FIELD_UNIT_OBJECT_SLOT_COUNT; k++) {
+                    u8 *p = D_007E80A0 + k * (s32)sizeof(FieldUnitObject);
+                    if (((FieldUnitObject *)p)->active != 0) {
+                        u8 *q = (u8 *)((FieldUnitObject *)p)->encounter;
+                        if (q != NULL && ((FieldUnitObject *)p)->mode != 1 && fieldId == ((EncRecord *)q)->id) {
                             present = 1;
                             break;
                         }
@@ -354,11 +347,11 @@ u8 *Encount_FindRecord(s32 field, s32 room, u16 index, u16 mode)
                     s16 fieldId = *pid;
                     s32 present = 0;
                     s32 k;
-                    for (k = 0; k < 8; k++) {
-                        u8 *p = D_007E80A0 + k * 0x168;
-                        if (((EncActiveSlot *)p)->enabled != 0) {
-                            u8 *q = (u8 *)((EncActiveSlot *)p)->record;
-                            if (q != NULL && ((EncActiveSlot *)p)->state != 1 && fieldId == ((EncRecord *)q)->id) {
+                    for (k = 0; k < FIELD_UNIT_OBJECT_SLOT_COUNT; k++) {
+                        u8 *p = D_007E80A0 + k * (s32)sizeof(FieldUnitObject);
+                        if (((FieldUnitObject *)p)->active != 0) {
+                            u8 *q = (u8 *)((FieldUnitObject *)p)->encounter;
+                            if (q != NULL && ((FieldUnitObject *)p)->mode != 1 && fieldId == ((EncRecord *)q)->id) {
                                 present = 1;
                                 break;
                             }

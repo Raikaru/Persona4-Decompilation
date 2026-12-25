@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "include_asm.h"
 #include "type.h"
 

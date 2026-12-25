@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
@@ -73,7 +74,7 @@ s32 *FldObjFindFree(void);
 s32 datUnitCreateEncounterGroup(s32);
 s32 FldEvent_FieldToBattle(u8 *);
 u32 datUnitGroupIsDefeated(struct DatUnitGenusBase *);
-f32 RwV3dLength(f32 *);
+
 s32 MT_Scene_GetResListHead(s32);
 s32 FldNpcControlReady(s32);
 u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *, const struct RwV3d *, f32);
@@ -440,7 +441,7 @@ s32 FldEvent_FindNearbyEntry(void)
                     vec[1] = f20 - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(D_007EFA00[0]))))->pos.y;
                     f20 = ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, modelHandle164Value)))))->pos.z;
                     vec[2] = f20 - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(D_007EFA00[0]))))->pos.z;
-                    r = RwV3dLength(vec);
+                    r = RwV3dLength((const struct RwV3d *)vec);
                     if (r < 150.0f && r < D_007615DC) {
                         found = p;
                     }
@@ -1842,7 +1843,7 @@ s32 FldEvent_StepMoveToward(u8 *task)
     MovementMatrix *func_003e0670(MovementMatrix *, const MovementMatrix *);
     f32 func_0044b950(f32, f32);
     void *mdlGetClumpFrame(void *);
-    f32 RwV3dLength(f32 *);
+
     f32 sinf(f32);
     f32 fabsf(f32);
     s32 FldEvent_IsHeadingTurning(u8 *);
@@ -2053,7 +2054,7 @@ bigmove:
             if (FldEvent_IsHeadingTurning((u8 *)((FldEventWork *)h)->fieldEffect) == 0) {
                 FldFrameTask_SetOrientation((u8 *)((ResrcRecord *)(MEMBER(s32, h, FldEventWork, resource)))->handle220, (u8 *)&mat);
                 {
-                    f32 len = RwV3dLength(&move.x);
+                    f32 len = RwV3dLength((const struct RwV3d *)&move);
                     f32 cl = len;
                     if (!(cl <= 128.0f)) {
                         cl = 128.0f;

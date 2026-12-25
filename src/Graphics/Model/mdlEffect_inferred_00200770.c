@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "dat_calc_death_internal.h"
 #include "operand_order_internal.h"
 #include "btl_skill_target_internal.h"
@@ -128,7 +129,7 @@ void btlUiUpdateModelCurve(u8 *command)
     extern u16 btlCameraGetState(void);
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
-    extern void mdlScale(void *model, f32 *scale, s32 combineOp);
+
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
     extern void mdlSetLayerWeight(void *model, s32 layer, f32 speed);
     extern void mdlAdvanceModelFromFlags(void *model);
@@ -165,7 +166,7 @@ void btlUiUpdateModelCurve(u8 *command)
             frame.scaleOrPosition.z = scale;
             frame.scaleOrPosition.y = scale;
             frame.scaleOrPosition.x = scale;
-            mdlScale(*(u8 **)modelReference, &frame.scaleOrPosition.x, 2);
+            mdlScale((struct Model *)(*(u8 **)modelReference), (const struct RwV3d *)&frame.scaleOrPosition, 2);
             frame.scaleOrPosition.x = ((MdlEffectCommand *)command)->position[0];
             frame.scaleOrPosition.y = ((MdlEffectCommand *)command)->position[1];
             frame.scaleOrPosition.z = ((MdlEffectCommand *)command)->position[2];

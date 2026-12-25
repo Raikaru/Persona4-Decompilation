@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "Kosaka/k_fld_predicate_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -22,7 +23,7 @@ extern f32 RwV3dNormalize(RwV3d* out, const RwV3d* in);
 extern f32 func_0044b920(f32 value);
 
 extern u32 K_FldEvent_IsPosWithinFov(const RwMatrix* viewerMat, const RwV3d* targetPos, f32 fov);
-extern f32 RwV3dLength(const RwV3d* vector);
+
 
 
 #pragma push

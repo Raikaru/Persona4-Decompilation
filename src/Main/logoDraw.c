@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -15,7 +16,6 @@ extern void func_00440b68(...);
 
 
 
-extern s32 kwlnTaskIsLinked(s32);
 extern s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *PrimAllocQueueNode(void);
 
@@ -98,7 +98,7 @@ s32 logoTaskUpdate(u8 *sdkTaskBytes)
     case 3:
         firstChildTask = work->task10;
         firstChildWork = (s32 *)kwlnTaskGetWork((void*)(firstChildTask));
-        if (kwlnTaskIsLinked(firstChildTask) == 0) {
+        if (kwlnTaskIsLinked((void *)firstChildTask) == 0) {
             firstChildReady = 0;
         } else if (*firstChildWork == 3) {
             firstChildReady = 1;
@@ -108,7 +108,7 @@ s32 logoTaskUpdate(u8 *sdkTaskBytes)
         if (firstChildReady != 0) {
             secondChildTask = work->task14;
             secondChildWork = (s32 *)kwlnTaskGetWork((void*)(secondChildTask));
-            if (kwlnTaskIsLinked(secondChildTask) == 0) {
+            if (kwlnTaskIsLinked((void *)secondChildTask) == 0) {
                 secondChildReady = 0;
             } else if (*secondChildWork == 3) {
                 secondChildReady = 1;
@@ -191,7 +191,7 @@ void logoTaskDestroy(u8 *unusedTask)
     work = (LogoWork *)kwlnTaskGetWork((void*)(unusedTask));
     firstChildTask = work->task10;
     firstChildWork = (s32 *)kwlnTaskGetWork((void*)(firstChildTask));
-    if (kwlnTaskIsLinked(firstChildTask) == 0) {
+    if (kwlnTaskIsLinked((void *)firstChildTask) == 0) {
         firstChildReady = 0;
     } else if (*firstChildWork == 3) {
         firstChildReady = 1;
@@ -203,7 +203,7 @@ void logoTaskDestroy(u8 *unusedTask)
     }
     secondChildTask = work->task14;
     secondChildWork = (s32 *)kwlnTaskGetWork((void*)(secondChildTask));
-    if (kwlnTaskIsLinked(secondChildTask) == 0) {
+    if (kwlnTaskIsLinked((void *)secondChildTask) == 0) {
         secondChildReady = 0;
     } else if (*secondChildWork == 3) {
         secondChildReady = 1;

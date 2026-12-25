@@ -1,3 +1,4 @@
+#include "dat_calc_skill_element_internal.h"
 #include "sdk_ot_append_api.h"
 #include "btl_runtime_hooks_internal.h"
 #include "btl_ui_task_internal.h"
@@ -607,7 +608,6 @@ s32 btlPacketBuildHitFlags(u8 *work)
     s32 offset;
 
     extern u8 *iGpffffb3b8;
-    extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
     extern s32 datCalcElementBit(s16 element);
     extern void btlUnitGetHudAnchor(BtlUnit *unit, RwV3d *outPosition);
     extern void btlUnitGetAnimBoundsWorldCenter(BtlUnit *unit, RwV3d *outPosition);
@@ -652,7 +652,7 @@ s32 btlPacketBuildHitFlags(u8 *work)
         if (inputFlags & 0x100) {
             value = ((BtlHitDisplayWork *)work)->skill;
             if (value != -1 && (u8 *)((BtlUnit *)(u8 *)((BtlHitDisplayWork *)work)->source)->datUnit != NULL) {
-                value = datCalcSkillElement((u8 *)((BtlUnit *)(u8 *)((BtlHitDisplayWork *)work)->source)->datUnit, value & 0xFFFF);
+                value = datCalcSkillElement((struct DatUnit *)((u8 *)((BtlUnit *)(u8 *)((BtlHitDisplayWork *)work)->source)->datUnit), value & 0xFFFF);
                 value = datCalcElementBit((s16)value);
             } else {
                 value = 0;

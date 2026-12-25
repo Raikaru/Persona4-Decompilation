@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "list_item_internal.h"
@@ -80,7 +81,7 @@ extern char D_0063BA50[];
 extern char D_0063BA80[];
 extern s32 D_008815B0[];
 extern u8 iGpffffa734;
-extern f32 RwV3dLength(f32 *);
+
 extern u8 *func_003e9700(s32);
 #include "kwln_camera_query_internal.h"
 extern void mdlEffectBuildObjectMatrix(s32 object, f32 *matrix);
@@ -217,8 +218,8 @@ s32 mtSceneUnitDepthCompare(u8 **left, u8 **right)
     frame.rightDelta[0] = rightPosition[0] - frame.cameraPosition[0];
     frame.rightDelta[1] = rightPosition[1] - frame.cameraPosition[1];
     frame.rightDelta[2] = rightPosition[2] - frame.cameraPosition[2];
-    leftDistance = RwV3dLength(frame.leftDelta);
-    return (s32)(leftDistance - RwV3dLength(frame.rightDelta));
+    leftDistance = RwV3dLength((const struct RwV3d *)frame.leftDelta);
+    return (s32)(leftDistance - RwV3dLength((const struct RwV3d *)frame.rightDelta));
 }
 
 /* Collect the visible type-0 units from the resource list, sort them by distance from the camera,

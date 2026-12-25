@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -10,7 +11,7 @@ extern f32 D_008872FC_abs[];
 extern f32 fGpffff8200;
 extern f32 cosf(f32 angle);
 extern f32 sinf(f32 angle);
-extern void PrimDrawPoints(void *colors, void *positions, f32 depth, s32 count, s32 primitiveType, s32 preserveState);
+
 extern s32 iGpffffb9e8;
 struct RwCamera;
 struct RwSphere;

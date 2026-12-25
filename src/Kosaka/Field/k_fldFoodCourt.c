@@ -1,3 +1,4 @@
+#include "k_view_fov_api.h"
 #include "snd_area_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -56,7 +57,7 @@ extern u8 *MT_Scene_GetCameraResSecond(void);
 extern u8 *MT_Scene_GetCameraResFirst(void);
 #include "kwln_camera_query_internal.h"
 extern f32 MT_Scene_GetCameraFov(void);
-extern void K_View_SetFov(u8 *, f32 );
+
 extern void func_003e9cb0(s32 , u8 *, s32 );
 extern s32 scrStartProcedureChecked(s32 , s32 , s32 , s32 );
 extern s32 fadeStatus(void);
@@ -135,7 +136,7 @@ s32 K_FldFoodCourt_Update(u8 *task) {
                 } while (pairsRemaining > 0);
             }
             camera = (u8 *)kwlnGetCamera();
-            K_View_SetFov(camera, MT_Scene_GetCameraFov());
+            K_View_SetFov((struct RwCamera *)camera, MT_Scene_GetCameraFov());
             camera = (u8 *)kwlnGetCamera();
             func_003e9cb0((s32)((RwObject *)(camera))->parent, MEMBER(u8 *, work, FldFoodCourtWork, cameraMatrix), 0);
             startupScript = MEMBER(u8 *, work, FldFoodCourtWork, scriptRequest);

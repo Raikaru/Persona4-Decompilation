@@ -1,3 +1,4 @@
+#include "mdl_scale_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
@@ -152,7 +153,7 @@ extern void *mdlCreateModelObjectFromData(u32 , u16 , void *, u32 );
 extern s32 mdlPrepareModel(u8 *);
 extern u32 *mdlCloneModelObject(u8 *);
 extern void mdlAdvanceModelFromFlags(u8 *);
-extern void mdlScale(void *, void *, s32 );
+
 extern void *mdlGetMatrix(void *);
 extern void *mdlTranslateMatrix(void *matrix, const void *translation, s32 combineOp);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -421,7 +422,7 @@ s32 FldFbnApplyTable(u8 *file, u8 *cachedData)
         ((FbnNpcResource *)(res))->shadowModel = mdlCloneModelObject((u8 *)D_00764364);
         /* Retail passes the yaw slot before this iteration writes it. */
         mdlRotateMatrix(MEMBER(u32 *, res, FbnNpcResource, shadowModel), &axis, angles.y, 2);
-        mdlScale(MEMBER(u32 *, res, FbnNpcResource, shadowModel), &scale, 2);
+        mdlScale((struct Model *)(MEMBER(u32 *, res, FbnNpcResource, shadowModel)), (const struct RwV3d *)(&scale), 2);
         if (rec[0xB] & 1) {
             ((FbnNpcResource *)(res))->base.base.flags |= 0x80000000;
         } else {

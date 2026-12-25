@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "operand_order_internal.h"
@@ -56,7 +57,6 @@ extern void memset(void *dst, s32 value, s32 size);
 
 extern s32 datCalcGetLevelById(s32 unitId);
 
-extern u8 *kwlnGetCamera(void);
 extern void datPanelResetCursor(u8 *entry);
 extern f32 iGpffff84a4;
 extern s32 resourceFindByName(const void *name);

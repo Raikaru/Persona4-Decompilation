@@ -6,6 +6,7 @@
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "dat_calc_hp_internal.h"
+#include "dat_calc_max_hp_internal.h"
 #include "dat_skill_entry_internal.h"
 
 
@@ -58,7 +59,6 @@ void datCalcInitializeCharacter(u16 characterId);
 /* Returns the fixed skill-table length (8) for a unit's table. */
 u32 datCalcGetTableLength(DatUnit *unused);
 // Intent: maximum HP of unit arg0 from its level and skill/equipment bonuses; capped at 999 unless flag 4.
-u16 datCalcMaxHp(DatUnit *unit);
 // Intent: maximum SP of unit arg0 from its level and SP bonuses; capped at 999 unless flag 4.
 u16 datCalcMaxSp(DatUnit *unit);
 /* Returns 1 when the unit is flagged (flag 4) and its id's table entry has bit 0x80 set. */

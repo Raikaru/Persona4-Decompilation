@@ -1,3 +1,4 @@
+#include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_task_query_internal.h"
@@ -161,7 +162,6 @@ extern u8 D_00763A18[];
 extern void fclCombineDrawMoney(u8 *, u8 *);
 extern s32 sdkSpriteRequestLoad(void *);
 extern void func_00440b68(void *, void *, s32);
-extern s32 hMaestroDecodeIsReady(s32);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
 extern void nmMesWindowStepSlotRelease(s32 slotIndex);
@@ -258,7 +258,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         ((FclItemShopWork *)work)->state = 1;
         /* fallthrough */
     case 1:
-        if (hMaestroDecodeIsReady(((FclItemShopWork *)work)->spriteFile) == 0) {
+        if (hMaestroDecodeIsReady((s16 *)(((FclItemShopWork *)work)->spriteFile)) == 0) {
             break;
         }
         if (H_Cdvd_IsFileLoaded((struct HCdvd *)(((FclItemShopWork *)work)->directory)) == 0) {

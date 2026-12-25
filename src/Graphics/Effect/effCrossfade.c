@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
@@ -41,7 +42,6 @@ extern char D_00714608[];
 extern char D_00714618[];
 extern u8 *iGpffffbb9c;
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern u8 *kwlnTaskGetTaskByName(void *name);
 
 
 extern void memset(void *dst, s32 value, u32 size);
@@ -142,7 +142,7 @@ s32 CrossfadeRequest(s16 frameLimit) {
     u8 *task;
     u8 *work;
 
-    task = (u8 *)kwlnTaskGetTaskByName(D_007145F0);
+    task = (u8 *)kwlnTaskGetTaskByName((const char *)D_007145F0);
     if (task == NULL) {
         return 0;
     }

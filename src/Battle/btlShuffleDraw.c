@@ -1,3 +1,5 @@
+#include "h_maestro_internal.h"
+#include "k_view_fov_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -23,7 +25,7 @@ extern void btlShuffleCardQueueDraw(u8 *card);
 extern void pscCameraReset(void);
 extern s32 kwlnGetCamera(void);
 struct RwCamera;
-extern void K_View_SetFov(struct RwCamera *camera, f32 fov);
+
 extern s32 btlShuffleDrawCardCreate(void *drawWork);
 extern s32 btlShuffleDrawViewCreate(void *drawWork);
 extern s32 btlShuffleEffSpawn(void *task);
@@ -168,7 +170,6 @@ struct HCdvd;
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 extern void memcpy(s32, s32, s32);
 extern void pscResBuildMiscCardW00(u8 *container);
-extern u32 hMaestroDecodeIsReady(s16 *state);
 extern void btlShuffleDrawTrail(u8 *work, s32 cardIndex, s32 mode, f32 length, u8 *rgba);
 extern f32 btlShuffleDrawWaveScale(u8 *context, s32 cardIndex);
 extern f32 iGpffff8170;
@@ -497,7 +498,7 @@ loop_test:
 // FUN_00374910
 void btlShuffleDrawViewReset(u8 *context) {
     pscCameraReset();
-    K_View_SetFov((struct RwCamera *)(u32)kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
+    K_View_SetFov((struct RwCamera *)u32kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
 }
 
 
@@ -506,7 +507,7 @@ void btlShuffleDrawViewReset(u8 *context) {
 void btlShuffleDrawViewRestore(u8 *context) {
     BtlShuffleContext *state = (BtlShuffleContext *)context;
     pscCameraReset();
-    K_View_SetFov((struct RwCamera *)(u32)kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
+    K_View_SetFov((struct RwCamera *)u32kwlnGetCamera(), ((BtlShuffleDrawSettings *)context)->fieldOfView);
     *(s32 *)&state->cardTask = btlShuffleDrawCardCreate((void *)state->parentTask);
     *(s32 *)&state->viewTask = btlShuffleDrawViewCreate((void *)state->parentTask);
     *(s32 *)&state->trailTask = btlShuffleEffSpawn((void *)state->parentTask);

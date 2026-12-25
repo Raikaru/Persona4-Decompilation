@@ -8,7 +8,7 @@
 typedef struct ArchiveEntryHeader
 {
     char fileName[252];
-    u32 fileSize;
+    union { u32 fileSize; s32 signedFileSize; };
 } ArchiveEntryHeader;
 
 void H_Cdvd_RegisterArchiveEntries(u8 *basePath, u8 *archive, s32 singleEntry);

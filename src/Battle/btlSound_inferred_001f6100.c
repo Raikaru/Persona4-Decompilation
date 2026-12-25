@@ -1,3 +1,4 @@
+#include "dat_calc_max_hp_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "dat_calc_status_internal.h"
@@ -34,7 +35,6 @@ extern f32 D_008872FC_abs[];
 extern s32 datCalcGetBadStatus(s32 unit);
 extern u8 *iGpffffb3c4;
 extern s32 datCalcGetSp(u8 *unit);
-extern s32 datCalcMaxHp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetBadStatusNoDown(u8 *unit);
 extern u8 *iGpffffb3d0;
@@ -599,7 +599,7 @@ s16 btlSoundCalcStatusHpSpDelta(u8 *action)
     status = datCalcGetBadStatusNoDown(data);
     switch (status) {
     case 0x20:
-        maxHp = datCalcMaxHp(data) & 0xFFFF;
+        maxHp = datCalcMaxHp((struct DatUnit *)(data)) & 0xFFFF;
         if ((*(u16 *)data & 4) == 0) {
             delta = -((maxHp & 0xFFFF) * 0x64) / 1000;
         } else {

@@ -1,3 +1,5 @@
+#include "dat_calc_skill_element_internal.h"
+#include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -29,10 +31,8 @@ typedef int (*code)();
 
 
 extern s32 datCalcGetLevel(u8 *unit);
-extern u16 datCalcMaxHp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetAffinity(u8 *unit, s32 elementIndex);
-extern s32 datCalcSkillElement(u8 *unit, u16 skillId);
 extern s32 func_0023df20(s32 input);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
@@ -45,7 +45,7 @@ s32 btlCond_MYHP(u8 *action, s32 conditionValue)
     u32 currentHp = 0;
 
     currentHp = ((BtlAction *)action)->unit->datUnit->hp;
-    maxHp = datCalcMaxHp((u8 *)((BtlAction *)action)->unit->datUnit);
+    maxHp = datCalcMaxHp((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit));
     return (u32)currentHp * 100 <= (maxHp & 0xFFFF) * conditionValue;
 }
 
@@ -57,7 +57,7 @@ s32 btlCondCheckMaxHp(u8 *action, s32 conditionValue)
     u32 currentHp = 0;
 
     currentHp = ((BtlAction *)action)->unit->datUnit->hp;
-    maxHp = datCalcMaxHp((u8 *)((BtlAction *)action)->unit->datUnit);
+    maxHp = datCalcMaxHp((struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit));
     return !((u32)currentHp * 100 < (maxHp & 0xFFFF) * conditionValue);
 }
 
@@ -568,7 +568,7 @@ s32 btlCond_ENWEAK(u8 *action, u32 conditionValue) {
 s32 btlCond_MYUSEATTR(u8 *action, s32 conditionValue)
 {
     return operandOrderXor((s16)datCalcSkillElement(
-        (u8 *)((BtlAction *)action)->unit->datUnit,
+        (struct DatUnit *)((u8 *)((BtlAction *)action)->unit->datUnit),
         ((BtlAction *)(action))->parameters.skill), conditionValue) < 1U;
 }
 /* Run the corresponding per-unit condition over the allied side, excluding KO status. */
@@ -834,7 +834,7 @@ loop_body:
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
             datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
             totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
-            totalMaxHp += datCalcMaxHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
+            totalMaxHp += datCalcMaxHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
         }
     }
     currentAction = *(u8 * *)&((BtlAction *)(currentAction))->next;
@@ -881,7 +881,7 @@ loop_body:
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
             datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
             totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
-            totalMaxHp += datCalcMaxHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
+            totalMaxHp += datCalcMaxHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
         }
     }
     currentAction = *(u8 * *)&((BtlAction *)(currentAction))->next;

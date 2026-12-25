@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit pscModel.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -8,7 +9,6 @@ extern f32 D_00761480;
 extern f32 D_00761484;
 
 
-extern void* kwlnGetCamera(void);
 
 extern u8 D_0064E480[];
 extern u16 D_00884690[];

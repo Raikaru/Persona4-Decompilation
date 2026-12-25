@@ -1,3 +1,4 @@
+#include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "sdk_ot_append_api.h"
@@ -1060,7 +1061,7 @@ extern f32 D_005E4D88;
 extern u8 D_005E4D90[];
 extern s16 D_005E4D58[];
 u32 RpRandom(void);
-void PrimDrawPoints(u8 *, u8 *, f32, s32, s32, s32);
+
 void sdkSpriteDrawOnceScaled(s32 packAddress, s32 image, f32 x, f32 y, f32 depth,
                    u8 red, u8 green, u8 blue, u8 alpha,
                    u16 scaleX, u16 scaleY, f32 angle, s16 pivotX, s16 pivotY);
@@ -1399,7 +1400,7 @@ void shdPersonaDrawPanelSprites(u8 *work, PersonaPanelPosition position, u8 opac
 
 
 void shdPersonaDrawPanelSprites(u8 *, PersonaPanelPosition, u8, s64, f32);
-void PrimDrawPoints(u8 *, u8 *, f32, s32, s32, s32);
+
 extern f32 iGpffff8364;
 extern f32 iGpffff8094;
 /* Draws the sliding background panels for the persona screen; their phases follow the frame
@@ -1585,8 +1586,6 @@ void shdPersonaDrawSlidingPanels(u8 *panel)
 }
 #pragma pop
 
-
-void PrimDrawPoints(u8 *, u8 *, f32, s32, s32, s32);
 /* measured: retail sets up the accumulator and scale values before the quad loop starts, which
  * needs loop-invariant hoisting on. */
 #pragma opt_loop_invariants on

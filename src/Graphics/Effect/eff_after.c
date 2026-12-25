@@ -1,3 +1,4 @@
+#include "rw_v3d_length_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -20,9 +21,6 @@ extern u8 D_007146E0[];
 extern void effMiscProgressStart(u8 *progress, f32 duration);
 extern void effMiscProgressReset(void* progress);
 
-
-
-extern f32 RwV3dLength(void *a0);
 extern f32 RwV3dNormalize(f32 *a, f32 *b);
 extern f32 Vpad_GetSegmentLength(void *work, s32 index);
 extern s32 effAfterHistoryIndex(const EffAfterQueue *work, s32 index);
@@ -88,7 +86,7 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             leadingDelta.c[0] = nextX - firstSample->c[0];
             leadingDelta.c[1] = nextSample->c[1] - firstSample->c[1];
             leadingDelta.c[2] = nextSample->c[2] - firstSample->c[2];
-            sectionLength += RwV3dLength(&leadingDelta.c[0]);
+            sectionLength += RwV3dLength((const struct RwV3d *)&leadingDelta);
             vectorBase = (u8 *)(s32)((EffAfterQueue *)data)->normals;
             nextSample = (EffAfterVec *)(vectorBase + nextOffset);
             nextX = nextSample->c[0];
@@ -96,7 +94,7 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             leadingDelta.c[0] = nextX - firstSample->c[0];
             leadingDelta.c[1] = nextSample->c[1] - firstSample->c[1];
             leadingDelta.c[2] = nextSample->c[2] - firstSample->c[2];
-            sectionLength += RwV3dLength(&leadingDelta.c[0]);
+            sectionLength += RwV3dLength((const struct RwV3d *)&leadingDelta);
             scaledLength = 0.0f;
             scaledLength += sectionLength * ((EffAfterQueue *)data)->config->param->lengthScale;
             cumulative += scaledLength / total;
@@ -123,7 +121,7 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             trailingDelta.c[0] = nextX - firstSample->c[0];
             trailingDelta.c[1] = nextSample->c[1] - firstSample->c[1];
             trailingDelta.c[2] = nextSample->c[2] - firstSample->c[2];
-            sectionLength += RwV3dLength(&trailingDelta.c[0]);
+            sectionLength += RwV3dLength((const struct RwV3d *)&trailingDelta);
             vectorBase = (u8 *)(s32)((EffAfterQueue *)data)->normals;
             nextSample = (EffAfterVec *)(vectorBase + nextOffset);
             nextX = nextSample->c[0];
@@ -131,7 +129,7 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             trailingDelta.c[0] = nextX - firstSample->c[0];
             trailingDelta.c[1] = nextSample->c[1] - firstSample->c[1];
             trailingDelta.c[2] = nextSample->c[2] - firstSample->c[2];
-            sectionLength += RwV3dLength(&trailingDelta.c[0]);
+            sectionLength += RwV3dLength((const struct RwV3d *)&trailingDelta);
             scaledLength = 0.0f;
             scaledLength += sectionLength * ((EffAfterQueue *)data)->config->param->lengthScale;
             previous += scaledLength / total;
@@ -330,11 +328,11 @@ void effAfterFrameNormal(u8 *work, s32 section, EffAfterVec *output) {
         leadingDelta.c[0] = firstLeading->c[0] - secondLeading->c[0];
         leadingDelta.c[1] = firstLeading->c[1] - secondLeading->c[1];
         leadingDelta.c[2] = firstLeading->c[2] - secondLeading->c[2];
-        leadingLength = RwV3dLength(&leadingDelta.c[0]);
+        leadingLength = RwV3dLength((const struct RwV3d *)&leadingDelta);
         leadingDelta.c[0] = firstTrailing->c[0] - secondTrailing->c[0];
         leadingDelta.c[1] = firstTrailing->c[1] - secondTrailing->c[1];
         leadingDelta.c[2] = firstTrailing->c[2] - secondTrailing->c[2];
-        trailingLength = RwV3dLength(&leadingDelta.c[0]);
+        trailingLength = RwV3dLength((const struct RwV3d *)&leadingDelta);
         leadingDelta.c[0] = firstTrailing->c[0] - firstLeading->c[0];
         leadingDelta.c[1] = firstTrailing->c[1] - firstLeading->c[1];
         leadingDelta.c[2] = firstTrailing->c[2] - firstLeading->c[2];
@@ -374,11 +372,11 @@ void effAfterFrameNormal(u8 *work, s32 section, EffAfterVec *output) {
         leadingDelta.c[0] = firstLeading->c[0] - secondLeading->c[0];
         leadingDelta.c[1] = firstLeading->c[1] - secondLeading->c[1];
         leadingDelta.c[2] = firstLeading->c[2] - secondLeading->c[2];
-        leadingLength = RwV3dLength(&leadingDelta.c[0]);
+        leadingLength = RwV3dLength((const struct RwV3d *)&leadingDelta);
         leadingDelta.c[0] = firstTrailing->c[0] - secondTrailing->c[0];
         leadingDelta.c[1] = firstTrailing->c[1] - secondTrailing->c[1];
         leadingDelta.c[2] = firstTrailing->c[2] - secondTrailing->c[2];
-        trailingLength = RwV3dLength(&leadingDelta.c[0]);
+        trailingLength = RwV3dLength((const struct RwV3d *)&leadingDelta);
         leadingDelta.c[0] = firstTrailing->c[0] - firstLeading->c[0];
         leadingDelta.c[1] = firstTrailing->c[1] - firstLeading->c[1];
         leadingDelta.c[2] = firstTrailing->c[2] - firstLeading->c[2];
@@ -2090,7 +2088,7 @@ f32 effAfterSideSegmentLength(u8 *work, s32 section, s32 side)
     v[1] -= t;
     t = p[2];
     v[2] -= t;
-    return RwV3dLength(v);
+    return RwV3dLength((const struct RwV3d *)v);
 }
 #pragma optimization_level 2
 

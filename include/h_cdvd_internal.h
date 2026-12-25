@@ -6,32 +6,7 @@
 #include "h_cdvd_device_internal.h"
 #include "h_cdvd_cache_internal.h"
 #include "h_cdvd_path_internal.h"
-
-typedef void* ADXF;
-
-typedef struct HCdvd
-{
-    struct HCdvd* prev;
-    struct HCdvd* next;
-    u32 hasExternalMemory;
-    u32 readState;
-    char path[256];
-    void* fileMemory;
-    void* unalignedFileMemory;
-    u32 fileSize;
-    u8 unk_11c[8];
-    u32 readByteSize;
-    u8 unk_128[0x28];
-    u32 fileMode;
-    ADXF adxf;
-    char fileName[256];
-    char dir[256];
-    s16 archiveFileCount;
-    s16 refCount;
-    s16 pendingDestroyCount;
-    s16 readPollCount;
-    u8 unk_360[4];
-} HCdvd;
+#include "h_cdvd_node_internal.h"
 
 extern const char D_007117a0[];
 extern HCdvdCache D_008c8780[];
