@@ -1,3 +1,5 @@
+#include "fcl_shop_number_api.h"
+#include "fcl_easing_api.h"
 #include "fr_font_ex_text_api.h"
 #include "y_list_create_api.h"
 #include "sdk_sprite_measure_api.h"
@@ -137,12 +139,9 @@ u32 datItemPrice(s16);
 void *sdkSpriteNewNode(void *, s32, ...);
 void sdkSpriteFreeNode(void *);
 void fclBustupObjChangeFlagBit(u8 *task, s32 bit, s8 clear);
-f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 s32 fclPackRgba(u8, u8, u8, u8);
 extern u32 datGetItemNameId(s16 itemId);
 extern s32 datItemCount(s16 itemId);
-extern void fclShopDrawNumber(F2_0033 position, f32 depth, FclDrawColor color, u32 inputNumber, s16 glyphBase, void *spriteResource,
-                          s32 style);
 extern void fclMesWindowDraw(s32 item, s32 color, s32 font, s32 mode, s32 table, s32 listIndex, f32 x, f32 y, f32 depth);
 extern s32 yListCount(void);
 extern u8 *fclBustupObjGetWork(u8 *task);

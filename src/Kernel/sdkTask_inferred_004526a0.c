@@ -1,3 +1,4 @@
+#include "field_task_word_api.h"
 #include "sdk_pad_record.h"
 #include "kwln_task_internal.h"
 #include "include_asm.h"

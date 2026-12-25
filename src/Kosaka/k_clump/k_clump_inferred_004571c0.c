@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"

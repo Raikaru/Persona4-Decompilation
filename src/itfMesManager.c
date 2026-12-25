@@ -2102,6 +2102,7 @@ done:
 /* Replace only the low alpha byte of every glyph color in the linked text runs. */
 // FUN_0027A4D0
 /* measured: retail hoists the color mask out of the glyph loop. */
+#pragma push
 #pragma opt_loop_invariants on
 void itfMesListSetAlpha(int listAddress,u32 alpha)
 {
@@ -2114,7 +2115,7 @@ void itfMesListSetAlpha(int listAddress,u32 alpha)
   }
   return;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 /* Sum widths of runs sharing a Y position and return the maximum in sixteenth-pixel units. */

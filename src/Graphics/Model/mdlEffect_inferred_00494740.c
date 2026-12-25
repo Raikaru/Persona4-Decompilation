@@ -1,3 +1,4 @@
+#include "mdl_ribbon_material_api.h"
 #include "mdl_effect_geometry_api.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -14,16 +15,9 @@ extern s32 D_00713D58[];
 extern s32 D_00713D5C[];
 extern u8 D_00713E10[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-typedef struct {
-    u8 c0;
-    u8 c1;
-    u8 c2;
-    u8 c3;
-} Code1_0049Color;
-extern Code1_0049Color iGpffffbb64;
+extern MdlRibbonColor iGpffffbb64;
 
 
-extern void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, Code1_0049Color *color);
 
 /* Widen the ribbon index before selecting its retained count slot. measured: retail widens only the
  * count-slot index this way; vertex indices use plain casts. */

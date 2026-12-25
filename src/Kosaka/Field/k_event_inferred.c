@@ -311,7 +311,7 @@ loop_body_0014c540:
     savedEntry = (u8 **)(D_007E8020 + (i * 4));
     if (*savedEntry != 0) {
         if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(sourceActor))->model)),
-                          (const struct RwV3d *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(*savedEntry))->model) + 0x30),
+                          (const struct RwV3d *)(&((RwMatrixTag *)mdlGetMatrix((void *)((FldEventActor *)(*savedEntry))->model))->pos),
                           fieldOfView) != 0) {
             entry = D_007E8020_abs + (u32)i;
             candidateX = ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(*entry))->model)))->pos.x;
@@ -398,16 +398,16 @@ s32 *FldEvent_FindFirstRegionActor(u8 *actor, f32 distance, f32 fieldOfView) {
     entryIndex = 0;
     goto loop_test_0014c850;
 loop_body_0014c850:
-    if (*(s32 *)candidate != 0) {
+    if (MEMBER(s32, candidate, FieldUnitObject, active) != 0) {
         if (FldEvent_HasLineOfSight((const struct RwMatrix *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)actor)->model)),
-                          (const struct RwV3d *)(candidate + 0x150), fieldOfView, distance) != 0) {
+                          (const struct RwV3d *)(&((FieldUnitObject *)candidate)->placement.position), fieldOfView, distance) != 0) {
             return *(s32 **)entrySlot;
         }
     }
     entryIndex += 1;
 loop_test_0014c850:
     tableEntry = D_007E8020 + (entryIndex * 4);
-    entrySlot = tableEntry + 0x20;
+    entrySlot = tableEntry + MEMBER_OFFSET(FieldUnitNearbySelection, objects);
     candidate = *(u8 **)entrySlot;
     if (candidate != NULL) {
         goto loop_body_0014c850;

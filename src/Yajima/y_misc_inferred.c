@@ -1,3 +1,5 @@
+#include "fcl_name_tags_api.h"
+#include "fcl_easing_api.h"
 #include "fcl_clamp_api.h"
 #include "model_matrix_color_api.h"
 #include "operand_order_internal.h"

@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "effect_mesh_internal.h"
 #include "include_asm.h"
 #include "type.h"

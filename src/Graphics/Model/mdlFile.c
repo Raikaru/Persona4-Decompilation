@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "mdl_attachment_motion_api.h"
 #include "Kosaka/k_vpad_internal.h"
 #include "byte_address_internal.h"
@@ -17,8 +18,6 @@ extern u32 func_004b57a0_u32(u32 wrapper, u32 value);
 extern u32 func_004578b0_ptr(u32 wrapper,u8 *value);
 extern u8 DAT_00713200[];
 extern u8 DAT_00713200_abs[];
-extern u64 K_ClumpMatColorStore();
-
 
 extern u32 DAT_00922c30;
 extern u8 DAT_00922c30_abs[];
@@ -205,7 +204,7 @@ void mdlApplyMaterialColorRow(void *row,void *material)
   rgba[0] = (u8)((u32)packedColor >> 0x10);
   rgba[3] = (u8)alpha;
 
-  K_ClumpMatColorStore((u32)material,rgba);
+  K_ClumpMatColorStore((u8 *)material,rgba);
   return;
 }
 

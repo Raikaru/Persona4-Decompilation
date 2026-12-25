@@ -44,4 +44,11 @@ typedef char FieldObjectPositionOffsetCheck[MEMBER_OFFSET(FieldUnitObject, place
 typedef char FieldObjectEncounterOffsetCheck[MEMBER_OFFSET(FieldUnitObject, encounter) == 0x160 ? 1 : -1];
 typedef char FieldObjectMarkerOffsetCheck[MEMBER_OFFSET(FieldUnitObject, marker) == 0x164 ? 1 : -1];
 
+/* D_007E8020: the selection producer clears 0x40 bytes and writes separate unit/object lists. */
+typedef struct FieldUnitNearbySelection {
+    u8 *units[8], *objects[8];
+} FieldUnitNearbySelection;
+typedef char FieldNearbyObjectsOffsetCheck[MEMBER_OFFSET(FieldUnitNearbySelection, objects) == 0x20 ? 1 : -1];
+typedef char FieldNearbySelectionSizeCheck[sizeof(FieldUnitNearbySelection) == 0x40 ? 1 : -1];
+
 #endif

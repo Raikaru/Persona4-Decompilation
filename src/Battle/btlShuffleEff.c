@@ -1,3 +1,5 @@
+#include "btl_shuffle_context_api.h"
+#include "mdl_effect_scale_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -14,7 +16,6 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 D_0064F0F0[];
 extern f32 D_0064F110[];
 extern u8 D_0064F210[];
-extern s32 btlShuffleGetDrawContext(void *task);
 extern s32 btlShuffleEffStep(u8 *task);
 extern void btlShuffleEffRelease(u8 *task);
 extern void btlShuffleEffInitTrail(u8 *task, s32 slotIndex);
@@ -24,7 +25,7 @@ extern u8 *mdlEffectCreateFromResource();
 extern void mdlEffectStart(u8 *object);
 extern void mdlEffectSetChildPositionVec(void *object, void *position);
 extern void mdlEffectSetEulerRotation(u8 *object, f32 angleX, f32 angleY, f32 angleZ);
-extern void mdlEffectSetUniformScale(u8 *effect, f32 scale);
+
 /* The callee's real signature is (f32 *, f32 *, f32); this prototype puts the float second because
  * retail loads the arguments in that order. */
 extern void btlShuffleCalcStepPose(f32 *screen, f32 output, f32 *depth);

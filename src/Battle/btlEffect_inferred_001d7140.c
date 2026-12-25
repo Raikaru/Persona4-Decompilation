@@ -1,3 +1,4 @@
+#include "btl_formation_copy_default_internal.h"
 #include "btl_formation_entry_alloc_internal.h"
 #include "btl_formation_release_internal.h"
 #include "mdl_effect_tree_destroy_api.h"
@@ -12,7 +13,6 @@
 extern u8* DAT_0076449c;
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 extern char D_00609558[];
-extern void btlFormationCopyDefault(u8* formation);
 
 
 
@@ -76,7 +76,7 @@ void btlEffectRefreshPlacementState(u8* placement)
                 slotOffset = slotIndex * 4;
                 formation = *(s32 *)&((BtlBattleState *)((u8 *)(slotOffset + formationOrState)))->formations[0];
                 *(s32 *)&placementState->formation = formation;
-                btlFormationCopyDefault((u8*)formation);
+                btlFormationCopyDefault((s32)((u8*)formation));
                 unit = ((BtlEffectPlacement *)(placement))->unit;
                 *(s32 *)&((BtlEffectNode *)(*(u8* *)&placementState->node))->formation =
                     (s32)(u8 *)(btlFormationAllocEntry((struct BtlFormationState *)(placementState->formation), 1, (struct BtlUnit *)(unit), (struct BtlUnit *)(unit), 0));

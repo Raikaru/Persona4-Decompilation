@@ -246,6 +246,7 @@ void cmpPartyPanelDraw(u8* unusedNode, u8* work) {
 
 /* measured: retail hoists the loop constant out of the loop; work is a 0x10-byte header, four
  * 0x28-byte rows, then the ordering-table node. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Repeated row placement shares the signed roster-count contract. */
 /* Place one party row using the bottom-aligned row count and index. */
@@ -466,7 +467,7 @@ s32 cmpPartyPanelTaskStep(u8 *task)
     }
     return 0;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 /* Release the shared gauge sprite and each party portrait, then free the task work. */

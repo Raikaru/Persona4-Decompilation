@@ -1,3 +1,4 @@
+#include "fcl_easing_api.h"
 #include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
@@ -43,7 +44,6 @@ extern u8 D_0064A480[];
 extern s32 fclBustupUpdate(u8 *);
 extern void fclBustupDraw(u8 *);
 extern s32 fclPackRgba(u8, u8, u8, u8);
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern u8 D_007955C0[];
 /* Unit setting: portrait task code uses propagation throughout. */

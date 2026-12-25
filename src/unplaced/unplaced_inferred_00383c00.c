@@ -1,3 +1,4 @@
+#include "btl_shuffle_context_api.h"
 #include "fr_font_ex_text_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "rw_v2d_length_api.h"
@@ -1401,7 +1402,7 @@ u8 *btlShuffleDrawViewCreate(s32 drawWork)
     if (task == NULL) {
         kAssertFail(D_0064EEB0, 0x64A);
     }
-    *(s32 *)work = btlShuffleGetDrawContext(drawWork);
+    *(s32 *)work = (s32)btlShuffleGetDrawContext((void *)(drawWork));
     memset(work + 0x50, 0, 0x30);
     memset(work + 0x80, 0, 0x30);
     ((BtlRenderNode *)(work + 0x50))->callback = (void *)btlShuffleDrawViewBackground;
@@ -2969,7 +2970,7 @@ u8 *btlShuffleDrawCardCreate(s32 drawWork)
     if (task == NULL) {
         kAssertFail(D_0064F0E0, 0x5A8);
     }
-    *(s32 *)work = btlShuffleGetDrawContext(drawWork);
+    *(s32 *)work = (s32)btlShuffleGetDrawContext((void *)(drawWork));
     btlShuffleInitRing(work);
     btlShuffleInitWaveStrips(work);
     memset(work + 8, 0, 0x30);

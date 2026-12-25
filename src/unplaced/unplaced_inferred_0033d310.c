@@ -28,8 +28,7 @@ typedef FclDrawColor Color_0033;
 
 typedef struct {
     s32 entryValue;
-    s16 room;
-    s16 pad36;
+    s32 room;
     s32 roomId;
     s32 fieldId;
 } FclEventRoom;
@@ -42,7 +41,7 @@ extern s32 evtCreateEventTask(s32 , s32 , s32 ); /* lint: allow H011 -- caller s
 extern s32 evtPMFileReaderCreate(s32 , s32 , s32 , s32 );
 extern s32 evtPMFileReaderIsDone(s32 );
 extern s32 evtPMFileReaderGetFirstEntry(s32 , s32 *, s32 *,
-                         s16 *, s32 *);
+                         s32 *, s32 *);
 extern void fieldSceneLoad(s32 , s32 );
 extern void fieldSceneRequestRoom(s64);
 extern void fieldSceneRequestSecondaryRoom(s64);
@@ -272,7 +271,7 @@ f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 al
              (evtPMFileReaderGetFirstEntry(MEMBER(s32, work, FclCombineEventWork, reader), &locals.fieldId,
                             &locals.roomId, &locals.room, &locals.entryValue) == 1)) {
              fieldSceneLoad(locals.fieldId, locals.roomId);
-             fieldSceneRequestRoom(locals.room);
+             fieldSceneRequestRoom((s16)locals.room);
              fieldSceneRequestSecondaryRoom(3);
              ((FclCombineEventWork *)work)->state = ((FclCombineEventWork *)work)->state + 1;
          }

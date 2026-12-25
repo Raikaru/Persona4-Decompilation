@@ -218,6 +218,7 @@ void *fclBankQueueRequest(s32 descriptor, s64 flags)
 /* Marks the other slots with matching request flags; returns 0 if any lacks flag 4. */
 // FUN_002E12E0
 /* measured: retail keeps the invariant key mask in the loop preheader. */
+#pragma push
 #pragma opt_loop_invariants on
 s32 fclBankScanOthers(FclBankSlot *currentSlot)
 {
@@ -248,7 +249,7 @@ s32 fclBankScanOthers(FclBankSlot *currentSlot)
     }
     return result;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 /* measured: an explicit idle case keeps retail's six-entry switch table, and propagation off keeps
  * the fade ratio live across the position getter calls. */
@@ -341,6 +342,7 @@ void fclBankUpdateFades(void)
 
 /* measured: loop invariants stay on so the inlined peer mask is hoisted into the loop preheader, as
  * retail does. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Test for a visible peer on the same side with the same descriptor high half. */
 /* Test whether another visible allocated slot shares the descriptor class and bank flag. */
@@ -465,5 +467,5 @@ s32 fclBankManagerUpdate(u8 *sdkTaskBytes)
     return 0;
 }
 
-#pragma opt_loop_invariants off
+#pragma pop
 

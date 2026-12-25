@@ -36,6 +36,7 @@ extern s128 D_0063C790;
 
 /* measured: retail hoists the blend float load out of the pose loop, which needs loop-invariant
  * hoisting on. */
+#pragma push
 #pragma opt_loop_invariants on
 
 /* Blend pose vectors and shortest-path angles; a missing toPose copies fromPose. */
@@ -104,7 +105,7 @@ void evtPolygonMovieLerpPose(s32 enabled, f32 blend, f32 *fromPose, f32 *toPose,
         destination[6] = blendedAngles[2];
     }
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 // Allocates the 0x114-byte movie work block, accounts its memory and returns it zeroed.
 // FUN_0028FB90

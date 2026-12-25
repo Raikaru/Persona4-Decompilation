@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "type.h"
 #include "Kosaka/k_fldFilter_internal.h"
 

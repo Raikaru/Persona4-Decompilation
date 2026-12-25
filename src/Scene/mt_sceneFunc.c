@@ -1,3 +1,5 @@
+#include "field_scene_task_api.h"
+#include "mdl_layer_key_query_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
@@ -90,7 +92,6 @@ extern void mdlEffectSeqStop(void);
 extern void MT_Scene_WrapObjectAngles(s32 object);
 extern float MT_Scene_GetCurveLength(char *path);
 extern s32 mtSceneIconSpawnTask(u16 resourceId, s32 iconIndex);
-extern s32 FldShadow_SetCasterFlag(s32, s32);
 extern void memset(void *dst, s32 value, s32 size);
 extern f32 RwV3dNormalize();
 extern s64 D_0063B110;
@@ -99,7 +100,6 @@ extern u8 D_0063B110_abs[];
 extern f32 fGpffff8048;
 extern void RwMatrixRotate(void *dst, void *src, f32 angle, s32 mode);
 extern u8 *func_003e4320(void *dst, void *src, void *mat);
-extern s32 mdlIsLayerKeyEmpty(u32 model, u16 layer, s16 animation);
 
 extern void mdlSetLayerTime(u32 model, u16 layer, f32 frameValue);
 
@@ -632,7 +632,7 @@ u32 MT_Scene_SetResMotion(u16 *resource, s32 layer, s32 animation, s32 frame, s3
     if (restart == 1) {
         flags |= 1;
     }
-    if (mdlIsLayerKeyEmpty(model, layer, (s16)animation) == 0) {
+    if (mdlIsLayerKeyEmpty((u8 *)model, layer, (s16)animation) == 0) {
         mdlSetLayerWeight((u8 *)model, (u16)layer, weight);
         mdlDispatchAnimIfPresent((u8*)model, (u16)layer, (s16)animation, (u16)frame, flags & 0xFFFF);
         if (startTime > 0) {
@@ -1515,9 +1515,9 @@ s32 MT_Scene_SetResShadowCaster(u8 *resource, s32 enabled)
     }
     if (caster == 0) return 0;
     if (enabled == 1) {
-        FldShadow_SetCasterFlag(caster, 0);
+        FldShadow_SetCasterFlag((u8 *)caster, 0);
     } else {
-        FldShadow_SetCasterFlag(caster, 1);
+        FldShadow_SetCasterFlag((u8 *)caster, 1);
     }
     return 1;
 }

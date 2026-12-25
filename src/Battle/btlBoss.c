@@ -1,3 +1,4 @@
+#include "btl_action_queue_move_to_back_internal.h"
 #include "btl_boss_load_pak_packet_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "h_cdvd.h"
@@ -25,7 +26,6 @@ u32 btlBossLoadPakUpdate(void* work);
 extern s32 btlActionHasNoTargetClass(u32 action);
 extern s32 btlActionSkillReachesTargets(u8 *action);
 extern s32 btlCurrentUnitId();
-extern void btlActionQueueMoveToBack(s32);
 extern void btlActionQueueSortKeepingKind(s32);
 extern void memset(void *, s32, s32);
 extern u8 *iGpffffb414;
@@ -210,7 +210,7 @@ loop_16:
             frontAction = btlActionGetQueueFront();
             if ((frontAction != 0) && ((u8 *)frontAction != preferredAction))
             {
-                btlActionQueueMoveToBack(frontAction);
+                btlActionQueueMoveToBack((u8 *)(frontAction));
                 goto loop_16;
             }
         }
@@ -303,6 +303,7 @@ u32 btlBossRemapSkillPair(u8 *unit, u16 *genus, u16 *unitId)
     return 1;
 }
 /* measured: retail hoists the loop-invariant partner reads out of the loop. */
+#pragma push
 #pragma opt_loop_invariants on
 /* In a boss battle, if this unit is character 0x106 and its partner 0x10f has the mark flag, set
  * the same flag on this unit and copy the partner's colour alpha. */
@@ -337,7 +338,7 @@ loop_done:
     }
 }
 
-#pragma opt_loop_invariants off
+#pragma pop
 /* Select encounters that use the special boss-opening action path; unlisted encounter IDs return zero. */
 // FUN_00230210
 s32 btlBossIsAllowedAction(void)

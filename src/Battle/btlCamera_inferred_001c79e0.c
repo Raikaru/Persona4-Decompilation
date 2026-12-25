@@ -1,3 +1,5 @@
+#include "btl_target_vector_distance_internal.h"
+#include "btl_camera_clear_unit_framed_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "btl_unit_attached_sphere_internal.h"
@@ -71,7 +73,6 @@ extern void btlCameraFrameStatus(u8 *camera, s32 unused);
 extern void btlCameraFrameSideView(u8 *camera, s32 immediate);
 extern void btlCameraUpdateOcclusion(u8 *camera);
 extern void btlCameraMarkUnitFramed(u8 *unit);
-extern void btlCameraClearUnitFramed(u8 *unitAddress);
 extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);
 extern void btlCameraSetDuration(u8 *work, f32 value);
 extern u8 D_005F7CA0[];
@@ -86,7 +87,6 @@ extern u8 D_0060A0D0[];
 extern u8 D_0060A0E0[];
 extern RwV3d D_0060A0F0;
 extern u8 D_0060A100[];
-extern f32 btlTargetVectorDistance(f32 *first, u8 *second);
 extern s32 fptodp(f32 first);
 extern s32 func_0044b310(s32 first);
 extern f32 dptofp(s32 first);
@@ -505,7 +505,7 @@ s32 btlCameraFindOccluder(u8 *unit, s32 *rectangle, f32 *depth, u8 *cameraMatrix
     if ((btlTargetFindInRange((const struct RwV3d *)(&frame.valueA0), &frame.value68) != 0) &&
         (btlTargetFindInRange((const struct RwV3d *)(&frame.value90), &frame.value60) != 0) &&
         (btlTargetFindInRange((const struct RwV3d *)(&frame.value80), &frame.value58) != 0)) {
-        *depth = btlTargetVectorDistance(&frame.valueA0, cameraMatrix + 0x30);
+        *depth = btlTargetVectorDistance((const struct RwV3d *)(&frame.valueA0), (const struct RwV3d *)(cameraMatrix + 0x30));
         distance1 = dptofp(
             func_0044b310(fptodp(frame.value64 - frame.value6C)));
         distance2 = dptofp(
@@ -550,7 +550,7 @@ void btlCameraUpdateOcclusion(u8 *camera)
         targetUnit = (u8 *)((BtlAction *)((u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)(MEMBER(u8 *, camera, BtlCamera, action) + 0x98))))->unit;
         actorUnit = (u8 *)((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unit;
         if (btlCameraFindOccluder(targetUnit, &frame.value60, &frame.value88, cameraMatrix) != 0) {
-            btlCameraClearUnitFramed(targetUnit);
+            btlCameraClearUnitFramed((u32)(targetUnit));
             sideIndex = 0;
             goto outer_test;
 outer_body:
@@ -561,9 +561,9 @@ inner_body:
                 (targetUnit != unit) &&
                 (actorUnit != unit)) {
                 if (btlCameraFindOccluder(unit, &frame.value70, &frame.value8C, cameraMatrix) == 0) {
-                    btlCameraClearUnitFramed(targetUnit);
+                    btlCameraClearUnitFramed((u32)(targetUnit));
                 } else if (!(frame.value8C <= frame.value88)) {
-                    btlCameraClearUnitFramed(targetUnit);
+                    btlCameraClearUnitFramed((u32)(targetUnit));
                 } else {
                     if (frame.value60 > frame.value70 + frame.value78) {
                         goto range_reject;
@@ -580,7 +580,7 @@ inner_body:
                     btlCameraMarkUnitFramed(unit);
                     goto range_done;
 range_reject:
-                    btlCameraClearUnitFramed(targetUnit);
+                    btlCameraClearUnitFramed((u32)(targetUnit));
 range_done:
                     ;
                 }

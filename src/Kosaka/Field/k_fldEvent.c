@@ -252,11 +252,11 @@ s32 FldEvent_ScanNearbyEntries(u8 *task)
             flag = 0;
             t21 = cy << 8;
             t22 = cx * 0x10;
-            if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t21 + t22 + 0x54))->unk0B & 0xF) {
+            if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t21 + t22 + MEMBER_OFFSET(FldFrame, cells)))->unk0B & 0xF) {
                 flag = 1;
             }
             if (flag == 1 &&
-                !(((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t21 + t22 + 0x54))->unk0B & 0xF0)) {
+                !(((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t21 + t22 + MEMBER_OFFSET(FldFrame, cells)))->unk0B & 0xF0)) {
                 o2 = (u8 *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                 if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(o2), (const struct RwV3d *)((u8 *)(u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, slotHandleValue[1]))) + 0x30), 120.0f) !=
                         0 &&
@@ -291,11 +291,11 @@ found:
             flag2 = 0;
             t20 = cy2 << 8;
             t19 = cx2 * 0x10;
-            if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t20 + t19 + 0x54))->unk0B & 0xF) {
+            if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t20 + t19 + MEMBER_OFFSET(FldFrame, cells)))->unk0B & 0xF) {
                 flag2 = 1;
             }
             if (flag2 == 1 &&
-                !(((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t20 + t19 + 0x54))->unk0B & 0xF0)) {
+                !(((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + t20 + t19 + MEMBER_OFFSET(FldFrame, cells)))->unk0B & 0xF0)) {
                 o = (u8 *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                 if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(o), (const struct RwV3d *)((u8 *)(u8 *)mdlGetMatrix((void *)(MEMBER(s32, q, ResrcRecord, slotHandleValue[1]))) + 0x30), 120.0f) !=
                         0 &&
@@ -433,7 +433,7 @@ s32 FldEvent_FindNearbyEntry(void)
             if (FldNpcControlReady((u8 *)(((ResrcRecord *)(p))->handle294)) == 1) {
                 g = (void *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                 t2 = (s32 *)(u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(p))->modelHandle164));
-                if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(g), (const struct RwV3d *)(t2 + 0xC), 120.0f) == 1) {
+                if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(g), (const struct RwV3d *)&((RwMatrixTag *)t2)->pos, 120.0f) == 1) {
                     f20 = ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, modelHandle164Value)))))->pos.x;
                     vec[0] = f20 - ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(D_007EFA00[0]))))->pos.x;
                     f20 = ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)(MEMBER(s32, p, ResrcRecord, modelHandle164Value)))))->pos.y;
@@ -1052,7 +1052,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                                     if (active != 0 && work->target != candidate) {
                                         void *playerMatrix = (u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                                         void *candidateMatrix = (u8 *)mdlGetMatrix((void *)(candidate->model));
-                                        if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)((u8 *)playerMatrix + 0x30), (const struct RwV3d *)((u8 *)candidateMatrix + 0x30), 2400.0f) == 1) {
+                                        if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)(&((RwMatrixTag *)playerMatrix)->pos), (const struct RwV3d *)(&((RwMatrixTag *)candidateMatrix)->pos), 2400.0f) == 1) {
                                             FldEventActor *selected = (FldEventActor *)(D_007E8C00 + (s32)actorIndex * 0x750);
                                             work->nearby[nearbyCount] = selected;
                                             work->battle.enemies[nearbyCount + 1] = *unit;
@@ -1065,7 +1065,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                             {
                                 void *mSelf = (u8 *)mdlGetMatrix((void *)(work->target->model));
                                 void *mPlay = (u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
-                                if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(mSelf), (const struct RwV3d *)((u8 *)mPlay + 0x30), 270.0f) == 0) {
+                                if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(mSelf), (const struct RwV3d *)(&((RwMatrixTag *)mPlay)->pos), 270.0f) == 0) {
                                     work->battle.flags = work->battle.flags | 0x10;
                                 } else {
                                     if ((RpRandom() % 100) < (u32)(s32)work->attack->advantageChance) {
@@ -1168,7 +1168,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                             if (active != 0 && work->target != candidate) {
                                 void *playerMatrix = (u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                                 void *candidateMatrix = (u8 *)mdlGetMatrix((void *)(candidate->model));
-                                if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)((u8 *)playerMatrix + 0x30), (const struct RwV3d *)((u8 *)candidateMatrix + 0x30), 2400.0f) == 1) {
+                                if (K_FldEvent_ArePosWithinDist((const struct RwV3d *)(&((RwMatrixTag *)playerMatrix)->pos), (const struct RwV3d *)(&((RwMatrixTag *)candidateMatrix)->pos), 2400.0f) == 1) {
                                     FldEventActor *selected = (FldEventActor *)(D_007E8C00 + (s32)i * 0x750);
                                     work->nearby[nearbyCount] = selected;
                                     work->battle.enemies[nearbyCount + 1] = *unit;
@@ -1181,7 +1181,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                     {
                         void *mSelf = (u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                         void *mTarg = (u8 *)mdlGetMatrix((void *)(work->target->model));
-                        if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(mSelf), (const struct RwV3d *)((u8 *)mTarg + 0x30), work->attack->fov) == 0) {
+                        if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(mSelf), (const struct RwV3d *)(&((RwMatrixTag *)mTarg)->pos), work->attack->fov) == 0) {
                             u32 th = 0x64;
                             if (FldEvent_PartyHasSkill() == 1) {
                                 th = 0x32;
@@ -1701,14 +1701,14 @@ s32 FldEvent_SpawnTrigger(s32 parent)
     u8 *resource;
 
     chkmemAllocSiteTag(D_005F1798, 0x990);
-    work = D_008873F4[0](1, 0x160, 0x40000);
+    work = D_008873F4[0](1, sizeof(FldEventWork), 0x40000);
     if (work == 0) {
         return 0;
     }
     parent = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_005F1828), 0xF, 0, 0, FldEvent_TriggerUpdate, FldEvent_TriggerDestroy, (u8 *)(work));
     FldAmbientFlagClear();
     ((FldEventWork *)work)->unknown0c = -1;
-    resourceSlot = work + 0x18;
+    resourceSlot = (u8 *)&((FldEventWork *)work)->resource;
     *(u8 **)resourceSlot = (u8 *)MT_Scene_GetRes(0x400);
     FldEvent_SetTriggerParam(parent, D_00724358);
     ((FldEventWork *)work)->previousEvent = 0xFFFF;
@@ -1755,29 +1755,29 @@ void FldEvent_StepGridCell(void)
     column = D_007243E4;
     row = D_007243E0;
     visitedMask =
-        (u8)((((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + 0x54))->unk0B <<
+        (u8)((((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B <<
               4) &
              0xF0);
     cellBase = (u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10);
     cellBase[0x5F] = cellBase[0x5F] | visitedMask;
     FldStepCopyTableEntry(FldStepIndex(), column, row);
-    if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + 0x54))->unk0B &
+    if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B &
         1) {
         row -= 1;
     } else if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) +
-                       (column * 0x10) + 0x54))->unk0B &
+                       (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B &
                2) {
         column -= 1;
     } else if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) +
-                       (column * 0x10) + 0x54))->unk0B &
+                       (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B &
                4) {
         row += 1;
     } else if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) +
-                       (column * 0x10) + 0x54))->unk0B &
+                       (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B &
                8) {
         column += 1;
     }
-    if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + 0x54))->unk0B &
+    if (((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row << 8) + (column * 0x10) + MEMBER_OFFSET(FldFrame, cells)))->unk0B &
         0xF) {
         ;
     } else {
@@ -1785,7 +1785,7 @@ void FldEvent_StepGridCell(void)
     }
     neighborVisitedMask =
         (u8)((((FldFrameCell *)((u8 *)(s32)MT_Scene_GetFrameState() + (row * 0x100) +
-                      (column << 4) + 0x54))->unk0B <<
+                      (column << 4) + MEMBER_OFFSET(FldFrame, cells)))->unk0B <<
               4) &
              0xF0);
     neighborBase = (u8 *)(s32)MT_Scene_GetFrameState() + (row * 0x100) + (column << 4);

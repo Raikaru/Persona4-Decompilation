@@ -2472,6 +2472,7 @@ u32 datTestBitmapBit(u32 entryIndex, u32 bitIndex)
 
 
 /* measured: retail hoists the mask out of the loop. */
+#pragma push
 #pragma opt_loop_invariants on
 
 /* Return the eight collection bits for the given entry index from the save state's collection
@@ -2493,7 +2494,7 @@ u32 datGetCollectionEntryBits(u16 entryIndex)
     }
     return result;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 // FUN_0010F4C0
 /* Passes the saved battle-unit record table to its reset routine. */

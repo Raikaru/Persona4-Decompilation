@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "k_view_fov_api.h"
 #include "snd_area_internal.h"
 #include "fade_transition_internal.h"
@@ -53,8 +54,6 @@ extern void fieldSceneRequestSecondaryRoom(s64 );
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
 extern s16 datGetDateIndex(void);
-extern u8 *MT_Scene_GetCameraResSecond(void);
-extern u8 *MT_Scene_GetCameraResFirst(void);
 #include "kwln_camera_query_internal.h"
 extern f32 MT_Scene_GetCameraFov(void);
 

@@ -1,3 +1,4 @@
+#include "fcl_combine_draw_api.h"
 #include "fcl_clamp_api.h"
 #include "kwln_task_membership_internal.h"
 #include "runtime_debug_site_internal.h"

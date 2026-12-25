@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "model_lifetime_layer_api.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
@@ -15,7 +16,6 @@ extern u8 D_00763098;
 extern void *memset(void *dest, s32 value, s32 size);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern s32 *MT_Scene_GetFrameState(void);
-extern s32 FldLoadTaskIsDone(s32 task);
 extern s32 mtSceneResListPrepareAll(void);
 
 extern s32 K_Test_LauncherUpdate(u8 *task);
@@ -67,7 +67,7 @@ s32 K_Test_Update(u8 *task)
         work->state = state + 1;
         break;
     case 4:
-        if (FldLoadTaskIsDone(*MT_Scene_GetFrameState()) != 0 && mtSceneResListPrepareAll() != 0) {
+        if (FldLoadTaskIsDone((u8 *)*MT_Scene_GetFrameState()) != 0 && mtSceneResListPrepareAll() != 0) {
             memset(&message, 0, 0x1C);
             message.field0 = 6;
             message.field1 = 6;
@@ -83,7 +83,7 @@ s32 K_Test_Update(u8 *task)
         work->state = state + 1;
         break;
     case 8:
-        if (FldLoadTaskIsDone(*MT_Scene_GetFrameState()) != 0 && mtSceneResListPrepareAll() != 0) {
+        if (FldLoadTaskIsDone((u8 *)*MT_Scene_GetFrameState()) != 0 && mtSceneResListPrepareAll() != 0) {
             memset(&message, 0, 0x1C);
             message.field0 = 6;
             message.field1 = 2;

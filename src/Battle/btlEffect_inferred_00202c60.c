@@ -1,3 +1,4 @@
+#include "dat_entry_draw_api.h"
 #include "btl_formation_current_entry_internal.h"
 #include "fr_font_run_api.h"
 #include "fr_font_flags_api.h"
@@ -1571,8 +1572,6 @@ void btlPanelDrawEntry(u8 *work, s32 slot, f32 x, f32 y,
                    u8 opacity, s32 highlighted, s32 showDetail)
 {
     extern u32 kwlnTaskGetWork(void *task);
-    extern void datEntryDrawFlagIcon(Vec2f position, f32 depth, s32 packedColor,
-                              s16 itemId, s32 itemTexture, s32 badgeTexture);
     u8 *glyphs;
     u8 tone;
     s32 itemOffset;

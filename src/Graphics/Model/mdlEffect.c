@@ -1,3 +1,4 @@
+#include "mdl_effect_scale_api.h"
 #include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_geometry_api.h"
@@ -47,7 +48,6 @@ extern void mdlEffectStart(u8 *object);
 
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
 
-extern void mdlEffectSetUniformScale(u8 *data, float value);
 extern void mdlEffectListReleaseHandles(u32 *list);
 
 extern u32 mdlEffectCreateFromResource(u32 resource);
@@ -669,6 +669,7 @@ void mdlEffectEvalSubPose(int instance, float *output)
 // FUN_00482730
 /* measured: retail hoists the constant active flag (1) out of the loop, which needs loop-invariant
  * hoisting on. */
+#pragma push
 #pragma opt_loop_invariants on
 void mdlEffectWrapTrackFrames(int instance, u32 frame)
 {
@@ -685,7 +686,7 @@ void mdlEffectWrapTrackFrames(int instance, u32 frame)
   return;
 }
 /* measured: restores the unit setting after mdlEffectWrapTrackFrames. */
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 // Builds a matrix with GeometryMatrixBuild and passes it, with the model frame, to func_003e9cb0.
@@ -1756,6 +1757,7 @@ void mdlEffectResetEmitterTicks(u8 *instance)
 
 
 /* measured: retail hoists the -1 inactive marker out of the sample loop. */
+#pragma push
 #pragma opt_loop_invariants on
 /* On the first tick, marks samples inactive; dispatches the kind update and advances the tick counter. */
 // FUN_00492D10
@@ -1784,7 +1786,7 @@ void mdlEffectAdvanceEmitter(void *object) {
     (tickDestination = (EffTrackPath *)(emitter))->ticks.signedValue = (tickSource = (EffTrackPath *)(emitter))->ticks.signedValue + 1;
 }
 /* measured: loop-invariant hoisting is enabled only for the emitter advance function. */
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 // Loads the first 128-bit parameter quad into *quadData and returns it.
@@ -2678,6 +2680,7 @@ void mdlEffectRenderFlares(u8 *instance)
             if ((((MdlEffectFlareEntry *)entry)->packedColor & 0xFF000000) == 0) {
                 auxCur = (u32 *)((u8 *)auxCur + 0x80);
 /* measured: hoist the four position-record source bases for this loop. */
+#pragma push
 #pragma opt_loop_invariants on
                 for (inner = 0; inner < 4; inner++) {
                     ((RwV3d *)vtxCur)[0] = *(const RwV3d *)D_00922D80;
@@ -2687,7 +2690,7 @@ void mdlEffectRenderFlares(u8 *instance)
                     vtxCur += 0x30;
                 }
 /* measured: the outer loop reloads its material and scale values instead of hoisting them. */
-#pragma opt_loop_invariants off
+#pragma pop
                 {
                     if (iGpffffbb64.c3 != 0xFF) {
                         u8 *tbl = ((MdlEffectRenderModel *)listBase)->materials;

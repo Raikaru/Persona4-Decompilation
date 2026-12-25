@@ -1,3 +1,5 @@
+#include "sdk_sprite_footer_api.h"
+#include "dat_entry_draw_api.h"
 #include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -93,6 +95,7 @@ typedef struct SdkSpriteSample {
     u8 red, green, blue, pad2B;
 } SdkSpriteSample;
 /* measured: both initializers hoist the conversion constants and table bases out of their loops. */
+#pragma push
 #pragma opt_loop_invariants on
 /* measured: retail hoists the initializer's conversion constants and table setup out of its loops.
  * Initializes the equipment list, party equipment snapshots, motion records and sprite resources. */
@@ -301,7 +304,6 @@ void cmpEquipMenuDraw(u8 *workArea)
 
     extern void sdkSpriteDrawAt(void *workArea, f32, f32, u8, u8, u8, u8);
     extern void sdkSpriteDrawSized(u8 *workArea, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
-    extern void datEntryDrawRow(Vec2f workArea, f32, u8, u8 *);
     extern void datEntryReset(u8 *entry);
     extern u32 datEntryGetFlags(s16 itemId);
     extern s16 datGetEquippedItemByUnit(s16 workArea, s16);
@@ -312,7 +314,6 @@ void cmpEquipMenuDraw(u8 *workArea)
     extern void radarDrawItemCard(u8 *workArea, s64 , u8, u8 *);
     extern void radarDrawHeaderFrame(u8 *workArea, PackedVec2f , u8, u16);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id, const char *str, s32 flags, s32 unused);
-    extern void sdkSpriteDrawFooter(Vec2f workArea, f32, u8, s32, s32);
 
   s16 itemIndex;
   /* Logical snapshots of values preserved across the draw calls, not external layouts. */
@@ -966,4 +967,4 @@ s32 cmpEquipSetMode(u8 *workArea, s32 mode)
     menu->frame = 0;
     return 1;
 }
-#pragma opt_loop_invariants off
+#pragma pop

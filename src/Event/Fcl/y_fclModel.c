@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "cmb_card_sprite_api.h"
 #include "dat_entry_block_api.h"
 #include "mdl_render_pass_api.h"
@@ -46,9 +47,8 @@ extern void fclModelBeginDraw(u8 *task, u8 *context);
 
 extern s32 mdlPrepareModel(u8 *model);
 
-extern void *K_Clump_GetLightA(void);
 extern void func_003c38b0(void *task, void *context);
-extern void *K_Clump_GetLightB(void);
+
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
 extern void RwMatrixRotate(void *task, void *context, f32, s32);
 extern void RwMatrixTranslate(void *task, void *context, s32);
@@ -142,7 +142,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
 
     extern void memcpy(void *dst, void *src, u32 size);
     extern s32 K_Clump_GetWorld(void);
-    extern u8 *K_Clump_GetLightC(void);
+
     extern void func_003cbf30(s32 a, s32 b);
     extern void func_003e8130(void *a, void *b);
     extern u8 D_0064A648[];

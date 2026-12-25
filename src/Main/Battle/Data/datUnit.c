@@ -53,6 +53,7 @@ DatUnitPc* datUnitCreatePc(u16 pcId)
 
 /* measured: retail hoists the encounter-row pointer out of the loop and loads the GP global first,
  * so loop-invariant hoisting stays on here. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Allocate an enemy unit group for the given encounter id, counting the non-empty enemy slots in
  * its encounter table entry and initializing a unit for each one. */
@@ -107,7 +108,7 @@ DatUnitEc* datUnitCreateEncounterGroup(u16 encountId)
 
     return ec;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 /* Initialize the first free enemy slot and increment the encounter group count. */
 // FUN_002317A0
@@ -203,6 +204,7 @@ u32 datUnitGroupIsDefeated(DatUnitGenusBase* genusBase)
 
 /* measured: retail hoists the 0x1F6/0x1F7/0x1F8 skill constants out of the loop and keeps id*0x3C
  * live across the flag tests. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Initialize a party or enemy unit of the given genus and id, loading level, HP, SP and status
  * flags from the enemy table for enemies, then clearing all buff levels. */
@@ -258,4 +260,4 @@ u32 datUnitInit(DatUnit* unit, u8 genus, u16 id)
     unit->flags |= 0x1;
     return 1;
 }
-#pragma opt_loop_invariants off
+#pragma pop

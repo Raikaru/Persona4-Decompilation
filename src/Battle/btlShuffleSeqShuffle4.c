@@ -515,6 +515,7 @@ static inline u16 btlShuffleGridPickFree(u8 *context)
 
 /* measured: loop-invariant hoisting must be on so the pick loop's work base is computed outside the
  * loop body as in retail. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Run the grid reveal, two-card matching and result sequence. */
 // FUN_0037DA60
@@ -819,4 +820,4 @@ s32 btlShuffleSeq4Run(u8 *context)
     }
     return 0;
 }
-#pragma opt_loop_invariants off
+#pragma pop

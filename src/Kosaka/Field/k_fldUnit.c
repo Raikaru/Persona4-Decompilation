@@ -337,9 +337,6 @@ typedef struct FieldUnitModelCacheGroup {
     FieldUnitModelCache player;
     FieldUnitModelCache members[3];
 } FieldUnitModelCacheGroup;
-typedef struct FieldUnitNearbySelection {
-    u8 *units[8], *objects[8];
-} FieldUnitNearbySelection;
 
 typedef struct FldPairSelection {
     s32 active;

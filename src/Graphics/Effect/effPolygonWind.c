@@ -130,6 +130,12 @@ typedef struct WindStripColors {
 } WindStripColors;
 
 
+typedef char WindBlockSize[(sizeof(WindBlock) == 0xC) ? 1 : -1];
+typedef char WindParticleSize[(sizeof(WindParticle) == 0x2C) ? 1 : -1];
+typedef char WindFunnelParticleSize[(sizeof(WindFunnelParticle) == 0x30) ? 1 : -1];
+typedef char WindEffectSize[(sizeof(WindEffect) == 0x50) ? 1 : -1];
+typedef char WindStripVertexSize[(sizeof(WindStripVertices) == 0x30) ? 1 : -1];
+
 extern PolygonWindColor iGpffffbb64; /* 0x00724C54: colour for inactive wind entries */
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -178,14 +184,14 @@ u8 *FunnelWindAllocBlock(u8 *config, s32 texture)
     WindBlock *allocation;
 
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x30 + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindFunnelParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x52);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x53);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -214,14 +220,14 @@ u8 *FunnelWindAllocFromParent(u8 *parent)
     parentBlock = ((WindEffect *)parent)->block.bytes;
     config = ((WindEffect *)parent)->config.bytes;
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x30 + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindFunnelParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x52);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x53);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -337,14 +343,14 @@ void FunnelWindUpdateStrip(u8 *effect)
     half = 0.5f;
     zero = 0.0f;
     quarter = 0.25f;
-    for (; index < particleCount; index++, particle += 0x30) {
+    for (; index < particleCount; index++, particle += sizeof(WindFunnelParticle)) {
         entry = (WindParticle *)particle;
         state = entry->age.word;
         if (state == (u32)-2) {
             goto skip;
         }
         if (state == (u32)-1) {
-            memset(vertices, 0, segmentCount * 12);
+            memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
             if (pending == 0) {
                 goto skip;
             }
@@ -384,7 +390,7 @@ void FunnelWindUpdateStrip(u8 *effect)
             if (respawn != 0) {
                 entry->age.word = (u32)-1;
             } else {
-                memset(vertices, 0, segmentCount * 12);
+                memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
                 entry->age.word = (u32)-2;
             }
             if (iGpffffbb64.c3 != 0xFF) {
@@ -466,7 +472,7 @@ void FunnelWindUpdateStrip(u8 *effect)
             ((WindStripVertices *)vertices)->position[3][0] = D_00713D10[0];
             ((WindStripVertices *)vertices)->position[3][1] = D_00713D14[0];
             ((WindStripVertices *)vertices)->position[3][2] = D_00713D18[0];
-            vertices += 0x30;
+            vertices += sizeof(WindStripVertices);
             {
                 f32 v = v0 + vSpan * ((f32)sample / sampleScale);
                 ((WindStripTexCoords *)texCoords)->coordinates[0][1].value = v;
@@ -482,7 +488,7 @@ void FunnelWindUpdateStrip(u8 *effect)
         entry->age.word = entry->age.word + 1;
         continue;
 skip:
-        vertices += segmentCount * 12;
+        vertices += segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]);
         texCoords += segmentCount * 8;
     }
     geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
@@ -685,7 +691,7 @@ void FunnelWindUpdateEntries(u8 *effect)
         }
         ((WindParticle *)particle)->age.signedWord = -1;
         particleIndex++;
-        particle += 0x30;
+        particle += sizeof(WindFunnelParticle);
     }
 }
 
@@ -790,14 +796,14 @@ u8 *FallingFunnelWindAllocBlock(u8 *config, s32 texture)
     WindBlock *allocation;
 
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x30 + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindFunnelParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x212);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x213);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -826,14 +832,14 @@ u8 *FallingFunnelWindAllocFromParent(u8 *parent)
     parentBlock = ((WindEffect *)parent)->block.bytes;
     config = ((WindEffect *)parent)->config.bytes;
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x30 + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindFunnelParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x212);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x213);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -955,7 +961,7 @@ body:
             goto skip;
         }
         if (state == -1) {
-            memset(vertices, 0, segmentCount * 12);
+            memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
             if (pending == 0) {
                 goto skip;
             }
@@ -994,7 +1000,7 @@ body:
             if (respawn != 0) {
                 entry->age.signedWord = -1;
             } else {
-                memset(vertices, 0, segmentCount * 12);
+                memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
                 entry->age.signedWord = -2;
             }
             if (iGpffffbb64.c3 != 0xFF) {
@@ -1086,7 +1092,7 @@ body:
                 ((WindStripVertices *)vertices)->position[3][0] = D_00713D10[0];
                 ((WindStripVertices *)vertices)->position[3][1] = D_00713D14[0];
                 ((WindStripVertices *)vertices)->position[3][2] = D_00713D18[0];
-                vertices += 0x30;
+                vertices += sizeof(WindStripVertices);
                 {
                     f32 v = v0 + vSpan * ((f32)sample / sampleScale);
                     ((WindStripTexCoords *)texCoords)->coordinates[0][1].value = v;
@@ -1104,12 +1110,12 @@ body:
         entry->age.word = entry->age.word + 1;
         goto next;
 skip:
-        vertices += segmentCount * 12;
+        vertices += segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]);
         texCoords += segmentCount * 8;
     }
 next:
     index++;
-    particle += 0x30;
+    particle += sizeof(WindFunnelParticle);
 check:
     if (index < particleCount) {
         goto body;
@@ -1316,7 +1322,7 @@ void FallingFunnelWindUpdateEntries(u8 *effect)
         }
         ((WindParticle *)particle)->age.signedWord = -1;
         particleIndex++;
-        particle += 0x2C;
+        particle += sizeof(WindParticle);
     }
 }
 
@@ -1412,14 +1418,14 @@ u8 *SpiralWindAllocBlock(u8 *config, s32 texture)
     WindBlock *allocation;
 
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x2C + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x3E4);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x3E5);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -1448,14 +1454,14 @@ u8 *SpiralWindAllocFromParent(u8 *parent)
     parentBlock = ((WindEffect *)parent)->block.bytes;
     config = ((WindEffect *)parent)->config.bytes;
     settings = (WindConfig *)config;
-    size = settings->particleCount.signedWord * 0x2C + 0xC;
+    size = settings->particleCount.signedWord * (s32)sizeof(WindParticle) + (s32)sizeof(WindBlock);
     chkmemAllocSiteTag(D_00714110, 0x3E4);
     work = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (WindBlock *)work;
     if (work == NULL) {
         kAssertFail(D_00714110, 0x3E5);
     }
-    allocation->particles.bytes = work + 0xC;
+    allocation->particles.bytes = work + sizeof(WindBlock);
     allocation->allocation.bytes = work;
     if (settings->segments.word < 3U) {
         settings->segments.word = 3U;
@@ -1566,14 +1572,14 @@ void SpiralWindUpdateStrip(u8 *effect)
     spin = iGpffff8080;
     quarter = 0.25f;
     zero = 0.0f;
-    for (; index < particleCount; index++, particle += 0x2C) {
+    for (; index < particleCount; index++, particle += sizeof(WindParticle)) {
         entry = (WindParticle *)particle;
         state = entry->age.word;
         if (state == (u32)-2) {
             goto skip;
         }
         if (state == (u32)-1) {
-            memset(vertices, 0, segmentCount * 12);
+            memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
             if (pending == 0) {
                 goto skip;
             }
@@ -1607,7 +1613,7 @@ void SpiralWindUpdateStrip(u8 *effect)
             if (respawn != 0) {
                 entry->age.word = (u32)-1;
             } else {
-                memset(vertices, 0, segmentCount * 12);
+                memset(vertices, 0, segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]));
                 entry->age.word = (u32)-2;
             }
             if (iGpffffbb64.c3 != 0xFF) {
@@ -1696,7 +1702,7 @@ void SpiralWindUpdateStrip(u8 *effect)
             ((WindStripVertices *)vertices)->position[3][0] = D_00713D10[0];
             ((WindStripVertices *)vertices)->position[3][1] = D_00713D14[0];
             ((WindStripVertices *)vertices)->position[3][2] = D_00713D18[0];
-            vertices += 0x30;
+            vertices += sizeof(WindStripVertices);
             {
                 f32 v = v0 + vSpan * ((f32)sample / sampleScale);
                 ((WindStripTexCoords *)texCoords)->coordinates[0][1].value = v;
@@ -1710,7 +1716,7 @@ void SpiralWindUpdateStrip(u8 *effect)
         entry->age.word = entry->age.word + 1;
         continue;
 skip:
-        vertices += segmentCount * 12;
+        vertices += segmentCount * (s32)sizeof(((WindStripVertices *)0)->position[0]);
         texCoords += segmentCount * 8;
     }
     geometry = (u8*)((RpAtomic *)geometryInstance->atomic)->geometry;
@@ -1898,11 +1904,11 @@ void *WindAllocKindEntry(s32 kind, void *parameters)
     kindIndex = kind & 0xFFFF;
     parameterBytes = D_00714148[kindIndex].parameterBytes;
     chkmemAllocSiteTag(D_00714110, 0x5A3);
-    effect = jtbl_008873E8[0](parameterBytes + 0x50, 0x40000);
+    effect = jtbl_008873E8[0](parameterBytes + (s32)sizeof(WindEffect), 0x40000);
     if (effect == NULL) {
         kAssertFail(D_00714110, 0x5A4);
     }
-    ((WindEffect *)effect)->config.word = (u32)(effect + 0x50);
+    ((WindEffect *)effect)->config.word = (u32)(effect + sizeof(WindEffect));
     ((WindEffect *)effect)->elapsed = 0;
     ((WindEffect *)effect)->kind = (u32)kindIndex;
     ((WindEffect *)effect)->tint.word = -1;

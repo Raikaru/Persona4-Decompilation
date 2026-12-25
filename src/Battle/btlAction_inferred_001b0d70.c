@@ -1,3 +1,4 @@
+#include "btl_action_queue_move_to_back_internal.h"
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
 #include "include_asm.h"

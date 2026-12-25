@@ -1,3 +1,4 @@
+#include "btl_ui_callback_api.h"
 #include "btl_runtime_hooks_internal.h"
 #include "btl_ui_task_internal.h"
 #include "btl_skill_target_internal.h"

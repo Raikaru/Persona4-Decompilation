@@ -1,3 +1,4 @@
+#include "btl_formation_set_state_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -23,7 +24,6 @@ struct BtlBed
 };
 
 void btlFormationCopyRecord(BtlBedWork* destination, u32 source);
-void btlFormationSetState(BtlBedWork* state);
 void func_00440b68();
 extern void (*jtbl_008873EC[])(void* ptr);
 extern char iGpffffa288;
@@ -68,11 +68,11 @@ s32 btlBedLoad(BtlBed* bed)
         work->flags |= 2;
         work->count--;
         if ((work->flags & 8) && work->count == 1) {
-            btlFormationSetState(work);
+            btlFormationSetState((s32)(work));
         }
         if (work->count == 0) {
             if (work->flags & 2) {
-                btlFormationSetState(work);
+                btlFormationSetState((s32)(work));
             }
             (*jtbl_008873EC)(work);
         }

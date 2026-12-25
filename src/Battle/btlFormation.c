@@ -1,3 +1,9 @@
+#include "btl_ui_callback_api.h"
+#include "btl_formation_copy_default_internal.h"
+#include "btl_formation_alloc_work_internal.h"
+#include "btl_target_refresh_radius_node_internal.h"
+#include "btl_formation_set_state_internal.h"
+#include "btl_camera_nudge_unit_pair_internal.h"
 #include "btl_unit_face_internal.h"
 #include "btl_unit_clear_rotate_internal.h"
 #include "btl_unit_clear_move_internal.h"
@@ -30,7 +36,6 @@
 typedef u32 (*BtlPacketUpdateFunc)(void* work);
 
 
-extern u32 btlCameraNudgeUnitPair(int* work);
 extern u32 btlFormationPlaceUnits(u32 *work);
 extern void btlFormationEnterTurn(u32 *work);
 extern u32 btlFormationPlaceFromRaw(u8 *raw);
@@ -45,7 +50,6 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u8 D_00609498[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *D_0076449C;
-extern void btlTargetRefreshRadiusNode(void *unit);
 extern void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused);
 extern f32 RwV3dNormalize(f32 *context, f32 *value);
 
@@ -88,7 +92,6 @@ typedef struct BtlFormationUnitResources
     u32 effectKey;
 } BtlFormationUnitResources;
 
-extern void btlFormationSetState(int state);
 extern void (*DAT_008873EC[])(void *);
 
 extern u64 memcpy();
@@ -126,7 +129,6 @@ extern u8 D_00763388;
 s32 sprintf(char *destination, const char *format, ...);
 
 void mdlSetFileStateTriple(u32 first, u32 second, u32 third);
-u32 btlUiBeginSequence(void);
 
 
 /* Create packet 0xB00 for a unit-pair separation/rotation request. */
@@ -835,7 +837,7 @@ u32 btlFormationUpdateMovement(u16 *options)
                     if (resetPosition != 0) {
                         btlUnitSetPos((struct BtlUnit *)(unit), (const struct RwV3d *)(position));
                         btlUnitClearMoveFlags((struct BtlUnit *)(unit));
-                        btlTargetRefreshRadiusNode(unit);
+                        btlTargetRefreshRadiusNode((u8 *)(unit));
                     }
                     if (resetRotation != 0) {
                         btlUnitSetRot((struct BtlUnit *)(unit), (const struct RtQuat *)(rotation));

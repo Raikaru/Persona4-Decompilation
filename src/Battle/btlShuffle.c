@@ -1,3 +1,4 @@
+#include "btl_shuffle_context_api.h"
 #include "kwln_task_query_internal.h"
 #include "g_data_internal.h"
 #include "sdk_ot_append_api.h"

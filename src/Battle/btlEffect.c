@@ -1,3 +1,6 @@
+#include "btl_ui_callback_api.h"
+#include "btl_effect_free_entry_internal.h"
+#include "btl_formation_entry_copy_selected_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "btl_effect_node_reset_internal.h"
 #include "btl_effect_genus_mask_internal.h"
@@ -55,7 +58,6 @@ extern u32 btlEffectApplyFadeCustomColor(u8 *request);
 typedef u8 bool;
 
 
-extern u32 btlPacketStepSpriteFrame(int work);
 
 extern void func_00440b68();
 extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
@@ -187,7 +189,6 @@ void btlPacketSetValue(u8* packet, s16 value);
 void btlPacketSetTag(void* packet, u32 value);
 s16 btlPacketGetValue(s32 placement);
 void btlFormationEntrySetSelected(s32 selection, u64* key);
-void btlFormationEntryCopySelected(s32 destination, s32 source);
 u32 btlCond_MORE(s32 action);
 extern void (*jtbl_008873EC[])(void* ptr);
 /* Clear the active-node bit (0x200) on all 48 pool entries. */

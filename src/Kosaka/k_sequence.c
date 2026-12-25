@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_viewer_create_internal.h"
@@ -17,9 +18,7 @@ extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
                          s16 direction, s32 sceneFlags, u8 loadMode, s64 secondaryMode, s64 transitionValue,
                          s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags);
 
-extern void FldLmapCreate(s32 parent, s32 selectedSlot, s32 enableToggle);
 extern s32 K_MapEdit_Create(s32 parent);
-extern void K_FldFoodCourt_Create(s32 parent);
 
 extern char D_005F16F8[];
 extern u8 D_005F1708[];

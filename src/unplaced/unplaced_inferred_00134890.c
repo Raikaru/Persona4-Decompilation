@@ -1,3 +1,4 @@
+#include "dat_entry_draw_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "rw_game_device_internal.h"
 
@@ -20,7 +21,6 @@ extern void radarResetAndSetIndices(u8 *, s16, s16);
 extern void sdkSpriteDrawAt(void *, f32, f32,
                           u8, u8, u8, u8);
 extern void radarDrawHeaderFrame(u8 *, PackedVec2f, u8, u16);
-extern void datEntryDrawRow(Vec2f, f32, u8, u8 *);
 extern u8 D_0064B2E0[];
 extern u8 D_0064B2E8[];
 /* Transition thresholds: 41 records at +0xC80, stride 0x30, threshold +0x2C. */

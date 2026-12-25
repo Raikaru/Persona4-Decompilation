@@ -1,3 +1,4 @@
+#include "btl_camera_frame_unit_pair_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_effect_genus_mask_internal.h"

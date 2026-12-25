@@ -1,3 +1,4 @@
+#include "btl_camera_nudge_unit_pair_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"

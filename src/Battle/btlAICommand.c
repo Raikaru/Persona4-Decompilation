@@ -1,3 +1,6 @@
+#include "dat_calc_pick_special_item_internal.h"
+#include "btl_formation_entry_copy_selected_internal.h"
+#include "btl_action_get_queue_entry_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "btl_effect_nearest_target_internal.h"
 #include "scr_context_proc_internal.h"
@@ -75,11 +78,9 @@ extern u32 datCalcUnderlyingSkillId(s64 personaSkillId);
 /* Keep the existing unprototyped selector transport; returned address is an action. */
 extern BtlAction *btlEffectFindUnitByIdAndStatus();
 extern u32 datTestBitmapBit(u32 entryIndex, u32 bitIndex);
-extern void btlFormationEntryCopySelected(u8 *destination, u8 *source);
 extern u8 *D_0072449C;
 extern void *D_00609850[];
 extern u32 D_00609600[];
-extern u32 btlActionGetQueueEntry(u16 index);
 extern u32 datCalcRandomBelow(u32 limit);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 
@@ -113,7 +114,6 @@ extern char D_006095E0[];
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb3b8;
 extern void btlAiChooseUsableAttackSkill(u8 *action, u8 *command);
-extern s32 datCalcPickSpecialItem(u8 *unit);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb42c;
 extern u8 *iGpffffb3cc;
@@ -1763,7 +1763,7 @@ void btlAICommandSetActionCode(struct BtlAction * action, struct BtlAiCommandWor
         btlAiChooseUsableAttackSkill((u8 *)action, (u8 *)work);
         break;
     case 0x8004:
-        actionCode = (u16)(datCalcPickSpecialItem((u8 *)(((BtlAction *)action))->unit->datUnit) & 0xFFFF);
+        actionCode = (u16)(datCalcPickSpecialItem((struct DatUnit *)((u8 *)(((BtlAction *)action))->unit->datUnit)) & 0xFFFF);
     default:
         ((BtlAiCommandWork *)work)->kind = 2;
         ((BtlAiCommandWork *)work)->command = actionCode;
@@ -4551,7 +4551,7 @@ s32 btlAICommandScriptIsSelfListed(void) {
     u32 flag = 0;
     u16 i;
     for (i = 1; i < 0xC; i++) {
-        u32 r = btlActionGetQueueEntry(i);
+        u32 r = (u32)(btlActionGetQueueEntry(i));
         if (r == 0)
             break;
         if (r == (u32)((BtlBattleState *)D_0072449C)->selectedAction)
@@ -4942,7 +4942,7 @@ s32 btlAICommandScriptAppointCurrent(void) {
     u8 *action = scrGetAiState();
     u32 q = (u32)((BtlBattleState *)D_0072449C)->selectedAction;
     if (q != 0) {
-        btlFormationEntryCopySelected(action + MEMBER_OFFSET(BtlAction, parameters.candidates), (u8 *)q + MEMBER_OFFSET(BtlAction, parameters.candidates));
+        btlFormationEntryCopySelected((s32)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)), (s32)((u8 *)q + MEMBER_OFFSET(BtlAction, parameters.candidates)));
         if (!((s32 (*)(u8 *, s32))D_00609D70[0])(action, 0))
             ((s32 (*)(u8 *, s32))D_00609CE0[0])(action, 0);
     }

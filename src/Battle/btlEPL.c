@@ -1,3 +1,4 @@
+#include "btl_target_normalize_vector_internal.h"
 #include "btl_unit_clear_model_internal.h"
 #include "mdl_render_pass_api.h"
 #include "btl_unit_model_state_internal.h"
@@ -43,7 +44,6 @@ extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void RwMatrixScale(void *input, f32 *value, s32 options);
 
 extern void RtQuatConvertFromMatrix(void *input, void *value);
-extern f32 btlTargetNormalizeVector(void *source, void *destination);
 
 extern void btlUnitSetModelAnimFrame(void *unit, s32 frame);
 
@@ -1421,7 +1421,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
                             RwMatrixScale(inverseScaleMatrix, scaleVector, 0);
                             RwMatrixMultiply((struct RwMatrixTag *)(unitMatrix), (const struct RwMatrixTag *)(basisMatrix), (const struct RwMatrixTag *)(inverseScaleMatrix));
                             RtQuatConvertFromMatrix(rotation, unitMatrix);
-                            btlTargetNormalizeVector(rotation, rotation);
+                            btlTargetNormalizeVector((f32 *)(rotation), (f32 *)(rotation));
                             btlUnitSetRot((struct BtlUnit *)(node), (const struct RtQuat *)(rotation));
                         }
                         node = node->next;

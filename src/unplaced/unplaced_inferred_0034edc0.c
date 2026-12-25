@@ -1,3 +1,4 @@
+#include "sdk_sprite_footer_api.h"
 #include "rw_game_device_internal.h"
 
 #include "nline_vertex_internal.h"

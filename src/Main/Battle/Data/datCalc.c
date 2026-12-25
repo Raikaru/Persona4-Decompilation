@@ -1,3 +1,8 @@
+#include "dat_calc_set_status_blocked_internal.h"
+#include "dat_calc_add_sp_internal.h"
+#include "dat_calc_add_hp_internal.h"
+#include "dat_calc_pick_special_item_internal.h"
+#include "dat_calc_get_skill_mask_internal.h"
 #include "dat_calc_apply_buff_mask_internal.h"
 #include "dat_calc_skill_effect_flags_internal.h"
 #include "dat_calc_resolve_skill_internal.h"

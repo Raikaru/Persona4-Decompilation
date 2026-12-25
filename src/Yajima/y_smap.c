@@ -1,3 +1,4 @@
+#include "fcl_easing_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
@@ -177,7 +178,6 @@ extern u8 D_0076465C;   /* gp-relative, -0x4A94 */
 extern u8 D_00764660;   /* gp-relative, -0x4A90 */
 
 /* smapDrawPanel callees */
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern void sdkSpriteDraw(u8 *, s32);
 extern void mapSymbolMarkerSetVariant(u8 *, u8);
 extern u8 *fclGetWorkPointer(u8 *);

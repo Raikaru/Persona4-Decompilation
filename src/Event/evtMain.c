@@ -1,3 +1,5 @@
+#include "field_scene_task_api.h"
+#include "mdl_effect_scale_api.h"
 #include "mdl_look_controller_api.h"
 #include "field_event_query_api.h"
 #include "mdl_model_look_api.h"
@@ -76,7 +78,7 @@ void evtCreateTintTask(s32 parentTask, s32 *parameters, s32 duration);
 s32 evtCreateBlurFilterTask();
 s32 evtCreateBlurFilterTaskSet(s32 parentTask, s32 type, u8 *record);
 u32 MT_Scene_SetResColorParamById(u32 resourceId, u8 alpha, u32 duration, u32 enableBlend);
-void mdlEffectSetUniformScale(u8 *effect, f32 scale);
+
 extern u8 D_0063C558[];
 extern u8 D_0063C568[];
 extern s32 D_008821E4[]; /* pending message wait request */
@@ -98,7 +100,6 @@ extern void (*DAT_008873EC[])(void *);
 u32 MT_Scene_GetResManager(void);
 u8 *MT_Scene_GetResListHead(s32 resourceType);
 void MT_Scene_SetResEnabledById();
-void fldFilterBeginTransition(u8, u8, u8);
 void FldFilterSetIndex(u8);
 
 extern char D_00748340[];

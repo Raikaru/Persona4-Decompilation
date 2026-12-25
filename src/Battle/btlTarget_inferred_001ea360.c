@@ -1,3 +1,4 @@
+#include "btl_action_find_by_unit_internal.h"
 #include "btl_unit_side_find_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
 #include "btl_packet_enqueue_internal.h"
@@ -66,7 +67,6 @@ extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 *btlCameraCreatePoseSequencePacket(s32, f32 *, f32 *, f32, f32 *, f32 *, f32, f32);
 extern u8 D_00609E40[];
-extern s32 btlActionFindByUnit(s32);
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
 extern void btlActionRunFormationSequence(u8 *action);
 extern s32 btlEncounterFinishSetup(u8 *action);
@@ -139,7 +139,7 @@ body:
     unit = (s32)(btlUnitFindInSideById(1, 0x10B));
     if (unit == 0)
         goto done;
-    action = btlActionFindByUnit(unit);
+    action = (s32)(btlActionFindByUnit(unit));
     if (action == 0)
         goto done;
     btlEncounterSetSequence((s32)btlActionRunFormationSequence, (s32)btlEncounterFinishSetup, action);

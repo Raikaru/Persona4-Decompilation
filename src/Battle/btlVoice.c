@@ -1,3 +1,4 @@
+#include "btl_camera_frame_unit_pair_internal.h"
 #include "type.h"
 #include "btl_voice_internal.h"
 #include "btl_effect_internal.h"
@@ -5,7 +6,6 @@
 u8* btlPacketAlloc(s32 packetType, s32 workSize);
 s32 btlVoicePacketUpdate(void* packetData);
 s32 btlVoiceIdPacketUpdate(BtlVoiceIdWork* context);
-void btlCameraFrameUnitPair(BtlCamera* camera);
 
 
 /* Allocate an action-voice request; flags bit 0 leaves model talk state alone. */
@@ -56,7 +56,7 @@ void btlCameraFrameNonpartyActionPair(BtlCamera* camera)
     action = camera->action;
     if (((action != NULL) && ((action->unk_1a & 1) != 0)) &&
         (action->unit->genus != 0)) {
-        btlCameraFrameUnitPair(camera);
+        btlCameraFrameUnitPair((u8 *)(camera));
     }
     return;
 }

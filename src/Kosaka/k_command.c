@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "mdl_render_pass_api.h"
 #include "field_scene_query_api.h"
 #include "field_event_query_api.h"
@@ -76,7 +77,6 @@ extern struct RwMatrixTag *RwMatrixOptimize(struct RwMatrixTag *matrix,
 extern struct RwMatrixTag *RwMatrixUpdate(struct RwMatrixTag *matrix);
 extern void FldStepUpdateBandRes(void);
 extern void FldCameraUpdateOrbit(s32 task);
-extern void FldShadow_SetRingParticles(s32 task, f32 radius);
 extern s32 *MT_Scene_GetFrameState(void);
 
 typedef RwV3d Vec3f;
@@ -389,7 +389,7 @@ s32 Cmd_SetShadowRingRadius(void)
         if (resource != 0 && modelResource->handle230 != 0)
         {
             f32 radius = scrGetParamFloat(1);
-            FldShadow_SetRingParticles(((ResrcRecord *)resource)->handle230, radius);
+            FldShadow_SetRingParticles((u8 *)((ResrcRecord *)resource)->handle230, radius);
         }
         break;
     }

@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "rw_game_device_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "member_access.h"
@@ -225,8 +226,8 @@ void btlMainRelease(void)
  * textured sky grid, copying positions, UVs and white vertex colors into its locked geometry. */
 void btlMainSetupCameraAndEffects(void)
 {
-    extern u8 *K_Clump_GetLightA(void);
-    extern u8 *K_Clump_GetLightC(void);
+
+
     extern u8 *resrcMngGetTransform(void);
     extern s32 RtQuatConvertFromMatrix(void *quat, const void *matrix);
     extern void *memcpy(void *dst, const void *src, u32 size);

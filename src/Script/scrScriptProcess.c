@@ -124,7 +124,7 @@ extern SdkPadMaskColumn D_008C0256[];
 
 
 void kAssertFailAt(const void *msg, const void *file, u32 line);
-void kAssertFailMsg(char* file, s32 line, char* msg, s32 value);
+extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 void memset(void* dst, s32 value, s32 size);
 void memcpy(void* dst, void* src, s32 size);
 extern void poolSetAllocationSite(s32 allocationFile, s32 allocationLine);
@@ -378,6 +378,7 @@ ScrScriptWork* scrCreateWork(ScrHeader* header, ScrContentEntry* entries, u8* pr
 // FUN_0029D660
 /* measured: retail hoists loop-invariant loads out of the entry-table walk, which needs loop-
  * invariant optimization enabled. */
+#pragma push
 #pragma opt_loop_invariants on
 ScrScriptWork* scrCreateProcedureWork(ScrHeader* header, s32 index)
 {
@@ -442,7 +443,7 @@ ScrScriptWork* scrCreateProcedureWork(ScrHeader* header, s32 index)
     return work;
 }
 /* measured: restores the unit setting after scrCreateWork's enclosing function. */
-#pragma opt_loop_invariants off
+#pragma pop
 
 // Runs one script step for the task: returns -1 to end the task on stop or error (error also
 // asserts), else 0.
@@ -903,6 +904,7 @@ s32 scrLoadScriptStep(u8 *sdkTask)
 }
 /* measured: loop-invariant hoisting is needed so the path-separator constant is loaded once outside
  * the loop, as in retail. */
+#pragma push
 #pragma opt_loop_invariants on
 // Starts a script task from its text: creates the task node, then runs the load step.
 // FUN_0029E550
@@ -975,7 +977,7 @@ s32 scrStartScriptTask(u8 *sdkTask)
     }
     return 0;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 // Task destroy callback: releases the task's script work and CDVD handle, then runs the task's

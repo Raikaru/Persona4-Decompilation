@@ -1,3 +1,4 @@
+#include "sdk_sprite_footer_api.h"
 #include "fr_font_ex_text_api.h"
 #include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
@@ -37,7 +38,6 @@ void sdkSpriteDrawSized(u8 *, f32, f32, f32,
                    u16, u16, s16, f32, s16);
 f32 sinf(f32);
 
-void sdkSpriteDrawFooter(Vec2f unused, f32, u8, s32, s32);
 void mdlEffectEmitMaskedTagPair(void);
 
 void mdlEffectEmitTagPair(void);

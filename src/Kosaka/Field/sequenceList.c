@@ -1,3 +1,4 @@
+#include "fcl_combine_draw_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -17,7 +18,6 @@ extern void scrCreateScriptChildTask(void *);
 extern void seqYajiTaskCreate(void);
 extern s32 fclShopCreate(s32, s8);
 extern s32 shopSystemCreate(s32);
-extern s32 fclCombineTaskCreate(s32);
 extern void fclCombineSpriteNoop(void);
 
 extern s32 mwPlayerCreate(s32, s16, void *);
@@ -302,7 +302,7 @@ void SeqItemStore_End(void)
 // FUN_00103380
 void SeqCombine_Start(void)
 {
-    fclCombineTaskCreate(0);
+    fclCombineTaskCreate((u8 *)(0));
 }
 
 // FUN_001033B0

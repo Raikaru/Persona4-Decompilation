@@ -435,6 +435,7 @@ void btlGaugeInitNoop(void *unusedWork)
 // Step every unit's gauge animation toward its target.
 // FUN_0021B1F0
 // measured: retail hoists the loop-invariant frame-count and zero constants out of the gauge loop.
+#pragma push
 #pragma opt_loop_invariants on
 /* Head/tail pairs belong to BtlBattleState; the tween is the BtlUnit HP-gauge subobject. */
 void btlGaugeStepAll(s32 unusedTask, s32 *taskPointer)
@@ -483,7 +484,7 @@ void btlGaugeStepAll(s32 unusedTask, s32 *taskPointer)
     }
 }
 
-#pragma opt_loop_invariants off
+#pragma pop
 // Set a gauge's active state.
 // FUN_0021B310
 void btlGaugeSetActive(u8 *gauge, s32 active)

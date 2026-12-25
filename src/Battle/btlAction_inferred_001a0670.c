@@ -1,3 +1,4 @@
+#include "dat_calc_get_skill_mask_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -58,7 +59,6 @@ s16 btlCameraSelectFormationIndex(void);
 void btlTargetEndDamagePhase(void);
 s32 btlSideCountNotBad(s32 sideMask, s32 excludedStatus);
 s32 btlStatusWindowShowSlot2(u8 *unit);
-s32 datCalcGetSkillMask(u8 *unit);
 s64 datCalcFindStrongBuff(u8 *unit);
 s32 btlSoundRollStatusCure(u8 *action);
 s32 btlTaskSlotLinkedSlot2(void);
@@ -154,7 +154,7 @@ void btlActionStartInit(BtlAction *action) {
         action->unk_1a &= 0xFFBF;
     }
     if ((action->unk_28 == 0) && (action->unk_29 == 0)) {
-        action->unk_41c = datCalcGetSkillMask((u8 *)action->unit->datUnit);
+        action->unk_41c = datCalcGetSkillMask((struct DatUnit *)((u8 *)action->unit->datUnit));
     } else {
         action->unk_41c = 0;
     }

@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "tn_texture_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -70,8 +71,8 @@ void ObjectParticleDraw(void *particle);
 void RpSkyRenderStateSet(s32 state, s32 value);
 void mdlEffectSeqStep(void);
 void mdlEffectUpdateShakeFrame(void);
-void *K_Clump_GetLightA(void);
-void *K_Clump_GetLightC(void);
+
+
 void func_003c38b0(void *light, void *color);
 void func_003e9cb0(void *frame, void *transform, s32 combine);
 void func_00440b68(const void *message, const void *file, s32 line);

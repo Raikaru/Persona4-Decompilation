@@ -1,3 +1,4 @@
+#include "mdl_ribbon_material_api.h"
 #include "mdl_effect_geometry_api.h"
 #include "mdl_effect_track_alloc_api.h"
 #include "runtime_debug_site_internal.h"
@@ -63,7 +64,6 @@ extern void ParticleProjectVertices(void *particle, f32 scale);
 extern void mdlEffectSetGeometryPairResource(void *instance, u32 value);
 extern void mdlEffectAdvanceEmitter(void *object);
 
-extern void mdlEffectSetRibbonMaterialColor(void *ribbons, u16 materialIndex, void *color);
 extern void mdlEffectCopyOriginAndLockGeometry(void *instance);
 extern void mdlEffectUnlockGeometryPair(void *instance);
 extern u8 *GeometryCreateStripGridMultiPart(u16 partCount, u16 rowCount, void *indices, s32 verticesPerRow, s32 flags);
@@ -82,14 +82,8 @@ extern u8 D_00713310[];
 extern u8 D_00713420[];
 
 
-typedef struct {
-    u8 c0;
-    u8 c1;
-    u8 c2;
-    u8 c3;
-} LineNovaColor;
 
-extern LineNovaColor iGpffffbb64; /* default packed material color */
+extern MdlRibbonColor iGpffffbb64; /* default packed material color */
 
 
 // Allocates a 0x38-byte track instance with a count, unit scale and a single-entry mode word.
@@ -568,7 +562,7 @@ draw_entry:
         /* measured: the asm writes modulatedColor through a fixed stack offset the compiler cannot
          * see, so only a volatile read picks up the result. */
         materialColor = *(volatile s32 *)&modulatedColor;
-        mdlEffectSetRibbonMaterialColor(ribbons, sampleIndex, &materialColor);
+        mdlEffectSetRibbonMaterialColor(ribbons, sampleIndex, (MdlRibbonColor *)&materialColor);
     }
     mdlEffectUnlockGeometryPair(ribbons);
     if (track->particle.bytes == NULL) {
@@ -732,13 +726,13 @@ u8 *TrackAllocRibbons(u16 count, u16 segments) {
             materialOffset = (u16)ribbonIndex * 4;
             ribbonMaterial = ribbonGeometry->materials + materialOffset;
             ribbonMaterial = *(u8 **)ribbonMaterial;
-            *(LineNovaColor *)&((RpMaterial *)ribbonMaterial)->color = iGpffffbb64;
+            *(MdlRibbonColor *)&((RpMaterial *)ribbonMaterial)->color = iGpffffbb64;
         } else {
             iGpffffbb64.c3 = opaqueAlpha;
             materialOffset = (u16)ribbonIndex * 4;
             ribbonMaterial = ribbonGeometry->materials + materialOffset;
             ribbonMaterial = *(u8 **)ribbonMaterial;
-            *(LineNovaColor *)&((RpMaterial *)ribbonMaterial)->color = iGpffffbb64;
+            *(MdlRibbonColor *)&((RpMaterial *)ribbonMaterial)->color = iGpffffbb64;
             iGpffffbb64.c3 = reservedAlpha;
         }
         cap = allocation->cap;
@@ -746,12 +740,12 @@ u8 *TrackAllocRibbons(u16 count, u16 segments) {
         if (iGpffffbb64.c3 != reservedAlpha) {
             capMaterial = capGeometry->materials + materialOffset;
             capMaterial = *(u8 **)capMaterial;
-            *(LineNovaColor *)&((RpMaterial *)capMaterial)->color = iGpffffbb64;
+            *(MdlRibbonColor *)&((RpMaterial *)capMaterial)->color = iGpffffbb64;
         } else {
             iGpffffbb64.c3 = opaqueAlpha;
             capMaterial = capGeometry->materials + materialOffset;
             capMaterial = *(u8 **)capMaterial;
-            *(LineNovaColor *)&((RpMaterial *)capMaterial)->color = iGpffffbb64;
+            *(MdlRibbonColor *)&((RpMaterial *)capMaterial)->color = iGpffffbb64;
             iGpffffbb64.c3 = reservedAlpha;
         }
     }

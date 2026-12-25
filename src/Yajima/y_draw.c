@@ -1,3 +1,5 @@
+#include "fcl_tween_color_api.h"
+#include "fcl_easing_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "fcl_clamp_api.h"
@@ -120,7 +122,6 @@ extern u8 *D_0076DB7C;
 extern void fclSpriteStartPosition(u8 *, f2 p1, f2 p2, u32 , s32 , s32 );
 
 
-extern void fclSpriteStartColor(u8 *, u4 , u4 , u8 , s16 , s32 );
 
 
 extern void chkmemAllocSiteTag(const void *file, s32 line);
@@ -133,7 +134,6 @@ extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s1
 extern u8 *sdkSpriteNewNode(u32 , u32 );
 extern void sdkSpriteFreeNode(void *node);
 extern void fclSpriteUpdateCulling(u8 *, s16, s16);
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern void fclSpriteApplySkyPresetA(void);
 extern void fclSpriteApplySkyPresetB(void);
 extern s32 fclSpriteUpdateAndDrawTask(u8 *);

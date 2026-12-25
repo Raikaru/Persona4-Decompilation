@@ -1,3 +1,4 @@
+#include "btl_status_window_api.h"
 #include "dat_calc_skill_effect_flags_internal.h"
 #include "mdl_effect_children_api.h"
 #include "btl_sound_wait_packet_internal.h"
@@ -401,7 +402,6 @@ extern s32 btlSoundStopStep(void);
 extern s32 btlSoundReleaseStep(void);
 
 extern void memcpy(void *input, void *value, u32 option);
-extern s32 btlUnitStatusWindowShow(u8 *action, s16 slotIndex);
 extern s32 btlTaskSlotIsLinked(s32 slotIndex);
 extern s32 btlTaskSlotIsSet(void);
 extern s32 btlSoundPickStatusTalkVoiceA(u8 *action);

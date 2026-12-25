@@ -1,3 +1,4 @@
+#include "field_task_word_api.h"
 #include "h_fade_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
@@ -1009,7 +1010,6 @@ loop_done:
 }
 
 extern void kwlnTaskDumpAll(void);
-extern char *kwlnTaskGetCurrent(void);
 extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 extern char D_00713078[], D_00713088[], D_007130A0[];
 extern char D_00756758[], D_00756748[], D_00756730[], D_00756720[];
@@ -1084,7 +1084,7 @@ retry:
             i++;
         }
         func_00440b68(D_00756758);
-        taskName = kwlnTaskGetCurrent();
+        taskName = (char *)kwlnTaskGetCurrent();
         kAssertFailMsg((const char *)D_00756748, 0xB2,
                       (const char *)D_00756730, iGpffffbb04, size,
                       taskName, D_00724BEC, D_00724BF0);
@@ -1095,7 +1095,7 @@ allocated:
         }
         if (finish + size >= iGpffffbb10) {
             func_00440b68(D_00713078);
-            taskName = kwlnTaskGetCurrent();
+            taskName = (char *)kwlnTaskGetCurrent();
             kAssertFailMsg((const char *)D_00713088, 0xEC,
                           (const char *)D_007130A0, iGpffffbb04, size,
                           taskName, D_00724BEC, D_00724BF0);
@@ -1106,7 +1106,7 @@ allocated:
     if (candidate + size >= iGpffffbb10) {
         kwlnTaskDumpAll();
         func_00440b68(D_00713078);
-        taskName = kwlnTaskGetCurrent();
+        taskName = (char *)kwlnTaskGetCurrent();
         kAssertFailMsg((const char *)D_00713088, 0xFA,
                       (const char *)D_007130A0, iGpffffbb04, size,
                       taskName, D_00724BEC, D_00724BF0);

@@ -1,3 +1,4 @@
+#include "btl_status_window_api.h"
 #include "btl_unit_entry_position_internal.h"
 #include "btl_unit_side_find_internal.h"
 #include "btl_action_queue_front_internal.h"

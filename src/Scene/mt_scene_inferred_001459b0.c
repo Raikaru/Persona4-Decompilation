@@ -1,3 +1,4 @@
+#include "mdl_effect_scale_api.h"
 #include "field_resource_scene_api.h"
 #include "mdl_effect_matrix_pose_api.h"
 #include "mdl_matrix_translate_api.h"
@@ -169,7 +170,6 @@ extern s32 D_00762EA0;
 
 extern s32 mdlEffectCreateFromResource(s32 resource);
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
-extern void mdlEffectSetUniformScale(s32 effect, f32 scale);
 
 extern s32 D_007642E4;
 extern u8 D_005EFB10[];
@@ -278,7 +278,7 @@ s32 MT_Scene_CreateObjectRes(u16 resourceId, s32 model, s8 drawMode) {
     initialPosition[1] = 0.0f;
     initialPosition[2] = 0.0f;
     mdlEffectSetChildPositionVec(MEMBER(void *, resource, ResrcRecord, slotHandle[1]), initialPosition);
-    mdlEffectSetUniformScale(MEMBER(s32, resource, ResrcRecord, slotHandle[1]), 1.5f);
+    mdlEffectSetUniformScale((u8 *)MEMBER(s32, resource, ResrcRecord, slotHandle[1]), 1.5f);
     return resourceTypeId;
 }
 

@@ -1,3 +1,7 @@
+#include "btl_target_vector_distance_internal.h"
+#include "dat_calc_set_status_blocked_internal.h"
+#include "dat_calc_add_sp_internal.h"
+#include "dat_calc_add_hp_internal.h"
 #include "dat_calc_apply_buff_mask_internal.h"
 #include "dat_calc_set_hp_internal.h"
 #include "dat_calc_clear_block_internal.h"
@@ -153,11 +157,8 @@ extern void btlSoundClearStatusCounters(void* action, s32 previousStatuses);
 extern void btlActionRunTargetCallback(void* action, s32 effect, s32, s32, s32);
 extern void btlPanelStartRingEffect(void* unit);
 extern void btlPanelStartPulseEffect(void* unit);
-extern void datCalcAddHp(void* unit, s32 hpDelta);
-extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
-extern void datCalcSetStatusBlocked(void* unitFlags);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);
 
 
@@ -775,12 +776,12 @@ s32 btlTargetApplyHpSpChange(u8* work)
         if (datCalcIsGuarding((u16 *)((u8 *)targetUnit->datUnit)) != 0) {
             datCalcClearStatusBlocked((u16 *)((u8*)(((BtlUnit *)unit)->datUnit)));
         } else {
-            datCalcSetStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));
+            datCalcSetStatusBlocked((u16 *)((u8*)(((BtlUnit *)unit)->datUnit)));
         }
     }
     if ((s32)(((BtlBattleState *)iGpffffb3ac)->flags) & 0x10) {
-        datCalcAddHp((u8*)(((BtlUnit *)unit)->datUnit), ((BtlTargetPacketWork *)work)->result.hpDelta);
-        datCalcAddSp((u8 *)targetUnit->datUnit, ((BtlTargetPacketWork *)work)->result.spDelta);
+        datCalcAddHp((struct DatUnit *)((u8*)(((BtlUnit *)unit)->datUnit)), ((BtlTargetPacketWork *)work)->result.hpDelta);
+        datCalcAddSp((struct DatUnit *)((u8 *)targetUnit->datUnit), ((BtlTargetPacketWork *)work)->result.spDelta);
         datAddMoney(((BtlTargetPacketWork *)work)->result.field14);
     }
     hpDelta = ((BtlTargetPacketWork *)work)->result.hpDelta;

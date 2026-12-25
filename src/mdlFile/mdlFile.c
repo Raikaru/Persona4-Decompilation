@@ -1,3 +1,4 @@
+#include "mdl_effect_vector_api.h"
 #include "type.h"
 extern u32 DAT_00881440_abs[];
 extern u32 DAT_00881444_abs[];
@@ -73,7 +74,7 @@ u32 mdlReadResourceHeaderWord(u32* resource)
 
 // Copies the 16-byte position (callers use its first three floats) into output and returns it.
 // FUN_004866E0
-u_long128 mdlEffectGetPositionVec(int object, u32 *output)
+MdlEffectQuad mdlEffectGetPositionVec(s32 object, u32 *output)
 {
     u_long128 value = ((MdlEffectObject*)object)->position;
     *(u_long128 *)output = value;

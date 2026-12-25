@@ -1,3 +1,4 @@
+#include "mdl_ribbon_material_api.h"
 #include "mdl_effect_geometry_api.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
@@ -16,13 +17,7 @@ extern s32 D_00713D5C[];
 extern u8 D_00713E10[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void *memcpy(void *dst, const void *src, u32 size);
-typedef struct {
-    u8 c0;
-    u8 c1;
-    u8 c2;
-    u8 c3;
-} Code1_0049Color;
-extern Code1_0049Color iGpffffbb64;
+extern MdlRibbonColor iGpffffbb64;
 
 
 #pragma push
@@ -43,7 +38,7 @@ extern Code1_0049Color iGpffffbb64;
  * measured: retail needs both common-subexpression elimination and propagation off; either one
  * alone changes the color reloads. */
 // FUN_004940D0
-void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, Code1_0049Color *color)
+void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, MdlRibbonColor *color)
 {
     u8 **ribbonMaterialEntry;
     u8 **opaqueRibbonMaterialEntry;
@@ -241,7 +236,7 @@ void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors)
                 : "$vf2", "$vf10", "memory");
         }
         *(u32 *)destination = secondPacked;
-        ((Code1_0049Color *)destination)[2] = *(Code1_0049Color *)destination;
+        ((MdlRibbonColor *)destination)[2] = *(MdlRibbonColor *)destination;
         fraction += fractionStep;
         destination += 12;
         index++;
@@ -263,12 +258,12 @@ void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors)
     capColors = (u8 *)((RpGeometry *)(u8 *)((RpAtomic *)MEMBER(u8 *, cap, MdlEffectMultipartGeometry, model))->geometry)->colors;
     *(u32 *)capColors = colors[0];
     ((u32 *)capColors)[1] = colors[1];
-    ((Code1_0049Color *)capColors)[2] = ((Code1_0049Color *)capColors)[1];
-    ((Code1_0049Color *)capColors)[3] = ((Code1_0049Color *)capColors)[1];
-    ((Code1_0049Color *)capColors)[4] = ((Code1_0049Color *)capColors)[1];
-    ((Code1_0049Color *)capColors)[5] = ((Code1_0049Color *)capColors)[1];
-    ((Code1_0049Color *)capColors)[6] = ((Code1_0049Color *)capColors)[1];
-    ((Code1_0049Color *)capColors)[7] = ((Code1_0049Color *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[2] = ((MdlRibbonColor *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[3] = ((MdlRibbonColor *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[4] = ((MdlRibbonColor *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[5] = ((MdlRibbonColor *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[6] = ((MdlRibbonColor *)capColors)[1];
+    ((MdlRibbonColor *)capColors)[7] = ((MdlRibbonColor *)capColors)[1];
     nextCapRow = capColors + 32;
     capRowIndex = 1;
     while (capRowIndex < rowCount) {

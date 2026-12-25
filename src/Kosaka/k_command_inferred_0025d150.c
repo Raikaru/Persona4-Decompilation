@@ -1,3 +1,4 @@
+#include "field_task_word_api.h"
 #include "calendar_task_record_api.h"
 #include "kwln_task_membership_internal.h"
 #include "prim_radial_api.h"
@@ -21,7 +22,6 @@ extern char D_00635C20[];
 extern char D_00635C40[];
 extern char D_00635C60[];
 extern s32 cutinDrawTaskCreate(s32 unused, s32 packedIds);
-extern void taskRecordSetPosition(s32 task, s64 packedPosition);
 extern s32 iGpffffb480;
 
 
@@ -256,7 +256,7 @@ s32 K_Cmd_CUTIN_DRAW_START(void) {
     }
     if (taskRecordIsDone((void *)iGpffffb480) != 0) {
         taskRecordRequestSecondary((void *)iGpffffb480);
-        taskRecordSetPosition(iGpffffb480, *(s64 *)&local.f0);
+        taskRecordSetPosition((u8 *)iGpffffb480, *(s64 *)&local.f0);
         scrSetReturnInt(iGpffffb480);
         iGpffffb480 = 0;
         return 1;

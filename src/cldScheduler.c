@@ -27,7 +27,8 @@ extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern void cmmTickReverseProgress(void);
 extern s32 scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
-extern s32 scrFindPrcdIdxByName(s32 header, void *name);
+struct ScrHeader;
+extern s32 scrFindPrcdIdxByName(struct ScrHeader *header, const char *name);
 extern void memcpy(void *, void *, u32);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern s32 kwlnTaskIsLinked(void *target);
@@ -135,7 +136,7 @@ s32 cldSchedulerTaskUpdate(u8 *task)
             {
                 kAssertFail(D_006372B0, 0x82);
             }
-            procedureIndex = scrFindPrcdIdxByName(scriptOrSize, procedureName);
+            procedureIndex = scrFindPrcdIdxByName((struct ScrHeader *)scriptOrSize, procedureName);
             if (procedureIndex == -1)
             {
                 func_00440b68(D_00637320, procedureName);

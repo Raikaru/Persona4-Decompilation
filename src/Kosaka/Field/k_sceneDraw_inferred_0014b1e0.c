@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"

@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **583 C files and 333 headers** relative to unchanged
+The review stack changes **594 C files and 383 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -637,6 +637,11 @@ of full P3FES parity.
 
 ### Named existing record members and further actual owner contracts
 
+The [583-C-file, 333-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/a0e9201717a62f16b717a4723ff6121fc9b8995a)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51738155840)
+with both retail hashes, 8,104 C placements, all 6,860 exact first-party
+matches and the unchanged literal eligible list.
+
 This source continuation names 26 battle action command-record, candidate
 and hit-row offsets/strides and the proven lower fusion clip slot.
 It names 35 field resource, saved-light, queue, destination, chaser
@@ -675,6 +680,45 @@ remain explicitly counted as casts; raw-pattern totals cannot establish
 correctness on their own. Remaining measured width/arity/layout cases
 and other individual source review leads are not represented as
 P3FES parity.
+
+### Existing record layouts and scoped measured optimization regions
+
+The next pass unifies real model/effect queue and geometry owner
+shapes, existing Camp selection/background/motion records and
+calendar prompt state, the true nearby field selection record, named
+scene/event work members, actual audio slot aliases and explicit
+relocation-preserving accesses, and shared filer producer/worker
+request fields backed by compile-time offset and extent assertions.
+It also aligns further battle action/formation/camera and effect
+owners, UI draw/callback and actual two-float position records,
+script/calendar interfaces and transition helpers. Compiler-sensitive
+width, callback, direct field, scene and audio rebase cases remain
+where measured alternatives differed. Two legacy skill-draw declarations
+now share the actual same two-float position record rather than
+introduce a nominal layout duplicate.
+
+Twenty-two measured loop-invariant optimization on/off pairs
+in sixteen first-party source files are given explicit push/pop
+scopes. The options in each actual region remain the same; no measured
+optimization was deleted or artificially widened. All 572 functions
+in that standalone scope match, with equal complete report rows,
+1,750 correctly resolved direct relocations, and the scoped H003
+advisory count falls from 26 to 9.
+
+The combined final scope is 147 affected default-compiler TUs and
+3,481 exact first-party functions on both sides. All proof metadata
+matches except 24 compiler-local label renumberings with equal
+relocation targets. Each side resolves all 32,033 direct relocations
+with zero unknown or incorrect targets. The source-quality gate and
+941 local tests pass (22 skips). Full protected retail CI remains
+required. The same 707 clean comparable units now show 447 conflicting
+owner names and 548 declaration disagreements, versus 1,083/2,626
+in December 22 (2,078 fewer sites, or 79.1%). No new or increased
+owner disagreement exists relative to either previous checkpoint
+or December 22. The separate lexical source count remains 814 H011,
+195 H003, one historical H001, zero errors, and no raised advisory
+budget. Retain measured source limitations rather than claiming
+full curated P3FES parity from these directional counts.
 
 ## What runs automatically
 

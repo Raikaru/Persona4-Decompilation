@@ -30,6 +30,11 @@ typedef struct EffRingColorRow {
     s32 colors[4];
 } EffRingColorRow;
 
+typedef char EffRingHandleSize[(sizeof(EffRingHandle) == 4) ? 1 : -1];
+typedef char EffRingRandomBlockSize[(sizeof(EffRingRandomBlock) == 0x10) ? 1 : -1];
+typedef char EffRingInstanceSize[(sizeof(EffRingInstance) == 0x50) ? 1 : -1];
+typedef char EffRingParametersSize[(sizeof(EffRingParameters) == 0x5C) ? 1 : -1];
+
 extern void kAssertFail();
 extern u8 D_00713EF0[];
 extern void GeometryBlockDestroy(void *block);
@@ -78,7 +83,7 @@ u8 *RingCreateHandle(u8 *parameters) {
     EffRingParameters *ringParameters = (EffRingParameters *)parameters;
 
     chkmemAllocSiteTag(D_00713EF0, 0x39);
-    handle = (u8 *)(*jtbl_008873E8)(4, 0x40000);
+    handle = (u8 *)(*jtbl_008873E8)(sizeof(EffRingHandle), 0x40000);
     if (handle == NULL) {
         kAssertFail(D_00713EF0, 0x3A);
     }
@@ -99,7 +104,7 @@ u8 *RingCreateHandle(u8 *parameters) {
         ((EffRingColorRow *)colors)->colors[2] = middleColor;
         ((EffRingColorRow *)colors)->colors[3] = outerColor;
         rowIndex++;
-        colors += 0x10;
+        colors += sizeof(EffRingColorRow);
     }
     return handle;
 }
@@ -255,7 +260,7 @@ void RingRebuildCircle(u8 *instance)
             ((RwV3d *)vertices)[3].z = D_00713D18[0];
             angle += angleStep;
             rowIndex += 1;
-            vertices += 0x30;
+            vertices += 4 * sizeof(RwV3d);
         }
         handle = (u8 *)((RpAtomic *)((EffGeometryBlock *)geometry)->atomic)->geometry;
         func_003c22f0(handle);
@@ -396,16 +401,16 @@ u8 *RingCreateRandomScaled(u8 *parameters) {
     }
     segmentCount = ringParameters->segments.count;
     chkmemAllocSiteTag(D_00713EF0, 0x10F);
-    scaleBytes = segmentCount * 4;
-    scales = (u8 *)(*jtbl_008873E8)(scaleBytes + 0x10, 0x40000);
+    scaleBytes = segmentCount * sizeof(f32);
+    scales = (u8 *)(*jtbl_008873E8)(scaleBytes + sizeof(EffRingRandomBlock), 0x40000);
     if (scales == NULL) {
         kAssertFail(D_00713EF0, 0x110);
     }
     block = scales + scaleBytes;
     ((EffRingRandomBlock *)block)->scales = scales;
     ((EffRingRandomBlock *)block)->allocation = scales;
-    memcpy(parameters + 0x5C, parameters, 0x5C);
-    ((EffRingRandomBlock *)block)->sourceInstance = RingCreateKindInstance(1, parameters + 0x5C);
+    memcpy(parameters + sizeof(EffRingParameters), parameters, sizeof(EffRingParameters));
+    ((EffRingRandomBlock *)block)->sourceInstance = RingCreateKindInstance(1, parameters + sizeof(EffRingParameters));
     /* Typed stores, a typed local, or array form here reorder the following colour loads. */
     MEMBER(u32, block, EffRingRandomBlock, geometry) = (u32)GeometryCreateTableGrid(segmentCount & 0xFFFF, 2, 4, D_00713390, 0x48);
     colors = (u8 *)((RpAtomic *)((EffGeometryBlock *)((EffRingRandomBlock *)block)->geometry)->atomic)->geometry->colors;
@@ -422,7 +427,7 @@ u8 *RingCreateRandomScaled(u8 *parameters) {
         randomFactor = effMiscRandFloat(0);
         ((f32 *)scales)[0] = ((EffRingRandomParameters *)parameters)->radialScale * ((1.0f - spread) + spread * randomFactor);
         rowIndex++;
-        colors += 0x10;
+        colors += sizeof(EffRingColorRow);
         scales += 4;
     }
     return block;
@@ -567,8 +572,8 @@ void RingRebuildStrip(u8 *instance)
                     ((RwV3d *)vertices)[3].z = z;
                 }
                 counter += 1;
-                vertices += 0x30;
-                sourceVertices += 0x30;
+                vertices += 4 * sizeof(RwV3d);
+                sourceVertices += 4 * sizeof(RwV3d);
                 scales += 4;
             }
         }
@@ -716,7 +721,7 @@ u8 *RingCreateHandleAlt(u8 *parameters) {
     EffRingParameters *ringParameters = (EffRingParameters *)parameters;
 
     chkmemAllocSiteTag(D_00713EF0, 0x1E6);
-    handle = (u8 *)(*jtbl_008873E8)(4, 0x40000);
+    handle = (u8 *)(*jtbl_008873E8)(sizeof(EffRingHandle), 0x40000);
     if (handle == NULL) {
         kAssertFail(D_00713EF0, 0x1E7);
     }
@@ -737,7 +742,7 @@ u8 *RingCreateHandleAlt(u8 *parameters) {
         ((EffRingColorRow *)colors)->colors[2] = middleColor;
         ((EffRingColorRow *)colors)->colors[3] = outerColor;
         rowIndex++;
-        colors += 0x10;
+        colors += sizeof(EffRingColorRow);
     }
     return handle;
 }
@@ -872,7 +877,7 @@ void RingRebuildCircleScaled(u8 *instance)
             ((RwV3d *)vertices)[3].z = D_00713D18[0];
             phase = phase + step;
             rowIndex += 1;
-            vertices += 0x30;
+            vertices += 4 * sizeof(RwV3d);
         }
         rwGeometry = (u8 *)((RpAtomic *)((EffGeometryBlock *)geometry)->atomic)->geometry;
         func_003c22f0(rwGeometry);
@@ -988,11 +993,11 @@ u8 *RingCreateKindInstance(u16 kind, u8 *parameters)
     kindIndex = kind;
     parameterSize = D_00713F24[kindIndex * 6];
     chkmemAllocSiteTag(D_00713EF0, 0x2C1);
-    instance = (u8 *)(*jtbl_008873E8)(parameterSize + 0x50, 0x40000);
+    instance = (u8 *)(*jtbl_008873E8)(parameterSize + (s32)sizeof(EffRingInstance), 0x40000);
     if (instance == NULL) {
         kAssertFail(D_00713EF0, 0x2C2);
     }
-    ((EffRingInstance *)instance)->parameters = instance + 0x50;
+    ((EffRingInstance *)instance)->parameters = instance + sizeof(EffRingInstance);
     ((EffRingInstance *)instance)->age = 0;
     ((EffRingInstance *)instance)->kind = kindIndex;
     ((EffRingInstance *)instance)->packedColor = -1;

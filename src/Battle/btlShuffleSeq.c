@@ -436,6 +436,7 @@ s32 btlShuffleSeqCheck(u8 *context, s32 firstIndex, s32 secondIndex) {
     return 0;
 }
 /* measured: retail hoists the loop-invariant record type comparison out of the loop. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Collect replacement-card slots and open the enabled replacement message. */
 // FUN_00379240
@@ -490,7 +491,7 @@ s32 btlShuffleSeqLoadRecord(u8 *context) {
     return 0;
 }
 /* measured: restores the unit setting after the preceding shuffle function. */
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 typedef struct ShufflePair {

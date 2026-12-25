@@ -55,8 +55,8 @@ extern s32 mtMiscDispatchKeyAction(s32 , s32 );
 extern s32 cmmTableLookupValue(s32 , s32 , s32 );
 extern void mtMiscPlayCue(s32 ); /* lint: allow H011 -- the s32 argument keeps retail codegen in evtStepEventTask; the definition takes s16. */
 extern void evtLoadEventTables(u8 *);
-extern void evtEnvSlotSave(u8 *, s32 );
-extern void evtCamPosSave(u8 *);
+extern void evtEnvSlotSave(s32, s32);
+extern void evtCamPosSave(s32);
 extern void sprintf(void *, ...);
 extern s32 sdkSndStreamTaskReap(void *task);
 extern s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *path);
@@ -261,8 +261,8 @@ func_00285dd0_loop_check:
         if (flag != 0) {
             evtLoadEventTables(data);
         }
-        evtEnvSlotSave(data, 0);
-        evtCamPosSave(data);
+        evtEnvSlotSave((s32)data, 0);
+        evtCamPosSave((s32)data);
         break;
     }
     return 0;

@@ -1,3 +1,4 @@
+#include "sdk_filer_internal.h"
 #include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkWrap.c (from __FILE__ assert strings). */
@@ -17,11 +18,11 @@ typedef union SdkWrapDirectory {
 } SdkWrapDirectory;
 typedef struct SdkWrapRequest {
     u8 *next;
-    s32 unk4;
+    s32 previous;
     s32 resourceId;
     s32 result;
     u8 *resource;
-    s32 unk14, unk18, unk1C, unk20;
+    s32 operation3Result, operation5Result, operation6Or11Result, resultKind;
     u8 path[0x80];
     u8 directoryPath[0x80];
     u8 contextPath[0x80];
@@ -29,11 +30,42 @@ typedef struct SdkWrapRequest {
     s32 directoryFlags;
     s32 operation;
     SdkWrapDirectory directory;
-    s32 unk1B4, unk1B8, unk1BC, unk1C0, unk1C4, unk1C8, unk1CC;
-    u8 *unk1D0;
+    s32 operation0Result, textureUploadResult, operation4Result, byteCount, buffer, operation7Result, memoryKind;
+    u8 *operation8Result;
     s16 waitFrames;
     u8 pad1D6[2];
 } SdkWrapRequest;
+/* The pool's producer and result collector use FilerRequest, while the
+ * worker uses this signed-word view. Keep their shared offsets locked. */
+#define SDK_WRAP_REQUEST_OFFSET_CHECK(workerField, filerField) \
+    typedef char SdkWrapCheck_##workerField[(MEMBER_OFFSET(SdkWrapRequest, workerField) == MEMBER_OFFSET(FilerRequest, filerField)) ? 1 : -1]
+typedef char SdkWrapRequestSizeCheck[(sizeof(SdkWrapRequest) == sizeof(FilerRequest)) ? 1 : -1];
+SDK_WRAP_REQUEST_OFFSET_CHECK(next, next);
+SDK_WRAP_REQUEST_OFFSET_CHECK(previous, previous);
+SDK_WRAP_REQUEST_OFFSET_CHECK(resourceId, source);
+SDK_WRAP_REQUEST_OFFSET_CHECK(result, operation2Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(resource, operation1Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation3Result, operation3Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation5Result, operation5Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation6Or11Result, operation6Or11Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(resultKind, resultKind);
+SDK_WRAP_REQUEST_OFFSET_CHECK(path, name);
+SDK_WRAP_REQUEST_OFFSET_CHECK(directoryPath, path);
+SDK_WRAP_REQUEST_OFFSET_CHECK(contextPath, cacheName);
+SDK_WRAP_REQUEST_OFFSET_CHECK(state, state);
+SDK_WRAP_REQUEST_OFFSET_CHECK(directoryFlags, flags);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation, kind);
+SDK_WRAP_REQUEST_OFFSET_CHECK(directory, unk1B0);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation0Result, operation0Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(textureUploadResult, textureUploadResult);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation4Result, operation4Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(byteCount, byteCount);
+SDK_WRAP_REQUEST_OFFSET_CHECK(buffer, buffer);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation7Result, operation7Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(memoryKind, memoryKind);
+SDK_WRAP_REQUEST_OFFSET_CHECK(operation8Result, operation8Result);
+SDK_WRAP_REQUEST_OFFSET_CHECK(waitFrames, waitFrames);
+#undef SDK_WRAP_REQUEST_OFFSET_CHECK
 typedef struct SdkWrapQueue {
     u8 *head;
     u8 pad4[0x1D4];
@@ -195,7 +227,7 @@ process:
             if ((s8)typedRequest->contextPath[0] != 0) {
                 func_003eaa80(((SdkWrapRequest *)request)->contextPath);
             }
-            ((SdkWrapRequest *)typedWorker->request)->unk1B4 =
+            ((SdkWrapRequest *)typedWorker->request)->operation0Result =
                 func_003ef740(typedWorker->request + MEMBER_OFFSET(SdkWrapRequest, path), 0);
             func_003eaa80((u8 *)&iGpffffb01c - 4);
             break;
@@ -211,48 +243,48 @@ process:
             if ((s8)typedRequest->contextPath[0] != 0) {
                 func_003eaa80(((SdkWrapRequest *)request)->contextPath);
             }
-            if (((SdkWrapRequest *)typedWorker->request)->unk1CC != 0) {
-                func_003d60e0(D_0070B610, ((SdkWrapRequest *)typedWorker->request)->unk1CC);
+            if (((SdkWrapRequest *)typedWorker->request)->memoryKind != 0) {
+                func_003d60e0(D_0070B610, ((SdkWrapRequest *)typedWorker->request)->memoryKind);
             }
             ((SdkWrapRequest *)typedWorker->request)->result =
                 (s32)func_003c0f20(((SdkWrapRequest *)typedWorker->request)->resourceId);
             func_003eaa80((u8 *)&iGpffffb01c - 4);
             break;
         case 3:
-            ((SdkWrapRequest *)typedWorker->request)->unk14 =
+            ((SdkWrapRequest *)typedWorker->request)->operation3Result =
                 func_003d5330(((SdkWrapRequest *)request)->path);
             break;
         case 4:
-            ((SdkWrapRequest *)typedWorker->request)->unk1BC =
+            ((SdkWrapRequest *)typedWorker->request)->operation4Result =
                 func_003e2910(((SdkWrapRequest *)request)->resourceId,
-                              ((SdkWrapRequest *)request)->unk1C4,
-                              ((SdkWrapRequest *)request)->unk1C0);
+                              ((SdkWrapRequest *)request)->buffer,
+                              ((SdkWrapRequest *)request)->byteCount);
         case 5:
-            ((SdkWrapRequest *)typedWorker->request)->unk18 =
+            ((SdkWrapRequest *)typedWorker->request)->operation5Result =
                 (s32)func_00395290(((SdkWrapRequest *)typedWorker->request)->resourceId);
             break;
         case 6:
-            ((SdkWrapRequest *)typedWorker->request)->unk1C =
+            ((SdkWrapRequest *)typedWorker->request)->operation6Or11Result =
                 (s32)func_003bba90(((SdkWrapRequest *)request)->path);
             break;
         case 7:
-            ((SdkWrapRequest *)typedWorker->request)->unk1C8 =
-                func_003d6350(((SdkWrapRequest *)request)->unk20, ((SdkWrapRequest *)request)->resourceId);
+            ((SdkWrapRequest *)typedWorker->request)->operation7Result =
+                func_003d6350(((SdkWrapRequest *)request)->resultKind, ((SdkWrapRequest *)request)->resourceId);
             break;
         case 8:
-            ((SdkWrapRequest *)typedWorker->request)->unk1D0 =
+            ((SdkWrapRequest *)typedWorker->request)->operation8Result =
                 func_003e6a90(((SdkWrapRequest *)request)->resourceId);
             break;
         case 9:
-            ((SdkWrapRequest *)typedWorker->request)->unk1B8 =
-                tmxUploadStream((u8 *)((SdkWrapRequest *)request)->unk1C4, 0);
+            ((SdkWrapRequest *)typedWorker->request)->textureUploadResult =
+                tmxUploadStream((u8 *)((SdkWrapRequest *)request)->buffer, 0);
             break;
         case 10:
-            ((SdkWrapRequest *)typedWorker->request)->unk1C4 =
+            ((SdkWrapRequest *)typedWorker->request)->buffer =
                 func_003eaf60(((SdkWrapRequest *)request)->path);
             break;
         case 11:
-            ((SdkWrapRequest *)typedWorker->request)->unk1C =
+            ((SdkWrapRequest *)typedWorker->request)->operation6Or11Result =
                 func_003bb210(((SdkWrapRequest *)request)->resourceId);
             break;
         }

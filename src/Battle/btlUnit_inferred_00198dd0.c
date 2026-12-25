@@ -1,3 +1,4 @@
+#include "mdl_layer_key_query_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "dat_calc_low_hp_internal.h"
@@ -100,7 +101,6 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
     s32 available;
     s32 keyEmpty;
     s16 motionId;
-    extern s32 mdlIsLayerKeyEmpty(u8 *model, u32 layer, s16 animation);
 
     restMotion = 0;
     if (datCalcIsLowHp((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit)) != 0) {

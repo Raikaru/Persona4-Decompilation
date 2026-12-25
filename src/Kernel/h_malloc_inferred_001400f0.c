@@ -1,3 +1,5 @@
+#include "sdk_sprite_footer_api.h"
+#include "dat_screen_wipe_api.h"
 #include "dat_wipe_texture_api.h"
 #include "nline_draw_set_api.h"
 #include "kwln_task_destroy_internal.h"
@@ -107,9 +109,6 @@ typedef struct RadarWipeColor {
 extern RadarWipeColor D_005EF548[];
 extern u8 D_005EF6C8[];
 extern f32 fGpffff8110;
-extern void datScreenWipeSetTarget(u8 *task, u8 *target);
-extern void datScreenWipeInit(u8 *task, Float2_0014 *start, Float2_0014 *target);
-extern void datScreenWipeSetOffset(u8 *task, Float2_0014 offset);
 extern void datScreenWipeSetColor(u8 *task, s32 color);
 extern void datScreenWipeSetScale(u8 *task, u8 *scale);
 
@@ -252,7 +251,6 @@ extern void sdkRenderStateSetDefault(void);
 extern f32 cmpGridCellFade(u8 *cell, f32 xFraction, f32 yFraction, f32 amount);
 extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
 extern void sdkSpriteDrawSized(u8 *sprite, f32 x, f32 y, f32 depth, u8 red, u8 green, u8 blue, u8 alpha, u16 scaleX, u16 scaleY, s16 pivotX, f32 angle, s16 pivotY);
-extern void sdkSpriteDrawFooter(Float2_0014 unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
 extern void datScreenWipeSetAlpha(u8 *task, u8 alpha);
 extern void sflDataDrawEntry(CampDisplayWords position, f32 depth, s32 opacity, s16 *state);
 extern s32 datCalcGetLevelById(s32 unitId);
@@ -1083,7 +1081,7 @@ void radarDrawSegment(s64 work, s64 value, s32 context, f32 depth, s32 option)
 /* Choose forward/reverse wipe endpoints, optionally initialize, then set tint/scale.
  * The 0x1C-byte constant table contains two positions, an offset and a color word. */
 void radarDrawEdge(u8 *work, s32 value, s32 context, s32 option) {
-    Float2_0014 pair;
+    Float2 pair;
     Float2_0014 pair2;
     s32 color;
     u8 *offsetEntry;
@@ -1104,10 +1102,10 @@ void radarDrawEdge(u8 *work, s32 value, s32 context, s32 option) {
         endPosition = startPosition + 8;
     }
     offsetEntry = D_005EF540 + (value * 0x1C);
-    pair = *(Float2_0014 *)offsetEntry;
+    pair = *(Float2 *)offsetEntry;
     color = D_005EF548[value].color;
     if (context != 0) {
-        datScreenWipeInit(work, (Float2_0014 *)startPosition, (Float2_0014 *)endPosition);
+        datScreenWipeInit(work, (Float2 *)startPosition, (Float2 *)endPosition);
     } else {
         datScreenWipeSetTarget(work, endPosition);
     }

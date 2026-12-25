@@ -1,3 +1,4 @@
+#include "dat_entry_draw_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_sprite_release_api.h"
@@ -163,6 +164,7 @@ extern s32 btlResultSimpleUpdate(u8 *task);
 // FUN_0021ED10
 /* measured: retail hoists the digit-loop constants out of the loop, which needs opt_loop_invariants
  * on. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Draw a signed decimal or grouped unsigned number using digit sprites, updating the supplied pen
  * position. */
@@ -236,12 +238,13 @@ void btlResultSimpleDrawLabel(u8 *work, f32 *position, f32 unusedDepth, s32 colo
         }
     }
 }
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 /* Pointer slots and resource-bank loads are unsigned, matching the real constructor contract. */
 // FUN_0021EF70
 /* measured: retail hoists the table bases out of the loops, which needs opt_loop_invariants on. */
+#pragma push
 #pragma opt_loop_invariants on
 /* Initialize twenty animation rows, create forty-two sprites, and seed five particle timers and two
  * pulses; the particle traversal keeps a shifted cursor. */
@@ -328,7 +331,7 @@ void btlResultSimpleCreateSprites(BtlResultSimpleWork *work)
     *(s16 *)&result->frameCounter = 0;
     *(s32 *)&result->phase = 0;
 }
-#pragma opt_loop_invariants off
+#pragma pop
 /* measured: retail computes the indexed adoptedBanks store address before calling func_0046af60, but
  * the compiler recomputes it after the call, so this function is left without a matching body. */
 // FUN_0021F340
@@ -657,7 +660,7 @@ void btlResultSimpleInitAnimRecords(u8 *work)
 void btlResultSimpleDraw(u8 *unusedTask, u8 *work)
 {
     BtlResultSimpleWork *result = (BtlResultSimpleWork *)work;
-    typedef struct { f32 x, y; } Vec2f;
+    typedef FclVec2 Vec2f;
     typedef union { Vec2f xy; f32 v[2]; s64 bits; } ResultPosition;
     u8 *w;
     u8 *sprite;
@@ -737,7 +740,6 @@ void btlResultSimpleDraw(u8 *unusedTask, u8 *work)
     u32 datPersonaNamePart1(s16);
     s32 btlXpBaseAward(u8 *);
     void datEntryReset(u8 *);
-    void datEntryDrawRow(Vec2f, f32, u8, u8 *);
     int frFontExDrawText(f32, f32, f32, s32, s8, s32, const char *, s32, s32);
 
     (void)unusedTask;

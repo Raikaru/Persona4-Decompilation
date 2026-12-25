@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -14,7 +15,6 @@
 
 extern s32 FldMap_IsInBandA(s32 fieldId, s32 roomId);
 extern s32 FldMap_IsInBandB(s32 fieldId, s32 roomId);
-extern s32 FldStepBandValue();
 extern s32 datItemCount(s16 itemId);
 extern s16 datGetDateIndex(void);
 extern u8 datGetTimeSlot(void);

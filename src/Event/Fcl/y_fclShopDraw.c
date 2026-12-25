@@ -1,3 +1,6 @@
+#include "fcl_shop_number_api.h"
+#include "fcl_tween_color_api.h"
+#include "fcl_easing_api.h"
 #include "fcl_shop_ready_api.h"
 #include "y_list_create_api.h"
 #include "nm_message_slot_record_api.h"
@@ -39,7 +42,6 @@
 s32 sdkSndStartStream(s16, s16, s16, s16);
 
 typedef FclVec2 Vec2f;
-typedef struct { u8 r, g, b, a; } RGBA;
 /* Shop task work. Panel handles are followed by three yList children; row fade tables have nine
  * entries, and the last tab's last record is only a six-byte prefix. */
 typedef union FclShopPanel { void *pointer; s32 word; } FclShopPanel;
@@ -215,12 +217,10 @@ s32 yListLastIndex(void);
 s16 yListStepIndex(s16, s16, s16, s16, s16);
 void yListAdvanceCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 void yListRetreatCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
-void fclObjStartColor(void *, FclDrawColor, FclDrawColor, s32, s32, s32);
 void fclDrawResourceSprite(s32, Vec2f, f32, s32, u8, s32, u8 *);
 u32 fclGetMoney(void);
 u32 datItemPrice(s16);
 s8 yListKind(void);
-f32 fclEaseInterpolate(s32, f32, f32, f32, f32);
 s32 yListLastIndexFor(void *);
 extern f32 D_0063F9C0[];
 extern f32 D_0063F9C8[];
@@ -2427,7 +2427,7 @@ void fclShopDrawSetMode(void *task, s8 state) {
 #pragma opt_common_subs off
 /* Draw a right-aligned sprite number with a comma every three digits, measuring the two glyph widths from the resource. */
 // FUN_002CAA10
-void fclShopDrawNumber(Vec2f position, f32 depth, RGBA color, u32 inputNumber, s16 glyphBase, void *spriteResource, s32 style)
+void fclShopDrawNumber(Vec2f position, f32 depth, FclDrawColor color, u32 inputNumber, s16 glyphBase, void *spriteResource, s32 style)
 {
     char text[16];
     f32 x;
@@ -2466,18 +2466,18 @@ void fclShopDrawNumber(Vec2f position, f32 depth, RGBA color, u32 inputNumber, s
     strcpy(text, iGpffffa884);
     renderLayer = D_00793E80 + style * 0x30;
     baseGlyph = (s16)glyphBase;
-    alpha = color.a;
-    blue = color.b;
-    green = color.g;
+    alpha = color.c3;
+    blue = color.c2;
+    green = color.c1;
     y = position.y;
     do {
-        sdkSpriteDrawQueuedUnscaled(x, y, depth, fclPackRgba(0xFF, color.r, green, blue), alpha, baseGlyph + number % 10, sprite, 1, renderLayer);
+        sdkSpriteDrawQueuedUnscaled(x, y, depth, fclPackRgba(0xFF, color.c0, green, blue), alpha, baseGlyph + number % 10, sprite, 1, renderLayer);
         number /= 10;
         count = (s8)(count + 1);
         if (count % 3 == 0) {
             if (number != 0) {
                 x -= (f32)commaWidth;
-                sdkSpriteDrawQueuedUnscaled(x, y, depth, fclPackRgba(0xFF, color.r, green, blue), alpha, comma, sprite, 1, renderLayer);
+                sdkSpriteDrawQueuedUnscaled(x, y, depth, fclPackRgba(0xFF, color.c0, green, blue), alpha, comma, sprite, 1, renderLayer);
                 x -= (f32)digitWidth;
             } else {
                 x -= (f32)digitWidth;
@@ -2954,11 +2954,11 @@ void fclShopDrawItemList(void *task, s8 drawOnly) {
             sdkSndStartStream(0, 1, 0, 3);
             glow0a = fclMakeDrawColor(0xFE, 0xC6, 0x31, 0xFF);
             glow0b = fclMakeDrawColor(0xFF, 0xE2, 0x91, 0xFF);
-            fclObjStartColor(work->panels[0x64].pointer, glow0a, glow0b, 1, 4, 0);
+            fclObjStartColor((u8 *)(work->panels[0x64].pointer), glow0a, glow0b, 1, 4, 0);
             ((FclObject *)fclObjectGetWork(work->panels[0x64].pointer))->colorLoop = 1;
             glow1a = fclMakeDrawColor(0xFE, 0xC6, 0x31, 0xFF);
             glow1b = fclMakeDrawColor(0xFF, 0xE2, 0x91, 0xFF);
-            fclObjStartColor(work->panels[0x66].pointer, glow1a, glow1b, 1, 4, 0);
+            fclObjStartColor((u8 *)(work->panels[0x66].pointer), glow1a, glow1b, 1, 4, 0);
             ((FclObject *)fclObjectGetWork(work->panels[0x66].pointer))->colorLoop = 1;
             {
                 void *sprite = sdkSpriteNewNode((u32)(work->spriteResource.pointer), (u32)(0x7D));

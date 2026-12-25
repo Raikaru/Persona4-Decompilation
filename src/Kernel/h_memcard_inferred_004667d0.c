@@ -263,11 +263,11 @@ u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
             ((FilerRequest *)request)->next = NULL;
             ((FilerRequest *)request)->name[0] = 0;
             if (name != NULL) {
-                strcpy((char *)request + 0x24, name);
+                strcpy((char *)request + MEMBER_OFFSET(FilerRequest, name), name);
             }
             ((FilerRequest *)request)->path[0] = 0;
             if (path != NULL) {
-                strcpy((char *)request + 0xA4, path);
+                strcpy((char *)request + MEMBER_OFFSET(FilerRequest, path), path);
             }
             ((FilerRequest *)request)->source = source;
             ((FilerRequest *)request)->state = 0;
@@ -278,9 +278,9 @@ u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path,
             ((FilerRequest *)request)->cacheName[0] = 0;
             ((FilerRequest *)request)->resultKind = (s32)resultSchema;
             ((FilerRequest *)request)->memoryKind = memoryKind;
-            ((FilerRequest *)request)->unk1D4 = 0;
+            ((FilerRequest *)request)->waitFrames = 0;
             if (cacheName != NULL) {
-                strcpy((char *)request + 0x124, cacheName);
+                strcpy((char *)request + MEMBER_OFFSET(FilerRequest, cacheName), cacheName);
             }
             ((FilerRequest *)request)->previous = last;
             *(u8 **)last = request;

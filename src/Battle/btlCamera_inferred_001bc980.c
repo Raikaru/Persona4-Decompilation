@@ -1,3 +1,4 @@
+#include "btl_camera_clear_unit_framed_internal.h"
 #include "btl_unit_clear_flags_internal.h"
 #include "btl_unit_flags_internal.h"
 #include "btl_action_queue_second_internal.h"

@@ -1,3 +1,4 @@
+#include "mdl_effect_scale_api.h"
 #include "mdl_effect_children_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"

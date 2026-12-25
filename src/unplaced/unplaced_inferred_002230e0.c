@@ -43,7 +43,7 @@ extern u32 shdPersonaLevelUpIsDone(u8 *task);
 extern u8 shdPersonaDestroyTask(u8 *task);
 extern s32 datMemberNoticeTryBegin(s32 stepMode);
 extern s32 btlShuffleOverlayIdle(void);
-extern void kAssertFail(const void *file, u32 line);
+extern void kAssertFail(const void *file, s32 line);
 extern void btlResultOverlayOnEvent();
 extern void btlResultOverlayDestroy(u8 *sdkTaskBytes);
 extern u8 D_00629640[];

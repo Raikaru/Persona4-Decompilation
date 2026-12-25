@@ -23,8 +23,6 @@ extern void effMiscProgressStart(u8 *progress, f32 duration);
 
 
 extern f32 RwV3dNormalize(f32 *a, f32 *b);
-extern f32 Vpad_GetSegmentLength(void *work, s32 index);
-extern s32 effAfterHistoryIndex(const EffAfterQueue *work, s32 index);
 extern f32 effAfterSectionTurnFactor(u8 *work, s32 section);
 extern f32 effAfterSideSegmentLength(u8 *work, s32 section, s32 side);
 extern void effAfterQueueSectionOffsets(struct EffAfterQueue *queue, s32 section);
@@ -64,7 +62,7 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
 
     total = 0.0f;
     for (totalIndex = 0; totalIndex < ((EffAfterQueue *)data)->count - 1; totalIndex++) {
-        total += Vpad_GetSegmentLength(data, totalIndex);
+        total += Vpad_GetSegmentLength((const EffAfterQueue *)data, totalIndex);
     }
     if (total <= 0.0f) {
         *section = 0;
@@ -79,8 +77,8 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             nextIndex = effAfterHistoryIndex((const EffAfterQueue *)data, leadingIndex + 1);
             sectionLength = 0.0f;
             vectorBase = (u8 *)(s32)((EffAfterQueue *)data)->positions;
-            firstOffset = firstIndex * 0xC;
-            nextOffset = nextIndex * 0xC;
+            firstOffset = firstIndex * (s32)sizeof(EffAfterVec);
+            nextOffset = nextIndex * (s32)sizeof(EffAfterVec);
             nextSample = (EffAfterVec *)(vectorBase + nextOffset);
             nextX = nextSample->c[0];
             firstSample = (EffAfterVec *)(vectorBase + firstOffset);
@@ -114,8 +112,8 @@ void effAfterSectionFraction(u8 *data, f32 distance, u32 *section, f32 *fraction
             nextIndex = effAfterHistoryIndex((const EffAfterQueue *)data, trailingIndex + 1);
             sectionLength = 0.0f;
             vectorBase = (u8 *)(s32)((EffAfterQueue *)data)->positions;
-            firstOffset = firstIndex * 0xC;
-            nextOffset = nextIndex * 0xC;
+            firstOffset = firstIndex * (s32)sizeof(EffAfterVec);
+            nextOffset = nextIndex * (s32)sizeof(EffAfterVec);
             nextSample = (EffAfterVec *)(vectorBase + nextOffset);
             nextX = nextSample->c[0];
             firstSample = (EffAfterVec *)(vectorBase + firstOffset);
@@ -788,15 +786,15 @@ void effAfterAllocVectorBuffers(u8 *work, u8 *config) {
     chkmemAllocSiteTag(D_007146E0, 0x2A5);
     p = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     ((EffAfterQueue *)work)->positions = (EffAfterVec *)(p);
-    q = p + MEMBER(s32, config, EffAfterConfig, capacity) * 0xC;
+    q = p + MEMBER(s32, config, EffAfterConfig, capacity) * (s32)sizeof(EffAfterVec);
     ((EffAfterQueue *)work)->normals = (EffAfterVec *)(q);
-    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * 0xC;
+    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * (s32)sizeof(EffAfterVec);
     ((EffAfterQueue *)work)->positionOffsets[0] = (EffAfterVec *)(q);
-    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * 0xC;
+    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * (s32)sizeof(EffAfterVec);
     ((EffAfterQueue *)work)->positionOffsets[1] = (EffAfterVec *)(q);
-    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * 0xC;
+    q = q + MEMBER(s32, config, EffAfterConfig, capacity) * (s32)sizeof(EffAfterVec);
     ((EffAfterQueue *)work)->normalOffsets[0] = (EffAfterVec *)(q);
-    ((EffAfterQueue *)work)->normalOffsets[1] = (EffAfterVec *)(q + MEMBER(s32, config, EffAfterConfig, capacity) * 0xC);
+    ((EffAfterQueue *)work)->normalOffsets[1] = (EffAfterVec *)(q + MEMBER(s32, config, EffAfterConfig, capacity) * (s32)sizeof(EffAfterVec));
     ((EffAfterQueue *)work)->flags = 0;
     ((EffAfterQueue *)work)->config = (EffAfterConfig *)(config);
     ((EffAfterQueue *)work)->count = 0;
@@ -1480,7 +1478,7 @@ void effAfterRebuildTrailMesh(u8 *work, void **pp)
 
 // Pushes one position and normal into the sample ring, overwriting the oldest when full, then refreshes section 0 (and section 1 once three samples are queued).
 // FUN_004BAD70
-void effAfterQueuePush(u8 *data, EffAfterVec *position, EffAfterVec *normal) {
+void effAfterQueuePush(u8 *data, const EffAfterVec *position, const EffAfterVec *normal) {
     EffAfterQueue *queue;
     s32 index;
 

@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "fr_font_ex_text_api.h"
 #include "mdl_clone_object_api.h"
 #include "btl_ui_scale_api.h"
@@ -32,8 +33,8 @@ void func_003e8120(void *camera);
 void func_003e8180(void *, f32);
 void func_003e81c0(void *, f32);
 void func_003e9cb0(void *frame, void *transform, s32 combine);
-u8 *K_Clump_GetLightA(void);
-u8 *K_Clump_GetLightC(void);
+
+
 void sprintf(void *dst, const void *fmt, s32 value);
 s32 strlen(const char *text);
 void kAssertFail(const void *file, s32 line);

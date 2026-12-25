@@ -1,3 +1,4 @@
+#include "k_clump_lighting_api.h"
 #include "field_resource_support_api.h"
 #include "field_resource_scene_api.h"
 #include "field_resource_load_api.h"
@@ -80,9 +81,9 @@ extern u8 *sdkOtQueueClump(u8 *list, s32 stateId);
 extern u8 *sdkOtQueueWorld(u8 *list, s32 stateId);
 extern s32 kwlnGetCamera(void);
 extern s32 K_Clump_GetWorld(void);
-extern u8 *K_Clump_GetLightA(void);
-extern u8 *K_Clump_GetLightB(void);
-extern u8 *K_Clump_GetLightC(void);
+
+
+
 extern u32 func_003e8110(u32 camera);
 extern u32 func_003e8120(u32 camera);
 extern RpWorld *func_003cbf30(RpWorld *world, RpLight *light);

@@ -1,3 +1,5 @@
+#include "fcl_easing_api.h"
+#include "mdl_effect_scale_api.h"
 #include "cmb_card_sprite_api.h"
 #include "mdl_effect_children_api.h"
 #include "mdl_effect_table_flush_api.h"
@@ -56,7 +58,6 @@ struct RtQuat *func_003dc740(struct RtQuat *rotation, const struct RwV3d *axis,
 void btlShuffleCardBindPacket(u8 *card, void *rotation);
 void btlShuffleCardApplyScale(u8 *unit, f32 *src, f32 scale);
 s32 evtGetEventFrame(void);
-f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 s32 kwlnGetCamera(void);
 u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
 extern f32 iGpffff8360;
@@ -72,7 +73,7 @@ u8 *mdlEffectCreateFromResource(s32);
 
 void mdlEffectSetChildPositionVec(void *, u8 *);
 void mdlEffectSetEulerRotation(u8 *, f32, f32, f32);
-void mdlEffectSetUniformScale(u8 *, f32);
+
 void mdlEffectSetPackedColor(void *, u8 *);
 
 extern u8 D_005DC7D0[];

@@ -1,3 +1,4 @@
+#include "dat_entry_draw_api.h"
 #include "dat_panel_internal.h"
 
 #include "list_item_internal.h"
@@ -15,7 +16,6 @@ extern void sdkSpriteDrawAt(void *, f32 , f32 ,
 extern void sdkSpriteDrawSized(u8 *, f32 , f32 , f32 ,
                           u8 , u8 , u8 , u8 , u16 ,
                           u16 , s16 , f32 , s16 );
-extern void datEntryDrawRow(Vec2f , f32 , u8 , u8 *);
 extern void datPanelResetCursor(u8 *);
 extern s32 datCalcGetLevelById(s32 );
 extern f32 fGpffff82cc; /* gp -0x7d34 */

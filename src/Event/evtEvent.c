@@ -1,3 +1,4 @@
+#include "evt_task_ensure_api.h"
 #include "calendar_task_record_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"

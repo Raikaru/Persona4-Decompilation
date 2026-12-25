@@ -1,3 +1,6 @@
+#include "sdk_ot_flush_api.h"
+#include "field_scene_task_api.h"
+#include "k_clump_lighting_api.h"
 #include "prim_queue_clear_api.h"
 #include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
@@ -62,9 +65,9 @@ extern u32 iGpffff9f50;
 extern u32 iGpffffb308;
 extern u32 iGpffffb30c;
 extern s32 iGpffffba48;
-extern u8 *K_Clump_GetLightA(void);
-extern u8 *K_Clump_GetLightB(void);
-extern u8 *K_Clump_GetLightC(void);
+
+
+
 extern u8 *func_003e9700(u8 *);
 extern u8 *func_003e81c0(u8 *, f32);
 extern u8 *func_003e8180(u8 *, f32);
@@ -871,7 +874,6 @@ s32 FldShadow_CasterStep(u8 *task)
     extern s32 FldMap_IsCurrentInEitherBand(void);
     extern s32 FldDayEventActive(void);
 
-    extern void sdkOtFlushBuckets(void *);
     extern void fldShadowSaveLightFlags(u8 *, u8 *);
     extern void fldShadowRestoreLightFlags(u8 *, u8 *);
     extern void FldShadow_DrawBlobPacket(u8 *, s32, void *);

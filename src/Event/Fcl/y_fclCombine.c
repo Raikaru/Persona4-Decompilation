@@ -1,3 +1,5 @@
+#include "fcl_easing_api.h"
+#include "fcl_combine_draw_api.h"
 #include "fr_font_ex_text_api.h"
 #include "cmb_card_sprite_api.h"
 #include "nm_message_slot_update_api.h"
@@ -151,7 +153,6 @@ extern u8 *datPersonaCachedRecord(s32);
 extern char iGpffffa8a0;
 
 extern void fclDrawSetSlotMode(u8 *, s32, s8);
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern s32 datCalcGetLevelById(s32);
 extern void yListSlotCreate(s32, s8);
 extern void fclCombineLayoutDetailSprites(u8 *, s64);
@@ -348,11 +349,9 @@ extern u8 *fclSpritePoolCreate(s32, s32);
 extern void fclSpriteReset(s16, s16);
 extern s32 fclCombineGetSpriteList(void);
 extern u8 D_00641B10[];
-extern s32 fclDrawIsActive(s32);
 extern s32 evtGetEventFrame(void);
 extern s32 hsndGetCurrentCue(void);
 extern void fclCombineConsumeMaterials(u8 *, s16 *);
-extern s32 fclDrawTaskCreate(u8 *);
 extern s32 fclCombineClaimSlot(u8 *);
 extern f32 D_00640C50[];
 extern f32 D_00640C58[];
@@ -724,7 +723,7 @@ void fclCombineMenuRoot(u8 *task)
         if (fclBustupIsActive(((FclCombineWork *)p)->bustupTask) == 0) {
             break;
         }
-        ((FclCombineWork *)p)->drawTask.handle = fclDrawTaskCreate(task);
+        ((FclCombineWork *)p)->drawTask.handle = fclDrawTaskCreate((s32)(task));
         fclCombineCreateSlotIcons(task, 0);
         fclCombineDrawSlotRows(task, 0);
         pos0 = fclMakeVec2(-78.0f, -82.0f);
@@ -9641,7 +9640,7 @@ void fclCombineMenuFinish(u8 *task) {
     kind = *(p + 1);
     switch (kind) {
     case 0xD2:
-        if (fclDrawIsActive(((FclCombineWork *)p)->drawTask.handle) == 1) {
+        if (fclDrawIsActive((u8 *)(((FclCombineWork *)p)->drawTask.handle)) == 1) {
             break;
         }
         *(p + 1) = 0xD3;
@@ -9735,7 +9734,7 @@ void fclCombineMenuFinish(u8 *task) {
             if (((FclCombineWork *)p)->drawTask.handle != 0) {
                 menuState->drawTask.handle = 0;
             }
-            menuState->drawTask.handle = fclDrawTaskCreate(task);
+            menuState->drawTask.handle = fclDrawTaskCreate((s32)(task));
             fclCombineCreateSlotIcons(task, 0);
             w0 = fclMakeVec2(-78.0f, -82.0f);
             fclSpriteCreate(0x80, w0, 220.0f, 0x3F);

@@ -1,3 +1,5 @@
+#include "sdk_sprite_footer_api.h"
+#include "dat_screen_wipe_api.h"
 #include "camp_menu_task_api.h"
 #include "camp_menu_selection_api.h"
 #include "nline_draw_set_api.h"
@@ -31,9 +33,6 @@ struct CmpHead {
 s32 nLineIsIdle(void);
 u32 RpRandom(void);
 void sdkSpriteFreeNode(void *node);
-void datScreenWipeInit(s32, void*, void*);
-void datScreenWipeSetTarget(s32, void*);
-void datScreenWipeSetColor(s32, s32);
 
 void cmpPersonaMenuStepAnimations(u8*);
 void cmpPersonaMenuDraw(u8*);
@@ -50,12 +49,6 @@ extern u8 D_005EA900[];
 extern u8 D_005EAC10[];
 extern u8 D_005EAF20[];
 extern u8 D_005EB230[];
-typedef struct CmpPair CmpPair;
-struct CmpPair {
-    f32 x;
-    f32 y;
-};
-void datScreenWipeSetOffset(s32, CmpPair );
 
 /* Both 0x14-byte grids have a signed palette index, integer coordinates,
    and dimensions consumed by cmpGridCellFade. The initializer writes their
@@ -150,7 +143,6 @@ void cmpPersonaMenuInit(u8* work) {
  u8* resource2;
  u8* resource1;
  s32* slot;
- u8* p;
  u8* src;
 
  memset(work, 0, sizeof(CmpPersonaWork));
@@ -163,53 +155,50 @@ void cmpPersonaMenuInit(u8* work) {
  {
   s16 i;
   for (i = 0; i < 4; i++) {
-   ((CmpPersonaWork *)(work + i * 2))->selected[0] = 0;
-   ((CmpPersonaWork *)(work + i * 2))->previous[0] = 0;
+   menu->selected[i] = 0;
+   menu->previous[i] = 0;
   }
  }
  {
   s16 i;
   for (i = 0; i < 28; i++) {
    src = D_005EA2E0 + i * (s32)sizeof(CmpPersonaLayoutRow);
-   p = work + i * (s32)sizeof(CmpPersonaMotion);
-   ((CmpPersonaWork *)(p))->motion[0].x = ((CmpPersonaLayoutRow *)(src))->x;
-   ((CmpPersonaWork *)(p))->motion[0].y = ((CmpPersonaLayoutRow *)(src))->y;
-   ((CmpPersonaWork *)(p))->motion[0].scaleX = (u16)((CmpPersonaLayoutRow *)(src))->width;
-   ((CmpPersonaWork *)(p))->motion[0].scaleY = (u16)((CmpPersonaLayoutRow *)(src))->height;
-   ((CmpPersonaWork *)(p))->motion[0].alpha = ((CmpPersonaLayoutRow *)(src))->alpha;
+   menu->motion[i].x = ((CmpPersonaLayoutRow *)(src))->x;
+   menu->motion[i].y = ((CmpPersonaLayoutRow *)(src))->y;
+   menu->motion[i].scaleX = (u16)((CmpPersonaLayoutRow *)(src))->width;
+   menu->motion[i].scaleY = (u16)((CmpPersonaLayoutRow *)(src))->height;
+   menu->motion[i].alpha = ((CmpPersonaLayoutRow *)(src))->alpha;
   }
  }
  {
   s16 i;
   for (i = 0; i < 120; i++) {
-   p = work + i * (s32)sizeof(CmpPersonaGridEntry);
-   ((CmpPersonaWork *)(p))->primaryGrid[0].column = i % 10;
-   ((CmpPersonaWork *)(p))->primaryGrid[0].columns = 10;
-   ((CmpPersonaWork *)(p))->primaryGrid[0].row = i / 10;
-   ((CmpPersonaWork *)(p))->primaryGrid[0].rows = 12;
+   menu->primaryGrid[i].column = i % 10;
+   menu->primaryGrid[i].columns = 10;
+   menu->primaryGrid[i].row = i / 10;
+   menu->primaryGrid[i].rows = 12;
   }
  }
  {
   s16 i;
   for (i = 0; i < 84; i++) {
-   p = work + i * (s32)sizeof(CmpPersonaGridEntry);
-   ((CmpPersonaWork *)(p))->secondaryGrid[0].column = i % 7;
-   ((CmpPersonaWork *)(p))->secondaryGrid[0].columns = 7;
-   ((CmpPersonaWork *)(p))->secondaryGrid[0].row = i / 7;
-   ((CmpPersonaWork *)(p))->secondaryGrid[0].rows = 12;
+   menu->secondaryGrid[i].column = i % 7;
+   menu->secondaryGrid[i].columns = 7;
+   menu->secondaryGrid[i].row = i / 7;
+   menu->secondaryGrid[i].rows = 12;
   }
  }
  {
   s16 i;
   for (i = 0; i < 36; i++) {
-   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].x = 0;
-   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceX = 0;
-   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].targetY = (s32)0xC2C80000;
-   *(s32 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceY = (s32)0xC2C80000;
-   *(s8 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].targetAlpha = 0x7F;
-   *(s8 *)&((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].sourceAlpha = 0x7F;
-   ((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].mode = 0;
-   ((CmpPersonaWork *)(work + i * (s32)sizeof(CmpPersonaMotion)))->backgroundCells[0].duration = 10;
+   *(s32 *)&menu->backgroundCells[i].x = 0;
+   *(s32 *)&menu->backgroundCells[i].sourceX = 0;
+   *(s32 *)&menu->backgroundCells[i].targetY = (s32)0xC2C80000;
+   *(s32 *)&menu->backgroundCells[i].sourceY = (s32)0xC2C80000;
+   *(s8 *)&menu->backgroundCells[i].targetAlpha = 0x7F;
+   *(s8 *)&menu->backgroundCells[i].sourceAlpha = 0x7F;
+   menu->backgroundCells[i].mode = 0;
+   menu->backgroundCells[i].duration = 10;
   }
  }
  menu->partyCount = datBuildMemberIdList((s16*)(work + MEMBER_OFFSET(CmpPersonaWork, partyIds)));
@@ -260,7 +249,7 @@ void cmpPersonaBuildRosterList(u8* work) {
         if (datPersonaRosterSlotActive(j) == 0) {
             break;
         }
-        ((CmpPersonaWork *)((u8*)work + i * 2))->rosterSlots[0] = j;
+        ((CmpPersonaWork *)work)->rosterSlots[i] = j;
         i++;
         j++;
     }
@@ -326,7 +315,6 @@ void cmpPersonaMenuDraw(u8* work)
     extern void sdkSpriteDrawSized(u8 *sprite, f32 x, f32 y, f32 depth, u8 red, u8 green, u8 blue, u8 alpha, u16 scaleX,
                               u16 scaleY, s16 pivotX, f32 angle, s16 pivotY);
     extern f32 cmpGridCellFade(u8 *cell, f32 xFraction, f32 yFraction, f32 amount);
-    extern void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
     extern void RpSkyRenderStateSet(s32 state, s32 value);
     extern void datScreenWipeSetAlpha(u8 *task, u8 alpha);
     extern void cmpPersonaDrawRosterRow(u8 *work, s32 rowIndex);
@@ -941,7 +929,7 @@ typedef union {
 void cmpPersonaDrawRosterRow(u8 *work, s32 rowIndex)
 {
     extern void datPanelReset(u8 *panelBytes);
-    extern void shdPersonaFillStatusBlock(u8 *persona, u8 *status, s32 statMode);
+    extern void shdPersonaFillStatusBlock(DatPersonaRecord *persona, u8 *status, s32 statMode);
     extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y,
                             u8 red, u8 green, u8 blue, u8 alpha);
     extern s32 datGetActiveRosterIndex(s32 character);
@@ -1017,7 +1005,7 @@ void cmpPersonaDrawRosterRow(u8 *work, s32 rowIndex)
             selected = 0;
         }
         panel.halves[0] = 2;
-        shdPersonaFillStatusBlock((u8 *)datPersonaRosterSlot(((CmpPersonaWork *)((u8 *)(u32)byteAddressAdd(rowIndex * 2, (u8 *)((u32)work))))->rosterSlots[0]),
+        shdPersonaFillStatusBlock((DatPersonaRecord *)datPersonaRosterSlot(((CmpPersonaWork *)((u8 *)(u32)byteAddressAdd(rowIndex * 2, (u8 *)((u32)work))))->rosterSlots[0]),
                       panel.bytes + 8, 2);
         position.x = x - 40.0f;
         position.y = y + 21.0f;
@@ -1062,7 +1050,7 @@ s32 cmpPersonaRowsSettled(u8* work) {
     s32 i = 0;
     s32 cmp = ((CmpPersonaWork *)((u8*)work))->timer;
     for (; i < 0x1C; i++) {
-        if (cmp < ((CmpPersonaWork *)((u8*)work + i * (s32)sizeof(CmpPersonaMotion)))->motion[0].duration) {
+        if (cmp < ((CmpPersonaWork *)work)->motion[i].duration) {
             result = 0;
         }
     }
@@ -1074,7 +1062,7 @@ s32 cmpPersonaRowsSettled(u8* work) {
 void cmpPersonaStartScreenWipe(s32 task, s32 presetOrColor, s32 initialize, s32 reverse) {
     u8* start;
     u8* target;
-    CmpPair pair;
+    Float2 pair;
     if ((presetOrColor < 0) || (presetOrColor > 0)) {
         kAssertFail(&D_005EB580[0], 0x505);
     }
@@ -1088,13 +1076,13 @@ void cmpPersonaStartScreenWipe(s32 task, s32 presetOrColor, s32 initialize, s32 
         start = &D_005EB560[presetOrColor * 0x1C];
         target = start + 8;
     }
-    pair = *(CmpPair*)&D_005EB570[presetOrColor * 0x1C];
+    pair = *(Float2*)&D_005EB570[presetOrColor * 0x1C];
     presetOrColor = *(s32*)&D_005EB578[presetOrColor * 0x1C];
     if (initialize != 0) {
-        datScreenWipeInit(task, start, target);
+        datScreenWipeInit((u8 *)task, (Float2 *)start, (Float2 *)target);
     } else {
-        datScreenWipeSetTarget(task, target);
+        datScreenWipeSetTarget((u8 *)task, target);
     }
-    datScreenWipeSetOffset(task, pair);
-    datScreenWipeSetColor(task, presetOrColor);
+    datScreenWipeSetOffset((u8 *)task, pair);
+    datScreenWipeSetColor((u8 *)task, presetOrColor);
 }

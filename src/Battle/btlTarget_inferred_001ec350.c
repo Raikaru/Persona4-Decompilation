@@ -1,3 +1,4 @@
+#include "btl_target_normalize_vector_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
 #include "btl_equipment_count_internal.h"

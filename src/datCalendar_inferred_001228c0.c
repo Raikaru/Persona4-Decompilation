@@ -688,24 +688,24 @@ s32 clndPromptUpdate(u8 *task)
 
     work = ((struct KwlnTask *)task)->work;
     promptWork = (CalendarPromptWork *)work;
-    state = *(u32 *)work;
+    state = ((CalendarPromptWork *)work)->state;
     switch (state) {
     case 0:
         datCarryOverPersistentState();
-        *(u32 *)work = 1;
+        ((CalendarPromptWork *)work)->state = 1;
         goto block_20;
     case 1:
         ((CalendarPromptWork *)work)->windowTask = shdWindowTaskCreate(task, 1, 0x11);
-        *(u32 *)work = 2;
+        ((CalendarPromptWork *)work)->state = 2;
         goto block_20;
     case 2:
         firstChoice = shdWindowQueryState((u8 *)(((CalendarPromptWork *)work)->windowTask));
         if (firstChoice == 1) {
             promptWork->windowTask = shdWindowTaskCreate(task, 1, 0x12);
-            *(u32 *)work = 4;
+            ((CalendarPromptWork *)work)->state = 4;
         } else if (firstChoice == 2) {
             promptWork->windowTask = shdWindowTaskCreate(task, 1, 0x13);
-            *(u32 *)work = 3;
+            ((CalendarPromptWork *)work)->state = 3;
         }
         goto block_20;
     case 3:
@@ -714,13 +714,13 @@ s32 clndPromptUpdate(u8 *task)
             return -1;
         }
         if (retryChoice == 2) {
-            *(u32 *)work = 1;
+            ((CalendarPromptWork *)work)->state = 1;
         }
         goto block_20;
     case 4:
         if (shdWindowQueryState((u8 *)(((CalendarPromptWork *)work)->windowTask)) == 1) {
             ((CalendarPromptWork *)work)->iconTask = mcIconTaskCreate(task, 1);
-            *(u32 *)work = 5;
+            ((CalendarPromptWork *)work)->state = 5;
         }
         goto block_20;
     case 5:
@@ -739,7 +739,7 @@ case_5_error:
         return -1;
 case_5_action:
         ((CalendarPromptWork *)work)->windowTask = shdWindowTaskCreate(task, 1, 0x13);
-        *(u32 *)work = 3;
+        ((CalendarPromptWork *)work)->state = 3;
         goto block_20;
     default:
         goto block_20;
@@ -766,7 +766,7 @@ s32 clndPromptStart(void)
 {
     s32 task;
     chkmemAllocSiteTag(D_005E51A0, 0x84);
-    task = (s32)D_008873F4[0](1, 0xC, 0x40000);
+    task = (s32)D_008873F4[0](1, sizeof(CalendarPromptWork), 0x40000);
     if (task == 0) {
         task = 0;
     } else {

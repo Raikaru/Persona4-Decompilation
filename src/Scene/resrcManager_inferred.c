@@ -1,3 +1,5 @@
+#include "resrc_find_internal.h"
+#include "k_clump_lighting_api.h"
 #include "mdl_render_pass_api.h"
 #include "field_filter_task_api.h"
 #include "mdl_effect_table_flush_api.h"
@@ -128,9 +130,9 @@ extern void func_003e8110(void *camera);
 extern void func_003e8120(void *camera);
 extern void func_003e9cb0(s32 frame, void *transform, s32 combine);
 extern s32 kwlnGetCamera(void);
-extern u8 *K_Clump_GetLightA(void);
-extern u8 *K_Clump_GetLightB(void);
-extern u8 *K_Clump_GetLightC(void);
+
+
+
 extern s32 K_Clump_GetWorld(void);
 extern void func_003cbe80(void *, void *);
 extern u8 *resrcMngGetColorValue(void);

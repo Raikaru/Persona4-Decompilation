@@ -257,52 +257,52 @@ u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultValue)
     }
     switch (((FilerRequest *)request)->kind) {
     case 0:
-        result = ((FilerRequest *)request)->unk1B4;
+        result = ((FilerRequest *)request)->operation0Result;
         break;
     case 1:
-        result = ((FilerRequest *)request)->unk10;
+        result = ((FilerRequest *)request)->operation1Result;
         *resultValue = ((FilerRequest *)request)->source;
         break;
     case 2:
         /* Refresh the returned RenderWare object through its parent frame. */
-        func_003e9680((s32)((RwObject *)requestState->unkC)->parent);
-        result = ((FilerRequest *)request)->unkC;
+        func_003e9680((s32)((RwObject *)requestState->operation2Result)->parent);
+        result = ((FilerRequest *)request)->operation2Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }
         break;
     case 3:
-        result = ((FilerRequest *)request)->unk14;
+        result = ((FilerRequest *)request)->operation3Result;
         break;
     case 4:
-        result = ((FilerRequest *)request)->unk1BC;
+        result = ((FilerRequest *)request)->operation4Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }
         break;
     case 5:
-        result = ((FilerRequest *)request)->unk18;
+        result = ((FilerRequest *)request)->operation5Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }
         break;
     case 6:
-        result = ((FilerRequest *)request)->unk1C;
+        result = ((FilerRequest *)request)->operation6Or11Result;
         break;
     case 7:
-        result = ((FilerRequest *)request)->unk1C8;
+        result = ((FilerRequest *)request)->operation7Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }
         break;
     case 8:
-        result = ((FilerRequest *)request)->unk1D0;
+        result = ((FilerRequest *)request)->operation8Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }
         break;
     case 9:
-        result = ((FilerRequest *)request)->unk1B8;
+        result = ((FilerRequest *)request)->textureUploadResult;
         if (resultValue != NULL) {
             *resultValue = (s32)result;
         }
@@ -314,7 +314,7 @@ u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultValue)
         }
         break;
     case 11:
-        result = ((FilerRequest *)request)->unk1C;
+        result = ((FilerRequest *)request)->operation6Or11Result;
         if (resultValue != NULL) {
             *resultValue = ((FilerRequest *)request)->source;
         }

@@ -1,3 +1,7 @@
+#include "fcl_tween_color_api.h"
+#include "fcl_name_tags_api.h"
+#include "fcl_easing_api.h"
+#include "fcl_combine_draw_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
@@ -127,7 +131,6 @@ extern u8 *yListSlotWork(s8 list);
 extern u8 *yListSlotEntry(s8 list, s16 index);
 extern void nmMesWindowSetNumberColor(u8 *, s16, FclDrawColor);
 extern s32 fclPackRgba(u8, u8, u8, u8);
-extern void fclSpriteStartColor(u8 *, FclDrawColor, FclDrawColor, u8, s16, s32);
 extern void fclCombineSetSlotColors(u8 *, s16, FclDrawColor, FclDrawColor, FclDrawColor);
 extern s8 fclCombineMapSlotKind(s8);
 extern void fclCombineSlideInHeaderSprites(f32, f32, u8 *, s64, s8);
@@ -191,7 +194,6 @@ extern s32 fclCombineGetWork(u8 *);
 extern void shdPersonaSetOpacity(u8 *, f32);
 extern s8 fclCombineGetRowCount(void);
 extern void fclCombineDrawResourceAt(s32, FclVec2, f32, s32, u8, s32, f32, f32, void *);
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern u8 D_00795E60[];
 
 extern void func_00440b68();
@@ -5369,7 +5371,6 @@ void fclCombineDrawDetailPanel(u8 *task) {
     extern void strcpy(char *dst, const char *src);
     extern void strcat(char *dst, char *src);
     extern void frFontExCopyString(char *src, char *dst, s32 maxlen);
-    extern char *fclExpandNameTags(char *text, u8 *firstName, u8 *secondName, u8 *thirdName, u8 *fourthName);
     extern char *func_00243840(s32 task);
     char text[128];
     char convertedSuffix[64];
@@ -5441,7 +5442,7 @@ void fclCombineDrawDetailPanel(u8 *task) {
                 firstPersona = ((FclCombineCalendarRule *)ent)->firstPersona;
                 b440 = (u8 *)iGpffffb440;
                 frFontExDrawTextDeferred(153.0f, (f32)(k * 0x19 + 0x56), 43.0f, fclPackRgba(0xFF, 0xFF, 0xFF, alpha), 0, 1,
-                              fclExpandNameTags(text, b440 + firstPersona * 0x11, b440 + secondPersona * 0x11, b44c + firstPersona * 0x15, b44c + secondPersona * 0x15),
+                              (char *)fclExpandNameTags((u8 *)(text), b440 + firstPersona * 0x11, b440 + secondPersona * 0x11, b44c + firstPersona * 0x15, b44c + secondPersona * 0x15),
                               0, 0, D_00795E60);
             }
         } else {

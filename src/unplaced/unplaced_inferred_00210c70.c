@@ -1,3 +1,8 @@
+#include "btl_ui_callback_api.h"
+#include "btl_entry_list_prune_internal.h"
+#include "btl_encounter_update_entries_internal.h"
+#include "btl_encounter_start_internal.h"
+#include "btl_encounter_entry_set_retracted_internal.h"
 #include "btl_unit_status_marker_internal.h"
 #include "btl_entry_list_flush_internal.h"
 #include "fr_font_run_api.h"
@@ -2082,7 +2087,6 @@ void btlPortraitDrawFlash(s32 *hudContext, u8 *panelUnit, f32 originX, f32 origi
     extern f32 fGpffff8218;
     extern f32 btlUiSpriteWidth(u8 *work, s32 slot, s32 segment);
     extern f32 btlUiSpriteHeight(u8 *work, s32 slot, s32 segment);
-    extern void btlUiDrawSpriteFaded(u8 *hudContext, s32 panelUnit, s32 rowIndex, f32 originX, f32 originY, u8, u8, u8, u8);
     s32 *hud;
     u8 *unit;
     u32 row;
@@ -2568,7 +2572,6 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
 
     extern void btlUiSetRenderStates(void);
     extern s32 itfMesWindowMeasureText(s32 drawContext, s32 panel, s32, s32);
-    extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 opacity);
     extern u16 D_008C024E[];
     extern BtlShuffleRenderStateSet D_00887300[];
     extern s32 iGpffffb4b0;

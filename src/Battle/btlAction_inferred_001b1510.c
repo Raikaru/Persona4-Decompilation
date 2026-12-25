@@ -1,3 +1,7 @@
+#include "btl_action_get_queue_entry_internal.h"
+#include "btl_formation_alloc_work_internal.h"
+#include "btl_encounter_start_internal.h"
+#include "btl_encounter_entry_set_retracted_internal.h"
 #include "dat_calc_set_sp_internal.h"
 #include "dat_calc_apply_buff_mask_internal.h"
 #include "btl_unit_random_frame_internal.h"
@@ -71,9 +75,7 @@ typedef struct DatUnitEc DatUnitEc;
 typedef struct DatUnit DatUnit;
 typedef struct BtlAction BtlAction;
 extern void (*D_00887300[])();
-extern void btlEncounterEntrySetRetracted(u8 *);
 extern s32 btlShuffleSelectMember(u8 *, s16, s32);
-extern void btlEncounterStart(u8 *);
 extern s32 btlShuffleCreate(s32, u8 *);
 extern void btlShuffleCancel(s32);
 extern void memset(void *dst, s32 value, s32 size);
@@ -82,7 +84,6 @@ extern u8 *iGpffffb3e0;
 extern void btlMainLoadBattleFieldScene();
 extern void btlUnitRecordCommitPending(void);
 extern s32 fadeBeginReturnTransition(s32, s32);
-extern s32 btlFormationAllocWork(s32);
 extern BtlPacket *btlFormationCreateNamedPacket(u32, const char *, u16);
 extern u8 *btlSoundCreateSkillSEPacket(s32, s32);
 extern u8 *btlMainCreateColorLerpPacket(s32, s32, s32);
@@ -1426,7 +1427,7 @@ s32 btlMainActionUpdate(void)
 
     if ((*(s32 *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->flags & 0x80) != 0) {
         btlActionDisableQueue();
-        btlEncounterEntrySetRetracted(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask);
+        btlEncounterEntrySetRetracted((s32)(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask));
         btlDamageSetSource(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask, 0);
         state = *(u16 *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->endState;
         switch (state) {
@@ -1502,7 +1503,7 @@ s32 btlMainActionUpdate(void)
             }
             if ((((BtlBattleState *)(u8 *)iGpffffb3ac)->resultFlags & 1) != 0 &&
                 (*(s32 *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->flags & 0x20000000) == 0) {
-                btlEncounterStart(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask);
+                btlEncounterStart((s32)(*(u8* *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->uiTask));
             }
             ((BtlBattleState *)(u8 *)iGpffffb3ac)->shuffleTask =
                 btlShuffleCreate(((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinTaskParent, (u8 *)iGpffffb3ac + 0xCAC);

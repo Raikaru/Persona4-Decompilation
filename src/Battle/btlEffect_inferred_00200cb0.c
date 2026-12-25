@@ -1,3 +1,6 @@
+#include "btl_ui_callback_api.h"
+#include "btl_entry_list_prune_internal.h"
+#include "btl_encounter_update_entries_internal.h"
 #include "btl_entry_list_flush_internal.h"
 #include "eff_battle_handler_api.h"
 #include "sdk_sprite_measure_api.h"
@@ -91,8 +94,6 @@ extern void btlPanelDrawPersonaLevel(u8 *work, s32 slot, f32 x, f32 y,
 extern u8 *iGpffffb3ac;
 
 extern s32 D_00881444_abs[];
-extern void btlEncounterUpdateEntries(void *state);
-extern void btlEntryListPrune(void *head);
 extern void btlPanelUpdate(void *panel);
 extern f32 fGpffff8478;
 extern f32 fGpffffb478;
@@ -120,7 +121,6 @@ extern void btlDamageDrawBars(s32 drawContext, u8 *state);
 extern void btlEncounterInitEntry(u8 *entry, s32 task);
 extern void btlPortraitDrawRoster(void);
 extern void btlPanelInitRecord(u8 *panel, s32 task);
-extern void btlMessageDrawTimed(void);
 extern void btlPanelClear(u8 *panel, s32 task);
 extern void btlPanelAnimate(void);
 extern void btlPanelDrawFlourish(u8 *task, u8 *state);
@@ -178,7 +178,7 @@ s32 btlUiTaskInit(u8 *unusedTask)
     ((BtlUiTaskWork *)work)->badStatusNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->badStatusNode.unk04 = 0;
     PrimAppendNode(D_00794FF0, work + 0x7AC);
-    btlEncounterUpdateEntries(((BtlUiTaskWork *)work)->encounter);
+    btlEncounterUpdateEntries((u8 *)(((BtlUiTaskWork *)work)->encounter));
     ((BtlUiTaskWork *)work)->portraitNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->portraitNode.unk04 = 0;
     PrimAppendNode(D_00795020, work + 0x81C);
@@ -186,7 +186,7 @@ s32 btlUiTaskInit(u8 *unusedTask)
     ((BtlUiTaskWork *)work)->messageNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->messageNode.unk04 = 0;
     PrimAppendNode(D_00795080, work + 0x88C);
-    btlEntryListPrune(((BtlUiTaskWork *)work)->damage);
+    btlEntryListPrune((u8 **)(((BtlUiTaskWork *)work)->damage));
     ((BtlUiTaskWork *)work)->damageNode.unk00 = 0;
     ((BtlUiTaskWork *)work)->damageNode.unk04 = 0;
     PrimAppendNode(D_00795080, work + 0x77C);

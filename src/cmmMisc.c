@@ -47,7 +47,7 @@ extern u32 RpRandom(void);
 extern void func_00440b68(const char *fmt, const char *file, s32 line);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 
-extern void kAssertFailMsg(const char *file, s32 line, char *fmt, s32 value);
+extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 extern u32 datGetFlag(s32 bit);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u32 datGetScriptValue(s32 index);

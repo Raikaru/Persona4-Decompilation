@@ -1,3 +1,5 @@
+#include "btl_camera_frame_flagged_internal.h"
+#include "btl_camera_frame_random_orbit_internal.h"
 #include "btl_action_target_class_internal.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
@@ -102,7 +104,6 @@ extern f32 D_00607E30[];
 extern f32 D_00607E3C[];
 extern u8 *btlCameraRandomTableEntry(s32 tableIndex, s32 useFixedEntry);
 extern RwV3d *RtQuatTransformVectors(RwV3d *first, const RwV3d *second, s32 third, const RtQuat *fourth);
-extern void btlCameraFrameRandomOrbit(u8 *camera, s32 unused);
 extern void btlCameraFrameRandomEntry(u8 *camera, s32 notify, s32 unused);
 extern void btlCameraFrameDistinctPair(u8 *camera, s32 notify, s32 distinctPoses);
 extern void btlCameraFrameSplit(u8 *camera, s32 notify, s32 distinctPoses);

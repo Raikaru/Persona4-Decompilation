@@ -48,11 +48,11 @@ typedef struct FilerRequest {
     u8 *next;
     u8 *previous;
     s32 source;
-    u8 *unkC;
-    u8 *unk10;
-    u8 *unk14;
-    u8 *unk18;
-    u8 *unk1C;
+    u8 *operation2Result;
+    u8 *operation1Result;
+    u8 *operation3Result;
+    u8 *operation5Result;
+    u8 *operation6Or11Result;
     s32 resultKind;
     char name[128];
     char path[128];
@@ -61,15 +61,15 @@ typedef struct FilerRequest {
     s32 flags;
     s32 kind;
     s32 unk1B0;
-    u8 *unk1B4;
-    u8 *unk1B8;
-    u8 *unk1BC;
+    u8 *operation0Result;
+    u8 *textureUploadResult;
+    u8 *operation4Result;
     s32 byteCount;
     s32 buffer;
-    u8 *unk1C8;
+    u8 *operation7Result;
     s32 memoryKind;
-    u8 *unk1D0;
-    s16 unk1D4;
+    u8 *operation8Result;
+    s16 waitFrames;
     u8 pad1D6[2];
 } FilerRequest;
 

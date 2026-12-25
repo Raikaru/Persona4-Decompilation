@@ -1,3 +1,4 @@
+#include "btl_shuffle_context_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
 #include "g_data_internal.h"
@@ -93,7 +94,6 @@ extern u16 D_008C024E[];
 extern s32 cmmCommunityValueForArcana(s32 arcana);
 extern s32 FldStepBandFlagSet(void);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-extern void *btlShuffleGetDrawContext(void *task);
 extern s32 btlShuffleDrawSpawn(u8 *parentTask, s32 selectedCard);
 extern void btlShuffleDrawCardActivateRing(u8 *drawWork);
 extern u32 RpRandom(void);

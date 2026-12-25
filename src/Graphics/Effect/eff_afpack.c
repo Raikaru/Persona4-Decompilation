@@ -101,7 +101,6 @@ extern void effAfterFreeVectorBuffers(void* work);
 extern void (*jtbl_008873EC[])(void* ptr);
 extern void chkmemAllocSiteTag(const void* file, s32 line);
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
-extern void effAfterAllocVectorBuffers(void* work, void* config);
 extern s32 func_003c4140(void);
 extern void func_003c42b0(void* a, void* b);
 struct RpMaterial;

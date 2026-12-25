@@ -1,3 +1,4 @@
+#include "evt_task_ensure_api.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_loop_invariants off
@@ -20,7 +21,6 @@ typedef struct EvtResourceKey { s16 packed; u8 pad02[3]; s8 kind; } EvtResourceK
 
 extern u32 kwlnTaskGetWork(void *task);
 extern void MT_Scene_SetExclusiveRes(s32 );
-extern s32 evtEnsureEventTask(void); /* lint: allow H011 -- caller stores the returned value; the definition is void */
 extern s32 evtGetEventTaskWork(u8 *);
 extern void evtLoadEventTables(u8 *);
 typedef signed __int128 s128;

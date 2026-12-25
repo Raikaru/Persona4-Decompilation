@@ -1,3 +1,4 @@
+#include "btl_camera_start_effect_internal.h"
 #include "prim_world_quad_api.h"
 #include "prim_world_axis_api.h"
 #include "k_view_fov_api.h"
@@ -55,7 +56,6 @@ extern void (*D_005F6E20[])(u8 *value);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u32 iGpffffa0b8;
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
-extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
 extern u8 D_005FB400[];
 extern s32 btlCameraFrameActionStart(u8 *camera, u8 *work);
 extern u8 *btlCameraGetCurrentEntry(u8 *work);

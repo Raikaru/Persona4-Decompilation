@@ -1,3 +1,4 @@
+#include "evt_task_ensure_api.h"
 #include "fr_font_list_api.h"
 #include "model_clump_color_api.h"
 #include "fr_font_node_measure_api.h"
@@ -45,7 +46,6 @@ extern void MT_Scene_SetResActiveById(s32, s32);
 extern u16 *MT_Scene_GetRes(s32);
 
 extern void evtNodeSetRes(s32 nodeAddress, s32 resourceId, s32 resourceAddress);
-extern s32 evtEnsureEventTask(); /* lint: allow H011 -- caller stores the returned value; the definition is void */
 extern s32 evtGetEventTaskWork();
 extern u8 *evtFindSlotEntry();
 extern void *mdlFindOrCreateModelObject(u32, u16, u32);

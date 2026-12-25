@@ -1,3 +1,4 @@
+#include "btl_effect_free_entry_internal.h"
 #include "btl_packet_find_uid_internal.h"
 #include "btl_formation_entry_alloc_internal.h"
 #include "mdl_effect_tree_commit_api.h"
@@ -22,7 +23,6 @@
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern void btlEffectFreeEntry(s32 pool, s32 entry);
 extern s32 btlEffectStepFormationPlacement(u8 *work);
 extern u32 iGpffffb3b8;
 
@@ -153,7 +153,7 @@ s32 btlEffectStepFormationPlacement(u8 *work)
 void btlEffectFinishFormationStep(u8 *work)
 {
     BtlEffectFormationStep *formationStep = (BtlEffectFormationStep *)(work);
-    btlEffectFreeEntry(*(s32 *)&((BtlUnit *)(((BtlEffectFormationStep *)(work))->unit))->effectNodePool, *(s32 *)&((BtlEffectFormationStep *)(work))->node);
+    btlEffectFreeEntry(*(s32 *)&((BtlUnit *)(((BtlEffectFormationStep *)(work))->unit))->effectNodePool, (u16 *)(*(s32 *)&((BtlEffectFormationStep *)(work))->node));
     btlFormationSetPlacement((struct BtlFormationState *)(*(s32 *)work));
     ((BtlUnit *)(formationStep->unit))->pendingPacketCount =
         ((BtlUnit *)(formationStep->unit))->pendingPacketCount - 1;

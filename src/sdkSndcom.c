@@ -77,6 +77,24 @@ extern u8 D_008E40C4[];
 extern u8 D_008E40C8[];
 extern u8 D_008E40CC[];
 extern u8 D_008E40D0[];
+/* Retail absolute aliases identify members of HSfdDecodeSlot (0x44 stride),
+ * SdkSndCommandStream (0x0C stride), and SdkSndTransfer. Keep each original
+ * relocation symbol: rebasing them on the owning array changes codegen. */
+#define decodeSlotStateBytes D_008E4090
+#define decodeSlotStatusBytes D_008E40A8
+#define decodeSlotResourceBytes D_008E40C4
+#define decodeSlotAuxBytes D_008E40C8
+#define decodeSlotSourceDataBytes D_008E40CC
+#define decodeSlotCompletionBytes D_008E40D0
+#define decodeSlotDecodeHandleBytes D_008E40A4
+#define decodeSlotOutputHandleBytes D_008E40A0
+#define decodeSlotQueueHandleBytes D_008E409C
+#define decodeSlotInputIopAddressBytes D_008E40AC
+#define decodeSlotOutputIopAddressBytes D_008E40BC
+#define commandStreamSlotIndexBytes D_008E3FD4
+#define commandStreamHandleBytes D_008E3FD8
+#define commandStreamsBytes D_008E3FD0
+#define transferDataBytes D_008E3FC0
 extern u8 D_008D3FD0[];
 extern HSfdFileEntry D_00712390[];
 
@@ -127,15 +145,15 @@ s32 sdkSndTransferToIop(s32 handle, void *data, s32 size)
     if (size <= 0) {
         return 0;
     }
-    *(void **)&D_008E3FC0[0] = data;
-    ((SdkSndTransfer *)D_008E3FC0)->destination = handle;
-    ((SdkSndTransfer *)D_008E3FC0)->size = size;
-    ((SdkSndTransfer *)D_008E3FC0)->status = 0;
+    *(void **)&transferDataBytes[0] = data;
+    ((SdkSndTransfer *)transferDataBytes)->destination = handle;
+    ((SdkSndTransfer *)transferDataBytes)->size = size;
+    ((SdkSndTransfer *)transferDataBytes)->status = 0;
     func_00440b68(D_007123C0, data, handle, size);
     func_00440b68(&D_00764020);
     func_00421a60(0);
     func_00440b68(D_007123E8);
-    queueHandle = func_00424708(&D_008E3FC0[0], 1);
+    queueHandle = func_00424708(&transferDataBytes[0], 1);
     func_00440b68(D_007123F8, queueHandle);
     if (queueHandle == 0) {
         kAssertFail(D_00712408, 0xF0);
@@ -422,12 +440,12 @@ void sdkSndUpdateDecodeSlots(void)
 // FUN_0045C130
 void sdkSndLoadDecodeFiles(s16 index, s16 fileIndex)
 {
-    if (*(s16 *)&D_008E4090[index * 0x44] == 1) {
-        if (*(void **)&D_008E40A8[index * 0x44] != 0) {
+    if (*(s16 *)&decodeSlotStateBytes[index * (s32)sizeof(HSfdDecodeSlot)] == 1) {
+        if (*(void **)&decodeSlotStatusBytes[index * (s32)sizeof(HSfdDecodeSlot)] != 0) {
             sdkSndReleaseDecodeSlot(index);
         }
         sSfdDecodeSlots_abs[index].fileIndex = fileIndex;
-        *(s16 *)&D_008E4090[index * 0x44] = 2;
+        *(s16 *)&decodeSlotStateBytes[index * (s32)sizeof(HSfdDecodeSlot)] = 2;
         return;
     }
     kAssertFailAt(D_00712440, D_00712408, 0x1D0);
@@ -439,15 +457,15 @@ void sdkSndLoadDecodeFiles(s16 index, s16 fileIndex)
 void sdkSndLoadDecodeBuffers(s16 index, s16 fileIndex, void *data0, u32 data0Size, void *data1, u32 data1Size,
                    void *data2, u32 data2Size)
 {
-    if (*(s16 *)&D_008E4090[index * 0x44] == 1) {
-        if (*(void **)&D_008E40A8[index * 0x44] != 0) {
+    if (*(s16 *)&decodeSlotStateBytes[index * (s32)sizeof(HSfdDecodeSlot)] == 1) {
+        if (*(void **)&decodeSlotStatusBytes[index * (s32)sizeof(HSfdDecodeSlot)] != 0) {
             sdkSndReleaseDecodeSlot(index);
         }
         sSfdDecodeSlots_abs[index].fileIndex = fileIndex;
-        *(s16 *)&D_008E4090[index * 0x44] = 8;
-        *(void **)&D_008E40C4[index * 0x44] = data0;
-        *(void **)&D_008E40C8[index * 0x44] = data1;
-        *(void **)&D_008E40CC[index * 0x44] = data2;
+        *(s16 *)&decodeSlotStateBytes[index * (s32)sizeof(HSfdDecodeSlot)] = 8;
+        *(void **)&decodeSlotResourceBytes[index * (s32)sizeof(HSfdDecodeSlot)] = data0;
+        *(void **)&decodeSlotAuxBytes[index * (s32)sizeof(HSfdDecodeSlot)] = data1;
+        *(void **)&decodeSlotSourceDataBytes[index * (s32)sizeof(HSfdDecodeSlot)] = data2;
         sSfdDecodeSlots_abs[index].inputSize = data0Size;
         sSfdDecodeSlots_abs[index].intermediateSize = data1Size;
         sSfdDecodeSlots_abs[index].outputSize = data2Size;
@@ -470,17 +488,17 @@ void sdkSndReleaseDecodeSlot(s16 index)
     s32 slotOffset;
     void **statusPointer;
 
-    slotOffset = index * 0x44;
+    slotOffset = index * (s32)sizeof(HSfdDecodeSlot);
     if (((HSfdDecodeSlot *)((u8 *)sSfdDecodeSlots_abs + slotOffset))->state == 1) {
-        statusPointer = (void **)&D_008E40A8[slotOffset];
+        statusPointer = (void **)&decodeSlotStatusBytes[slotOffset];
         if (*statusPointer != 0) {
-            func_0043c470(5, *(s32 *)&D_008E40D0[slotOffset]);
-            func_0043c470(0, *(s32 *)&D_008E40A4[slotOffset]);
-            func_0043c308(5, *(s32 *)&D_008E40A0[slotOffset]);
-            func_0043c308(3, *(s32 *)&D_008E409C[slotOffset]);
+            func_0043c470(5, *(s32 *)&decodeSlotCompletionBytes[slotOffset]);
+            func_0043c470(0, *(s32 *)&decodeSlotDecodeHandleBytes[slotOffset]);
+            func_0043c308(5, *(s32 *)&decodeSlotOutputHandleBytes[slotOffset]);
+            func_0043c308(3, *(s32 *)&decodeSlotQueueHandleBytes[slotOffset]);
             *statusPointer = 0;
-            func_00429d90((s32)*(void **)&D_008E40AC[slotOffset]);
-            func_00429d90((s32)*(void **)&D_008E40BC[slotOffset]);
+            func_00429d90((s32)*(void **)&decodeSlotInputIopAddressBytes[slotOffset]);
+            func_00429d90((s32)*(void **)&decodeSlotOutputIopAddressBytes[slotOffset]);
         }
         *statusPointer = 0;
         return;
@@ -496,16 +514,16 @@ void sdkSndStopStreamSlot(s16 index, s16 stream)
     s32 *activePointer;
     s32 result;
 
-    slotOffset = index * 0x44;
-    if (*(s16 *)&D_008E4090[slotOffset] == 1 && *(void **)&D_008E40A8[slotOffset] != 0) {
-        activePointer = &((SdkSndCommandStream *)(D_008E3FD0 + stream * 0xC))->active;
+    slotOffset = index * (s32)sizeof(HSfdDecodeSlot);
+    if (*(s16 *)&decodeSlotStateBytes[slotOffset] == 1 && *(void **)&decodeSlotStatusBytes[slotOffset] != 0) {
+        activePointer = &((SdkSndCommandStream *)(commandStreamsBytes + stream * (s32)sizeof(SdkSndCommandStream)))->active;
         if (*activePointer != 0) {
-            result = func_0043c5e8(*(s32 *)&D_008E40A0[slotOffset], 1, 0xA, *(s32 *)&D_008E3FD8[stream * 0xC]);
+            result = func_0043c5e8(*(s32 *)&decodeSlotOutputHandleBytes[slotOffset], 1, 0xA, *(s32 *)&commandStreamHandleBytes[stream * (s32)sizeof(SdkSndCommandStream)]);
             switch (result) {
             case 0:
             case -0x12B:
-                func_0043c518(*(s32 *)&D_008E40A0[slotOffset], 2, 0xA,
-                              *(s32 *)&D_008E3FD8[stream * 0xC]);
+                func_0043c518(*(s32 *)&decodeSlotOutputHandleBytes[slotOffset], 2, 0xA,
+                              *(s32 *)&commandStreamHandleBytes[stream * (s32)sizeof(SdkSndCommandStream)]);
                 break;
             default:
                 func_00440b68(D_00712458, result);
@@ -541,18 +559,18 @@ void sdkSndStartStreamSlot(s16 index, s16 stream, s16 value, s16 flags)
     s32 ready;
     s32 previousOffset;
 
-    slotOffset = index * 0x44;
+    slotOffset = index * (s32)sizeof(HSfdDecodeSlot);
     state = ((HSfdDecodeSlot *)((u8 *)sSfdDecodeSlots_abs + slotOffset))->state;
     ready = 1;
     if (state == ready) {
-        status = *(s32 *)&D_008E40A8[slotOffset];
+        status = *(s32 *)&decodeSlotStatusBytes[slotOffset];
         if (status != 0) {
-            previousOffset = stream * 0xC;
-            streamActive = &((SdkSndCommandStream *)(D_008E3FD0 + previousOffset))->active;
+            previousOffset = stream * (s32)sizeof(SdkSndCommandStream);
+            streamActive = &((SdkSndCommandStream *)(commandStreamsBytes + previousOffset))->active;
             active = *streamActive;
             if ((active != 0) && (state == ready) && (status != 0) && (active != 0)) {
-                streamHandle = (s32 *)&D_008E3FD8[previousOffset];
-                handlePointer = (s32 *)&D_008E40A0[slotOffset];
+                streamHandle = (s32 *)&commandStreamHandleBytes[previousOffset];
+                handlePointer = (s32 *)&decodeSlotOutputHandleBytes[slotOffset];
                 result = func_0043c5e8(*handlePointer, ready, 0xA, *streamHandle);
                 switch (result) {
                 case 0:
@@ -565,11 +583,11 @@ void sdkSndStartStreamSlot(s16 index, s16 stream, s16 value, s16 flags)
                 }
                 *streamActive = 0;
             }
-            streamOffset = stream * 0xC;
-            *(s16 *)&D_008E3FD4[streamOffset] = index;
+            streamOffset = stream * (s32)sizeof(SdkSndCommandStream);
+            *(s16 *)&commandStreamSlotIndexBytes[streamOffset] = index;
             *streamActive = 1;
-            outputHandle = *(s32 *)&D_008E40A0[slotOffset];
-            *(s32 *)&D_008E3FD8[streamOffset] = func_0043c518(
+            outputHandle = *(s32 *)&decodeSlotOutputHandleBytes[slotOffset];
+            *(s32 *)&commandStreamHandleBytes[streamOffset] = func_0043c518(
                 outputHandle, 0, 0xA, (s32)value, (s32)flags);
             return;
         }

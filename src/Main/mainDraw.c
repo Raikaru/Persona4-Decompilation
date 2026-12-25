@@ -1,3 +1,4 @@
+#include "sdk_ot_flush_api.h"
 #include "prim_queue_clear_api.h"
 #include "kwln_color_internal.h"
 #include "sdk_ot_append_api.h"
@@ -36,7 +37,6 @@ extern s32 kwlnGetCamera(void);
 extern void H_Dbprt_Flush(void);
 
 
-extern void sdkOtFlushBuckets(s32 firstBucket);
 
 
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);
@@ -580,7 +580,7 @@ s32 mainDrawFrameUpdate(u8 *unusedTask) {
         bucketIndex = 0;
         while (bucketIndex < 0xD8U) {
             s32 off = bucketIndex * 0x30;
-            sdkOtFlushBuckets((s32)&D_00793E80 + off);
+            sdkOtFlushBuckets((u8 *)((s32)&D_00793E80 + off));
             bucketIndex += 1;
         }
     }

@@ -1,3 +1,4 @@
+#include "sdk_sprite_footer_api.h"
 #include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
 #include "prim_flat_rectangle_api.h"
@@ -86,7 +87,6 @@ void datCommunityMenuDraw(u8 *work)
     extern void sdkRenderStateSetDefault(void);
 
     extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
-    extern void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id,
                             const char *str, s32 flags, s32 unused);
     extern void fclMesWindowDrawTableItem(s32 item, f32 x, f32 y, f32 depth,

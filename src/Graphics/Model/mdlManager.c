@@ -1,3 +1,5 @@
+#include "mdl_layer_key_query_api.h"
+#include "k_clump_lighting_api.h"
 #include "mdl_look_controller_api.h"
 #include "mdl_attachment_motion_api.h"
 #include "mdl_render_pass_api.h"
@@ -3467,8 +3469,8 @@ extern s32 RtQuatConvertFromMatrix(RtQuat* out, const RwMatrix* in);
 extern RwV3d* RtQuatTransformVectors(RwV3d* out, const RwV3d* in, s32 count, const RtQuat* quat);
 extern void func_003dcc70(f32* first, f32* second, void* result);
 extern f32 func_0044b920(f32 value);
-extern u8 *K_Clump_GetLightB(void);
-extern u8 *K_Clump_GetLightC(void);
+
+
 extern void mdlUpdateBlendTrack(u8* state, u8* layer);
 
 extern s32 mdlPrepareSlotModel(u8* model, u16 slotIndex);
@@ -4193,7 +4195,7 @@ void *mdlSetFrameColorIfNamed(void *atomic, void *context)
 {
     extern s32 strlen(s32 packedColor);
     extern s32 strncmp(s32 a, s32 b, s32 c);
-    extern void K_ClumpMatColorStore(void* material, void* color);
+
     u8 color[4];
     u8 *namedColor;
     u32 packedColor;

@@ -385,6 +385,7 @@ int frFontExDrawTextDeferredOutB(f32 x, f32 y, f32 scale, int color, s8 chr, int
 #pragma push
 /* measured: retail hoists the maxlen-1 loop bound out of the loop, which needs invariant hoisting
  * on. */
+#pragma push
 #pragma opt_loop_invariants on
 
 void frFontExCopyString(char *src, char *dst, int maxlen)
@@ -399,7 +400,7 @@ void frFontExCopyString(char *src, char *dst, int maxlen)
         dst[i] = src[i];
     }
 }
-#pragma opt_loop_invariants off
+#pragma pop
 #pragma pop
 
 /* Glyph height of a character (retail frFontGetHeight), read from the D_00763808 table. */

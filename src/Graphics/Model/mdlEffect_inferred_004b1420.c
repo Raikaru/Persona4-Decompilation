@@ -1,3 +1,4 @@
+#include "mdl_effect_vector_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"
@@ -38,7 +39,6 @@ extern u8 D_00714650[];
 extern u8 D_00714660[];
 extern u8 D_00714658[];
 
-extern void mdlEffectGetPositionVec(u8 *object, u32 *output);
 extern u8 D_007568C8[];
 extern u8 D_00756900[];
 extern f32 iGpffff836c;
@@ -58,7 +58,7 @@ extern void (*jtbl_008873EC[])(void *);
 void mdlEffectGetPosition(u8 *effect, f32 *position) {
     f32 positionVector[4];
 
-    mdlEffectGetPositionVec(effect, (u32 *)positionVector);
+    mdlEffectGetPositionVec((s32)effect, (u32 *)positionVector);
     position[0] = positionVector[0];
     position[1] = positionVector[1];
     position[2] = positionVector[2];

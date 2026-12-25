@@ -1,3 +1,6 @@
+#include "btl_camera_start_effect_internal.h"
+#include "btl_camera_frame_random_orbit_internal.h"
+#include "btl_camera_frame_flagged_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
 #include "btl_unit_group_bounds_internal.h"
 #include "btl_action_queue_second_internal.h"
@@ -54,8 +57,6 @@ void RtQuatConvertFromMatrix(void* out, void* in);
 u16 btlCameraSelectMode(void* camera);
 void btlCameraFrameActionDegrees(u8* camera, f32 nearDegrees, f32 farDegrees);
 void btlCameraFrameTargetPose(u8* camera, s32 first);
-void btlCameraFrameFlagged(void* camera, s32 first);
-void btlCameraFrameRandomOrbit(void* camera, u32 unused);
 void btlCameraSetLimitFrame(u8* camera, f32 suppliedLimit, s32 reverse, s32 preserveSide);
 extern u8 D_005FE1D0[];
 extern u32 datCalcRandomBelow(u32 limit);
@@ -96,7 +97,6 @@ extern void btlMainCurveReset(u16 *curve, f32 *pose);
 void btlMainCurveSetPoses(u16* curve, f32* firstPose, f32* lastPose, u16 mode);
 void btlCameraCopyPose(f32 *destination, f32 *source);
 void btlCameraFrameSlerpTarget(u8 *camera, f32 *out);
-void btlCameraStartEffect(u8* camera, void* script, s32 options);
 extern void func_003dcc70(f32* first, f32* second, void* result);
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fGpffff8104;
@@ -799,16 +799,16 @@ void btlCameraDispatchFrameMode(void* camera)
     btlCameraFrameTargetPose((u8 *)camera, 1);
     break;
   case 3:
-    btlCameraFrameFlagged(camera,1);
+    btlCameraFrameFlagged((u8 *)(camera),1);
     break;
   case 4:
     btlCameraFrameTargetPose((u8 *)camera, 1);
     break;
   case 5:
-    btlCameraFrameFlagged(camera,1);
+    btlCameraFrameFlagged((u8 *)(camera),1);
     break;
   case 6:
-    btlCameraFrameRandomOrbit(camera,1);
+    btlCameraFrameRandomOrbit((u8 *)(camera),1);
   }
   return;
 }
@@ -1959,10 +1959,10 @@ void btlCameraSpawnRandomEffect(u8 *camera)
     unitId = ((BtlUnit *)(u8 *)((BtlAction *)(u8 *)((BtlCamera *)camera)->action)->unit)->charId;
     btlCameraStartEffect(
         camera,
-        (void *)(uintptr_t)operandOrderAddUnsigned(
+        (u8 *)((void *)(uintptr_t)operandOrderAddUnsigned(
             (effMiscRand(0) & 1) * 0xF4,
             (u32)((uintptr_t)D_005FC900 +
-                  ((unitId & 0xFFFF) * 0x1E8))),
+                  ((unitId & 0xFFFF) * 0x1E8)))),
         2);
 }
 // FUN_001CD6A0
@@ -1995,9 +1995,9 @@ loop_cond:
     liveCount = (liveCount & 0xFFFF) != 4;
     btlCameraStartEffect(
         camera,
-        (void *)(uintptr_t)operandOrderAddUnsigned(
+        (u8 *)((void *)(uintptr_t)operandOrderAddUnsigned(
             (effMiscRand(0) & 1) * 0xF4,
-            (u32)((uintptr_t)D_005FDE00 + (liveCount * 0x1E8))),
+            (u32)((uintptr_t)D_005FDE00 + (liveCount * 0x1E8)))),
         2);
 }
 // FUN_001CD7B0

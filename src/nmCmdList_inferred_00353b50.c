@@ -1,3 +1,5 @@
+#include "sdk_sprite_footer_api.h"
+#include "dat_screen_wipe_api.h"
 #include "dat_portrait_task_internal.h"
 #include "dat_wipe_texture_api.h"
 #include "nm_message_slot_lifecycle_api.h"
@@ -69,11 +71,6 @@ extern u8 D_0064CC70[];
 typedef struct DatScreenWipeSlotColor { s32 color; } DatScreenWipeSlotColor;
 extern u8 D_0064CC78[];
 extern f32 D_00761260;
-typedef struct Float2
-{
-    f32 x;
-    f32 y;
-} Float2;
 #include "member_access.h"
 typedef struct DatMemberNotice {
     u16 flags;
@@ -155,7 +152,6 @@ typedef struct DatPortraitLabel {
 typedef char DatPortraitLabelTextSlotOffsetCheck[(MEMBER_OFFSET(DatPortraitLabel, textSlot) == 0x30) ? 1 : -1];
 typedef char DatPortraitLabelTextSlotWorkSizeCheck[(sizeof(DatPortraitLabel) == 0x144) ? 1 : -1];
 
-extern void datScreenWipeInit(u8 *, Float2 *, Float2 *);
 extern void datScreenWipeSetScale(u8 *, u8 *);
 
 
@@ -1925,7 +1921,6 @@ void datCommunityListDraw(u8 *work) {
     extern void datPortraitGetPosition(u8 *, Vec2f *);
     extern u16 cmmCommunityRecordValue(s32);
     extern u32 datPersonaDisplayName(s16);
-    extern void sdkSpriteDrawFooter(Vec2f, f32, u8, s32, s32);
     extern s32 (*D_00887300[])(s32, void *);
     extern u8 D_0064B2E0[];
     extern u8 D_0064B2E8[];

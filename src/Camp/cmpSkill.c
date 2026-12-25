@@ -1,3 +1,5 @@
+#include "sdk_sprite_footer_api.h"
+#include "dat_entry_draw_api.h"
 #include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "dat_calc_skill_element_internal.h"
@@ -55,11 +57,9 @@ void sdkSpriteDrawSized(u8 *, f32, f32, f32,
                    u8, u8, u8, u8,
                    u16, u16, s16, f32, s16);
 void sdkSpriteDrawAt(void *, f32, f32, u8, u8, u8, u8);
-void sdkSpriteDrawFooter(Vec2f unused, f32, u8, s32, s32);
 void radarDrawSecondSpritePair(u8 *work, Vec2f position, PackedColor4 color);
 void radarDrawSkillCard(void *, Vec2f, s32, void *);
 void datRecordClearHeader(s16 *);
-void datEntryDrawByKind(Vec2f, u8, void *, s32, f32);
 void radarDrawEntryRowGroup(u8 *, s32, s32);
 /* Two RGBA decoration colors; retail copies exactly eight bytes. */
 extern u8 D_00762DC0[8];

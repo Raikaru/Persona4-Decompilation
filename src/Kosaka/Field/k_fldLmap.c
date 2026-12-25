@@ -1,3 +1,4 @@
+#include "field_scene_task_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "k_clump_look_at_api.h"
 #include "kwln_task_membership_internal.h"
@@ -129,7 +130,6 @@ extern u8 *func_003e0f80();
 extern void fieldSceneLoad(s32 fieldId, s32 roomId);
 extern void fieldSceneRequestSecondaryRoom(s64 roomId);
 extern s32 fieldSceneLoadStep();
-extern u8 *MT_Scene_GetCameraResFirst();
 extern f32 MT_Scene_GetCameraFov();
 extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus();

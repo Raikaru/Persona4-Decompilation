@@ -6,10 +6,8 @@
 #include "member_access.h"
 #include "fr_font_internal.h"
 #include "shd_skill_internal.h"
-typedef struct {
-    f32 x;
-    f32 y;
-} Vec2f;
+#include "shd_skill_draw_api.h"
+typedef FclVec2 Vec2f;
 typedef struct {
     u8 b0;
     u8 b1;
@@ -30,7 +28,6 @@ extern char D_005E5830[];
 extern char D_005E5850[];
 void itfMesWindowDrawDefaultEntry(f32 x, f32 y, f32 depth, s32 color, s32 font, s32 mode, s32 item);
 u8 *resourceFindByName(char *name);
-void ShdSkill_DrawDescriptor(Vec2f position, f32 scale, u8 alpha, void *descriptor, s32 mode);
 void ShdSkill_DrawIcon(Vec2f position, f32 scale, Color4 color, u16 skill, s32 texture);
 
 /* Flag, ID and style are re-read after each draw callback, and costs are sampled after the text

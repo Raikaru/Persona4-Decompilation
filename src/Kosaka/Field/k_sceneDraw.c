@@ -1,3 +1,4 @@
+#include "resrc_find_internal.h"
 #include "field_resource_scene_api.h"
 #include "mt_scene_internal.h"
 #include "sdk_lbox_internal.h"
@@ -40,7 +41,6 @@ typedef struct MtScene
 
 extern u32 PTR_DAT_00762ea0;
 #define gMtScene ((MtScene*)PTR_DAT_00762ea0)
-extern Resrc* resrcMngFindResById(ResrcManager* manager, u16 resourceId);
 
 #define SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY 0x40000000
 
@@ -88,7 +88,7 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (customLight == 1)
         {
@@ -103,7 +103,7 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (customLight == 1)
         {
@@ -118,7 +118,7 @@ void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight)
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (customLight == 1) res->flags |= SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
         else res->flags &= ~SCENEDRAW_RESRC_FLAG_CUSTOM_LIGHT;
@@ -136,7 +136,7 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (directionalOnly == 1)
         {
@@ -151,7 +151,7 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (directionalOnly == 1)
         {
@@ -166,7 +166,7 @@ void SceneDraw_SetDirectionalOnly(u16 resTypeId, u32 directionalOnly)
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         if (res == NULL) return;
         if (directionalOnly == 1) res->flags |= SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
         else res->flags &= ~SCENEDRAW_RESRC_FLAG_DIRECTIONAL_ONLY;
@@ -184,17 +184,17 @@ void* SceneDraw_GetLightColorA(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.firstColor;
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.firstColor;
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldAlternateModelLighting *)res)->firstColor;
     }
     return NULL;
@@ -209,17 +209,17 @@ void* SceneDraw_GetLightColorB(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.secondColor;
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.secondColor;
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldAlternateModelLighting *)res)->secondColor;
     }
     return NULL;
@@ -234,17 +234,17 @@ void* SceneDraw_GetLightMatrixA(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.matrix;
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->light.matrix;
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldAlternateModelLighting *)res)->firstMatrix;
     }
     return NULL;
@@ -261,17 +261,17 @@ void* SceneDraw_GetLightTint(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->tint;
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->tint;
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldAlternateModelLighting *)res)->tint;
     }
     return NULL;
@@ -286,17 +286,17 @@ void* SceneDraw_GetLightMatrixB(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->secondMatrix;
     }
     if (type == RESRC_TYPE_MODELNPC)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldModelLighting *)res)->secondMatrix;
     }
     if (type == RESRC_TYPE_MODELUNK)
     {
-        res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+        res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
         return res == NULL ? NULL : &((FldAlternateModelLighting *)res)->secondMatrix;
     }
     return NULL;
@@ -378,7 +378,7 @@ void SceneDraw_ResetResource(u16 resTypeId)
     type = RESRC_GET_TYPE(resTypeId);
     if (type == RESRC_TYPE_MODELCHAR || type == RESRC_TYPE_MODELNPC)
     {
-        resrcMngFindResById(gMtScene->resManager, resTypeId);
+        resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
     }
 }
 /* Return the first color of the character-light resource, when present. */
@@ -592,7 +592,7 @@ void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible)
     {
         goto done;
     }
-    res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+    res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
     goto setFlags;
 
 done:
@@ -620,7 +620,7 @@ void SceneDraw_SetResPersona(u16 resTypeId, u32 persona)
     {
         goto done;
     }
-    res = resrcMngFindResById(gMtScene->resManager, resTypeId);
+    res = (Resrc *)resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
     goto setFlags;
 
 done:

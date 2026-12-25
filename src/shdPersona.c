@@ -1,3 +1,4 @@
+#include "sdk_sprite_footer_api.h"
 #include "nm_message_current_apply_api.h"
 #include "nm_message_current_state_api.h"
 #include "sdk_sprite_width_api.h"
@@ -1888,7 +1889,6 @@ void ShdSkill_DrawSelectionFrame(Vec2f, f32, u8, u16);
 void shdPersonaDrawBackdrop(u8 *);
 void shdPersonaDrawAcquisition(u8 *);
 void shdPersonaDrawEffect(u8 *);
-void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
 
 /* Update task counters, callbacks and independently animated Persona panels. Flags are read again
  * after callbacks because they can change draw visibility. The selection counter is intentionally

@@ -1,3 +1,4 @@
+#include "fcl_tween_color_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "nmlist_lifecycle_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -173,8 +174,7 @@ void fclObjStartTween(u8 *task, f32 first, f32 second, u8 mode, s32 duration, s6
 // FUN_002E0970
 void fclObjStartColor(u8 *task, FclDrawColor startColor, FclDrawColor endColor, u8 mode, s16 duration, s64 delay)
 {
-    extern void fclSpriteStartColor(u8 *animation, FclDrawColor start, FclDrawColor end, u8 mode, s16 duration, s16 delay);
-    fclSpriteStartColor(fclObjSprite(task), startColor, endColor, mode, duration, delay);
+    fclSpriteStartColor(fclObjSprite(task), startColor, endColor, mode, duration, (s16)(delay));
 }
 
 /* Enable the hold timer, clear its elapsed frame count and install the new limit. */

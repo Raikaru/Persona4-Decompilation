@@ -1,3 +1,4 @@
+#include "effect_after_queue_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
@@ -50,11 +51,6 @@ typedef struct RuntimeVpadEntry
     u8 *atomic;
     u8 *material;
 } RuntimeVpadEntry;
-typedef struct VpadDistanceConfig
-{
-    u8 pad00[0x2C];
-    f32 scale;
-} VpadDistanceConfig;
 
 extern RuntimeMatrix* func_003e0f80(void);
 extern RuntimeVec3 D_005F10F8;
@@ -83,17 +79,7 @@ extern s32 AfPackIsActive(RuntimeListNode* node);
 
 /* Matches P3FES func_001eda90. */
 extern void AfPackReleaseByOwner(void* owner);
-typedef struct RuntimeDistanceWork
-{
-    void** config;
-    u8 reserved04[4];
-    s32 count;
-    u8 reserved0c[4];
-    RuntimeVec3* firstVectors;
-    RuntimeVec3* secondVectors;
-} RuntimeDistanceWork;
 
-extern s32 effAfterHistoryIndex(const RuntimeWork* work, s32 index);
 
 
 extern void (*D_00887300[])(s32 state, s32 value);
@@ -105,10 +91,7 @@ extern void func_003e9cb0(void* frame, void* transform, s32 combine);
 extern void func_003e0960(void* matrix, const void* source);
 extern void func_003e42a0(void* destination, const void* source,
                           RuntimeMatrix* matrix);
-extern void effAfterQueuePush(u8* data, const RuntimeVec3* position,
-                          const RuntimeVec3* normal);
 extern void effMiscProgressAdvance(u8* progress, f32* elapsedStep);
-extern void effAfterRebuildTrailMesh(u8* work, u32* pp);
 extern f32 iGpffff8040;
 
 typedef struct RuntimeVpadWork
@@ -254,10 +237,10 @@ void Vpad_UpdateRenderEntries(u8* workData)
         RuntimeVpadColor color;
         f32 delta;
         u8 unused[4];
-        u32 value;
+        void *geometry;
     } RuntimeVpadLocals;
     RuntimeVpadLocals locals;
-    RuntimeVec3* sample;
+    EffAfterVec* sample;
     u8* entry;
 
     work = (RuntimeVpadUpdateWork*)workData;
@@ -281,9 +264,9 @@ void Vpad_UpdateRenderEntries(u8* workData)
                     if ((((EffAfterCommandWork*)(work->commands + vectorOffset))->flags & EFF_AFTER_COMMAND_DIRECT_ENDPOINTS) != 0)
                     {
                         vectorOffset = i * 3 * 8;
-                        sample = (RuntimeVec3*)(work->vectors + vectorOffset);
-                        effAfterQueuePush(work->renderData + i * 0x3C, sample,
-                                      (RuntimeVec3*)((u8*)sample + 0xC));
+                        sample = (EffAfterVec*)(work->vectors + vectorOffset);
+                        effAfterQueuePush(work->renderData + i * (s32)sizeof(EffAfterQueue), sample,
+                                      (EffAfterVec*)((u8*)sample + sizeof(EffAfterVec)));
                     }
                     else
                     {
@@ -305,9 +288,9 @@ void Vpad_UpdateRenderEntries(u8* workData)
                         func_003e42a0(locals.normal,
                                       work->vectors + vectorOffset + 0xC,
                                       matrix);
-                        effAfterQueuePush(work->renderData + i * 0x3C,
-                                      (RuntimeVec3*)locals.position,
-                                      (RuntimeVec3*)locals.normal);
+                        effAfterQueuePush(work->renderData + i * (s32)sizeof(EffAfterQueue),
+                                      (EffAfterVec*)locals.position,
+                                      (EffAfterVec*)locals.normal);
                         func_003e0f40(matrix);
                     }
                 }
@@ -345,9 +328,9 @@ void Vpad_UpdateRenderEntries(u8* workData)
             entry[6] = blue;
             entry[7] = alpha;
         }
-        effMiscProgressAdvance(work->renderData + i * 0x3C, &locals.delta);
-        locals.value = (u32)((struct RpAtomic*)((RuntimeVpadEntry*)work->entries)[i].atomic)->geometry;
-        effAfterRebuildTrailMesh(work->renderData + i * 0x3C, &locals.value);
+        effMiscProgressAdvance(work->renderData + i * (s32)sizeof(EffAfterQueue), &locals.delta);
+        locals.geometry = (void *)((struct RpAtomic*)((RuntimeVpadEntry*)work->entries)[i].atomic)->geometry;
+        effAfterRebuildTrailMesh(work->renderData + i * (s32)sizeof(EffAfterQueue), &locals.geometry);
         i++;
     }
 }
@@ -491,7 +474,7 @@ void Vpad_SetColor(RuntimeWork* work, const u8* color)
 #pragma opt_propagation off
 /* Sum both history-edge lengths and apply the configured distance scale. */
 // FUN_004B7300
-f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
+f32 Vpad_GetSegmentLength(const EffAfterQueue* work, s32 index)
 {
 
     s32 firstIndex;
@@ -502,23 +485,23 @@ f32 Vpad_GetSegmentLength(const RuntimeDistanceWork* work, s32 index)
     f32 sum;
     f32 zero;
     f32 result;
-    firstIndex = effAfterHistoryIndex((const RuntimeWork*)work, index);
-    nextIndex = effAfterHistoryIndex((const RuntimeWork*)work, index + 1);
+    firstIndex = effAfterHistoryIndex(work, index);
+    nextIndex = effAfterHistoryIndex(work, index + 1);
     total = 0.0f;
 
-    delta.x = work->firstVectors[nextIndex].x - work->firstVectors[firstIndex].x;
-    delta.y = work->firstVectors[nextIndex].y - work->firstVectors[firstIndex].y;
-    delta.z = work->firstVectors[nextIndex].z - work->firstVectors[firstIndex].z;
+    delta.x = work->positions[nextIndex].c[0] - work->positions[firstIndex].c[0];
+    delta.y = work->positions[nextIndex].c[1] - work->positions[firstIndex].c[1];
+    delta.z = work->positions[nextIndex].c[2] - work->positions[firstIndex].c[2];
     total += RwV3dLength((const struct RwV3d *)(&delta));
 
-    delta.x = work->secondVectors[nextIndex].x - work->secondVectors[firstIndex].x;
-    delta.y = work->secondVectors[nextIndex].y - work->secondVectors[firstIndex].y;
-    delta.z = work->secondVectors[nextIndex].z - work->secondVectors[firstIndex].z;
+    delta.x = work->normals[nextIndex].c[0] - work->normals[firstIndex].c[0];
+    delta.y = work->normals[nextIndex].c[1] - work->normals[firstIndex].c[1];
+    delta.z = work->normals[nextIndex].c[2] - work->normals[firstIndex].c[2];
     length = RwV3dLength((const struct RwV3d *)(&delta));
     sum = total + length;
 
     zero = 0.0f;
-    result = ((VpadDistanceConfig*)work->config[0])->scale;
+    result = work->config->param->lengthScale;
     return sum * result + zero;
 }
 #pragma opt_propagation on

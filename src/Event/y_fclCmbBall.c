@@ -1,3 +1,4 @@
+#include "fcl_easing_api.h"
 #include "fcl_clamp_api.h"
 #include "fcl_color.h"
 #include "member_access.h"
@@ -20,7 +21,6 @@ extern char D_0064A750[];
 extern char D_0064A770[];
 extern s32 fclCmbBallUpdate(u8 *);
 extern u8 *PrimQueueDrawPrimitive(void *, s32, void *, s32);
-extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern u8 D_00793E80[];
 extern void (*D_00887300[])(u32, u32);
 extern s32 kwlnGetCamera(void);

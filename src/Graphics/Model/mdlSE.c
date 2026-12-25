@@ -150,6 +150,7 @@ s32 mdlSeAcquireSlot(u32 type, u16 id)
  * packed flags. func_003b7060 is the no-argument RNG. */
 // FUN_0047E0F0
 /* measured: retail hoists loop-invariant cell addressing out of the variant scan. */
+#pragma push
 #pragma opt_loop_invariants on
 s32 mdlSeFillEntryState(u8 *state, s32 column, s32 rowIndex, u16 baseSlot)
 {
@@ -257,7 +258,7 @@ s32 mdlSeFillEntryState(u8 *state, s32 column, s32 rowIndex, u16 baseSlot)
     return 1;
 }
 
-#pragma opt_loop_invariants off
+#pragma pop
 
 
 /* Reports that no sound is loaded for (type, id); the retail body is a constant zero. */

@@ -1,3 +1,5 @@
+#include "shd_skill_draw_api.h"
+#include "dat_entry_draw_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 
@@ -71,14 +73,9 @@ typedef struct DatEntryRecord {
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 extern u16 *datPersonaGetSkills(DatPersonaRecord *persona);
 extern s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkills, void *outputLevels);
-typedef struct {
-    f32 x;
-    f32 y;
-} Vec2f;
+typedef FclVec2 Vec2f;
 
 void datEntryDrawIdName(Vec2f , f32 , u8 , void *, s32 );
-void ShdSkill_DrawDescriptor(Vec2f , f32 , u8 , void *, s32 );
-void ShdSkill_DrawEntryName(Vec2f , f32 , u8 , void *, s32 );
 void datSetFlag(s32, s32);
 void datInitDefaultGameState(void);
 void sdkPadStartSequence(s32 , s32 , s32 , s32 );
@@ -450,7 +447,6 @@ void datEntryDrawBadges(Vec2f position, f32 depth, u8 opacity, u8 *entry, s32 it
     } Color4;
     extern u8 D_005E4710[];
     extern u8 D_005E4730[];
-    void datEntryDrawFlagIcon(Vec2f position, f32 depth, s32 packedColor, s16 itemId, s32 itemTexture, s32 badgeTexture);
     Color4 categoryColor;
     Color4 flagColor;
     Vec2f pos;

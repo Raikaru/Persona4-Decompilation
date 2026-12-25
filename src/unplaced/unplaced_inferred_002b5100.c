@@ -1,3 +1,4 @@
+#include "fcl_easing_api.h"
 #include "fcl_clamp_api.h"
 #include "kwln_camera_query_internal.h"
 #include "rw_game_device_internal.h"
@@ -81,7 +82,6 @@ extern void (*jtbl_008873EC[])(void *);
 extern u8 D_00793E80[];
 extern void (*D_00887300[])(s32 , s32 );
 extern void RpSkyRenderStateSet(s32 , s32 );
-extern f32 fclEaseInterpolate(s64 , f32 , f32 , f32 , f32 );
 /* Store the task work control byte when a task is supplied. */
 // FUN_002B5100
 void fclFadeRectSetControl(u8 *task, s8 value)

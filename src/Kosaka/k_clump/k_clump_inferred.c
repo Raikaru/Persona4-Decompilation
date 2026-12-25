@@ -1,3 +1,4 @@
+#include "sdk_ot_flush_api.h"
 #include "mdl_render_pass_api.h"
 #include "sdk_ot_callback_internal.h"
 #include "rw_game_device_internal.h"
