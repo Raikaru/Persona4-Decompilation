@@ -1,3 +1,4 @@
+#include "btl_action_queue_front_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "btl_boss_internal.h"
@@ -23,7 +24,6 @@ u32 btlBossLoadPakUpdate(void* work);
 extern s32 btlActionHasNoTargetClass(u32 action);
 extern s32 btlActionSkillReachesTargets(u8 *action);
 extern s32 btlCurrentUnitId();
-extern s32 btlActionGetQueueFront();
 extern void btlActionQueueMoveToBack(s32);
 extern void btlActionQueueSortKeepingKind(s32);
 extern void memset(void *, s32, s32);

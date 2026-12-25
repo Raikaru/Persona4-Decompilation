@@ -1,3 +1,4 @@
+#include "mdl_alpha_clear_api.h"
 #include "dat_calc_status_internal.h"
 #include "member_access.h"
 #include "scene_task_internal.h"
@@ -95,7 +96,7 @@ extern u16 mdlGetLookStateWord(void *model);
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
 extern void mdlClearBattleStateFlag(void *model);
-extern void mdlClearAlphaBlend(void *model);
+
 extern void mdlSetBlendWeight(void *model, float value);
 extern void mdlLookAtSetupSetRange(void *model, float pitchLimit, float yawLimit);
 extern f32 DAT_0076112c;

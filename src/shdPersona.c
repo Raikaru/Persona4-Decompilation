@@ -1,3 +1,4 @@
+#include "sdk_sprite_width_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_filer_request_api.h"
@@ -539,7 +540,7 @@ void shdPersonaDrawFramePair(s64 packedPosition, f32 depth, u8 opacity, u8 *stat
 
 
 u8 datPersonaGetArcana(u16 personaId);
-f32 sdkSpriteEntryWidth(s32, s32);
+
 /* Draws the Arcana badge: a sprite sized by Arcana count, the persona icon sprite and the level
  * digits. The block-scope shdPersonaDrawLevelDigits prototype (s64, f32, s32, u8, s32)
  * intentionally differs from the callee's own (s64, f32, s32, u32, u32) to reproduce retail
@@ -570,7 +571,7 @@ void shdPersonaDrawArcanaBadge(s64 packedPosition, f32 depth, u8 opacity, u8 *st
     }
     position[1] = 6.0f + high;
     width = (((count & 0xFFFF) - 1) & 0xFFFF) + 0x21;
-    position[0] = 80.0f + *(f32 *)&packedPosition - sdkSpriteEntryWidth(id0, width) / 2.0f;
+    position[0] = 80.0f + *(f32 *)&packedPosition - sdkSpriteEntryWidth((u8 *)(id0), (u32)(width)) / 2.0f;
     count = opacity & 0xFF;
     count = 0xFF - count;
     sdkSpriteDrawOnceTinted(0, id0, width, position[0], position[1], count, 0xFF, 0xFF, 0xFF, depth, 0);

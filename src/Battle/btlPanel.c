@@ -1,3 +1,4 @@
+#include "sdk_sprite_create_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -20,7 +21,6 @@ struct BtlPanel
 };
 
 s32 btlUnitFindInSideById(s32 genus, s32 characterId);
-s32 sdkSpriteCreateFromName(u32 name);
 extern u32 kwlnTaskGetWork(void* task);
 extern char iGpffffa578;
 extern s32 iGpffffa570;
@@ -74,16 +74,16 @@ s32 btlPanelIsEnabled(void* panelData)
                 if (index < 8) {
                     if (btlUnitFindInSideById(0, (index + 1) & 0xFFFF) != 0) {
                         if (datGetFlag(0x1438) == 0 || index != 0) {
-                            resources->resources[index] = sdkSpriteCreateFromName(D_00626720[index]);
+                            resources->resources[index] = (s32)sdkSpriteCreateFromName((const char *)(D_00626720[index]));
                         } else {
-                            resources->resources[index] = sdkSpriteCreateFromName(iGpffffa570);
+                            resources->resources[index] = (s32)sdkSpriteCreateFromName((const char *)(iGpffffa570));
                         }
                     } else {
                         resources->resources[index] = 0;
                         panel->index++;
                     }
                 } else if (index < 0xC) {
-                    resources->resources[index] = sdkSpriteCreateFromName(D_00626720[index]);
+                    resources->resources[index] = (s32)sdkSpriteCreateFromName((const char *)(D_00626720[index]));
                 }
             } else if (hMaestroDecodeIsReady((s16 *)(resources->resources[panel->index])) != 0) {
                 if (++panel->index == 0xC) {

@@ -1,3 +1,4 @@
+#include "mdl_layer_present_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
@@ -11,7 +12,7 @@
 void *memcpy(void *dst, const void *src, s32 size);
 void *memset(void *dst, s32 value, s32 size);
 u8 *mdlEffectCreateUniqueModel(u8 *model, s32 size);
-s32 mdlLayerIsPresent(s32 model, s32 layer);
+
 u32 mdlCountIntUserData(s32 model);
 
 void mdlEffectDestroyModel(u8 *object);
@@ -104,7 +105,7 @@ void *EffHelperCreate(void *source)
     if (work->res == 0) {
         kAssertFail(D_007144F8, 0x40);
     }
-    if (mdlLayerIsPresent(work->res, 0) != 0) {
+    if (mdlLayerIsPresent((void *)(work->res), 0) != 0) {
         if (work->data.mode != 0) {
             mdlDispatchAnimIfPresent((u8*)work->res, 0, 0, 0, 0);
         } else {
@@ -185,7 +186,7 @@ void EffHelperRebindModel(EffHlpWork *work, EffHlpWork *src)
         kAssertFail(D_007144F8, 0xA9);
     }
     EffModelInit(work->res);
-    if (mdlLayerIsPresent(work->res, 0) != 0) {
+    if (mdlLayerIsPresent((void *)(work->res), 0) != 0) {
         if (work->data.mode != 0) {
             mdlDispatchAnimIfPresent((u8*)work->res, 0, 0, 0, 0);
         } else {

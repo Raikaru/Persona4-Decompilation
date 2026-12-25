@@ -1,3 +1,4 @@
+#include "calendar_task_record_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
@@ -31,7 +32,6 @@ extern void evtResetEventScene(s32 frame, u8 *event);
 extern void evtUpdateSceneLights(s32 *);
 extern void evtMessageWindowUpdate(s32 *);
 void evtUpdateNodeWaitFlags(u8 *eventWork);
-extern s32 taskRecordIsDone(s32);
 extern s32 fadeStatus(void);
 extern s32 evtScriptLoadIsReady(s32);
 extern void evtRefreshNodeResources(u8 *);
@@ -74,13 +74,13 @@ void evtUpdateNodeWaitFlags(u8 *eventWork)
         if ((work->waitFlags & 0x20) && (evtMessageWindowIsDone(work->messageWindow) == 1)) {
             work->waitFlags &= ~0x20;
         }
-        if ((work->waitFlags & 0x200) && ((firstWaitTask = work->waitTask[0], firstWaitTask != 0) || (taskRecordIsDone(firstWaitTask) != 0))) {
+        if ((work->waitFlags & 0x200) && ((firstWaitTask = work->waitTask[0], firstWaitTask != 0) || (taskRecordIsDone((void *)firstWaitTask) != 0))) {
             work->waitFlags &= ~0x200;
         }
-        if ((work->waitFlags & 0x400) && ((secondWaitTask = work->waitTask[1], secondWaitTask != 0) || (taskRecordIsDone(secondWaitTask) != 0))) {
+        if ((work->waitFlags & 0x400) && ((secondWaitTask = work->waitTask[1], secondWaitTask != 0) || (taskRecordIsDone((void *)secondWaitTask) != 0))) {
             work->waitFlags &= ~0x400;
         }
-        if ((work->waitFlags & 0x800) && ((thirdWaitTask = work->waitTask[2], thirdWaitTask != 0) || (taskRecordIsDone(thirdWaitTask) != 0))) {
+        if ((work->waitFlags & 0x800) && ((thirdWaitTask = work->waitTask[2], thirdWaitTask != 0) || (taskRecordIsDone((void *)thirdWaitTask) != 0))) {
             work->waitFlags &= ~0x800;
         }
         if ((work->waitFlags & 0x2000) && (fadeStatus() != 1)) {

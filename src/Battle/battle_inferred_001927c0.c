@@ -1,3 +1,4 @@
+#include "scr_context_proc_internal.h"
 #include "eff_screen_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "g_data_internal.h"
@@ -84,7 +85,6 @@ extern s32 iGpffffb3b0;
 extern s32 iGpffffb284;
 extern s32 iGpffffb280;
 extern s32 scrGetCmdTimer(void);
-extern u8 *scrGetContext(void);
 extern u32 datCalcIsDeadById(s16 unitId);
 extern void datSetUnitHp(s16 unitId, s16 hp);
 extern void datCalcClearBadStatusById(s16 unitId, s32 mask);

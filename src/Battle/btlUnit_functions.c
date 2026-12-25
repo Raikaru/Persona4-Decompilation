@@ -1,3 +1,4 @@
+#include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_unit_motion_request_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_effect_internal.h"

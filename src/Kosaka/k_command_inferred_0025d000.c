@@ -3,6 +3,7 @@
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_saved_party_money_internal.h"
 #include "scr_internal.h"
 #include "effect_instance_internal.h"
 
@@ -13,7 +14,6 @@ extern char D_00635C20[];
 extern char D_00635C40[];
 extern char D_00635C60[];
 extern u32 datGetMoney(void);
-extern void datSetMoney(s32 amount);
 extern s32 iGpffffb480;
 
 
@@ -41,7 +41,7 @@ block_1:
     if (newMoney < 0) {
         newMoney = 0;
     }
-    datSetMoney(newMoney);
+    datSetMoney((u32)newMoney);
     scrSetReturnInt(datGetMoney());
     return 1;
 }

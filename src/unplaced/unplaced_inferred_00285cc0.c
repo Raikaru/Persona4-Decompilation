@@ -58,8 +58,8 @@ extern void evtLoadEventTables(u8 *);
 extern void evtEnvSlotSave(u8 *, s32 );
 extern void evtCamPosSave(u8 *);
 extern void sprintf(void *, ...);
-extern s32 sdkSndStreamTaskReap(s32 );
-extern s32 sdkSndCreateStreamTask(s32 , s32 , s32 , void *);
+extern s32 sdkSndStreamTaskReap(void *task);
+extern s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *path);
 extern char D_0063C340[];
 extern char D_0063C380[];
 extern char D_0063C350[];
@@ -233,13 +233,13 @@ func_00285dd0_loop_check:
                               ((EvtEventWork *)data)->eventId[0],
                               ((EvtEventWork *)data)->eventId[1]);
             }
-            ((EvtEventWork *)data)->streamTask = sdkSndCreateStreamTask(taskAddress, 2, 0, path);
+            ((EvtEventWork *)data)->streamTask = sdkSndCreateStreamTask((void *)taskAddress, 2, 0, path);
         } else {
             MEMBER(s32, data, EvtEventWork, loadState) = 14;
             break;
         }
     case 13:
-        if (sdkSndStreamTaskReap(((EvtEventWork *)data)->streamTask) != 0) {
+        if (sdkSndStreamTaskReap((void *)((EvtEventWork *)data)->streamTask) != 0) {
             MEMBER(s32, data, EvtEventWork, loadState) = 14;
         }
         break;

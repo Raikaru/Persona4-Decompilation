@@ -1,3 +1,6 @@
+#include "dat_calc_guarding_internal.h"
+#include "btl_unit_rotate_toward_packet_internal.h"
+#include "btl_action_active_front_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_unit_motion_request_internal.h"
 #include "btl_unit_anim_packet_internal.h"
@@ -124,7 +127,6 @@ extern u8 D_0062AD40[];
 extern u8 D_0062B490[];
 extern u8 D_0062BBE0[];
 extern u8 D_0062C330[];
-extern s32 btlActionGetActiveOrQueueFront(void);
 extern f32 fGpffff834c;
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
@@ -160,10 +162,8 @@ extern u8 D_006355A0[];
 
 extern BtlPacket *btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame);
 extern BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
-extern BtlPacket *btlUnitCreateRotateTowardUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u32 flags);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
-extern s32 datCalcIsGuarding(u16 *unitFlags);
 extern s32 btlUnitSlotValueOrOne(s32 unitId);
 extern u8 D_006354C0[], D_006354D0[], D_00635500[];
 extern BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
@@ -177,7 +177,6 @@ extern void btlCameraSelectEncounterPreset(u8 *camera);
 extern void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration);
 extern u8 *btlFormationGetRecord(s32 index);
 extern s32 btlUnitSkillBlocked(u8 *action, u8 *subordinate);
-extern s32 datCalcIsGuarding(u16 *unitFlags);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 /* Allow camera cuts unless the action genus and current battle state prohibit them. */
 static inline s32 btlVoiceAllowsCameraCut(u8 *action)

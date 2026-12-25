@@ -1,3 +1,4 @@
+#include "rw_v2d_length_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "eff_screen_color_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -1882,7 +1883,7 @@ void btlShuffleDrawWave(u8 **drawWork)
     extern f32 D_007613EC;
     extern f32 sinf(f32);
     extern f32 func_003e41e0(Vec2f *out, const Vec2f *in);
-    extern f32 RwV2dLength(const Vec2f *value);
+
     s32 outer;
     s32 j;
     s32 m;
@@ -2000,7 +2001,7 @@ void btlShuffleDrawWave(u8 **drawWork)
                 work.phase.pair[1].y = pair[1].u.els.scrVertex.y;
                 work.delta.x = work.phase.pair[0].x - work.phase.pair[1].x;
                 work.delta.y = work.phase.pair[0].y - work.phase.pair[1].y;
-                if (RwV2dLength(&work.delta) > 1.0f) {
+                if (RwV2dLength((const struct RwV2d *)(&work.delta)) > 1.0f) {
                     found = 1;
                     break;
                 }

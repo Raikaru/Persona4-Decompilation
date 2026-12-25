@@ -1,3 +1,6 @@
+#include "prim_world_quad_api.h"
+#include "prim_world_axis_api.h"
+#include "prim_world_line_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "kwln_camera_query_internal.h"
 /* Whole-file translation unit: src/Graphics/primitive.c */
@@ -7,14 +10,14 @@
 #include "type.h"
 #include "rw_game_device_internal.h"
 
-typedef struct
+typedef struct RwV3d
 {
     f32 x;
     f32 y;
     f32 z;
 } RwV3d;
 
-typedef struct
+typedef struct RwRGBA
 {
     u8 r;
     u8 g;
@@ -30,7 +33,7 @@ typedef struct
     f32 a;
 } RwRGBAReal;
 
-typedef struct
+typedef struct RwMatrix
 {
     RwV3d right;   // 0x00
     u32 flags;     // 0x0c
@@ -195,7 +198,7 @@ static const RwRGBA sAxisColors[3] =
     {0, 0, 255, 255}, // Y (blue)
     {0, 255, 0, 255}  // Z (green)
 };
-extern void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA* color, u32 saveAndRestoreRenderState);
+
 
 
 extern RwMatrix* RwMatrixScale(RwMatrix* matrix, const RwV3d* scale, int combineOp);

@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "model_advance_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -37,7 +38,6 @@ static u8 *D_0072449C;
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 
 
 extern void RwMatrixScale(void *input, f32 *value, s32 options);
@@ -356,7 +356,7 @@ void btlEplStepUnitFadeInOut(u8 *effect)
         vec[0] = ((BtlEplEffect *)effect)->position[0];
         vec[1] = ((BtlEplEffect *)effect)->position[1];
         vec[2] = ((BtlEplEffect *)effect)->position[2];
-        mdlTranslateMatrix((RwMatrix *)*model, (const RwV3d *)vec, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(*model), (const struct RwV3d *)(vec), 2);
         mdlSetLayerWeight(*model, 0, param->rotate);
         mdlAdvanceModelFromFlags((u8 *)*model);
         if (mdlComputeIndexedAttachMatrix(*model, 0, &pos) != 0) {
@@ -1144,7 +1144,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         vec[0] = ((BtlEplEffect *)effect)->position[0];
         vec[1] = ((BtlEplEffect *)effect)->position[1];
         vec[2] = ((BtlEplEffect *)effect)->position[2];
-        mdlTranslateMatrix((RwMatrix *)target->model, (const RwV3d *)vec, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(target->model), (const struct RwV3d *)(vec), 2);
         mdlSetLayerWeight(target->model, 0, param->rotate);
         mdlAdvanceModelFromFlags((u8 *)target->model);
         if (mdlCopyIndexedMatrix(target->model, 0, &matrix) != 0) {
@@ -1406,7 +1406,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
             scaleVector[0] = ((BtlEplEffect *)effect)->position[0];
             scaleVector[1] = ((BtlEplEffect *)effect)->position[1];
             scaleVector[2] = ((BtlEplEffect *)effect)->position[2];
-            mdlTranslateMatrix((RwMatrix *)*target, (const RwV3d *)scaleVector, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(*target), (const struct RwV3d *)(scaleVector), 2);
             mdlSetLayerWeight(*target, 0, param->unk08);
             mdlAdvanceModelFromFlags((u8 *)*target);
             if (mdlCopyIndexedMatrix(*target, 0, basisMatrix) != 0) {

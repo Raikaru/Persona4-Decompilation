@@ -1,3 +1,7 @@
+#include "fr_font_glyph_style_api.h"
+#include "fr_font_enable_api.h"
+#include "fr_font_run_api.h"
+#include "fr_font_flags_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -1712,7 +1716,6 @@ body:
 }
 
 
-extern int frFontCountRuns(int node);
 
 
 /* Detaches the run of nodes on the same y coordinate at index arg1 from *arg0 and returns the run's last node;

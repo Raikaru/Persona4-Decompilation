@@ -1,3 +1,4 @@
+#include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_packet_enqueue_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
@@ -50,9 +51,6 @@ void btlActionChangeFormationInit(BtlAction* action)
     extern BtlPacket* btlUnitCreateMovePacket(void* unit, const RwV3d* targetPos,
                                                f32 speed, u32 flags);
     extern BtlPacket* btlUnitCreateResourceFreePacket(void* packetWork);
-    extern BtlPacket* btlUnitCreateRotateTowardUnitPacket(void* unit,
-                                                           void* targetUnit,
-                                                           u32 flags);
     extern BtlPacket* btlCameraCreateSetStatePacket(BtlAction* action, u16 state);
 
     BtlPacket* rootPacket;
@@ -118,7 +116,7 @@ void btlActionChangeFormationInit(BtlAction* action)
             BtlPacket* packet;
 
             packet = btlUnitCreateRotateTowardUnitPacket(
-                unit, action->unit, 34);
+                (struct BtlUnit *)(unit), (struct BtlUnit *)(action->unit), 34);
             packet->dependencyKind = 4;
             packet->dependencyUID = rootPacket->uid;
             packet->actionUID = action->uid;

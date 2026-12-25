@@ -1,3 +1,5 @@
+#include "btl_action_queue_front_internal.h"
+#include "btl_action_active_front_internal.h"
 #include "dat_calc_clear_buffs_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "dat_calc_clear_status_internal.h"
@@ -109,7 +111,6 @@ typedef struct BtlEncounterEntry {
 /* Return a surviving, non-active unit to its anchor unless another return sequence owns the camera. */
 void btlActionEndHomeInit(u8 *action)
 {
-    extern s32 btlActionGetActiveOrQueueFront(void);
         extern f32 btlTargetVectorDistance(const RwV3d *first, const RwV3d *second);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
     extern u8 *iGpffffb3b8;

@@ -29,7 +29,7 @@ extern s32 datEntryHasFlag(s16 itemId, s16 flagIndex);
 extern s32 datIdBand(s16 itemId);
 extern s16 datGetEquippedItemByUnit(s16 unitId, s16 slotIndex);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern u8 *datPersonaDisplayName(s16 unitId);
+extern u32 datPersonaDisplayName(s16 unitId);
 extern u8 D_005E4F70[];
 
 

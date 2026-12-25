@@ -1,3 +1,4 @@
+#include "fr_font_enable_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -11,7 +12,7 @@
 extern s32 D_0063BF80[];
 extern u16 D_008C024E[];
 
-extern void poolFree(s32 address);
+extern void poolFree(u32 address);
 
 
 extern s32 D_008815B0[];
@@ -51,7 +52,7 @@ void itfMesWindowFreeSlots(s32 window) {
         p = (s32 *)(window + i * 4);
         v = *p;
         if (v != 0) {
-            poolFree(v);
+            poolFree((u32)v);
             *p = 0;
         }
     }
@@ -140,7 +141,6 @@ void itfMesWindowAdvanceRow(u8 *window)
     ItfMesRow *elapsedBitsFields;
     ItfMesRow *indexFields;
 
-    extern void frFontEnableList(u8 *node);
     extern s32 frFontMeasureList(u8 *list);
     extern void frFontLoadSystemSlot(u8 *fontData);
     extern void datSetIndexedWord(s32 index, s32 value);
@@ -220,11 +220,11 @@ do_action:
                 (((ItfMesWindow *)window)->flags.value & 0x1000000) == 0) {
                 iter = ((ItfMesRow *)state)->list.bytes;
                 while (iter != NULL) {
-                    frFontEnableList(iter);
+                    frFontEnableList((struct FrFontNode *)(iter));
                     iter = *(u8 **)&((FrFontTextRun *)iter)->previous;
                 }
                 if (((ItfMesWindow *)window)->label.list.bytes != NULL)
-                    frFontEnableList(((ItfMesWindow *)window)->label.list.bytes);
+                    frFontEnableList((struct FrFontNode *)(((ItfMesWindow *)window)->label.list.bytes));
             }
             ((ItfMesWindow *)window)->flags.value = ((ItfMesWindow *)window)->flags.value & 0xFEFFFFFF;
         }

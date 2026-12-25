@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "model_advance_internal.h"
 #include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
@@ -147,7 +148,6 @@ void btlUnitUpdateAll(void)
     extern void btlUnitUpdateModelLight(u8 *unit);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
-    extern void *mdlTranslateMatrix(void *matrix, void *translation, s32 combineOp);
     extern s32 btlTargetRefreshRadiusNode(u8 *unit);
     extern u32 btlUnitIsModelVisible(u8 *unit);
     extern s32 btlEffectFlagToSlotIndex(s32 flag);
@@ -272,7 +272,7 @@ void btlUnitUpdateAll(void)
                     translation[0] = ((BtlUnit *)entry)->pos.x + ((BtlUnit *)entry)->posOffset.x;
                     translation[1] = ((BtlUnit *)entry)->pos.y + ((BtlUnit *)entry)->posOffset.y;
                     translation[2] = ((BtlUnit *)entry)->pos.z + ((BtlUnit *)entry)->posOffset.z;
-                    mdlTranslateMatrix(typedEntry->layerHandle, translation, 2);
+                    mdlTranslateMatrix((struct RwMatrix *)(typedEntry->layerHandle), (const struct RwV3d *)(translation), 2);
                     color = ((BtlUnit *)entry)->cols[0];
                     btlUnitMultiplyColor(&color, entry + 0x34);
                     btlUnitMultiplyColor(&color, entry + 0x3C);

@@ -1,3 +1,6 @@
+#include "dat_calc_guarding_internal.h"
+#include "btl_unit_attached_sphere_internal.h"
+#include "rw_v2d_length_api.h"
 #include "btl_target_projection_internal.h"
 #include "btl_effect_genus_mask_internal.h"
 #include "btl_target_yaw_internal.h"
@@ -151,8 +154,6 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
     extern f32 fGpffff8138;
     extern f32 fGpffff813c;
     extern f32 fGpffff8030;
-    extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
-    extern s32 datCalcIsGuarding(s32 unitFlags);
     extern f32 tanf(f32 camera);
     extern f32 func_003e41e0(f32 *camera, f32 *unused);
     f32 halfHeight;
@@ -220,7 +221,7 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
         distance = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)(unit))->scale;
         halfHeight = 0.5f * (((BtlUnit *)unit)->unk_8c * ((BtlUnit *)(unit))->scale);
         if (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) != 0) {
-            btlUnitGetAttachedSphereCenter(unit, frame.pos138);
+            btlUnitGetAttachedSphereCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = 1.5f;
             heightFactor = 3.5f;
             angleOrOffset = 25.0f;
@@ -231,7 +232,7 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
             heightFactor = fGpffff8134;
             angleOrOffset = 25.0f;
             frame.pos138[1] = frame.pos138[1] - fGpffff8118 * halfHeight;
-        } else if (datCalcIsGuarding(MEMBER(s32, unit, BtlUnit, datUnit)) != 0) {
+        } else if (datCalcIsGuarding((u16 *)(MEMBER(s32, unit, BtlUnit, datUnit))) != 0) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = fGpffff8138;
             heightFactor = 0.75f;
@@ -717,7 +718,7 @@ void btlCameraBuildPosePair(u8 *camera, BtlCameraFrame *first, BtlCameraFrame *s
     extern void func_003dcc70(const void *first, const void *second, void *out);
     extern RtQuat *func_003dc740(RtQuat *quat, const RwV3d *axis, f32 angle, s32 combine);
     extern f32 tanf(f32 angle);
-    extern f32 RwV2dLength(f32 *in);
+
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 fabsf(f32 x);
     extern f32 fGpffff8118, fGpffff815c, fGpffff804c, fGpffff8160;
@@ -835,7 +836,7 @@ void btlCameraBuildPosePair(u8 *camera, BtlCameraFrame *first, BtlCameraFrame *s
         xz[0] = focus.x - basePosition.x;
         baseZ = basePosition.z;
         xz[1] = focus.z - baseZ;
-        horizontalLength = RwV2dLength(xz);
+        horizontalLength = RwV2dLength((const struct RwV2d *)(xz));
         alternateEye.y = focus.y + (halfHeight * horizontalLength) / distance;
         alternateEye.x = 0.0f + basePosition.x + direction.z * height;
         alternateEye.z = 0.0f + baseZ - direction.x * height;

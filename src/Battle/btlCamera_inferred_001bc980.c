@@ -1,3 +1,4 @@
+#include "btl_action_queue_second_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
 #include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
@@ -93,7 +94,6 @@ void mdlEffectSetSequenceRequest(s32 sequence, s16 sequenceId, s32 firstValue, s
 #pragma push
 #pragma pop
 
-extern s32 btlActionGetQueueSecond(void);
 extern void mdlBlendTranslationRotation(f32 *result, f32 *from, f32 *to, f32 blend);
 /* Reads an action target for camera visibility geometry from the twelve-entry action target list. */
 static inline u8 *btlCameraGetVisibilityTarget(u8 *action, u16 index)

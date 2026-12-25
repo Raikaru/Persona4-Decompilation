@@ -1,3 +1,4 @@
+#include "fr_font_flags_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "runtime_debug_site_internal.h"
@@ -26,8 +27,6 @@ extern s32 iGpffffa9ec;
 extern u32 edResGetStream(void);
 extern s32 strlen(const char *text);
 extern void strncpy(void *dst, const void *src, s32 size);
-extern void frFontSetFlagBits(s32 bits);
-extern void frFontClearFlagBits(s32 bits);
 
 
 typedef struct EdColor {

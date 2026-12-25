@@ -21,7 +21,6 @@ extern s32 D_008815B0[];
 
 extern void MT_Scene_SetResMotionSlot(u32 resourceId, s16 firstAnimation, s16 firstFrame, s16 nextAnimation, s16 nextFrame);
 extern s32 cmmCommunityFindActiveSlotInGroup(s32 group);
-extern u8 *cmmSlotNameRecord(s32 slotId);
 extern s32 cmmCommunityGetCurrentId(void);
 
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
@@ -419,7 +418,7 @@ s32 itfMesSetSlotNameText(s32 unusedCommand, u8 *context) {
         return 0;
     }
     frFontUpdateTextWork(context);
-    frFontExCopyString((char *)cmmSlotNameRecord(communityId & 0xFFFF), (char *)nameBuffer, 0x20);
+    frFontExCopyString((char *)cmmSlotNameRecord((u32)(communityId & 0xFFFF)), (char *)nameBuffer, 0x20);
     frFontLayoutText(nameBuffer, context);
     return 0;
 }

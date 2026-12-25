@@ -1,3 +1,8 @@
+#include "mdl_clone_object_api.h"
+#include "mdl_layer_present_api.h"
+#include "mdl_alpha_clear_api.h"
+#include "mdl_identity_matrix_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "mdl_model_matrix_update_api.h"
 #include "mdl_layer_time_api.h"
 #include "k_clump_material_query_internal.h"
@@ -625,7 +630,7 @@ extern void mdlSetAttachedSlotValue(u8* model, u16 slotIndex, s32 frameId);
 extern s32 iGpffffbb28;
 extern f32 iGpffff80cc;
 extern void* mdlAllocModelObject(u32 type, u16 id);
-extern s32 mdlLayerIsPresent(void* model, s32 layer);
+
 extern u32* func_003971d0(u8*, s32, s32, s32);
 extern void* sdkClumpCreateBuckets(void* sourceClump);
 extern void mdlEffectListRefreshHandles();

@@ -1,8 +1,10 @@
+#include "calendar_task_record_api.h"
 
 #include "model_motion_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_calendar_pending_internal.h"
 #include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "sdktask.h"
@@ -14,8 +16,6 @@ extern s32 D_007242B0;
 extern void (*jtbl_008873EC[])(void *);
 
 extern s32 iGpffffb1c8;
-extern s32 datGetPendingDateIndex(void);
-extern s32 datGetPendingTimeSlot(void);
 extern s32 datGetPendingFlag(void);
 extern void datSetPendingDateIndex(s16 date);
 extern void datSetPendingTimeSlot();

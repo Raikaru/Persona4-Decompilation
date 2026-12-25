@@ -1,3 +1,5 @@
+#include "calendar_task_record_api.h"
+#include "mdl_layer_present_api.h"
 #include "kwln_color_internal.h"
 #include "evt_node_alloc_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -81,7 +83,7 @@ extern s32 D_008821F0[]; /* pending layout record */
 extern s32 D_008821F4[]; /* pending selection result slot */
 extern u8 D_0063C580[];
 extern u8 D_0063C540[];
-s32 mdlLayerIsPresent(s32 model, s32 layer);
+
 f32 mdlGetLayerTime(void *model, s32 layer);
 u32 MT_Scene_SetResMotionRecord(u32 *resource, u32 layer, u32 animation, u32 frame, u32 flags, u32 blend, f32 speed);
 
@@ -130,9 +132,6 @@ s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 s32 fadeState(void);
 void H_Fade_SetCustomColor(u8 r, u8 g, u8 b);
 s32 cutinDrawTaskCreate(s32 unused, s32 packedIds);
-s32 taskRecordIsDone(void *task);
-void taskRecordRequestSecondary(void *task);
-void taskRecordRequestPrimary(void *task);
 void taskRecordSetPosition(u8 *task, s64 packedPosition);
 
 
@@ -987,7 +986,7 @@ u8 *event;
 {
 
     u8 *evtFindBestChoice(u32, u8 *, s32, s32);
-    s32 mdlLayerIsPresent(void *, s32);
+
     f32 mdlGetLayerTime(void *, s32);
     s32 motionGroup;
     s32 motionIndex;

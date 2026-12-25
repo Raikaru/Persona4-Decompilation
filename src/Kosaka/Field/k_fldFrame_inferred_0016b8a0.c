@@ -1,3 +1,4 @@
+#include "mdl_alpha_clear_api.h"
 #include "k_clump_look_at_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
@@ -493,7 +494,7 @@ extern f32 FldEvent_GetMoveStep(void);
 
 
 extern void mdlSetAlphaBlend(void *);
-extern void mdlClearAlphaBlend(void *);
+
 
 
 extern f32 D_00756500[];

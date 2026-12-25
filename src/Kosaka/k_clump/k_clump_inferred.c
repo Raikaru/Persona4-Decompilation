@@ -1,3 +1,4 @@
+#include "sdk_ot_callback_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "mdl_file_internal.h"
@@ -291,8 +292,8 @@ void sdkOtFlushBuckets(u8 *firstBucket)
     s8 *clearCursor;
     s32 count;
     u16 type;
-    void (*startCallback)(u8 *, s32, void *);
-    void (*endCallback)(u8 *, s32, void *);
+    SdkOtDrawCallback startCallback;
+    SdkOtDrawCallback endCallback;
     extern void RwCameraClear(s32, s8 *, s32);
     extern s32 func_003c9d00(u8 *);
     extern void *K_Clump_RenderAtomicIfVisibleCb(void *, void *);
@@ -316,7 +317,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
 
     bucket = firstBucket;
     while (bucket != NULL) {
-        startCallback = (void (*)(u8 *, s32, void *))(u32)((OtPrimitiveNode *)bucket)->callback;
+        startCallback = (SdkOtDrawCallback)(u32)((OtPrimitiveNode *)bucket)->callback;
         if ((startCallback != NULL) && (((((OtPrimitiveNode *)bucket)->reserved1A & 1) == 0) || (*(u32 *)bucket != 0))) {
             startCallback(bucket + 0x1C, MEMBER(s32, bucket, OtPrimitiveNode, callbackData), (void *)startCallback);
         }
@@ -425,7 +426,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
             break;
         }
 
-        endCallback = (void (*)(u8 *, s32, void *))(u32)((OtPrimitiveNode *)bucket)->endCallback;
+        endCallback = (SdkOtDrawCallback)(u32)((OtPrimitiveNode *)bucket)->endCallback;
         if ((endCallback != NULL) && (((((OtPrimitiveNode *)bucket)->reserved1A & 1) == 0) || (*(u32 *)bucket != 0))) {
             endCallback(bucket + 0x1C, MEMBER(s32, bucket, OtPrimitiveNode, endCallbackData), (void *)endCallback);
         }

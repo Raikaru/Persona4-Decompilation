@@ -1,3 +1,4 @@
+#include "fr_font_run_api.h"
 #include "member_access.h"
 #include "g_data_internal.h"
 #include "btl_shuffle_draw_internal.h"
@@ -16,7 +17,6 @@
 #pragma opt_common_subs on
 extern s32 iGpffffb4bc; /* deferred layout pending */
 extern s32 iGpffffa730; /* decoded audio/deferred-layout duration */
-extern s32 frFontCountRuns(u8 *node);
 
 extern u8 D_0063B5A0[];
 extern u8 D_0063B5C0[];
@@ -459,7 +459,7 @@ s32 frFontBeginDeferredLayout(s32 command, u8 *context)
     if (iGpffffa730 != 0) {
         goto direct_store;
     }
-    runCount = frFontCountRuns(MEMBER(u8 *, context, FrFontContext, list));
+    runCount = frFontCountRuns((s32)(MEMBER(u8 *, context, FrFontContext, list)));
     scaledRunCount = runCount << 4;
     runCount = scaledRunCount - runCount;
     scaledRunCount = runCount << 2;

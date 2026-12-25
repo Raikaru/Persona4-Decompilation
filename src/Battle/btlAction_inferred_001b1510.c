@@ -1,3 +1,7 @@
+#include "btl_action_queue_second_internal.h"
+#include "btl_action_active_front_internal.h"
+#include "btl_unit_rotate_toward_packet_internal.h"
+#include "btl_action_queue_front_internal.h"
 #include "btl_unit_motion_request_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
@@ -806,13 +810,11 @@ s32 btlMainUnitCreateUpdate(void)
     extern void btlSoundPlayRetailSelectTrack(void);
     extern void btlShuffleStart(s32 task);
     extern s32 iGpffffb414;
-    extern s32 btlActionGetQueueFront(void);
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern void btlTargetAddRadiusNode(u8 *, u8 *);
     extern BtlPacket *btlUnitCreateModelFramePacket(BtlUnit *unit, s16 value);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
-    extern BtlPacket *btlUnitCreateRotateTowardUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u32 flags);
     extern void btlFadeStartImmediate(void);
         extern void datCalcApplyBuffMask(u8 *, s32, s64);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);

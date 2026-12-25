@@ -4,6 +4,8 @@
 #include "sdk_task_registration.h"
 /* Original translation unit cmmCommunity.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "cmm_table_head_internal.h"
+#include "cmm_kind_record_internal.h"
 #include "cmm_record_query_internal.h"
 #include "sdk_snd_internal.h"
 #include "cmm_internal.h"
@@ -46,11 +48,10 @@ extern f32 D_005E42F0[];
 extern s32 D_005E42F8[];
 extern f32 D_005E42FC[];
 extern f32 D_005E4300[];
-extern s32 cmmRosterHasArcana(s32 value);
+extern s32 cmmRosterHasArcana(s16 value);
 extern u8 *cmmEntryValueRecord(s32 entryId);
-extern s32 datRankForPoints(s16 category, s16 points);
+extern s16 datRankForPoints(s16 category, s16 points);
 extern s16 D_007973F4[];
-extern void *cmmKindRecord(s32 kindId);
 extern void cmmCommunityReleaseRecord(s32 communityId);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u32 D_0079B1CC[];

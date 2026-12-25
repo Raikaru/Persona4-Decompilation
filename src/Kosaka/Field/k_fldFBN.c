@@ -1,3 +1,5 @@
+#include "mdl_clone_object_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
 #include "k_draw_yaw_internal.h"
@@ -153,10 +155,9 @@ typedef struct HCdvd HCdvd;
 extern void kAssertFailMsg(const char *file, s32 line, const char *message, ...);
 extern void *mdlCreateModelObjectFromData(u32 , u16 , void *, u32 );
 extern s32 mdlPrepareModel(u8 *);
-extern u32 *mdlCloneModelObject(u8 *);
+
 extern void mdlAdvanceModelFromFlags(u8 *);
 
-extern void *mdlTranslateMatrix(void *matrix, const void *translation, s32 combineOp);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb2a8;
@@ -450,14 +451,14 @@ s32 FldFbnApplyTable(u8 *file, u8 *cachedData)
             RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(iGpffffb2a4[i]));
         } else if (kind == 1) {
             ((FbnNpcResource *)(res))->secondaryEntry = FBN_ENTRY(i)->field_4;
-            mdlTranslateMatrix(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes), rec + 0x50, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes)), (const struct RwV3d *)(rec + 0x50), 2);
             mdlAdvanceModelFromFlags(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes));
             MEMBER(u32, res, FbnNpcResource, base.base.flags) &= ~0x10000000;
             ((FbnNpcResource *)(res))->initialMatrix = ((FldPart *)(rec))->matrix;
             ((FbnNpcResource *)(res))->controller = FldNpcControlTaskCreate(MEMBER(s32, res, FbnNpcResource, frameTaskValue), (s32)res);
         } else if (kind == 2) {
             ((FbnNpcResource *)(res))->sceneEntry = FBN_ENTRY(i)->field_4;
-            mdlTranslateMatrix(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes), rec + 0x50, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes)), (const struct RwV3d *)(rec + 0x50), 2);
             mdlAdvanceModelFromFlags(MEMBER(u8 *, res, FbnNpcResource, shadowModelBytes));
             MEMBER(u32, res, FbnNpcResource, base.base.flags) &= ~0x10000000;
             ((FbnNpcResource *)(res))->initialMatrix = ((FldPart *)(rec))->matrix;

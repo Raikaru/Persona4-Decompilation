@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "cmm_table_head_internal.h"
 #include "cmm_record_query_internal.h"
 #include "g_data_date_internal.h"
 #include "datScript_internal.h"
@@ -26,7 +27,6 @@ extern s32 cmmCommunityAddScaledPoints(s32 communityId, s32 points);
 extern u16 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
 extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day);
-extern s32 cmmCommunitySetTableHead(s32 value);
 
 extern f32 D_00761260;
 extern f32 fGpffff811c;
@@ -245,7 +245,7 @@ s32 cmmGetNthEligibleId(void)
 // FUN_0024A060
 s32 cmmSetTableHead(void)
 {
-    s32 communityId;
+    u16 communityId;
 
     communityId = scrGetParamInt(0) & 0xFFFF;
     if (communityId == 0) {

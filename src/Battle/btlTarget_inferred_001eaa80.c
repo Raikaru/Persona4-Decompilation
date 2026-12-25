@@ -1,3 +1,4 @@
+#include "btl_action_active_front_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_packet_enqueue_internal.h"
 #include "btl_formation_release_internal.h"
@@ -22,7 +23,6 @@ extern s64 scrGetParamInt();
 extern s32 scrGetParamIntS32(s32 index);
 
 
-extern u8 *btlActionGetActiveOrQueueFront(void);
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
@@ -132,7 +132,7 @@ s32 btlEffectScriptSetDamageSourceOff(void) {
  * character ID. A side value other than 0 or 1 skips the side check. */
 // FUN_001EABC0
 s32 btlEffectScriptCheckSideAndId(void) {
-    u8 *p = btlActionGetActiveOrQueueFront();
+    u8 *p = (u8 *)(btlActionGetActiveOrQueueFront());
     u32 a = scrGetParamIntS32(0) & 0xFFFF;
     u32 b = scrGetParamIntS32(1) & 0xFFFF;
     u32 flag = 1;

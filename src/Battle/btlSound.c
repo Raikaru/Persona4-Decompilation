@@ -1,3 +1,5 @@
+#include "calendar_task_record_api.h"
+#include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "mdl_effect_tree_destroy_api.h"
@@ -396,12 +398,10 @@ extern s32 btlSoundStopStep(void);
 extern s32 btlSoundReleaseStep(void);
 
 extern void mdlEffectUpdateChildren(s32 effect);
-extern void taskRecordRequestPrimary(s32 task);
 extern void memcpy(void *input, void *value, u32 option);
 extern s32 btlUnitStatusWindowShow(u8 *action, s16 slotIndex);
 extern s32 btlTaskSlotIsLinked(s32 slotIndex);
 extern s32 btlTaskSlotIsSet(void);
-extern s32 taskRecordIsDone(s32 task);
 extern s32 btlSoundPickStatusTalkVoiceA(u8 *action);
 extern s32 btlSoundPickStatusTalkVoiceB(u8 *action);
 extern void btlSoundAdvanceSlotQueue(void);
@@ -424,7 +424,7 @@ u32 btlCdvdLoadPoll(void *unusedWork)
 
     base = (u8 *)iGpffffb3ac;
     if (((BtlBattleState *)base)->cutinNameKind == 5) {
-        return taskRecordIsDone(((BtlBattleState *)base)->cutinNameTask);
+        return taskRecordIsDone((void *)((BtlBattleState *)base)->cutinNameTask);
     }
     if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((BtlBattleState *)base)->cutinNameHandle)) != 0) {
         base = (u8 *)iGpffffb3ac;
@@ -465,11 +465,9 @@ u8 *btlSoundLoadPacketNew(const void *request) {
 // FUN_001FA7A0
 s32 btlSoundLoadPoll(s32 *progress)
 {
-    extern void taskRecordRequestSecondary(s32 task);
     extern s32 mdlEffectIsFinished(s32 effect);
     extern s32 TnGetTableBase(void);
 
-    extern void mdlEffectCommitTreeFrame(s32 effect);
 
 
     extern u8 D_005DC8CC[];
@@ -485,7 +483,7 @@ s32 btlSoundLoadPoll(s32 *progress)
             return 1;
         }
         if (*progress == 0) {
-            taskRecordRequestSecondary(task);
+            taskRecordRequestSecondary((void *)task);
         }
         goto block_12;
     }
@@ -499,7 +497,7 @@ s32 btlSoundLoadPoll(s32 *progress)
         }
         savedTable = (void *)TnGetTableBase();
         TnSetTableBase(&D_005DC8CC);
-        mdlEffectCommitTreeFrame(((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect);
+        mdlEffectCommitTreeFrame((u8 *)(((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect));
         mdlEffectFlushTreeFrame((u8 *)((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect);
         TnSetTableBase(savedTable);
         *progress += 1;
@@ -546,7 +544,7 @@ s32 btlSoundStopStep(void) {
     }
     task = ((BtlBattleState *)D_0076449C)->cutinNameTask;
     if (task != 0) {
-        taskRecordRequestPrimary(task);
+        taskRecordRequestPrimary((void *)task);
         ((BtlBattleState *)D_0076449C)->cutinNameTask = 0;
     }
     return 1;
@@ -577,7 +575,7 @@ s32 btlSoundReleaseStep(void) {
     }
     task = ((BtlBattleState *)D_0076449C)->cutinNameTask;
     if (task != 0) {
-        taskRecordRequestPrimary(task);
+        taskRecordRequestPrimary((void *)task);
         ((BtlBattleState *)D_0076449C)->cutinNameTask = 0;
     }
     return 1;

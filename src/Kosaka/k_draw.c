@@ -1,3 +1,4 @@
+#include "prim_world_axis_api.h"
 #include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
 #include "k_draw_yaw_internal.h"
@@ -16,7 +17,7 @@
 extern u8 D_00887300_abs[];
 typedef s32 (*KDrawFunc)(RwRenderState state, void *value);
 extern s32 RpSkyRenderStateSet(s32 state, void *value);
-extern void primAxisLine3D(u8 *length, f32 mat, s32 saveAndRestoreRenderState);
+
 extern void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 setStates);
 extern u8 iGpffff9dd4;
 typedef struct { u8 c[4]; } Rgba8;
@@ -306,7 +307,7 @@ void KDraw_DrawAxes(u8 *queue, u8 *work)
     (*tbl)((RwRenderState)0xC, (void *)1);
     RpSkyRenderStateSet(2, (void *)0x44);
     RpSkyRenderStateSet(3, (void *)0x717FB);
-    primAxisLine3D( work, 60.0f,  1);
+    primAxisLine3D( (const struct RwMatrix *)(work), 60.0f,  1);
     primSphereLine3D(work + MEMBER_OFFSET(KDrawAxesWork, matrix.pos), 20.0f, work + MEMBER_OFFSET(KDrawAxesWork, color), 1);
 }
 /* Enqueue the axes callback only while the axes work is enabled. */

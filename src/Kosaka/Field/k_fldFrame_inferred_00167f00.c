@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "model_advance_internal.h"
 #include "mdl_scale_api.h"
 #include "mt_scene_internal.h"
@@ -132,7 +133,7 @@ typedef struct FldActorIdSlot { u16 actorId; u8 pad02[0x74E]; } FldActorIdSlot;
 extern FldActorIdSlot D_007F00D8[];
 extern FldActorIdSlot D_007E9328[];
 extern s32 FldFrameTask_Update(u8 *task);
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
+
 extern s32 iGpffff9f00;
 extern char D_005F11E8[];
 extern char D_005F1200[];
@@ -279,7 +280,7 @@ s32 FldFrameTask_Update(u8 *task)
                 FldFrame_RaycastFieldWorlds(&stack.position, &stack.moveStep,
                               MEMBER(f32, work, FldMoveData, height), ((FldMoveData *)(work))->resourceKey);
             }
-            mdlTranslateMatrix((RwMatrix *)MEMBER(s32, work, FldMoveData, model), &stack.moveStep, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(s32, work, FldMoveData, model)), (const struct RwV3d *)(&stack.moveStep), 2);
             if (((FldMoveData *)(work))->followerModel != 0) {
                 source = mdlGetMatrix(MEMBER(s32, work, FldMoveData, model));
                 target = mdlGetMatrix(MEMBER(s32, work, FldMoveData, followerModel));
@@ -682,9 +683,9 @@ void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle) {
         negativePosition.x = -1.0f * position.x;
         negativePosition.y = -1.0f * position.y;
         negativePosition.z = -1.0f * position.z;
-        mdlTranslateMatrix((RwMatrix *)MEMBER(s32, work, FldMoveData, model), &negativePosition, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(MEMBER(s32, work, FldMoveData, model)), (const struct RwV3d *)(&negativePosition), 2);
         mdlRotateMatrix((void *)(u32)MEMBER(s32, work, FldMoveData, model), axis, angle, 2);
-        mdlTranslateMatrix((RwMatrix *)MEMBER(s32, work, FldMoveData, model), &position, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(MEMBER(s32, work, FldMoveData, model)), (const struct RwV3d *)(&position), 2);
     }
 }
 

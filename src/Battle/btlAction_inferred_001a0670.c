@@ -1,3 +1,4 @@
+#include "dat_calc_guarding_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
@@ -59,7 +60,6 @@ s32 btlSideCountNotBad(s32 sideMask, s32 excludedStatus);
 s32 btlStatusWindowShowSlot2(u8 *unit);
 s32 datCalcGetSkillMask(u8 *unit);
 s64 datCalcFindStrongBuff(u8 *unit);
-s32 datCalcIsGuarding(u16 *unitFlags);
 s32 btlSoundRollStatusCure(u8 *action);
 s32 btlTaskSlotLinkedSlot2(void);
 

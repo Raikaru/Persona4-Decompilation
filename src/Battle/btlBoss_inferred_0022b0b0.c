@@ -1,3 +1,7 @@
+#include "btl_action_queue_front_internal.h"
+#include "btl_action_active_front_internal.h"
+#include "scr_context_proc_internal.h"
+#include "mdl_matrix_translate_api.h"
 #include "btl_unit_anim_packet_internal.h"
 #include "kwln_task_hierarchy_internal.h"
 #include "dat_calc_clear_buff_level_internal.h"
@@ -69,7 +73,7 @@ extern void datSetScriptValue(s32 index, u32 value);
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
 
 /* Retail forwards the matrix result as well as all three inputs. */
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
+
 typedef struct BtlAction BtlAction;
 extern void btlActionSetState(BtlAction *action, u16 state);
 extern void btlActionRunPresentation(u8 *action);
@@ -163,7 +167,6 @@ extern u8 D_0062AD40[];
 extern u8 D_0062B490[];
 extern u8 D_0062BBE0[];
 extern u8 D_0062C330[];
-extern s32 btlActionGetActiveOrQueueFront(void);
 extern f32 fGpffff834c;
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
@@ -189,7 +192,6 @@ extern u8 D_006354B0[];
 extern u8 *iGpffffb444;
 extern u8 *iGpffffb3ac; /* active battle state, GP-relative alias */
 extern u8 *scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
-extern void scrSetTaskProc(u8 *task, u8 *proc);
 extern void itfMesWindowSetString(u8 *handle, s32 slotIndex, u8 *text);
 extern u8 D_00629750[], D_00629EA0[], D_0062CA80[], D_0062D1D0[];
 extern u8 D_0062E7C0[], D_0062EF10[], D_0062F660[], D_0062FDB0[];
@@ -451,7 +453,6 @@ s32 btlEncounterFinishSetup(u8 *action)
 {
     extern void btlUnitInitFromRecord(u8 *unit, s32 characterId);
     extern s32 btlActionQueuePush(u8 *action);
-    extern s32 btlActionGetQueueFront(void);
     extern void btlBossCollectTargets(u8 *preferredAction);
     extern u8 *btlSoundGetCharacterBank(u8 *unit);
     extern u8 D_00630C50[];
@@ -573,7 +574,7 @@ changed:
     handle = scrStartProcedureIndex(
         ((KwlnTask *)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent)->unk20Value - 1,
         formationData, slotIndex);
-    scrSetTaskProc(handle, target);
+    scrSetTaskProc((void *)handle, target);
     state = (u8 *)kwlnTaskGetWork(handle);
     if (((ScrScriptWork *)state)->messageWindow >= 0) {
         unit = (u8*)((BtlAction *)target)->unit;
@@ -1292,19 +1293,19 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
         translation.z = -450.0f;
         if (hp < maxHp) {
             mdlScale(MEMBER(Model *, resource, ResrcRecord, slotHandle[1]), &scale, 0);
-            mdlTranslateMatrix(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1]), &translation, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1])), (const struct RwV3d *)(&translation), 2);
             model = MEMBER(void *, resource, ResrcRecord, slotHandle[1]);
             mdlSetFrameColorByName(model, (s32)D_006355C0, 0xFF);
         }
         if (hp * 100 <= maxHp * 50) {
             mdlScale(MEMBER(Model *, resource, ResrcRecord, slotHandle[1]), &scale, 0);
-            mdlTranslateMatrix(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1]), &translation, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1])), (const struct RwV3d *)(&translation), 2);
             model = MEMBER(void *, resource, ResrcRecord, slotHandle[1]);
             mdlSetFrameColorByName(model, (s32)D_006355E0, 0xFF);
         }
         if (hp * 100 <= maxHp * 75) {
             mdlScale(MEMBER(Model *, resource, ResrcRecord, slotHandle[1]), &scale, 0);
-            mdlTranslateMatrix(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1]), &translation, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(MEMBER(RwMatrix *, resource, ResrcRecord, slotHandle[1])), (const struct RwV3d *)(&translation), 2);
             model = MEMBER(void *, resource, ResrcRecord, slotHandle[1]);
             mdlSetFrameColorByName(model, (s32)D_00635600, 0xFF);
         }

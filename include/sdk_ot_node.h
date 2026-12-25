@@ -9,8 +9,9 @@ typedef struct OtPrimitiveNode OtPrimitiveNode;
 struct OtPrimitiveNode {
     OtPrimitiveNode *next;
     OtPrimitiveNode *tail;
-    void (*callback)(void *, void *);
-    void (*endCallback)(void *, void *);
+    /* Raw code addresses; the queue dispatch supplies three arguments. */
+    void *callback;
+    void *endCallback;
     void *callbackData;
     void *endCallbackData;
     u16 command;

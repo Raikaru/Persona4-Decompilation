@@ -1,3 +1,4 @@
+#include "btl_action_queue_front_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -978,7 +979,6 @@ done:
 // FUN_001F5A00
 void btlActionCheckStepTrigger(s32 context)
 {
-    extern s32 btlActionGetQueueFront(void);
     extern s32 btlActionGetActive(void);
     extern s32 btlActionActiveListPush(s32 action);
     s32 i;

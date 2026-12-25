@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_matrix_optimize_internal.h"
 #include "model_callbacks_internal.h"
@@ -119,7 +120,7 @@ extern u8 D_005EF970[];
 extern u8 D_005EF820[];
 extern u8 D_005EF870[];
 extern void kAssertFail(const void *file, s32 line);
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
+
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
 extern u8 D_007EF9B0[];
@@ -327,7 +328,7 @@ s32 MT_Scene_CreateModelCharShadowRes(u16 resourceId, u16 shadowModelId, void *m
         return 0;
     }
     *(void **)&((ResrcRecord *)resource)->modelHandle164 = model;
-    mdlTranslateMatrix((RwMatrix *)model, (const RwV3d *)zeroPosition, 0);
+    mdlTranslateMatrix((struct RwMatrix *)(model), (const struct RwV3d *)(zeroPosition), 0);
     RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(MEMBER(void *, resource, ResrcRecord, modelHandle164)));
     /* Retail: parent=0, resource key in a1, height=60 in f12; a2=0 is unread. */
     frameTask = FldFrameTask_Spawn(0, resourceTypeId & 0xFFFF, 0, 60.0f);
@@ -369,7 +370,7 @@ s32 MT_Scene_CreateModelUnkRes(u16 resourceId, s32 model) {
         return 0;
     }
     *(s32 *)&((ResrcRecord *)resource)->modelHandle158 = model;
-    mdlTranslateMatrix((RwMatrix *)model, (const RwV3d *)zeroPosition, 0);
+    mdlTranslateMatrix((struct RwMatrix *)(model), (const struct RwV3d *)(zeroPosition), 0);
     return resourceTypeId;
 }
 

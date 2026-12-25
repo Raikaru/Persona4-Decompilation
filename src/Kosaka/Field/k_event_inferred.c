@@ -1,3 +1,4 @@
+#include "prim_world_line_api.h"
 #include "Kosaka/k_fld_predicate_internal.h"
 #include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
@@ -647,7 +648,7 @@ void FldEventDrawMarker(u8 *queueNode, u8 *curve)
     extern void func_003bb5b0(u8 *queueNode, s32 curve, f32 time, void *segment, s32 mode);
     extern s32 func_003bb330(u8 *queueNode);
     extern void func_003bb3a0(u8 *queueNode, s32 curve, void *);
-    extern void primLine3D(void *queueNode, void *curve, void *, s32 );
+
     extern void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState);
     extern f32 D_005EFBB8[];
     extern u8 D_005EFBBC[];
@@ -676,7 +677,7 @@ void FldEventDrawMarker(u8 *queueNode, u8 *curve)
         inverseSegmentCount = (1.0f / (segmentCountFloat));
         func_003bb5b0(MEMBER(u8 *, curve, FldEventMarker, curve),  0xA, 
                       inverseSegmentCount * (f32)(segmentIndex + 1),  segmentEnd,  0);
-        primLine3D(segmentStart, segmentEnd, curve + 8, 1);
+        primLine3D((const struct RwV3d *)(segmentStart), (const struct RwV3d *)(segmentEnd), (const struct RwRGBA *)(curve + 8), 1);
         segmentIndex += 1;
     }
     pointIndex = 0;

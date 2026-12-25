@@ -1,3 +1,6 @@
+#include "dat_calc_threshold_kind_internal.h"
+#include "dat_calc_character_kind_internal.h"
+#include "dat_calc_guarding_internal.h"
 #include "dat_calc_random_internal.h"
 #include "dat_calc_buff_status_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
@@ -2266,7 +2269,6 @@ s32 options;
     s32 element;
     u8 active;
     s16 message;
-    extern s32 datCalcIsGuarding(u16 *unitFlags);
     extern s32 datCalcStatusElement(s32 skillId, s32 statusMask);
 
     if ((skillId & 0xFFFF) >= 0x240) {
@@ -2784,7 +2786,6 @@ s32 datCalcSkillSlotValue(s32 unusedUnit, u16 packedValue)
 /* Base persona resistance and unit-type query. */
 extern u8 *iGpffffb3c8;
 extern u32 datPersonaGetSkillSlot(u16 partyId, s32 slotIndex);
-extern s32 datCalcIsGuarding(u16 *unitFlags);
 
 #pragma push
 /* measured: retail hoists loop invariants in this function. */

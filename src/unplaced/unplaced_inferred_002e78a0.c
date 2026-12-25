@@ -14,6 +14,7 @@
 #include "fcl_draw_task.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_saved_party_money_internal.h"
 #include "kwln_task_internal.h"
 #include "fcl_combine_internal.h"
 #include "fcl_combine_row_internal.h"
@@ -26,7 +27,6 @@ extern void (*jtbl_008873EC[])(void *);
 extern u32 datGetMoney(void);
 s16 datGetDateIndex(void);
 void calSplitDayOfYear(s32, s32 *, s32 *);
-void datSetMoney(s32 );
 /* Split the current calendar date and return its month byte. */
 // FUN_002E78A0
 u8 fclCalendarMonth(void)
@@ -96,7 +96,7 @@ u32 fclGetMoney(void)
 // FUN_002E7A80
 void fclAddMoney(s32 value)
 {
-    datSetMoney(fclAddClamped(value, 0, 0x98967F, 0, 1));
+    datSetMoney((u32)fclAddClamped(value, 0, 0x98967F, 0, 1));
 }
 
 #define P4_002E7AC0_DRAW() \

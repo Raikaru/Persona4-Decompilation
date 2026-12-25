@@ -1,3 +1,4 @@
+#include "mdl_alpha_clear_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -118,7 +119,7 @@ extern void func_003e9df0(void *);
 extern void func_003e9cb0(void *frame, void *transform, s32 combine);
 extern void func_003e0f40(void *);
 extern void MT_Scene_OffsetPointByRotation(f32 *input, f32 distance, f32 pitch, f32 yaw, f32 roll, f32 *result);
-extern u8 *resrcMngGetTableEntry(u32 curveKind);
+extern u8 *resrcMngGetTableEntry(s32 curveKind);
 extern f32 cosf(f32);
 extern f32 func_0044b938(f32 value);
 extern f32 func_0044b950(f32 left, f32 right);
@@ -881,7 +882,7 @@ extern f32 MT_Scene_SampleCurveTable(u32 kind, f32 duration, f32 elapsed);
 extern s32 MT_Scene_GetTerrainAtPoint(u16 *position);
 
 extern void mdlSetAlphaBlend(void *model);
-extern void mdlClearAlphaBlend(void *model);
+
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
 /* The companion forwarding provider requires this same object parameter. */
 

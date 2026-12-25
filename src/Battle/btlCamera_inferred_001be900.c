@@ -1,3 +1,4 @@
+#include "rw_v2d_length_api.h"
 #include "btl_target_yaw_internal.h"
 #include "btl_target_quat_internal.h"
 #include "rw_v3d_length_api.h"
@@ -674,7 +675,7 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
     typedef BtlFrameQuaternion DuelQuat;
     typedef struct { DuelVec3 pos; DuelQuat rot; } DuelFrame;
     typedef struct { DuelQuat first, second; f32 scalar; s32 flag; } DuelBlend;
-    extern f32 RwV2dLength(f32 *);
+
     extern f32 func_003e41e0(f32 *, f32 *);
     extern f32 RwV3dNormalize(DuelVec3 *, const DuelVec3 *);
     extern void *func_003dc740(void *, const void *, f32, s32);
@@ -850,7 +851,7 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
     {
         horiz[0] = center.x - selectedCenter.x;
         horiz[1] = center.z - selectedCenter.z;
-        sideLength = RwV2dLength(horiz);
+        sideLength = RwV2dLength((const struct RwV2d *)(horiz));
         candidate.y = center.y + halfHeight * sideLength / dist;
         candidate.x = selectedCenter.x + direction.z * selectedRadius;
         candidate.z = selectedCenter.z - direction.x * selectedRadius;

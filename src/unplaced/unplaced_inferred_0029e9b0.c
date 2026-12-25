@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "y_time_track_key_api.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
@@ -87,8 +88,6 @@ void mtMiscDrawSpriteAt(s32 image, f32 x, f32 y, f32 scaleX, f32 scaleY,
     /* measured: sprite fields are accessed through byte offsets so loads keep retail's reload
      * order. */
     extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
-    extern f32 sdkSpriteScaledWidth(u8 *sprite);
-    extern f32 sdkSpriteScaledHeight(u8 *sprite);
     extern void sdkSpriteDraw(u8 *sample, s32 setStates);
     extern void sdkSpriteFreeNode(void *node);
     f32 height;

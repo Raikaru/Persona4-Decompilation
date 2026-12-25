@@ -1,3 +1,5 @@
+#include "mdl_layer_present_api.h"
+#include "mdl_identity_matrix_api.h"
 #include "model_lifetime_layer_api.h"
 #include "mdl_file_internal.h"
 #include "mdl_effect_drawable_internal.h"
@@ -61,8 +63,7 @@ extern u16 *GeometryCreateTableGridMultiPart(s32 partCount, s32 rowCount, s32 tr
                           void *indices, s32 flags);
 extern u8 D_00713408[];
 extern u8 D_007141A0[];
-extern void mdlInitIdentityMatrix(void *matrixWords);
-extern s32 mdlLayerIsPresent(void *model, s32 layer);
+
 
 extern void mdlSetResetCallback(void *model, void (*size)(void), void *count);
 extern void EffModelResetCallback(void);
@@ -93,7 +94,7 @@ extern void mdlEffectBuildDirectRectQuad(u8 *parameters, u8 *vertices);
 // FUN_004ABBB0
 void EffModelInit(u8 *model)
 {
-    mdlInitIdentityMatrix(model);
+    mdlInitIdentityMatrix((u32 *)(model));
     if (mdlLayerIsPresent(model, 0) != 0) {
         mdlDispatchAnimIfPresent(model, 0, 0, 0, 0);
         mdlSetLayerWeight(model, 0, 1.0f);
@@ -120,7 +121,7 @@ loop_004abc50_check:
         goto loop_004abc50_body;
     }
     createdModel = mdlCreateModelObjectFromMemory(6, iGpffffbb90, model, (u32)size, 1);
-    mdlInitIdentityMatrix(createdModel);
+    mdlInitIdentityMatrix((u32 *)(createdModel));
     if (mdlLayerIsPresent(createdModel, 0) != 0) {
         mdlDispatchAnimIfPresent(createdModel, 0, 0, 0, 0);
         mdlSetLayerWeight(createdModel, 0, 1.0f);

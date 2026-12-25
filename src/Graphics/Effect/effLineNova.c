@@ -17,7 +17,7 @@ void GeometryBlockDestroy(void *block);
 
 
 extern s32 TnGetOffset1C(u16 slotIndex);
-void *TnGetIndexedWord(u16 slotIndex);
+s32 TnGetIndexedWord(u16 slotIndex);
 
 void memcpy(void *dst, const void *src, u32 size);
 void LineNovaUpdateVertices(u8 *unused, u8 *effect);
@@ -640,7 +640,7 @@ void LineNovaBindResource(u8 *effect) {
     if (duration >= ((LineNovaEffect *)effect)->elapsed.unsignedValue || duration == 0) {
         switch (((LineNovaConfiguration *)config)->resourceKind) {
         case 0:
-            resourceList = TnGetIndexedWord(((LineNovaConfiguration *)config)->resourceId);
+            resourceList = (void *)TnGetIndexedWord(((LineNovaConfiguration *)config)->resourceId);
             ((LineNovaGeometry *)geometryBlock)->nodeNext = 0;
             ((LineNovaGeometry *)geometryBlock)->nodePrevious = 0;
             PrimAppendNode(resourceList, geometryBlock + 0x18);
@@ -1049,7 +1049,7 @@ void LineNovaBindResourceAlt(u8 *effect) {
     if (duration >= ((LineNovaEffect *)effect)->elapsed.unsignedValue || duration == 0) {
         switch (((LineNovaConfiguration *)config)->resourceKind) {
         case 0:
-            resourceList = TnGetIndexedWord(((LineNovaConfiguration *)config)->resourceId);
+            resourceList = (void *)TnGetIndexedWord(((LineNovaConfiguration *)config)->resourceId);
             ((LineNovaGeometry *)geometryBlock)->nodeNext = 0;
             ((LineNovaGeometry *)geometryBlock)->nodePrevious = 0;
             PrimAppendNode(resourceList, geometryBlock + 0x18);

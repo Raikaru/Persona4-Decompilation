@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "nmlist_lifecycle_api.h"
 #include "sdk_sprite_lookup_internal.h"
 
@@ -121,7 +122,6 @@ void fclObjStartSlideFade(u8 *task, s64 spriteId, f32 startScaleY, f32 endScaleY
     u8 *handle;
     u8 *work;
     extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
-    extern f32 sdkSpriteScaledHeight(u8 *sprite);
     u8 *base;
     extern void sdkSpriteFreeNode(void *node);
     work = (u8 *)fclObjWork(task);

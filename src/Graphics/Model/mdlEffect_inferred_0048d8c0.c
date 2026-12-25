@@ -31,7 +31,7 @@ extern f32 fabsf(f32 value);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_007132F0[];
 extern u8 D_00713470[];
-extern void mdlEffectCommitTreeFrame(u8 *effect);
+
 extern u8 D_00713488[];
 extern u8 D_0071348C[];
 extern u8 D_00713480[];

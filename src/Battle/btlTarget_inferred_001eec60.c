@@ -1,3 +1,6 @@
+#include "dat_calc_guarding_internal.h"
+#include "dat_calc_battle_stat_internal.h"
+#include "rw_v2d_length_api.h"
 #include "rw_v3d_length_api.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -65,10 +68,8 @@ extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
-extern s32 datCalcGetBattleStat(s32, s32);
 extern u8 *iGpffffb428;
 extern u16 cmmCommunityRecordValue(s32);
-extern s32 datCalcIsGuarding(u16 *);
 extern u16 cmmCommunityForArcana(s64);
 extern u8 *iGpffffb42c;
 
@@ -77,7 +78,7 @@ extern s32 btlAiSetGlobal(void);
 extern void btlTargetInitSpring(u8 *, f32);
 extern void btlTargetRebuildRadiusLinks(f32 radius);
 extern s32 btlTargetBuildSmoothRoute(u8 *route, f32 radius);
-extern f32 RwV2dLength(f32 *vector);
+
 extern s32 btlTargetLineClear(f32 *first, f32 *second, f32 margin);
 typedef struct RoutePoint {
     f32 x;
@@ -236,7 +237,7 @@ s32 btlRouteFindPath(u8 *route, f32 *start, f32 *end, f32 radius)
     world = iGpffffb3ac;
     startDelta[0] = ((BtlTargetNavigation *)(world + 0x318))->start.position.x - ((BtlTargetNavigation *)(world + 0x318))->goal.position.x;
     startDelta[1] = ((BtlTargetNavigation *)(world + 0x318))->start.position.z - ((BtlTargetNavigation *)(world + 0x318))->goal.position.z;
-    ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->start.score = RwV2dLength(startDelta);
+    ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->start.score = RwV2dLength((const struct RwV2d *)(startDelta));
     ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->start.parent = (BtlTargetPathNode *)(NULL);
     world = iGpffffb3ac;
     ((BtlTargetNavigation *)(world + 0x318))->start.openNext = (BtlTargetPathNode *)((u8 *)(((BtlTargetNavigation *)(world + 0x318))->open));
@@ -262,7 +263,7 @@ s32 btlRouteFindPath(u8 *route, f32 *start, f32 *end, f32 radius)
             world = iGpffffb3ac;
             goalDelta[0] = ROUTE_NEIGHBOR(node, index)->pos.x - ((BtlTargetNavigation *)(world + 0x318))->goal.position.x;
             goalDelta[1] = ROUTE_NEIGHBOR(node, index)->pos.z - ((BtlTargetNavigation *)(world + 0x318))->goal.position.z;
-            ROUTE_NEIGHBOR(node, index)->f += RwV2dLength(goalDelta);
+            ROUTE_NEIGHBOR(node, index)->f += RwV2dLength((const struct RwV2d *)(goalDelta));
             ROUTE_NEIGHBOR(node, index)->parent = node;
             if (inClosed != 0) {
                 RouteNode **head;
@@ -498,7 +499,7 @@ s32 btlSideAverageBattleStat(s32 sideMask, s32 stat, s32 excludedStatus)
                 if ((excludedStatus == 0) ||
                     (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)entry)->datUnit)), excludedStatus) == 0)) {
                     total = (total +
-                             (datCalcGetBattleStat((s32)(((BtlUnit *)entry)->datUnit), stat) & 0xFF)) &
+                             ((s32)(datCalcGetBattleStat((struct DatUnit *)((s32)(((BtlUnit *)entry)->datUnit)), stat)) & 0xFF)) &
                             0xFFFF;
                     count = (count + 1) & 0xFFFF;
                 }

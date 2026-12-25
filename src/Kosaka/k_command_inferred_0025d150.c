@@ -1,3 +1,4 @@
+#include "calendar_task_record_api.h"
 #include "kwln_task_membership_internal.h"
 #include "prim_radial_api.h"
 #include "prim_points_api.h"
@@ -8,6 +9,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_saved_party_money_internal.h"
 #include "scr_internal.h"
 #include "effect_instance_internal.h"
 
@@ -19,8 +21,6 @@ extern char D_00635C20[];
 extern char D_00635C40[];
 extern char D_00635C60[];
 extern s32 cutinDrawTaskCreate(s32 unused, s32 packedIds);
-extern s32 taskRecordIsDone(s32 task);
-extern void taskRecordRequestSecondary(s32 task);
 extern void taskRecordSetPosition(s32 task, s64 packedPosition);
 extern s32 iGpffffb480;
 
@@ -29,10 +29,8 @@ void fadeBegin(void);
 s32 fadeIsIdle(void);
 
 s16 datGetPartyId(s32 idx);
-void datSetPartyId(s32 idx, s32 pcId);
 s16 datGetEquippedItemByUnit(s16 unitId, s16 slotIndex);
 void datAssignEquippedItem(s16 unitId, s16 slotIndex, s16 itemId);
-void taskRecordRequestPrimary(s32 task);
 s32 mcIconTaskCreate(u8 *parent, s32 mode);
 s32 mcIconTaskPoll(void);
 extern u8 D_00635BF0[];
@@ -88,7 +86,7 @@ loop_4_test:
     goto loop_10_test;
 loop_10:
     if ((s64)datGetPartyId(emptySlotIndex) == 0) {
-        datSetPartyId(emptySlotIndex, (s32)(s64)(s16)scrGetParamInt(0));
+        datSetPartyId(emptySlotIndex, (s16)scrGetParamInt(0));
         inserted = 1;
         goto block_4;
     }
@@ -99,7 +97,7 @@ loop_10_test:
     }
 block_4:
     if (inserted == 0) {
-        datSetPartyId(2, (s32)(s64)(s16)scrGetParamInt(0));
+        datSetPartyId(2, (s16)scrGetParamInt(0));
     }
     return 1;
 }
@@ -256,8 +254,8 @@ s32 K_Cmd_CUTIN_DRAW_START(void) {
         iGpffffb480 = cutinDrawTaskCreate(0, *(s32 *)&local.h0);
         goto block_4;
     }
-    if (taskRecordIsDone(iGpffffb480) != 0) {
-        taskRecordRequestSecondary(iGpffffb480);
+    if (taskRecordIsDone((void *)iGpffffb480) != 0) {
+        taskRecordRequestSecondary((void *)iGpffffb480);
         taskRecordSetPosition(iGpffffb480, *(s64 *)&local.f0);
         scrSetReturnInt(iGpffffb480);
         iGpffffb480 = 0;
@@ -275,7 +273,7 @@ s32 K_Cmd_TASK_DESTROY(void) {
     task = scrGetParamInt(0);
     if (scrGetCmdTimer() == 0) {
         if (kwlnTaskIsLinked((void *)task) != 0) {
-            taskRecordRequestPrimary(task);
+            taskRecordRequestPrimary((void *)task);
         }
     } else {
         return 1;

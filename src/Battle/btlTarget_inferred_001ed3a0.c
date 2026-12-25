@@ -1,3 +1,4 @@
+#include "rw_v2d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "byte_address_internal.h"
 #include "btl_target_internal.h"
@@ -80,7 +81,7 @@ typedef struct BtlTargetNeighborGroup {
     struct BtlTargetNeighborGroup *next;
 } BtlTargetNeighborGroup;
 extern s32 btlTargetRangeCheck(u8 *first, u8 *second);
-extern f32 RwV2dLength(f32 *vector);
+
 typedef struct BtlTargetNeighborWorld {
     u8 prefix[0x318];
     BtlTargetNeighborGroup *groups;
@@ -148,7 +149,7 @@ s32 btlTargetCollectRouteNeighbors(u8 *node, f32 threshold)
                 continue;
             linkedDelta[0] = ((RouteNode *)node)->pos.x - ((BtlTargetCorner *)((u8 *)group + index * 0x130 + 8))->midpoint.x;
             linkedDelta[1] = ((RouteNode *)node)->pos.z - ((BtlTargetCorner *)((u8 *)group + index * 0x130 + 8))->midpoint.z;
-            distance = RwV2dLength(linkedDelta);
+            distance = RwV2dLength((const struct RwV2d *)(linkedDelta));
         ((RouteNode *)node)->distances[(u16)count] = distance;
             ((RouteNode *)node)->neighbors[(u16)count] = (RouteNode *)(neighbor);
             count = (u16)(count + 1);
@@ -164,7 +165,7 @@ s32 btlTargetCollectRouteNeighbors(u8 *node, f32 threshold)
             continue;
         fixedDelta[0] = ((RouteNode *)node)->pos.x - ((BtlTargetNeighborWorld *)iGpffffb3ac)->nodes[index].x;
         fixedDelta[1] = ((RouteNode *)node)->pos.z - ((BtlTargetNeighborWorld *)iGpffffb3ac)->nodes[index].z;
-        distance = RwV2dLength(fixedDelta);
+        distance = RwV2dLength((const struct RwV2d *)(fixedDelta));
         ((RouteNode *)node)->distances[(u16)count] = distance;
         ((RouteNode *)node)->neighbors[(u16)count] = (RouteNode *)((u8 *)&((BtlTargetNeighborWorld *)iGpffffb3ac)->nodes[index]);
         count = (u16)(count + 1);
@@ -172,7 +173,7 @@ s32 btlTargetCollectRouteNeighbors(u8 *node, f32 threshold)
     if (iGpffffb3ac + 0x7DC != node && btlTargetRangeCheck(node, iGpffffb3ac + 0x7DC) == 0) {
         startDelta[0] = ((RouteNode *)node)->pos.x - ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->start.position.x;
         startDelta[1] = ((RouteNode *)node)->pos.z - ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->start.position.z;
-        distance = RwV2dLength(startDelta);
+        distance = RwV2dLength((const struct RwV2d *)(startDelta));
         ((RouteNode *)byteAddressAdd((u16)count * 4, (u8 *)(node)))->distances[0] = distance;
         ((RouteNode *)node)->neighbors[(u16)count] = (RouteNode *)(iGpffffb3ac + 0x7DC);
         count = (u16)(count + 1);
@@ -180,7 +181,7 @@ s32 btlTargetCollectRouteNeighbors(u8 *node, f32 threshold)
     if (iGpffffb3ac + 0x90C != node && btlTargetRangeCheck(node, iGpffffb3ac + 0x90C) == 0) {
         goalDelta[0] = ((RouteNode *)node)->pos.x - ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->goal.position.x;
         goalDelta[1] = ((RouteNode *)node)->pos.z - ((BtlTargetNavigation *)(iGpffffb3ac + 0x318))->goal.position.z;
-        distance = RwV2dLength(goalDelta);
+        distance = RwV2dLength((const struct RwV2d *)(goalDelta));
         ((RouteNode *)byteAddressAdd((u16)count * 4, (u8 *)(node)))->distances[0] = distance;
         ((RouteNode *)node)->neighbors[(u16)count] = (RouteNode *)(iGpffffb3ac + 0x90C);
         count = (u16)(count + 1);
@@ -201,7 +202,7 @@ void btlTargetRebuildRadiusLinks(f32 radius)
 {
 
     extern f32 func_003e41e0(f32 *out, f32 *in);
-    extern f32 RwV2dLength(f32 *vec);
+
     extern f32 D_0060A120[];
     extern f32 fGpffff8330;
     typedef BtlTargetPoint FieldPair;
@@ -374,7 +375,7 @@ void btlTargetRebuildRadiusLinks(f32 radius)
                 delta[1] = (f32)(((BtlTargetObstacle *)group)->cellZ * 25 - 1750);
                 delta[0] = delta[0] - bestX;
                 delta[1] = delta[1] - bestZ;
-                ((BtlTargetObstacle *)(group + i * 0x130))->corners[0].clearance = RwV2dLength(delta) - (((BtlTargetObstacle *)group)->radius + bestH);            } else {
+                ((BtlTargetObstacle *)(group + i * 0x130))->corners[0].clearance = RwV2dLength((const struct RwV2d *)(delta)) - (((BtlTargetObstacle *)group)->radius + bestH);            } else {
                 ((BtlTargetObstacle *)(group + i * 0x130))->corners[0].linkDistance = -1.0f;
             }
         }
@@ -395,7 +396,7 @@ void btlTargetRebuildRadiusLinks(f32 radius)
 
                 delta[0] = ((BtlTargetObstacle *)entry)->corners[0].position.x - wpos[0];
                 delta[1] = ((BtlTargetObstacle *)entry)->corners[0].position.z - wposZ;
-                dist = RwV2dLength(delta);
+                dist = RwV2dLength((const struct RwV2d *)(delta));
                 if (dist < bestDist) {
                     func_003e41e0(bestDir, delta);
                     best = entry + 8;

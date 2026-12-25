@@ -1,3 +1,8 @@
+#include "fr_font_run_api.h"
+#include "fr_font_flags_api.h"
+#include "dat_calc_threshold_kind_internal.h"
+#include "btl_unit_attached_sphere_internal.h"
+#include "btl_action_queue_second_internal.h"
 #include "btl_ui_scale_api.h"
 #include "fr_font_list_api.h"
 #include "dat_calc_buff_status_internal.h"
@@ -63,8 +68,6 @@ extern s32 btlTargetCanControlDamagePhase(void);
 extern u32 kwlnTaskGetWork(void* task);
 extern f32 fGpffff815c;
 extern f32 fGpffff83b0;
-extern u16 frFontSetFlagBits(s16 bits);
-extern u16 frFontClearFlagBits(u16 bits);
 
 extern u32 btlFormationCurrentEntry(void *formation);
 extern void shdPersonaFinishPhase(u8 *task);
@@ -208,7 +211,6 @@ extern void shdDisableBlendFlag(void);
 typedef struct { u8 b0, b1, b2, b3; } BtlSkillIconColor;
 extern void ShdSkill_DrawIcon(Vec2f position, f32 scale,
                           BtlSkillIconColor color, u16 skill, s32 texture);
-extern u16 datCalcThresholdKind(u8 *unusedUnit, s32 skillId);
 extern s16 datGetUnitAiTactic(s16 unitId);
 extern u32 datPersonaNamePart1(s16 unitId);
 extern s32 itfMesWindowDrawEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex,
@@ -1536,7 +1538,7 @@ void btlPanelDrawSkillEntry(u8 *work, s32 slot, f32 x, f32 y,
                 btlUiDrawSpriteFaded(glyphs, 0xC, (hundreds % 10) + 9,
                               digitX, digitY, tone, tone, tone, opacity);
             }
-            if ((datCalcThresholdKind(unit, (u16)skill) & 0xFFFF) == 1) {
+            if ((datCalcThresholdKind((struct DatUnit *)(unit), (u16)skill) & 0xFFFF) == 1) {
                 btlUiDrawSpriteFaded(glyphs, 0xC, 0x56, 310.0f + x, 12.0f + y,
                               tone, tone, tone, opacity);
             } else {
@@ -3308,7 +3310,6 @@ void btlSelectionDrawCurrentLabel(u8 *selection, s32 workAddress, u8 *drawState)
     extern s16 datGetUnitAiTactic(s16 unitId);
     extern u32 datPersonaNamePart1(s16 unitId);
 
-    extern void frFontMoveListTo(s32 list, s32 x, s32 y);
     BtlPanelRenderDispatch *renderer;
     s32 rect[4];
     Color4 color;
@@ -4144,8 +4145,6 @@ void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition)
     } Frame;
     extern u32 kwlnTaskGetWork(void *task);
     extern void btlUiSetRenderStates(void);
-    extern u8 *btlActionGetQueueSecond(void);
-    extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
     extern void btlUiSetOrigin(u8 *work, f32 x, f32 y);
     extern void btlUiDrawSpriteFaded(u8 *work, s32 slot, s32 segment, f32 x,
                                f32 y, s32 red, s32 green, s32 blue,
@@ -4177,9 +4176,9 @@ void btlSelectionDrawTargetFrame(u8 *unused, u8 *transition)
                 }
             }
         } else {
-            action = btlActionGetQueueSecond();
+            action = (u8 *)(btlActionGetQueueSecond());
             if (action != NULL) {
-                btlUnitGetAttachedSphereCenter((u8 *)((BtlAction *)action)->unit, frame.sphereCenter);
+                btlUnitGetAttachedSphereCenter((struct BtlUnit *)((u8 *)((BtlAction *)action)->unit), (struct RwV3d *)(frame.sphereCenter));
                 if (btlTargetFindInRange((const struct RwV3d *)(frame.sphereCenter), frame.screenPosition) != 0) {
                     btlUiSetOrigin(glyphs, frame.screenPosition[0] - 46.0f,
                                   frame.screenPosition[1] - 17.0f);

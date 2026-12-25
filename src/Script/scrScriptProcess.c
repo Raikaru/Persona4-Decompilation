@@ -1,3 +1,4 @@
+#include "scr_context_proc_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -126,9 +127,9 @@ void kAssertFailAt(const void *msg, const void *file, u32 line);
 void kAssertFailMsg(char* file, s32 line, char* msg, s32 value);
 void memset(void* dst, s32 value, s32 size);
 void memcpy(void* dst, void* src, s32 size);
-void poolSetAllocationSite(char* allocationFile, s32 allocationLine);
+extern void poolSetAllocationSite(s32 allocationFile, s32 allocationLine);
 u8* poolAlloc(s32 requestedSize);
-void poolFree(void* address);
+extern void poolFree(u32 address);
 u32 kwlnTaskGetWork(void* task);
 s32 scrProcessGetHandleNoop(void);
 void func_00440b68(char* fmt, ...);
@@ -544,7 +545,7 @@ s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIn
     u8* text;
     s32 task;
 
-    poolSetAllocationSite(D_0063E3D0, 0x275);
+    poolSetAllocationSite((s32)D_0063E3D0, 0x275);
     text = poolAlloc(size);
     memset(text, 0, size);
     memcpy(text, (void*)source, size);
@@ -582,7 +583,7 @@ void scrReleaseWork(ScrScriptWork* work)
     handle = (s32)work->textBuf;
     if (handle != 0)
     {
-        poolFree((void*)handle);
+        poolFree((u32)(void*)handle);
         func_00440b68(D_0063E5A0);
     }
     if (D_00764608 == work)
@@ -950,7 +951,7 @@ s32 scrStartScriptTask(u8 *sdkTask)
                     func_00440b68(D_0063E580);
                 }
                 if (child->textBuf != NULL) {
-                    poolFree(child->textBuf);
+                    poolFree((u32)child->textBuf);
                     func_00440b68(D_0063E5A0);
                 }
                 scrScriptWorkUnlink(child);
@@ -1002,7 +1003,7 @@ void scrTaskDestroyWork(u8* sdkTask)
         handle = (s32)work->textBuf;
         if (handle != 0)
         {
-            poolFree((void*)handle);
+            poolFree((u32)(void*)handle);
             func_00440b68(D_0063E5A0);
         }
         scrScriptWorkUnlink(work);

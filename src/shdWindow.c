@@ -1,3 +1,4 @@
+#include "fr_font_run_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
@@ -57,7 +58,6 @@ extern void shdWindowDrawQueued(s32, s32);
 
 
 extern u8 *frFontBuildTextSimple(u32, u32, u32, u32, u32, u32, u32, u32);
-extern s32 frFontCountRuns(u8 *);
 extern u8 *frFontSplitRun(u8 **, s32);
 
 
@@ -94,7 +94,7 @@ s32 shdDrawTextBlock(f32 x, f32 y, s32 unusedColor, s32 color, s32 entryIndex,
     textOrHeight = ((ShdWindowEntry *)D_00637190)[entryIndex].text;
     runIndex = 0;
     remainingText = frFontBuildTextSimple(0, 0, 2, 0, 0, 0xFF, textOrHeight, 0);
-    textOrHeight = frFontCountRuns(remainingText) * 0x1C;
+    textOrHeight = frFontCountRuns((s32)(remainingText)) * 0x1C;
 
     while (remainingText != NULL) {
         run = frFontSplitRun(&remainingText, 0);

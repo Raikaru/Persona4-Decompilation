@@ -1,3 +1,4 @@
+#include "btl_formation_entry_alloc_internal.h"
 #include "btl_formation_release_internal.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "model_lifetime_layer_api.h"
@@ -12,7 +13,6 @@ extern u8* DAT_0076449c;
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 extern char D_00609558[];
 extern void btlFormationCopyDefault(u8* formation);
-extern u8* btlFormationAllocEntry(u8* table, s32 tableIndex, s32 unit, s32 target, s32 flags);
 
 
 
@@ -79,7 +79,7 @@ void btlEffectRefreshPlacementState(u8* placement)
                 btlFormationCopyDefault((u8*)formation);
                 unit = ((BtlEffectPlacement *)(placement))->unit;
                 *(s32 *)&((BtlEffectNode *)(*(u8* *)&placementState->node))->formation =
-                    (s32)btlFormationAllocEntry(placementState->formation, 1, unit, unit, 0);
+                    (s32)(u8 *)(btlFormationAllocEntry((struct BtlFormationState *)(placementState->formation), 1, (struct BtlUnit *)(unit), (struct BtlUnit *)(unit), 0));
             }
             *placement &= (u8)~1;
         }

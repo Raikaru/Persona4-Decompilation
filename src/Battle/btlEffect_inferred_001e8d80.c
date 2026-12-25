@@ -1,3 +1,4 @@
+#include "dat_calc_threshold_kind_internal.h"
 #include "btl_ai_action_code_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_hp_internal.h"
@@ -503,7 +504,6 @@ s32 btlEffectScriptChooseBestSkill(void) {
     extern s32 datCalcSkillElement(u8 *unit, s32 skillId);
     extern u16 btlSkillClassifyTargets(u8 *action, u8 *selection, s32 skillId, u32 reverseSides);
     extern s32 datCalcUsesWeaponProperties(s32 skillId);
-    extern u16 datCalcThresholdKind(u8 *unusedUnit, s32 skillId);
     extern s32 btlAICommandNomalCheck(u8 *formation, s32 index, s32 enabled);
     extern s32 datCalcSkillAmount(s32, u8 *, u8 *, s32, s32, s32, s32, s32);
     extern u8 *btlActionFindById(s32 id);
@@ -642,7 +642,7 @@ outer_body:
 scored:
     if (bestScore <= skillScore) {
         if (bestScore == skillScore) {
-            if ((datCalcThresholdKind((u8 *)unitFields->datUnit, skill) & 0xFFFF) == 2) {
+            if ((datCalcThresholdKind((struct DatUnit *)((u8 *)unitFields->datUnit), skill) & 0xFFFF) == 2) {
                 cost = datCalcSkillCost((struct DatUnit *)((u8 *)unitFields->datUnit), skill);
                 if (cost < bestCost) {
                     bestSkill = skillStore;

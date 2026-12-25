@@ -1,3 +1,5 @@
+#include "mdl_effect_tree_commit_api.h"
+#include "mdl_effect_track_share_api.h"
 #include "tlp_owner_internal.h"
 #include "mdl_effect_track_create_api.h"
 #include "tn_texture_internal.h"
@@ -25,14 +27,13 @@ s32 GeometryCreateAtomicFromResource(s32 resourceId, s32 flags);
 
 void mdlEffectReleaseTrackInstance(s32 instance);
 
-extern s32 mdlEffectShareTrackInstance(s32 source);
 
-extern s32 TlpAddRef(s32 work);
+extern TLP *TlpAddRef(TLP *work);
 
 extern void mdlEffectResetEmitterTicks(s32 instance);
 extern void mdlEffectFreeEmitterAllocation(u8 *instance);
 
-extern s32 TnSlotObject(s32 slotIndex);
+extern s32 TnSlotObject(u16 slotIndex);
 typedef struct RpMaterial RpMaterial;
 typedef struct RwTexture RwTexture;
 
@@ -67,7 +68,7 @@ extern void mdlEffectCommitChild(u8 *record);
 extern void mdlEffectStartChildren(u8 *effect);
 extern void mdlEffectSetChildScales(u8 *effect, f32 value);
 extern void mdlEffectSetChildPositions(u8 *effect, f32 *value);
-extern void mdlEffectCommitTreeFrame(u8 *effect);
+
 extern ParticleSnapshot mdlEffectLoadQuadB(s32 instance, u32 *quadData);
 extern ParticleSnapshot mdlEffectLoadQuadA(s32 instance, u32 *quadData);
 extern void effMiscBuildRotationVU(void);
@@ -301,7 +302,7 @@ void ParticleCopyModeFromSource(u8 *particle, u8 *source)
         if (instance->animation.handle != 0) {
             mdlEffectReleaseTrackInstance(instance->animation.handle);
         }
-        instance->animation.handle = mdlEffectShareTrackInstance(sourceInstance->animation.handle);
+        instance->animation.handle = (s32)mdlEffectShareTrackInstance((u8 **)(sourceInstance->animation.handle));
         break;
     case 5: {
         u32 count5;
@@ -386,7 +387,7 @@ void ParticleCopyModeFromSource(u8 *particle, u8 *source)
         if (instance->tlpRef != 0) {
             TlpRelease((TLP *)instance->tlpRef);
         }
-        instance->tlpRef = TlpAddRef(sourceInstance->tlpRef);
+        instance->tlpRef = (s32)TlpAddRef((TLP *)sourceInstance->tlpRef);
         if (instance->link != NULL) {
             kAssertFail(D_00713CD0, 0x15F);
         }

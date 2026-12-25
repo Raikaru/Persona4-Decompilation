@@ -1,3 +1,4 @@
+#include "sdk_sprite_create_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
@@ -23,7 +24,6 @@ void memset(void *dst, s32 value, u32 size);
 
 void func_00440b68();
 void cmpMainSetDefaultTableIndex(void);
-s32 sdkSpriteCreateFromName(u32 name);
 
 /* Camp-family helpers declared locally; the retail TUs are separate objects. */
 void titleSlotTableInit(u8 *);
@@ -555,7 +555,7 @@ state1:
         for (requestIndex = 0; requestIndex < 6; requestIndex++) {
             slotBase = work + requestIndex * 4;
             spriteSlot = slotBase + 0x1C;
-            *(s32 *)spriteSlot = sdkSpriteCreateFromName(((CmpAssetLoaderWork *)(slotBase))->resourceNames[0]);
+            *(s32 *)spriteSlot = (s32)sdkSpriteCreateFromName((const char *)(((CmpAssetLoaderWork *)(slotBase))->resourceNames[0]));
             if (*(s32 *)spriteSlot == 0) {
                 kAssertFail(D_005E5890, 0x30C);
             }

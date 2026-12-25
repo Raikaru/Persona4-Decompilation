@@ -1,3 +1,4 @@
+#include "btl_action_queue_second_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
 #include "dat_calc_status_without_down_internal.h"
@@ -65,7 +66,6 @@ extern f32 fGpffff8060;
 extern f32 D_00761438;
 
 
-extern u8 *btlActionGetQueueSecond(void);
 extern u32 datCalcRandomBelow(u32 limit);
 
 
@@ -454,7 +454,7 @@ s32 btlEffectScriptGetHp(void) {
 s32 btlEffectScriptGetSlotUnit(void) {
     u8 *temp;
 
-    temp = btlActionGetQueueSecond();
+    temp = (u8 *)(btlActionGetQueueSecond());
     scrSetReturnInt((s32)((BtlAction *)temp)->id | 0x80000000);
     return 1;
 }

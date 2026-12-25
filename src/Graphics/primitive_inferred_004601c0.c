@@ -1,3 +1,4 @@
+#include "prim_world_line_api.h"
 #include "prim_queue_alloc_api.h"
 #include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
@@ -115,7 +116,7 @@ extern f32 fGpffff82fc;
 extern f32 fGpffff84f0;
 extern f32 cosf(f32);
 extern f32 sinf(f32);
-extern void primLine3D(void *startPos, void *endPos, void *color, s32 saveAndRestoreRenderState);
+
 /* Same RwV3d tag and fields as the ring provider and RenderWare. */
 #include "rw_types_internal.h"
 typedef RwV3d Code46RingPoint;
@@ -375,7 +376,7 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
             endpoints[1][0] = endpoints[0][0];
             endpoints[1][1] = halfHeight + position[1];
             endpoints[1][2] = endpoints[0][2];
-            primLine3D(&endpoints[0][0], &endpoints[1][0], color, 0);
+            primLine3D((const struct RwV3d *)endpoints[0], (const struct RwV3d *)endpoints[1], (const struct RwRGBA *)(color), 0);
             sideAngle += fGpffff84f0;
         }
         angle = 0.0f;
@@ -398,10 +399,10 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
             endpoints[1][0] = endpoints[1][0] + position[0];
             endpoints[1][1] = endpoints[1][1] + position[1];
             endpoints[1][2] = endpoints[1][2] + position[2];
-            primLine3D(&endpoints[0][0], &endpoints[1][0], color, 0);
+            primLine3D((const struct RwV3d *)endpoints[0], (const struct RwV3d *)endpoints[1], (const struct RwRGBA *)(color), 0);
             endpoints[0][1] = endpoints[0][1] + height;
             endpoints[1][1] = endpoints[1][1] + height;
-            primLine3D(&endpoints[0][0], &endpoints[1][0], color, 0);
+            primLine3D((const struct RwV3d *)endpoints[0], (const struct RwV3d *)endpoints[1], (const struct RwRGBA *)(color), 0);
             angle += fGpffff84f0;
         }
         if (setStates != 0) {

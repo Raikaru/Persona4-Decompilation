@@ -1,3 +1,6 @@
+#include "dat_calc_character_kind_internal.h"
+#include "btl_unit_rotate_toward_packet_internal.h"
+#include "btl_action_queue_front_internal.h"
 #include "dat_calc_buff_status_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "btl_unit_motion_request_internal.h"
@@ -162,7 +165,6 @@ void btlEffectSelectTargetByStatus(u8 *action, u8 *selection);
 void btlSelectionMarkTargets(s32 task, u8 *action, u8 *targets, s16 skill);
 extern void btlDamageSetActive(s32 task);
 void btlUnitRequestLookAtOthers(u8 *excludedAction);
-u8 datCalcGetCharacterTableKind(u8 *unit);
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
 
 extern void btlTargetResetRecordCounter(u8 *record);
@@ -189,12 +191,10 @@ u8 *btlSoundReleaseTaskStart(void);
 extern void btlMessageRelease(s32 task);
 extern void btlDamageSetSource(u8 *task, s32 source);
 s32 btlActionCanFollowUpAfterEnemiesDown(u8 *action);
-s64 *btlActionGetQueueFront(void);
 s32 btlTargetGetStatusEffectMsgCode(u8 *action, u8 *target);
 u8 *btlSoundStopTaskStart(void);
 u32 btlCountUnitRecordsById(u32 id);
 extern void btlMessageStartLong(u8 *task, u8 *action);
-BtlPacket *btlUnitCreateRotateTowardUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u32 flags);
 u8 *btlPacketAllocZeroed(void *callback, void *data);
 u8 *btlEffectCreateFormationPacket(s32 formation, s32 unit, s32 duration, s64 key, s32 flags);
 extern s32 btlMessageIsActiveAlt(s32 task);
@@ -246,7 +246,7 @@ static inline s32 btlActionUsesCloseCamera(u8 *unit, s32 noPartner)
     switch (((BtlUnit *)unit)->genus) {
     case 0:
         {
-            s32 state = datCalcGetCharacterTableKind(ctx) & 0xFF;
+            s32 state = datCalcGetCharacterTableKind((struct DatUnit *)(ctx)) & 0xFF;
 
             if (state == 5) {
                 result = 1;
@@ -1622,7 +1622,7 @@ loop_test:
         goto loop_body;
     }
     status = 1;
-    current = btlActionGetQueueFront();
+    current = (s64 *)(btlActionGetQueueFront());
     if ((((BtlAction *)current)->flags & 8) != 0 &&
         btlActionCanFollowUpAfterEnemiesDown((u8 *)current) != 0) {
         status = 0;
@@ -1674,7 +1674,7 @@ void btlActionPursuitMesUpdate(u8 *action)
             btlPacketEnqueue(btlSoundLoadTaskStart(), 1);
             btlMessageStartLong((u8 *)((BtlBattleState *)D_0076449C)->uiTask, (u8 *)action);
             btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
-            partner = (void *)btlActionGetQueueFront();
+            partner = (void *)(s64 *)(btlActionGetQueueFront());
             btlPacketEnqueue(
                 (u8 *)btlUnitCreateRotateTowardUnitPacket((BtlUnit *)partner->unit,
                               (BtlUnit *)(actionRecord->unit), 2),
@@ -1723,7 +1723,7 @@ void btlActionPursuitMesUpdate(u8 *action)
         if (waitFrames == 0) {
             btlPacketEnqueue((u8 *)btlUnitCreateLookAtDeactivatePacket(0, 3), 1);
             if (btlMessageGetResultAlt(((BtlBattleState *)D_0076449C)->uiTask) == 0) {
-                queuedAction = btlActionGetQueueFront();
+                queuedAction = (s64 *)(btlActionGetQueueFront());
                 btlPacketEnqueue(btlTargetCreateActionPacket((u8 *)queuedAction, 2), 1);
                 ((BtlAction *)queuedAction)->flags |= 0x8000;
                 btlActionSetState((BtlAction *)action, 0xE);
@@ -2108,7 +2108,7 @@ void btlActionMoveTargetInit(u8 *actionBytes)
                 case 0:
                     {
                         s32 classification;
-                        classification = datCalcGetCharacterTableKind(data) & 0xFF;
+                        classification = datCalcGetCharacterTableKind((struct DatUnit *)(data)) & 0xFF;
                         if (classification == 5) {
                             ranged = 1;
                         } else if (classification == 3 && ((((BtlSkillFlags *)((u32)skillOffset + (u32)((u8 *)iGpffffb3bc)))[0].flags & 0x8000) != 0 || pairedTargets == 0)) {

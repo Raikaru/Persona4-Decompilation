@@ -1,3 +1,5 @@
+#include "mdl_effect_tree_commit_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "mdl_effect_scalar_sample_api.h"
 #include "model_advance_internal.h"
 #include "mdl_draw_submit_api.h"
@@ -103,7 +105,6 @@ u8 *instance;
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
-    extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
     extern void mdlEffectSetChildPositions(void *effect, f32 *value);
@@ -111,7 +112,7 @@ u8 *instance;
     extern void mdlEffectSetChildRotations(void *effect, void *value);
     extern void mdlEffectSetChildScales(void *effect, f32 value);
     extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
-    extern void mdlEffectCommitTreeFrame(void *effect);
+
     extern f32 D_00761134;
     s32 baseColor;
     s32 sampledColor;
@@ -151,7 +152,7 @@ u8 *instance;
         vec[0] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[0];
         vec[1] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[1];
         vec[2] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[2];
-        mdlTranslateMatrix((RwMatrix *)sprite->model, (const RwV3d *)vec, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(sprite->model), (const struct RwV3d *)(vec), 2);
         mdlSetLayerWeight((void *)sprite->model, 0, *(f32 *)&((MdlEffectSpriteInstance *)instance)->unk94);
         mdlAdvanceModelFromFlags((u8 *)(void *)((MdlEffectSpriteInstance *)instance)->model);
         if (((MdlEffectSpriteInstance *)instance)->drawable != 0) {
@@ -231,7 +232,7 @@ loop_body:
                     mdlEffectSetChildRotations((void *)*objs, out);
                     mdlEffectSetChildScales((void *)*objs, speed);
                     mdlEffectApplyPackedColor((void *)*objs, color);
-                    mdlEffectCommitTreeFrame((void *)*objs);
+                    mdlEffectCommitTreeFrame((u8 *)((void *)*objs));
                 }
                 i += 1;
                 objs += 1;

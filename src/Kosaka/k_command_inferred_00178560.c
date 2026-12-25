@@ -1,3 +1,4 @@
+#include "scr_context_proc_internal.h"
 #include "scr_ai_state_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
@@ -79,10 +80,8 @@ extern u8 D_00794E70[];
 
 extern s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags);
 extern s32 FldRc_CreateTransitionTask(s32 parent, s32 mode);
-extern void scrSetTaskProc(s32 task, s32 proc);
 
 
-extern u8 *scrGetContext(void);
 extern void fclMiscOrStateFlags(s32 flags);
 extern void fclMiscSetStatusCode(s32 value);
 extern void fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s32 entryFlags);
@@ -172,16 +171,16 @@ s32 K_Cmd_FLD_EFFECT_TRAESTO_START(void)
     void *transitionTask;
     u8 *context;
 
-    context = scrGetContext();
+    context = (u8 *)scrGetContext();
     transitionTask = (void *)scrGetAiState();
     if (transitionTask == 0) {
-        scrSetTaskProc(((ScrScriptWork *)context)->taskId, FldRc_CreateTransitionTask(0, 1));
+        scrSetTaskProc((void *)((ScrScriptWork *)context)->taskId, (u8 *)FldRc_CreateTransitionTask(0, 1));
         return 0;
     }
     if (kwlnTaskIsLinked(transitionTask) == 1) {
         return 0;
     }
-    scrSetTaskProc(((ScrScriptWork *)context)->taskId, 0);
+    scrSetTaskProc((void *)((ScrScriptWork *)context)->taskId, 0);
     return 1;
 }
 

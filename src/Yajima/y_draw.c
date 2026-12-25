@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "fcl_clamp_api.h"
 #include "prim_queue_alloc_api.h"
@@ -129,8 +130,6 @@ extern void (*D_00887300[])(u32 state, u32 value);
 
 extern s32 fclPackRgba(u8, u8, u8, u8);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
-extern f32 sdkSpriteScaledWidth(u8 *);
-extern f32 sdkSpriteScaledHeight(u8 *);
 extern u8 *sdkSpriteNewNode(u32 , u32 );
 extern void sdkSpriteFreeNode(void *node);
 extern void fclSpriteUpdateCulling(u8 *, s16, s16);

@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "btl_ui_scale_api.h"
 #include "sdk_sprite_release_api.h"
 #include "dat_calc_skill_element_internal.h"
@@ -24,8 +25,6 @@ typedef struct RwV3d RwV3d;
 typedef struct BtlUnit BtlUnit;
 typedef struct BtlAction BtlAction;
 
-extern f32 sdkSpriteScaledWidth(u8 *sprite);
-extern f32 sdkSpriteScaledHeight(u8 *sprite);
 
 extern void btlEncounterInitParams(s32 context, u8 *state);
 extern void btlGaugeInit(u8 *unusedTask, u8 *gauge);

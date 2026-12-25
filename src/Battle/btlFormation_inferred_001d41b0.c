@@ -1,3 +1,4 @@
+#include "btl_formation_entry_alloc_internal.h"
 #include "dat_calc_random_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
@@ -75,7 +76,7 @@ extern f32 fGpffff8110;
 /* Allocate the attachment work prefix plus one handle per table entry from the selected 0x314-byte
  * resource block. */
 // FUN_001D41B0
-u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 flags)
+struct BtlAttachWork * btlFormationAllocEntry(struct BtlFormationState * table, s32 tableIndex, struct BtlUnit * unit, struct BtlUnit * target, s32 flags)
 {
     u32 unitAddress;
     u32 offset;
@@ -83,7 +84,7 @@ u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 
     u8 *result;
     u32 size;
 
-    unitAddress = unit;
+    unitAddress = (u32)unit;
     offset = (u16)tableIndex * 0x314;
     base = (u32)table;
     /* The table consists of 0x314-byte records; only its count is known here. */
@@ -91,8 +92,8 @@ u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 
     chkmemAllocSiteTag(D_00609498, 0x51);
     result = jtbl_008873E8[0](size, 0x40000);
     memset(result, 0, size);
-    ((BtlAttachWork *)result)->owner = table;
-    ((BtlAttachWork *)result)->table = table + offset + 8;
+    ((BtlAttachWork *)result)->owner = (u8 *)table;
+    ((BtlAttachWork *)result)->table = (u8 *)table + offset + 8;
     ((BtlAttachWork *)result)->count = ((BtlAttachTable *)MEMBER(u8 *, result, BtlAttachWork, table))->count;
     ((BtlAttachWork *)result)->handles = (u8 **)(result + sizeof(BtlAttachWork));
     ((BtlAttachWork *)result)->color = -1;
@@ -102,6 +103,6 @@ u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, u32 unit, s32 target, s32 
     if ((tableIndex & 0xFFFF) == 1) {
         ((BtlAttachWork *)result)->level = (s8)(datCalcRandomBelow(0x64));
     }
-    return result;
+    return (BtlAttachWork *)result;
 }
 

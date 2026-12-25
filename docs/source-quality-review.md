@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **556 C files and 210 headers** relative to unchanged
+The review stack changes **561 C files and 248 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -498,6 +498,11 @@ where further evidence is needed; they do not establish P3FES parity.
 
 ### Model, lifetime, UI and data owner continuation
 
+The [556-C-file, 210-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/7ad0b4c1570b056187eb0abe8bd4512f32f9ae7a)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51734685027),
+with both retail hashes, all 8,104 C placements, all 6,860 exact
+first-party matches and the same literal eligible list.
+
 Additional source corrections align matrix roll, model/effect lifetime
 and track owners, scalar animation keys, true field/list/material
 contracts, TLP descriptors, audio transition and resource state,
@@ -534,6 +539,48 @@ H011 count is 1,131 and there are zero errors. Most remaining owner
 groups now have one or two sites, and the larger groups include several
 concretely measured compiler-sensitive cases. Avoid claiming parity
 from these counts or changing unproved ABI cases to satisfy a parser.
+
+### Proven singleton and smaller owner groups
+
+The next pass aligns typed renderer vector/frame/color aggregates,
+primitive line/axis/quad paths, sprite measurements, model/effect
+translation, pose, lifetime and layer owners, pool/resource and
+audio-stream contracts, field task records, calendar/current-date
+and saved data, and actual sprite/font style calls. Narrow return
+and argument transport remains where the compiler or real ABI
+requires it. The extra packet condition callback is now declared
+as the dispatcher's actual signed-word predicate and assigned
+directly: its only producer returns boolean zero/one, and no
+direct consumer needs the previous narrow type.
+
+The remaining fourteen field callback-cast advisory sites are not
+mechanically suppressed. Their actual primitive-queue slots hold
+erased callback addresses, and retail dispatch passes the bucket
+address, stored context word and callback self address. Producers
+have heterogeneous argument use, including zero-, two- and
+three-argument callbacks. The storage's inaccurate two-argument
+function-pointer view is corrected to raw address storage, and the
+actual three-argument dispatcher type and evidence are recorded.
+No dual-view union, wrapper or behavioral change is introduced.
+
+The full affected scope is 177 default-compiler translation units
+and 3,749 exact first-party functions on both baseline and candidate.
+All result rows and relocation metadata agree except source-line
+positions; all 35,531 direct relocations resolve to the correct
+retail targets on each side, zero unknown/wrong. Public source
+quality and 941 tests pass with 22 local skips. The full protected
+retail-image build is required before acceptance.
+
+Same-scope preprocessed comparison now has 727 conflicting owner
+names and 893 disagreeing declaration sites, down from 1,083 and
+2,626 in December 22 (1,733 fewer sites, or 66.0%). There are no
+new or increased owner disagreements relative to the prior or
+December 22 checkpoint. The separate H011 lexical count is 1,042
+with zero errors; the narrow self-cast-macro gate is clean. The
+remaining clusters include measured target-sensitive width, callback
+and arity cases as well as unproved singletons. Presence of an
+identical machine-code result is not license to use semantically
+false types or a dual view.
 
 ## What runs automatically
 

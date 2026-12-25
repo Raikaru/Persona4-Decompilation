@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "kwln_camera_query_internal.h"
@@ -32,7 +33,7 @@ extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotat
 extern s32 TnGetTableBase(void);
 
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
-extern void mdlEffectCommitTreeFrame(u8 *effect);
+
 extern void btlFormationUpdateAttachments(s32 work);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];

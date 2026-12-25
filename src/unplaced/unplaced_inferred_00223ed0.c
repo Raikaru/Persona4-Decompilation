@@ -1,3 +1,4 @@
+#include "dat_calc_guarding_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_effect_genus_mask_internal.h"
 #include "kwln_task_query_internal.h"
@@ -102,7 +103,6 @@ extern u8 D_0060A0E0[];
 extern s32 btlCurrentUnitId(void);
 extern void btlCameraSetupActionGeometry(u8 *, u8 *, f32 *, f32, u16);
 extern u8 *iGpffffb3ac;
-extern s32 datCalcIsGuarding(u16 *unitFlags);
 /* Unit setting: propagate ordinary local values. */
 #pragma opt_propagation on
 // Result summary event callback; same body as the overlay callback.
@@ -181,7 +181,6 @@ s32 btlResultSummaryExists(void)
 
 /* Select the encounter camera eye/focus preset from the actor's party ordinal and roster status;
  * the presence predicate's signed halfword is narrowed to the unsigned preset index. */
-extern s32 datCalcIsGuarding(u16 *unitFlags);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 extern f32 fGpffff80e8;
 extern u8 D_00634870[];
@@ -316,7 +315,6 @@ void btlCameraSelectSkillPreset(u8 *camera)
         RwV3d second;
         RtQuat secondRotation;
     } poses;
-    extern s32 datCalcIsGuarding(u16 *unitFlags);
     extern s32 btlCurrentUnitId(void);
     extern void btlCameraReleaseOcclusion(u8 *camera);
     extern u8 D_00634890[];

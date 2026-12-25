@@ -1,3 +1,6 @@
+#include "sdk_sprite_create_api.h"
+#include "sdk_sprite_measure_api.h"
+#include "sdk_sprite_width_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_filer_request_api.h"
 #include "sdk_sprite_release_api.h"

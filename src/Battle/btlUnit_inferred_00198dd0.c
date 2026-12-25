@@ -1,3 +1,4 @@
+#include "dat_calc_guarding_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -73,7 +74,6 @@ extern f32 DAT_0076112c;
 
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
-extern s32 datCalcIsGuarding(s32 unitFlags);
 
 extern void (*jtbl_008873EC[])(void *data);
 extern u8 D_005F6C00[];
@@ -130,7 +130,7 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
     if (datCalcChkBadStatus((s32)unitFields->datUnit, 0x100000) != 0) {
         restMotion = 0xA;
     }
-    if (datCalcIsGuarding((s32)unitFields->datUnit) != 0) {
+    if (datCalcIsGuarding((u16 *)((s32)unitFields->datUnit)) != 0) {
         restMotion = 0x18;
     }
     if (datCalcChkBadStatus((s32)unitFields->datUnit, 0x100) != 0) {

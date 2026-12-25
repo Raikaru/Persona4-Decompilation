@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "nm_message_slot_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -162,8 +163,6 @@ extern s32 fclPackRgba(u8, u8, u8, u8);
 extern int frFontExDrawTextDeferredOutB(f32, f32, f32, int, s8, int, const char *, int, int, void *, int);
 extern u8 *sdkSpriteNewNode(u32, u32);
 extern s32 fclCombineGetSpritePool(void);
-extern f32 sdkSpriteScaledWidth(u8 *);
-extern f32 sdkSpriteScaledHeight(u8 *);
 extern void sdkSpriteFreeNode(void *);
 extern void fclSpriteStartAlphaAt(s16, u8, u8, u8, s32, s16);
 extern void fclSpriteStartPositionAt(s16, FclVec2f, FclVec2f, u32, u32, s16);

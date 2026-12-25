@@ -1,3 +1,4 @@
+#include "btl_action_queue_front_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
@@ -46,7 +47,6 @@ extern u8 iGpffffa4d8;
 typedef int (*code)();
 
 
-extern s32 btlActionGetQueueFront(void);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
 extern f32 tanf(f32 first);
 extern void btlMainCurveSetPoses(u16 *curve, f32 *firstPose, f32 *lastPose, u16 mode);

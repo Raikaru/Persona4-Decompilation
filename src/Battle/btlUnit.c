@@ -1,3 +1,7 @@
+#include "btl_unit_attached_sphere_internal.h"
+#include "rw_v2d_length_api.h"
+#include "mdl_clone_object_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "btl_unit_anim_packet_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "mdl_layer_time_api.h"
@@ -43,7 +47,7 @@ extern u16 btlFindFreeCharResId(void);
 
 extern void *mdlFindModelObject(u32 type, u16 id, u32 flags);
 extern void *mdlCreateModelObjectFromResource(u32 type, u16 id, void *resourceOrModel, u32 flags);
-extern u32 *mdlCloneModelObject(u8 *source);
+
 extern s32 mdlBuildModelPath(u32 type, u16 id, char *output);
 extern void func_00440b68(void *, u8 *, s32);
 extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
@@ -60,7 +64,7 @@ extern void btlUnitRequestLookAt(void *unit);
 extern f32 func_003e41e0(f32 *out, f32 *in);
 extern void btlUnitShowModel(u8 *unit);
 extern void btlUnitHideModel(u8 *unit);
-extern f32 RwV2dLength(f32 *value);
+
 extern s32 fptodp(f32 value);
 extern s32 func_0044b310(s32 value);
 extern f32 dptofp(s32 value);
@@ -209,7 +213,7 @@ void btlUnitGetAnimBoundsWorldCenterTowardUnit(u8 *context, s32 value, u8 *optio
 }
 /* Use the attached model center when available, otherwise transform the unit sphere center. */
 // FUN_00195D50
-void btlUnitGetAttachedSphereCenter(u8 *context, u8 *value)
+void btlUnitGetAttachedSphereCenter(struct BtlUnit * context, struct RwV3d * value)
 {
     struct Btl95DWork {
         RwV3d secondOut;
@@ -230,7 +234,7 @@ void btlUnitGetAttachedSphereCenter(u8 *context, u8 *value)
         work.firstScaled.y = ((BtlUnit *)context)->sphereCenter.y * ((BtlUnit *)context)->scale;
         work.firstScaled.z = ((BtlUnit *)context)->sphereCenter.z * ((BtlUnit *)context)->scale;
         RtQuatTransformVectors(&work.firstOut, &work.firstScaled, 1,
-                      (RwV3d *)(context + 0x1C));
+                      (RwV3d *)((u8 *)context + 0x1C));
         out->x = work.firstOut.x + ((BtlUnit *)context)->pos.x;
         out->y = work.firstOut.y + ((BtlUnit *)context)->pos.y;
         out->z = work.firstOut.z + ((BtlUnit *)context)->pos.z;
@@ -242,7 +246,7 @@ void btlUnitGetAttachedSphereCenter(u8 *context, u8 *value)
         work.secondScaled.y = ((BtlUnit *)context)->sphereCenter.y * ((BtlUnit *)context)->scale;
         work.secondScaled.z = ((BtlUnit *)context)->sphereCenter.z * ((BtlUnit *)context)->scale;
         RtQuatTransformVectors(&work.secondOut, &work.secondScaled, 1,
-                      (RwV3d *)(context + 0x1C));
+                      (RwV3d *)((u8 *)context + 0x1C));
         out->x = work.secondOut.x + ((BtlUnit *)context)->pos.x;
         out->y = work.secondOut.y + ((BtlUnit *)context)->pos.y;
         out->z = work.secondOut.z + ((BtlUnit *)context)->pos.z;
@@ -522,7 +526,7 @@ u32 btlUnitUpdateFollowPath(u8 *context)
             point = (u8 *)(pointOffset + (u32)entry);
             frame.nextDeltaX = frame.currentX - ((BtlTargetPoint *)point)[-1].x;
             frame.nextDeltaZ = currentZ - ((BtlTargetPoint *)point)[-1].z;
-            lastDistance = RwV2dLength(&frame.nextDeltaX);
+            lastDistance = RwV2dLength((const struct RwV2d *)(&frame.nextDeltaX));
             if (lastDistance < ((BtlUnit *)context)->stoppingDistance)
             {
                 lastDistance = (lastDistance + pathLength) -
@@ -1230,7 +1234,7 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
             transformVector[0] = unit->pos.x + unit->posOffset.x;
             transformVector[1] = unit->pos.y + unit->posOffset.y;
             transformVector[2] = unit->pos.z + unit->posOffset.z;
-            mdlTranslateMatrix(unit->layerHandle, transformVector, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(unit->layerHandle), (const struct RwV3d *)(transformVector), 2);
             mdlUpdateModelMatrix((struct Model *)(unit->layerHandle));
             mdlPrepareItemSlots(unit->layerHandle);
         } break;

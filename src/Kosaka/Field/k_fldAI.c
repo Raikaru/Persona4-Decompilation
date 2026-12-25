@@ -1,3 +1,4 @@
+#include "mdl_alpha_clear_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
@@ -36,7 +37,7 @@ extern u8 *iGpffffb2c8;
 #include "kwln_task_destroy_internal.h"
 extern struct RwMatrixTag *func_003e9700(struct RwFrame *);
 extern void mdlSetAlphaBlend(void *);
-extern void mdlClearAlphaBlend(void *);
+
 extern s32 FldFrame_RaycastField(const RwV3d *line, RwV3d *hitPointDst);
 
 

@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_filer_request_api.h"
@@ -139,7 +140,6 @@ extern f32 D_00644350[];
 
 extern void fclSpriteStartPositionAt(s16, FclVec2, FclVec2, u32, u32, s16);
 extern u8 *sdkSpriteNewNode(u32, u32);
-extern f32 sdkSpriteScaledHeight(u8 *);
 extern void sdkSpriteFreeNode(void *node);
 extern void fclSpriteSetFlag(s16, s16, s8);
 extern f32 D_007495C0[];
@@ -156,7 +156,6 @@ extern s32 fclCombineGetSpritePool(void);
 
 
 extern u8 *fclSpriteWork(u8 *);
-extern f32 sdkSpriteScaledWidth(u8 *);
 extern void fclCombineDrawListRowPlain(u8 *, s8, FclVec2, s16, s16, s8);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 

@@ -1,3 +1,6 @@
+#include "fr_font_run_api.h"
+#include "fr_font_flags_api.h"
+#include "btl_action_queue_front_internal.h"
 #include "btl_ui_scale_api.h"
 #include "fr_font_list_api.h"
 #include "dat_calc_enemy_table_flag_internal.h"
@@ -74,7 +77,6 @@ extern u8 D_00626C80[];
 extern void btlUiSetRect(s32 *, f32, f32, f32, f32);
 extern void btlUiSetTileOffset(u8 *, s16, s32, f32);
 extern void btlUiSetFactorXY(u8 *, f32, f32);
-extern s32 btlActionGetQueueFront(void);
 extern void btlPortraitDraw(s32 *, u8 *, f32, f32, s32);
 extern void btlPortraitDrawPulse(s32 *, u8 *, f32, f32, s32);
 extern void btlPortraitDrawFlash(s32 *, u8 *, f32, f32, s32);
@@ -2550,13 +2552,9 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
     extern void btlUiSetRenderMode(s32 mode);
     extern u8 *frFontCreateTextList(u8 *text, s32 style, s8 mode, s32, u8 *);
     extern void frFontSetCharWidth(s32 list, s32 spacing);
-    extern void frFontMoveListTo(s32 drawContext, s32 panel, s32);
 
-    extern void frFontSetFlagBits(s32 bits);
-    extern void frFontClearFlagBits(s32 bits);
     extern s32 frFontDrawList(void *drawContext, u32 panel, u32);
 
-    extern void frFontExSetScale(s32 font, f32 scale);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr,
                                s32 id, const char *str, s32 flags, s32 unused);
     extern void itfMesWindowBindRecord(s32 drawContext, s32 panel, s32);

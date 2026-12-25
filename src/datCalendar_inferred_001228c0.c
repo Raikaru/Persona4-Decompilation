@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -9,6 +10,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_calendar_pending_internal.h"
 #include "g_data_time_internal.h"
 #include "g_data_date_internal.h"
 #include "kwln_task_internal.h"
@@ -34,13 +36,11 @@ extern char D_00795F50[];
 extern s32 calGetDayTableValue(s16 day, s16 phase);
 extern s32 FldStepIndex(void);
 extern s32 evtHasTaskHandle(void);
-extern s32 datGetPendingDateIndex(void);
-extern s32 datGetPendingTimeSlot(void);
 extern s32 calHasDayEntry();
 extern s16 clndGetPeriod(void);
 extern s16 clndGetDaysSinceApr5(void);
 extern void calendarSyncFromDate(void);
-extern void poolFree(s32 address);
+extern void poolFree(u32 address);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern void datCarryOverPersistentState(void);
 extern s32 shdWindowTaskCreate(u8 *parentTask, s32 value, s32 entryIndex);
@@ -201,7 +201,6 @@ void calendarDrawBackdrop(void *unusedNode, void *work)
     extern s32 (*D_00887304[])(RwRenderState state, void *value);
     extern s32 (*D_00887300[])(RwRenderState state, void *value);
     extern void sdkSpriteDrawOnceAux(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y, u8 alphaSubtract, u8 fade, f32 z, s32 setStates);
-    extern f32 sdkSpriteScaledHeight(u8 *sprite);
     extern void sdkSpriteDraw(u8 *sample, s32 setStates);
     extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
     extern s32 calGetWeekdayOfDay(s32 dateIndex);
@@ -954,7 +953,7 @@ s32 clndSceneUpdate(u8 *task)
 // FUN_00124210
 void taskReleaseSlotModel(u8 *task)
 {
-    poolFree((s32)((struct KwlnTask *)task)->work);
+    poolFree((u32)(s32)((struct KwlnTask *)task)->work);
 }
 #pragma pop
 

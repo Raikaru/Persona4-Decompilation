@@ -1,3 +1,6 @@
+#include "mdl_clone_object_api.h"
+#include "mdl_alpha_clear_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "mdl_attached_owner_api.h"
 #include "g_data_internal.h"
 #include "model_clump_color_api.h"
@@ -80,7 +83,7 @@ extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
 
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
-extern u32 *mdlCloneModelObject(u8 *source);
+
 extern void mdlAdvanceModelFromFlags(u8 *model);
 extern s32 FldAI_SpawnPatrol(s32 parent, u8 *actor, s32 behavior);
 extern s32 FldCharacterAnimSelect(s32 characterType);
@@ -102,7 +105,7 @@ extern s16 datGetPartyId(s32 idx);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern s32 *MT_Scene_GetFrameState(void);
 extern void SceneDraw_SetResVisible(u16 resTypeId, s32 visible);
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
+
 extern s32 FldNpcControlTaskCreate(s32 parent, s32 actor);
 
 extern void *memset(void *destination, s32 value, u32 size);
@@ -176,7 +179,7 @@ void mdlEffectGetPackedColor(u8 *object, u8 *color);
 void mdlEffectSetPackedColor(u8 *object, u8 *packedColor);
 
 void MT_Scene_DestroyRes(u16 resTypeId);
-void mdlClearAlphaBlend(s32 model);
+
 
 s32 FldRoomIsListed(u16 field, u16 room);
 s32 FldStepIndex(void);
@@ -186,7 +189,7 @@ u8 *MT_Scene_GetResListHead(s32 resourceType);
 void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId);
 u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex);
 extern s16 datGetDateIndex(void);
-extern s32 datGetScriptValue(s32 index);
+extern u32 datGetScriptValue(s32 index);
 extern s32 D_007E8BF8[];
 void *memset(void *, s32, u32);
 s32 Encount_GetEntryRate(u16 field, u16 room, u16 entryIndex);
@@ -1715,7 +1718,7 @@ void FldUnit_SetSlotModel(u8 *unit, s32 destroyModel)
         MT_Scene_DestroyRes(((FieldUnitSceneResource *)*(u32 *)&((FieldUnitRecord *)slot)->scene)->resourceId);
         MEMBER(u32, slot, FieldUnitRecord, scene) = 0;
         if (MEMBER(u32, slot, FieldUnitRecord, model) != 0) {
-            mdlClearAlphaBlend(MEMBER(u32, slot, FieldUnitRecord, model));
+            mdlClearAlphaBlend((void *)(MEMBER(u32, slot, FieldUnitRecord, model)));
             mdlSetColor((struct Model *)(MEMBER(u32, slot, FieldUnitRecord, model)), (const struct RwRGBA *)(D_00763010));
         }
         if (MEMBER(u32, slot, FieldUnitRecord, model) != 0 && destroyModel == 1) {
@@ -1787,7 +1790,7 @@ done:
 loop:
     for (i = 0; i < 8; i++) {
         value = FldStepIndex();
-        if (value == datGetScriptValue(i + 1)) {
+        if (value == (s32)datGetScriptValue(i + 1)) {
             s32 state;
             s32 parity;
             s32 base;
@@ -1993,7 +1996,7 @@ s32 FldUnit_InstallResources(void)
             mdlScale((Model *)(*(s32 *)&((ResrcRecord *)instance)->handle22C), &scale, 2);
             mdlAdvanceModelFromFlags((u8*)(sceneInstance->handle22C));
             mdlRotateMatrix(((ResrcRecord *)instance)->modelHandle164, D_00756510, ((FieldUnitPlacement *)node)->yawDegrees, 2);
-            mdlTranslateMatrix(sceneInstance->modelHandle164, (void*)(node + 0x140), 2);
+            mdlTranslateMatrix((struct RwMatrix *)(sceneInstance->modelHandle164), (const struct RwV3d *)((void*)(node + 0x140)), 2);
             ((ResrcRecord *)instance)->handle294 = FldNpcControlTaskCreate(*(s32 *)&((ResrcRecord *)instance)->handle228, (s32)(instance));
             node = *(u8* *)&((FieldUnitPlacement *)node)->next;
             *(s32*)modelSlot = 0;
@@ -2038,7 +2041,7 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId)
         scaleOffset = variant * 0xC;
         mdlScale((Model *)(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1])), (const RwV3d *)(D_005F1530 + scaleOffset), 2);
         mdlRotateMatrix(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), D_00756510, ((FieldUnitPlacement *)placement)->yawDegrees, 2);
-        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), (const RwV3d *)(placement + MEMBER_OFFSET(FieldUnitPlacement, position)), 2);
+        mdlTranslateMatrix((struct RwMatrix *)(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1])), (const struct RwV3d *)((placement + MEMBER_OFFSET(FieldUnitPlacement, position))), 2);
         if (((FieldUnitObject *)entry)->mode != 0) {
             mdlDispatchAnimIfPresent(MEMBER(u8 *, sceneResource, ResrcRecord, slotHandle[1]), 0, 2, 0, 0);
         } else if (variant == 1) {
@@ -2073,7 +2076,7 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId)
         *(u8 * *)&((ResrcRecord *)sceneResource)->handle16C = markerModel;
         mdlRotateMatrix(markerModel, D_00756510, spawnPlacement->yawDegrees, 2);
         mdlScale((Model *)(MEMBER(u8 *, sceneResource, ResrcRecord, handle16C)), (const RwV3d *)(D_005F1550 + scaleOffset), 2);
-        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, sceneResource, ResrcRecord, handle16C), (const RwV3d *)(placement + MEMBER_OFFSET(FieldUnitPlacement, position)), 2);
+        mdlTranslateMatrix((struct RwMatrix *)(MEMBER(u8 *, sceneResource, ResrcRecord, handle16C)), (const struct RwV3d *)((placement + MEMBER_OFFSET(FieldUnitPlacement, position))), 2);
         attachedMarker = MEMBER(u8 *, sceneResource, ResrcRecord, handle16C);
         ((FieldUnitObject *)entry)->marker = attachedMarker;
         mdlAdvanceModelFromFlags(attachedMarker);

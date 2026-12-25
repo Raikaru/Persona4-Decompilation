@@ -1,3 +1,4 @@
+#include "rw_v2d_length_api.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "btl_unit_sphere_internal.h"
@@ -139,7 +140,7 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 fGpffff8118;
     extern f32 func_003e41e0(f32 *out, f32 *in);
-    extern f32 RwV2dLength(f32 *in);
+
     extern f32 fabsf(f32 x);
     extern f32 tanf(f32 angle);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
@@ -222,7 +223,7 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
         xz[0] = focus.x - basePosition.x;
         baseZ = basePosition.z;
         xz[1] = focus.z - baseZ;
-        horizontalLength = RwV2dLength(xz);
+        horizontalLength = RwV2dLength((const struct RwV2d *)(xz));
         alternateEye.y = focus.y + (halfHeight * horizontalLength) / distance;
         alternateEye.x = 0.0f + basePosition.x + direction.z * extent;
         alternateEye.z = 0.0f + baseZ - direction.x * extent;

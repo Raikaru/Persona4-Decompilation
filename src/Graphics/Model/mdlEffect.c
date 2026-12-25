@@ -1,3 +1,8 @@
+#include "mdl_effect_matrix_pose_api.h"
+#include "mdl_effect_tree_commit_api.h"
+#include "mdl_effect_track_share_api.h"
+#include "prim_world_quad_api.h"
+#include "prim_world_axis_api.h"
 #include "tlp_owner_internal.h"
 #include "mdl_layer_time_api.h"
 #include "mdl_effect_destroy_api.h"
@@ -71,7 +76,7 @@ extern void memset(void *dest, s32 value, s32 size);
 
 extern void func_003e0670(void *matrixOut, void *matrixIn);
 extern void RtQuatConvertFromMatrix(void *input, void *data);
-extern void mdlEffectSetMatrixPose(u8 *effect, u8 *matrix);
+
 typedef struct { u8 c0; u8 c1; u8 c2; u8 c3; } MdlCol;
 extern MdlCol iGpffffbb64;
 
@@ -808,8 +813,6 @@ u_long128 mdlEffectInitParticleState(u8 *instance)
 }
 #pragma pop
 
-
-extern void mdlEffectCommitTreeFrame(u8 *effect);
 
 /* Runs the two child-effect processing passes on the supplied object. */
 // FUN_00485AE0
@@ -2373,10 +2376,6 @@ void WindSetVec3(u8 *instance, f32 *scale) {
     ((MdlEffectVectorInstance *)instance)->scale[2] = scale[2];
 }
 
-
-extern void primQuad3D(f32 *pos, u8 *col, f32 saveAndRestoreRenderState, s32 size);
-extern void primAxisLine3D(f32 *mat, f32 saveAndRestoreRenderState, s32 length);
-extern s32 mdlEffectShareTrackInstance(s32 source);
 extern s32 TlpAddRef(s32 work);
 // Destroys an instance: releases its +0xCC table handle and +0xD0 record reference, destroys its geometry block, and frees the instance.
 // FUN_004A5DE0
@@ -2432,7 +2431,7 @@ void mdlEffectCopyReferences(u8 *destination, u8 *source)
         if (oldTrackInstance != 0) {
             mdlEffectReleaseTrackInstance((u8 **)oldTrackInstance);
         }
-        MEMBER(s32, destination, MdlEffectSpriteInstance, tracks) = mdlEffectShareTrackInstance(MEMBER(s32, source, MdlEffectSpriteInstance, tracks));
+        MEMBER(s32, destination, MdlEffectSpriteInstance, tracks) = (s32)mdlEffectShareTrackInstance((u8 **)(MEMBER(s32, source, MdlEffectSpriteInstance, tracks)));
         return;
     }
     if (((MdlEffectSpriteInstance *)source)->tlpRef != 0) {
@@ -3061,8 +3060,8 @@ void mdlEffectDrawModelChildren(u8 *instance)
         matrixIndex = 0;
         while (matrixIndex < (u32)((MdlEffectSpriteInstance *)instance)->childCount) {
             if (mdlCopyIndexedMatrix(((MdlEffectSpriteInstance *)instance)->model, matrixIndex, frame) != 0) {
-                primQuad3D((f32 *)(frame + 0x30),  frame + 0x4C,  4.0f,  1);
-                primAxisLine3D((f32 *)frame,  30.0f,  1);
+                primQuad3D((const struct RwV3d *)((frame + 0x30)), (const struct RwRGBA *)(frame + 0x4C),  4.0f,  1);
+                primAxisLine3D((const struct RwMatrix *)(frame),  30.0f,  1);
             }
             matrixIndex += 1;
         }

@@ -1,3 +1,4 @@
+#include "scr_context_proc_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "type.h"
 #include "scr_data_internal.h"
@@ -31,7 +32,6 @@ extern void scrSetCurrentLabel(s32 labelAddress);
 extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 extern void datStopPadRumble(void);
 extern u32 datGetScriptValue(s32 index);
-extern void* scrGetContext(void);
 extern void* scrStartProcedureWork(s32 priority, void* header, void* entries, void* procedures, void* labels, void* instructions, void* messages, void* strings, s32 procedureIndex);
 
 extern char D_0063CFB0[];

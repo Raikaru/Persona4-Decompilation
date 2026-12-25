@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "k_clump_material_query_internal.h"
 #include "field_resource_destroy_internal.h"
 #include "kwln_color_internal.h"
@@ -937,7 +938,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
     u16 MT_Scene_FindFreeResId(s32);
     void SceneDraw_SetResVisible(u16, u32);
     void fldBoardGetOccupiedCenter(struct P4_0015_Vec3 *);
-    struct RwMatrixTag *mdlTranslateMatrix(struct RwMatrixTag *, const struct RwV3d *, s32);
+
     s32 FldEvent_SpawnMover(s32, s32, s32);
     u8 *smapCreateSymbols(u8 *);
     void ySymbolSetEnabled(s32);
@@ -1529,7 +1530,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                         u16 id = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(0xA), tt);
                         SceneDraw_SetResVisible(id, 1);
                         fldBoardGetOccupiedCenter((struct P4_0015_Vec3 *)(&translation));
-                        mdlTranslateMatrix((struct RwMatrixTag *)(work->modelFile), (const struct RwV3d *)(&translation), 2);
+                        mdlTranslateMatrix((struct RwMatrix *)((work->modelFile)), (const struct RwV3d *)((&translation)), 2);
                         {
                             u8 *r2 = (u8 *)MT_Scene_GetRes(id);
                             ((ResrcRecord *)(r2))->unk28 = ((ResrcRecord *)(r2))->unk28 | 0x02000000;

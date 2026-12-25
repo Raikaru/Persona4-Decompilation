@@ -1,3 +1,4 @@
+#include "sdk_sprite_width_api.h"
 #include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -46,7 +47,6 @@ void chkmemAllocSiteTag(const void *file, s32 line);
 void memcpy(void *dst, const void *src, u32 size);
 void memset(void *dst, s32 value, u32 size);
 
-f32 sdkSpriteEntryWidth(void *blob, s32 index);
 s32 sdkSpriteSlotHandle(u8 *pack, s32 recordIndex);
 void kAssertFail(const void *file, s32 line);
 

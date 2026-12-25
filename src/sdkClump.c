@@ -45,7 +45,7 @@ extern u8 D_00712568[];
 extern void memset(void *dst, s32 value, u32 size);
 extern s32 func_003c21e0(void *, s32 (*cb)(s32, void *), void *);
 extern void sdkClumpAddAtomicCategory(u8 *, u32 , u8 *, s32 );
-extern void hMaestroFreeListSet(void *);
+extern void hMaestroFreeListSet(u8 *listSet);
 extern s32 sdkClumpCollectMaterialFlags(s32 , void *);
 
 
@@ -179,7 +179,7 @@ void *sdkClumpCreateBuckets(void *sourceClump) {
     clump = D_008873F4[0](1, sizeof(SdkClump), 0x40000);
     RpClumpForAllAtomics(sourceClump, sdkClumpCollectAtomic, clump);
     if ((((SdkClump *)clump)->specialCount == 0) && ((((SdkClump *)clump)->count == 0) || ((((SdkClump *)clump)->categorySix == 0) && (((SdkClump *)clump)->categoryFive == 0) && (((SdkClump *)clump)->categoryTwo == 0) && (((SdkClump *)clump)->categoryThree == 0) && (((SdkClump *)clump)->categoryFour == 0) && (((SdkClump *)clump)->categorySeven == 0) && (((SdkClump *)clump)->categoryEight == 0) && (((SdkClump *)clump)->categoryNine == 0)))) {
-        hMaestroFreeListSet(clump);
+        hMaestroFreeListSet((u8 *)clump);
         clump = NULL;
     }
     return clump;

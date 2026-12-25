@@ -1,3 +1,5 @@
+#include "prim_world_quad_api.h"
+#include "prim_world_axis_api.h"
 #include "k_view_fov_api.h"
 #include "dat_calc_death_internal.h"
 #include "member_access.h"
@@ -66,8 +68,8 @@ extern u8 D_0060A0E0[];
 extern f32 fGpffff82f8;
 extern f32 fGpffff80c8;
 extern f32 fGpffff8430;
-extern void primQuad3D(f32 *pos, u8 *col, f32 saveAndRestoreRenderState, s32 size);
-extern void primAxisLine3D(f32 *mat, f32 saveAndRestoreRenderState, s32 length);
+
+
 extern u8 *btlEncounterGetRecord(s32 index);
 extern void func_003e9cb0(void *frame, void *transform, s32 combine);
 extern s32 kwlnGetCamera(void);
@@ -316,8 +318,8 @@ void btlCameraDrawDebug(void)
       matrix.pos.x = scaledX;
       matrix.pos.y = scaledY;
       matrix.pos.z = normalization;
-      primQuad3D((f32 *) position,  color,  6.0f,  1);
-      primAxisLine3D((f32 *) (&matrix),  150.0f,  1);
+      primQuad3D((const struct RwV3d *)(position), (const struct RwRGBA *)(color),  6.0f,  1);
+      primAxisLine3D((const struct RwMatrix *)((&matrix)),  150.0f,  1);
     }
   }
 }

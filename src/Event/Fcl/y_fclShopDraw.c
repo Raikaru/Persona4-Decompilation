@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "fcl_clamp_api.h"
 #include "nm_message_slot_api.h"
@@ -165,8 +166,6 @@ void *yListCreateChild(void *, s32, s32, s32, s32);
 char *strcpy(char *, const char *);
 u8 *sdkSpriteNewNode(u32, u32);
 
-f32 sdkSpriteScaledWidth(u8 *);
-f32 sdkSpriteScaledHeight(u8 *);
 void sdkSpriteFreeNode(void *);
 
 void yListDestroy(void);

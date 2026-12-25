@@ -1,3 +1,4 @@
+#include "dat_calc_character_kind_internal.h"
 #include "btl_unit_motion_request_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "dat_calc_death_internal.h"
@@ -36,7 +37,6 @@ extern u8 *iGpffffb3ac; /* active battle context */
 BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 
 extern u8 *iGpffffb3b8; /* skill table, DatSkillEntry rows */
-u8 datCalcGetCharacterTableKind(u8 *unit);
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
 extern f32 fGpffff811c;
 BtlPacket *btlMainCreateColorSetPacket(s32 arg);
@@ -138,7 +138,7 @@ void btlActionGetEffectIndices(BtlAction *action, u16 skillId, u8 *effectIndices
     if (((DatSkillEntry *)(iGpffffb3b8 + slotOffset))->flags00 & 2) {
         battleUnit = action->unit;
         if (battleUnit->genus == 0) {
-            category = datCalcGetCharacterTableKind((u8 *)battleUnit->datUnit) & 0xFF;
+            category = datCalcGetCharacterTableKind((struct DatUnit *)((u8 *)battleUnit->datUnit)) & 0xFF;
             switch (category) {
             case 0:
             case 1:

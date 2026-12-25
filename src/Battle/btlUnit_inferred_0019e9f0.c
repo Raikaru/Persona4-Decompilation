@@ -1,3 +1,4 @@
+#include "dat_calc_character_kind_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "btl_unit_anim_packet_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
@@ -864,7 +865,7 @@ s32 btlUnitIsUnavailable(u8 *action, s32 skillId, s32 allowStatus)
     kind = ((BtlUnit *)unit)->genus;
     switch (kind) {
     case 0:
-        status = datCalcGetCharacterTableKind(unitData);
+        status = datCalcGetCharacterTableKind((struct DatUnit *)(unitData));
         if (status == 5) {
             return 1;
         }

@@ -1,3 +1,4 @@
+#include "dat_calc_character_kind_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -505,7 +506,7 @@ void btlTargetResolveSelectedSkill(u8 *context)
         sub = selectedSub & 0xFFFF;
         if (datCalcUsesWeaponProperties(id) != 0) {
             cntA = 1;
-            datCalcGetCharacterTableKind((u8 *)((BtlUnit *)(u8 *)((BtlAction *)context)->unit)->datUnit);
+            datCalcGetCharacterTableKind((struct DatUnit *)((u8 *)((BtlUnit *)(u8 *)((BtlAction *)context)->unit)->datUnit));
             cntB = datCalcSkillValueBase(attacker, sub);
         } else {
             cntA = datCalcRollSkillValue(attacker, id, sub);

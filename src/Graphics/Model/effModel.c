@@ -1,3 +1,6 @@
+#include "mdl_layer_present_api.h"
+#include "mdl_identity_matrix_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "mdl_effect_scalar_sample_api.h"
 #include "mdl_layer_time_api.h"
 #include "mdl_attached_owner_api.h"
@@ -69,8 +72,7 @@ extern void EffModelResetCallback(void);
 extern s32 TnGetOffset1C(u16 slotIndex);
 extern void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
 extern void kAssertFail(const char *file, s32 line);
-extern void mdlInitIdentityMatrix(void *matrixWords);
-extern s32 mdlLayerIsPresent(void *model, s32 layer);
+
 
 extern void mdlSetResetCallback(void *model, void (*callback)(void), void *context);
 
@@ -99,7 +101,7 @@ void *EffModelFindOrCreate(void *effect)
     if (work == 0) {
         kAssertFail(D_007144A8, 0x55);
     }
-    mdlInitIdentityMatrix(work);
+    mdlInitIdentityMatrix((u32 *)(work));
     if (mdlLayerIsPresent(work, 0) != 0) {
         mdlDispatchAnimIfPresent(work, 0, 0, 0, 0);
         mdlSetLayerWeight(work, 0, 1.0f);
@@ -154,7 +156,7 @@ void *EffModelCreate(void *source) {
                 iGpffffbb90 += 1;
             }
             model = mdlCreateModelObjectFromMemory(6, iGpffffbb90, (void *)modelResource, (u32)resourceSize, 1);
-            mdlInitIdentityMatrix(model);
+            mdlInitIdentityMatrix((u32 *)(model));
             if (mdlLayerIsPresent(model, 0) != 0) {
                 mdlDispatchAnimIfPresent(model, 0, 0, 0, 0);
                 mdlSetLayerWeight(model, 0, unitWeight);
@@ -205,7 +207,7 @@ void EffModelRebindModel(u8 *dst, u8 *src)
     if (work == 0) {
         kAssertFail(D_007144A8, 0xC5);
     }
-    mdlInitIdentityMatrix(work);
+    mdlInitIdentityMatrix((u32 *)(work));
     if (mdlLayerIsPresent(work, 0) != 0) {
         mdlDispatchAnimIfPresent(work, 0, 0, 0, 0);
         mdlSetLayerWeight(work, 0, 1.0f);
@@ -243,7 +245,6 @@ extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame,
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 
 extern s32 TnGetTableBase(void);
 
@@ -332,7 +333,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
         vector[0] = ((MdlEffectInstance *)effect)->positionX;
         vector[1] = ((MdlEffectInstance *)effect)->positionY;
         vector[2] = ((MdlEffectInstance *)effect)->positionZ;
-        mdlTranslateMatrix((RwMatrix *)MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), (const RwV3d *)vector, 2);
+        mdlTranslateMatrix((struct RwMatrix *)(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes)), (const struct RwV3d *)(vector), 2);
         if (((MdlEffectInstance *)effect)->drawFlags != 0) {
             enabledModel = MEMBER(u8 *, effect, MdlEffectInstance, model.bytes);
             ((MdlEffectModel *)enabledModel)->flags.signedWord = ((MdlEffectModel *)enabledModel)->flags.signedWord | 0x18;
@@ -425,7 +426,7 @@ void *EffModelCreateDrawable(void *source) {
                 iGpffffbb90 += 1;
             }
             model = mdlCreateModelObjectFromMemory(6, iGpffffbb90, (void *)modelResource, (u32)resourceSize, 1);
-            mdlInitIdentityMatrix(model);
+            mdlInitIdentityMatrix((u32 *)(model));
             if (mdlLayerIsPresent(model, 0) != 0) {
                 mdlDispatchAnimIfPresent(model, 0, 0, 0, 0);
                 mdlSetLayerWeight(model, 0, 1.0f);
@@ -493,7 +494,7 @@ void EffModelRebindDrawable(u8 *dst, u8 *src)
     if (work == 0) {
         kAssertFail(D_007144A8, 0x1DA);
     }
-    mdlInitIdentityMatrix(work);
+    mdlInitIdentityMatrix((u32 *)(work));
     if (mdlLayerIsPresent(work, 0) != 0) {
         mdlDispatchAnimIfPresent(work, 0, 0, 0, 0);
         mdlSetLayerWeight(work, 0, 1.0f);

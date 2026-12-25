@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "sdk_sprite_request_api.h"
 #include "prim_queue_alloc_api.h"
@@ -212,7 +213,6 @@ extern void mapSymbolPointSetState(u8 *, s8);
 extern void fclSpriteStartPositionTask(u8 *, YVec2f, YVec2f, u32, u32, s16);
 extern void fclSpriteStartAlphaTask(u8 *, u8, u8, u8, s32, s16);
 extern void fclSpriteActivateTask(u8 *, YVec2f, u32, f32);
-extern f32 sdkSpriteScaledHeight(u8 *);
 extern void smapSetActive(u8 *, s8);
 extern void smapSetCellMode(u8 *, s8);
 

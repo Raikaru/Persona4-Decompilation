@@ -1,3 +1,5 @@
+#include "dat_calc_guarding_internal.h"
+#include "rw_v2d_length_api.h"
 #include "btl_target_projection_internal.h"
 #include "btl_ai_action_code_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -154,7 +156,6 @@ extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
 extern void datCalcApplyBuffMask(void* unit, s32 mask, s32 delta);
-extern s32 datCalcIsGuarding(void* unitFlags);
 extern void datCalcSetStatusBlocked(void* unitFlags);
 extern void datCalcClearStatusBlocked(void* unitFlags);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);
@@ -469,7 +470,7 @@ s32 btlTargetNearSegment(f32* first, f32* second, f32* point, f32 threshold)
 // FUN_001ECA10
 s32 btlTargetRangeCheck(u8 *first, u8 *second)
 {
-    extern f32 RwV2dLength(const f32 *vector);
+
     u8 *node;
     s32 blocked;
     s32 i;
@@ -506,14 +507,14 @@ s32 btlTargetRangeCheck(u8 *first, u8 *second)
             midpointY = (f32 *)(vertex + 0x14);
             coordinate = *midpointY;
             delta[1] = coordinate - ((BtlTargetCorner *)first)->midpoint.z;
-            if (RwV2dLength(delta) < 1.0f) {
+            if (RwV2dLength((const struct RwV2d *)(delta)) < 1.0f) {
                 continue;
             }
             coordinate = *midpointX;
             delta[0] = coordinate - ((BtlTargetCorner *)second)->midpoint.x;
             coordinate = *midpointY;
             delta[1] = coordinate - ((BtlTargetCorner *)second)->midpoint.z;
-            if (RwV2dLength(delta) < 1.0f) {
+            if (RwV2dLength((const struct RwV2d *)(delta)) < 1.0f) {
                 continue;
             }
             next = (f32 *)(((BtlTargetObstacle *)(node + i * 0x130))->corners[0].link);
@@ -771,7 +772,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
         ((BtlAction *)action)->unk_1a = ((BtlAction *)action)->unk_1a | 0x80;
     }
     if (packetWork->result.flags & 0x80) {
-        if (datCalcIsGuarding((u8 *)targetUnit->datUnit) != 0) {
+        if (datCalcIsGuarding((u16 *)((u8 *)targetUnit->datUnit)) != 0) {
             datCalcClearStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));
         } else {
             datCalcSetStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));

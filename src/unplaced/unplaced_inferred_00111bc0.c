@@ -69,7 +69,7 @@ typedef struct DatEntryRecord {
 } DatEntryRecord;
 
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern u8 *datPersonaGetSkills(DatPersonaRecord *persona);
+extern u16 *datPersonaGetSkills(DatPersonaRecord *persona);
 extern s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkills, void *outputLevels);
 typedef struct {
     f32 x;
@@ -792,7 +792,7 @@ void datPersonaFillSkillRows(s32 personaAddress, u8 *rows)
 
     // Old-style call with no argument; datPersonaGetSkills reads the record still held from the
     // caller's first argument.
-    table = datPersonaGetSkills((DatPersonaRecord *)(personaAddress));
+    table = (u8 *)datPersonaGetSkills((DatPersonaRecord *)(personaAddress));
     i = 0;
     while (i < 8) {
         index = (s32)i * 0xC;

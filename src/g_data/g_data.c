@@ -1,3 +1,4 @@
+#include "dat_calc_threshold_kind_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_status_without_down_internal.h"
 #include "dat_calc_threshold_trigger_internal.h"
@@ -16,6 +17,8 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_saved_party_money_internal.h"
+#include "dat_calendar_pending_internal.h"
 #include "dat_persona_name_internal.h"
 #include "dat_script_value_internal.h"
 #include "dat_record_queries_internal.h"
@@ -192,7 +195,6 @@ extern u8 D_00797F8E[];
 
 extern u8* DAT_007644D0;
 
-extern u16 datCalcThresholdKind(u8* unusedUnit, s32 skillId);
 
 extern f32 RwV3dNormalize(f32* a, f32* b);
 
@@ -2531,7 +2533,7 @@ u16 datCalcThresholdKindById(s16 unitId, s32 skillId)
         K_ASSERT(unitId < 0xB, 0x234);
         p = (u8 *)&((DatPartySlot *)D_00796E50)[unitId - 2].character;
     }
-    return datCalcThresholdKind(p, skillId);
+    return datCalcThresholdKind((struct DatUnit *)(p), skillId);
 }
 
 /* Resolve the character by id and compute its cost for the requested skill. */

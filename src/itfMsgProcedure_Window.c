@@ -1,3 +1,4 @@
+#include "fr_font_run_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"
@@ -1138,7 +1139,6 @@ s32 msgWinDrawSelection(s32 window, u32 operation)
     extern PrimitiveRectangleWords D_0063C130;
     extern PrimitiveRectangleWords D_0063C140;
     extern s32 shdSpriteDrawQueued(s32 color, u8 alpha, s32 entryId, s32 entryOffset, u8 *pack, s32 flags, void *drawList, f32 x, f32 y, f32 depth);
-    extern s32 frFontCountRuns(s32 node);
     PrimitiveRectangleColor color;
     PrimitiveRectangleColor backgroundColor;
     PrimitiveRectangleColor selectionColor;

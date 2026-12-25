@@ -1,3 +1,4 @@
+#include "scr_context_proc_internal.h"
 #include "dat_calc_buff_status_internal.h"
 #include "btl_ai_action_code_internal.h"
 #include "kwln_task_hierarchy_internal.h"
@@ -120,7 +121,6 @@ extern u8 *iGpffffb444;
 extern void sprintf(u8 *a, u8 *b, u32 c, u8 d);
 extern s32 scrFindPrcdIdxByName(u32 header, u8 *name);
 extern s32 scrStartProcedureIndex(u8 *priority, u32 header, s32 procedureIndex);
-extern void scrSetTaskProc(u32 task, u8 *proc);
 extern void itfMesWindowSetString(s32 handle, s32 slotIndex, u32 text);
 extern u8 D_00609E20[];
 extern u8 *iGpffffb428;
@@ -1878,7 +1878,7 @@ s32 btlAICommandSpawnActionProc(u8 *action, u8 *work, u32 scriptData, u32 proced
         procedureValue = procedureId;
     }
     procedureTask = scrStartProcedureIndex((u8 *)((u32)((struct KwlnTask *)((u32)((BtlBattleState *)(iGpffffb3ac))->cutinTaskParent))->unk20Value - 1), scriptData, procedureValue);
-    scrSetTaskProc(procedureTask, action);
+    scrSetTaskProc((void *)procedureTask, action);
     procedureWork = (u32)kwlnTaskGetWork((void *)procedureTask);
     procedureContext = (ScrContext *)procedureWork;
     if (((ScrContext *)procedureWork)->messageManager >= 0) {

@@ -1,3 +1,4 @@
+#include "btl_action_active_front_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "dat_calc_status_internal.h"
@@ -70,7 +71,6 @@ extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCe
                          f32 *outTop, f32 *outBottom, u32 options);
 extern void btlUnitGetGridSphereCenter(void *unit, void *dst);
 extern s32 btlUnitGetEntryPosition(u8 *, f32 *);
-extern u8 *btlActionGetActiveOrQueueFront(void);
 extern void btlUnitGetSphereCenterTowardTarget(void *unit, void *target, void *outPosition);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
@@ -149,7 +149,7 @@ void btlUnitGetAnchorPose(struct BtlUnit *unit, struct RwV3d *outPosition, struc
             break;
         case 1:
             if (btlUnitGetEntryPosition((u8 *)unit, frame.vec) != 1) {
-                activeAction = btlActionGetActiveOrQueueFront();
+                activeAction = (u8 *)(btlActionGetActiveOrQueueFront());
                 if ((activeAction != NULL) &&
                     ((activeUnit = (u8 *)((BtlAction *)activeAction)->unit),
                      (((BtlUnit *)activeUnit)->genus == 0)) &&

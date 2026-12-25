@@ -1,3 +1,6 @@
+#include "dat_calc_character_kind_internal.h"
+#include "btl_unit_rotate_toward_packet_internal.h"
+#include "btl_action_queue_front_internal.h"
 #include "btl_formation_release_internal.h"
 #include "dat_calc_set_status_internal.h"
 #include "dat_calc_get_status_internal.h"
@@ -70,9 +73,7 @@ u8 *btlSoundLoadTaskStart(void);
 u8 *btlSoundReleaseTaskStart(void);
 extern void btlDamageSetSource(u8 *, s32);
 s32 btlActionCanFollowUpAfterEnemiesDown(u8 *);
-s64 *btlActionGetQueueFront(void);
 u32 btlCountUnitRecordsById(u32);
-u8 *btlUnitCreateRotateTowardUnitPacket(u8 *, u8 *, s32);
 u8 *btlEffectCreateFormationPacket(s32, s32, s32, s64, s32);
 u8 *func_001f99c0(u8 *, u16, s32, s32, s32);
 u8 *btlCutinCreateEndPacket(void);
@@ -91,7 +92,6 @@ s32 btlStatusWindowShowSlot3Callback(u8 *);
 
 extern s32 btlActionLinkedUnitIsActive(BtlAction *action);
 extern void btlActionSkillUpdate(u8 *);
-u8 datCalcGetCharacterTableKind(u8 *unit);
 /* firstField is an interior halfword column; retain the 0xE8 row-to-row stride. */
 
 /* Determine close-camera eligibility from unit class and the class-specific camera table. */
@@ -514,7 +514,7 @@ void btlActionRoundupMesUpdate(u8 *action)
                 ((BtlAction *)action)->unk_41c;
             ((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unk_16 = 0x1F;
             btlActionActiveListPush(*(s32 *)&((BtlBattleState *)D_0076449C)->selectedAction);
-            packet2 = (u8 *)btlActionGetQueueFront();
+            packet2 = (u8 *)(s64 *)(btlActionGetQueueFront());
             if ((((BtlUnit *)*(u8* *)&((BtlAction *)packet2)->unit)->genus == 0) &&
                 (((BtlAction *)packet2)->unk_28 != 0)) {
                 ((BtlAction *)packet2)->flags |= 0x8000;
@@ -852,7 +852,7 @@ void btlActionRoundupUpdate(u8 *action)
             btlPacketEnqueue(anim, 0);
             {
                 u8 *packet;
-                packet = btlUnitCreateRotateTowardUnitPacket(*(u8* *)&((BtlAction *)targetOrUnit)->unit, MEMBER(u8 *, action, BtlAction, unit), 2);
+                packet = (u8 *)(btlUnitCreateRotateTowardUnitPacket((struct BtlUnit *)(*(u8* *)&((BtlAction *)targetOrUnit)->unit), (struct BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)), 2));
                 *packet = 5;
                 *(s64 *)&((BtlPacket *)packet)->dependencyUID = *(s64 *)&((BtlPacket *)anim)->uid;
                 *(packet + 0x47) &= (u8)~0x20;

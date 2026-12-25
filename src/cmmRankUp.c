@@ -1,3 +1,5 @@
+#include "mdl_effect_matrix_pose_api.h"
+#include "sdk_sprite_width_api.h"
 #include "nm_message_slot_api.h"
 #include "fr_font_list_api.h"
 #include "rw_matrix_multiply_api.h"
@@ -148,7 +150,7 @@ extern s32 sflDataDrawTexturedQuad(s32 x, s32 y, f32 z, s32 width, s32 height, s
 
 extern s32 shdEffectTaskCreate(s32 parentTask, s32 resource, s32 frameLimit, void *context);
 extern s32 cmmScriptTaskGetWorkValue(s32 task);
-extern void mdlEffectSetMatrixPose(s32 effect, s32 matrix);
+
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern void mdlEffectGetPackedColor(void *object, s32 *color);
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
@@ -778,7 +780,7 @@ s32 shdSpriteDrawNow(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 entryId, 
 s32 shdSpriteDrawNowEx(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 entryId, s32 entryOffset, u8 *pack, s32 flags, s16 width, s16 height, f32 rotation, f32 scaleX, f32 scaleY);
 
 u8 *resourceFindByName(char *name);
-f32 sdkSpriteEntryWidth(void *blob, s32 index);
+
 void sdkSpriteDrawNowUnscaled(f32 x, f32 y, f32 depth, s32 rgb, u8 alpha, s32 recordIndex, void *pack, s32 setStates);
 u8 *cmmNameRecord(u32 nameId);
 
@@ -1112,7 +1114,7 @@ s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 s32 shdSpriteDrawNowEx(f32, f32, f32, s32, u8, s32, s32, u8 *, s32, s16, s16, f32, f32, f32);
 
 u8 *resourceFindByName(char *);
-f32 sdkSpriteEntryWidth(void *, s32);
+
 void sdkSpriteDrawNowUnscaled(f32, f32, f32, s32, u8, s32, void *, s32);
 u8 *cmmNameRecord(u32);
 
@@ -2435,33 +2437,33 @@ s32 cmmRankUpRender(u8 *task) {
             startTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             startEffect = cmmScriptTaskGetWorkValue(startTask);
-            mdlEffectSetMatrixPose(startEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(startEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(startEffect), position);
         }
         if (context->mode == 0) {
             secondaryTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636650, &resourceSize), 0x64, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xB4, 300.0f);
             secondaryEffect = cmmScriptTaskGetWorkValue(secondaryTask);
-            mdlEffectSetMatrixPose(secondaryEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(secondaryEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(secondaryEffect), position);
         }
         if (context->mode == 0x78) {
             midpointTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636670, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xB4, 300.0f);
             midpointEffect = cmmScriptTaskGetWorkValue(midpointTask);
-            mdlEffectSetMatrixPose(midpointEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(midpointEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(midpointEffect), position);
         }
         if (context->mode == 0x23A) {
             leavingTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             leavingEffect = cmmScriptTaskGetWorkValue(leavingTask);
-            mdlEffectSetMatrixPose(leavingEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(leavingEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(leavingEffect), position);
         }
         if ((context->mode == 0x258) && (cmmRankUpAttachResMatrix(context->unk_20, (u8 *)position) != 0)) {
             attachedEffect = (s32)(cmmScriptTaskGetWorkValue(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636690, &resourceSize), 0x96, &D_005DC974)));
-            mdlEffectSetMatrixPose(attachedEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(attachedEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(attachedEffect), position);
         }
         if ((context->mode == 0x280) && (cmmRankUpAttachResMatrix(context->unk_20, (u8 *)position) != 0)) {
@@ -2643,7 +2645,7 @@ s32 cmmRankUpRender(u8 *task) {
             maxStartTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             maxStartEffect = cmmScriptTaskGetWorkValue(maxStartTask);
-            mdlEffectSetMatrixPose(maxStartEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(maxStartEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(maxStartEffect), position);
         }
         if (context->mode == 0xA) {
@@ -2654,7 +2656,7 @@ s32 cmmRankUpRender(u8 *task) {
             maxParticleTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_006366F0, &resourceSize), 0x32, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             maxParticleEffect = cmmScriptTaskGetWorkValue(maxParticleTask);
-            mdlEffectSetMatrixPose(maxParticleEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(maxParticleEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(maxParticleEffect), position);
             mdlEffectGetPackedColor((void *)maxParticleEffect, &drawColorValue.packed);
             cmmRankUpScaleEffectAlpha(&drawColorValue, 0.5f);
@@ -2664,17 +2666,17 @@ s32 cmmRankUpRender(u8 *task) {
             maxLeavingTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             maxLeavingEffect = cmmScriptTaskGetWorkValue(maxLeavingTask);
-            mdlEffectSetMatrixPose(maxLeavingEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(maxLeavingEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(maxLeavingEffect), position);
         }
         if ((context->mode == 0x23A) && (cmmRankUpAttachResMatrix(context->unk_20, (u8 *)position) != 0)) {
             maxAttachedEffect = (s32)(cmmScriptTaskGetWorkValue(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636690, &resourceSize), 0x96, &D_005DC974)));
-            mdlEffectSetMatrixPose(maxAttachedEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(maxAttachedEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(maxAttachedEffect), position);
         }
         if ((context->mode == 0x262) && (cmmRankUpAttachResMatrix(context->unk_20, (u8 *)position) != 0)) {
             maxAttachEffect = (s32)(cmmScriptTaskGetWorkValue(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_006366B0, &resourceSize), 0x96, &D_005DC974)));
-            mdlEffectSetMatrixPose(maxAttachEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(maxAttachEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(maxAttachEffect), position);
         }
         mode10Frame = (s32)(context->mode);
@@ -2845,14 +2847,14 @@ s32 cmmRankUpRender(u8 *task) {
             spriteStartTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             spriteStartEffect = cmmScriptTaskGetWorkValue(spriteStartTask);
-            mdlEffectSetMatrixPose(spriteStartEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(spriteStartEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(spriteStartEffect), position);
         }
         if (context->mode == 0xBE) {
             spriteExitTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             spriteExitEffect = cmmScriptTaskGetWorkValue(spriteExitTask);
-            mdlEffectSetMatrixPose(spriteExitEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(spriteExitEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(spriteExitEffect), position);
         }
         mode11Frame = (s32)(context->mode);
@@ -2922,14 +2924,14 @@ s32 cmmRankUpRender(u8 *task) {
             wipeStartTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636630, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xA5, 300.0f);
             wipeStartEffect = cmmScriptTaskGetWorkValue(wipeStartTask);
-            mdlEffectSetMatrixPose(wipeStartEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(wipeStartEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(wipeStartEffect), position);
         }
         if (context->mode == 0x9B) {
             wipeEndTask = (s32)(shdEffectTaskCreate((s32)(task), H_Cdvd_LookupRequest((s32)D_00636710, &resourceSize), 0x96, &D_005DC974));
             datScreenPointToWorldPosition((u8 *)position, 0x140, 0xB4, 300.0f);
             wipeEndEffect = cmmScriptTaskGetWorkValue(wipeEndTask);
-            mdlEffectSetMatrixPose(wipeEndEffect, func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent));
+            mdlEffectSetMatrixPose((u8 *)(wipeEndEffect), (u8 *)(func_003e9700((s32)((RwObject *)kwlnGetCamera())->parent)));
             mdlEffectSetChildPositionVec((void *)(wipeEndEffect), position);
         }
         mode12Frame = (s32)(context->mode);

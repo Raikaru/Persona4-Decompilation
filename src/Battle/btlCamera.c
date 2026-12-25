@@ -1,3 +1,4 @@
+#include "btl_action_queue_second_internal.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
@@ -150,7 +151,6 @@ extern f32 fGpffff80e8;
 extern f32 fGpffff8180;
 extern f32 fGpffff8170;
 extern void btlMainApplyUnitBaseColors();
-extern u8 *btlActionGetQueueSecond(void);
 
 
 typedef struct BtlCameraKeyFrame
@@ -2109,7 +2109,7 @@ void btlAct_CONDITION(u8 *camera)
     f32 weightedAngle;
 
     btlCameraCopyPose((f32 *)&work.currentPosition, (f32 *)&((BtlCamera *)camera)->pose);
-    unit = (u8*)((BtlAction *)btlActionGetQueueSecond())->unit;
+    unit = (u8*)((BtlAction *)(u8 *)(btlActionGetQueueSecond()))->unit;
     btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(work.unitPosition));
     work.unitPosition[1] = work.unitPosition[1] + 0.0f +
                            0.25f * (((BtlUnit *)unit)->unk_8c *

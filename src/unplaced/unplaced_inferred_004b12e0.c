@@ -1,3 +1,4 @@
+#include "mdl_effect_matrix_pose_api.h"
 
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"

@@ -1,3 +1,5 @@
+#include "btl_formation_entry_alloc_internal.h"
+#include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "model_advance_internal.h"
@@ -26,7 +28,7 @@ extern u32 iGpffffb3b8;
 
 
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
-extern void mdlEffectCommitTreeFrame(u8 *effect);
+
 extern void btlFormationUpdateAttachments(s32 work);
 
 extern u8 D_005DC7D0[];
@@ -89,7 +91,6 @@ s32 btlEffectStepFormationPlacement(u8 *work)
     extern s32 btlUnitRecordFindByUID(s64 uid, s64 mask);
     extern u32 btlFormationGetCount(void *formation);
     extern s32 btlFormationGetIndex(s32 formation, s32 side);
-    extern s32 btlFormationAllocEntry(s32 table, s32 tableIndex, s32 unit, s32 target, s32 flags);
     s32 count;
     s32 value;
     s32 unit;
@@ -129,7 +130,7 @@ s32 btlEffectStepFormationPlacement(u8 *work)
                 unit = *(s32 *)&((BtlEffectFormationStep *)(work))->unit;
                 options = *(s32 *)&formationStep->flags;
                 *(s32 *)&((BtlEffectNode *)(packet))->formation =
-                    btlFormationAllocEntry(*(s32 *)&((BtlEffectFormationStep *)(work))->formation, 0, unit, unit, options);
+                    (s32)(btlFormationAllocEntry((struct BtlFormationState *)(*(s32 *)&((BtlEffectFormationStep *)(work))->formation), 0, (struct BtlUnit *)(unit), (struct BtlUnit *)(unit), options));
             } else if (value == 2) {
                 if ((*(s32 *)&formationStep->flags & 0x10000) == 0) {
                     ((BtlEffectNode *)(packet))->flags |= 0xB0;

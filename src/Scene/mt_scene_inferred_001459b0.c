@@ -1,3 +1,5 @@
+#include "mdl_effect_matrix_pose_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "field_resource_destroy_internal.h"
 #include "mdl_effect_destroy_api.h"
 #include "model_lifetime_layer_api.h"
@@ -130,7 +132,7 @@ extern u8 D_005EF950[];
 extern u8 D_005EF970[];
 extern u8 D_005EF820[];
 extern u8 D_005EF870[];
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
+
 extern u8 D_005EF840[];
 extern u8 D_005EF858[];
 
@@ -862,7 +864,6 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
     extern u8 D_005EF9F0[];
     typedef struct Model Model;
 
-    extern void mdlEffectSetMatrixPose(s32 effect, u8 *matrix);
     RwV3d axisY = {0.0f, 1.0f, 0.0f};
     RwV3d axisX = {1.0f, 0.0f, 0.0f};
     RwV3d axisZ = {0.0f, 0.0f, 1.0f};
@@ -900,7 +901,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
             mdlRotateMatrix((void *)(u32)modelHandle, &axisX, *(f32 *)&((ResrcHeader *)resource)->rotation.x, 1);
             mdlRotateMatrix((void *)(u32)modelHandle, &axisZ, *(f32 *)&((ResrcHeader *)resource)->rotation.z, 1);
             mdlScale((Model *)(u32)modelHandle, &scale, 2);
-            mdlTranslateMatrix((RwMatrix *)(u32)modelHandle, (const RwV3d *)(resource + 4), 2);
+            mdlTranslateMatrix((struct RwMatrix *)((u32)modelHandle), (const struct RwV3d *)((resource + 4)), 2);
             return;
         case 2:
             modelHandle = *(s32 *)&((ResrcRecord *)resource)->modelHandle158;
@@ -912,7 +913,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
             mdlRotateMatrix((void *)(u32)modelHandle, &axisX, *(f32 *)&((ResrcHeader *)resource)->rotation.x, 1);
             mdlRotateMatrix((void *)(u32)modelHandle, &axisZ, *(f32 *)&((ResrcHeader *)resource)->rotation.z, 1);
             mdlScale((Model *)(u32)modelHandle, &scale, 2);
-            mdlTranslateMatrix((RwMatrix *)(u32)modelHandle, (const RwV3d *)(resource + 4), 2);
+            mdlTranslateMatrix((struct RwMatrix *)((u32)modelHandle), (const struct RwV3d *)((resource + 4)), 2);
             return;
         case 3:
             modelHandle = *(s32 *)&((ResrcRecord *)resource)->modelHandle164;
@@ -924,7 +925,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
             mdlRotateMatrix((void *)(u32)modelHandle, &axisX, *(f32 *)&((ResrcHeader *)resource)->rotation.x, 1);
             mdlRotateMatrix((void *)(u32)modelHandle, &axisZ, *(f32 *)&((ResrcHeader *)resource)->rotation.z, 1);
             mdlScale((Model *)(u32)modelHandle, &scale, 2);
-            mdlTranslateMatrix((RwMatrix *)(u32)modelHandle, (const RwV3d *)(resource + 4), 2);
+            mdlTranslateMatrix((struct RwMatrix *)((u32)modelHandle), (const struct RwV3d *)((resource + 4)), 2);
             return;
         case 6:
             if (*(s32 *)&((ResrcRecord *)resource)->slotHandle[1] == 0) {
@@ -944,7 +945,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
                 outputWords[1] = second;
                 outputWords = outputWords + 2;
             } while (remainingPairs > 0);
-            mdlEffectSetMatrixPose(MEMBER(s32, resource, ResrcRecord, slotHandle[1]), (u8 *)effectMatrix);
+            mdlEffectSetMatrixPose((u8 *)(MEMBER(s32, resource, ResrcRecord, slotHandle[1])), (u8 *)effectMatrix);
             return;
         case 10:
             modelHandle = *(s32 *)&((ResrcRecord *)resource)->slotHandle[1];
@@ -956,7 +957,7 @@ void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *sc
             mdlRotateMatrix((void *)(u32)modelHandle, &axisX, *(f32 *)&((ResrcHeader *)resource)->rotation.x, 1);
             mdlRotateMatrix((void *)(u32)modelHandle, &axisZ, *(f32 *)&((ResrcHeader *)resource)->rotation.z, 1);
             mdlScale((Model *)(u32)modelHandle, &scale, 2);
-            mdlTranslateMatrix((RwMatrix *)(u32)modelHandle, (const RwV3d *)(resource + 4), 2);
+            mdlTranslateMatrix((struct RwMatrix *)((u32)modelHandle), (const struct RwV3d *)((resource + 4)), 2);
             return;
         }
     }

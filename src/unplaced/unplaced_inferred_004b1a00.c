@@ -1,3 +1,4 @@
+#include "mdl_effect_track_share_api.h"
 
 #include "tlp_owner_internal.h"
 #include "effect_geometry_internal.h"
@@ -10,9 +11,9 @@
 #include "effect_update_internal.h"
 #include "effect_vu0_internal.h"
 extern void mdlEffectScreenSpriteCopyResource(u8 *destination, u8 *source);
-extern s32 mdlEffectShareTrackInstance(s32 source);
+
 extern void mdlEffectReleaseTrackInstance(s32 instance);
-extern s32 TlpAddRef(s32 work);
+extern TLP *TlpAddRef(TLP *work);
 /* Replace the screen sprite track resource, or reference the source TLP when no track is present.
  * The typed alias locals keep retail's reload order. */
 // FUN_004B1A00
@@ -27,7 +28,7 @@ void mdlEffectScreenSpriteCopyResource(u8 *destination, u8 *source) {
         if (previousTracks != 0) {
             mdlEffectReleaseTrackInstance(previousTracks);
         }
-        destinationFields->tracks = mdlEffectShareTrackInstance(sourceFields->tracks);
+        destinationFields->tracks = (s32)mdlEffectShareTrackInstance((u8 **)(sourceFields->tracks));
         return;
     }
     if (((MdlEffectScreenSprite *)(source))->tlp != 0) {
@@ -35,6 +36,6 @@ void mdlEffectScreenSpriteCopyResource(u8 *destination, u8 *source) {
         if (previousTlp != 0) {
             TlpRelease((TLP *)previousTlp);
         }
-        destinationFields->tlp = TlpAddRef(sourceFields->tlp);
+        destinationFields->tlp = (s32)TlpAddRef((TLP *)sourceFields->tlp);
     }
 }

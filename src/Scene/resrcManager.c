@@ -78,7 +78,7 @@ extern void resrcMngDestroyRes(ResrcManager* resManager, Resrc* res);
 
 /* Allocate a zeroed ResrcManager and return it. */
 // FUN_00147070
-ResrcManager* resrcMngCreate()
+ResrcManager* resrcMngCreate(void)
 {
     ResrcManager* resMgr;
 

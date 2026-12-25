@@ -8,6 +8,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "cmm_kind_record_internal.h"
 #include "dat_script_value_internal.h"
 #include "cmm_record_query_internal.h"
 #include "g_data_date_internal.h"

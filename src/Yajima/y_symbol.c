@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "k_draw_yaw_internal.h"
 #include "model_matrix_color_api.h"
 #include "field_object_internal.h"
@@ -82,8 +83,6 @@ extern s32 fclPackRgba(u8, u8, u8, u8);
 extern void fclAnchorOffset(f32 *destination, s64 mode, f32 width, f32 height, f32 referenceWidth,
                           f32 referenceHeight);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
-extern f32 sdkSpriteScaledWidth(u8 *sprite);
-extern f32 sdkSpriteScaledHeight(u8 *sprite);
 extern void sdkSpriteFreeNode(void *node);
 
 extern s32 mapSymbolTaskUpdate(u8 *task);

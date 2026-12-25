@@ -1,3 +1,6 @@
+#include "fr_font_glyph_style_api.h"
+#include "fr_font_enable_api.h"
+#include "fr_font_run_api.h"
 #include "fr_font_list_api.h"
 #include "scr_param_int_api.h"
 #include "fr_font_node_measure_api.h"
@@ -41,7 +44,6 @@ extern ItfMesWindowSlot D_00881808[];
 
 void datSetIndexedWord(int index, u32 value);
 
-void frFontEnableList(int node);
 extern u8 DAT_008817EC_abs[];
 extern u8 DAT_008817E4_abs[];
 extern u16 D_008817E8_abs[];
@@ -57,9 +59,9 @@ void itfMesWindowFreeAll(u8 *unusedTask);
 extern char D_0063BF10[];
 extern char D_0063BF20[];
 void itfMesWindowFreeSlots();
-void poolFree();
-void poolSetAllocationSite();
-void *poolAlloc();
+extern void poolFree(u32 address);
+extern void poolSetAllocationSite(s32 allocationFile, s32 allocationLine);
+extern u8 *poolAlloc(s32 requestedSize);
 void memset();
 void itfMesEntryReset();
 void itfMesClearSlots();
@@ -86,9 +88,7 @@ void frFontLoadSystemSlot(u8 *fontData);
 u8 *frFontBuildTextFull(u32 x, u32 y, u32 duration, u32 style, u32 palette, u32 effect, u32 intensity, u32 stream, u32 list);
 void memcpy(void *value, void *index, u32 count);
 s32 strlen(const void *value);
-void frFontSetGlyphAux(u8 *list, s32 palette);
 
-void frFontExSetScale(u8 *font, f32 scale);
 void *fmGslContPoolAlloc(void *pool);
 extern char D_0063BE60[];
 void itfMesWindowSendRecordBound(s32 handle);
@@ -139,7 +139,6 @@ u8 *itfMesObjectCreate(u8 *record);
 extern u8 DAT_008817E0_abs[];
 void itfMesWindowSendRelease(s32 handle);
 void itfMesWindowClearObject(u8 *window, s32 clearLabel);
-void frFontMoveListTo(s32 list, s32 x, s32 y);
 void itfMesWindowResetObject(u8 *window);
 void itfMesObjectSetString(u8 *window, s32 slotIndex, s32 textAddress, s32 length);
 void itfMesObjectSetNumber(u8 *window, s32 slotIndex, s32 value);
@@ -678,7 +677,7 @@ u8 *itfMesObjectCreate(u8 *record)
 
     if (itfMesRecordIsValid(record) != 1)
         kAssertFail(D_0063BE10, 0x55A);
-    poolSetAllocationSite(D_0063BE10, 0x567);
+    poolSetAllocationSite((s32)D_0063BE10, 0x567);
     obj = poolAlloc(0x130);
     memset(obj, 0, 0x130);
     ((ItfMesWindow *)obj)->record.value = 0;
@@ -1316,7 +1315,7 @@ void itfMesObjectFree(u8 *window)
         ((ItfMesWindow *)window)->flags.value = v & 0xFFFBFFFF;
         itfMesWindowFreeSlots(window + MEMBER_OFFSET(ItfMesWindow, slots));
         ((ItfMesWindow *)window)->flags.value = 0;
-        poolFree(window);
+        poolFree((u32)window);
     }
 }
 /* Decode compact relocation deltas or runs and add the base address to each selected word. */
@@ -1460,10 +1459,10 @@ void itfMesWindowSetGlyphStyle(s32 handle, s32 slot, s32 effect, s32 flags, s64 
     object = D_00881808[handle].window;
     tmp = ((ItfMesWindow *)object)->row.list.bytes;
     if (tmp != NULL) {
-        frFontSetListFlag(tmp, flags & 0xFF);
+        frFontSetListFlag((s32)(tmp), flags & 0xFF);
         frFontSetNodeId(tmp, (s64)(s16)nodeId);
         frFontSetListSlot(tmp, slot);
-        frFontSetGlyphAux(tmp, effect & 0xFF);
+        frFontSetGlyphAux((s32)(tmp), effect & 0xFF);
         return;
     }
     ((ItfMesWindow *)object)->row.style.value = slot;
@@ -1528,9 +1527,9 @@ u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s3
         0U
     );
     if (flags & 1)
-        frFontSetGlyphAux(result, (u32)effect & 0xFF);
+        frFontSetGlyphAux((s32)(result), (u32)effect & 0xFF);
     frFontSetGlyphColor((s32)(result), color);
-    frFontExSetScale(result, scale);
+    frFontExSetScale((s32)(result), scale);
     return result;
 }
 /* Build and immediately draw one entry using the window substitution table. */
@@ -1751,18 +1750,18 @@ void itfMesObjectSetString(u8 *window, s32 slotIndex, s32 textAddress, s32 lengt
     base = (s32)window + MEMBER_OFFSET(ItfMesWindow, slots);
     slot = (s32 *)(base + slotIndex * 4);
     if (*slot != 0) {
-        poolFree(*slot);
+        poolFree((u32)*slot);
         *slot = 0;
     }
     if (length <= 0) {
         size = (strlen((const void *)textAddress) + 4) & ~3;
-        poolSetAllocationSite(D_0063BE10, 0xD0F);
+        poolSetAllocationSite((s32)D_0063BE10, 0xD0F);
         res = (s32 *)poolAlloc(size);
         ((ItfMesWord *)((u32)base + (u32)slotIndex * 4))->words = res;
         memcpy(res, (void *)textAddress, size);
     } else {
         size = (length + 5) & ~3;
-        poolSetAllocationSite(D_0063BE10, 0xD22);
+        poolSetAllocationSite((s32)D_0063BE10, 0xD22);
         res = (s32 *)poolAlloc(size);
         ((ItfMesWord *)((u32)base + (u32)slotIndex * 4))->words = res;
         memset(res, 0, size);
@@ -1789,10 +1788,10 @@ void itfMesObjectSetNumber(u8 *window, s32 slotIndex, s32 value) {
     slot = (s32 *)(base + slotIndex * 4);
     v = *(u8 **)slot;
     if (v != NULL) {
-        poolFree((s32)v);
+        poolFree((u32)(s32)v);
         *(u8 **)slot = NULL;
     }
-    poolSetAllocationSite(D_0063BE10, 0xD55);
+    poolSetAllocationSite((s32)D_0063BE10, 0xD55);
     res = (s32 *)poolAlloc(4);
     ((ItfMesWord *)((u32)base + (u32)slotIndex * 4))->words = res;
     *res = value;
@@ -2156,7 +2155,7 @@ void itfMesListEnableVisible(int listAddress)
 {
   for (; listAddress != 0; listAddress = ((FrFontTextRun *)listAddress)->previous) {
     if (((FrFontGlyphData *)((FrFontTextRun *)listAddress)->firstGlyph)->effect == '\0') {
-      frFontEnableList(listAddress);
+      frFontEnableList((struct FrFontNode *)(listAddress));
     }
   }
 

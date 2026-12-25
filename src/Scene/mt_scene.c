@@ -17,13 +17,13 @@ typedef struct MtScene
 } MtScene;
 
 extern MtScene* gMtScene;
-extern u8 *resrcMngFindResById(ResrcManager* manager, u16 resourceId);
+extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
 extern void MT_Scene_ApplyResTransform(u8 *resource, u8 *position, u8 *rotation, u8 *scaleInput);
 
 /* Matches P3FES func_003b5df0. */
 
 #define RESRC_TYPE_MAX 22
-extern u32 resrcMngGetTotalResInList(ResrcManager* resLists, u8 resType);
+extern u32 resrcMngGetTotalResInList(u8 *resLists, u8 resType);
 
 /* Matches P3FES func_003b63c0. */
 
@@ -70,7 +70,7 @@ u8 *MT_Scene_GetRes(u16 resTypeId)
         return NULL;
     }
 
-    return resrcMngFindResById(gMtScene->resManager, resTypeId);
+    return resrcMngFindResById((u8 *)gMtScene->resManager, resTypeId);
 }
 
 
@@ -108,7 +108,7 @@ u32 MT_Scene_GetTotalResInList(u32 resType)
     {
         if (i == type)
         {
-            total += resrcMngGetTotalResInList(resManager, i);
+            total += resrcMngGetTotalResInList((u8 *)resManager, i);
         }
     }
 
@@ -178,7 +178,7 @@ void MT_Scene_SetResPlacement(u16 resourceId, u8 *position, u8 *angles)
     }
     else
     {
-        resource = resrcMngFindResById(((MtScene *)PTR_DAT_00762ea0)->resManager, resourceId);
+        resource = resrcMngFindResById((u8 *)((MtScene *)PTR_DAT_00762ea0)->resManager, resourceId);
     }
 
     if (resource != 0)
@@ -201,7 +201,7 @@ void MT_Scene_SetResAngles(u16 resourceId, u8 *scale)
     }
     else
     {
-        resource = resrcMngFindResById(((MtScene *)PTR_DAT_00762ea0)->resManager, resourceId);
+        resource = resrcMngFindResById((u8 *)((MtScene *)PTR_DAT_00762ea0)->resManager, resourceId);
     }
 
     if (resource != 0)

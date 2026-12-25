@@ -1,3 +1,5 @@
+#include "mdl_clone_object_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "k_clump_material_query_internal.h"
 #include "field_resource_destroy_internal.h"
 #include "mdl_effect_destroy_api.h"
@@ -134,7 +136,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s8 D_00754D88[];
 extern s32 chkmemGetBytes(void);
 extern s32 func_003c0520(s32);
-extern s32 mdlCloneModelObject(s32 source);
+
 extern s32 mdlEffectClone(s32 effect);
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern RwBool RwEngineGetMatrixTolerances(RwMatrixTolerance *tolerance);
@@ -144,7 +146,7 @@ extern RwMatrix *func_003e0f80(void);
 extern RwBool func_003e0f40(RwMatrix *matrix);
 extern RwMatrix *RwMatrixRotate(RwMatrix *matrix, const Vec3 *axis, f32 angle, RwOpCombineType combine);
 extern Vec3 *func_003e42a0(Vec3 *pointOut, const Vec3 *pointIn, const RwMatrix *matrix);
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const Vec3 *translation, s32 combineOp);
+
 extern s64 D_005EFE28[];
 extern f32 D_005EFE30[];
 extern u8 *iGpffff9db0;
@@ -2106,7 +2108,7 @@ void FldResource_TransformFrames(u8 *resource, u8 *translation, f32 angle)
     while (j < ((FldResource *)resource)->entryCount) {
         kind = ((FldResource *)resource)->entries[j].type;
         if (kind == 0 || kind == 2) {
-            mdlTranslateMatrix((RwMatrix *)((FldResource *)resource)->entries[j].model, (const Vec3 *)translation, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(((FldResource *)resource)->entries[j].model), (const struct RwV3d *)(translation), 2);
         } else if (kind == 1) {
             {
                 s64 axisXY = D_005EFE28[0];
@@ -2292,7 +2294,7 @@ FldResource *FldResource_CloneRotated(FldResource *src, void *translation, u32 q
         if (entry->type == 0 || entry->type == 2) {
             u8 *sourceCursor = (u8 *)src + j * 24;
             s32 *modelSlot = &dst->entries[j].model;
-            *modelSlot = mdlCloneModelObject(((FldResource *)sourceCursor)->entries[0].model);
+            *modelSlot = (s32)mdlCloneModelObject((u8 *)(((FldResource *)sourceCursor)->entries[0].model));
             mdlApplyModelMatrix((void *)*modelSlot, func_003e9700((void *)((FldResource *)sourceCursor)->entries[0].frame), 0);
             if (((FldResource *)sourceCursor)->entries[0].flags & 2) {
                 ((FldResource *)destinationCursor)->entries[0].flags |= 2;

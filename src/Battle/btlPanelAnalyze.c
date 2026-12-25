@@ -1,3 +1,4 @@
+#include "mdl_clone_object_api.h"
 #include "btl_ui_scale_api.h"
 #include "dat_calc_max_sp_internal.h"
 #include "mdl_attached_owner_api.h"
@@ -391,7 +392,7 @@ void btlPanelLoadModels(u8 *panel) {
     extern u8 *iGpffffb3cc;
     extern f32 fGpffff8480;
     extern f32 fGpffff8484;
-    u8 *mdlCloneModelObject(u8 *);
+
 
     void mdlSetDrawCallback(u8 *, void (*)(u8 *), u8 *);
     void mdlSetResetCallback(u8 *, void (*)(u8 *), u8 *);
@@ -422,7 +423,7 @@ void btlPanelLoadModels(u8 *panel) {
     switch (analyze->state) {
     case 1:
         unit = ((BtlAnalyzePanel *)panel)->action;
-        model = mdlCloneModelObject(((BtlAction *)unit)->unit->layerHandle);
+        model = (u8 *)mdlCloneModelObject(((BtlAction *)unit)->unit->layerHandle);
         analyze->model = model;
         mdlSetAttachedOwner(model, D_005DC9C8);
         *(u32 *)&((MdlFileModel *)analyze->model)->flags &= ~0x100;
@@ -451,7 +452,7 @@ void btlPanelLoadModels(u8 *panel) {
         break;
     case 2:
         mdlDestroyModelObject(analyze->model);
-        model = mdlCloneModelObject(((BtlAction *)analyze->action)->unit->layerHandle);
+        model = (u8 *)mdlCloneModelObject(((BtlAction *)analyze->action)->unit->layerHandle);
         analyze->model = model;
         mdlSetAttachedOwner(model, D_005DC9C8);
         *(u32 *)&((MdlFileModel *)analyze->model)->flags &= ~0x100;

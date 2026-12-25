@@ -1,3 +1,4 @@
+#include "fr_font_run_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
 #include "prim_queue_alloc_api.h"

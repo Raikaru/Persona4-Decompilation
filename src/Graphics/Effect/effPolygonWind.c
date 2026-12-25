@@ -133,7 +133,7 @@ extern PolygonWindColor iGpffffbb64; /* 0x00724C54: colour for inactive wind ent
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *GeometryCreateStripGridMultiPart(s32, s32, s32, s32, s32);
-extern s32 TnSlotObject(s32);
+extern s32 TnSlotObject(u16 slotIndex);
 extern void mdlEffectSetGeometryTexture(void *, s32);
 extern void mdlEffectUploadGeometryTexture(void *, s32);
 extern void mdlEffectBuildWindFadeRows(void *, void *);

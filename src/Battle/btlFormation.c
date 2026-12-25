@@ -1,3 +1,6 @@
+#include "btl_formation_entry_alloc_internal.h"
+#include "btl_action_active_front_internal.h"
+#include "rw_v2d_length_api.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_target_yaw_internal.h"
 #include "btl_formation_release_internal.h"
@@ -42,7 +45,6 @@ extern void btlUnitClearMoveFlags(void *unit);
 extern void btlUnitClearRotateFlags(void *unit);
 extern void btlUnitRequestLookAt(void *unit);
 extern void btlTargetRefreshRadiusNode(void *unit);
-extern u8 *btlActionGetActiveOrQueueFront(void);
 extern void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused);
 extern f32 RwV3dNormalize(f32 *context, f32 *value);
 
@@ -112,12 +114,11 @@ extern void btlFormationRefresh(u32 *work);
 extern u32 btlFormationIsReady(u32 *work);
 
 extern /* measured: retail keeps the predicate's propagated value unchanged. */
-u8 btlFormationHasEntry(u32 *work);
+s32 btlFormationHasEntry(u8 *workData);
 extern void btlFormationRelease(u32 *work);
 
 extern u8* DAT_0076449c;
 extern char D_00609570[];
-extern u8 *btlFormationAllocEntry(u8 *table, s32 tableIndex, s32 unit, s32 target, s32 flags);
 extern char D_00609588[];
 extern u8 D_00763388;
 
@@ -184,7 +185,6 @@ u32 btlFormationPlaceUnits(u32 *work)
     extern f32 btlTargetAngleBetween(u8 *, u8 *, u8 *, u8 *);
     extern struct RwV3d *RtQuatTransformVectors(struct RwV3d *, const struct RwV3d *, s32, const struct RtQuat *);
 
-    extern f32 RwV2dLength(f32 *vector);
     extern s32 btlActionHasNoTargetClass(u32 action);
     extern s32 btlTargetIsEntryActive(s16 context);
     extern s32 btlBossUnitsSameGenus(struct BtlUnit *, struct BtlUnit *);
@@ -446,7 +446,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                         btlTargetAngleBetween((u8 *)(actorXZ), (u8 *)(groupXZ), (u8 *)(targetXZ), (u8 *)(nearestXZ));
                         targetXZ[0] = actorXZ[0] - nearestXZ[0];
                         targetXZ[1] = actorXZ[1] - nearestXZ[1];
-                        lineDistance = RwV2dLength(targetXZ);
+                        lineDistance = RwV2dLength((const struct RwV2d *)(targetXZ));
                         if (lineDistance < nearestDistance || firstCandidate == 1) {
                             nearestCenter.v[0] = nearestXZ[0];
                             nearestCenter.v[1] = actorCenter[1];
@@ -878,7 +878,7 @@ u32 btlFormationUpdateDeadPosition(u16 *flags)
     u8 *action;
     BtlUnit *unit;
 
-    action = btlActionGetActiveOrQueueFront();
+    action = (u8 *)(btlActionGetActiveOrQueueFront());
     btlCameraAssignFormationSlots(!(*flags & 2), 0);
     if ((*flags & 1) != 0) {
         unit = (BtlUnit *)((BtlBattleState *)D_0076449C)->unitLists[0];
@@ -1449,8 +1449,8 @@ u32 btlFormationIsReady(u32 *work)
                     break;
                 }
                 *(u32 *)&((BtlEffectNode *)effect)->formation =
-                    (u32)btlFormationAllocEntry((u8 *)work[0], side & 0xffff,
-                                       sourceUnit, targetUnit, flags);
+                    (u32)(u8 *)(btlFormationAllocEntry((struct BtlFormationState *)((u8 *)work[0]), side & 0xffff,
+                                       (struct BtlUnit *)(sourceUnit), (struct BtlUnit *)(targetUnit), flags));
                 *effect = *effect | 0x30;
             }
         }
@@ -1465,8 +1465,9 @@ u32 btlFormationIsReady(u32 *work)
 /* Report when the elapsed two-frame count reaches the selected resource duration. */
 /* The index & 0 address term preserves the existing index-before-value evaluation shape under
  * opt_propagation off; do not simplify it. */
-u8 btlFormationHasEntry(u32 *work)
+s32 btlFormationHasEntry(u8 *workData)
 {
+    u32 *work = (u32 *)workData;
     int duration;
     u16 index;
     u8 *value;
@@ -1508,7 +1509,7 @@ BtlPacket* btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUni
     ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlFormationRefresh;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlFormationIsReady;
     /* The optional condition callback is the packet completion predicate. */
-    ((BtlPacket *)packet)->conditionFunc = (s32 (*)(u8 *))btlFormationHasEntry;
+    ((BtlPacket *)packet)->conditionFunc = btlFormationHasEntry;
     ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlFormationRelease;
     work = (u32 *)((BtlPacket *)packet)->workData;
     work[0] = formation;

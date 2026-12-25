@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "k_clump_look_at_api.h"
 #include "kwln_task_membership_internal.h"
 #include "g_data_internal.h"
@@ -119,7 +120,6 @@ extern void RpSkyRenderStateSet(s32 param, s32 value);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 RwV3dNormalize(f32 *param, f32 *out);
 
-extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 #include "kwln_camera_query_internal.h"
 
 extern f32 sinf(f32 param);
@@ -1177,7 +1177,7 @@ s32 FldLmapMarkerUpdate(u8 *task)
             ((FldLmapMarkerWork *)work)->targetSlot = -1;
             ((FldLmapMarkerWork *)work)->state = 1;
         }
-        mdlTranslateMatrix((RwMatrix *)((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1], (const RwV3d *)&position, 0);
+        mdlTranslateMatrix((struct RwMatrix *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]), (const struct RwV3d *)(&position), 0);
         break;
     case 3:
         return -1;
@@ -1250,7 +1250,7 @@ void FldLmapMarkerSetTarget(u8 *task, s32 slotIndex, f32 speed)
         }
         ((FldLmapMarkerWork *)work)->targetSlot = -1;
         ((FldLmapMarkerWork *)work)->selectedSlot = slotIndex;
-        mdlTranslateMatrix((RwMatrix *)((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1], (const RwV3d *)(work + (slotIndex * 0xC) + MEMBER_OFFSET(FldLmapMarkerWork, positions)), 0);
+        mdlTranslateMatrix((struct RwMatrix *)(((ResrcRecord *)(((FldLmapMarkerWork *)work)->marker.data))->slotHandleValue[1]), (const struct RwV3d *)((work + (slotIndex * 0xC) + MEMBER_OFFSET(FldLmapMarkerWork, positions))), 0);
     }
 }
 

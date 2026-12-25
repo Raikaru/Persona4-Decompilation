@@ -1,3 +1,5 @@
+#include "mdl_clone_object_api.h"
+#include "mdl_matrix_translate_api.h"
 #include "mdl_layer_time_api.h"
 #include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
@@ -54,7 +56,7 @@ extern s32 datCalcGetLevelById(s32 unitId);
 extern u8* MT_Scene_GetResListHead(s32 resourceType);
 extern void FldFrame_RotateTaskCreate(s32 parentTask, s32 duration, s32 relativeAngle);
 extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteAngle);
-extern void* mdlCloneModelObject(s32 source);
+
 
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
@@ -455,9 +457,9 @@ s32 Cmd_PlaceFieldResource(void)
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
                 negativeTranslation[2] = -1.0f * translation[2];
-                mdlTranslateMatrix(modelResource->modelHandle164Value, negativeTranslation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->modelHandle164Value), (const struct RwV3d *)(negativeTranslation), 2);
                 mdlRotateMatrix((void *)(u32)modelResource->modelHandle164Value, &rotationAxis, placementRecord->heading, 0);
-                mdlTranslateMatrix(modelResource->modelHandle164Value, translation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->modelHandle164Value), (const struct RwV3d *)(translation), 2);
                 matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
@@ -500,9 +502,9 @@ s32 Cmd_PlaceFieldResource(void)
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
                 negativeTranslation[2] = -1.0f * translation[2];
-                mdlTranslateMatrix(modelResource->modelHandle164Value, negativeTranslation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->modelHandle164Value), (const struct RwV3d *)(negativeTranslation), 2);
                 mdlRotateMatrix((void *)(u32)modelResource->modelHandle164Value, &rotationAxis, placementRecord->heading, 2);
-                mdlTranslateMatrix(modelResource->modelHandle164Value, translation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->modelHandle164Value), (const struct RwV3d *)(translation), 2);
                 matrix = mdlGetMatrix((void *)(modelResource->modelHandle164Value));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
@@ -515,7 +517,7 @@ s32 Cmd_PlaceFieldResource(void)
                     scale[0] = uniformScale;
                     mdlRotateMatrix((void *)(u32)modelResource->handle22C, &rotationAxis, placementRecord->heading, 2);
                     mdlScale((struct Model *)((s32)modelResource->handle22C), (const struct RwV3d *)scale, 2);
-                    mdlTranslateMatrix((s32)modelResource->handle22C, placement + 0x140, 2);
+                    mdlTranslateMatrix((struct RwMatrix *)((s32)modelResource->handle22C), (const struct RwV3d *)(placement + 0x140), 2);
                     mdlAdvanceModelFromFlags((u8 *)(s32)((ResrcRecord *)resource)->handle22C);
                 }
             }
@@ -535,9 +537,9 @@ s32 Cmd_PlaceFieldResource(void)
                 negativeTranslation[0] = -1.0f * translation[0];
                 negativeTranslation[1] = -1.0f * translation[1];
                 negativeTranslation[2] = -1.0f * translation[2];
-                mdlTranslateMatrix(modelResource->slotHandleValue[1], negativeTranslation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->slotHandleValue[1]), (const struct RwV3d *)(negativeTranslation), 2);
                 mdlRotateMatrix((void *)(u32)modelResource->slotHandleValue[1], &rotationAxis, placementRecord->heading, 0);
-                mdlTranslateMatrix(modelResource->slotHandleValue[1], translation, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(modelResource->slotHandleValue[1]), (const struct RwV3d *)(translation), 2);
                 matrix = mdlGetMatrix((void *)(modelResource->slotHandleValue[1]));
                 ((struct RwMatrixTag *)(matrix))->pos = ((Vec3f *)placementRecord->placement)[0];
                 RwEngineGetMatrixTolerances(&tolerance);
@@ -706,7 +708,7 @@ s32 Cmd_CreateSceneResource(void)
         u8* resource;
         resourceId = (u16)MT_Scene_CreateModelNpcShadowRes(MT_Scene_FindFreeResId(3), (u16)npcId, model);
         resource = MT_Scene_GetRes(resourceId);
-        ((ResrcRecord *)resource)->handle22C = (void *)mdlCloneModelObject(D_00764364);
+        ((ResrcRecord *)resource)->handle22C = (void *)mdlCloneModelObject((u8 *)(D_00764364));
         created = 1;
     }
     scrSetReturnInt(resourceId);

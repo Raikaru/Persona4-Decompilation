@@ -1,3 +1,4 @@
+typedef struct ResrcManager ResrcManager;
 #include "resrc_list_head_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -111,7 +112,7 @@ extern f32 fGpffff8110;
 
 
 extern void MT_Scene_DestroyRes(u16 resTypeId);
-extern void resrcMngDestroy(u8 *resManager);
+extern void resrcMngDestroy(ResrcManager *resManager);
 extern void NpcTable_ReleaseSceneTable(void);
 extern void NpcTable_ReleaseSecondaryTable(void);
 extern void FldHbnFreeEntryTable(void);
@@ -140,7 +141,7 @@ extern s32 FldMap_IsInBandA(s32 fieldId, s32 roomId);
 extern s32 FldMap_IsInBandB(s32 fieldId, s32 roomId);
 extern void func_00440b68();
 extern s32 FldFilterCreate(s32 parent);
-extern s32 resrcMngCreate(void);
+extern ResrcManager *resrcMngCreate(void);
 extern s32 MT_Scene_CreateResLightChar(s32 resId);
 extern void SceneDraw_InitResList4(void);
 extern s32 MT_Scene_CreateResLightNpc(s32 resId);
@@ -577,7 +578,7 @@ loop_5_test:
     stateAddress = iGpffff9db0;
     ((FieldSceneState *)stateAddress)->secondaryRoom = ((FieldSceneState *)stateAddress)->room.value;
     *(s32 *)&(((FieldSceneState *)iGpffff9db0)->filterTask) = FldFilterCreate(0);
-    *(s32 *)&(((FieldSceneState *)iGpffff9db0)->resourceManager) = resrcMngCreate();
+    *(s32 *)&(((FieldSceneState *)iGpffff9db0)->resourceManager) = (s32)resrcMngCreate();
     MT_Scene_CreateResLightChar(0);
     SceneDraw_InitResList4();
     MT_Scene_CreateResLightNpc(0);
@@ -771,7 +772,7 @@ loop_20_test:
         if (listIndex < 0x16) {
             goto loop_20_body;
         }
-        resrcMngDestroy(resourceManager);
+        resrcMngDestroy((ResrcManager *)resourceManager);
         *(s32 *)&(((FieldSceneState *)iGpffff9db0)->resourceManager) = 0;
     }
     NpcTable_ReleaseSceneTable();

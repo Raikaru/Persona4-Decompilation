@@ -1,3 +1,4 @@
+#include "sdk_sprite_measure_api.h"
 #include "nm_message_slot_api.h"
 #include "eff_screen_color_api.h"
 #include "nline_draw_set_api.h"
@@ -19,6 +20,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "cmm_kind_record_internal.h"
 #include "dat_record_queries_internal.h"
 #include "dat_wipe_draw_internal.h"
 #include "fr_font_copy_internal.h"
@@ -53,7 +55,6 @@ extern void strncpy(void *dst, const void *src, u32 size);
 extern f32 RwV3dNormalize(void *out, const void *in);
 extern void sdkSpriteFreeNode(void *node);
 extern void nmMesWindowReleaseHandle(s32 );
-extern s32 cmmKindRecord(u16 );
 
 extern void sprintf(void *dst, const void *fmt, ...);
 extern u8 D_0064CCF0[];
@@ -1912,8 +1913,6 @@ void datCommunityListDraw(u8 *work) {
     extern void datScreenWipeSetAlpha(u8 *, u8);
     extern void sdkSpriteDrawAt(void *, f32, f32, u8, u8, u8, u8);
     extern void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
-    extern f32 sdkSpriteScaledWidth(u8 *);
-    extern f32 sdkSpriteScaledHeight(u8 *);
 
     extern f32 cmpGridCellFade(u8 *, f32, f32, f32);
     extern s32 frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s8, s32, const char *, s32, s32);
@@ -2675,7 +2674,7 @@ void datCommunityFillVisibleRecords(u8 *menuWork)
     u8 *entry;
     u8 *valuePtr;
 
-    table = cmmKindRecord(
+    table = (s32)cmmKindRecord(
         ((DatCommunityRow *)((u8 *)((u32)byteAddressAdd(((s32)(((CommunityMenu *)menuWork)->selection[0] + ((CommunityMenu *)menuWork)->selection[1]) * 0xC), (u8 *)(u32)menuWork)) + 0x38))->communityId);
     index = 0;
     count = 0;
@@ -2799,7 +2798,6 @@ void datPartyHudDraw(s32 rowIndex, u8 *menuWork)
      * cmmMisc.c defines it as taking u32. */
     extern u8 *cmmNameRecord(u16);
     extern s32 frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s32, s32, u8 *, s32, s32);
-    extern f32 sdkSpriteScaledWidth(u8 *);
     extern s32 (*D_00887300[])(s32, s32);
     extern u8 D_0064B2E0[];
     extern u8 D_0064B2E8[];

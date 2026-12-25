@@ -1,3 +1,4 @@
+#include "rw_v2d_length_api.h"
 #include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
@@ -11,7 +12,7 @@
 extern u32 RpRandom();
 extern s32 btlShuffleDrawTableLookup(s32 cardCount, s32 pattern);
 extern s32 btlShuffleCalcUpdateSpeed(u8 *point, f32 *screen);
-extern f32 RwV2dLength(f32 *a);
+
 extern f32 func_003e41e0(f32 *a, f32 *b);
 extern void btlShuffleDrawMoveCardB(u8 *context, s32 cardIndex, f32 *start, f32 *target, f32 delay, f32 duration);
 extern void btlShuffleDrawSetArc(u8 *context, s32 cardIndex, u16 delay, u16 duration, f32 *start, f32 *target, f32 *middle);
@@ -281,7 +282,7 @@ s32 btlShuffleSeq4Dist(u8 *context, s64 packedDirection, s64 packedOrigin) {
         btlShuffleCalcUpdateSpeed(context + i * 0xE8 + 0x1D6B8, screen);
         delta[0] = screen[0] - originX;
         delta[1] = screen[1] - originY;
-        dist = RwV2dLength(delta);
+        dist = RwV2dLength((const struct RwV2d *)(delta));
         func_003e41e0(delta, delta);
         dot = *(f32 *)&direction * delta[0] + ((BtlShuffleScreenPoint *)&direction)->point.y * delta[1];
         if (dot > iGpffff83f0) {
@@ -338,7 +339,7 @@ void btlShuffleSeq4Step(u8 *context) {
     if (D_008C027A[0] & 0x2000) {
         direction[0] += 1.0f;
     }
-    if (RwV2dLength(direction) != 0.0f) {
+    if (RwV2dLength((const struct RwV2d *)(direction)) != 0.0f) {
         ret = (u16)(btlShuffleSeq4Dist(context, *(s64 *)direction, position) & 0xFFFF);
         if (ret != (cur & 0xFFFF)) {
             ((BtlShuffleGridState *)base)->cursor = ret;

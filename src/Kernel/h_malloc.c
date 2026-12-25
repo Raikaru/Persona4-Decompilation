@@ -12,7 +12,7 @@ extern void gsBuildTextureUploadPacket(u32 texture, u8* packetOut, u32 sourceBas
                           s32 destinationX, s32 destinationY, s32 textureWidth, s32 textureHeight, s32 sourceColumn, s32 sourceRow,
                           s32 skipRows);
 
-extern void* poolAlloc(size_t requestedSize);
+extern u8 *poolAlloc(s32 requestedSize);
 extern void memset(void* dst, u32 value, u32 size);
 
 extern void gsPackDmaTag(u64* out, u32 scratchpad, s32 address, u32 interrupt, u32 tagId,

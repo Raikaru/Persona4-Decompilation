@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "model_advance_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
 #include "btl_unit_rotation_internal.h"
@@ -133,7 +134,6 @@ void btlUiUpdateModelCurve(u8 *command)
     extern void mdlEffectBuildBasisRows(void *output, void *orientation);
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
-    extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 
 
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -172,7 +172,7 @@ void btlUiUpdateModelCurve(u8 *command)
             frame.scaleOrPosition.x = ((MdlEffectCommand *)command)->position[0];
             frame.scaleOrPosition.y = ((MdlEffectCommand *)command)->position[1];
             frame.scaleOrPosition.z = ((MdlEffectCommand *)command)->position[2];
-            mdlTranslateMatrix((RwMatrix *)*(u8 **)modelReference, (const RwV3d *)&frame.scaleOrPosition, 2);
+            mdlTranslateMatrix((struct RwMatrix *)(*(u8 **)modelReference), (const struct RwV3d *)(&frame.scaleOrPosition), 2);
             mdlSetLayerWeight(*(u8 **)modelReference, 0, ((MdlEffectModelCurve *)parameters)->layerWeight);
             mdlAdvanceModelFromFlags((u8 *)*(u8 **)modelReference);
             mdlCopyIndexedMatrix(*(u8 **)modelReference, ((MdlEffectModelReference *)modelReference)->matrixIndex, frame.firstMatrix);

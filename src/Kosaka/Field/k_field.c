@@ -1,3 +1,4 @@
+#include "mdl_matrix_translate_api.h"
 #include "field_resource_destroy_internal.h"
 #include "snd_area_internal.h"
 #include "evt_internal.h"
@@ -118,7 +119,7 @@ extern u16 MT_Scene_FindFreeResId(s32);
 extern s32 MT_Scene_CreateModelFldRes(u16, s32);
 extern void SceneDraw_SetResVisible(u16 resTypeId, u32 visible);
 extern void fldBoardGetOccupiedCenter(f32 *);
-extern RwMatrixTag *mdlTranslateMatrix(RwMatrixTag *matrix, const RwV3d *translation, s32 combineOp);
+
 extern s32 scrStartProcedureIndex(s32, u8 *, s32);
 extern s32 FldMap_IsCurrentInBandA(void);
 extern s32 FldStepEntry(void);
@@ -249,7 +250,7 @@ s32 FldRootUpdate(u8 *task)
                 modelId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10), model);
                 SceneDraw_SetResVisible(modelId, 1);
                 fldBoardGetOccupiedCenter(position);
-                mdlTranslateMatrix((RwMatrixTag *)work->model, (const RwV3d *)position, 2);
+                mdlTranslateMatrix((struct RwMatrix *)(work->model), (const struct RwV3d *)(position), 2);
                 object = MT_Scene_GetRes(modelId);
                 ((ResrcRecord *)(object))->unk28 |= 0x02000000;
             }
