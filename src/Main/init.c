@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sequence_request_internal.h"
 #include "kwln_task_query_internal.h"
 /* Whole-file translation unit: src/Main/init.c */
@@ -26,7 +27,7 @@ typedef struct InitBootChainWork
 extern void memcpy(void *dest, const void *src, u32 size);
 extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 
-extern void chkmemAllocSiteTag(const void *file, u32 line);
+
 extern void datEntryTableUseBuiltin(void);
 extern s32 calendarStartTasks(s32);
 extern void loadingSpinnerRequestShow(void);

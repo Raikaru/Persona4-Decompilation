@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 
 #include "sdk_dbprt.h"
 #include "include_asm.h"
@@ -61,7 +62,7 @@ extern void timeLimitTaskCreate(s32 parent);
 extern s32 timeLimitTaskExists(void);
 extern void timeLimitTaskDestroy(void);
 extern void PrimFreeBatchNode(s32 node);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void RpSkyRenderStateSet(s32, s32);
 extern s32 fclBankTaskUpdate(u8 *task);
 extern void fclBankTaskDestroy(u8 *task);

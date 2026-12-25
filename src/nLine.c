@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "nline_control_internal.h"
 #include "operand_order_internal.h"
 #include "rw_game_device_internal.h"
@@ -148,7 +149,7 @@ s32 kwlnGetCamera(void);
 f32 sinf(f32);
 f32 cosf(f32);
 
-void kAssertFail(void *file, s32 line);
+
 void memset(void *dest, s32 value, s32 size);
 void nLineSetRenderStateBase(void);
 

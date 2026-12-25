@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit cmpSkill.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -66,7 +67,7 @@ extern u8 D_0064B2F4[];
 void *resourceFindByName(char *);
 s32 sdkSpriteNewNode(void *, u8);
 s16 datBuildPartyIdList(void *);
-void kAssertFail(char *, s32);
+
 void memset(void *, s32, s32);
 s32 cmpSkillSetSelection(s16 *, s32, s32);
 void cmpSkillStepDecorations(void *);

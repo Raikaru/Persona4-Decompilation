@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 /* Original translation unit evtPolygonMovie.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -11,8 +12,8 @@ typedef struct {
     s128 b;
 } s2x128;
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
-extern void kAssertFail(u8 *file, s32 line);
+
+
 extern void evtMemAccount(s32, s32);
 extern void memcpy(void *dst, void *src, u32 size);
 extern void memset(void *dst, s32 value, u32 size);

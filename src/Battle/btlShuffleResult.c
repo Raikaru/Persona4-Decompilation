@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "member_access.h"
@@ -32,8 +33,8 @@ extern s32 nmMesWindowCurrentOpenState(void);
 extern u32 nmMesWindowCloseCurrent(int release);
 extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void *memset(void *dst, s32 value, size_t size);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
-extern void kAssertFail(void *file, s32 line);
+
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_0064EB60[];
 extern u8 D_0064EC70[];

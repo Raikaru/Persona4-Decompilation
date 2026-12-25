@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "Kosaka/k_viewer_create_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -14,7 +15,7 @@ extern s32 D_00764334;
 extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
                          s16 direction, s32 sceneFlags, u8 loadMode, s64 secondaryMode, s64 transitionValue,
                          s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags);
-extern void kAssertFail(const char *file, s32 line);
+
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void FldLmapCreate(s32 parent, s32 selectedSlot, s32 enableToggle);
 extern void K_MapEdit_Create(s32 parent);

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "operand_order_internal.h"
@@ -9,9 +10,9 @@
 #include "btl_shuffle_draw_internal.h"
 #include "rw_camera_internal.h"
 
-void kAssertFail(void*, s32);
+
 void sdkSpriteRelease(u8 *node);
-void chkmemAllocSiteTag(void* file, s32 line);
+
 
 void memset(void* dest, s32 value, s32 size);
 void cmpPartyPanelDraw(u8*, u8*);

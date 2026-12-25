@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "sdk_pak_internal.h"
 
@@ -57,7 +58,7 @@ extern s32 func_003d5fb0(u8 *);
 extern void poolFree(u32 address);
 extern s32 D_00724BEC;
 extern s32 D_00724BF0;
-extern void kAssertFail(void *file, s32 line);
+
 struct MovieNativeWork;
 
 extern void movieNativeTaskUpdate(void *context, struct MovieNativeWork *work);
@@ -337,12 +338,12 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
     extern s32 sceDmaSync(u32 *channel, s32 mode, s32 timeout);
     extern void *memcpy(void *dst, const void *src, size_t size);
     extern void *memset(void *dst, s32 val, size_t size);
-    extern void chkmemAllocSiteTag(void *file, s32 line);
+
     extern void chkmemSetLock(s32 locked);
     extern u8 kwlnTaskDestroyWithHierarchyByName(const char *name);
     extern void H_Cdvd_StartPlayback(void *handle, void *path, s32 synchronous);
     extern s32 kwlnGetCamera(void);
-    extern void kAssertFail(void *file, s32 line);
+
     extern s32 mwPlyCalcWorkCprmSfd(MWSFD_CRPRM *cprm);
     extern s32 func_00509268(u8 *context);
     extern void func_005097e8(s32 context);
@@ -1114,5 +1115,5 @@ allocated:
 }
 
 extern u32 ourGlobals[4096];
-extern void chkmemAllocSiteTag(void *, s32);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);

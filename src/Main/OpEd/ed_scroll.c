@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "ed_scroll_hold_internal.h"
 #include "type.h"
 #include "member_access.h"
@@ -13,7 +14,7 @@ extern void frFontExSetScale(u32 font, f32 scale);
 
 extern void frFontSetGlyphColor(u32 list, u32 color);
 
-extern void kAssertFail(const char *file, s32 line);
+
 extern char D_0064F220[];
 
 extern u32 *D_007246A0;

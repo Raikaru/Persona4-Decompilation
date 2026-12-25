@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
@@ -24,7 +25,7 @@ extern char D_00794C00[];
 struct RwV3d;
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, struct RwV3d *outCenter,
                           f32 *outTop, f32 *outBottom, u32 options);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern u8 *(*jtbl_008873E8[])(s32 input, s32 value);
 extern void memset(u8 *input, s32 value, s32 options);
 extern u8 D_00609498[];

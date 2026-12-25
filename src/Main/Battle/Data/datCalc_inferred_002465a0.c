@@ -1,15 +1,16 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
 #include "datScript_internal.h"
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00635990[];
 extern u8 D_006359A0[];
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_006359B0[];
 extern u8 D_006359C0[];
 

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 /* Whole-file translation unit: src/Main/gameSequence.c */
 /* Original filename recovered from embedded __FILE__ strings. */
@@ -7,7 +8,7 @@
 extern void poolSetAllocationSite(const void *allocationFile, u32 allocationLine);
 extern s32 H_Calloc(s32, s32);
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern char D_005E51C0[];
 extern char D_005E51D0[];

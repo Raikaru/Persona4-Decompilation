@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_path_internal.h"
@@ -143,7 +144,7 @@ extern void memcpy(void *, void *, u32 );
 extern s32 sprintf(char *destination, const char *format, ...);
 extern char *strcpy(char *destination, const char *source);
 extern s32 func_00440b68(const char *format, ...);
-extern void chkmemAllocSiteTag(void *, s32 );
+
 typedef struct HCdvd HCdvd;
 extern u8 *H_Cdvd_LookupRequest(void *, u32 *);
 extern void kAssertFailMsg(const char *file, s32 line, const char *message, ...);

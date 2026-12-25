@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit pscModel.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -8,7 +9,7 @@ extern f32 D_00761484;
 
 
 extern void* kwlnGetCamera(void);
-extern void kAssertFail(u8 *file, s32 line);
+
 extern u8 D_0064E480[];
 extern u16 D_00884690[];
 extern void* func_003e89c0(void);

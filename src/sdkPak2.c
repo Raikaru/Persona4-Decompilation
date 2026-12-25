@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 /* Original translation unit sdkPak2.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -10,7 +11,7 @@ typedef struct SdkPakHeader {
     s32 entryCount;
 } SdkPakHeader;
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern s32 func_004c8708(u8 *, s32 , s32 , s32 );
 extern s32 chkmemAllocAligned(s32 size, s32 alignment, s32 flags);
 extern void func_004c9010(s32 , s32 , s32 );

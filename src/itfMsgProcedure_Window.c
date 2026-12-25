@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "message_window_internal.h"
 #include "shd_sprite_pack.h"
@@ -14,7 +15,7 @@
 #include "include_asm.h"
 
 extern u8 *kwlnTaskGetTaskByName(s8 *name);
-extern void kAssertFail(const void *file, u32 line);
+
 extern s32 shdSpriteEnsureLoaded(void *pack);
 extern void sdkSpritePackDestroy(u32 pack);
 extern void hMaestroDecodeIsReady(void *state);
@@ -80,7 +81,7 @@ extern void itfMesListSetRangeFlagEntry(u8 *run, s32 firstLine, s32 lastLine, s3
 extern void fclBankCancelPending(void);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *arg0);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern s32 itfMesWindowGetFontList(void *handle);
 extern s32 fclMiscSlotValue(s32 slotIndex);
 

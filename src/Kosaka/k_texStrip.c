@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_texture_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
@@ -13,7 +14,7 @@
 extern void (*jtbl_008873EC[])(void *);
 
 extern void func_00428618(s32 value);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void *func_003ef650(void *value, const char *other);
 extern void func_003ef610(s32 value);

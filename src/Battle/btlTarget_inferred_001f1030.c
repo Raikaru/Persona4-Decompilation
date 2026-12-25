@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "btl_unit_record_internal.h"
@@ -48,7 +49,7 @@ extern u32 datCalcRandomBelow();
 extern s32 datCalcEnemyExp(s32 unit);
 extern s32 datCalcEnemyMoney(s32 unit);
 extern u16 datCalcPickWeightedSkill(u8 *unit, s32 *usedFlaggedSkill);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_0060AB08[];
 extern u8 D_0060AC00[];
 extern u8 D_00618AC0[];

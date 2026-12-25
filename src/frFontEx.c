@@ -1,10 +1,11 @@
+#include "runtime_debug_site_internal.h"
 #include "type.h"
 #include "include_asm.h"
 #include "fr_font_internal.h"
 #include "fr_font_objects.h"
 #include "primitive_queue_internal.h"
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern char D_0063BAE8[];
 extern char D_0063BC78[];
 

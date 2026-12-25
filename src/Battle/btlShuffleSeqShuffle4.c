@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlShuffleSeqShuffle4.c (from __FILE__ assert strings). */
@@ -6,7 +7,7 @@
 #include "sdk_snd_internal.h"
 #include "btl_shuffle_sequence_internal.h"
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern u32 RpRandom();
 extern s32 btlShuffleDrawTableLookup(s32 cardCount, s32 pattern);
 extern s32 btlShuffleCalcUpdateSpeed(u8 *point, f32 *screen);

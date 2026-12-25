@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "Kosaka/k_clump_material_query_internal.h"
 #include "rw_object_internal.h"
@@ -44,7 +45,7 @@ extern s32 func_003ef6d0(void);
 extern void func_003ef3a0(void*);
 extern void func_003ef5b0(s32, s32);
 extern void func_00440b68();
-extern void chkmemAllocSiteTag(void*, s32);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00712620[];
 extern u8 D_00712640[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "snd_area_internal.h"
 #include "member_access.h"
 #include "operand_order_internal.h"
@@ -90,8 +91,8 @@ typedef struct FldLmapPathWork {
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*D_00887300[])(s32, s32);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
-extern void kAssertFail(u8 *file, s32 line);
+
+
 extern void func_00440b68();
 extern void sprintf(u8 *dst, u8 *src);
 extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);

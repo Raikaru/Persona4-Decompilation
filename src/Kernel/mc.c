@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "operand_order_internal.h"
 #include "memcard_summary_internal.h"
@@ -23,8 +24,8 @@ extern void sdkSpritePackDestroy(u32 pack);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern void mcQueueDrawJob(s32);
 extern void mcIconWorkFree(void *allocation);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
-extern void kAssertFail(const void *file, u32 line);
+
+
 
 extern void RpSkyRenderStateSet(s32, s32);
 extern void mdlEffectEmitMaskedTagPair(void);

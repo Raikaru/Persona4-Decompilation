@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 #include "member_access.h"
@@ -13,7 +14,7 @@ typedef struct BtlResultPersonaPreview {
     u16 skills[32];
     u8 pad42[0x46];
 } BtlResultPersonaPreview;
-void kAssertFail(void *file, s32 line);
+
 
 extern u32 kwlnTaskGetWork(void *task);
 extern void PrimAppendNode(u8 *list, u8 *node);

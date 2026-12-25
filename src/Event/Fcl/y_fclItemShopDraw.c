@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "nm_message_window_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "fade_transition_internal.h"
@@ -116,7 +117,7 @@ extern u8 D_0064A3F0[];
 s32 fclItemShopUpdate(u8 *shopTask);
 extern void fclCombineInitRenderStates(void);
 extern s32 fclItemShopPanelUpdate(u8 *task);
-void chkmemAllocSiteTag(const void *, u32);
+
 
 void yListDestroy(void);
 void sdkSpriteRelease(void *);

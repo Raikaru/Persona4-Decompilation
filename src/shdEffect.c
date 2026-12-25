@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 #include "sdk_task_registration.h"
@@ -53,14 +54,14 @@ typedef struct ShdEffectParams {
     ShdFarg arguments;
 } ShdEffectParams;
 
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 
 extern u32 kwlnTaskGetWork(void *task);
 extern void mdlEffectAdvanceAndFlushWithTable(void *table, void *effect);
 extern u32 mdlEffectGetWord84(s32 instance);
 extern void mdlEffectDestroy(u8 *model);
 extern u8 *mdlEffectCreateFromResource(s32 resource);
-extern void kAssertFail(void *file, s32 line);
+
 extern s32 effBlurFilterTaskUpdate(u8 *task);
 extern void effBlurFilterTaskDestroy(u8 *task);
 extern s32 shdEffectTaskUpdate(u8 *task);

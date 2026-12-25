@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "scr_context_internal.h"
 #include "type.h"
 #include "scr_internal.h"
@@ -114,8 +115,8 @@ extern u16 D_008C024E[];
 extern u16 D_008C0252[];
 extern SdkPadMaskColumn D_008C0256[];
 
-void chkmemAllocSiteTag(char* file, s32 line);
-void kAssertFail(char* file, s32 line);
+
+
 void kAssertFailAt(const void *msg, const void *file, u32 line);
 void kAssertFailMsg(char* file, s32 line, char* msg, s32 value);
 void memset(void* dst, s32 value, s32 size);

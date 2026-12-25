@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **324 C files and 79 headers** relative to unchanged
+The review stack changes **380 C files and 80 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -259,6 +259,31 @@ No owner gained disagreement sites. This is a directional measurement,
 not the P3FES curated baseline: the rule populations and reviewed
 allowances differ, and the remaining sites include genuine unresolved
 interfaces as well as measured target-sensitive representations.
+
+### Shared debug-site owner contracts
+
+The [324-C-file, 79-header consolidated checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/8f0991b87ac2d7cd7a84ae66ccd08f4a61a0d104) passed [protected retail CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51726255408), preserving both hashes and all previously matching and linked functions.
+
+The two actual debug-site functions consume the source-file pointer and
+line number, and the retail owners are empty stubs. One narrow shared
+header now replaces 252 duplicative declarations in 167 active source
+files, including 220 discrepant pointer/line declarations. Adopt the
+const source-file pointer and signed line type only for the established
+two-argument call shape. Unprototyped or ambiguous callers were left
+unchanged. No call argument or emitted function body was rewritten.
+Exact local target verification matched all 3,455 affected first-party
+functions, with identical report rows apart from source line positions.
+All 167 source bytes were compared to the tested patch manifest on the
+consolidated parent. The lexical advisory budget remains unchanged.
+
+The same preprocessed comparable subset (707 clean units) now has
+2,211 disagreeing sites, down from 2,626 at the December 22 checkpoint
+(415 fewer, or 15.8%). There are 974 conflicting owner names, down from
+1,083. No owner acquired additional disagreements. This is not a direct
+comparison with P3FES's curated 148-owner/190-site baseline, whose
+reviewed allowances and source population differ. Actual transport and
+compiler constraints still need individual review. This candidate's full
+protected retail build is required before acceptance.
 
 ## What runs automatically
 

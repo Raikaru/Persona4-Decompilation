@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
 #include "primitive_queue_internal.h"
@@ -48,7 +49,7 @@ extern u8 *PrimQueueSkyStateEnter(u8 *list, s32 stateId);
 extern void func_003e9d50(s32 frame, void *axis, f32 angle, s32 combine);
 extern void FldResource_BeginDrawState(u8 *command, u8 *resource);
 extern s32 K_Clump_CountIntUsrData(void *object, const char *name);
-extern void kAssertFail(const char *file, s32 line);
+
 extern void mdlEffectSetEulerRotation(s32 object, f32 angleX, f32 angleY, f32 angleZ);
 extern void func_003c9d40(void *);
 extern void func_003c0700(void *);
@@ -121,7 +122,7 @@ extern s32 FldMap_IsInBandA(s32 fieldId, s32 roomId);
 extern s32 FldMap_IsInBandB(s32 fieldId, s32 roomId);
 extern u8 *FldStepLoadFilePair(s32 fieldId, s32 roomId);
 extern s32 *MT_Scene_GetFrameState(void);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern s32 atoi(const char *);
 extern void strcpy(char *dst, char *src);
 extern void *(*D_008873F4[])(size_t, size_t, u32);

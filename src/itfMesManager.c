@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "type.h"
 #include "itf_mes_objects.h"
@@ -42,7 +43,7 @@ extern u8 *D_008817F4_abs[];
 extern u8 D_008817FC_abs[];
 void itfMesWindowUpdateLists(u32 window);
 extern char D_0063BE10[];
-void kAssertFail(const char *file, s32 line);
+
 void fmGslContPoolInit();
 
 s32 itfMesWindowTaskUpdate(u8 *sdkTaskBytes);

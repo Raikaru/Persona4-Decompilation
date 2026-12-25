@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "list_item_internal.h"
 #include "sdk_task_registration.h"
@@ -31,7 +32,7 @@ extern char D_005DC7D0[];
 extern char D_0063B580[];
 extern void qsort(u32 *, s32, s32,
                            s32 (*)(u8 **arg0, u8 **arg1));
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 *(*jtbl_008873E8[])(s32 arg0, s32 arg1);
 extern void *memcpy(void *, const void *, u32);
 extern u8 D_0088152F[];

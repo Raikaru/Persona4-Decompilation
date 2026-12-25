@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 
 #include "list_item_internal.h"
 #include "include_asm.h"
@@ -342,7 +343,7 @@ void datEntryDrawRow(Vec2f position, f32 inputDepth, u8 opacity, u8 *inputEntry)
     s32 datItemPrice(s16);
     void sprintf(void *, void *, s32);
     s32 resourceFindByName(void *);
-    void kAssertFail(void *, s32);
+
     void datEntryDrawBadges(Vec2f, f32, u8, u8 *, s32, s32);
     void datEntryDrawStatValue(Vec2f, f32, u8, u8 *, s32);
     void datEntryDrawCount(Vec2f, f32, u8, u8 *, s32);

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit sdkSpr.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -9,7 +10,7 @@
 #include "h_cdvd.h"
 #include "h_cdvd_request_internal.h"
 
-void chkmemAllocSiteTag(void *file, s32 line);
+
 void strcpy(void *, const char *);
 void func_00440b68(char *, const char *, s32);
 void memcpy(void *, void *, s32);

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit effPolygonThunder.c (from __FILE__ assert strings). */
 #include "rw_geometry_internal.h"
@@ -12,8 +13,8 @@ typedef unsigned int u_long128 __attribute__((mode(TI)));
 
 /* 0x004833f0 is a texture release helper shared by the eff* units. */
 extern void GeometryBlockDestroy(void *block);
-extern void kAssertFail(const char *file, s32 line);
-extern void chkmemAllocSiteTag(const char *file, s32 line);
+
+
 extern void memcpy(void *dst, void *src, u32 size);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*jtbl_008873EC[])(void *);

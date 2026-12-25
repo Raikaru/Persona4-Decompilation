@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sequence.c (from __FILE__ assert strings). */
 #include "sequence_request_internal.h"
 #include "include_asm.h"
@@ -17,8 +18,8 @@ typedef struct SequenceWork
     u8 *payload;
 } SequenceWork;
 
-extern void kAssertFail(u8 *file, s32 line);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
+
 
 extern s32 FldShadowAnim_Update(u8 *task);
 extern void memcpy(void *dst, const void *src, s32 size);

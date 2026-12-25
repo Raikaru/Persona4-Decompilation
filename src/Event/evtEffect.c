@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
@@ -6,8 +7,8 @@
 #include "scene_event_internal.h"
 #include "evt_effect_internal.h"
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
-extern void kAssertFail(u8 *file, s32 line);
+
+
 extern void evtMemAccount(s32 slot, s32 byteCount);
 extern void mtMiscClearAllSlotRes(u8 *tableAddress);
 extern void (*jtbl_008873EC[])(void *);

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "member_access.h"
 #include "type.h"
@@ -41,7 +42,7 @@ extern u32 D_00764598;
 extern u32 D_007637F8;
 extern u32 D_00764594;
 extern s32 D_007645A0;
-extern void kAssertFail(const void *file, u32 line);
+
 extern char D_0063BAE8[];
 extern void frFontRasterEvictExpired(void);
 extern u32 DAT_00881528_abs[];
@@ -74,7 +75,7 @@ extern u32 DAT_00881764_abs[];
 extern u32 DAT_00881768_abs[];
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern s8 D_007645B0;
 
 extern u32 DAT_00881518_abs[];

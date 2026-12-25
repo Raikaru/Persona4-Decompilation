@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "btl_runtime_hooks_internal.h"
 
@@ -86,7 +87,7 @@ extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_006290C0[];
 extern u8 D_006290D0[];
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void memcpy(void *dst, void *src, u32 size);
 extern s32 btlShuffleTaskCreate(s32 parent, void *selection);
 extern s32 btlResultSimpleCreateTask(s32 parentTask);
@@ -755,7 +756,7 @@ extern u8 D_00629090[];
 extern f32 fGpffff84cc;
 extern f32 D_008872F8[];
 extern BtlShuffleRenderPrimitive D_00887310[];
-extern void kAssertFail(void *file, s32 line);
+
 extern s32 kwlnGetCamera(void);
 /* Draw the selected advantage tile using its stored position and texture rectangle. */
 static inline void btlAdvantageTile(s32 index, union ColorWord color)

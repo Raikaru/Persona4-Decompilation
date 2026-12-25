@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"
@@ -32,7 +33,7 @@ extern f32 func_0044b920(f32 value);
 extern f32 func_0044b950(f32 left, f32 right);
 extern void effMiscEulerToQuatVU(f32 angleX, f32 angleY, f32 angleZ);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_007132F0[];
 extern u8 D_00713470[];
 extern u8 D_00713488[];

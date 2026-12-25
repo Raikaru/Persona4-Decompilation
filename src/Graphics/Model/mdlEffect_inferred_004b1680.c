@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
 #include "effect_geometry_internal.h"
@@ -46,8 +47,8 @@ extern u8 D_00756900[];
 extern f32 iGpffff836c;
 extern u8 iGpffffb118;
 extern u8 D_00713408[];
-extern void chkmemAllocSiteTag(void *file, s32 line);
-extern void kAssertFail(void *file, s32 line);
+
+
 extern void *(*jtbl_008873E8[])(u32 sourceBytes, u32 sequenceId);
 extern void memset(void *sourceBytes, s32 sequenceId, s32 firstValue);
 extern void GeometryBlockSetTextureFromHandle(u8 *block, u16 *handle);

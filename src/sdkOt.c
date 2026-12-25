@@ -1,10 +1,11 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sdkOt.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
 #include "sdk_ot_state_api.h"
 #include "sdk_ot_node.h"
 
-extern void kAssertFail(u8 *file, s32 line);
+
 extern u8 *iGpffffba98;   /* gp - 0x4568 = 0x00764b88 */
 extern u8 *(*D_008873F8[])(u8 *, s32);
 extern void memset(void *, s32, s32);

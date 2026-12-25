@@ -1,11 +1,12 @@
+#include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effHelper.c */
 
 #include "type.h"
 #include "effect_instance_internal.h"
 
-void kAssertFail(u8 *file, s32 line);
-void chkmemAllocSiteTag(u8 *file, s32 line);
+
+
 void *memcpy(void *dst, const void *src, s32 size);
 void *memset(void *dst, s32 value, s32 size);
 u8 *mdlEffectCreateUniqueModel(u8 *model, s32 size);

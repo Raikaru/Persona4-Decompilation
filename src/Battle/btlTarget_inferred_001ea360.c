@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_target_internal.h"
 #include "member_access.h"
 #include "g_data_internal.h"
@@ -53,7 +54,7 @@ extern f32 D_00881424[];
 extern f32 D_00881428[];
 extern f32 fGpffffb458;
 extern u8 *iGpffffb3b8;
-extern void kAssertFail(void *, s32);
+
 extern u8 D_00609E30[];
 extern f32 D_008813F0[];
 extern f32 D_008813F4[];

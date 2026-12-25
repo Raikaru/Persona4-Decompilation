@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "effect_instance_internal.h"
@@ -27,14 +28,14 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void mdlEffectFreeEmitterAllocation(void *instance);
 extern void func_003c0700(void *particle);
 extern u8 *func_003c0520(void *ptr);
-extern void kAssertFail(const char *file, s32 line);
+
 extern char D_00714520[];
 extern void *mdlEffectSetFlag40(void *instance, void *data);
 extern void mdlEffectAdvanceEmitter(void *object);
 extern void mdlEffectInitDirectionEntry(void *parameters, void *entry);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *mdlEffectAllocateTrackPath(u16 kind, u32 primaryCount, void *parameters);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *memset(void *dest, s32 value, s32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
 extern char D_00714508[];

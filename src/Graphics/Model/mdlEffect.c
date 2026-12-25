@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "mdl_effect_dispatch_internal.h"
 #include "rw_types_internal.h"
 #include "include_asm.h"
@@ -52,7 +53,7 @@ extern u8 *iGpffffb884;
 extern u64 iGpffffb8c8;
 extern u64 iGpffffb8e8;
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern u8 D_007131E8[];
 /* Defined below in this file; called at line 54, above its definition. */
 extern void mdlEffectListClear(u32 *list);

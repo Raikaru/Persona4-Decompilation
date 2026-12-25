@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "runtime_float_internal.h"
 #include "rw_camera_internal.h"
 #include "kwln_task_internal.h"
@@ -73,7 +74,7 @@ extern s32 D_00724BF0;
 
 extern u8 *D_00724C08;
 
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_007130E8[];
 extern s32 D_00724130;
 
@@ -284,7 +285,7 @@ typedef struct WindowEngineStatePrefix {
 } WindowEngineStatePrefix;
 extern u32 ourGlobals[4096];
 extern s32 sdkWindowUpdate(u8 *);
-extern void chkmemAllocSiteTag(void *, s32);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_007130F8[], D_00713108[];
 typedef struct { u8 red, green, blue, alpha; } ControllerColor;
@@ -383,7 +384,7 @@ void kAssertFailMsg(const char *file, s32 line, const char *msg, ...)
 // Assert-fail reporter for a failed K_ASSERT-style guard; takes the source file and line. Empty in
 // this build.
 // FUN_0046D730
-void kAssertFail(void *file, s32 line) {}
+void kAssertFail(const void *file, s32 line) {}
 
 // FUN_0046D740
 void kAssertFailAt(const void *msg, const void *file, u32 line) {}

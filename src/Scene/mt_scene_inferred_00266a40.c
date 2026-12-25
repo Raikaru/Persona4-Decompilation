@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
@@ -25,7 +26,7 @@ extern char D_005DC7D0[];
 extern char D_0063B580[];
 extern void qsort(u32 *, s32, s32,
                            s32 (*)(u8 **arg0, u8 **arg1));
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 *(*jtbl_008873E8[])(s32 arg0, s32 arg1);
 extern void *memcpy(void *, const void *, u32);
 extern u8 D_0088152F[];
@@ -72,7 +73,7 @@ extern void (*jtbl_008873EC[])(void *);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00638FA0[];
 extern u8 D_00638FB0[];
-extern void kAssertFail(void *file, s32 line);
+
 extern s32 cldTimeChangeUpdate(u8 *task);
 
 extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);

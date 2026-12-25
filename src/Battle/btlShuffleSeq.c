@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "nm_message_window_transition_internal.h"
 #include "g_data_internal.h"
 #include "byte_address_internal.h"
@@ -17,7 +18,7 @@ typedef struct ShuffleUnit {
     u8 data[0xE8];
 } ShuffleUnit;
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern u32 RpRandom();
 extern s32 btlShuffleDrawStateB(u8 *record);
 extern s32 btlShuffleDrawStateC(u8 *record);

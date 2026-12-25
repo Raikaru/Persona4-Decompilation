@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit datUnit.c (from __FILE__ assert strings). */
@@ -20,8 +21,8 @@ typedef struct EncountTblEntry
 enum { UNIT_GENUS_PC = 0, UNIT_GENUS_EC = 1 };
 
 extern char D_00635928[];
-extern void chkmemAllocSiteTag(const char* file, s32 line);
-extern void kAssertFail(const char* file, s32 line);
+
+
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 extern void memset(void* dest, s32 value, s32 size);
 extern u8* datUnitGetRecord(s16 unitId);

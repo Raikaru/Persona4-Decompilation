@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "primitive_queue_internal.h"
 #include "kwln_task_internal.h"
@@ -38,7 +39,7 @@ extern RwMatrix* func_003e0670(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern f32 func_0044b950(f32 left, f32 right);
 extern f32 gPI;
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern void *PrimAllocQueueNode(void);

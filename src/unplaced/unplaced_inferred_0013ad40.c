@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "dat_panel_internal.h"
 
 /* Unit optimizer settings; measured function exceptions remain scoped below. */
@@ -90,7 +91,7 @@ extern u8 D_0064B30C[];
 extern void datSetFlag(s32, s32);
 extern void datCalcApplySkillEffectById(s16, s16, u32, u32);
 extern s32 FldStepNotAtBoundaryQuery(void);
-extern void kAssertFail(void *, s32);
+
 extern u8 D_005ED9E0[];
 typedef struct {
     s32 first;

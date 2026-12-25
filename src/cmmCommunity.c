@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit cmmCommunity.c (from __FILE__ assert strings). */
@@ -25,8 +26,8 @@ typedef struct CmmGameState {
 extern void *memset(void *dest, s32 value, s32 size);
 extern s32 kwlnTaskGetTaskByName(void *name);
 extern u32 kwlnTaskGetWork(s32 task);
-extern void kAssertFail(const void *file, u32 line);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
+
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 cmmFindCommunityOfCategory(s32 value);
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
@@ -928,7 +929,7 @@ ret:
  * means the current community. */
 // FUN_00108590
 u16 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId) {
-    extern void kAssertFail(void *file, s32 line);
+
     typedef struct { f32 x; f32 y; f32 z; } Vec3;
     typedef struct {
         CmmPointEffectWord bytes[3];

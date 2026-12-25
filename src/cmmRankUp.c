@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_snd_internal.h"
@@ -55,8 +56,8 @@ extern f32 D_0076122C;
 extern void (*D_00887300[])(u32, u32);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
-void chkmemAllocSiteTag(void *file, s32 line);
-void kAssertFail(const void *file, s32 line);
+
+
 extern void mdlComputeIndexedAttachMatrix(s32 model, s32 index, void *destination);
 extern void FldPanel2dTaskCreate();
 extern void MT_Scene_SetResEnabled(s32 resource, s32 enabled);

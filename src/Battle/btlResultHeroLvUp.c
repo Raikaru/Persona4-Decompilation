@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlResultHeroLvUp.c (from __FILE__ assert strings). */
@@ -26,7 +27,7 @@ void btlSoundStopBank3(void);
 void btlVoicePlayIdCue(u16 context, s32 value);
 void btlVoiceFadeOut(void);
 extern u32 datCalcRandomBelow(u32 limit);
-void kAssertFail(const char* file, s32 line);
+
 extern char D_00629660[];
 s32 btlLogoUnlockStage(u8* work);
 extern u8 nmMesWindowOpenCurrent(u8 *message);

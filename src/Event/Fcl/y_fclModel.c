@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
 /* Original translation unit y_fclModel.c (from __FILE__ assert strings). */
 #include "fcl_color.h"
@@ -13,7 +14,7 @@
 #include "mdl_file_internal.h"
 #include "primitive_queue_internal.h"
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern u8 D_0064A618[];
 extern u8 D_0064A630[];
 extern u8 D_0064A6B0[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "fcl_row_mode.h"
 #include "fcl_scale_transition.h"
@@ -150,7 +151,7 @@ static inline void fclClearEightBytes(u8 *p)
 
 
 /* Colors are native four-byte values and position pairs use FclVec2. */
-extern void chkmemAllocSiteTag(const void *file, u32 line);
+
 extern void *memset(void *dest, s32 value, s32 size);
 
 extern u8 *shdPersonaTaskCreate(s32, s32, s32, s32, s32);

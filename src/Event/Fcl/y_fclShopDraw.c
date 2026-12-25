@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "operand_order_internal.h"
 #include "member_access.h"
@@ -129,7 +130,7 @@ s32 fclShopStateUpdate(u8 *task);
 void fclMiscInitRenderStates(void);
 s32 datPersonaNamePart1(s16);
 void datClampUnitHpSp(s32);
-void chkmemAllocSiteTag(const void *, u32);
+
 
 s32 fclShopItemPanelUpdate(u8 *task);
 void memcpy(void *, s32, s32);

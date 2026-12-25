@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -60,7 +61,7 @@ extern char D_005F07F0[];
 extern char D_005F0810[];
 extern char D_005F0830[];
 extern char D_005F0850[];
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void memcpy(void *destination, void *source, u32 size);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 D_00764384; /* owned fixed-record table */

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "admini_exit_test_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_device_internal.h"
@@ -107,7 +108,7 @@ extern s32 D_008E41C4_abs[];
 extern s32 D_008E4208_abs[];
 extern u8 *func_003dd900(u8 *name);
 extern s32 func_003dd290(void *, s32, s32, s32);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void func_00440b68();
 extern u8 D_007117C8[];
 extern u8 D_007117E0[];

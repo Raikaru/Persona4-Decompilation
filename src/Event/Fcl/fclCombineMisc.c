@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit fclCombineMisc.c (from __FILE__ assert strings). */
 
 #include "include_asm.h"
@@ -30,7 +31,7 @@ extern u32 RpRandom();
 extern s16 yListSlotIndexOf(s8 list, s16 id);
 extern u8 *yListSlotEntry(s8 list, s16 index);
 extern void memcpy(void *dst, void *src, u32 size);
-extern void kAssertFail(void *file, s32 line);
+
 extern void *memset(void *dst, s32 value, u32 size);
 extern void datPersonaInitRecord(u8 *persona, u16 personaId);
 extern u8 *iGpffffb3d4;
@@ -426,7 +427,7 @@ typedef struct {
 extern u32 datPersonaCountSkills(void *persona);
 extern void fclFreeWorkBlock(u8 *work);
 extern void func_00440b68(const void *message);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 *iGpffffb3b4;

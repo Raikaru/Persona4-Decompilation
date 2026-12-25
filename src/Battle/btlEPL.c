@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_effect_internal.h"
 #include "datCalc_internal.h"
 #include "btl_motion_internal.h"
@@ -17,7 +18,7 @@ typedef struct RwV3d RwV3d;
 extern void mdlEffectDestroyModel(u8 *object);
 extern void (*jtbl_008873EC[])(void *);
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern s32 mdlEffectCreateUniqueModel(s32 model, s32 size);
 extern s32 EffModelFindOrCreate(s32 effect);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);

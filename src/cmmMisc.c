@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "cmm_date_table_internal.h"
 /* Original translation unit cmmMisc.c (from __FILE__ assert strings). */
 #include "byte_address_internal.h"
@@ -41,7 +42,7 @@ extern void func_00440b68(const char *fmt, const char *file, s32 line);
 extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 extern void H_Cdvd_ReadSync(void *cdvd);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-extern void kAssertFail(void *file, s32 line);
+
 extern void kAssertFailMsg(const char *file, s32 line, char *fmt, s32 value);
 extern s32 datGetDateIndex(void);
 extern u32 datGetFlag(s32 bit);
@@ -71,7 +72,7 @@ extern s32 cmmDateTableFindIndex();
 extern u16 cmmCommunityCategory(s32 communityId);
 extern s32 cmmReversedAtRank(s32 communityId);
 extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
-extern void chkmemAllocSiteTag(void *, s32);
+
 
 extern char D_006359D0[];
 extern char D_006359E0[];

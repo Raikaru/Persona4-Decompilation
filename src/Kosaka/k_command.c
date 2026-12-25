@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "field_scene_internal.h"
 #include "rw_camera_internal.h"
 #include "Kosaka/k_field_state_internal.h"
@@ -34,7 +35,7 @@ extern u8 D_007EF9B0[];
 extern s32 D_00764364;
 extern u8* D_00762EA0;
 
-extern void kAssertFail(const char* file, s32 line);
+
 extern s32 kwlnGetCamera(void);
 extern void* FldEvent_GetNearestEntry(void);
 extern void* FldEvent_GetTriggerEntry(void);

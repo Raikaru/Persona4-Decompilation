@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "Kosaka/k_viewer_create_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "sdk_lbox_internal.h"
@@ -21,7 +22,7 @@ extern s32 D_00764350;
 extern s32 D_00764494;
 
 extern void FldStepResetTables(void);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 
 extern s32 kwlnGetCurrentWorkValue(void);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);

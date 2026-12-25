@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "scr_internal.h"
@@ -144,7 +145,7 @@ extern ScrCmdGroupCount D_00748534[];
 extern CodeFunc D_0063E2B0[]; /* sCodeFuncTable */
 
 void kAssertFailMsg(const char* file, s32 line, const char* msg, s32 value);
-void kAssertFail(const char* file, s32 line);
+
 void kAssertFailAt(const void *msg, const void *file, u32 line);
 
 #define K_ASSERT(condition, line) \

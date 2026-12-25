@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit evtMessage.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -21,7 +22,7 @@ extern void memset();
 extern s32 itfMesWindowInstall();
 extern void itfMesWindowApplyStyle(s32 handle, s32 kind, s32 unusedValue);
 
-extern void kAssertFail(u8 *file, s32 line);
+
 extern u8 D_0063C820[];
 extern s32 itfMesWindowEntryValue(s32 handle, s32 recordIndex);
 

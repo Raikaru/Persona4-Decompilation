@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_common_subs on
@@ -26,7 +27,7 @@ typedef struct SeqYajiWork {
 } SeqYajiWork;
 
 extern void (*jtbl_008873EC[])(void *);
-extern void chkmemAllocSiteTag(void *, s32 );
+
 extern u8 D_0063EEC0[];
 extern u8 D_0063EED0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);

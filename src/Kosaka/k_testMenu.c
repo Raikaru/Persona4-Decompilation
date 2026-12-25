@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "Kosaka/k_texStrip_internal.h"
@@ -19,8 +20,8 @@ extern u8 D_005F5700[];
 extern f32 D_00761624;
 extern f32 D_0076151C;
 
-extern void chkmemAllocSiteTag(void *file, s32 line);
-extern void kAssertFail(void *file, s32 line);
+
+
 extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 
 

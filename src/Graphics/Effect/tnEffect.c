@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit tnEffect.c (from __FILE__ assert strings). */
@@ -57,7 +58,7 @@ typedef struct {
 } TnFlags;
 s32 tmxUploadStream(u8 *stream, s32 useDma);
 u8 *func_003ef2e0(u8 *handle);
-void kAssertFail(const char *file, s32 line);
+
 void ParticleDrawBillboards(u8 *particle);
 s32 DistortParticleProjectRecordsNoSky(void *object);
 s32 DistortParticleProjectRecordsSky(void *object);

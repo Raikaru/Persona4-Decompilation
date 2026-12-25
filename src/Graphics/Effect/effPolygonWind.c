@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -129,7 +130,7 @@ typedef struct WindStripColors {
 
 
 extern PolygonWindColor iGpffffbb64; /* 0x00724C54: colour for inactive wind entries */
-extern void chkmemAllocSiteTag(char *, s32);
+
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *GeometryCreateStripGridMultiPart(s32, s32, s32, s32, s32);
 extern s32 TnSlotObject(s32);
@@ -144,7 +145,7 @@ extern char D_00713330[];
 extern WindKindSize D_00714148[];
 extern u_long128 D_00713CE0;
 
-extern void kAssertFail(void *, s32);
+
 extern s32 mdlEffectSamplePackedColor(u8 *, u8 *, s32, s32);
 /* lint-allow: declared without parameters and called with four; the real one-argument prototype in
  * mdlEffect.c changes codegen at all three call sites. */

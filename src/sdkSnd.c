@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_cdvd.h"
@@ -170,7 +171,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 /* Shared SDK blob helpers. */
 extern void func_0043c0c0(s32, s32, s32, s32);
 extern void memset(void *, s32, s32);
-extern void chkmemAllocSiteTag(char *file, s32 line);
+
 
 extern void func_00440b68(s32 fmt, ...);
 extern s32 sprintf(void *buf, void *fmt, ...);
@@ -208,7 +209,7 @@ extern void func_004d90f8(void);
 extern void func_004d9148(s32);
 extern void func_004d9180(s32);
 extern void func_004d91b8(s32);
-extern void kAssertFail(void *file, s32 line);
+
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);
 extern void mwPlyInitSfdFx(void *);
 

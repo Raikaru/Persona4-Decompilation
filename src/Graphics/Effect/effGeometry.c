@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "eff_geometry_block_internal.h"
@@ -25,7 +26,7 @@ extern void RwMatrixScale(void *object, f32 *value, s32 options);
 extern void RwMatrixTranslate(void *object, void *value, s32 options);
 extern void RwMatrixMultiply(void *object, void *value, void *options);
 extern void func_003a2950();
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_00713448[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern RwFrame *func_003e9320(void);
@@ -36,7 +37,7 @@ extern RpAtomic *RpAtomicSetFrame(RpAtomic *atomic, RwFrame *frame);
 extern RpAtomic *func_003c0210(RpAtomic *atomic, RpGeometry *geometry, u32 flags);
 extern s32 func_003c2a80(RpGeometry *geometry);
 extern void *memset(void *dst, s32 value, u32 size);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern f32 fGpffff8078;
 extern s32 iGpffffb610;
 extern s32 func_003a2340();

@@ -1,10 +1,11 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "datScript_internal.h"
 #include "datPersona_internal.h"
 
 extern char D_00635980[];          /* "datScript.c" assert file name */
-extern void kAssertFail(const char* file, u32 line);
+
 
 #define K_ASSERT(condition, line) \
     if (!(condition)) { kAssertFail(D_00635980, (line)); }

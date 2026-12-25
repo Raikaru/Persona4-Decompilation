@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "member_access.h"
 #include "type.h"
@@ -10,7 +11,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_005F5718[];
 extern u8 D_00763098;
 
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 
 extern void mdlDestroyModelObject(s32 model);
 extern void *memset(void *dest, s32 value, s32 size);

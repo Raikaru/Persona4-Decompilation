@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 
 #include "include_asm.h"
@@ -29,7 +30,7 @@ extern u8 D_0064EED0[];
 extern void btlShuffleInitWaveStrips(u8 *drawWork);
 extern void btlShuffleDrawCardReset(u8 *drawWork);
 extern void btlShuffleDrawViewForeground(s32 drawWork, u8 *input);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void btlShuffleDrawViewClearFlags(u8 *drawWork);
 extern void btlShuffleDrawViewBackground(s32 drawWork, u8 *input);
 extern s32 btlShuffleDrawViewStep(u8 *drawWork);
@@ -40,7 +41,7 @@ extern u8 D_00795E30[];
 extern u8 D_00795EF0[];
 extern u8 D_0064EEB0[];
 extern void PrimAppendNode(u8 *list, u8 *node);
-extern void kAssertFail(void *file, s32 line);
+
 extern void sdkRenderStateSetDefault(void);
 extern void btlShuffleDrawRevealBands(u8 *drawWork);
 extern void btlShuffleDrawDetailBars(u8 *drawWork);

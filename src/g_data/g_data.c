@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "list_item_internal.h"
@@ -111,7 +112,7 @@ extern s16 datRankForPoints(s16 category, s16 points);
 
 extern s32 cmmRankThreshold(s16 value, s16 option);
 
-extern void chkmemAllocSiteTag(void* file, s32 line);
+
 
 extern void func_00440b68(char *fmt, ...);
 
@@ -818,7 +819,7 @@ void datSetHeroExp(s16 unitId, u32 experience)
 // FUN_00105A50
 s32 datGetExperienceToNextLevel(s16 unitId)
 {
-    extern void kAssertFail(const char *file, s32 line);
+
     s32 value;
     s32 value3;
     u8 j;

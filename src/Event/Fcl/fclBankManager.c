@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit fclBankManager.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "scene_event_internal.h"
@@ -372,7 +373,7 @@ struct KwlnTask;
 s32 fclBankManagerUpdate(u8 *sdkTaskBytes)
 {
     struct KwlnTask *task = (struct KwlnTask *)sdkTaskBytes;
-    extern void kAssertFail(void *, s32);
+
     extern s32 fclBankIsWaiting(s64);
     extern void fclBankMarkDone(s64);
     extern u8 D_0063FBD8[], D_0063FBE8[], D_0063FBF8[];

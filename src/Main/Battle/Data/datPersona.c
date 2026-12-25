@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit datPersona.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "operand_order_internal.h"
@@ -48,7 +49,7 @@ typedef struct DatPersonaLevelRow {
 } DatPersonaLevelRow;
 extern u8 D_00796E50[];
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern void *memset(void *dest, s32 value, s32 size);
 extern s32 datCalcSkillSlotValue(s32 unusedUnit, u16 packedValue);
 extern char D_005E4318[];

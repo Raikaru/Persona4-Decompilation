@@ -1,9 +1,10 @@
+#include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effTLP.c */
 
 #include "type.h"
 
-void kAssertFail(u8 *file, s32 line);
-void chkmemAllocSiteTag(u8 *file, s32 line);
+
+
 void *memcpy(void *dst, const void *src, s32 size);
 s32 TnUploadStreamTagged(u8 *stream);
 void func_003ef3a0(void *ptr);

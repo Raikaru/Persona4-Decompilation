@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlPanelCursor.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -10,7 +11,7 @@ extern void btlUiSetRenderMode(s32 mode);
 extern void btlUnitGaugeClear(s32 unitAddress, s32 active);
 extern f32 btlGaugeHpRatio(u8 *unit);
 extern f32 func_003e41e0(f32 *out, f32 *in);
-extern void kAssertFail(void *file, s32 line);
+
 extern f32 iGpffff83d4[2];
 
 typedef struct { u8 r, g, b, a; } CursorColor;

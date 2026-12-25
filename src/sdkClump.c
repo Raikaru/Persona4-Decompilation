@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sdkClump.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -34,7 +35,7 @@ typedef struct SdkClumpMaterialInfo {
     s32 unk8;
 } SdkClumpMaterialInfo;
 
-extern void chkmemAllocSiteTag(const void *file, u32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00712518[];
 extern u32 D_00712530[];

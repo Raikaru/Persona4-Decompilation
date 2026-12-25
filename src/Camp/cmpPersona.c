@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -28,7 +29,7 @@ void sdkSpriteFreeNode(void *node);
 void datScreenWipeInit(s32, void*, void*);
 void datScreenWipeSetTarget(s32, void*);
 void datScreenWipeSetColor(s32, s32);
-void kAssertFail(void*, s32);
+
 void cmpPersonaMenuStepAnimations(u8*);
 void cmpPersonaMenuDraw(u8*);
 extern s32 D_005EB580[];
@@ -337,7 +338,7 @@ void cmpPersonaMenuDraw(u8* work)
     extern f32 cosf(f32 angle);
     extern void shdDrawColourQuad(f32 depth, s32 color, f32 x, f32 y, f32 maskX, f32 maskY, f32 width, f32 height,
                               u8 *texture, s32 drawMask, s32 blendMode);
-    extern void kAssertFail(void *file, s32 line);
+
     extern CmpPersonaColor D_005EB540[8];
     extern u8 D_0064B2E0[];
     extern u8 D_0064B2E8[];

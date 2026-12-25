@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
@@ -54,7 +55,7 @@ extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 extern s32 H_Cdvd_IsFileLoaded(u8* cdvd);
 extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
 extern void H_Cdvd_ReadSync(void* cdvd);
-extern void chkmemAllocSiteTag(void* file, s32 line);
+
 extern void memcpy(void* dst, void* src, u32 size);
 extern void H_Cdvd_Destroy(u8* cdvd);
 extern s32 btlFormationAllocWork(u32 mode);

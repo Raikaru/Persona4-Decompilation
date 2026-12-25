@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"
@@ -26,9 +27,9 @@ typedef struct RwMatrix
     u32 pad3;      // 0x3c
 } RwMatrix;
 
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_007132F0[];
 extern u8 D_00713470[];
 /* Each linker alias starts at its callback column in a 0x40-byte kind row. */

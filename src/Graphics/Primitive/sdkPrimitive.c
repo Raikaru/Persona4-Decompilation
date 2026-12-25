@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sdkPrimitive.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -19,7 +20,7 @@ typedef struct {
     f32 color[4];
     u8 pad2[16];
 } PrimVertex;
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*jtbl_008873EC[])(void *ptr);

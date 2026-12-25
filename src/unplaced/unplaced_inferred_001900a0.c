@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 
 #include "btl_skill_target_internal.h"
 #include "member_access.h"
@@ -16,7 +17,7 @@
 #include "rw_types_internal.h"
 extern void func_003ef3a0(s32);
 extern void (*jtbl_008873EC[])(void *arg0);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 D_005F6010[];
 extern u8 D_005F6020[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);

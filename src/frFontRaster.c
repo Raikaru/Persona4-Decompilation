@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
@@ -60,8 +61,8 @@ extern u32 DAT_00881750_abs[];
 
 /* Runtime helpers (old-style where retail passes no prototype-driven
  * zero-extension). */
-extern void kAssertFail(const void *file, u32 line);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
+
 extern void func_00440b68();
 extern s32 kwlnGetCamera(void);
 extern void *memset(void *dst, s32 value, u32 size);

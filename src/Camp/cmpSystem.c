@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Camp/cmpSystem.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
@@ -23,7 +24,7 @@ s32 datCommunityDefaultSetting(void);
 void memset(void *, s32, s32);
 void *resourceFindByName(char *);
 s32 sdkSpriteNewNode(void *, u8);
-void kAssertFail(char *, s32);
+
 s32 cmpSystemSetMode(u8 *, u32);
 
 typedef struct {

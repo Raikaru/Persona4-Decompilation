@@ -1,10 +1,11 @@
+#include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/itfMsgProcedure.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
 #include "itf_mes_objects.h"
 #include "message_procedure_api.h"
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern char D_0063BF60[];
 
 /* Read one of the four procedure parameters for a window handle; raw address expressions are kept

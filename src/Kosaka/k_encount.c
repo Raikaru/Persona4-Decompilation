@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -19,7 +20,7 @@ extern u8 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
 extern u32 datGetFlag(s32 bit);
 extern u32 RpRandom(void);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 *iGpffffb41c;
 extern u8 *iGpffffb418;
 extern u8 *iGpffffb424;

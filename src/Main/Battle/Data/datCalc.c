@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_equipment_count_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -50,7 +51,7 @@ typedef struct DatEnemyExtendedTable
 } DatEnemyExtendedTable;
 
 extern u32 RpRandom(void);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_00635938[];
 extern u32 RpRandom(void);
 

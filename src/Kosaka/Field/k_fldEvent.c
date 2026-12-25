@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "member_access.h"
 #include "mt_scene_internal.h"
@@ -38,7 +39,7 @@ extern u32 D_007EFA00[];
 typedef struct { f32 x, y, z; } FldEventVec3;
 extern FldEventVec3 D_005F1838;
 
-void chkmemAllocSiteTag(const void *, u32);
+
 
 void FldAmbientFlagClear(void);
 void FldEvent_SetTriggerParam(s32, s32);
@@ -76,7 +77,7 @@ s32 MT_Scene_GetResListHead(s32);
 s32 FldNpcControlReady(s32);
 u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *, const struct RwV3d *, f32);
 void FldStepCopyTableEntry(s32, s32, s32);
-void kAssertFail(const void *, u32);
+
 void FldUnit_UpdateFieldState(void);
 s32 MT_Scene_AllResFlagSet(void);
 s16 mdlGetLayerAnimation(s32, s32);

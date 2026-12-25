@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -39,7 +40,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 s32 fclShopDrawCreate(s32);
 s32 fclCalendarMonthOrder(s32);
 
-void chkmemAllocSiteTag(const void *, u32);
+
 void func_00440b68();
 void H_Cdvd_ReadSync();
 void nmMesWindowInstallHandle();

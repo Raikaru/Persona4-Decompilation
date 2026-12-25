@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "evt_sequence_query_internal.h"
 #include "include_asm.h"
 /* Original translation unit sequenceList.c (from __FILE__ assert strings). */
@@ -18,7 +19,7 @@ extern s32 fclCombineTaskCreate(s32);
 extern void fclCombineSpriteNoop(void);
 extern s32 kwlnTaskGetTaskByName(void *);
 extern void kwlnTaskDestroyWithHierarchy(s32);
-extern void kAssertFail(const void *, u32);
+
 extern s32 mwPlayerCreate(s32, s16, void *);
 extern void *mwPlayerGetTaskName(void);
 

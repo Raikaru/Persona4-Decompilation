@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 /* Original translation unit cmpMain.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -8,8 +9,8 @@
 #include "radar_menu_internal.h"
 #include "sdk_list_state.h"
 
-void chkmemAllocSiteTag(void *file, s32 line);
-void kAssertFail(void *, s32);
+
+
 void PrimAppendNode(void *list, void *node);
 s32 nLineSelectSet(s32);
 void nLineSetActive(s32);

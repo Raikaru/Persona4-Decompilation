@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "smap_reveal_internal.h"
 #include "Kosaka/k_fld_predicate_internal.h"
 #include "mt_scene_internal.h"
@@ -62,7 +63,7 @@ extern MapSymbolActorResource D_007E8C54[];
 extern u32 D_007EFA00[];
 extern u8 *D_007EFA04[];
 
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 
 extern f32 KDraw_MatrixYawDeg(u8 *matrix);
 extern void *mdlGetMatrix(void *model);

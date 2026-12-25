@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit effParticle.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -33,10 +34,10 @@ typedef struct RwTexture RwTexture;
 extern RpMaterial *func_003c42b0(RpMaterial *material, RwTexture *texture);
 extern void *TnUploadStreamTagged(void *stream);
 extern void func_003ef3a0(void *object);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void *memset(void *dst, s32 value, u32 size);
-extern void kAssertFail(void *file, s32 line);
+
 extern u8 D_00713CC0[];
 extern u8 D_00713CD0[];
 extern void (*jtbl_008873EC[])(void *);
@@ -1568,7 +1569,7 @@ void ParticleDrawBillboards(u8 *particle)
     extern f32 cosf(f32);
     extern f32 sinf(f32);
     extern ParticleProjectedVec3 *func_003e42a0(ParticleProjectedVec3 *a, const ParticleProjectedVec3 *b, const BtlShuffleMatrix *c);
-    extern void kAssertFail(void *file, s32 line);
+
     extern f32 fGpffff81f4;
     extern u8 D_00713CD0[];
     extern u8 D_00713D10[];

@@ -1,9 +1,10 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "effect_instance_internal.h"
 #include "member_access.h"
-void kAssertFail(u8 *file, s32 line);
-void chkmemAllocSiteTag(u8 *file, s32 line);
+
+
 void *memcpy(void *dst, const void *src, s32 size);
 
 extern u8 D_007146A0[];

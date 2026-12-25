@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "h_cdvd_request_internal.h"
@@ -108,7 +109,7 @@ extern s32 iGpffffb444;
 
 extern void btlPacketFlushAll(void);
 extern void (*jtbl_008873EC[])(void *arg0);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 D_005F6C00[];
 extern u8 D_005F6D10[];
 extern u8 D_005F6010[];

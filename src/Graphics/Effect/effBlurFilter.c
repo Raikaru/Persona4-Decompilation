@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
 /* Original translation unit effBlurFilter.c (from __FILE__ assert strings). */
@@ -13,8 +14,8 @@ extern u8 *effBlurFilterCreateRefObj(u16 *object, u16 slot);
 extern char D_00714380[];
 extern char D_00714450[];
 
-extern void kAssertFail(const char *file, s32 line);
-extern void chkmemAllocSiteTag(const char *file, s32 line);
+
+
 extern void RpSkyRenderStateGet(s32 param, void *out);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
 extern void (*D_00887314[])(s32, void *, s32, void *, s32);

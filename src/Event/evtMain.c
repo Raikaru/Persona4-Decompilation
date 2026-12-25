@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_snd_internal.h"
 #include "evt_internal.h"
@@ -37,7 +38,7 @@ typedef struct EvtMovieDefaults {
 extern u32 DAT_007645D8; /* event main flag */
 // lint: allow H011 -- measured: u16 prototype regresses evtCmdResPlace (andi on wide id args)
 u8 *MT_Scene_GetRes(s32 resTypeId);
-extern void kAssertFail(void *file, s32 line);
+
 extern void *kwlnGetCamera(void);
 extern u8 *kwlnGetColorRgb(void);
 void func_003e8180(void *, float);
@@ -92,7 +93,7 @@ u8 *MT_Scene_GetResListHead(s32 resourceType);
 void MT_Scene_SetResEnabledById();
 void fldFilterBeginTransition(u8, u8, u8);
 void FldFilterSetIndex(u8);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern char D_00748340[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *ptr);

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "effect_vu0_internal.h"
 #include "rw_geometry_internal.h"
@@ -10,8 +11,8 @@
 #include "rw_camera_internal.h"
 
 void GeometryBlockDestroy(void *block);
-void chkmemAllocSiteTag(u8 *file, s32 line);
-void kAssertFail(u8 *file, s32 line);
+
+
 void *TnGetOffset1C(u16 slotIndex);
 void *TnGetIndexedWord(u16 slotIndex);
 void PrimAppendNode(void *list, void *node);

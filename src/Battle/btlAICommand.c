@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "scr_context_internal.h"
 #include "btl_skill_target_internal.h"
@@ -97,7 +98,7 @@ extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u16 sideFlags
 extern s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreference, s32 effectFilter);
 extern s32 btlAICommandPickAiTarget(u8 *action, u32 value);
 extern char D_006095E0[];
-extern void kAssertFail(void *file, s32 line);
+
 extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern s32 datCalcHasSkill(u8 *unit, s32 skillId);
 extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);

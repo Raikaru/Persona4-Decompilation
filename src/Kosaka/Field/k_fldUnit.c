@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "member_access.h"
 #include "mt_scene_internal.h"
@@ -159,7 +160,7 @@ u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 s32 FldMap_IsCurrentInBandA(void);
 s32 FldMap_IsCurrentInBandB(void);
 s32 FldUnit_SetupEncounter(u8 *task);
-void chkmemAllocSiteTag(u8 *file, s32 line);
+
 f32 sinf(f32);
 u8 *mdlGetColor(s32 model);
 void mdlSetColor(s32 model, u8 *color);
@@ -174,7 +175,7 @@ s32 FldRoomIsListed(u16 field, u16 room);
 s32 FldStepIndex(void);
 s32 FldUnit_UpdatePartyState(u8 *task);
 u8 *MT_Scene_GetResListHead(s32 resourceType);
-void kAssertFail(void *file, s32 line);
+
 void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId);
 u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex);
 extern s16 datGetDateIndex(void);

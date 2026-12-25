@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
 #include "btl_target_state_packet_internal.h"
@@ -51,7 +52,7 @@ extern s16 datBuildMemberIdList(s16 *ids);
 extern u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId);
 extern u8 *resourceFindByName(char *name);
 extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
-extern void kAssertFail(void *file, s32 line);
+
 extern s32 radarSetMode(u8 *work, s32 value);
 extern u8 D_005E57F0[];
 extern u8 D_005E5810[];

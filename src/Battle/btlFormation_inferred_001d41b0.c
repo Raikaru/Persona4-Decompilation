@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
 #include "btl_skill_target_internal.h"
@@ -23,7 +24,7 @@ extern char D_00794C00[];
 struct RwV3d;
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, struct RwV3d *outCenter,
                           f32 *outTop, f32 *outBottom, u32 options);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern u8 *(*jtbl_008873E8[])(s32 arg0, s32 arg1);
 extern void memset(u8 *, s32, s32);
 extern s8 datCalcRandomBelow(s32 limit);

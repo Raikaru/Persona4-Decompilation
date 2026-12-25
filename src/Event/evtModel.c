@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit evtModel.c (from __FILE__ assert strings). */
 
 #include "include_asm.h"
@@ -106,7 +107,7 @@ extern s32 fptodp(f32 a);
 extern f32 dptofp(s32 a);
 
 extern u8 **kwlnTaskGetWork(void* task);
-extern void kAssertFail(void *file, s32 line);
+
 extern void *mdlGetMatrix(s32 model);
 extern void mdlSetBlendWeight(s32 model, f32 value);
 extern void mdlSetLookAtDirection(s32 model, void *direction);

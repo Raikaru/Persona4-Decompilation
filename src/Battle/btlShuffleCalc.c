@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit btlShuffleCalc.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -9,7 +10,7 @@
 /* RwCamera.viewWindow starts at offset 0x68 and is read through a byte-pointer base. */
 typedef struct BtlShuffleCameraWindow { f32 x, y; } BtlShuffleCameraWindow;
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern u32 D_0064E9C0[];
 extern u8 *kwlnGetCamera(void);
 extern u8 *func_003e9700(s32 a0);

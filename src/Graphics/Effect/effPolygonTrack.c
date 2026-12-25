@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit effPolygonTrack.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "effect_instance_internal.h"
@@ -35,8 +36,8 @@ extern void EffEmitterApplyScale(u16 *emitter, f32 scale);
 extern void mdlSetObjectHeaderValue(void *object, u32 value);
 extern void (*jtbl_008873EC[])(void *);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
-extern void kAssertFail(const void *file, s32 line);
+
+
 extern void memset(void *dst, s32 value, u32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
 extern char D_00713E20[];

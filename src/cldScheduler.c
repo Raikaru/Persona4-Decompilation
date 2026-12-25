@@ -1,11 +1,12 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
 #include "h_cdvd_internal.h"
 
-extern void chkmemAllocSiteTag(void *file, s32 line);
-extern void kAssertFail(const void *file, u32 line);
+
+
 extern void *memset(void *dest, s32 value, s32 size);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern char D_006372B0[];

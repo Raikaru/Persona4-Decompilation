@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "include_asm.h"
@@ -7,8 +8,8 @@
 
 
 extern void func_00440b68(...);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
-extern void kAssertFail(const void *file, u32 line);
+
+
 extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 extern void H_Cdvd_Destroy(void *cdvd);
 extern s32 H_Cdvd_IsFileLoaded(void *cdvd);

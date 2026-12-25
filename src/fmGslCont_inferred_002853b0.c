@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "field_transition_internal.h"
 #include "include_asm.h"
@@ -11,7 +12,7 @@ s32 kwlnTaskGetTaskByName(void *name);
 extern s32 D_0063C368[];
 
 
-extern void kAssertFail(void *file, s32 line);
+
 extern s32 D_0063C1D0[];
 extern u8 D_0063C2B8[];
 extern f32 D_00882214[];

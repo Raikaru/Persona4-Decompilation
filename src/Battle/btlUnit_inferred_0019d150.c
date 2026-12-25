@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "btl_unit_movement_internal.h"
 #include "mdl_file_internal.h"
@@ -81,7 +82,7 @@ extern u8 *btlUnitCreate(s32 genus);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
 
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 D_005F6C00[];
 extern u8 D_005F6D10[];
 extern u8 D_005F6010[];

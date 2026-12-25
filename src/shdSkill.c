@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -17,7 +18,7 @@ typedef struct {
 
 
 u16 ShdSkill_GetPendingSkill(u8 *pool);
-void kAssertFail(void *file, s32 line);
+
 void ShdSkill_RemovePoolEntry(u8 *pool, s32 index, s32 unusedCount, s32 unusedSkill);
 s32 datCalcSkillElement(u8 *unit, u16 skillId);
 extern char D_005E4800[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -34,7 +35,7 @@ void kwlnTaskKillSiblingChain(KwlnTask* task);
 /* GP-relative current-task pointer. */
 extern KwlnTask* iGpffffba14;
 extern void (*jtbl_008873FC[])();
-extern void kAssertFail(const void* file, u32 line);
+
 extern char D_00710568[];
 extern void kAssertFailAt(const void* msg, const void* file, u32 line);
 extern char D_00710580[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
 #include "model_callbacks_internal.h"
 #include "include_asm.h"
@@ -37,7 +38,7 @@ extern void *mdlCreateModelObjectFromMemory(u32, u16, void *, u32, u32);
 extern void mdlSetAttachedOwner(s32, u8 *);
 extern s32 evtCustomEventResId(s32);
 extern void MT_Scene_SetResActiveById(u16, s32);
-extern void kAssertFail(u8 *, s32);
+
 extern void evtNodeSetRes(u8 *, u16, u16 *);
 extern u8 *mdlGetColor(s32);
 extern u8 *evtNodeAlloc(s32, u8 *);

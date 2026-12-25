@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit y_CmbCardEff.c (from __FILE__ assert strings). */
@@ -19,7 +20,7 @@ typedef FclVec2 CmbVec2f;
 typedef FclDrawColor CmbRGBA;
 
 
-void chkmemAllocSiteTag(void *file, u32 line);
+
 
 struct HCdvd;
 s32 func_00440b68(const char *format, ...);

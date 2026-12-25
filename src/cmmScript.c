@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "cmm_date_table_internal.h"
 #include "g_data_internal.h"
 /* Original translation unit cmmScript.c (from __FILE__ assert strings). */
@@ -22,7 +23,7 @@ extern u32 kwlnTaskGetWork(void *task);
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern s32 sdkSndStartChannel(s16 channelIndex, const char *path);
 extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
-extern void kAssertFail(void *file, s32 line);
+
 
 s32 cmmTopReversedCommunity(void);
 
@@ -149,7 +150,7 @@ extern s32 cmmMonthProfileRecord(s32 monthId);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern s32 cmmArcanaCandidateAt(s32 value, s32 option, s32 selection);
 
-extern void chkmemAllocSiteTag(const void* file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 cmmScriptStepFishingRound(u8* work);
 extern s32 cmmScriptStepFishingAim(u8* work);

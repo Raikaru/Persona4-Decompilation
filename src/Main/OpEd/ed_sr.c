@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -20,8 +21,8 @@ extern u8 iGpffffa9f0;
 extern u8 iGpffffa9f8;
 
 /* Shared end-scene helpers (defined in sibling TUs of the same ed_* unit). */
-extern void kAssertFail(void *file, s32 line);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
+
 extern void edScrollRelease(void);
 extern void edSrStartPlayback(void);
 extern void edSrOverlayDraw(void);

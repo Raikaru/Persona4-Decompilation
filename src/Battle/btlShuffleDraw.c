@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
@@ -118,7 +119,7 @@ typedef char BtlShuffleFaceTextSlotWorkSizeCheck[(sizeof(BtlShuffleFaceWork) == 
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern char D_0064EA80[];
 extern char D_0064EA20[];
-extern void kAssertFail(void *file, s32 line);
+
 extern f32 btlShuffleCalcWave(f32 frame, f32 startFrame, f32 curve, s32 endFrame);
 extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
@@ -131,7 +132,7 @@ extern void btlShuffleDrawReset(u8 *context);
 extern void btlShuffleCalcSetVectors(u8 *state, s32 delay, f32 *start, f32 *middle, f32 *target, f32 angle, f32 duration);
 extern void btlShuffleCalcRotatePointAroundAxis(u8 *center, u8 *axis, u8 *point, f32 angle, u8 *output);
 extern void sdkSpriteRelease(void *node);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern f32 btlShuffleCalcNormalizeOffset(u8 *point);
 extern s32 datGetFlag(s32 bit);

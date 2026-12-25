@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "include_asm.h"
 /* Original translation unit effDistortParticle.c (from __FILE__ assert strings). */
@@ -16,8 +17,8 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern char D_00714538[];
 extern char D_00714550[];
 
-extern void kAssertFail(const char *file, s32 line);
-extern void chkmemAllocSiteTag(const char *file, s32 line);
+
+
 extern void *memset(void *dest, s32 value, s32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
 extern void func_003ef3a0(void *ptr);

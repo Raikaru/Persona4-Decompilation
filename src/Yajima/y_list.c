@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "list_item_internal.h"
 #include "y_list_item_work_internal.h"
 #include "include_asm.h"
@@ -27,7 +28,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);
 
 extern s32 fclSubClamped(s32 , s32 , s32 , s32 , s8 );
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 

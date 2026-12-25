@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
 #include "include_asm.h"
@@ -122,7 +123,7 @@ extern u8 iGpffffba50;
 extern u8 iGpffffba54;
 extern u8 iGpffffba58;
 extern void (*D_00887300[])(u32, u32);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 #include "kwln_camera_query_internal.h"
 extern void func_003e9d50(u8 *, void *, f32, s32);
@@ -484,7 +485,7 @@ extern s32 FldFrame_CollideSphereSelected(const RwV3d *, f32, RwV3d *, RwV3d *);
 extern void FldCameraSetDistance(u8 *, f32);
 extern f32 FldEvent_GetMoveStep(void);
 extern f32 RwV3dLength(f32 *);
-extern void kAssertFail(void *, s32);
+
 extern void mdlSetAlphaBlend(void *);
 extern void mdlClearAlphaBlend(void *);
 
@@ -1853,7 +1854,7 @@ void FldCameraAdvanceCurve(u8 *task, s32 mode)
     extern void func_003bb3a0(u8 *task, s32 mode, void *);
     extern void func_003bb5b0(u8 *curve, s32 mode, f32 time, void *copyDestination, void *aux);
     extern f32 RwV3dLength(void *task);
-    extern void kAssertFail(const void *file, s32 line);
+
     RwV3d difference;
     RwV3d previousPoint;
     RwV3d currentPoint;

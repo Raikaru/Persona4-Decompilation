@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit shdMisc.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -32,7 +33,7 @@ extern char D_0064E2F8[];
 
 u32 datGetMoney(void);
 s32 resourceFindByName(char *name);
-void kAssertFail(char *, s32);
+
 void sdkSpriteDrawOnceAux(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y, u8 alphaSubtract, u8 fade,
                   f32 z, s32 setStates);
 void RpSkyRenderStateSet(s32 param, s32 value);

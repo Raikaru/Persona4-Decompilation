@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "type.h"
 #include "scr_data_internal.h"
 
@@ -14,7 +15,7 @@ extern s32 kwlnTaskIsLinked(void *target);
 extern void scrSetReturnInt(s32 retVal);
 extern u32 kwlnTaskGetTimer(KwlnTask* task);
 
-extern void kAssertFail(const char* file, u32 line);
+
 extern void func_00440b68(const char* fmt, ...);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u32 RpRandom(void);

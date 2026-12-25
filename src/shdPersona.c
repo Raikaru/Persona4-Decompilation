@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "rw_game_device_internal.h"
 /* Original translation unit shdPersona.c (from __FILE__ assert strings). */
@@ -175,7 +176,7 @@ extern char D_005E5830[];
 extern char D_005E5850[];
 extern char D_005E57F0[];
 
-void kAssertFail(void *file, s32 line);
+
 void memset(void *dst, s32 value, s32 size);
 s32 datPersonaAddSkill(u8 *, u16);
 void ShdSkill_AddActiveSkill(u16, u8 *);
@@ -188,7 +189,7 @@ void ShdSkill_ReplaceActiveSkill(u16, u16, u8 *);
 s32 shdPersonaDispCtlCreate(s32, s32, char *);
 void H_Cdvd_Destroy();
 void func_003ef3a0();
-void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern char D_005E4810[];

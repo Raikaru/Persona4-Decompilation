@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "evt_internal.h"
@@ -15,11 +16,11 @@ extern void (*jtbl_008873EC[])(void *);
 void evtMemAccount(s32 slot, s32 byteCount);
 
 extern s32 D_0063C2F8[];
-extern void kAssertFail(u8 *file, s32 line);
+
 extern u8 D_0063C2C8[];
 extern u8 D_00748340[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 
 extern void memset(void *dest, s32 value, s32 size);
 extern s32 evtStart(s32, s32);

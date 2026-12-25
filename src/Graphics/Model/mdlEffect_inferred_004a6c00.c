@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -33,7 +34,7 @@ extern s32 D_00724C64;
 extern f32 D_00724C78[2];
 extern f32 D_00724C7C;
 extern u8 D_00714350[];
-extern void kAssertFail(u8 *file, s32 line);
+
 extern f32 D_00922D80[];
 extern u32 D_00922D90[];
 extern f32 D_00922D94[];
@@ -50,7 +51,7 @@ extern u8 D_00714018[];
 extern u8 D_00714144[];
 
 
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void memcpy(void *dst, void *src, u32 size);
 extern u8 D_00714368[];
 extern f32 D_008872F8[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_camera_internal.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
@@ -33,7 +34,7 @@ extern s32 D_00724C64;
 extern f32 D_00724C78[2];
 extern f32 D_00724C7C;
 extern u8 D_00714350[];
-extern void kAssertFail(u8 *file, s32 line);
+
 extern s32 func_003e9320(void);
 extern s32 kwlnGetCamera(void);
 extern void func_003e9830(s32 input, s32 value);

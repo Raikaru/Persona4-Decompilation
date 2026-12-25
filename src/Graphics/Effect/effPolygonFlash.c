@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Unit settings: hoist loop invariants and preserve assignment lifetimes. */
 #pragma opt_loop_invariants on
 /* measured: radial emitters need this unit-wide optimizer setting to reproduce retail code. */
@@ -47,8 +48,8 @@ extern FlashKindInitializer D_00714010[];
 extern void *FlashQuadCopyAlloc(s32, void *);
 
 extern u8 *(*jtbl_008873E8[])(s32, s32);
-extern void chkmemAllocSiteTag(char *, s32);
-extern void kAssertFail(char *, s32);
+
+
 extern s32 mdlEffectSamplePackedColor(u8 *, u8 *, s32, s32);
 extern void GeometryBlockBindResource(void *, u16);
 

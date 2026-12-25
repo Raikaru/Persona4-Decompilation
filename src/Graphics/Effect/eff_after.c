@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 /* Original translation unit eff_after.c (from __FILE__ assert strings). */
@@ -19,8 +20,8 @@ extern u8 D_007146E0[];
 extern void effMiscProgressStart(u8 *progress, f32 duration);
 extern void effMiscProgressReset(void* progress);
 
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
-extern void kAssertFail(u8 *file, s32 line);
+
+
 extern f32 RwV3dLength(void *a0);
 extern f32 RwV3dNormalize(f32 *a, f32 *b);
 extern f32 Vpad_GetSegmentLength(void *work, s32 index);

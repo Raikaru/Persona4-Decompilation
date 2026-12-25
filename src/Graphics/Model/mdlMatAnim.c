@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit mdlMatAnim.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
@@ -24,7 +25,7 @@ struct RpGeometry {
 typedef s32 (*code)();
 extern code DAT_008873ec_abs[];
 extern void mdlReleaseU16Ref(s32 wrapper);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern void mdlDispatchTrackRows(u8 *leftTrack, f32 rightTrack, u8 *leftTime, f32 rightTime, f32 weight);
 extern u8 D_00713260[];
 extern u32 D_00713220[];

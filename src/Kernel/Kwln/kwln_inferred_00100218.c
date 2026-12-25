@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "sdk_process_internal.h"
 #include "runtime_allocator_internal.h"
 #include "sdk_dbprt.h"
@@ -49,7 +50,7 @@ extern u8 D_00796750[];
 extern u8 D_00796754[];
 extern u8 D_00796758[];
 extern u8 D_0079675C[];
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 
 extern s32 iGpffff85b8;
 extern s32 iGpffffb194;
@@ -324,7 +325,7 @@ void kwlnInitEngine(void)
     extern s32 func_003e8a50(void);
     extern s32 FldShadow_InstallIntcHandler(void);
     extern void kwlnInitSceneRig(void);
-    extern void chkmemAllocSiteTag(void *file, s32 line);
+
     extern void *(*jtbl_008873E8[])(u32 size, u32 align);
     extern void initEntryTable(void *buffer, s32 size);
     typedef RwImage *(*ImageReadCallback)(const char *name);

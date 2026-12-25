@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sdkListState.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "include_asm.h"
@@ -11,7 +12,7 @@ typedef char SdkListStateScrollOffset[MEMBER_OFFSET(SdkListState, scroll) == 0x2
 typedef char SdkListStateCursorLowOffset[MEMBER_OFFSET(SdkListState, cursorLow) == 0x24 ? 1 : -1];
 typedef char SdkListStateScrollLowOffset[MEMBER_OFFSET(SdkListState, scrollLow) == 0x28 ? 1 : -1];
 
-extern void kAssertFail(void* file, u32 line);
+
 extern s32 sdkListStateSeek(u8* state, s32 value);
 extern void sdkListStateSetCount(u8* state, s32 value);
 extern void memset(void* dst, s32 value, u32 size);

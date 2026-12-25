@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "shd_script_category_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -11,7 +12,7 @@ extern u8 D_00636A30[];
 
 typedef void (*code)(void *);
 extern code DAT_008873ec_abs[];
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern u8 *D_00636820[];
@@ -23,7 +24,7 @@ extern s64 nmMesWindowAcquire(void *message);
 extern void strcpy(u8 *, u8 *);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
 extern s32 cmmDateTableRangeKind(s32 entryId, s32 value);
-extern void kAssertFail(u8 *file, s32 line);
+
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern void nmMesWindowRestartSlot(s64 slotIndex);

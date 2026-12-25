@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "Kosaka/k_misc_work_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -30,7 +31,7 @@ typedef struct ScrShutdownWork
     KwlnTask* scrTask; /* 0x00 */
 } ScrShutdownWork;
 
-extern void chkmemAllocSiteTag(const void* file, u32 line);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);  /* RwCalloc slot */
 extern void (*jtbl_008873EC[])(void*);      /* RwFree slot */
 

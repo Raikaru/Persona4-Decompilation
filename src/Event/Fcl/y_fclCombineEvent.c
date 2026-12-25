@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "fcl_combine_event_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -20,7 +21,7 @@ typedef struct FclCombineEventScene {
 } FclCombineEventScene;
 
 extern void (*jtbl_008873EC[])(void *ptr);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern u8 D_0064A400[];
 extern u8 D_0064A420[];
 extern u8 D_0064A440[];

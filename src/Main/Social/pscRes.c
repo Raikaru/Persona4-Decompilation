@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit pscRes.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
@@ -71,7 +72,7 @@ typedef struct PscResourceContext
     PscCardRequest requests[32];
 } PscResourceContext;
 
-extern void kAssertFail(const void *file, u32 line);
+
 extern void func_003ec330(s32);
 extern u32 *pscResFindPersonaCard(s32 personaId);
 extern void *pscResFindArcanaCard(s32 group, s32 cardIndex);

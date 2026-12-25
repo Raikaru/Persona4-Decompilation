@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit cmpEquip.c (from __FILE__ assert strings). */
@@ -16,7 +17,7 @@ s16 datBuildMemberIdListExcluding5(void *);
 void memset(void *, s32, s32);
 void *resourceFindByName(void *);
 s32 sdkSpriteNewNode(void *, s8);
-void kAssertFail(void *, s32);
+
 extern u8 D_005E5830[];
 extern u8 D_005E5850[];
 extern u8 D_005E57F0[];
@@ -312,7 +313,7 @@ void cmpEquipMenuDraw(u8 *workArea)
     extern void radarDrawHeaderFrame(u8 *workArea, PackedVec2f , u8, u16);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id, const char *str, s32 flags, s32 unused);
     extern void sdkSpriteDrawFooter(Vec2f workArea, f32, u8, s32, s32);
-    extern void kAssertFail(void *workArea, s32);
+
   s16 itemIndex;
   /* Logical snapshots of values preserved across the draw calls, not external layouts. */
   struct { s16 id; } actor;

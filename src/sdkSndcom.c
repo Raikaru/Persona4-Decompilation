@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkSndcom.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -93,7 +94,7 @@ extern char D_00764030;
 
 /* Sony SDK PS2 sound-library helpers (shared blob). */
 extern void func_00440b68(const void *format, ...);
-extern void kAssertFail(void *file, s32 line);
+
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);
 extern void func_00421a60();
 extern s32 func_00424708();

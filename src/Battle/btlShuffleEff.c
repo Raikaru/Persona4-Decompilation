@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -5,8 +6,8 @@
 #include "sdk_snd_internal.h"
 #include "btl_shuffle_effect_internal.h"
 
-extern void kAssertFail(const void *file, u32 line);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
+
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 D_0064F0F0[];

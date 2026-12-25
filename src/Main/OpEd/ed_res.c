@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 /* Original translation unit ed_res.c (from __FILE__ assert strings). */
@@ -11,8 +12,8 @@ extern u32 *D_007246AC;
 extern char D_0064F250[];
 extern char D_0064F260[];
 
-extern void kAssertFail(const char *file, s32 line);
-extern void chkmemAllocSiteTag(const void *file, s32 line);
+
+
 /* Defined below in this file; called at line 33, above its definition. */
 extern void edResFreeText(void);
 extern void *(*jtbl_008873E8[])(u32 size, u32 hint);

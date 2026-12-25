@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
@@ -38,7 +39,7 @@ extern void sdkSpriteFreeNode(void *node);
 extern void kwlnTaskDestroyWithHierarchy(s32 );
 extern void nmMesWindowReleaseHandle(s32 );
 extern s32 cmmKindRecord(u16 );
-extern void kAssertFail(const void *file, u32 line);
+
 extern void sprintf(void *dst, const void *fmt, ...);
 extern u8 D_0064CCF0[];
 extern u8 D_0064CD10[];
@@ -167,7 +168,7 @@ extern s32 filerTakeCompletedRequest(s32 , void *, s32 );
 extern u8 iGpffffa960;
 extern u8 D_0064B360[];
 extern u8 D_0064B380[];
-extern void chkmemAllocSiteTag(const void *, s32 );
+
 extern u8 D_0064B410[];
 extern s32 datGridEffectUpdate(u8 *);
 extern void datGridEffectDestroy(u8 *);
@@ -1689,7 +1690,7 @@ void datCommunityMenuInit(u8 *menuWork)
     extern s32 cmmCommunityTestReversed(s32);
     extern u8 *resourceFindByName(char *);
     extern u8 *sdkSpriteNewNode(u32, u32);
-    extern void kAssertFail(const void *, u32);
+
     extern s32 cmmAuxTable(void);
     extern void nmMesWindowInstallHandle(s32, u8 *);
     extern u8 *datPortraitTaskCreate(s32, s64, s32);
@@ -1910,7 +1911,7 @@ void datCommunityListDraw(u8 *work) {
     extern void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
     extern f32 sdkSpriteScaledWidth(u8 *);
     extern f32 sdkSpriteScaledHeight(u8 *);
-    extern void kAssertFail(const void *, u32);
+
     extern f32 cmpGridCellFade(u8 *, f32, f32, f32);
     extern s32 frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s8, s32, const char *, s32, s32);
     extern u8 *cmmNameRecord(u32);

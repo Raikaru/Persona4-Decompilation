@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -59,8 +60,8 @@ typedef struct ResrcManager
 typedef int (*code)();
 extern code DAT_008873ec_abs[];
 
-extern void chkmemAllocSiteTag(const char* file, s32 line);
-extern void kAssertFail(const char* file, s32 line);
+
+
 extern void func_00440b68(const char* fmt, ...);
 extern void memset(void* dst, s32 value, u32 size);
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);

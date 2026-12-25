@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
 #include "model_callbacks_internal.h"
@@ -19,8 +20,8 @@ typedef int (*code)();
 extern code DAT_008873ec_abs[];
 
 
-extern void chkmemAllocSiteTag(const void *file, s32 line);
-extern void kAssertFail(const void *file, u32 line);
+
+
 extern u8 D_0063CF80[];
 extern u8 D_0063CF90[];
 extern u8 D_0063CFA0[];

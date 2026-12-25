@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "mt_scene_internal.h"
@@ -81,7 +82,7 @@ extern u8 *iGpffff9db0;
 extern char iGpffff9ef0;
 extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 extern u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern void memcpy(void *, void *, s32);
 extern void H_Cdvd_Destroy(void *cdvd);
 extern void *(*D_008873F4[])(size_t, size_t, u32);

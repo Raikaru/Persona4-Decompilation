@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit sdkUttmx.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -56,7 +57,7 @@ typedef enum RwStreamAccessType {
 extern RwStream *func_003e2f60(RwStreamType type, RwStreamAccessType access, const void *data);
 extern u32 func_003e2910(RwStream *stream, void *destination, u32 length);
 extern s32 func_003e2e40(RwStream *stream, void *data);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
+
 extern void memcpy(u8 *dst, void *src, s32 size);
 extern u8 *(*jtbl_008873E8[])(s32 size, s32 align);
 extern void (*jtbl_008873EC[])(void *);
@@ -66,7 +67,7 @@ extern void func_003ec2e0(s32);
 extern u32 func_003ec3d0(s32, s32);
 extern s32 func_003ec590(u16, u16, s32, s32);
 extern u32 func_003ec6a0(s32, s32, s32);
-extern void kAssertFail(u8 *file, s32 line);
+
 extern void tmxDmaCopy(u32 destination, u32 source, u32 byteCount);
 
 /* measured: retail hoists loop invariants in these pixel-conversion loops, so loop-invariant

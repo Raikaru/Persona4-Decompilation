@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "runtime_allocator_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -44,7 +45,7 @@ typedef struct ChkMemPool {
 
 extern char D_007104E0[];
 extern char D_007104F0[];
-extern void kAssertFail(void *file, s32 line);
+
 extern void kAssertFailMsg(const char *file, s32 line, const char *msg, ...);
 extern s32 func_0042ba20(void);
 extern void func_0042ba70(void);

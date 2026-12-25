@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "Kosaka/k_fldFrame_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "operand_order_internal.h"
@@ -97,9 +98,9 @@ extern void mdlSetLayerWeight(u32 model, u16 layer, f32 speed);
 extern void mdlSetLayerTime(u32 model, u16 layer, f32 frameValue);
 extern void *mdlGetColor();
 extern void mdlEffectGetPackedColor(void *object, s32 *color);
-extern void chkmemAllocSiteTag(const void *file, u32 line);
 
-extern void kAssertFail(const void *file, u32 line);
+
+
 extern void func_00440b68(const void *msg, u32 value);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u32 *jtbl_008873E8[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "Kosaka/k_clump_material_query_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_internal.h"
@@ -29,8 +30,8 @@ extern void func_003e6870(void *, void *);
 extern void func_003ef1b0(void *);
 extern void *func_003c0f20(void *);
 extern void func_003c0960(void *, void *);
-extern void kAssertFail(const char *file, s32 line);
-extern void chkmemAllocSiteTag(const char *file, s32 line);
+
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *);
 extern void func_003e2910(void *, void *, s32);

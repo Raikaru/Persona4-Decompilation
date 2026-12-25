@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 /* Original translation unit btlShuffleCard.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -39,7 +40,7 @@ extern void pscResReleasePersonaCard(s32 personaId);
 extern void pscResReleaseMiscCardW00(void);
 extern void pscResReleaseMiscCardW01(void);
 extern void *kwlnGetCamera(void);
-extern void kAssertFail(const char *file, s32 line);
+
 extern char D_0064E5B0[];
 
 /* Retail gp-relative float-pool constant used as the panel aspect ratio. */

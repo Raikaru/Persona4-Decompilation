@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 
 #include "include_asm.h"
 #include "type.h"
@@ -74,7 +75,7 @@ s32 btlShuffleSeq1Run(u8 *context) {
     extern void btlShuffleDrawViewStartCue(u8 *drawWork);
     extern s32 btlShuffleDrawViewIsCueIdle(u8 *drawWork);
     extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
-    extern void kAssertFail(const void *file, u32 line);
+
     extern char D_0064EAC0[];
     extern u16 D_008C024E[];
     extern s32 datGetFlag(s32 bit);
@@ -404,7 +405,7 @@ extern void btlShuffleDrawViewClearHold(u8 *drawWork);
 extern void btlShuffleDrawViewStartCue(u8 *drawWork);
 extern s32 btlShuffleDrawViewIsCueIdle(u8 *drawWork);
 extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
-extern void kAssertFail(const void *file, u32 line);
+
 extern char D_0064EAE0[];
 extern char D_0064EB00[];
 extern u16 D_008C024E[];

@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "btl_runtime_hooks_internal.h"
 #include "scr_context_internal.h"
@@ -140,7 +141,7 @@ extern void btlPacketFlushAll(void);
 extern void btlUnitFreeRemovedUnits(void);
 extern void datUnitFree(s32 allocation);
 extern void (*jtbl_008873EC[])(void *arg0);
-extern void chkmemAllocSiteTag(void *file, s32 line);
+
 extern u8 D_005F6C00[];
 extern u8 D_005F6D10[];
 extern u8 D_005F6010[];
