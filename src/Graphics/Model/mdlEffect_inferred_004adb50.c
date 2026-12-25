@@ -1,3 +1,4 @@
+#include "model_advance_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
@@ -102,7 +103,6 @@ u8 *instance;
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-    extern void mdlAdvanceModelFromFlags(void *model);
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
     extern f32 mdlEffectSampleScalarKeys(void *keys, u32 frame, u32 duration);
     extern void mdlEffectSetChildPositions(void *effect, f32 *value);
@@ -152,7 +152,7 @@ u8 *instance;
         vec[2] = ((f32 *)((MdlEffectSpriteInstance *)instance)->position)[2];
         mdlTranslateMatrix((RwMatrix *)sprite->model, (const RwV3d *)vec, 2);
         mdlSetLayerWeight((void *)sprite->model, 0, *(f32 *)&((MdlEffectSpriteInstance *)instance)->unk94);
-        mdlAdvanceModelFromFlags((void *)((MdlEffectSpriteInstance *)instance)->model);
+        mdlAdvanceModelFromFlags((u8 *)(void *)((MdlEffectSpriteInstance *)instance)->model);
         if (((MdlEffectSpriteInstance *)instance)->drawable != 0) {
             color = mdlEffectSamplePackedColor(instance + 0x30, instance + 0x54, count, total);
             baseColor = ((MdlEffectSpriteInstance *)instance)->packedColor;

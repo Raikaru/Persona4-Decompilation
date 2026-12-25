@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
 /* Whole-file translation unit: src/Graphics/Effect/effHelper.c */
@@ -12,7 +13,7 @@ void *memset(void *dst, s32 value, s32 size);
 u8 *mdlEffectCreateUniqueModel(u8 *model, s32 size);
 s32 mdlLayerIsPresent(s32 model, s32 layer);
 u32 mdlCountIntUserData(s32 model);
-void mdlEffectDestroyWithNodes(u32 effect);
+
 void mdlEffectDestroyModel(u8 *object);
 void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
 void EffModelInit(s32 model);
@@ -147,7 +148,7 @@ void EffHelperFree(EffHlpWork *work)
     }
     if (work->listAlloc != NULL) {
         for (entryIndex = 0; entryIndex < work->count; entryIndex++) {
-            mdlEffectDestroyWithNodes(work->list[entryIndex]);
+            mdlEffectDestroyWithNodes((u8 *)(work->list[entryIndex]));
         }
         (*jtbl_008873EC)(work->listAlloc);
     }
@@ -195,7 +196,7 @@ void EffHelperRebindModel(EffHlpWork *work, EffHlpWork *src)
     if (src->listAlloc != NULL) {
         if (work->listAlloc != NULL) {
             for (entryIndex = 0; entryIndex < work->count; entryIndex++) {
-                mdlEffectDestroyWithNodes(work->list[entryIndex]);
+                mdlEffectDestroyWithNodes((u8 *)(work->list[entryIndex]));
             }
             (*jtbl_008873EC)(work->listAlloc);
         }

@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -37,7 +38,6 @@ typedef struct ScrShutdownWork
 extern void *(*D_008873F4[])(size_t, size_t, u32);  /* RwCalloc slot */
 extern void (*jtbl_008873EC[])(void*);      /* RwFree slot */
 
-extern u8* mdlGetColor(void* model);        /* mdlGetColor */
 
 extern char D_005EFB28[];                   /* "k_misc.c" */
 extern char D_005EFB40[];                   /* "delay model(RMD) destroy" */

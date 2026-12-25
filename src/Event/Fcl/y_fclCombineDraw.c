@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_filer_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -5974,8 +5975,8 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->fourthDirectory) == 0) {
             return 0;
         }
-        ((FclCombineLoaderWork *)work)->firstSpriteRequest = sdkSpriteRequestLoad(D_00644D70);
-        ((FclCombineLoaderWork *)work)->secondSpriteRequest = sdkSpriteRequestLoad(D_00644D90);
+        ((FclCombineLoaderWork *)work)->firstSpriteRequest = (s32)sdkSpriteRequestLoad((const char *)(D_00644D70));
+        ((FclCombineLoaderWork *)work)->secondSpriteRequest = (s32)sdkSpriteRequestLoad((const char *)(D_00644D90));
         ((FclCombineLoaderWork *)work)->firstResourceRequest = (s32)filerEnqueueRequest(0, D_00644DB0, 0, 0, 0, 0, 0, 0, 0, 0);
         ((FclCombineLoaderWork *)work)->secondResourceRequest = (s32)filerEnqueueRequest(0, D_00644DD0, 0, 0, 0, 0, 0, 0, 0, 0);
         ((FclCombineLoaderWork *)work)->thirdResourceRequest = (s32)filerEnqueueRequest(0, D_00644DF0, 0, 0, 0, 0, 0, 0, 0, 0);

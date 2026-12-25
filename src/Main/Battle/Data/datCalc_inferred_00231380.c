@@ -1,6 +1,7 @@
 #include "h_cdvd_lookup_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "model_callbacks_internal.h"
 
 typedef struct BtlPacket BtlPacket;
@@ -26,7 +27,6 @@ extern u8 *iGpffffa5f0;
 
 extern void btlBuildNpcModelName(s32 *destination, s32 modelId);
 extern s64 datGetDateIndex(void);
-extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void btlBossResolveNpcModelName(s32 destination, u16 modelId);
 extern char D_007636e0;
@@ -92,7 +92,7 @@ void btlBuildNpcModelName(s32 *destination, s32 modelId)
     wideFlags = (s64)variantFlags;
     if (wideFlags > 0)
     {
-        dayFlags = (s64)(s16)calGetDayWindowFlags((s16)datGetDateIndex());
+        dayFlags = (s64)(s16)calGetDayWindowFlags((s32)(s16)datGetDateIndex());
         if (!(dayFlags & 1))
         {
             if (wideFlags & 3)

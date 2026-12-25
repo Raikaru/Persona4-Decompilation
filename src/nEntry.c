@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "kwln_task_query_internal.h"
@@ -14,7 +15,7 @@ extern void *memset(void *dst, s32 value, s32 size);
 extern u8 D_0063E8E0[];
 extern u8 D_0063E918[];
 extern void yTimeLimitReset(void);
-extern s32 sdkSpriteRequestLoad(u8 *name);
+
 extern s32 yTimeLimitTaskUpdate(u8 *task);
 extern void yTimeLimitTaskDestroy(u8 *task);
 extern u8 D_0063E900[];
@@ -50,7 +51,7 @@ s32 timeLimitEntryUpdate(u8 *task) {
         hsndQueueSound(0x14, 0x1E);
         break;
     case 1:
-        work->sprite = sdkSpriteRequestLoad(D_0063E900);
+        work->sprite = (s32)sdkSpriteRequestLoad((const char *)(D_0063E900));
         work->state = 2;
         break;
     case 2:

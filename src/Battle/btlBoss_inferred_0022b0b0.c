@@ -1,3 +1,5 @@
+#include "btl_formation_release_internal.h"
+#include "g_data_internal.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "dat_calc_clear_status_internal.h"
@@ -78,7 +80,6 @@ extern s32 datCalcAddHp(DatUnit *unit, s32 hpDelta);
 extern void datCalcClearBuffLevel(u8 *unit, s32 buffIndex);
 extern RtQuat *func_003dc740(RtQuat *out, const RwV3d *axis, f32 angle, s32 mode);
 extern void btlUnitShowModel(u8 *unit);
-extern u32 datGetFlag(s32 bit);
 
 
 extern u8 D_006290F0[];
@@ -182,7 +183,6 @@ extern void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
 extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mode, s32 speed);
 extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
-extern void btlFormationSetPlacement(u32 formation);
 extern u8 D_006354B0[];
 extern u8 *iGpffffb444;
 extern u8 *iGpffffb3ac; /* active battle state, GP-relative alias */
@@ -438,8 +438,8 @@ void btlActionRunFormationSequence(u8 *action)
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 0);
 
-    btlFormationSetPlacement((u32)closingFormation);
-    btlFormationSetPlacement((u32)openingFormation);
+    btlFormationSetPlacement((struct BtlFormationState *)((u32)closingFormation));
+    btlFormationSetPlacement((struct BtlFormationState *)((u32)openingFormation));
 }
 
 /* measured: btlEncounterFinishSetup only matches retail's loop code generation with loop-invariant
@@ -1006,7 +1006,7 @@ void btlFormationClearSlots(void)
             index16 = i;
             signedSlot = (s32)(s64)(s16)index16;
             index = signedSlot * 4;
-            btlFormationSetPlacement(value);
+            btlFormationSetPlacement((struct BtlFormationState *)(value));
             base = DAT_0076449c;
             *(s32 *)&((BtlBattleState *)(base + index))->boss.formations[0] = 0;
         }

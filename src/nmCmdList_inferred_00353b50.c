@@ -1,3 +1,7 @@
+#include "nline_draw_set_api.h"
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "sdk_filer_request_api.h"
 #include "prim_flat_rectangle_api.h"
@@ -13,6 +17,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_wipe_draw_internal.h"
 #include "fr_font_copy_internal.h"
 #include "dat_party_list_internal.h"
 #include "radar_animation_internal.h"
@@ -35,7 +40,6 @@ extern s32 nmMesWindowDestroySlot(s64);
 extern void (*D_008873EC[])(void *);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 datMemberIsUnlocked(s64 );
-extern u8 *kwlnTaskGetTaskByName(const void *);
 extern u8 D_0064B320[];
 extern void datMemberNoticeSetup(u8 *, s32 , s32 );
 extern u8 D_0064B3B0[];
@@ -45,7 +49,6 @@ extern void datScreenWipeDestroy(u8 *);
 extern void strncpy(void *dst, const void *src, u32 size);
 extern f32 RwV3dNormalize(void *out, const void *in);
 extern void sdkSpriteFreeNode(void *node);
-extern void kwlnTaskDestroyWithHierarchy(s32 );
 extern void nmMesWindowReleaseHandle(s32 );
 extern s32 cmmKindRecord(u16 );
 
@@ -696,13 +699,13 @@ s32 datMemberNoticeScriptOpen(void) {
     u8 *task;
     u8 *newTask;
 
-    if ((task = kwlnTaskGetTaskByName(&D_0064B320)) != NULL) {
+    if ((task = (u8 *)kwlnTaskGetTaskByName((const char *)&D_0064B320)) != NULL) {
         state = ((DatMemberNotice *)((SdkTask *)task)->work)->state;
         if (state == 3) {
             if (state != 3) {
                 kAssertFail(&D_0064B310, 0x3CC);
             }
-            kwlnTaskDestroyWithHierarchy((s32)(u32)task);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(s32)(u32)task);
             return 1;
         }
         goto block_10;
@@ -729,13 +732,13 @@ s32 datMemberNoticeScriptOpenAlt(void) {
     u8 *task;
     u8 *work;
 
-    if ((task = kwlnTaskGetTaskByName(&D_0064B320)) != NULL) {
+    if ((task = (u8 *)kwlnTaskGetTaskByName((const char *)&D_0064B320)) != NULL) {
         state = ((DatMemberNotice *)((SdkTask *)task)->work)->state;
         if (state == 3) {
             if (state != 3) {
                 kAssertFail(&D_0064B310, 0x3CC);
             }
-            kwlnTaskDestroyWithHierarchy((s32)(u32)task);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(s32)(u32)task);
             return 1;
         }
         goto block_10_2;
@@ -779,7 +782,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
     state = ((DatTextSlot *)slot)->state;
     switch (state) {
     case 0:
-        if (kwlnTaskGetTaskByName(&D_0064B360) != NULL) {
+        if (kwlnTaskGetTaskByName((const char *)&D_0064B360) != NULL) {
             func_00440b68(&D_0064B380);
         } else {
             func_00440b68(&iGpffffa960, &D_0064B310, 0x433);
@@ -880,7 +883,6 @@ u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId) {
 // FUN_00354BA0
 void datScreenWipeDraw(u8 *task) {
     DatScreenWipe *typedWipe;
-    extern u8 *kwlnGetCamera(void);
     extern f32 D_008872F8[];
     extern f32 D_00761470;
     extern void shdDrawColourQuad(f32, s32, f32, f32, f32, f32, f32, f32, s32 *, s32, s32);
@@ -1904,11 +1906,10 @@ void datCommunityListDraw(u8 *work) {
     CommunityMenu *menu;
     extern void sdkRenderStateSetDefault(void);
     extern s32 frFontExDrawTextOutB(f32, f32, f32, s32, s8, s32, const char *, s32, s32, s32);
-    extern void nLineDrawSet(Vec2f, s32, s32, f32);
+
 
     extern void datPartyHudDraw(s32, u8 *);
     extern void datScreenWipeSetAlpha(u8 *, u8);
-    extern void datScreenWipeDraw(u8 *);
     extern void sdkSpriteDrawAt(void *, f32, f32, u8, u8, u8, u8);
     extern void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
     extern f32 sdkSpriteScaledWidth(u8 *);
@@ -2642,17 +2643,17 @@ loop_test:
     }
     wipeTask = *(s32 *)&((CommunityMenu *)menuWork)->resource1308;
     if (wipeTask != 0) {
-        kwlnTaskDestroyWithHierarchy(wipeTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)wipeTask);
         *(s32 *)&typedMenuWork->resource1308 = 0;
     }
     portraitTask = *(s32 *)&((CommunityMenu *)menuWork)->resource130C;
     if (portraitTask != 0) {
-        kwlnTaskDestroyWithHierarchy(portraitTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)portraitTask);
         *(s32 *)&typedMenuWork->resource130C = 0;
     }
     labelTask = *(s32 *)&((CommunityMenu *)menuWork)->resource1310;
     if (labelTask != 0) {
-        kwlnTaskDestroyWithHierarchy(labelTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)labelTask);
         *(s32 *)&typedMenuWork->resource1310 = 0;
     }
     ((CommunityMenu *)menuWork)->flags = 0;
@@ -3129,7 +3130,6 @@ s32 datPortraitValue(u8 *task) {
 f32 datCommunityPortraitDraw(u8 *task, u8 opacity)
 {
     SdkTask *typedTask = (SdkTask *)task;
-    extern u8 *kwlnGetCamera(void);
     extern f32 D_008872F8[];
     extern f32 datPortraitMoveStep(u8 *);
     extern void sdkRenderStateSetDefault(void);
@@ -3560,7 +3560,6 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
     DatPortraitLabel *typedLabelWork;
     f32 tx;
     f32 ty;
-    extern u8 *kwlnGetCamera(void);
     extern f32 D_008872F8[];
     extern void shdDrawColourQuad(f32, s32, f32, f32, f32, f32, f32, f32, s32 *, s32, s32);
     extern void sdkRenderStateSetDefault(void);

@@ -27,7 +27,7 @@ extern s32 evtStart(s32, s32);
 extern void evtSetId(u32, s32, s32, s32);
 extern void evtRequestLoad(s32 task);
 extern s32 evtLoaderIsIdle(s32);
-extern void evtResetEventScene(s32, s32 *);
+extern void evtResetEventScene(s32 frame, u8 *event);
 extern void evtUpdateSceneLights(s32 *);
 extern void evtMessageWindowUpdate(s32 *);
 void evtUpdateNodeWaitFlags(u8 *eventWork);
@@ -171,7 +171,7 @@ s32 evtNodeTaskUpdate(u8 *task)
         eventWork->waitFlags &= ~1;
         frame = eventWork->frame;
         if (frame != eventWork->lastFrame) {
-            evtResetEventScene(frame, (s32 *)eventWork);
+            evtResetEventScene(frame, (u8 *)eventWork);
         }
         eventWork->lastFrame = eventWork->frame;
         evtUpdateSceneLights((s32 *)eventWork);

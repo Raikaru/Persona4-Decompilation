@@ -14,6 +14,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_shop_object_api.h"
 #include "kwln_task_internal.h"
 #include "kwln_view_internal.h"
 #include "scr_internal.h"

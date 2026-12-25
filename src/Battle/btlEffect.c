@@ -1,3 +1,7 @@
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
+#include "scr_ai_state_api.h"
+#include "mdl_effect_tree_destroy_api.h"
 #include "model_lifetime_layer_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -19,9 +23,6 @@ extern s32 btlCond_MYWEAK(u8 *action, s16 conditionValue);
 extern u16 btlSkillClassifyTargets(u8 *action, u8 *selection, u16 skillId, u32 reverseSides);
 extern void scrSetReturnInt(s32 retVal);
 
-
-
-extern void mdlEffectDestroyWithNodes(u32 effect);
 
 typedef struct BtlSpriteFrameWork {
     u32 sprite;
@@ -58,7 +59,6 @@ extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
 extern void memcpy(void* dst, void* src, u32 size);
 extern s32 btlFormationAllocWork(u32 mode);
 extern void btlFormationSetSlot(int formation, u32 resource);
-extern u32 btlEffectFindUnitMatchingCallback(int action, u32 conditionValue, u32 sideMask, u32 statusMask, u16 filterFlags, code *predicate);
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 
 extern u8* D_0076449C;
@@ -83,7 +83,7 @@ void btlEffectResetEntry(u16 *node)
     *(u32 *)&nodeState->formation = 0;
   }
   if (*(int *)&((BtlEffectNode *)(node))->effect != 0) {
-    mdlEffectDestroyWithNodes(*(int *)&((BtlEffectNode *)(node))->effect);
+    mdlEffectDestroyWithNodes((u8 *)(*(int *)&((BtlEffectNode *)(node))->effect));
     *(u32 *)&nodeState->effect = 0;
   }
   if (*(int *)&((BtlEffectNode *)(node))->model != 0) {
@@ -119,7 +119,7 @@ u16 *btlEffectAllocEntry(int pool)
         *(u32 *)&entryState->formation = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->effect != 0) {
-        mdlEffectDestroyWithNodes(*(int *)&((BtlEffectNode *)(entry))->effect);
+        mdlEffectDestroyWithNodes((u8 *)(*(int *)&((BtlEffectNode *)(entry))->effect));
         *(u32 *)&entryState->effect = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->model != 0) {
@@ -157,7 +157,7 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
         *(u32 *)&entryState->formation = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->effect != 0) {
-        mdlEffectDestroyWithNodes(*(int *)&((BtlEffectNode *)(entry))->effect);
+        mdlEffectDestroyWithNodes((u8 *)(*(int *)&((BtlEffectNode *)(entry))->effect));
         *(u32 *)&entryState->effect = 0;
       }
       if (*(int *)&((BtlEffectNode *)(entry))->model != 0) {
@@ -415,7 +415,6 @@ extern void *D_00609850[];
 extern s64 scrGetParamInt();
 extern s32 scrGetParamIntS32(s32 index);
 
-extern u8 *scrGetAiState();
 extern s32 btlAICommandSelectCandidates();
 extern u32 datCalcRandomBelow(u32 limit);
 extern s32 btlAICommandCollectSkillCandidates();
@@ -732,16 +731,14 @@ u8 *btlPacketCreateHpRatio(u8 *unit)
 }
 
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern u8 D_0063E918[];
-void kwlnTaskDestroyWithHierarchy(s32 task);
 // Destroy the time limit task and its hierarchy if it exists.
 // FUN_002A2740
 void timeLimitTaskDestroy(void) {
     s32 task;
 
-    if ((task = kwlnTaskGetTaskByName(D_0063E918)) != 0) {
-        kwlnTaskDestroyWithHierarchy(task);
+    if ((task = (s32)kwlnTaskGetTaskByName((const char *)D_0063E918)) != 0) {
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
     }
 }
 

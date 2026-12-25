@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 
 #include "datCalc_unit_internal.h"
 #include "member_access.h"
@@ -33,7 +34,6 @@ extern u32 datGetFlag(s32);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_006290D0[];
 extern void chkmemAllocSiteTag(const void *, s32);
-extern s32 kwlnTaskGetTaskByName(void *);
 extern u8 D_006290E0[];
 extern void btlShuffleDrawSweep(s32, s32 *);
 extern void btlShuffleDestroyOverlayWork(u8 *unusedTask);
@@ -52,7 +52,7 @@ void btlShuffleStartOverlay(void)
 {
     u8 *work;
 
-    if (kwlnTaskGetTaskByName(&D_006290E0) == 0) {
+    if (kwlnTaskGetTaskByName((const char *)&D_006290E0) == 0) {
         chkmemAllocSiteTag(&D_006290D0, 0x3A);
         work = (u8 *)jtbl_008873E8[0](0x34, 0x40000);
         memset(work, 0, 0x34);
@@ -66,7 +66,7 @@ void btlShuffleStartOverlay(void)
 // FUN_0021DE60
 s32 btlShuffleOverlayIdle(void)
 {
-    return kwlnTaskGetTaskByName(&D_006290E0) == 0;
+    return kwlnTaskGetTaskByName((const char *)&D_006290E0) == 0;
 }
 
 // Compute an XP award for one persona from its level scaling and the award flags.

@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
 #include "model_callbacks_internal.h"
@@ -40,7 +41,7 @@ extern s32 evtCustomEventResId(s32);
 extern void MT_Scene_SetResActiveById(u16, s32);
 
 extern void evtNodeSetRes(u8 *, u16, u16 *);
-extern u8 *mdlGetColor(s32);
+
 extern u8 *evtNodeAlloc(s32, u8 *);
 extern void evtBlurFilterEnsureBlock(u8 *);
 extern void memcpy(u8 *, u8 *, s32);
@@ -591,7 +592,7 @@ void evtNodeCreateModel(s32 eventWork, u8 *node) {
                 kAssertFail(D_0063CAB0, 0x9C5);
             }
             evtNodeSetRes(node, resourceId, resource);
-            color = (u8 *)(mdlGetColor(model));
+            color = (u8 *)((u8 *)mdlGetColor((void *)(model)));
             ((EvtNode *)node)->color = *(EvtColor *)color;
             return;
         }

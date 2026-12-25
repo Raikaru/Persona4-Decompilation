@@ -9,6 +9,7 @@
 #include "fcl_draw_task.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_shop_object_api.h"
 #include "fr_font_internal.h"
 #include "fcl_bank_internal.h"
 #include "fcl_object_internal.h"

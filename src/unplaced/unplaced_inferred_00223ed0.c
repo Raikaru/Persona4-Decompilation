@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "btl_target_yaw_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
 #include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
@@ -39,7 +41,6 @@ typedef struct BtlUnit BtlUnit;
 
 typedef struct KwlnTask KwlnTask;
 
-u8 *kwlnTaskGetTaskByName(s8 *name);
 u32 kwlnTaskGetWork(void *task);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void chkmemAllocSiteTag();
@@ -63,7 +64,6 @@ extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
 extern f32 func_003e41e0(f32 *out, f32 *in);
 extern RwV3d *RtQuatTransformVectors(RwV3d *out, const RwV3d *in, s32 count, const RtQuat *rotation);
 extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
-extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
 extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
 extern f32 fGpffff80fc;
 extern f32 fGpffff80dc;
@@ -175,7 +175,7 @@ s32 btlResultSummaryIsReady(KwlnTask *task)
 // FUN_002240B0
 s32 btlResultSummaryExists(void)
 {
-    return kwlnTaskGetTaskByName((s8 *)D_00629700) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_00629700) != 0;
 }
 
 /* Select the encounter camera eye/focus preset from the actor's party ordinal and roster status;
@@ -681,7 +681,7 @@ void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration)
     func_003e41e0(geometry.horizontal, geometry.horizontal);
 
     if (((BtlUnit *)actor)->genus == 0) {
-        btlTargetBlendVectors((u8 *)&geometry.yaw, (u8 *)&actorPosition, (u8 *)&targetPosition);
+        btlTargetBlendVectors((struct RtQuat *)((u8 *)&geometry.yaw), (const struct RwV3d *)((u8 *)&actorPosition), (const struct RwV3d *)((u8 *)&targetPosition));
         RtQuatTransformVectors(&offset, (const RwV3d *)D_0060A100, 1, &geometry.yaw);
         offset.x = offset.x * targetRadius;
         offset.y = offset.y * targetRadius;
@@ -704,7 +704,7 @@ void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration)
         baseHeight = basePosition.y;
         eye.y = baseHeight;
     } else {
-        btlTargetBlendVectors((u8 *)&geometry.yaw, (u8 *)&targetPosition, (u8 *)&actorPosition);
+        btlTargetBlendVectors((struct RtQuat *)((u8 *)&geometry.yaw), (const struct RwV3d *)((u8 *)&targetPosition), (const struct RwV3d *)((u8 *)&actorPosition));
         RtQuatTransformVectors(&offset, (const RwV3d *)D_0060A100, 1, &geometry.yaw);
         offset.x = offset.x * actorRadius;
         offset.y = offset.y * actorRadius;

@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "mdl_effect_dispatch_internal.h"

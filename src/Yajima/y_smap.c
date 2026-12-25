@@ -1,3 +1,5 @@
+#include "sdk_sprite_request_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_filer_request_api.h"
 #include "model_matrix_color_api.h"
 #include "field_object_internal.h"
@@ -77,7 +79,7 @@ extern void smapDrawPanel(s32, u8 *);
 extern void smapSetRenderStates(void);
 
 extern void func_00440b68();
-extern s32 sdkSpriteRequestLoad(const u8 *name);
+
 extern void sdkSpriteFreeNode(void *node);
 
 extern s32 smapLoadStep(u8 *task);
@@ -186,7 +188,7 @@ extern u8 *D_007EFA04[];
 extern u8 D_007E8C00[];
 extern u8 D_00794C30[];
 extern u8 D_00794E10[];
-extern u8 *PrimAllocQueueNode(void);
+
 extern void smapUpdateItems(u8 *);
 extern s32 fclAddClamped(s32, s32, s32, s32, s8);
 extern s32 fclSpriteHasDisplayFlags(u8 *);
@@ -224,11 +226,11 @@ s32 smapLoadStep(u8 *task) {
 
     switch ((s8)((SMapLoadWork *)work)->phase) {
     case 0:
-        D_00764640 = sdkSpriteRequestLoad(D_0063EF70);
+        D_00764640 = (s32)sdkSpriteRequestLoad((const char *)(D_0063EF70));
         if (D_00764640 == 0) {
             kAssertFail(D_0063EF60, 0x93);
         }
-        D_00764644 = sdkSpriteRequestLoad(D_0063EF90);
+        D_00764644 = (s32)sdkSpriteRequestLoad((const char *)(D_0063EF90));
         if (D_00764644 == 0) {
             kAssertFail(D_0063EF60, 0x95);
         }

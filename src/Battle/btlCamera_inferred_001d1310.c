@@ -1,3 +1,4 @@
+#include "btl_target_yaw_internal.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"
 #include "dat_calc_death_internal.h"
@@ -15,7 +16,6 @@
 #include "datCalc_unit_internal.h"
 typedef struct BtlPacket BtlPacket;
 
-extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
 extern u8 *iGpffffb3ac; /* battle-state allocation */
 extern u8 *iGpffffb414;
@@ -357,14 +357,14 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
         facingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
         while (facingUnit != NULL) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
-            btlTargetBlendVectors(&rotation, &position, &enemyCenter);
+            btlTargetBlendVectors((struct RtQuat *)(&rotation), (const struct RwV3d *)(&position), (const struct RwV3d *)(&enemyCenter));
             btlUnitSetRot((struct BtlUnit *)(facingUnit), (const struct RtQuat *)(&rotation));
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;
         }
         facingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[3];
         while (facingUnit != NULL) {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
-            btlTargetBlendVectors(&rotation, &position, &actorCenter);
+            btlTargetBlendVectors((struct RtQuat *)(&rotation), (const struct RwV3d *)(&position), (const struct RwV3d *)(&actorCenter));
             btlUnitSetRot((struct BtlUnit *)(facingUnit), (const struct RtQuat *)(&rotation));
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;
         }

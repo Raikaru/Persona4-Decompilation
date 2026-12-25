@@ -1,3 +1,5 @@
+#include "rw_matrix_multiply_api.h"
+#include "kwln_camera_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
@@ -358,7 +360,6 @@ void LineNovaUpdateCameraQuads(u8 *unused, u8 *effect)
     /* Separate typed locals keep the original cursor lifetimes. */
 
     extern s32 mdlEffectSamplePackedColor(u8 *, u8 *, s32, s32);
-    extern u8 *kwlnGetCamera(void);
     extern u8 *func_003c22f0(u8 *);
     extern u8 *func_003e9700(u8 *);
     extern u8 *func_003e9cb0(u8 *, u8 *, s32);
@@ -433,7 +434,7 @@ void LineNovaUpdateCameraQuads(u8 *unused, u8 *effect)
     }
     if (((LineNovaMaterial *)geometryBlock->material)->color.c3 == 0) return;
 
-    cameraDimensions = kwlnGetCamera() + 0x68;
+    cameraDimensions = (u8 *)kwlnGetCamera() + 0x68;
     window = (LineNovaCameraWindow *)cameraDimensions;
     farClip = ((RwCamera *)kwlnGetCamera())->nearPlane;
     xScale = *(f32 *)cameraDimensions;
@@ -453,7 +454,7 @@ void LineNovaUpdateCameraQuads(u8 *unused, u8 *effect)
     case 0: {
         f32 depth, x, y;
         {
-            u8 *view = kwlnGetCamera() + 0x20;
+            u8 *view = (u8 *)kwlnGetCamera() + 0x20;
             func_003e42a0((u8 *)&interpolated, instance, view);
         }
         depth = interpolated.lane[2];
@@ -832,7 +833,6 @@ void LineNovaUpdateVertices(u8 *unused, u8 *effect)
     /* Separate typed locals keep the original cursor lifetimes. */
 
     extern s32 mdlEffectSamplePackedColor(u8 *, u8 *, s32, s32);
-    extern u8 *kwlnGetCamera(void);
     extern u8 *func_003c22f0(u8 *);
     extern u8 *func_003e9700(u8 *);
     extern u8 *func_003e9cb0(u8 *, u8 *, s32);
@@ -850,7 +850,6 @@ void LineNovaUpdateVertices(u8 *unused, u8 *effect)
     u32 count, index;
     f32 *vertices;
 
-    extern u8 *RwMatrixMultiply(u8 *, u8 *, u8 *);
     extern u8 *RwMatrixRotate(u8 *, const u8 *, f32, s32);
     extern u8 D_00714638[], D_00714640[];
     #pragma push
@@ -943,7 +942,7 @@ void LineNovaUpdateVertices(u8 *unused, u8 *effect)
         extentX = (f32)settings->unk84.signedHalf[0];
         extentY = (f32)settings->unk84.signedHalf[1];
     }
-    cameraDimensions = kwlnGetCamera() + 0x68;
+    cameraDimensions = (u8 *)kwlnGetCamera() + 0x68;
     window = (LineNovaCameraWindow *)cameraDimensions;
     depth = operandOrderAddFloat(((RwCamera *)kwlnGetCamera())->nearPlane, 1.0f);
     screenX = 640.0f;
@@ -1030,7 +1029,7 @@ vertices[17] = *(f32 *)D_00713D18;
         factor = factor * depth;
         ((LineNovaMatrix *)rotation)->yTranslation += (224.0f - centerY) * factor / screenY;
     }
-    RwMatrixMultiply(transform, rotation, matrix);
+    RwMatrixMultiply((struct RwMatrixTag *)(transform), (const struct RwMatrixTag *)(rotation), (const struct RwMatrixTag *)(matrix));
     func_003e9cb0(geometryBlock->frame, transform, 0);
 }
 #pragma pop

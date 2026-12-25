@@ -1,3 +1,4 @@
+#include "scr_ai_state_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -78,7 +79,6 @@ extern u8 D_00794E70[];
 
 extern s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags);
 extern s32 FldRc_CreateTransitionTask(s32 parent, s32 mode);
-extern s32 scrGetAiState(void);
 extern void scrSetTaskProc(s32 task, s32 proc);
 
 

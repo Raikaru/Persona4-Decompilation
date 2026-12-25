@@ -1,3 +1,5 @@
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "type.h"
@@ -15,11 +17,11 @@ extern char D_0063BC78[];
 extern s16 D_00763810;
 
 extern void frFontMoveListToFloat(int list, float x, float y);
-extern void frFontSetGlyphColor(u32 list, u32 color);
+
 extern u32 frFontFadeNodes(int list);
 extern u32 frFontListRelease(int list);
-extern int frFontNodeWidth(int node);
-extern void *PrimAllocQueueNode(void);
+
+
 
 extern void memset(void *dst, s32 value, s32 size);
 
@@ -205,7 +207,7 @@ int frFontExDrawTextWithCharWidth(f32 x, f32 y, f32 scale, int color, s8 chr, in
         kAssertFail(D_0063BAE8, 0x6C3);
     }
     ((FrFontTextRun *)font)->spacing = charWidth;
-    ((FrFontTextRun *)font)->width = frFontNodeWidth(font);
+    ((FrFontTextRun *)font)->width = frFontNodeWidth((struct FrFontNode *)(font));
     layoutWidth = frFontExLayoutText(font, x, y, scale, color, chr, id, flags);
     if (&result != 0) {
         result = layoutWidth;
@@ -234,7 +236,7 @@ int frFontExDrawTextOutA(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
         kAssertFail(D_0063BAE8, 0x6C3);
     }
     ((FrFontTextRun *)font)->spacing = charWidth;
-    ((FrFontTextRun *)font)->width = frFontNodeWidth(font);
+    ((FrFontTextRun *)font)->width = frFontNodeWidth((struct FrFontNode *)(font));
     layoutWidth = frFontExLayoutText(font, x, y, scale, color, chr, id, flags);
     if (&result != 0) {
         result = layoutWidth;
@@ -264,7 +266,7 @@ int frFontExDrawTextOutB(f32 x, f32 y, f32 scale, int color, s8 chr, int id,
         kAssertFail(D_0063BAE8, 0x6C3);
     }
     ((FrFontTextRun *)font)->spacing = charWidth;
-    ((FrFontTextRun *)font)->width = frFontNodeWidth(font);
+    ((FrFontTextRun *)font)->width = frFontNodeWidth((struct FrFontNode *)(font));
     layoutWidth = frFontExLayoutText(font, x, y, scale, color, chr, id, flags);
     if (&result != 0) {
         result = layoutWidth;
@@ -332,7 +334,7 @@ int frFontExDrawTextDeferredWithCharWidth(f32 x, f32 y, f32 scale, int color, s8
         kAssertFail(D_0063BAE8, 0x6C3);
     }
     ((FrFontTextRun *)font)->spacing = charWidth;
-    ((FrFontTextRun *)font)->width = frFontNodeWidth(font);
+    ((FrFontTextRun *)font)->width = frFontNodeWidth((struct FrFontNode *)(font));
     layoutWidth = frFontExLayoutText(font, x, y, scale, color, chr, id, flags);
     if (&result != 0) {
         result = layoutWidth;

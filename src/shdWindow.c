@@ -1,3 +1,5 @@
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 /* Original translation unit shdWindow.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -51,14 +53,14 @@ extern u16 D_008C0276[];
 
 extern s32 shdWindowTaskUpdate(u8 *sdkTaskBytes);
 extern void shdWindowDrawQueued(s32, s32);
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern u8 *frFontBuildTextSimple(u32, u32, u32, u32, u32, u32, u32, u32);
 extern s32 frFontCountRuns(u8 *);
 extern u8 *frFontSplitRun(u8 **, s32);
-extern s32 frFontNodeWidth(u8 *);
+
 extern void frFontMoveListToFloat(u8 *, f32, f32);
-extern void frFontSetGlyphColor(u8 *, s32);
+
 extern void frFontListKeepOrRelease(u8 *);
 extern f32 iGpffff8094;
 extern f32 sinf(f32);
@@ -104,7 +106,7 @@ s32 shdDrawTextBlock(f32 x, f32 y, s32 unusedColor, s32 color, s32 entryIndex,
         glyph = run;
         runWidth = 0;
         while (glyph != NULL) {
-            runWidth += frFontNodeWidth(glyph);
+            runWidth += frFontNodeWidth((struct FrFontNode *)(glyph));
             glyph = (u8 *)((FrFontTextRun *)glyph)->previous;
         }
         if (centered != 0) {
@@ -114,7 +116,7 @@ s32 shdDrawTextBlock(f32 x, f32 y, s32 unusedColor, s32 color, s32 entryIndex,
         } else {
             frFontMoveListToFloat(run, x, y);
         }
-        frFontSetGlyphColor(run, color);
+        frFontSetGlyphColor((s32)(run), color);
         frFontDrawList(run, 1, 0);
         frFontListKeepOrRelease(run);
         runIndex++;

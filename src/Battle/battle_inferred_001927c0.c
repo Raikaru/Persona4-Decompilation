@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "g_data_internal.h"
 #include "dat_calc_death_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -72,7 +74,6 @@ extern u8 D_005F65C0[];
 
 extern void memcpy(void *dst, void *src, s32 size);
 extern s32 btlUiCreateTask(s32 parentTask);
-extern s32 datGetFlag(s32 bit);
 extern void btlMainSetPhase(s32 phase);
 extern s32 btlUpdateTask(u8 *unusedTask);
 extern s32 btlUpdateDraw3DTask(u8 *unusedTask);
@@ -119,7 +120,6 @@ extern void btlSoundResetPlaybackState(void);
 extern s32 itfMesWindowInstall(u8 *record);
 
 extern void memset(void *, s32, s32);
-extern u8 *kwlnTaskGetTaskByName(void *name);
 
 /* Retail computes the unit record address as index-times-stride plus base;
    MWCCPS2 emits a commutative addu in the order the operands reach it, so the
@@ -135,7 +135,6 @@ extern f32 DAT_0076112c;
 extern s32 iGpffffb444;
 extern s32 datCalcIsStandardUnit(s32 unitFlags, s64 itemId);
 
-extern u8 *kwlnTaskGetTaskByName(void *name);
 extern s32 btlRelease(void);
 extern void btlPacketFlushAll(void);
 extern void btlUnitFreeRemovedUnits(void);
@@ -278,7 +277,7 @@ void btlReleaseTask(u8 *unusedTask) {
 /* Destroy the battle task hierarchy when its named root still exists. */
 // FUN_00192AE0
 void btlDestroyTask(void) {
-    if (kwlnTaskGetTaskByName(&iGpffffa088) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)&iGpffffa088) != 0) {
         kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
     }
 }
@@ -365,7 +364,7 @@ s32 btlRelease(void)
             }
         }
     }
-    if (kwlnTaskGetTaskByName(&iGpffffa088) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)&iGpffffa088) != 0) {
         kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((BtlBattleState *)iGpffffb3ac)->cutinTaskParent);
     }
     jtbl_008873EC[0](iGpffffb3ac);

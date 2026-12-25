@@ -1,3 +1,4 @@
+#include "scr_ai_state_api.h"
 #include "datCalc_unit_internal.h"
 #include "btl_equipment_count_internal.h"
 #include "btl_skill_target_internal.h"
@@ -29,7 +30,6 @@ extern u8 *btlActionFindById();
 extern void *D_00609850[];
 extern s64 scrGetParamInt();
 
-extern u8 *scrGetAiState();
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;

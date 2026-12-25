@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
@@ -22,10 +23,7 @@ extern u8 *D_008817EC[];
 extern void itfMesWindowQueueCallback(s32 taskAddress);
 extern u8 iGpffffa738;
 extern s8 D_0063BAB0[];
-extern u8 *PrimAllocQueueNode(void);
 
-
-/* Queues the window task's deferred callback with the task address as its argument. */
 // FUN_0027B5D0
 void itfMesWindowQueueCallback(s32 taskAddress)
 {

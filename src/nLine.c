@@ -1,3 +1,4 @@
+#include "nline_draw_set_api.h"
 #include "runtime_debug_site_internal.h"
 #include "nline_control_internal.h"
 #include "operand_order_internal.h"
@@ -9,10 +10,7 @@
 /* Original translation unit nLine.c (from __FILE__ assert strings). */
 #include "type.h"
 
-typedef struct {
-    f32 x;
-    f32 y;
-} Vec2f;
+typedef FclVec2 Vec2f;
 
 /* Compact defaults use 0x14-byte rows; each set has twenty 0x30-byte animation rows; live records
  * are 0x54 bytes with float slots also written as words. */

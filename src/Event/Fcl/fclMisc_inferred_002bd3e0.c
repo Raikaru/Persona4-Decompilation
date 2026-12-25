@@ -12,7 +12,7 @@
 extern void fclMiscCloseActiveHandle(void);
 
 
-extern u64 fclMiscPruneLists(u8 *manager);
+extern u64 fclMiscPruneLists(s32 *manager);
 extern u8 *D_0072466C;
 extern s32 D_0063F2C8[];
 extern s32 D_00882F60[];
@@ -76,7 +76,7 @@ extern void fclFadeRectSetRenderStates(s32 unusedQueue, u8 *work);
 #pragma pop
 // FUN_002BD3E0
 void fclMiscPruneGlobal(void) {
-    fclMiscPruneLists(D_0072466C);
+    fclMiscPruneLists((s32 *)D_0072466C);
 }
 
 /* Stop channel 1 before closing the active message handle. */

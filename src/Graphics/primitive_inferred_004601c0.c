@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"

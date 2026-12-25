@@ -4,6 +4,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "g_data_internal.h"
 #include "operand_order_internal.h"
 #include "fr_font_internal.h"

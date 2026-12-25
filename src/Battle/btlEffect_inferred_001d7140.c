@@ -1,3 +1,5 @@
+#include "btl_formation_release_internal.h"
+#include "mdl_effect_tree_destroy_api.h"
 #include "model_lifetime_layer_api.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "btl_effect_internal.h"
@@ -6,13 +8,12 @@
 #include "type.h"
 
 /* Canonical grouped function declarations. */
-extern void btlFormationSetPlacement(u32 formation);
 extern u8* DAT_0076449c;
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 extern char D_00609558[];
 extern void btlFormationCopyDefault(u8* formation);
 extern u8* btlFormationAllocEntry(u8* table, s32 tableIndex, s32 unit, s32 target, s32 flags);
-extern void mdlEffectDestroyWithNodes(u32 effect);
+
 
 
 /* Rebuild dirty visible placements from the selected formation slot, then apply visibility flags
@@ -49,7 +50,7 @@ void btlEffectRefreshPlacementState(u8* placement)
             effect = *(s32 *)&((BtlEffectNode *)(node))->effect;
             if (effect != 0)
             {
-                mdlEffectDestroyWithNodes((u32)effect);
+                mdlEffectDestroyWithNodes((u8 *)((u32)effect));
                 *(s32 *)&nodeState->effect = 0;
             }
             model = *(s32 *)&((BtlEffectNode *)(node))->model;
@@ -65,7 +66,7 @@ void btlEffectRefreshPlacementState(u8* placement)
             oldFormation = *(s32 *)&((BtlEffectPlacement *)(placement))->formation;
             if (oldFormation != 0)
             {
-                btlFormationSetPlacement((u32)oldFormation);
+                btlFormationSetPlacement((struct BtlFormationState *)((u32)oldFormation));
                 *(s32 *)&placementState->formation = 0;
             }
             slotIndex = ((BtlEffectPlacement *)(placement))->slotIndex;

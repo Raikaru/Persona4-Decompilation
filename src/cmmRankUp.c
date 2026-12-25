@@ -1,3 +1,9 @@
+#include "rw_matrix_multiply_api.h"
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_filer_request_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "model_lifetime_layer_api.h"
@@ -30,7 +36,7 @@
 /* measured: retail compiles this unit with loop invariant hoisting off, and only the animation and
  * drawing functions turn it back on. */
 #pragma opt_loop_invariants off
-extern u8 *PrimAllocQueueNode();
+
 extern void cmmRankUpRunQueue();
 extern u8 D_007963D0[];
 
@@ -125,7 +131,7 @@ extern void cmmRankUpFadeSparklePools(u8 *work);
 extern s32 shdSpriteSlotHandle(s32 entryId, s32 entryOffset, u8 *pack);
 extern s32 datPortraitValue(s32 task);
 extern u32 RpRandom(void);
-extern u8 *RwMatrixMultiply(u8 *value, u8 *option1, u8 *option2);
+
 extern f32 cosf(f32 floatValue);
 extern f32 sinf(f32 floatValue);
 extern void mdlEffectEmitMaskedTagPair(void);
@@ -145,7 +151,6 @@ extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern void mdlEffectGetPackedColor(void *object, s32 *color);
 extern void mdlEffectSetPackedColor(void *object, s32 *packedColor);
 extern u8 *datScreenPointToWorldPosition(u8 *output, s32 screenX, s32 screenY, f32 distance);
-extern u8 *kwlnGetCamera(void);
 extern s32 func_003e9700(s32 value);
 extern void itfMesWindowSetString(s32 handle, s32 slotIndex, void *text);
 
@@ -197,7 +202,6 @@ extern code DAT_008873ec_abs[];
 /* Run active entry callbacks, clear ACTIVE on completed entries, then update the shared effect pool. */
 // FUN_00251D80
 void cmmRankUpRunQueue(s32 unused, s32 *task) {
-    extern s32 *kwlnTaskGetWork(void* task);
     u8 *base;
     s32 i;
     CmmRankUpEntry *entry;
@@ -268,7 +272,6 @@ s32 cmmRankUpCreate(s32 parentTask, void *context) {
 #pragma push
 #pragma opt_loop_invariants on
 void cmmRankUpSetEntryHold(s32 taskHandle, s32 hold) {
-    extern u32 *kwlnTaskGetWork(void* task);
     CmmRankUpEntry *entry;
     u32 flags;
     s32 i;
@@ -303,9 +306,9 @@ extern void itfMesWindowApplySlots(s32 handle);
 extern u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color,
                          s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 extern u8 *frFontSplitRun(u8 **listAddress, s32 runIndex);
-extern s32 frFontNodeWidth(u8 *node);
+
 extern void frFontMoveListToFloat(u8 *list, f32 x, f32 y);
-extern void frFontSetGlyphColor(u8 *list, s32 color);
+
 extern void frFontListKeepOrRelease(u8 *list);
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern s32 MT_Scene_IsResEnabled(u8 *resource);
@@ -315,7 +318,6 @@ extern void MT_Scene_SetResEnabledById(s32 resTypeId, s32 enabled);
  * indexed table. */
 // FUN_00252050
 void cmmRankUpCopyState(s32 taskHandle, s32 kind, s32 stateIndex) {
-    extern u8 *kwlnTaskGetWork(void* task);
     f32 stepAddresses[3];
     s32 copy2[0x87 * 2];
     s32 copy1[0x1B];
@@ -358,7 +360,7 @@ void cmmRankUpCopyState(s32 taskHandle, s32 kind, s32 stateIndex) {
         dstp2++;
     } while (v > 0);
 
-    p = kwlnTaskGetWork((void*)(taskHandle));
+    p = (u8 *)kwlnTaskGetWork((void*)(taskHandle));
     if (kind >= 3) {
         kAssertFail(D_00635CF8, 0x329);
     }
@@ -645,7 +647,7 @@ s32 cmmRankUpStepEffect(s32 root, u8 *work, CmmRankUpCardTask *context)
             }
         }
         RwMatrixRotate(&effectMatrix, &state.axis, D_007613A0 * factor, 0);
-        RwMatrixMultiply((u8 *)&product, (u8 *)&effectMatrix, (u8 *)&matrix);
+        RwMatrixMultiply((struct RwMatrixTag *)((u8 *)&product), (const struct RwMatrixTag *)((u8 *)&effectMatrix), (const struct RwMatrixTag *)((u8 *)&matrix));
         {
             u_long128 *source;
             u_long128 *destination;
@@ -1607,11 +1609,11 @@ void cmmRankUpDrawCenteredText(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha,
         node = line;
         width = 0;
         while (node != NULL) {
-            width += frFontNodeWidth(node);
+            width += frFontNodeWidth((struct FrFontNode *)(node));
             node = (u8 *)((FrFontNode *)node)->next;
         }
         frFontMoveListToFloat(line, x - ((f32)width / 2.0f), y);
-        frFontSetGlyphColor(line, alpha | ~0xFF);
+        frFontSetGlyphColor((s32)(line), alpha | ~0xFF);
         frFontDrawList(line, 1, 0);
         frFontListKeepOrRelease(line);
         if (remainingRuns != NULL) {
@@ -3054,7 +3056,6 @@ s32 cmmRankUpRender(u8 *task) {
 #pragma push
 #pragma opt_propagation off
 void cmmRankUpDrawSprite(s32 unused, u8 *task) {
-    extern u32 *kwlnTaskGetWork(void* task);
     CmmRankUpSequence *work;
     u8 *colorByte;
     s32 remainingBytes;
@@ -3135,8 +3136,6 @@ extern s32 shdEffectCreateBlurTask(s32 parentTask, s32 filterKind, s32 filterHan
 extern u8 *cmmRankUpFindResEntry();
 extern void cmmRankUpPlayRankSound();
 extern s32 FldPanel2dRelease();
-extern void kwlnTaskDestroyWithHierarchy();
-extern s32 kwlnTaskGetTaskByName();
 extern s32 itfMesWindowInstall(u8 *record);
 extern void itfMesWindowReleaseIfActive();
 extern s32 nmMesWindowSlotStatus();
@@ -3163,7 +3162,6 @@ extern void sdkSndSetMainChannelData();
 extern s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes);
 extern void cmmRankUpCardTaskDestroy(u8 *task);
 
-extern u8 *PrimAllocQueueNode();
 typedef struct { s32 values[5]; } RankUpUnlockFlags;
 
 #pragma push
@@ -3296,7 +3294,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         if (context->mode < 0x35) {
             goto tail;
         }
-        kwlnTaskDestroyWithHierarchy(context->blurTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)context->blurTask);
         if (context->animationMode >= 1 && context->animationMode <= 10) {
             context->relation = 7;
         } else {
@@ -3317,7 +3315,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         ((CmmRankUpCardTask *)cardWork)->mode = rankOrFlags;
         context->cardTask = (s32)kwlnTaskCreateChild((void *)(taskBytes), (const void *)(D_00635D08), 0xF, 0, 0, cmmRankUpCardTaskUpdate, cmmRankUpCardTaskDestroy, (u8 *)(cardWork));
     case 8:
-        if (kwlnTaskGetTaskByName(D_00635D08) != 0) {
+        if (kwlnTaskGetTaskByName((const char *)D_00635D08) != 0) {
             goto tail;
         }
         if (context->animationMode == 0 || context->animationMode == 10) {

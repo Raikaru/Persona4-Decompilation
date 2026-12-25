@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
 #include "field_object_internal.h"
 #include "rw_v3d_length_api.h"
@@ -174,8 +175,6 @@ typedef FieldRgba8 Rgba8_0014;
 
 extern s32 D_007642F0;
 
-
-extern u8 *PrimAllocQueueNode(void);
 
 extern void FldEventDrawMarker(u8 *, u8 *);
 

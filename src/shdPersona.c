@@ -1,3 +1,5 @@
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
 #include "sdk_filer_request_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "prim_points_api.h"
@@ -155,7 +157,6 @@ void shdPersonaSetupChannels();
 void shdPersonaBeginOpen();
 void shdPersonaDispCtlSetColor(s32, s32);
 void kwlnTaskDestroyHierarchyAlt(s32);
-s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 void shdPersonaBeginClose();
 s32 ShdSkill_MoveCursor(u8 *state, s32 force);
 u16 ShdSkill_GetSlotSkillId(u8 *);
@@ -3597,7 +3598,6 @@ s32 shdPersonaGetChildTask(u8 *task)
 }
 
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern char D_005E4E60[];
 extern char D_005E4E90[];
 extern char iGpffff9c18;
@@ -3615,7 +3615,7 @@ s32 shdPersonaLoadModelStep(u8 *task)
     switch (state) {
     case 0:
         if (((ShdPersonaModelWork *)work)->resourceId != 0) {
-            if (kwlnTaskGetTaskByName(D_005E4E40) != 0) {
+            if (kwlnTaskGetTaskByName((const char *)D_005E4E40) != 0) {
                 func_00440b68(D_005E4E60);
             } else {
                 sprintf(work + 0x54, D_005E4E90, MEMBER(s32, work, ShdPersonaModelWork, resourceId));
@@ -4728,9 +4728,9 @@ u32 shdPersonaLevelUpIsDone(u8 *task)
 
 
 // FUN_0011F580
-s32 shdPersonaDestroyTask(u8 *task)
+u8 shdPersonaDestroyTask(u8 *task)
 {
-    return kwlnTaskDestroyWithHierarchy((KwlnTask *)task);
+    return kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
 }
 
 

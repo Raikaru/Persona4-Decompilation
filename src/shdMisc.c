@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit shdMisc.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
@@ -32,7 +33,6 @@ extern char D_005E5810[];
 extern char D_0064E2F8[];
 
 u32 datGetMoney(void);
-s32 resourceFindByName(char *name);
 
 void sdkSpriteDrawOnceAux(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y, u8 alphaSubtract, u8 fade,
                   f32 z, s32 setStates);
@@ -65,7 +65,7 @@ void shdDrawNumberText(Vec2f pos, f32 z, s32 color, s32 num)
         }
         shdFormatGroupedNumber(tmp, num);
         if (iGpffffb5a8 == 0) {
-            s32 temp = resourceFindByName(D_005E5810);
+            s32 temp = (s32)resourceFindByName((char *)D_005E5810);
             iGpffffb5a8 = temp;
             if (temp == 0) {
                 kAssertFail(D_0064E2F8, 0x31);

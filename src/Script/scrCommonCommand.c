@@ -4,7 +4,6 @@
 
 typedef struct KwlnTask KwlnTask;
 
-extern s32 scrGetParamInt(s32 paramIdx);
 extern s32 scrGetCmdTimer(void);
 
 void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);

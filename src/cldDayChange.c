@@ -1,3 +1,5 @@
+#include "sdk_sprite_request_api.h"
+#include "prim_queue_alloc_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -32,7 +34,7 @@ extern u8 D_006376B0[];
 extern u8 D_006376C0[];
 extern u8 D_006376D0[];
 extern u8 D_00638EF0[];
-extern u8 *PrimAllocQueueNode();
+
 
 void kAssertFail(const void *file, s32 line);
 void chkmemAllocSiteTag(const void *file, s32 line);
@@ -58,7 +60,7 @@ void cldDayChangeDrawMarker(s32 x, s32 y, f32 depth, s32 opacity, u32 month,
 void cldDayChangeDrawPolygon(s32 x, s32 y, f32 depth, u32 rgb, s32 opacity,
                    u8 *points, s32 pointCount, f32 scaleX, f32 scaleY);
 s32 sprintf(char *buf, const char *fmt, ...);
-u8 *sdkSpriteRequestLoad(const char *name);
+
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern u8 D_006376F0[];
 

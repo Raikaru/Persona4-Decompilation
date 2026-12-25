@@ -1,3 +1,4 @@
+#include "nline_draw_set_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -6,6 +7,8 @@
 #include "include_asm.h"
 /* Original translation unit cmpPersona.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_wipe_draw_internal.h"
+#include "camp_community_step_internal.h"
 #include "radar_animation_internal.h"
 #include "nm_message_window_api_internal.h"
 #include "shd_misc_internal.h"
@@ -24,7 +27,6 @@ struct CmpHead {
 };
 
 s32 nLineIsIdle(void);
-void datCommunityEntryStep(void*);
 u32 RpRandom(void);
 void sdkSpriteFreeNode(void *node);
 void datScreenWipeInit(s32, void*, void*);
@@ -317,7 +319,7 @@ s32 cmpPersonaMenuUpdate(u8* work) {
 void cmpPersonaMenuDraw(u8* work)
 {
     extern void sdkRenderStateSetDefault(void);
-    extern void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset);
+
     extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
     extern void sdkSpriteDrawSized(u8 *sprite, f32 x, f32 y, f32 depth, u8 red, u8 green, u8 blue, u8 alpha, u16 scaleX,
                               u16 scaleY, s16 pivotX, f32 angle, s16 pivotY);
@@ -325,7 +327,6 @@ void cmpPersonaMenuDraw(u8* work)
     extern void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
     extern void RpSkyRenderStateSet(s32 state, s32 value);
     extern void datScreenWipeSetAlpha(u8 *task, u8 alpha);
-    extern void datScreenWipeDraw(void *task);
     extern void cmpPersonaDrawRosterRow(u8 *work, s32 rowIndex);
     extern u32 datPersonaNamePart1(s16 unitId);
     extern int frFontExDrawText(f32 x, f32 y, f32 scale, int color, s8 chr, int id, const char *str, int flags,

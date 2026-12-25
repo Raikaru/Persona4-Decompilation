@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 
 #include "include_asm.h"
@@ -9,7 +10,7 @@
 extern void sdkSpriteDraw(u8 *, s32);
 extern void sdkSpriteFreeNode(void *);
 extern u8 *sdkSpriteNewNode(u32, u32);
-extern u8 *PrimAllocQueueNode(void);
+
 
 
 #include "primitive_queue_internal.h"

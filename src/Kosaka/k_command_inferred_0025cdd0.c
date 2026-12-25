@@ -22,11 +22,6 @@ extern u8 D_007963D0[];
 extern u16 D_008C024E[];
 extern f32 fGpffff8200;
 
-extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 radius,
-                           f32 angle, f32 depth, s32 preserveState);
-
-
-/* Script command: return the rank progress for the given category and float parameter. */
 // FUN_0025CDD0
 s32 scrCommonGetRankProgress(void) {
     s32 category;

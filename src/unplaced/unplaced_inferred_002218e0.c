@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 
 #include "rw_types_internal.h"
 #include "btl_skill_target_internal.h"
@@ -13,7 +14,6 @@
 typedef struct KwlnTask KwlnTask;
 
 extern u32 datGetFlag(s32 bit);
-u8 *kwlnTaskGetTaskByName(s8 *name);
 extern u8 D_006290F0[];
 u32 kwlnTaskGetWork(void *task);
 extern void datSetFlag(s32 work, s32);
@@ -29,7 +29,7 @@ s32 btlShuffleTaskIsCancelRequestedFor(KwlnTask *task)
 // FUN_00221910
 s32 btlLogoTaskExists(void)
 {
-    return kwlnTaskGetTaskByName((s8 *)D_006290F0) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_006290F0) != 0;
 }
 
 // Report whether a shuffle child task is still loading its sprite blob; btlShuffle.c sets flag 0x10

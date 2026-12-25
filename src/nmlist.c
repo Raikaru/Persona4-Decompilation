@@ -2,6 +2,7 @@
 #include "include_asm.h"
 /* Original translation unit nmlist.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nmlist_lifecycle_api.h"
 #include "nmlist_internal.h"
 #include "member_access.h"
 

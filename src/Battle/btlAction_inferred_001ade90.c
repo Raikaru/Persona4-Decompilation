@@ -1,3 +1,4 @@
+#include "btl_formation_release_internal.h"
 #include "dat_calc_set_status_internal.h"
 #include "dat_calc_get_status_internal.h"
 #include "dat_calc_status_internal.h"
@@ -70,8 +71,6 @@ u8 *btlSoundReleaseTaskStart(void);
 extern void btlDamageSetSource(u8 *, s32);
 s32 btlActionCanFollowUpAfterEnemiesDown(u8 *);
 s64 *btlActionGetQueueFront(void);
-s32 btlEffectFindUnitMatchingCallback(u8 *, s32, s32, s32, s32,
-                  s32 (*)(u8 *, s64));
 u32 btlCountUnitRecordsById(u32);
 u8 *btlUnitCreateRotateTowardUnitPacket(u8 *, u8 *, s32);
 u8 *btlEffectCreateFormationPacket(s32, s32, s32, s64, s32);
@@ -617,7 +616,6 @@ loop_7_test:
 void btlActionRoundupUpdate(u8 *action)
 {
     extern s32 btlFormationAllocWork(u32 mode);
-    extern void btlFormationSetPlacement(u32 formation);
     extern u32 btlFormationGetFlags(s32 record);
     extern u8 *btlFormationDispatchPacketNew(u32 action, u32, u32);
     extern u8 *btlTargetCreateRecordPacket(u8 *action);
@@ -987,7 +985,7 @@ void btlActionRoundupUpdate(u8 *action)
         *(s64 *)&((BtlPacket *)packet)->actionUID = uid;
         btlPacketEnqueue(packet, 1);
     }
-    btlFormationSetPlacement(handle);
+    btlFormationSetPlacement((struct BtlFormationState *)(handle));
     btlActionSetState((BtlAction *)action, 0x20);
 }
 #pragma pop

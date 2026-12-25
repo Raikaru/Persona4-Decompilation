@@ -1,3 +1,7 @@
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
+#include "btl_formation_release_internal.h"
+#include "mdl_effect_tree_destroy_api.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"
 #include "rw_v3d_length_api.h"
@@ -34,7 +38,6 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u8 D_00609498[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *D_0076449C;
-extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
 extern void btlUnitClearMoveFlags(void *unit);
 extern void btlUnitClearRotateFlags(void *unit);
 extern void btlUnitRequestLookAt(void *unit);
@@ -87,7 +90,6 @@ extern void (*DAT_008873EC[])(void *);
 
 extern u64 memcpy();
 
-extern u64 mdlEffectDestroyWithNodes(u32 effect);
 
 extern void btlFormationCopyRecord(int destination, u32 source);
 
@@ -106,7 +108,6 @@ u32 btlFormationGetCount(void *formation);
 u32 btlFormationGetEntry(void *formation, u32 index);
 
 extern u32 btlEffectFreeEntry(int pool, u16 *entry);
-extern void btlFormationSetPlacement(u32 formation);
 extern void btlFormationRefresh(u32 *work);
 extern u32 btlFormationIsReady(u32 *work);
 
@@ -171,7 +172,6 @@ u32 btlFormationPlaceUnits(u32 *work)
     BtlUnit *actorUnit;
     BtlAction *targetActionState;
 
-    extern void btlUnitGetAnchorPose(u8 *, u8 *, f32 *, f32 *);
     extern void btlUnitGetSphereWorldCenter(struct BtlUnit *, struct RwV3d *);
     extern void btlUnitGetSphereCenterTowardTarget(struct BtlUnit *, struct BtlUnit *, struct RwV3d *);
     extern void btlUnitGetGridSphereCenter(struct BtlUnit *, struct RwV3d *);
@@ -181,7 +181,6 @@ u32 btlFormationPlaceUnits(u32 *work)
     extern void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion,
                             f32 *outPosition, f32 *outRotation, s32 slot);
     extern u16 btlTargetGetUnitIndex(struct BtlTarget *);
-    extern void btlTargetBlendVectors(u8 *, u8 *, u8 *);
     extern f32 btlTargetAngleBetween(u8 *, u8 *, u8 *, u8 *);
     extern struct RwV3d *RtQuatTransformVectors(struct RwV3d *, const struct RwV3d *, s32, const struct RtQuat *);
 
@@ -283,7 +282,7 @@ u32 btlFormationPlaceUnits(u32 *work)
             if (work[2] == 1 && targetUnit != actor && btlBossFlagPairOk((s32)(actor), (s32)(targetUnit)) != 0) {
                 if ((((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) == 0) {
                     btlUnitGetSphereWorldCenter((struct BtlUnit *)(targetUnit), (struct RwV3d *)((f32 *)&candidateCenter));
-                    btlTargetBlendVectors((u8 *)(rotation), (u8 *)((f32 *)&candidateCenter), (u8 *)(actorCenter));
+                    btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)((f32 *)&candidateCenter)), (const struct RwV3d *)((u8 *)(actorCenter)));
                     centerX = ((BtlUnit *)targetUnit)->sphereCenter.x;
                     scale = ((BtlUnit *)targetUnit)->scale;
                     position[0] = centerX * scale;
@@ -296,11 +295,11 @@ u32 btlFormationPlaceUnits(u32 *work)
                     candidateCenter.v[1] = ((BtlUnit *)targetUnit)->pos.y;
                     position[1] = candidateCenter.v[1];
                     btlUnitSetPos((struct BtlUnit *)(targetUnit), (const struct RwV3d *)position);
-                    btlTargetBlendVectors((u8 *)(rotation), (u8 *)(position), (u8 *)(actor + 4));
+                    btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)(position)), (const struct RwV3d *)((u8 *)(actor + 4)));
                     btlUnitSetRot((struct BtlUnit *)(targetUnit), (const struct RtQuat *)(rotation));
                     targetCenter = candidateCenter;
                 } else {
-                    btlTargetBlendVectors((u8 *)(rotation), (u8 *)((f32 *)&targetCenter), (u8 *)(actorCenter));
+                    btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)((f32 *)&targetCenter)), (const struct RwV3d *)((u8 *)(actorCenter)));
                     btlUnitSetRot((struct BtlUnit *)(targetUnit), (const struct RtQuat *)(rotation));
                 }
                 btlUnitClearRotateFlags(targetUnit);
@@ -419,7 +418,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                         actionTarget = ((BtlAction *)action)->targets[targetIndex];
                         targetActionState = (BtlAction *)actionTarget;
                         if ((((BtlAction *)actionTarget)->unk_1a & 1) != 0 && actionTarget != action) {
-                            btlTargetBlendVectors((u8 *)(rotation), (u8 *)((u8 *)((BtlAction *)actionTarget)->unit + 4), (u8 *)(actor + 4));
+                            btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)((u8 *)((BtlAction *)actionTarget)->unit + 4)), (const struct RwV3d *)((u8 *)(actor + 4)));
                             btlUnitSetRot((struct BtlUnit *)((u8 *)targetActionState->unit), (const struct RtQuat *)(rotation));
                             btlUnitClearRotateFlags((u8 *)targetActionState->unit);
                             btlUnitRequestLookAt((u8 *)targetActionState->unit);
@@ -489,7 +488,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                         direction[0] *= 200.0f;
                         direction[1] *= 200.0f;
                         direction[2] *= 200.0f;
-                        btlUnitGetAnchorPose((u8 *)(spacingNode), (u8 *)(position), (f32 *)(NULL), (f32 *)(NULL));
+                        btlUnitGetAnchorPose((struct BtlUnit *)((u8 *)(spacingNode)), (struct RwV3d *)((u8 *)(position)), (struct RtQuat *)((f32 *)(NULL)), (struct RwV3d *)((f32 *)(NULL)));
                         position[0] += direction[0];
                         position[1] += direction[1];
                         position[2] += direction[2];
@@ -535,7 +534,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     }
                 }
             }
-            btlTargetBlendVectors((u8 *)(rotation), (u8 *)(actorCenter), (u8 *)((f32 *)&farthestCenter));
+            btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)(actorCenter)), (const struct RwV3d *)((u8 *)((f32 *)&farthestCenter)));
             btlUnitSetRot((struct BtlUnit *)(groupUnit), (const struct RtQuat *)(rotation));
             btlUnitClearRotateFlags(groupUnit);
             btlUnitRequestLookAt(groupUnit);
@@ -832,7 +831,7 @@ u32 btlFormationUpdateMovement(u16 *options)
             while (unit != NULL) {
                 if (((((BtlUnit *)unit)->flags3 & 4) != 0) &&
                     ((skipMoving == 0) || (btlUnitIsMoving((struct BtlUnit *)unit) == 0))) {
-                    btlUnitGetAnchorPose(unit, position, rotation, NULL);
+                    btlUnitGetAnchorPose((struct BtlUnit *)(unit), (struct RwV3d *)(position), (struct RtQuat *)(rotation), NULL);
                     if (resetPosition != 0) {
                         btlUnitSetPos((struct BtlUnit *)(unit), (const struct RwV3d *)(position));
                         btlUnitClearMoveFlags(unit);
@@ -891,7 +890,7 @@ u32 btlFormationUpdateDeadPosition(u16 *flags)
                 } else {
                     distance = 350.0f;
                 }
-                btlUnitGetAnchorPose(unit, position, NULL, anchor);
+                btlUnitGetAnchorPose((struct BtlUnit *)(unit), (struct RwV3d *)(position), NULL, (struct RwV3d *)(anchor));
                 anchor[1] = position[1];
                 direction[0] = position[0] - anchor[0];
                 direction[1] = position[1] - position[1];
@@ -1044,7 +1043,7 @@ u32 btlFormationApplyDefaultPose(void)
     extern void RtQuatTransformVectors(void *out, const void *in, s32 count, const void *rot);
 
     node = (u8 *)((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit;
-    btlUnitGetAnchorPose(node, vectors.base, vectors.offsets, NULL);
+    btlUnitGetAnchorPose((struct BtlUnit *)(node), (struct RwV3d *)(vectors.base), (struct RtQuat *)(vectors.offsets), NULL);
     btlUnitClearMoveFlags(node);
     btlUnitClearRotateFlags(node);
     btlUnitSetPos((struct BtlUnit *)(node), (const struct RwV3d *)(vectors.base));
@@ -1108,7 +1107,7 @@ s32 btlFormationAllocWork(u32 mode)
 }
 /* Release a resource reference, unloading deferred effects at the reference-count boundary. */
 // FUN_001D3E00
-void btlFormationSetPlacement(u32 formation)
+void btlFormationSetPlacement(struct BtlFormationState *formation)
 {
     BtlFormationState *state;
 
@@ -1192,7 +1191,7 @@ void btlFormationSetState(int state)
         index = 0;
         while (index < count) {
             if (*entry != 0xfe && *entry != 0xfd) {
-                mdlEffectDestroyWithNodes(((BtlFormationResourceEntry *)entry)->resource);
+                mdlEffectDestroyWithNodes((u8 *)(((BtlFormationResourceEntry *)entry)->resource));
             }
             entry += 0x18;
             index++;
@@ -1268,7 +1267,7 @@ void btlFormationResetState(BtlAttachWork *work)
     index = 0;
     while (index < count) {
         if (*items != 0) {
-            mdlEffectDestroyWithNodes(*items);
+            mdlEffectDestroyWithNodes((u8 *)(*items));
         }
         items++;
         index++;
@@ -1491,7 +1490,7 @@ u8 btlFormationHasEntry(u32 *work)
 void btlFormationRelease(u32 *work)
 {
     btlEffectFreeEntry(work[5], (u16 *)work[4]);
-    btlFormationSetPlacement(*(int *)work);
+    btlFormationSetPlacement((struct BtlFormationState *)(*(int *)work));
     ((BtlUnit *)work[1])->pendingPacketCount = ((BtlUnit *)work[1])->pendingPacketCount + -1;
     ((BtlUnit *)work[2])->pendingPacketCount = ((BtlUnit *)work[2])->pendingPacketCount + -1;
 }

@@ -42,8 +42,6 @@ extern f32 fGpffff811c;
 BtlPacket *btlMainCreateColorSetPacket(s32 arg);
 BtlPacket *btlEffectCreateReleasePacket(u16 mode);
 u8 *btlPacketCreateFinishEffect(void);
-s32 btlEffectFindUnitMatchingCallback(u8 *action, s32 conditionValue, s32 sideMask, s32 statusMask, s32 filterFlags,
-                  s32 (*predicate)(u8 *arg0, s64 arg1));
 
 extern f32 D_0076144C;
 

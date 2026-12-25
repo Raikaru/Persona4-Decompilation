@@ -2,6 +2,8 @@
 #define SCR_INTERNAL_H
 
 #include "type.h"
+#include "scr_param_int_api.h"
+#include "scr_ai_state_api.h"
 
 /* Script VM public API. Definitions: src/Script/scrTraceCode.c (interpreter,
    parameter and return slots) and src/Script/scrTraceCode_inferred.c (cmd
@@ -14,7 +16,6 @@
 
 typedef struct ScrScriptWork ScrScriptWork;
 
-s32 scrGetParamInt(s32 paramIdx);
 f32 scrGetParamFloat(s32 paramIdx);
 char *scrGetParamString(s32 paramIdx);
 void scrSetReturnInt(s32 retVal);

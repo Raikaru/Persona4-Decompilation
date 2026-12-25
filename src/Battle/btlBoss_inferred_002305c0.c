@@ -1,8 +1,10 @@
+#include "g_data_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "model_callbacks_internal.h"
 #include "btl_effect_internal.h"
 #include "h_cdvd_request_internal.h"
@@ -19,9 +21,7 @@ extern s32 btlBossLoadEndBgmStep(u8 *work);
 
 extern s32 btlCurrentUnitId(void);
 extern s64 datGetDateIndex(void);
-extern s32 datGetFlag(s32 bit);
 extern s32 datGetEquippedItemByUnit(s32 unitId, s32 slotIndex);
-extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void btlBossResolveNpcModelName(s32 destination, u16 modelId);
 extern char D_007636e0;
@@ -193,7 +193,7 @@ s32 btlBossResolveModelName(u32 modelKind, u16 modelId, char *path)
         {
             if (datGetFlag(0x1438) != 0 && characterId == 1)
                 sprintf(path, D_00635690, &D_007636e0, characterId);
-            else if (calGetDayWindowFlags((s16)datGetDateIndex()) & 1)
+            else if (calGetDayWindowFlags((s32)(s16)datGetDateIndex()) & 1)
                 sprintf(path, D_006356B0, &D_007636e0, characterId);
             else
                 sprintf(path, D_006356D0, &D_007636e0, characterId);
@@ -203,12 +203,12 @@ s32 btlBossResolveModelName(u32 modelKind, u16 modelId, char *path)
             costumeId = datGetEquippedItemByUnit(3, 0) & 0xFFFF;
             if (costumeId >= 0x70 && costumeId < 0x96)
             {
-                if (calGetDayWindowFlags((s16)datGetDateIndex()) & 1)
+                if (calGetDayWindowFlags((s32)(s16)datGetDateIndex()) & 1)
                     sprintf(path, D_006356F0, &D_007636e0, costumeId);
                 else
                     sprintf(path, D_00635710, &D_007636e0, costumeId);
             }
-            else if (calGetDayWindowFlags((s16)datGetDateIndex()) & 1)
+            else if (calGetDayWindowFlags((s32)(s16)datGetDateIndex()) & 1)
                 sprintf(path, D_006356B0, &D_007636e0, characterId);
             else
                 sprintf(path, D_006356D0, &D_007636e0, characterId);

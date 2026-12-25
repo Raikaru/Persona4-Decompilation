@@ -1,3 +1,6 @@
+#include "scr_param_int_api.h"
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "h_cdvd_readsync_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_ot_append_api.h"
@@ -14,7 +17,6 @@
 #include "datPersona_internal.h"
 
 s32 scrGetMessageManager(void);
-s32 scrGetParamInt(s32 paramIdx);
 void itfMesWindowSetHandle(s32 handle, u32 hiddenMask);
 void func_00440b68();
 extern char D_0063BE20[];
@@ -84,14 +86,14 @@ u8 *frFontBuildTextFull(u32 x, u32 y, u32 duration, u32 style, u32 palette, u32 
 void memcpy(void *value, void *index, u32 count);
 s32 strlen(const void *value);
 void frFontSetGlyphAux(u8 *list, s32 palette);
-void frFontSetGlyphColor(u8 *list, s32 color);
+
 void frFontExSetScale(u8 *font, f32 scale);
 void *fmGslContPoolAlloc(void *pool);
 extern char D_0063BE60[];
 void itfMesWindowSendRecordBound(s32 handle);
 void itfMesWindowSetSelectionText(u8 *window, u8 *record);
 void itfMesWindowBuildRow(u8 *window);
-s32 frFontNodeWidth(u8 *node);
+
 u8 *frFontAppendList(u8 *tail, u8 *list, s32 moveAfter);
 extern char D_0063BE80[];
 extern char D_0063BEA0[];
@@ -114,7 +116,7 @@ void itfMesApplySlotTable();
 void frFontSetListSlot();
 u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 void itfMesWindowDrawCallback(u8 *unusedCommand, s32 listHandle, void *unusedCallback);
-void *PrimAllocQueueNode();
+
 
 u8 *itfMesObjectSetRecord(u8 *window, u8 *record);
 s32 itfMesWindowBindRecord(s32 handle, s32 recordIndex, s32 rowIndex);
@@ -1527,7 +1529,7 @@ u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s3
     );
     if (flags & 1)
         frFontSetGlyphAux(result, (u32)effect & 0xFF);
-    frFontSetGlyphColor(result, color);
+    frFontSetGlyphColor((s32)(result), color);
     frFontExSetScale(result, scale);
     return result;
 }
@@ -1588,7 +1590,7 @@ s32 itfMesWindowDrawPair(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 
         if (((FrFontTextRun *)r)->previous == 0) {
             r2 = itfMesWindowBuildEntry(x, 25.0f + y, scale, color, slotIndex, effect, flags, secondHandle, secondRecordIndex);
         } else {
-            r2 = itfMesWindowBuildEntry(x + (f32)frFontNodeWidth(r), 25.0f + y, scale, color, slotIndex, effect, flags, secondHandle, secondRecordIndex);
+            r2 = itfMesWindowBuildEntry(x + (f32)frFontNodeWidth((struct FrFontNode *)(r)), 25.0f + y, scale, color, slotIndex, effect, flags, secondHandle, secondRecordIndex);
         }
         r = frFontAppendList(r, r2, 0);
     }

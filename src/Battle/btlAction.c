@@ -1,3 +1,4 @@
+#include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "datCalc_internal.h"
@@ -6,7 +7,6 @@
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
 
-extern void btlUnitGetAnchorPose(void* unit, void* outPosition, void* outRotation, RwV3d* outTarget);
 extern BtlPacket* btlUnitCreateRotatePacket(void* unit, const RwV3d* rot, u32 flags);
 extern void btlPacketEnqueue(BtlPacket* context, u32 value);
 extern void btlActionSetState(BtlAction* action, u16 state);
@@ -26,7 +26,7 @@ void btlActionStartHomeUpdate(BtlAction* action)
 
     if (btlUnitIsMoving(action->unit) == 0)
     {
-        btlUnitGetAnchorPose(action->unit, NULL, NULL, &rot);
+        btlUnitGetAnchorPose((struct BtlUnit *)(action->unit), NULL, NULL, (struct RwV3d *)(&rot));
 
         packet = btlUnitCreateRotatePacket(action->unit, &rot, 0);
         packet->actionUID = action->uid;

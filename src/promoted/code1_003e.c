@@ -1,3 +1,4 @@
+#include "rw_matrix_multiply_api.h"
 #include "runtime_allocator_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -196,7 +197,7 @@ extern s32 RwEngineSetMatrixTolerances(const MatrixTolerance003e *arg0); /* P4: 
 /* measured: schedule on keeps the returned pointer in retail's jr delay slot. */
 #pragma schedule on
 // FUN_003E05F0
-u8 *RwMatrixMultiply(u8 *arg0, u8 *arg1, u8 *arg2) {
+struct RwMatrixTag *RwMatrixMultiply(struct RwMatrixTag *arg0, const struct RwMatrixTag *arg1, const struct RwMatrixTag *arg2) {
     __asm__ volatile(
         ".set noreorder\n"
         "lqc2 $vf1, 0x0($5)\n"

@@ -1,3 +1,7 @@
+#include "rw_matrix_multiply_api.h"
+#include "model_advance_internal.h"
+#include "model_clump_color_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_filer_request_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_prepare_internal.h"
@@ -177,7 +181,7 @@ extern u8 LAB_00474a90;
 extern u8 LAB_00474a90_abs[];
 
 extern s32 func_00397470(u8* frame);
-extern void RwMatrixMultiply(void* a, void* b, void* c);
+
 
 extern void K_Clump_EnsureMatColorUsrData(u8* material);
 extern void* mdlMatColorScaleCallback(void* atomic, void* context);
@@ -871,7 +875,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
     extern struct RtQuat *func_003dc740(struct RtQuat *, const RwV3d *, f32, s32);
     extern RwV3d * RtQuatTransformVectors(RwV3d *, const RwV3d *, s32, const struct RtQuat *);
     extern void func_003dcc70(struct RtQuat *, struct RtQuat *, struct RtQuatSlerpCache *);
-    extern RwMatrix * RwMatrixMultiply(RwMatrix *, const RwMatrix *, const RwMatrix *);
+
     extern RwMatrix * func_003e0960(RwMatrix *, const RwMatrix *);
     extern RwMatrix * RwMatrixScale(RwMatrix *, const RwV3d *, RwOpCombineType);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
@@ -1033,7 +1037,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
         baseMatrix = *(const RwMatrix *)&((MdlFrame *)frameOrStride)->modelling;
         for (frameOrStride = *(int *)&((MdlFrame *)frameOrStride)->parent; frameOrStride != 0; frameOrStride = *(int *)&((MdlFrame *)frameOrStride)->parent) {
           ancestorMatrix = baseMatrix;
-          RwMatrixMultiply((RwMatrix *)(((f32 *)&baseMatrix)),(const RwMatrix *)(((f32 *)&ancestorMatrix)),(const RwMatrix *)((u8 *)frameOrStride + 0x10));
+          RwMatrixMultiply((struct RwMatrixTag *)((((f32 *)&baseMatrix))), (const struct RwMatrixTag *)((((f32 *)&ancestorMatrix))), (const struct RwMatrixTag *)(((u8 *)frameOrStride + 0x10)));
         }
       }
     }
@@ -1141,7 +1145,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
         }
         scaleMatrix = *(const RwMatrix *)nodeParentMatrix;
         RwMatrixScale((RwMatrix *)(((f32 *)&scaleMatrix)),(const RwV3d *)(&workingVector),(RwOpCombineType)(1));
-        RwMatrixMultiply((RwMatrix *)(&localMatrix.right.x),(const RwMatrix *)(&frameMatrix.right.x),(const RwMatrix *)(((f32 *)&scaleMatrix)));
+        RwMatrixMultiply((struct RwMatrixTag *)((&localMatrix)), (const struct RwMatrixTag *)((&frameMatrix)), (const struct RwMatrixTag *)((((f32 *)&scaleMatrix))));
         position = localMatrix.pos;
         if (parentMatrix == 0) {
           RwMatrixScale((RwMatrix *)(&localMatrix.right.x),(const RwV3d *)(&workingVector),(RwOpCombineType)(1));
@@ -1153,7 +1157,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
           axis[1] = 0;
           axis[2] = 0x3f800000;
           RwMatrixRotate((struct RwMatrixTag*)rotationMatrix, (const RwV3d*)&axis[0], -90.0f, rwCOMBINEPOSTCONCAT);
-          RwMatrixMultiply((RwMatrix *)(((u8 *)&axisMatrix)),(const RwMatrix *)(rotationMatrix),(const RwMatrix *)(((f32 *)&baseMatrix)));
+          RwMatrixMultiply((struct RwMatrixTag *)((((u8 *)&axisMatrix))), (const struct RwMatrixTag *)((rotationMatrix)), (const struct RwMatrixTag *)((((f32 *)&baseMatrix))));
           controllerFlags = *controller;
           if ((controllerFlags & 0x100) == 0) {
             if ((controllerFlags & 0x60) != 0) {
@@ -1221,7 +1225,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
                  }
                  RwMatrixRotate((struct RwMatrixTag*)rotationMatrix, (const RwV3d*)((u8 *)&axisMatrix), yaw + baseYaw, rwCOMBINEPOSTCONCAT);
                }
-              RwMatrixMultiply((RwMatrix *)(outputMatrix),(const RwMatrix *)(((u8 *)&axisMatrix)),(const RwMatrix *)(rotationMatrix));
+              RwMatrixMultiply((struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((((u8 *)&axisMatrix))), (const struct RwMatrixTag *)((rotationMatrix)));
               RtQuatConvertFromMatrix((struct RtQuat *)(&rotation.value[0]),(const RwMatrix *)(outputMatrix));
             } else {
               if ((controllerFlags & 0x80) != 0) {
@@ -1236,7 +1240,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
                 axis[2] = 0;
                 func_003e4320((RwV3d *)(&axis[0]),(const RwV3d *)(&axis[0]),(const RwMatrix *)(((f32 *)&baseMatrix)));
                 RwMatrixRotate((struct RwMatrixTag*)rotationMatrix, (const RwV3d*)&axis[0], ((MdlLookState *)controller)->target.y, rwCOMBINEPOSTCONCAT);
-                RwMatrixMultiply((RwMatrix *)(outputMatrix),(const RwMatrix *)(((u8 *)&axisMatrix)),(const RwMatrix *)(rotationMatrix));
+                RwMatrixMultiply((struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((((u8 *)&axisMatrix))), (const struct RwMatrixTag *)((rotationMatrix)));
                 RtQuatConvertFromMatrix((struct RtQuat *)(&rotation.value[0]),(const RwMatrix *)(outputMatrix));
               } else {
                 RtQuatConvertFromMatrix((struct RtQuat *)(&rotation.value[0]),(const RwMatrix *)(&localMatrix.right.x));
@@ -1516,7 +1520,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
             }
             RwMatrixScale((RwMatrix *)(&localMatrix.right.x),(const RwV3d *)(&workingVector),(RwOpCombineType)(1));
             localMatrix.pos = position;
-            RwMatrixMultiply((RwMatrix *)(outputMatrix),(const RwMatrix *)(&localMatrix.right.x),(const RwMatrix *)(parentMatrix));
+            RwMatrixMultiply((struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((&localMatrix)), (const struct RwMatrixTag *)((parentMatrix)));
           }
           if (((*(int *)&((RpHAnimNodeInfo *)nodeInfoAddress)->pFrame != 0) &&
               (nodeFrame = *(int *)&((MdlFrame *)*(int *)&((RpHAnimNodeInfo *)nodeInfoAddress)->pFrame)->parent, nodeFrame != 0)) &&
@@ -1525,13 +1529,13 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
           }
         }
         else {
-          RwMatrixMultiply((RwMatrix *)(outputMatrix),(const RwMatrix *)(&frameMatrix.right.x),(const RwMatrix *)(nodeParentMatrix));
+          RwMatrixMultiply((struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((&frameMatrix)), (const struct RwMatrixTag *)((nodeParentMatrix)));
         }
       }
         break;
       default:
       {
-        RwMatrixMultiply((RwMatrix *)(outputMatrix),(const RwMatrix *)(&frameMatrix.right.x),(const RwMatrix *)(nodeParentMatrix));
+        RwMatrixMultiply((struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((&frameMatrix)), (const struct RwMatrixTag *)((nodeParentMatrix)));
       }
         break;
       }
@@ -1545,7 +1549,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
         }
         if (mdlAnimationFlag(&animated) != 0) {
           if ((hierarchyFlags & 0x4000) != 0) {
-            RwMatrixMultiply((RwMatrix *)(nodeFrame + 0x50),(const RwMatrix *)(outputMatrix),(const RwMatrix *)(((f32 *)&baseMatrix)));
+            RwMatrixMultiply((struct RwMatrixTag *)((nodeFrame + 0x50)), (const struct RwMatrixTag *)((outputMatrix)), (const struct RwMatrixTag *)((((f32 *)&baseMatrix))));
           } else {
             *(RwMatrix *)&((MdlFrame *)(u8 *)(u32)(nodeFrame))->localToWorld.right.x = *(const RwMatrix *)outputMatrix;
           }
@@ -3279,7 +3283,7 @@ int mdlComputeAttachMatrix(void* destination, void* tableData, u32 attachmentId,
         return 0;
     }
 
-    RwMatrixMultiply(destination, entry, func_003e9700(clump));
+    RwMatrixMultiply((struct RwMatrixTag *)(destination), (const struct RwMatrixTag *)(entry), (const struct RwMatrixTag *)(func_003e9700(clump)));
     return 1;
 }
 
@@ -3686,8 +3690,8 @@ void mdlUpdateDrawState(MdlDrawState* owner)
 
     {
     void* frame = *(void* *)&((RwObject *)(u8*)owner->clump)->parent;
-    RwMatrixMultiply(&matrix0, &owner->identityMatrix, owner);
-    RwMatrixMultiply(&matrix1, &matrix0, &identity);
+    RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&owner->identityMatrix), (const struct RwMatrixTag *)(owner));
+    RwMatrixMultiply((struct RwMatrixTag *)(&matrix1), (const struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&identity));
     func_003e9cb0(frame, &matrix1, 0);
     }
     if ((owner->flags140 & 0x4000) != 0) {
@@ -3794,8 +3798,8 @@ void mdlUpdateDrawState(MdlDrawState* owner)
                 u8* source = attached.model->clump;
                 u8* material = *(u8* *)&((RwObject *)source)->parent;
                 u32 needsReset;
-                RwMatrixMultiply(&matrix0, &attached.model->identityMatrix, attached.model);
-                RwMatrixMultiply(&matrix1, &matrix0, &identity);
+                RwMatrixMultiply((struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&attached.model->identityMatrix), (const struct RwMatrixTag *)(attached.model));
+                RwMatrixMultiply((struct RwMatrixTag *)(&matrix1), (const struct RwMatrixTag *)(&matrix0), (const struct RwMatrixTag *)(&identity));
                 func_003e9cb0(material, &matrix1, 0);
                 needsReset = 0;
                 hasItem = 0;
@@ -4883,7 +4887,7 @@ void mdlUpdateModelMatrix(Model* model)
     void* frame;
 
     frame = *(void* *)&((RwObject *)(u8*)model->clump)->parent;
-    RwMatrixMultiply(&matrix, &model->identityMat, (void*)model);
+    RwMatrixMultiply((struct RwMatrixTag *)(&matrix), (const struct RwMatrixTag *)(&model->identityMat), (const struct RwMatrixTag *)((void*)model));
     func_003e9cb0(frame, &matrix, 0);
     mdlSetAttachedModelMatrices(model, &matrix);
 }
@@ -4927,7 +4931,7 @@ void mdlAdvanceModel(u8* model, s32 tick)
 
     if ((((Model *)model)->flags & 0x1000) != 0) {
         frame = *(void* *)&((RwObject *)(u8*)((Model*)model)->clump)->parent;
-        RwMatrixMultiply(&matrix, &((Model*)model)->identityMat, model);
+        RwMatrixMultiply((struct RwMatrixTag *)(&matrix), (const struct RwMatrixTag *)(&((Model*)model)->identityMat), (const struct RwMatrixTag *)(model));
         func_003e9cb0(frame, &matrix, 0);
         mdlSetAttachedModelMatrices((Model*)model, &matrix);
         previousLayer = 0;
@@ -5134,7 +5138,6 @@ void mdlResetDrawState(void* drawObject, void* modelData)
  * forwarder mdlEffectListSetColor takes the colour by pointer. Queue commands use the shared
  * OtPrimitiveNode layout from sdk_ot_node.h. */
 
-extern u8* PrimAllocQueueNode(void);
 
 extern void mdlAdvanceModel(u8*, s32);
 extern void mdlApplySkyDrawState(u8*, u8*);
@@ -5845,7 +5848,7 @@ found:
         if (temp == 0) {
             result = 0;
         } else {
-            RwMatrixMultiply(dst, &entry->matrix, func_003e9700(temp));
+            RwMatrixMultiply((struct RwMatrixTag *)(dst), (const struct RwMatrixTag *)(&entry->matrix), (const struct RwMatrixTag *)(func_003e9700(temp)));
             result = 1;
         }
     }

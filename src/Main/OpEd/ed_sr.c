@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -40,7 +41,7 @@ extern void brpParamSetCurrent(u8 *work);
 extern void edScrollWorkInit(u8 *work);
 
 /* Window / effect / scripting helpers. */
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern s32 fadeStatus(void);
 extern s32 fadeState(void);

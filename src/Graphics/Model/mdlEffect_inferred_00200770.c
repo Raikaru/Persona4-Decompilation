@@ -1,3 +1,5 @@
+#include "model_advance_internal.h"
+#include "btl_unit_anchor_pose_internal.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"
 #include "mdl_draw_submit_api.h"
@@ -93,7 +95,6 @@ extern void btlPanelDrawPersonaLevel(u8 *work, s32 slot, f32 x, f32 y,
 extern void btlCameraSetState(s32 state, BtlAction *action, u32 clearUnitFlags);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 *btlActionFindByUnit(s32 unit);
-extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
 extern u8 *iGpffffb3ac;
 
 extern s32 D_00881444_abs[];
@@ -134,7 +135,6 @@ void btlUiUpdateModelCurve(u8 *command)
 
     extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 
-    extern void mdlAdvanceModelFromFlags(void *model);
 
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern void btlMainCurveReset(u16 *curve, f32 *pose);
@@ -174,7 +174,7 @@ void btlUiUpdateModelCurve(u8 *command)
             frame.scaleOrPosition.z = ((MdlEffectCommand *)command)->position[2];
             mdlTranslateMatrix((RwMatrix *)*(u8 **)modelReference, (const RwV3d *)&frame.scaleOrPosition, 2);
             mdlSetLayerWeight(*(u8 **)modelReference, 0, ((MdlEffectModelCurve *)parameters)->layerWeight);
-            mdlAdvanceModelFromFlags(*(u8 **)modelReference);
+            mdlAdvanceModelFromFlags((u8 *)*(u8 **)modelReference);
             mdlCopyIndexedMatrix(*(u8 **)modelReference, ((MdlEffectModelReference *)modelReference)->matrixIndex, frame.firstMatrix);
             mdlCopyIndexedMatrix(*(u8 **)modelReference, reference->matrixIndex + 1, frame.secondMatrix + 0x10);
             frame.anchorPosition = *(Vec3 *)frame.secondMatrix;
@@ -263,7 +263,7 @@ void btlUiRefreshUnitPositions(u8 *command)
         while (unit != NULL) {
             datUnit = (s32)((BtlUnit *)unit)->datUnit;
             if ((datUnit != 0) && (datCalcIsDead((struct DatUnit *)(datUnit), 0) == 0)) {
-                btlUnitGetAnchorPose(unit, position, rotation, NULL);
+                btlUnitGetAnchorPose((struct BtlUnit *)(unit), (struct RwV3d *)(position), (struct RtQuat *)(rotation), NULL);
                 btlUnitSetPos((struct BtlUnit *)(unit), (const struct RwV3d *)(position));
                 btlUnitSetRot((struct BtlUnit *)(unit), (const struct RtQuat *)(rotation));
                 btlUnitUpdateStatusMotion(unit, 0);

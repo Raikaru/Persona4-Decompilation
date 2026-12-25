@@ -1,3 +1,5 @@
+#include "sdk_sprite_request_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -21,6 +23,7 @@
 #include "fcl_draw_task.h"
 /* Original translation unit y_fclShopDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_shop_object_api.h"
 #include "g_data_internal.h"
 #include "fcl_item_gate_internal.h"
 #include "fr_font_internal.h"
@@ -142,7 +145,7 @@ void datClampUnitHpSp(s32);
 s32 fclShopItemPanelUpdate(u8 *task);
 void memcpy(void *, s32, s32);
 s32 fclSpriteUpdateTweens(void *);
-void *PrimAllocQueueNode(void);
+
 
 /* measured: the second parameter is u8 so retail loads the byte argument after the constant, in
  * slot order. */
@@ -201,7 +204,6 @@ s32 datItemCount(s16 itemId);
 u16 datItemValue(s16);
 void fclMesWindowDraw(s32, s32, s32, s32, s32, s32, f32, f32, f32);
 void fclDrawEquipHelpSprite(s32, Vec2f, f32, s32, u8, s32, u8 *);
-void fclObjSetAnchorAlphaFull(void *, s32, f32);
 void fclShopDrawItemText(void *, s8, Vec2f, void *);
 void fclShopSlideIndicator(void *, s8);
 void fclShopDrawSwingCursor(void *);
@@ -213,7 +215,6 @@ s16 yListStepIndex(s16, s16, s16, s16, s16);
 void yListAdvanceCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 void yListRetreatCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 void fclObjStartColor(void *, FclDrawColor, FclDrawColor, s32, s32, s32);
-void fclObjSetHoldTimer(void *, f32, s16);
 void fclDrawResourceSprite(s32, Vec2f, f32, s32, u8, s32, u8 *);
 u32 fclGetMoney(void);
 u32 datItemPrice(s16);
@@ -259,7 +260,6 @@ s32 fclShopStateUpdate(u8 *task)
     typedef struct { s32 itemId; s32 unk04; } ShopArgPair;
     extern void fclShopDrawItemRows(void *, s8, f32, f32);
     extern void fclShopDrawScrollThumb(void *);
-    extern s8 fclObjHasStatusFlags(void *);
     extern s32 sdkSndStartStream(s16, s16, s16, s16);
     extern u8 D_0063FAA0[];
     extern u8 D_0063FAD0[];
@@ -278,7 +278,7 @@ s32 fclShopStateUpdate(u8 *task)
     extern u8 D_0063FAF0[];
     extern u8 D_0063FB10[];
     extern void fclDrawMoneyDisplay(void);
-    extern s32 sdkSpriteRequestLoad(void *);
+
     extern void func_00440b68(const void *, const void *, s32);
 
     extern void datSetFlag(s32, s32);
@@ -574,7 +574,7 @@ s32 fclShopStateUpdate(u8 *task)
     state = ((FclShopWork *)work)->state;
     switch (state) {
     case 0x9:
-        (((FclShopWork *)work)->spriteResource.signedWord) = sdkSpriteRequestLoad(&D_0063FAA0);
+        (((FclShopWork *)work)->spriteResource.signedWord) = (s32)sdkSpriteRequestLoad((const char *)(&D_0063FAA0));
         func_00440b68(iGpffffa878, D_0063FAC0, 0x147);
         (((FclShopWork *)work)->loadedFile) = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_0063FAD0), 0);
         ((FclShopWork *)work)->state = 0xA;
@@ -997,7 +997,7 @@ s32 fclShopStateUpdate(u8 *task)
                 fclObjChangeFlagBit((((FclShopWork *)work)->panels[index24].pointer), 3, 0);
             }
         }
-        if ((((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x5].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x6].pointer)))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x55].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x56].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x57].pointer), 1))) == 0) && (((s8) (fclObjHasStatusFlags((void *) (((FclShopWork *)work)->panels[0x91].word)))) == 0)) {
+        if ((((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x5].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x6].pointer)))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x55].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x56].pointer), 1))) == 0) && (((s8) (fclObjTestFlagBit((((FclShopWork *)work)->panels[0x57].pointer), 1))) == 0) && (((s8) (fclObjHasStatusFlags((u8 *) (((FclShopWork *)work)->panels[0x91].word)))) == 0)) {
             fclObjStartTween((shopWork->panels[0x5].pointer), (((FclObject *)fclObjectGetWork((shopWork->panels[0x5].pointer)))->tweenValue), 0.0f, 0, 7, 6);
             pos = fclObjectGetWork((shopWork->panels[0x5].pointer));
             fclObjStartPosition((shopWork->panels[0x5].pointer), ((FclObject *)pos)->anchorPosition, fclMakeVec2(-400.0f, 450.0f), 0, 7, 6);
@@ -1051,7 +1051,7 @@ s32 fclShopStateUpdate(u8 *task)
         }
         break;
     case 0x14:
-        if (((s8) (fclObjHasStatusFlags((void *) (((FclShopWork *)work)->panels[0xA7].word)))) == 0) {
+        if (((s8) (fclObjHasStatusFlags((u8 *) (((FclShopWork *)work)->panels[0xA7].word)))) == 0) {
             fclObjStartPosition((void *) (shopWork->panels[0xA7].word), fclMakeVec2((((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA7].word)))->anchorPosition.x), (((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA7].word)))->anchorPosition.y) - 4.0f), fclMakeVec2((((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA7].word)))->anchorPosition.x), (((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA7].word)))->anchorPosition.y)), 1, 4, 0);
             fclObjStartPosition((void *) (((FclShopWork *)work)->panels[0xA8].word), fclMakeVec2((((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA8].word)))->anchorPosition.x), (((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA8].word)))->anchorPosition.y) - 4.0f), fclMakeVec2((((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA8].word)))->anchorPosition.x), (((FclObject *)fclObjectGetWork((void *) (shopWork->panels[0xA8].word)))->anchorPosition.y)), 1, 4, 0);
             ((FclShopWork *)work)->state = 0x15;
@@ -1068,7 +1068,7 @@ s32 fclShopStateUpdate(u8 *task)
             if (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x6].pointer)))) != 0) {
                 step = 1;
             }
-            if (((s8) (fclObjHasStatusFlags((void *) (((FclShopWork *)work)->panels[0x91].word)))) != 0) {
+            if (((s8) (fclObjHasStatusFlags((u8 *) (((FclShopWork *)work)->panels[0x91].word)))) != 0) {
                 step = 1;
             }
             if (((FclShopWork *)work)->state == 0x14) {
@@ -2356,7 +2356,7 @@ block_368:
         }
         break;
     case 0x37:
-        if ((((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x5].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x6].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((void *) (((FclShopWork *)work)->panels[0x91].word)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x0].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x1].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x2].pointer)))) == 0)) {
+        if ((((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x5].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x6].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((u8 *) (((FclShopWork *)work)->panels[0x91].word)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x0].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x1].pointer)))) == 0) && (((s8) (fclObjHasStatusFlags((((FclShopWork *)work)->panels[0x2].pointer)))) == 0)) {
             return -1;
         }
         break;
@@ -3222,7 +3222,6 @@ void fclShopDrawSellList(void *task, s8 inputMode) {
     extern f32 fGpffff8520;
     extern f32 fGpffff8524;
     extern f32 fGpffff8528;
-    s8 fclObjHasStatusFlags(u8 *);
     s8 yListKindFor(void *);
     void yListRetreatCursorScrollDefaultIndex(s32, s32, s32, s64, s32, s16 *, s16 *);
     s8 fclShopUpdateTabs(void *, s8);
@@ -3834,7 +3833,6 @@ void fclShopDrawSellList(void *task, s8 inputMode) {
 // FUN_002D1590
 s32 fclShopListInputStep(void *task)
 {
-    extern s8 fclObjHasStatusFlags(void *);
     extern f32 fGpffff8530;
     extern f32 D_0063F620[];
     extern f32 D_0063F628[];

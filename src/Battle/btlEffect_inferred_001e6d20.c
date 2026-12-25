@@ -1,3 +1,4 @@
+#include "scr_ai_state_api.h"
 #include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"
@@ -37,7 +38,6 @@ extern s32 scrGetParamIntS32(s32 index);
 
 extern s32 datCalcGetHp();
 
-extern u8 *scrGetAiState();
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;

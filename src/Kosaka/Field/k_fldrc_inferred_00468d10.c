@@ -1,3 +1,5 @@
+#include "h_fade_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
@@ -88,8 +90,7 @@ struct Data_00712508 {
 };
 
 extern struct Data_00712508 D_00712508[] __attribute__((aligned(8)));
-extern u8 *PrimAllocQueueNode(void);
-/* Movie metadata rows have a 0x28-byte stride; dimensions configure CRI and UV bounds. */
+
 typedef struct MovieDefinition {
     s16 rasterKind;
     u8 pad02[2];
@@ -353,7 +354,6 @@ void movieNativeTaskUpdate(void *context, MovieNativeWork *work) {
     extern void mwPlyRelCurFrm(s32 mwply);
     extern s32 func_0050d4d0(s32 context);
     extern void mwPlyReleaseLp(s32 mwply);
-    extern void H_Fade_SetCustomColor(s32 r, s32 g, s32 b);
     extern void gsUploadRasterTiles(RwRaster *source, u32 owner, s32 tileIndex, s32 tileCount);
     extern s32 iGpffffbaf0;
     extern s32 iGpffffbaf4;

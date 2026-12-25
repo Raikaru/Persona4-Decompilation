@@ -1,3 +1,5 @@
+#include "g_data_internal.h"
+#include "fr_font_node_measure_api.h"
 #include "dat_calc_threshold_trigger_internal.h"
 #include "dat_calc_skill_cost_internal.h"
 #include "dat_calc_default_skill_internal.h"
@@ -44,7 +46,6 @@ extern void btlSelectionDrawSubList(void);
 extern void btlSelectionEndSubList(void);
 extern void btlSelectionUpdateWindow();
 
-extern u32 datGetFlag(s32 bit);
 
 extern void memset(void *destination, s32 value, u32 size);
 extern void btlSelectionSetRepeat(u8 *selection, s16 *repeatMasks);
@@ -3301,7 +3302,7 @@ void btlSelectionDrawCurrentLabel(u8 *selection, s32 workAddress, u8 *drawState)
     extern u32 kwlnTaskGetWork(void *task);
     extern s16 datGetUnitAiTactic(s16 unitId);
     extern u32 datPersonaNamePart1(s16 unitId);
-    extern s32 frFontNodeWidth(struct FrFontNode *node);
+
     extern void frFontMoveListTo(s32 list, s32 x, s32 y);
     extern s32 frFontListKeepOrRelease(s32 list);
     BtlPanelRenderDispatch *renderer;

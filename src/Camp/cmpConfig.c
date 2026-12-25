@@ -1,3 +1,5 @@
+#include "nline_draw_set_api.h"
+#include "sdk_sprite_lookup_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
@@ -5,12 +7,14 @@
 #include "sdktask.h"
 /* Original translation unit cmpConfig.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "camp_community_step_internal.h"
+#include "sdk_sprite_node_internal.h"
 #include "radar_animation_internal.h"
 #include "g_data_internal.h"
 #include "member_access.h"
 #include "sdk_snd_internal.h"
 
-typedef struct { f32 x, y; } Vec2f;
+typedef FclVec2 Vec2f;
 
 
 void sdkSpriteFreeNode(void *node);
@@ -22,12 +26,9 @@ s32 nLineIsIdle(void);
 void memset(void* dest, s32 value, s32 size);
 
 void nLineSetActive(s32);
-void* resourceFindByName(char*);
-s32 sdkSpriteNewNode();
 void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
-void datSmoothTargetStep(void*);
 void sdkRenderStateSetDefault(void);
-void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset);
+
 void sdkSpriteDrawAt(void *, f32, f32, u8, u8, u8, u8);
 void sdkSpriteDrawSized(u8 *, f32, f32, f32,
                    u8, u8, u8, u8,
@@ -235,7 +236,7 @@ void cmpConfigInitState(u8* work) {
     for (k = 0; k < 11; k++) {
         dst = work + k * 4 + 0x448;
         code = D_0064D3B8[k];
-        *(s32 *)dst = sdkSpriteNewNode(resource, code);
+        *(s32 *)dst = (s32)sdkSpriteNewNode((u32)resource, (u32)code);
         if (*(s32 *)dst == 0) {
             kAssertFail(D_0064D3C8, 0x136);
         }

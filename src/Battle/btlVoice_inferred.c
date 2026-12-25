@@ -1,3 +1,4 @@
+#include "btl_formation_release_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "dat_calc_status_internal.h"
@@ -147,7 +148,6 @@ extern u8 *btlUnitCreateAnimPacket(u8 *unit, s32 id, s32 blendFrameCount, f32 mo
 extern BtlPacket *btlUnitCreateMotionSettlePacket(BtlUnit *unit);
 extern BtlPacket *btlSoundCreateStreamPacket(u16 channel, const char *streamName);
 extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
-extern void btlFormationSetPlacement(u32 formation);
 extern u8 D_006354B0[];
 extern u8 *iGpffffb444;
 extern u8 *iGpffffb3ac; /* active battle context */
@@ -1857,7 +1857,7 @@ void btlEncounterStartSequence(u8 *action)
         *(s64 *)&((BtlPacket *)entry)->actionUID = *(s64 *)&((BtlAction *)sequenceAction)->uid;
         btlPacketEnqueue(entry, 2);
     }
-    btlFormationSetPlacement(formation);
+    btlFormationSetPlacement((struct BtlFormationState *)(formation));
 }
 
 /* measured: btlActionRunPresentation only matches retail with propagation turned back on here. */
@@ -2168,7 +2168,7 @@ void btlActionRunPresentation(u8 *action)
         ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
         btlPacketEnqueue(packet, 1);
     }
-    btlFormationSetPlacement((u32)formation);
+    btlFormationSetPlacement((struct BtlFormationState *)((u32)formation));
 }
 
 // Wait until the target presentation finishes, then clear its flag.
@@ -2458,6 +2458,5 @@ void btlEncounterResetSlots(u8 *action)
         *(s64 *)&((BtlPacket *)formationPacket)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
         btlPacketEnqueue(formationPacket, 2);
     }
-    btlFormationSetPlacement(formation);
+    btlFormationSetPlacement((struct BtlFormationState *)(formation));
 }
-

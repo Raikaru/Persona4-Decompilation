@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
@@ -70,7 +71,6 @@ extern s32 D_0076438C; /* fixed-record count */
 extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern void calSplitDayOfYear(s16 dateIndex, s32 *monthOut, s32 *dayOut);
-extern s32 datGetFlag(s32 bit);
 extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 
 /* Request the scene NPC table unless resources are already supplied by the field loader. */

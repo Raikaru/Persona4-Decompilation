@@ -1,3 +1,4 @@
+#include "nline_draw_set_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "rw_game_device_internal.h"
 
@@ -82,7 +83,7 @@ s32 datCommunityMenuUpdate(u8 *work)
 void datCommunityMenuDraw(u8 *work)
 {
     extern void sdkRenderStateSetDefault(void);
-    extern void nLineDrawSet(Vec2f position, s32 alpha, s32 setIndex, f32 depthOffset);
+
     extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
     extern void sdkSpriteDrawFooter(Vec2f unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr, s32 id,

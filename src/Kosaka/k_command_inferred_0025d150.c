@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "prim_radial_api.h"
 #include "prim_points_api.h"
 #include "operand_order_internal.h"
 #include "btl_action_internal.h"
@@ -30,7 +32,6 @@ s16 datGetPartyId(s32 idx);
 void datSetPartyId(s32 idx, s32 pcId);
 s16 datGetEquippedItemByUnit(s16 unitId, s16 slotIndex);
 void datAssignEquippedItem(s16 unitId, s16 slotIndex, s16 itemId);
-s32 kwlnTaskIsLinked(s32 target);
 void taskRecordRequestPrimary(s32 task);
 s32 mcIconTaskCreate(u8 *parent, s32 mode);
 s32 mcIconTaskPoll(void);
@@ -43,8 +44,6 @@ extern f32 sinf(f32);
 extern void shdEnableBlendFlag(void);
 extern void shdDisableBlendFlag(void);
 
-extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 radius,
-                           f32 angle, f32 depth, s32 preserveState);
 
 
 /* Each copied persona-template entry contains two halfwords; the second is
@@ -275,7 +274,7 @@ s32 K_Cmd_TASK_DESTROY(void) {
 
     task = scrGetParamInt(0);
     if (scrGetCmdTimer() == 0) {
-        if (kwlnTaskIsLinked(task) != 0) {
+        if (kwlnTaskIsLinked((void *)task) != 0) {
             taskRecordRequestPrimary(task);
         }
     } else {

@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
@@ -43,7 +44,6 @@ extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32 day);
 void func_00440b68(void *msg, const void *file, s32 line);
 void kAssertFail(const void *file, s32 line);
-s32 resourceFindByName(u32 name);
 u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 void btlResultSimpleDraw(u8 *unusedTask, u8 *work);
 void btlResultSimpleTaskDestroy(u8 *unusedTask);
@@ -1197,7 +1197,7 @@ void btlResultSimpleSetupEntries(u8 *object) {
         dst = (s32 *)((u8 *)work + i * 4 + MEMBER_OFFSET(BtlResultSimpleWork, adoptedBanks));
         /* measured: the alias base is relative to slot three because plain array indexing changes
          * the address form. */
-        *dst = resourceFindByName(((BtlResultResourceName *)((u8 *)iGpffffa5a8 + i * 4 - 12))->name);
+        *dst = (s32)resourceFindByName((char *)((BtlResultResourceName *)((u8 *)iGpffffa5a8 + i * 4 - 12))->name);
         if (*dst == 0) {
             kAssertFail(&D_00629610, 1419);
         }

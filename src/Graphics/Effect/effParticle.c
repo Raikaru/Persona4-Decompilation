@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_destroy_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit effParticle.c (from __FILE__ assert strings). */
@@ -45,7 +46,7 @@ extern void (*jtbl_008873EC[])(void *);
 extern u8 *mdlEffectCreatePrimitiveRecord(u8 *source);
 extern void mdlEffectDestroyPrimitiveRecord(u8 *recordData);
 extern u8 *mdlEffectCreateChildRecord(u8 *record);
-extern void mdlEffectDestroyWithNodes(void *effect);
+
 extern u8 *GeometryCloneBlock(void *source);
 void ParticleAllocRecords(u8 *particle, s32 source, void *options);
 void ParticleCopyModeFromSource(u8 *particle, u8 *source);
@@ -203,7 +204,7 @@ void ParticleFree(u8 *particle)
             count = instance->recordCount.signedValue;
         }
         for (i = 0; i < count; i++) {
-            mdlEffectDestroyWithNodes(((u8 **)instance->models.bytes)[i]);
+            mdlEffectDestroyWithNodes((u8 *)(((u8 **)instance->models.bytes)[i]));
         }
         jtbl_008873EC[0](instance->modelAllocation.pointer);
     }
@@ -352,7 +353,7 @@ void ParticleCopyModeFromSource(u8 *particle, u8 *source)
         }
         if (instance->modelAllocation.handle != 0) {
             for (i6 = 0; i6 < count6; i6++) {
-                mdlEffectDestroyWithNodes(((u8 **)instance->models.bytes)[i6]);
+                mdlEffectDestroyWithNodes((u8 *)(((u8 **)instance->models.bytes)[i6]));
             }
             jtbl_008873EC[0](instance->modelAllocation.pointer);
             instance->models.bytes = NULL;
@@ -530,7 +531,7 @@ void ParticleRebuildSubtypeChainAlt(u8 *particle, void *source)
     }
     if (instance->modelAllocation.handle != 0) {
         for (i = 0; i < count; i++) {
-            mdlEffectDestroyWithNodes(((u8 **)instance->models.bytes)[i]);
+            mdlEffectDestroyWithNodes((u8 *)(((u8 **)instance->models.bytes)[i]));
         }
         jtbl_008873EC[0](instance->modelAllocation.pointer);
         instance->models.bytes = NULL;

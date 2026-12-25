@@ -84,7 +84,7 @@ extern void sequenceCreate(void);
 
 extern void datKernelInitNoop(void);
 extern void tickerStartTask(void);
-extern void fadeCreateController(s32 parentTask);
+extern s32 fadeCreateController(s32 parentTask);
 extern u8 *resrcMngSpawnRenderTask(u8 *parentTask);
 extern void FldFilterLoadFile(void);
 extern void btlUnitLoadSyncedAssets(void);

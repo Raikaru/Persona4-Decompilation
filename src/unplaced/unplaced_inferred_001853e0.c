@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 
 /* Unit optimizer settings; the noise-update invariant exception remains scoped below. */
@@ -225,7 +226,7 @@ s32 FldNoiseUpdate(u8 *task)
     extern s32 RpSkyGetDisplayBufferRaster(void);
     extern f32 cosf(f32 angle);
     extern f32 sinf(f32 angle);
-    extern u8 *PrimAllocQueueNode(void);
+
 
     extern u8 *PrimQueueDrawPrimitive(void *task, s32, void *, s32);
     extern void FldNoiseRenderStateA(u8 *task, u8 *);

@@ -1,3 +1,4 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -20,7 +21,6 @@ struct BtlPanel
 
 s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 s32 sdkSpriteCreateFromName(u32 name);
-s32 resourceFindByName(u32 name);
 extern u32 kwlnTaskGetWork(void* task);
 extern char iGpffffa578;
 extern s32 iGpffffa570;
@@ -100,7 +100,7 @@ s32 btlPanelIsEnabled(void* panelData)
 check:
     if (done == 0xC) {
         for (index = 0xC; index < 0x10; index++) {
-            ((BtlPanelResources *)(u8 *)resources)->resources[index] = resourceFindByName(D_00626720[index]);
+            ((BtlPanelResources *)(u8 *)resources)->resources[index] = (s32)resourceFindByName((char *)D_00626720[index]);
         }
         resources->flags |= 1;
         return 1;

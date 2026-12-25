@@ -1,3 +1,6 @@
+#include "kwln_task_membership_internal.h"
+#include "g_data_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_release_api.h"
 #include "model_matrix_color_api.h"
 #include "h_maestro_internal.h"
@@ -108,7 +111,7 @@ extern void sprintf(u8 *dst, u8 *src);
 extern void func_003e0f40(u8 *param);
 extern void fieldSceneUnload();
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern u8 *PrimAllocQueueNode();
+
 
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 RwV3dNormalize(f32 *param, f32 *out);
@@ -121,7 +124,6 @@ extern f32 cosf(f32 param);
 extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot();
 extern s64 calGetDayEntryByPhase(s64 day, s32 phase);
-extern s32 datGetFlag(s32 bit);
 extern u8 *func_003e0f80();
 extern void fieldSceneLoad(s32 fieldId, s32 roomId);
 extern void fieldSceneRequestSecondaryRoom(s64 roomId);
@@ -131,7 +133,6 @@ extern f32 MT_Scene_GetCameraFov();
 extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
 extern s32 fadeStatus();
 extern s32 fadeBeginTransition(s32 mode, s32 duration);
-extern s32 kwlnTaskIsLinked(u8 *target);
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
 extern void func_003e9cb0(s32 frame, u8 *transform, s32 combine);
 
@@ -563,7 +564,7 @@ s32 FldLmapUpdate(u8 *task)
         if (hMaestroDecodeIsReady((s16 *)(((FldLmapWork *)work)->sprites[4].value)) == 0) {
             break;
         }
-        if (kwlnTaskIsLinked(((FldLmapWork *)work)->scriptTask.data) == 1) {
+        if (kwlnTaskIsLinked((void *)((FldLmapWork *)work)->scriptTask.data) == 1) {
             break;
         }
         H_Cdvd_Destroy((struct HCdvd *)(mapWork->spriteDirectory));
@@ -605,7 +606,7 @@ s32 FldLmapUpdate(u8 *task)
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
     /* fallthrough */
     case 5:
-        if (kwlnTaskIsLinked(mapWork->scrollTask.data) == 1) {
+        if (kwlnTaskIsLinked((void *)mapWork->scrollTask.data) == 1) {
             break;
         }
         FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, normalPositions[0])), -200.0f, 0.0f, NULL, NULL, 8, 0);
@@ -621,7 +622,7 @@ s32 FldLmapUpdate(u8 *task)
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
     /* fallthrough */
     case 6:
-        if (kwlnTaskIsLinked(((FldLmapWork *)work)->scrollTask.data) == 1) {
+        if (kwlnTaskIsLinked((void *)((FldLmapWork *)work)->scrollTask.data) == 1) {
             break;
         }
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
@@ -724,7 +725,7 @@ s32 FldLmapUpdate(u8 *task)
         }
         break;
     case 8:
-        if (kwlnTaskIsLinked(((FldLmapWork *)work)->scrollTask.data) == 1) {
+        if (kwlnTaskIsLinked((void *)((FldLmapWork *)work)->scrollTask.data) == 1) {
             break;
         }
         FldLmapScrollTaskCreate(parent, (FldLmapPosition *)(work + MEMBER_OFFSET(FldLmapWork, rowPosition)), 0.0f, -230.0f, NULL, NULL, 10, 0);

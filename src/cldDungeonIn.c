@@ -1,3 +1,5 @@
+#include "h_fade_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
@@ -7,16 +9,16 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "nmlist_lifecycle_api.h"
 #include "cld_shape_internal.h"
 #include "btl_effect_internal.h"
 #include "rw/std/stddef.h"
 
 extern u32 kwlnTaskGetWork(void *task);
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void cldDungeonInDrawFrame(void *unused, void *task);
 extern u8 D_007964F0[];
-extern void nmListDestroyManager(void *manager);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -49,7 +51,7 @@ void cldDungeonInTaskDestroy(u8 *task);
 // FUN_00268920
 void cldDungeonInTaskDestroy(u8 *task) {
     DungeonInWork *work = (DungeonInWork *)kwlnTaskGetWork(task);
-    nmListDestroyManager((void *)*work->list);
+    nmListDestroyManager((u8 *)*work->list);
     jtbl_008873EC[0](work);
     sdkSndFadeOutChannel(3, 0);
     datSetFlag(0x1470, 0);
@@ -99,7 +101,6 @@ s32 cldDungeonInStart(s32 parentTask) {
     return task;
 }
 
-extern void H_Fade_SetCustomColor(s32, s32, s32);
 extern void PrimDrawContour(f32, f32, f32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern s32 sdkSpriteDrawNow(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32);
 

@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "mt_scene_internal.h"
 #include "h_cdvd_internal.h"
 #include "include_asm.h"
@@ -63,7 +64,7 @@ void mtMiscBuildSceneNodes(u8 *eventWork)
     extern void evtNpcResourceHook(u8 *resource);
     extern void func_00440b68(char *fmt, ...);
     extern f64 fptodp(f32 eventWork);
-    extern void *mdlGetColor(void *model);
+
     extern char D_0063CAC0[];
     extern char D_0063CAD0[];
     s32 alpha;

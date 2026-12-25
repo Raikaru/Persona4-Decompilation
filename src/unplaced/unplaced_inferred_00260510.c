@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_task_query_internal.h"
@@ -49,10 +51,9 @@ typedef struct { s32 a, b, c, d; } Quad4;
 typedef void (*CalendarGlyphCallback)(f32, f32, f32, s32, u8, s8 *, s32, s32, u8 *);
 
 
-extern s32 kwlnTaskIsLinked();
 extern s32 sdkSpritePackCreate(u8 *);
 extern u8 D_00637420[];
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void sdkSpritePackDestroy(void *);
 extern void (*jtbl_008873EC[])(void *);
@@ -1521,7 +1522,7 @@ void cldDayChangeStopTask(u8 *unusedTask)
     u8 *work;
 
     work = (u8 *)kwlnTaskGetWork((void*)(unusedTask));
-    if (kwlnTaskIsLinked((u8 *)((CalendarDayChange *)work)->childTask) != 0) {
+    if (kwlnTaskIsLinked((void *)(u8 *)((CalendarDayChange *)work)->childTask) != 0) {
         kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(MEMBER(s32, work, CalendarDayChange, childTask)));
     }
     spritePack = ((CalendarDayChange *)work)->spritePack.word;

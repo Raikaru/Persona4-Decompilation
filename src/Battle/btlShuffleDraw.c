@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "k_view_fov_api.h"
@@ -12,6 +13,7 @@
 #include "sdk_sprite_loader.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "btl_shuffle_draw_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_shuffle_state_internal.h"
@@ -127,7 +129,6 @@ extern char D_0064EA20[];
 
 extern f32 btlShuffleCalcWave(f32 frame, f32 startFrame, f32 curve, s32 endFrame);
 extern s64 datGetDateIndex(void);
-extern s32 calGetDayWindowFlags(s16 day);
 extern char iGpffffa9d0;
 extern u8 *iGpffffa9c8[2];
 extern void func_00440b68();
@@ -139,7 +140,6 @@ extern void btlShuffleCalcRotatePointAroundAxis(u8 *center, u8 *axis, u8 *point,
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern f32 btlShuffleCalcNormalizeOffset(u8 *point);
-extern s32 datGetFlag(s32 bit);
 extern void pscResAcquireMiscCardW01(void);
 extern void btlShuffleCardInit(u8 *card, u8 *specification);
 extern void btlShuffleCardAttachSprite(u8 *card, void *position);
@@ -315,7 +315,7 @@ void btlShuffleDrawLoadSprites(u8 *context) {
     s32 directoryIndex;
     s32 archive;
 
-    directoryIndex = !(calGetDayWindowFlags((s16)datGetDateIndex()) & 1);
+    directoryIndex = !(calGetDayWindowFlags((s32)(s16)datGetDateIndex()) & 1);
     func_00440b68(&iGpffffa9d0, D_0064EA20, 0xB5);
     /* The two day-window directory pointers share the original GP-relative table base. */
     archive = (s32)(H_Cdvd_AcquireDirectory(iGpffffa9c8[directoryIndex], 1));

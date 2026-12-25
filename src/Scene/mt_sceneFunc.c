@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
 #include "rw_v3d_length_api.h"
@@ -100,7 +101,7 @@ extern u8 *func_003e4320(void *dst, void *src, void *mat);
 extern s32 mdlIsLayerKeyEmpty(u32 model, u16 layer, s16 animation);
 
 extern void mdlSetLayerTime(u32 model, u16 layer, f32 frameValue);
-extern void *mdlGetColor();
+
 extern void mdlEffectGetPackedColor(void *object, s32 *color);
 
 
@@ -500,7 +501,7 @@ u32 MT_Scene_SetResColorParam(u32 resourceAddress, u8 alpha, u32 duration, u32 e
     switch (((s32)(*(u16 *)resourceAddress & 0xFFC00)) >> 10) {
     case 3:
     {
-        u8 *colorCursor = mdlGetColor(*(u32 *)&((ResrcRecord *)resourceAddress)->modelHandle164);
+        u8 *colorCursor = mdlGetColor((void *)*(u32 *)&((ResrcRecord *)resourceAddress)->modelHandle164);
         u8 b0 = *colorCursor++;
         u8 b1 = *colorCursor++;
         u8 b2 = *colorCursor++;

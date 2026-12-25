@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
@@ -18,8 +19,6 @@ extern char D_00635C60[];
 extern s32 iGpffffb480;
 
 
-extern u8 *PrimAllocQueueNode(void);
-
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 sdkSpritePackCreate(u8 *descriptor);
 extern s32 shdSpriteEnsureLoaded(s32 pack);
@@ -32,11 +31,6 @@ extern u8 D_007963D0[];
 extern u16 D_008C024E[];
 extern f32 fGpffff8200;
 
-extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 radius,
-                           f32 angle, f32 depth, s32 preserveState);
-
-
-/* Load the rank-up card resources, wait for confirmation, then finish after the exit delay. */
 // FUN_002519E0
 s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes) {
     /* CmmRankUpCardTask proves these word slots; typed member access changed MWCC allocation. */

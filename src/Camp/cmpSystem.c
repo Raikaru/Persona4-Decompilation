@@ -1,7 +1,9 @@
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/Camp/cmpSystem.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
+#include "sdk_sprite_node_internal.h"
 #include "radar_menu_internal.h"
 #include "member_access.h"
 #include "nm_message_window_api_internal.h"
@@ -22,8 +24,6 @@ extern char D_0064E270[];
 
 s32 datCommunityDefaultSetting(void);
 void memset(void *, s32, s32);
-void *resourceFindByName(char *);
-s32 sdkSpriteNewNode(void *, u8);
 
 s32 cmpSystemSetMode(u8 *, u32);
 
@@ -88,19 +88,19 @@ void cmpSystemMenuInit(u8 *work)
         ((RadarMenuWork *)p)->slide.startFrame.s = 0;
         ((RadarMenuWork *)p)->slide.endFrame.s = 3;
     }
-    itemResource = resourceFindByName(D_005E5830);
+    itemResource = resourceFindByName((char *)D_005E5830);
     if (itemResource == NULL) {
         kAssertFail(D_0064E270, 0x15B);
     }
-    menuResource = resourceFindByName(D_005E5850);
+    menuResource = resourceFindByName((char *)D_005E5850);
     if (menuResource == NULL) {
         kAssertFail(D_0064E270, 0x15D);
     }
-    ((RadarMenuWork *)work)->footerResource = (s32)(footerResource = resourceFindByName(D_005E57F0));
+    ((RadarMenuWork *)work)->footerResource = (s32)(footerResource = resourceFindByName((char *)D_005E57F0));
     if (footerResource == NULL) {
         kAssertFail(D_0064E270, 0x15F);
     }
-    extraResource = resourceFindByName(D_005E5810);
+    extraResource = resourceFindByName((char *)D_005E5810);
     if (extraResource == NULL) {
         kAssertFail(D_0064E270, 0x161);
     }
@@ -108,19 +108,19 @@ void cmpSystemMenuInit(u8 *work)
         if (spriteIndex < 0x25) {
             slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
-            *slot = sdkSpriteNewNode(menuResource, spriteId);
+            *slot = (s32)sdkSpriteNewNode((u32)menuResource, (u32)spriteId);
         } else if (spriteIndex < 0x28) {
             slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
-            *slot = sdkSpriteNewNode(itemResource, spriteId);
+            *slot = (s32)sdkSpriteNewNode((u32)itemResource, (u32)spriteId);
         } else if (spriteIndex < 0x29) {
             slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
-            *slot = sdkSpriteNewNode(footerResource, spriteId);
+            *slot = (s32)sdkSpriteNewNode((u32)footerResource, (u32)spriteId);
         } else {
             slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
-            *slot = sdkSpriteNewNode(extraResource, spriteId);
+            *slot = (s32)sdkSpriteNewNode((u32)extraResource, (u32)spriteId);
         }
         if (*slot == 0) {
             kAssertFail(D_0064E270, 0x171);

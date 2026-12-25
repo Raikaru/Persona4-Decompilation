@@ -1,3 +1,5 @@
+#include "g_data_internal.h"
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
 #include "field_object_internal.h"
@@ -13,6 +15,7 @@
 #include "model_motion_internal.h"
 /* Original translation unit k_fldUnit.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "datUnit_internal.h"
 #include "h_cdvd_internal.h"
 #include "resrc_manager_internal.h"
@@ -89,7 +92,6 @@ extern u8 *FldUnit_FindNearestUnits(s32 unused, u32 limit, f32 minimumDistance);
 extern u8 *FldEvent_GetGridCellEntry(s32 column, s32 row);
 extern void FldEvent_BeginGridScan(void);
 extern s32 FldEvent_NextGridCell(s32 *columnOut, s32 *rowOut);
-extern s32 datGetFlag(s32 bit);
 extern s32 MT_Scene_CreateModelFldRes(s32 resourceId, s32 model);
 extern u8 *FldSlotFindFree(void);
 extern DatUnitPc *datUnitCreatePc(u16 pcId);
@@ -167,7 +169,7 @@ s32 FldMap_IsCurrentInBandB(void);
 s32 FldUnit_SetupEncounter(u8 *task);
 
 f32 sinf(f32);
-u8 *mdlGetColor(s32 model);
+
 
 void mdlEffectGetPackedColor(u8 *object, u8 *color);
 void mdlEffectSetPackedColor(u8 *object, u8 *packedColor);
@@ -184,7 +186,6 @@ void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId);
 u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex);
 extern s16 datGetDateIndex(void);
 extern s32 datGetScriptValue(s32 index);
-extern s32 calGetDayWindowFlags(s16 day);
 extern s32 D_007E8BF8[];
 void *memset(void *, s32, u32);
 s32 Encount_GetEntryRate(u16 field, u16 room, u16 entryIndex);
@@ -1790,7 +1791,7 @@ loop:
             s32 parity;
             s32 base;
             base = 10;
-            state = calGetDayWindowFlags((s16)(s64)datGetDateIndex());
+            state = calGetDayWindowFlags((s32)(s16)(s64)datGetDateIndex());
             parity = state & 1;
             if (state < 0 && parity != 0) {
                 parity -= 2;
@@ -2434,7 +2435,7 @@ s32 FldUnit_PulseTintStep(u8 *task)
     work = ((KwlnTask *)task)->work;
     tintWork = (FieldUnitTintWork *)work;
     sinf(D_007613EC * (f32)(((FieldUnitTintWork *)work)->frame) / 10.0f);
-    sourceColor = mdlGetColor((u32)(((FieldUnitRecord *)*(u32 *)&((FieldUnitTintWork *)work)->unit)->model));
+    sourceColor = (u8 *)mdlGetColor((void *)((u32)(((FieldUnitRecord *)*(u32 *)&((FieldUnitTintWork *)work)->unit)->model)));
     *(S4 *)modelColor = *(S4 *)sourceColor;
     modelColor[0] = 0x34;
     modelColor[1] = 0x2E;
@@ -2514,7 +2515,7 @@ s32 FldUnit_PulseTintPeriod(u8 *task)
     pulse = sinf(D_007613EC *
                              (f32)(((FieldUnitTintWork *)work)->frame) /
                              (f32)(((FieldUnitTintWork *)work)->period));
-    sourceColor = mdlGetColor((s32)(((FieldUnitRecord *)((FieldUnitTintWork *)work)->unit)->model));
+    sourceColor = (u8 *)mdlGetColor((void *)((s32)(((FieldUnitRecord *)((FieldUnitTintWork *)work)->unit)->model)));
     sourceRed = *sourceColor++;
     sourceGreen = *sourceColor++;
     sourceBlue = *sourceColor++;
@@ -2612,7 +2613,7 @@ s32 FldUnit_PulseTintBlend(u8 *task)
     pulse = sinf(D_007613EC *
                              (f32)(((FieldUnitTintWork *)work)->frame) /
                              (f32)(((FieldUnitTintWork *)work)->period));
-    sourceColor = mdlGetColor((s32)(((FieldUnitRecord *)((FieldUnitTintWork *)work)->unit)->model));
+    sourceColor = (u8 *)mdlGetColor((void *)((s32)(((FieldUnitRecord *)((FieldUnitTintWork *)work)->unit)->model)));
     sourceRed = *sourceColor++;
     sourceGreen = *sourceColor++;
     sourceBlue = *sourceColor++;

@@ -79,8 +79,8 @@ s32 scrGetContext(void)
 
 // Returns the script context's AI state pointer; battle AI commands use it as their action record.
 // FUN_0029D050
-s32 scrGetAiState(void)
+u8 *scrGetAiState(void)
 {
-    return ((ScrContext*)iGpffffb510)->aiState;
+    return (u8 *)((ScrContext*)iGpffffb510)->aiState;
 }
 

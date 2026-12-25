@@ -1,3 +1,4 @@
+#include "fr_font_node_measure_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -1131,7 +1132,7 @@ void frFontSetCharWidth(int list, int spacing)
         kAssertFail(D_0063BAE8, 0x6C3);
     }
     ((FrFontTextRun *)list)->spacing = spacing;
-    ((FrFontTextRun *)list)->width = frFontNodeWidth(list);
+    ((FrFontTextRun *)list)->width = frFontNodeWidth((FrFontNode *)list);
 }
 
 /* Sets the slot byte of every glyph in every node of the list. */

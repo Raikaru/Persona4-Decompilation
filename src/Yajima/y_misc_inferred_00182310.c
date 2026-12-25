@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
 #include "sdk_ot_append_api.h"
 #include "member_access.h"
@@ -785,7 +786,7 @@ s32 FldFogUpdate(u8 *task)
     extern u32 RpRandom(void);
     extern RwTexDictionary *func_003ef6d0(void);
     extern RwTexture *func_003ef650(RwTexDictionary *, const char *);
-    extern u8 *PrimAllocQueueNode(void);
+
 
     extern u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
     extern void FldRainRenderStateReset(u8 *unused, u8 *work);

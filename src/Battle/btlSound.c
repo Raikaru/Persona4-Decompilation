@@ -1,3 +1,4 @@
+#include "mdl_effect_tree_destroy_api.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -391,7 +392,7 @@ extern u8 *iGpffffb3b8;
 extern s32 btlSoundLoadPoll(s32 *progress);
 extern s32 btlSoundStopStep(void);
 extern s32 btlSoundReleaseStep(void);
-extern void mdlEffectDestroyWithNodes(s32 effect);
+
 extern void mdlEffectUpdateChildren(s32 effect);
 extern void taskRecordRequestPrimary(s32 task);
 extern void memcpy(void *input, void *value, u32 option);
@@ -468,7 +469,7 @@ s32 btlSoundLoadPoll(s32 *progress)
     extern void TnSetTableBase(void *table);
     extern void mdlEffectCommitTreeFrame(s32 effect);
     extern void mdlEffectFlushTreeFrame(u8 *effect);
-    extern void mdlEffectDestroyWithNodes(s32 effect);
+
     extern u8 D_005DC8CC[];
     void *savedTable;
     s32 task;
@@ -502,7 +503,7 @@ s32 btlSoundLoadPoll(s32 *progress)
         *progress += 1;
         goto block_12;
     }
-    mdlEffectDestroyWithNodes(((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect);
+    mdlEffectDestroyWithNodes((u8 *)(((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect));
     ((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect = 0;
     return 1;
 block_12:
@@ -537,7 +538,7 @@ s32 btlSoundStopStep(void) {
     } else {
         effect = ((BtlSoundNameState *)(battle + 0xB7C))->effect;
         if (effect != 0) {
-            mdlEffectDestroyWithNodes(effect);
+            mdlEffectDestroyWithNodes((u8 *)(effect));
             ((BtlSoundNameState *)(D_0076449C + 0xB7C))->effect = 0;
         }
     }

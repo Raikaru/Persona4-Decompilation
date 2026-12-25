@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
@@ -22,8 +23,6 @@ typedef union {
 } PairBits;
 typedef struct PersonaWork PersonaWork;
 
-
-extern u8 *PrimAllocQueueNode(void);
 
 extern f32 iGpffff84a4;
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,

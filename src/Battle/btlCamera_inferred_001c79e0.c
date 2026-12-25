@@ -1,3 +1,4 @@
+#include "btl_target_yaw_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "btl_target_quat_internal.h"
 #include "kwln_camera_query_internal.h"
@@ -310,7 +311,6 @@ void btlCameraFrameSideView(u8 *camera, s32 immediate)
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
-    extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
     extern void func_003dcc70(const void *first, const void *second, void *result);
     extern f32 tanf(f32 angle);
     extern f32 fGpffff8118, fGpffff80bc, fGpffff8120, fGpffff8124;
@@ -326,7 +326,7 @@ void btlCameraFrameSideView(u8 *camera, s32 immediate)
     distance = btlUnitGetGroupBounds(2, 0, &center, &top, NULL, 1);
     top *= fGpffff8100;
     center.y = top;
-    btlTargetBlendVectors((u8 *)&heading, (u8 *)&actorPosition, (u8 *)&center);
+    btlTargetBlendVectors((struct RtQuat *)((u8 *)&heading), (const struct RwV3d *)((u8 *)&actorPosition), (const struct RwV3d *)((u8 *)&center));
     RtQuatTransformVectors(&direction, (const RwV3d *)D_0060A0D0, 1, (const RtQuat *)&heading);
     direction.x *= doubledRadius;
     direction.y *= doubledRadius;
@@ -375,7 +375,7 @@ void btlCameraFrameSideView(u8 *camera, s32 immediate)
         target = (u8 *)((BtlAction *)next)->unit;
         btlUnitGetGridSphereCenter((BtlUnit *)(target), (RwV3d *)((f32 *)&center));
         if (!(50.0f <= center.y)) center.y = 50.0f;
-        btlTargetBlendVectors((u8 *)&heading, (u8 *)&actorPosition, (u8 *)&center);
+        btlTargetBlendVectors((struct RtQuat *)((u8 *)&heading), (const struct RwV3d *)((u8 *)&actorPosition), (const struct RwV3d *)((u8 *)&center));
         RtQuatTransformVectors(&direction, (const RwV3d *)D_0060A0D0, 1, (const RtQuat *)&heading);
         direction.x *= doubledRadius;
         direction.y *= doubledRadius;

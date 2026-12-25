@@ -12,7 +12,7 @@ extern char iGpffffa890[8];
 extern int iGpffffa898;
 
 extern s32 vprintf(u8 *, s32 *);
-extern u8 *nmListAppendNode(void *, void *, s32);
+extern u8 *nmListAppendNode(u8 *manager, u8 *owner, s32 payloadSize);
 typedef struct NmlistNode NmlistNode;
 typedef struct NmlistList NmlistList;
 extern NmlistNode *comuDataRemoveAndReleaseNode(NmlistList *, NmlistList *, int *);
@@ -208,7 +208,7 @@ void *fclBankQueueRequest(s32 descriptor, s64 flags)
         slot++;
         i++;
     }
-    node = nmListAppendNode((void *)iGpffffb588, 0, 0x14);
+    node = nmListAppendNode((u8 *)iGpffffb588, 0, 0x14);
     request = ((FclBankRequestNode *)node)->request;
     request->descriptor = descriptor;
     request->flags = (s16)(((s16)flags & 0xFF00) | 3);

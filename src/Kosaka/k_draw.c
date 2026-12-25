@@ -1,3 +1,5 @@
+#include "k_draw_yaw_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
@@ -43,7 +45,6 @@ extern f32 gPI;
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
-extern void *PrimAllocQueueNode(void);
 
 extern void (*jtbl_008873EC[])(void *);
 extern void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState);

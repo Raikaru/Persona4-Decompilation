@@ -3,6 +3,7 @@
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "camp_community_step_internal.h"
 #include "sdk_list_state.h"
 #include "byte_address_internal.h"
 #include "scr_internal.h"

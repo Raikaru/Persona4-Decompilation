@@ -1,3 +1,4 @@
+#include "k_clump_texture_list_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_clump_material_query_internal.h"
@@ -38,7 +39,6 @@ extern void (*jtbl_008873EC[])(void *);
 extern void func_003e2910(void *, void *, s32);
 extern void func_003deff0(void *, s32, s32, s32, s32);
 extern void func_003e2ab0(void *, void *, s32);
-extern void K_Clump_FreeTextureNameList(void *listHead);
 extern void func_003e2e40(void *, s32);
 extern void *K_Clump_RenderAtomicCallBack(void *atomic, void *data);
 extern void K_Clump_ReadChunks(u8 *directory, s32 *outputPath, u8 *workBytes);
@@ -134,7 +134,7 @@ void K_Clump_ReadChunks(u8 *directory, s32 *outputPath, u8 *workBytes)
         }
         if (streamContext[7] != 0)
         {
-            K_Clump_FreeTextureNameList((void *)streamContext[7]);
+            K_Clump_FreeTextureNameList((u32 *)(void *)streamContext[7]);
         }
         func_003e2e40(inputStream, 0);
         func_003e2e40(outputStream, 0);

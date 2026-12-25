@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "include_asm.h"
 #include "byte_address_internal.h"
@@ -702,7 +703,7 @@ s32 FldFrame_RaycastFieldObjects(s32 collisionWorld, f32 *origin, f32 *vector, f
     FldFrameCollisionCollector *distanceRecord;
     FldFrameCollisionCollector *correctionDistanceRecord;
     FldFrameCollisionCollector *correctionRecord;
-    extern void *mdlGetClump(void *model);
+
 
     extern FldFrameObjectTable D_007E8020;
     extern u32 FldFrame_RaycastWorld(void *collisionWorld, const RwV3d *line, RwV3d *hitPointDst);
@@ -1051,7 +1052,7 @@ s32 FldFrame_CollideWorldSphere(void* collisionWorld, const RwV3d* point, f32 ra
     extern s32 kwlnGetCamera(void);
     extern RwMatrix* func_003e9700(RwFrame* frame);
     extern s32* MT_Scene_GetFrameState(void);
-    extern void* mdlGetClump(void* model);
+
     extern f32 RwV3dNormalize(f32* dst, const f32* src);
     extern f32 D_007615DC;
     extern s32 D_005F1650[];

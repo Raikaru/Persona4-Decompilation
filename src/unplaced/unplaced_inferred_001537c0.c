@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 
 /* Unit optimizer setting shared by all scene-resource functions. */
@@ -18,7 +19,7 @@ extern void FldColorCrossfadeStep(void);
 extern u8 *MT_Scene_GetResListHead(s32);
 extern void FldRc_SetClumpVector(s32, s32);
 extern void FldRc_SetObjectVector(s32, s32);
-extern s32 mdlGetClump(s32);
+
 #include "resrc_manager_internal.h"
 /* Scene render resources: an object, a clump count, then the clump handles. */
 typedef struct {
@@ -47,7 +48,7 @@ void MT_Scene_SetResVector(u8 *resource, s32 vector)
         index += 1;
     }
     while (work != NULL) {
-        FldRc_SetClumpVector(mdlGetClump((s32)((ResrcRecord *)work)->slotHandle[1]), vector);
+        FldRc_SetClumpVector((s32)mdlGetClump((void *)((s32)((ResrcRecord *)work)->slotHandle[1])), vector);
         work = (u8 *)((ResrcRecord *)work)->next;
     }
 }

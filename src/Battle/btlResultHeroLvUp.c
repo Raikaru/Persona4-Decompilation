@@ -1,3 +1,5 @@
+#include "sdk_sprite_lookup_internal.h"
+#include "kwln_task_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
@@ -46,9 +48,7 @@ s32 datScreenWipeTaskCreate(u8* parentAddress, s32 textureId);
 void radarDrawEdge(s32 work, s32 value, s32 context, s32 option);
 void datScreenWipeSetColor(s32 task, s32 color);
 s32 btlShuffleOverlayIdle(void);
-extern u8* kwlnTaskGetWork(u32 task);
 
-s32 resourceFindByName(u32 name);
 extern u32 D_00795F20[];
 extern u32 iGpffffa5C0[2];
 
@@ -198,7 +198,7 @@ s32 btlResultHeroLvUpStep(BtlLogoWork* work)
 // FUN_00221F40
 s32 btlResultHeroLvUpRun(u8* task)
 {
-    BtlLogoWork* work = (BtlLogoWork*)kwlnTaskGetWork((u32)task);
+    BtlLogoWork* work = (BtlLogoWork*)kwlnTaskGetWork((void *)(u32)task);
     s32 i;
 
     work->queueNext = 0;
@@ -218,7 +218,7 @@ s32 btlResultHeroLvUpRun(u8* task)
         for (i = 0; i < 2; i++) {
             s32* slot = &work->spriteBanks[i];
 
-            *slot = resourceFindByName(iGpffffa5C0[i]);
+            *slot = (s32)resourceFindByName((char *)iGpffffa5C0[i]);
             if (*slot == 0) {
                 kAssertFail(D_00629660, 0x52);
             }

@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "sdk_ot_append_api.h"
@@ -30,7 +31,7 @@ u16 datCalcMaxHpById(s16);
 u32 datCalcGetSpById(s16);
 u16 datCalcMaxSpById(s16);
 s16 datBuildPartyIdList(s16* ids);
-u8 *sdkSpriteRequestLoad(const char *name);
+
 s32 sprintf(char *dst, const char *format, ...);
 
 extern u8 D_0064E2A0[];

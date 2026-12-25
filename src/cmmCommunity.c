@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -24,8 +25,6 @@ typedef struct CmmGameState {
 } CmmGameState;
 
 extern void *memset(void *dest, s32 value, s32 size);
-extern s32 kwlnTaskGetTaskByName(void *name);
-extern u32 kwlnTaskGetWork(s32 task);
 
 
 extern s64 cmmCommunityArcana(s32 communityId);
@@ -1202,10 +1201,10 @@ void cmmCommunitySetCurrent(s32 communityId)
 // FUN_00108DC0
 s32 cmmCommunityGetCurrentWork(void)
 {
-    s32 ret = kwlnTaskGetTaskByName(D_005E4308);
+    s32 ret = (s32)kwlnTaskGetTaskByName((const char *)D_005E4308);
     if (ret != 0)
     {
-        return (s32)kwlnTaskGetWork(ret);
+        return (s32)kwlnTaskGetWork((void *)ret);
     }
     return 0;
 }
@@ -1214,10 +1213,10 @@ s32 cmmCommunityGetCurrentWork(void)
 // FUN_00108E10
 s32 cmmCommunityGetCurrentId(void)
 {
-    s32 r = kwlnTaskGetTaskByName(D_005E4308);
+    s32 r = (s32)kwlnTaskGetTaskByName((const char *)D_005E4308);
     if (r != 0)
     {
-        r = (s32)kwlnTaskGetWork(r);
+        r = (s32)kwlnTaskGetWork((void *)r);
     }
     else
     {
@@ -1238,10 +1237,10 @@ s32 cmmCommunityGetCurrentId(void)
 // FUN_00108E70
 s32 cmmCommunityGetCurrentSecondary(void)
 {
-    s32 r = kwlnTaskGetTaskByName(D_005E4308);
+    s32 r = (s32)kwlnTaskGetTaskByName((const char *)D_005E4308);
     if (r != 0)
     {
-        r = (s32)kwlnTaskGetWork(r);
+        r = (s32)kwlnTaskGetWork((void *)r);
     }
     else
     {

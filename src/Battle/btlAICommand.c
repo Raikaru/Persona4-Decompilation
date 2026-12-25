@@ -1,3 +1,7 @@
+#include "kwln_task_membership_internal.h"
+#include "kwln_task_query_internal.h"
+#include "scr_param_int_api.h"
+#include "scr_ai_state_api.h"
 #include "dat_calc_threshold_trigger_internal.h"
 #include "dat_calc_has_skill_internal.h"
 #include "dat_calc_default_skill_internal.h"
@@ -50,13 +54,10 @@ typedef void (*FormationCallback)(void);
 
 extern s32 btlAICommandSelectCandidates();
 
-extern u64 kwlnTaskIsLinked();
 
 extern u8 *btlActionFindById();
 extern s32 btlAICommandCollectCommandsOfType(u8 *action, u8 *target, s16 element, s32 costPreference);
-extern u32 scrGetParamInt();
 extern void scrSetReturnInt();
-extern u8 *scrGetAiState();
 
 extern s32 btlSideSelectUnits();
 extern s32 datCalcSkillAmount(s32 skill, u8 *source, u8 *target, s32 count, s32 hit, s32 relation, s32 options, s32 channel);
@@ -118,7 +119,6 @@ extern void sprintf(u8 *a, u8 *b, u32 c, u8 d);
 extern s32 scrFindPrcdIdxByName(u32 header, u8 *name);
 extern s32 scrStartProcedureIndex(u8 *priority, u32 header, s32 procedureIndex);
 extern void scrSetTaskProc(u32 task, u8 *proc);
-extern u8 *kwlnTaskGetWork(u32 task);
 extern s32 datPersonaNamePart1Alt(s32 unitId);
 extern void itfMesWindowSetString(s32 handle, s32 slotIndex, u32 text);
 extern void kwlnTaskAddChild(u8 *parent, u32 child);
@@ -331,7 +331,7 @@ s32 btlAICommandNomalCheckNoGate(u8 *formation, s32 index)
 
 
 // FUN_001DB5E0
-s32 btlAICommandNomalStatusCheck(u8 *action, s64 value) {
+s32 btlAICommandNomalStatusCheck(u8 *action, s32 value) {
     return !(datCalcGetElementAffinity((u8 *)(((BtlAction *)action))->unit->datUnit, (s32)(s16)value) & 0x7000000);
 }
 
@@ -1879,7 +1879,7 @@ s32 btlAICommandSpawnActionProc(u8 *action, u8 *work, u32 scriptData, u32 proced
     }
     procedureTask = scrStartProcedureIndex((u8 *)((u32)((struct KwlnTask *)((u32)((BtlBattleState *)(iGpffffb3ac))->cutinTaskParent))->unk20Value - 1), scriptData, procedureValue);
     scrSetTaskProc(procedureTask, action);
-    procedureWork = (u32)kwlnTaskGetWork(procedureTask);
+    procedureWork = (u32)kwlnTaskGetWork((void *)procedureTask);
     procedureContext = (ScrContext *)procedureWork;
     if (((ScrContext *)procedureWork)->messageManager >= 0) {
         switch (actionRecord->unit->genus) {
@@ -1956,7 +1956,7 @@ void btlAICommandSetUnitAction(s32 action, s32 work)
 u32 btlAICommandTryReleaseProc(s32 work)
 {
   u32 released = 0;
-  long taskLinked = 0;
+  s32 taskLinked = 0;
   BtlAiCommandWork *commandWork = (BtlAiCommandWork *)work;
 
   if (((BtlAiCommandWork *)work)->procedureActive == 0) {
@@ -1966,7 +1966,7 @@ u32 btlAICommandTryReleaseProc(s32 work)
     released = 1;
   }
   else {
-    taskLinked = kwlnTaskIsLinked((s32)((BtlAiCommandWork *)work)->procedureTask);
+    taskLinked = kwlnTaskIsLinked((void *)(s32)((BtlAiCommandWork *)work)->procedureTask);
     if (taskLinked == 0) {
       commandWork->procedureActive = 0;
       commandWork->procedureTask = 0;
@@ -1987,7 +1987,6 @@ u32 btlAICommandTryReleaseProc(s32 work)
 // FUN_001DEF60
 u32 btlAICommandScriptSetDefaultAction(void)
 {
-  extern u8 *scrGetAiState(void);
   extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = (char *)scrGetAiState();
 
@@ -2031,7 +2030,6 @@ s32 btlAICommandScriptSetSkillAction(void) {
 // FUN_001DF0C0
 u32 btlAICommandScriptSetAction8001(void)
 {
-  extern u8 *scrGetAiState(void);
   extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 
@@ -2045,7 +2043,6 @@ u32 btlAICommandScriptSetAction8001(void)
 // FUN_001DF100
 u32 btlAICommandScriptSetAction8002(void)
 {
-  extern u8 *scrGetAiState(void);
   extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 
@@ -2096,7 +2093,6 @@ s32 btlAICommandScriptSetAiPlanWithArg(void) {
 // FUN_001DF2D0
 u32 btlAICommandScriptSetAction8007(void)
 {
-  extern u8 *scrGetAiState(void);
   extern void btlAICommandSetActionCode(void *, void *, u16);
   char *action = 0;
 

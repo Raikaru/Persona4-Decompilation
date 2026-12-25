@@ -1,9 +1,11 @@
+#include "kwln_task_destroy_internal.h"
 #include "sequence_request_internal.h"
 #include "sdk_snd_transition_internal.h"
 
 #include "include_asm.h"
 #include "member_access.h"
 #include "type.h"
+#include "camp_community_step_internal.h"
 #include "sdk_list_state_api.h"
 #include "sdk_list_state.h"
 #include "operand_order_internal.h"
@@ -24,9 +26,7 @@ extern void radarAnimateValue(u8 *work, s16 frame, s32 mode);
 extern s32 nLineIsIdle(void);
 extern u32 datGetFlag(s32 bit);
 extern s32 cmpSystemSetSelection(u8 *work, s32 mode, s16 selection);
-extern void datSmoothTargetStep(void *transition);
 extern void sdkSpriteFreeNode(void *node);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern s32 nmMesWindowDestroySlot(s64 slotIndex);
 extern f32 iGpffff84a4;
 extern void kAssertFail(const void *file, s32 line);
@@ -108,7 +108,7 @@ void cmpSystemMenuRelease(u8 *work)
     }
     configTask = ((RadarMenuWork *)work)->configTask.handle;
     if (configTask != 0) {
-        kwlnTaskDestroyWithHierarchy(configTask);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)configTask);
         MEMBER(s32, work, RadarMenuWork, configTask.handle) = 0;
     }
     messageSlot = ((RadarMenuWork *)work)->messageSlot;
@@ -519,7 +519,7 @@ s32 cmpSystemMenuUpdate(u32 *phase, s32 *active, u8 *work)
             if (cmpConfigIsStepCancelled(MEMBER(u8 *, work, RadarMenuWork, configTask.node)) != 0) {
                 return 2;
             }
-            kwlnTaskDestroyWithHierarchy(MEMBER(s32, work, RadarMenuWork, configTask.handle));
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)MEMBER(s32, work, RadarMenuWork, configTask.handle));
             MEMBER(s32, work, RadarMenuWork, configTask.handle) = 0;
             *phase = 1;
         }

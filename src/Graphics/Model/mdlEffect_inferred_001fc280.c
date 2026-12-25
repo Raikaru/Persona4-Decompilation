@@ -1,3 +1,4 @@
+#include "h_fade_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"
@@ -48,7 +49,6 @@ extern u8 D_00624B22[];
 
 
 extern s32 fadeBeginTransition(s32 mode, s32 duration);
-extern void H_Fade_SetCustomColor(s32 r, s32 g, s32 b);
 extern u8 iGpffffb468;
 extern u8 iGpffffb469;
 extern s16 iGpffffb46e;

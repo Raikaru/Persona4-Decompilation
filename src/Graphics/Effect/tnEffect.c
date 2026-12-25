@@ -63,8 +63,8 @@ s32 tmxUploadStream(u8 *stream, s32 useDma);
 u8 *func_003ef2e0(u8 *handle);
 
 void ParticleDrawBillboards(u8 *particle);
-s32 DistortParticleProjectRecordsNoSky(void *object);
-s32 DistortParticleProjectRecordsSky(void *object);
+void DistortParticleProjectRecordsNoSky(void *object);
+void DistortParticleProjectRecordsSky(void *object);
 void ObjectParticleDraw(void *particle);
 void RpSkyRenderStateSet(s32 state, s32 value);
 void mdlEffectSeqStep(void);

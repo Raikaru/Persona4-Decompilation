@@ -1,3 +1,4 @@
+#include "btl_target_yaw_internal.h"
 #include "btl_target_quat_internal.h"
 #include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
@@ -147,7 +148,6 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
     struct BtlTarget;
     extern u16 btlTargetGetUnitIndex(struct BtlTarget *);
     extern s32 btlActionHasNoTargetClass(u32);
-    extern void btlTargetBlendVectors(u8 *,u8 *,u8 *);
     extern f32 btlUnitGetGroupBounds(u32,u32,RwV3d *,f32 *,f32 *,u32);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
     extern RwMatrix *RwMatrixRotate(RwMatrix *,const RwV3d *,f32,RwOpCombineType);
@@ -340,7 +340,7 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
             btlUnitGetGroupBounds((s32)btlTargetGetUnitIndex((struct BtlTarget *)(MEMBER(u8 *, camera, BtlCamera, action) + 0x38)) & 0xffff,
                          1, &targetCenter, 0, 0, 1);
         }
-        btlTargetBlendVectors((u8 *)&quaternion, (u8 *)&candidate, (u8 *)&targetCenter);
+        btlTargetBlendVectors((struct RtQuat *)((u8 *)&quaternion), (const struct RwV3d *)((u8 *)&candidate), (const struct RwV3d *)((u8 *)&targetCenter));
         RtQuatTransformVectors(&rotated, (const RwV3d *)(&D_0060A0F0), 1, (const RtQuat *)(&quaternion));
     }
     nearAngle = 4.0f * (((BtlUnit *)unit)->sphereRadius * MEMBER(f32, unit, BtlUnit, scale));

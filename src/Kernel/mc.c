@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "prim_points_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -22,7 +23,7 @@
 
 /* The SDK getter requires the callback task and returns a packed address. */
 extern u32 kwlnTaskGetWork(void *task);
-extern void *PrimAllocQueueNode(void);
+
 
 extern void sdkSpritePackDestroy(u32 pack);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);

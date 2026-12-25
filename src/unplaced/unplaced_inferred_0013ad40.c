@@ -45,7 +45,7 @@ extern s32 cmpSkillSetSelection(s16 *, s32, s32);
 extern s32 cmpSkillSetMode(u8 *, s32);
 extern void cmpSkillSetScrollCursorMotion(u8 *);
 extern void cmpEquipSetSelection(u8 *, s32, s32);
-extern void cmpEquipBuildItemList(u8 *);
+extern void cmpEquipBuildItemList(s16 *workArea);
 extern s32 cmpEquipSetMode(u8 *, s32);
 extern void radarBeginSlideOut(u8 *);
 extern void radarBeginSlideIn(u8 *);
@@ -1170,7 +1170,7 @@ s32 radarBeginPickList(u8 *work, s32 *state) {
         cmpEquipSetSelection(work, 0, ((SdkListState *)listState)->cursor);
         cmpEquipSetSelection(work, 3, 0);
         cmpEquipSetSelection(work, 2, 0);
-        cmpEquipBuildItemList(work);
+        cmpEquipBuildItemList((s16 *)work);
         cmpEquipSetMode(work, 7);
         *state = 0xA;
         if (listResult == 1) {
@@ -1218,7 +1218,7 @@ s32 radarTransferSelectedUnit(u8 *work) {
     }
     datAssignEquippedItem(unitId, equipmentSlot.value, selectedItem);
     datItemSetCount(selectedItem, ((datItemCount(selectedItem) & 0xFF) - 1) & 0xFF);
-    cmpEquipBuildItemList(work);
+    cmpEquipBuildItemList((s16 *)work);
     itemCount = ((RadarEquipmentMenuWork *)(work))->equipmentItemCount;
     if (itemCount < 5) {
         cmpEquipSetSelection(work, 2, 0);

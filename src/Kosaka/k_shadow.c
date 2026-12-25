@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
@@ -31,7 +32,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 extern struct RwFrame *func_003e9320(void);
 extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
 
-extern void *mdlGetColor(void *model);
 
 /* k_spipe emits 600 0x24-byte vertices, followed by counts and the projection
  * tail. This is the entire mode-one allocation, not just its vertex buffer. */
@@ -88,7 +88,7 @@ typedef struct FldShadowDrawQueue
 s32 FldShadow_StepCasterSetup(u8 *task)
 {
     extern s32 mdlPrepareModel(u8 *model);
-    extern void *mdlGetClump(void *model);
+
     extern void mdlSetBattleStateFlag(void *model);
     extern u8 *func_003c4140(void);
     extern struct RpGeometry *func_003c2630(s32 vertices, s32 triangles, u32 format);
@@ -100,7 +100,7 @@ s32 FldShadow_StepCasterSetup(u8 *task)
     extern u8 *func_003c00e0(void);
     extern struct RpAtomic *func_003c0210(struct RpAtomic *atomic, struct RpGeometry *geometry, u32 flags);
     extern s32 func_003c2a80(struct RpGeometry *geometry);
-    extern u8 *PrimAllocQueueNode(void);
+
     extern RwRGBA iGpffff9f48;
     extern f32 fGpffff82bc;
     extern u8 D_00794330[];
@@ -869,7 +869,7 @@ s32 FldShadow_CasterStep(u8 *task)
     extern u8 *MT_Scene_GetResListHead(s32);
     extern s32 FldMap_IsCurrentInEitherBand(void);
     extern s32 FldDayEventActive(void);
-    extern u8 *PrimAllocQueueNode(void);
+
     extern void PrimClearNodes(void *, s32);
     extern void sdkOtFlushBuckets(void *);
     extern void fldShadowSaveLightFlags(u8 *, u8 *);

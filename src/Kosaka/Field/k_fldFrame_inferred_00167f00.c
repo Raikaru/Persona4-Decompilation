@@ -1,3 +1,4 @@
+#include "model_advance_internal.h"
 #include "mdl_scale_api.h"
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
@@ -132,7 +133,6 @@ extern FldActorIdSlot D_007F00D8[];
 extern FldActorIdSlot D_007E9328[];
 extern s32 FldFrameTask_Update(u8 *task);
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-extern void mdlAdvanceModelFromFlags(s32 model);
 extern s32 iGpffff9f00;
 extern char D_005F11E8[];
 extern char D_005F1200[];
@@ -213,7 +213,7 @@ s32 FldFrameTask_UpdateFollower(u8 *task)
         targetEntry = (u8 *)mdlGetMatrix(MEMBER(s32, work, FldFollowerData, followerModel));
         ((RwMatrix *)(targetEntry))->pos =
             ((RwMatrix *)(sourceMatrix))->pos;
-        mdlAdvanceModelFromFlags(MEMBER(s32, work, FldFollowerData, followerModel));
+        mdlAdvanceModelFromFlags((u8 *)MEMBER(s32, work, FldFollowerData, followerModel));
     }
     return 0;
 }
@@ -285,7 +285,7 @@ s32 FldFrameTask_Update(u8 *task)
                 target = mdlGetMatrix(MEMBER(s32, work, FldMoveData, followerModel));
                 ((RwMatrix *)(target))->pos =
                     ((RwMatrix *)(source))->pos;
-                mdlAdvanceModelFromFlags(MEMBER(s32, work, FldMoveData, followerModel));
+                mdlAdvanceModelFromFlags((u8 *)MEMBER(s32, work, FldMoveData, followerModel));
             }
         }
 

@@ -1,3 +1,4 @@
+#include "k_clump_texture_list_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "member_access.h"
 #include "h_cdvd_internal.h"
@@ -27,7 +28,6 @@ struct MdlFlags78ec0;
 extern s32 func_003e2e40(s32 model, s32 *typeCallback);
 extern s32 func_003e2f60(s32 model, s32 typeCallback, s32 *pathCallback);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-extern void K_Clump_FreeTextureNameList(void *listHead);
 extern s32 mdlReadAuxChunks(u8 *model);
 extern s32 mdlPollAuxResources(u8 *model);
 extern void mdlSeRequestLoad(void **owner, u32 type, u16 id, s32 source, u32 size);
@@ -106,7 +106,7 @@ L_D8_check:
 L_after_c3:
     case 4:
         if ((s32)((MdlFileAuxiliary *)obj)->textureNames != 0) {
-            K_Clump_FreeTextureNameList(((MdlFileAuxiliary *)obj)->textureNames);
+            K_Clump_FreeTextureNameList((u32 *)((MdlFileAuxiliary *)obj)->textureNames);
         }
         func_003e2e40(((MdlFileAuxiliary *)obj)->reader, (s32 *)(obj + MEMBER_OFFSET(MdlFileAuxiliary, data)));
         if (((MdlFileAuxiliary *)obj)->file != NULL) {

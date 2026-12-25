@@ -1,3 +1,5 @@
+#include "g_data_internal.h"
+#include "mdl_effect_tree_destroy_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "btl_cutin_request_internal.h"
 #include "h_cdvd.h"
@@ -10,7 +12,7 @@
 #include "effect_instance_internal.h"
 
 extern u8 *iGpffffb3ac;
-extern void mdlEffectDestroyWithNodes();
+
 extern s32 btlCutinPoll();
 extern void memcpy();
 extern s32 mdlEffectIsFinished();
@@ -26,7 +28,6 @@ extern char iGpffffa528[8];
 extern const char *iGpffffa530[2];
 extern s16 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32 day);
-extern u32 datGetFlag(s32 bit);
 extern s32 cutinDrawTaskCreate();
 extern s32 sprintf(char *dst, const char *format, ...);
 extern s32 func_00440b68(const char *format, ...);
@@ -164,7 +165,7 @@ s32 btlCutinUpdate(s32 *elapsed) {
                 allFinished = 0;
             } else {
                 slotOffset = slotIndex * 4;
-                mdlEffectDestroyWithNodes(*(s32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0]);
+                mdlEffectDestroyWithNodes((u8 *)(*(s32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0]));
                 *(s32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->cutinEffects[0] = 0;
             }
         }
@@ -176,7 +177,7 @@ s32 btlCutinUpdate(s32 *elapsed) {
             mdlEffectFlushTreeFrame(*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect);
             allFinished = 0;
         } else {
-            mdlEffectDestroyWithNodes(*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect);
+            mdlEffectDestroyWithNodes((u8 *)(*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect));
             *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect = 0;
         }
     }
@@ -214,7 +215,7 @@ s32 btlCutinPoll(void) {
         } else {
             h = *(s32 *)&((BtlBattleState *)(p))->cutinEffects[0];
             if (h != 0) {
-                mdlEffectDestroyWithNodes(h);
+                mdlEffectDestroyWithNodes((u8 *)(h));
                 *(s32 *)&((BtlBattleState *)(iGpffffb3ac + off))->cutinEffects[0] = 0;
             }
         }
@@ -225,7 +226,7 @@ s32 btlCutinPoll(void) {
     } else {
         h = *(s32 *)&((BtlBattleState *)(base))->cutinEffect;
         if (h != 0) {
-            mdlEffectDestroyWithNodes(h);
+            mdlEffectDestroyWithNodes((u8 *)(h));
             *(s32 *)&((BtlBattleState *)(iGpffffb3ac))->cutinEffect = 0;
         }
     }

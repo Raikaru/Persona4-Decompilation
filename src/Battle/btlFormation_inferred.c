@@ -1,3 +1,6 @@
+#include "kwln_camera_query_internal.h"
+#include "btl_target_yaw_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
 #include "btl_unit_sphere_internal.h"
@@ -15,7 +18,6 @@
 #include "btl_effect_internal.h"
 typedef struct BtlPacket BtlPacket;
 
-extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
@@ -32,7 +34,7 @@ extern void mdlEffectCommitTreeFrame(u8 *effect);
 extern void btlFormationUpdateAttachments(s32 work);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern char D_005DC824[];
 extern char D_00794AE0[];
@@ -49,7 +51,6 @@ extern u8 D_0060A0E0[];
 extern u8 D_0060A0F0[];
 
 
-extern u8 *kwlnGetCamera();
 extern void func_003e8110(u8 *camera);
 extern void func_003e8120(u8 *camera);
 extern void func_003e9cb0(s32 frame, u8 *transform, s32 combine);
@@ -364,7 +365,7 @@ void btlFormationUpdateAttachments(s32 work)
         } else {
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(unitCenter));
             btlUnitGetSphereWorldCenter((struct BtlUnit *)(w->target), (struct RwV3d *)(targetCenter));
-            btlTargetBlendVectors(&w->center, unitCenter, targetCenter);
+            btlTargetBlendVectors((struct RtQuat *)(&w->center), (const struct RwV3d *)(unitCenter), (const struct RwV3d *)(targetCenter));
         }
         w->size = ((BtlUnit *)unit)->scale;
     }
@@ -503,7 +504,7 @@ void btlFormationCameraFrame(void)
     extern f32 fGpffff8478;
     extern f32 fGpffff847c;
 
-    func_003e8110(kwlnGetCamera());
+    func_003e8110((u8 *)kwlnGetCamera());
     source = (u32 *)((u8 *)((RwCamera *)kwlnGetCamera())->object.object.parent + 0x10);
     destination = (u32 *)D_008813B0;
     count = 8;
@@ -539,7 +540,7 @@ void btlFormationCameraFrame(void)
     frame.positionY = temp2;
     frame.positionZ = temp3;
     func_003e9cb0((s32)((RwCamera *)kwlnGetCamera())->object.object.parent, (u8 *)&frame.rightX, 0);
-    func_003e8120(kwlnGetCamera());
+    func_003e8120((u8 *)kwlnGetCamera());
 }
 
 /* measured: the following functions only reproduce retail code when compiled at optimization level
@@ -548,9 +549,9 @@ void btlFormationCameraFrame(void)
 /* Restore the camera modelling matrix saved before formation rendering. */
 // FUN_001D5AC0
 void btlFormationCameraUpdate(void) {
-    func_003e8110(kwlnGetCamera());
+    func_003e8110((u8 *)kwlnGetCamera());
     func_003e9cb0((s32)((RwCamera *)kwlnGetCamera())->object.object.parent, D_008813B0, 0);
-    func_003e8120(kwlnGetCamera());
+    func_003e8120((u8 *)kwlnGetCamera());
 }
 
 /* Queue formation camera setup/restore nodes around effect rendering, or draw the instances directly.

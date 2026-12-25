@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_unit_sphere_internal.h"
@@ -37,7 +38,6 @@ extern u8 D_0060A0E0[];
 extern u8 D_0060A0F0[];
 
 
-extern u8 *kwlnGetCamera();
 extern u8 D_008813B0[];
 extern u8 D_00607E50[];
 extern u8 D_00609558[];
@@ -262,7 +262,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     case 5: {
         u8 *cam;
 
-        cam = kwlnGetCamera() + 0x20;
+        cam = (u8 *)kwlnGetCamera() + 0x20;
         func_003e42a0(PROJ, (f32 *)D_00881430, cam);
         if (PROJ[2] != 0.0f) {
             stk[20] = 640.0f * (PROJ[0] / PROJ[2]);

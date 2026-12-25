@@ -1,3 +1,4 @@
+#include "btl_formation_release_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "byte_address_internal.h"
 #include "btl_target_internal.h"
@@ -161,7 +162,6 @@ s32 btlEffectScriptFormationMoveUnit(void) {
     extern s32 btlFormationAllocWork(u32);
     extern void btlFormationCopyRecord(u8 *, u8 *);
     extern BtlPacket *btlFormationCreatePacket(u32, u32, u32, u16, u32);
-    extern void btlFormationSetPlacement(u8 *);
     extern s32 datCalcEnemyHasTableFlag(s32);
     u8 *actor;
     u8 *candidate;
@@ -207,7 +207,7 @@ selected:
     candidate = (u8 *)btlFormationCreatePacket((u32)formation, (u32)actor, (u32)candidate, 1, 0x200);
     btlPacketEnqueue(candidate, 2);
     ((BtlTargetFormationPackets *)(iGpffffb3ac + 0xBD0))->secondUID = (s64)((BtlPacket *)candidate)->uid;
-    btlFormationSetPlacement(formation);
+    btlFormationSetPlacement((struct BtlFormationState *)(formation));
     return 1;
 }
 

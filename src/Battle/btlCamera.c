@@ -1,3 +1,5 @@
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
 #include "btl_target_quat_internal.h"
 #include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
@@ -109,7 +111,6 @@ extern f32 fGpffff8094;
 extern f32 D_0076122C;
 extern f32 D_00761278;
 extern RwV3d D_0060A100;
-extern void btlTargetBlendVectors(void* rotation, void* first, void* second);
 typedef struct BtlCameraSlerpResult
 {
     f32 current0;
@@ -663,7 +664,6 @@ void btlCameraFrameActionTarget(u8* camera)
     BtlCamera *cameraData = (BtlCamera *)camera;
     extern void btlCameraCopyPose(f32*, f32*);
     extern RwV3d D_0060A100;
-    extern void btlUnitGetAnchorPose(u8*, u8*, f32*, f32*);
     extern void func_003dcc70(f32*, f32*, void*);
     extern f32 tanf(f32);
     extern f32 func_003e41e0(f32*, f32*);
@@ -693,7 +693,7 @@ void btlCameraFrameActionTarget(u8* camera)
     unit = (u8*)((BtlAction *)(u8*)((BtlCamera *)camera)->action)->unit;
     unitData = (BtlUnit *)unit;
     btlCameraCopyPose((f32*)&frames[0], (f32*)&((BtlCamera *)camera)->pose);
-    btlUnitGetAnchorPose(unit, (u8*)&center, NULL, NULL);
+    btlUnitGetAnchorPose((struct BtlUnit *)(unit), (struct RwV3d *)((u8*)&center), NULL, NULL);
     
     height = ((BtlUnit *)unit)->sphereCenter.y * unitData->scale;
     
@@ -1127,7 +1127,7 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
     }
     scaledRadius = unit->sphereRadius * unit->scale;
     scaledRadius = scaledRadius * 2.5f;
-    btlTargetBlendVectors(&position, &unitPosition, &target);
+    btlTargetBlendVectors((struct RtQuat *)(&position), (const struct RwV3d *)(&unitPosition), (const struct RwV3d *)(&target));
     unitPosition.y = 0.0f + unitPosition.y + D_0076122C * (unit->unk_8c * unit->scale);
     RtQuatTransformVectors(&direction, &D_0060A0D0, 1, &position);
     direction.x = direction.x * scaledRadius;
@@ -2462,7 +2462,6 @@ s32 btlCameraFrameActionStart(u8 *camera, u8 *work)
 {
     extern u8 *btlActionFindByUnit(s32 unit);
     extern void btlUnitGetSphereCenterTowardTarget(BtlUnit *unit, BtlUnit *target, RwV3d *outPosition);
-    extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
     extern RwV3d *RtQuatTransformVectors(RwV3d *out, const RwV3d *in, s32 count, const RtQuat *rotation);
     extern void btlUnitGetAnimBoundsWorldCenter(BtlUnit *unit, RwV3d *outPosition);
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -2545,15 +2544,15 @@ next_entry:
     unit0 = (u8*)((BtlAction *)(u8*)((BtlCameraScriptWork *)work)->firstAction)->unit;
     if (unit0 != unit1) {
         if ((((BtlCameraScriptWork *)work)->flags & 0x20) == 0) {
-            btlTargetBlendVectors((u8 *)&rotationA, (u8 *)&((BtlUnit *)unit0)->pos, (u8 *)&((BtlUnit *)unit1)->pos);
+            btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotationA), (const struct RwV3d *)((u8 *)&((BtlUnit *)unit0)->pos), (const struct RwV3d *)((u8 *)&((BtlUnit *)unit1)->pos));
             
-            btlTargetBlendVectors((u8 *)&rotationB, (u8 *)&((BtlUnit *)(u8*)((BtlAction *)(u8 *)scriptWork->secondAction)->unit)->pos, (u8 *)&((BtlUnit *)(u8*)((BtlAction *)(u8*)((BtlCameraScriptWork *)work)->firstAction)->unit)->pos);
+            btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotationB), (const struct RwV3d *)((u8 *)&((BtlUnit *)(u8*)((BtlAction *)(u8 *)scriptWork->secondAction)->unit)->pos), (const struct RwV3d *)((u8 *)&((BtlUnit *)(u8*)((BtlAction *)(u8*)((BtlCameraScriptWork *)work)->firstAction)->unit)->pos));
         } else {
             btlUnitGetSphereCenterTowardTarget((BtlUnit *)unit0, (BtlUnit *)unit1, &centerA);
             
             btlUnitGetSphereCenterTowardTarget(((BtlAction *)(u8 *)scriptWork->secondAction)->unit, ((BtlAction *)(u8*)((BtlCameraScriptWork *)work)->firstAction)->unit, &centerB);
-            btlTargetBlendVectors((u8 *)&rotationA, (u8 *)&centerA, (u8 *)&centerB);
-            btlTargetBlendVectors((u8 *)&rotationB, (u8 *)&centerB, (u8 *)&centerA);
+            btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotationA), (const struct RwV3d *)((u8 *)&centerA), (const struct RwV3d *)((u8 *)&centerB));
+            btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotationB), (const struct RwV3d *)((u8 *)&centerB), (const struct RwV3d *)((u8 *)&centerA));
         }
     } else {
         rotationA = ((BtlUnit *)unit0)->rot;

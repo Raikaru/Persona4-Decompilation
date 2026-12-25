@@ -1,3 +1,5 @@
+#include "rw_matrix_multiply_api.h"
+#include "k_clump_texture_list_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -45,7 +47,6 @@ extern u8 *func_003e6a90(s32 particle);
 extern void func_003ef1b0(void *particle);
 extern u8 *func_003c0f20(s32 particle);
 extern void func_003e2ce0(s32 particle, u32 sourceId);
-extern void K_Clump_FreeTextureNameList(void *listHead);
 
 void ObjectParticleLoadClump(u8 *particle, s32 resource, s32 resourceInput);
 
@@ -284,7 +285,7 @@ void ObjectParticleLoadClump(u8 *particle, s32 resource, s32 resourceInput) {
       }
     }
   done:
-    func_003e2e40(stream, &work.in1); if (work.out != 0) K_Clump_FreeTextureNameList((void *)work.out); if (clump == NULL) kAssertFail(D_00714520, 0x1DF); inst->clump = clump; RpClumpForAllAtomics(clump, mdlEffectSetFlag40, NULL);
+    func_003e2e40(stream, &work.in1); if (work.out != 0) K_Clump_FreeTextureNameList((u32 *)(void *)work.out); if (clump == NULL) kAssertFail(D_00714520, 0x1DF); inst->clump = clump; RpClumpForAllAtomics(clump, mdlEffectSetFlag40, NULL);
 }
 
 
@@ -376,7 +377,7 @@ void ObjectParticleDraw(u8 *particle)
     extern void mdlEffectMultiplyPaletteColorVU(u8 *parameters, u8 *entry, s32 elapsed);
     extern void *mdlEffectSetAllColors(void *instance, void *value);
     extern u8 *func_003bfe90(u8 *particle);
-    extern void RwMatrixMultiply(EffObjectMatrix *dst, EffObjectMatrix *a, EffObjectMatrix *b);
+
     extern void RwMatrixRotate(EffObjectMatrix *m, f32 *axis, f32 angle, s32 op);
     extern void RwMatrixScale(EffObjectMatrix *m, f32 *scale, s32 op);
     extern void RwMatrixTranslate(EffObjectMatrix *m, f32 *pos, s32 op);
@@ -518,7 +519,7 @@ void ObjectParticleDraw(u8 *particle)
                         axisA[2] = ((MdlEffectDirectionEntry *)objectRecord)->direction[2];
                         RwMatrixRotate(&matA, axisA, fGpffff8048 * (f + ((MdlEffectDirectionEntry *)objectRecord)->angle), 0);
                     }
-                    RwMatrixMultiply(&matB, &matA, &base);
+                    RwMatrixMultiply((struct RwMatrixTag *)(&matB), (const struct RwMatrixTag *)(&matA), (const struct RwMatrixTag *)(&base));
                     if (self->field_0x30 == 0) {
                         vec[0] = D_00713D20[0] * ((SpawnParticle *)sourceRecord)->size;
                         vec[1] = D_00713D24[0] * ((SpawnParticle *)sourceRecord)->size;

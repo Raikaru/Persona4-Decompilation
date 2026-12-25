@@ -1,3 +1,4 @@
+#include "nline_draw_set_api.h"
 #include "prim_points_api.h"
 
 #include "rw_types_internal.h"
@@ -170,12 +171,12 @@ void btlLogoDrawTitle(u8 *work, u32 alpha)
 #pragma opt_propagation off
 void btlLogoDraw(u8 *drawData, s32 workAddress, void *callback)
 {
-    typedef struct { f32 x, y; } Vec2fLocal;
+    typedef FclVec2 Vec2fLocal;
     typedef struct { s32 lo, hi; } DescriptorPair;
     typedef union { Vec2fLocal draw; DescriptorPair descriptor; } OriginPair;
     extern void btlLogoDrawTitle(u8 *work, u32 alpha);
     extern void sdkRenderStateSetDefault(void);
-    extern void nLineDrawSet(Vec2fLocal, s32, s32, f32);
+
     extern void datScreenWipeDraw(u8 *);
     extern s32 datScreenWipeTexture(u8 *);
     extern void datScreenWipeGetPositions(u8 *, u8 *, u8 *, u8 *);

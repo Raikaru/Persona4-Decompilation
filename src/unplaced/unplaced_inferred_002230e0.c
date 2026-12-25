@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_ot_append_api.h"
 /* Unit setting: propagate ordinary local values. */
 #pragma opt_propagation on
@@ -19,7 +20,6 @@
 #include "btl_result_ui_internal.h"
 typedef struct KwlnTask KwlnTask;
 
-u8 *kwlnTaskGetTaskByName(s8 *name);
 u32 kwlnTaskGetWork(void *task);
 extern u8 D_00629698[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -40,7 +40,7 @@ extern void shdPersonaStartSlideIn(u8 *task);
 extern void shdPersonaSetDisplayState(u8 *task, s32 inputCategory, u32 personaAddress, s8 cursor);
 extern u8 *shdPersonaLevelUpCreate(s32 inputParentTask, s32 personaTask, u8 *inputLearnList, s32 messageResource, s32 extraMessage, s32 *messages);
 extern u32 shdPersonaLevelUpIsDone(u8 *task);
-extern s32 shdPersonaDestroyTask(u8 *task);
+extern u8 shdPersonaDestroyTask(u8 *task);
 extern s32 datMemberNoticeTryBegin(s32 stepMode);
 extern s32 btlShuffleOverlayIdle(void);
 extern void kAssertFail(const void *file, u32 line);
@@ -100,7 +100,7 @@ s32 btlLogoTitleIsReady(KwlnTask *task)
 // FUN_00223270
 s32 btlLogoTitleExists(void)
 {
-    return kwlnTaskGetTaskByName((s8 *)D_00629640) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_00629640) != 0;
 }
 
 // Run the result overlay state machine for one tick.
@@ -321,5 +321,5 @@ s32 btlResultOverlayIsReady(KwlnTask *task)
 // FUN_002238C0
 s32 btlResultOverlayExists(void)
 {
-    return kwlnTaskGetTaskByName((s8 *)D_006296B0) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_006296B0) != 0;
 }

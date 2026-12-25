@@ -1,3 +1,5 @@
+#include "rw_matrix_multiply_api.h"
+#include "kwln_camera_query_internal.h"
 /* Whole-file translation unit: src/Graphics/primitive.c */
 
 /* Matches P3FES primQuad3D. */
@@ -105,7 +107,6 @@ static const PrimRenderState sRenderStates[PRIM_RENDERSTATE_COUNT] =
     {rwRENDERSTATEZWRITEENABLE, 0}
 };
 
-extern RwCamera* kwlnGetCamera(void);           // kwlnGetMainCamera
 extern RwV3d* func_003e42a0(RwV3d* out, const RwV3d* in, const RwMatrix* matrix); // RwV3dTransformPoint
 extern int RpSkyRenderStateSet(int nState, void* pParam); // RpSkyRenderStateSet
 
@@ -198,7 +199,7 @@ extern void primLine3D(const RwV3d* startPos, const RwV3d* endPos, const RwRGBA*
 
 
 extern RwMatrix* RwMatrixScale(RwMatrix* matrix, const RwV3d* scale, int combineOp);
-extern RwMatrix* RwMatrixMultiply(RwMatrix* dst, const RwMatrix* a, const RwMatrix* b);
+
 
 typedef struct
 {
@@ -296,11 +297,11 @@ void primQuad3D(const RwV3d* pos, const RwRGBA* col, f32 size, u32 saveAndRestor
     f32 screenX;
     f32 screenY;
 
-    func_003e42a0(&cameraPos, pos, &kwlnGetCamera()->viewMatrix);
+    func_003e42a0(&cameraPos, pos, &((RwCamera *)kwlnGetCamera())->viewMatrix);
     zBufferNear = rwGlobals.device.zBufferNear;
     zBufferFar = rwGlobals.device.zBufferFar;
-    farPlane = kwlnGetCamera()->farPlane;
-    nearPlane = kwlnGetCamera()->nearPlane;
+    farPlane = ((RwCamera *)kwlnGetCamera())->farPlane;
+    nearPlane = ((RwCamera *)kwlnGetCamera())->nearPlane;
 
     if (cameraPos.z > nearPlane && cameraPos.z < farPlane)
     {
@@ -537,7 +538,7 @@ void PrimInterpToMatrix(void* result, void* frame)
     matrix.flags = 3;
 
     RwMatrixScale(&buffer, (const RwV3d*)&input->values[3], 0);
-    RwMatrixMultiply((RwMatrix*)result, &buffer, &matrix);
+    RwMatrixMultiply((struct RwMatrixTag *)(result), (const struct RwMatrixTag *)(&buffer), (const struct RwMatrixTag *)(&matrix));
 
     ((RwMatrix*)result)->pos = *(const RwV3d*)&input->values[0];
     ((RwMatrix*)result)->flags = ((RwMatrix*)result)->flags & 0xfffdffff;

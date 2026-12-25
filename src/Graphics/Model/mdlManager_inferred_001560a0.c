@@ -1,3 +1,5 @@
+#include "k_draw_yaw_internal.h"
+#include "model_clump_color_api.h"
 #include "model_prepare_internal.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -213,7 +215,7 @@ extern void MT_Scene_SetWorkPresentFlag(s32 task, s32 presentWork);
 extern u8 D_007E31E4[];
 extern u8 D_005F0650[];
 extern u32 datGetFlag(s32 bit);
-extern s32 datSetFlag(s32 flagId, s32 enabled);
+extern void datSetFlag(s32 flagId, s32 enabled);
 extern s32 FldStepTaskUpdate(u8 *task);
 extern void FldStepTaskDestroy(u8 *task);
 extern void FldCellCreateResources(u16 parentId, u32 column, u32 row);
@@ -226,7 +228,7 @@ extern void MT_Scene_ReleaseWork(s32 task);
 
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
-extern s32 mdlGetClump(s32 model);
+
 extern s32 *MT_Scene_GetFrameState(void);
 
 extern s32 K_Clump_ClumpHasMatUsrData(s32 clump, const void *name);
@@ -234,7 +236,6 @@ extern u8 D_005F0690[];
 extern u8 D_005F06A0[];
 extern s32 FldFrameTask_GetTileX(s32 task);
 extern s32 FldFrameTask_GetTileZ(s32 task);
-extern f32 KDraw_MatrixYawDeg(u8 *matrix);
 extern void FldCellFloodFillDirected(s32 column, s32 row, u8 incoming, u8 limitedDirections,
                           s32 axisMask, s32 depth, u8 limit, s32 *visibleCount);
 extern s32 D_0076430C;
@@ -2908,12 +2909,12 @@ body:
             }
             if (flag == 1) {
                 if (K_Clump_ClumpHasMatUsrData(
-                        mdlGetClump(modelResource->modelAddress),
+                        (s32)mdlGetClump((void *)(modelResource->modelAddress)),
                         D_005F0690) != 0) {
                     mdlDispatchAnimIfPresent((u8*)modelResource->modelAddress, 0, 2, 0, 0);
                 }
                 if (K_Clump_ClumpHasMatUsrData(
-                        mdlGetClump(modelResource->modelAddress),
+                        (s32)mdlGetClump((void *)(modelResource->modelAddress)),
                         D_005F06A0) != 0) {
                     ((SceneFieldModelResource *)entry)->unk150 = 0;
                 }
@@ -3063,7 +3064,7 @@ set_test:
         }
 
         work = (u8 *)kwlnGetCamera();
-        angle = KDraw_MatrixYawDeg((u8 *)((RwCamera *)work)->object.object.parent + 0x10);
+        angle = KDraw_MatrixYawDeg((const struct RwMatrix *)((u8 *)((RwCamera *)work)->object.object.parent + 0x10));
         D_0076430C = 0;
         if ((angle <= 45.0f) && !(angle < -45.0f)) {
             if ((angle <= 25.0f) && !(angle < -25.0f)) {

@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 
@@ -34,7 +35,7 @@ typedef struct FclBustupWork {
 
 extern void chkmemAllocSiteTag(const void *, s32 );
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern s32 sdkSpriteRequestLoad(void *);
+
 extern u8 D_0064A458[];
 extern u8 D_0064A470[];
 extern u8 D_0064A480[];
@@ -118,7 +119,7 @@ s32 fclBustupCreate(u8 *parent)
     work = D_008873F4[0](1, 0x2C, 0x40000);
     result = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_0064A470), 0xF, 0, 0, fclBustupUpdate, fclBustupDestroy, (u8 *)(work));
     ((FclBustupWork *)work)->state = 0;
-    ((FclBustupWork *)work)->sprite.handle = sdkSpriteRequestLoad(D_0064A480);
+    ((FclBustupWork *)work)->sprite.handle = (s32)sdkSpriteRequestLoad((const char *)(D_0064A480));
     return result;
 }
 

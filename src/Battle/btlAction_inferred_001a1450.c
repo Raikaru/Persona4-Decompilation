@@ -1,3 +1,8 @@
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
+#include "btl_formation_release_internal.h"
+#include "g_data_internal.h"
+#include "btl_predicate_dispatch_internal.h"
 #include "dat_calc_get_status_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
 #include "dat_calc_default_skill_internal.h"
@@ -81,7 +86,6 @@ extern BtlPacket *btlUnitCreateMotionSettlePacket(BtlUnit *unit);
 extern BtlPacket *btlPacketCreateEffectCounter(s32 effect, s32 limit);
 
 extern BtlPacket *btlVoiceCreatePacket(BtlAction *action, u16 callbackIndex, s32 argument, s32 extraArgument, s32 flags);
-extern void btlUnitGetAnchorPose(u8 *, u8 *, f32 *, f32 *);
 extern f32 btlTargetVectorDistance(const RwV3d *, const RwV3d *);
 extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *, const RwV3d *, f32, u32);
 extern u8 *iGpffffb3cc;
@@ -183,8 +187,6 @@ extern void btlMessageRelease(s32 task);
 extern void btlDamageSetSource(u8 *task, s32 source);
 s32 btlActionCanFollowUpAfterEnemiesDown(u8 *action);
 s64 *btlActionGetQueueFront(void);
-s32 btlEffectFindUnitMatchingCallback(u8 *context, s32 value, s32 mode, s32 flags, s32 options,
-                  s32 (*predicate)(u8 *context, s64 value));
 s32 btlTargetGetStatusEffectMsgCode(u8 *action, u8 *target);
 u8 *btlSoundStopTaskStart(void);
 u32 btlCountUnitRecordsById(u32 id);
@@ -206,7 +208,6 @@ s32 btlActionGetCounter420(BtlAction *action);
 
 u8 *btlPacketCreateSpriteTable(u32 sprite, u16 frame);
 extern void btlUnitInitChild(u8 *unit, u16 characterId);
-extern s32 datGetFlag(s32 bit);
 BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
 BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
 extern f32 D_0076144C; /* anchor-return speed multiplier */
@@ -329,7 +330,7 @@ void btlActionCommandInit(s64 *action)
     if ((actionType != 0x25) && (actionType != 4) && (actionType != 6) &&
         (actionType != 5) && (((BtlBattleState *)iGpffffb3ac)->camera.state != 2)) {
         btlUnitGetAnchorPose(
-            (u8 *)((BtlAction *)action)->unit, NULL, 0, (f32 *)&sourceRotation);
+            (struct BtlUnit *)((u8 *)((BtlAction *)action)->unit), NULL, 0, (struct RwV3d *)((f32 *)&sourceRotation));
         listUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
         goto loop_14_test;
 loop_14_body:
@@ -352,7 +353,7 @@ loop_14_test:
         goto loop_19_test;
 loop_19_body:
         if (btlUnitIsMoving(listUnit2) == 0) {
-            btlUnitGetAnchorPose(listUnit2, NULL, 0, (f32 *)&sourceRotation);
+            btlUnitGetAnchorPose((struct BtlUnit *)(listUnit2), NULL, 0, (struct RwV3d *)((f32 *)&sourceRotation));
             rotatePacketB = ((u8 *)btlUnitCreateRotatePacket((BtlUnit *)(listUnit2), (const RwV3d *)(&sourceRotation), (u32)(2)));
             ((BtlPacket *)rotatePacketB)->actionUID = *action;
             btlPacketEnqueue(rotatePacketB, 0);
@@ -1255,7 +1256,7 @@ void btlActionBadUpdate(BtlAction *actionState)
                 btlPacketEnqueue(cameraPacket, 0);
                 if (((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) {
                     u8 *packet;
-                    btlUnitGetAnchorPose((u8 *)(actionRecord->unit), NULL, NULL, rotation);
+                    btlUnitGetAnchorPose((struct BtlUnit *)((u8 *)(actionRecord->unit)), NULL, NULL, (struct RwV3d *)(rotation));
                     packet = (u8 *)btlUnitCreateRotatePacket(((BtlAction *)action)->unit,
                                                             (const RwV3d *)rotation, 2);
                     (*(s64 *)&((BtlPacket *)packet)->actionUID) = *(s64 *)action;
@@ -1627,7 +1628,7 @@ loop_test:
     }
     if (status == 1) {
         status = btlEffectFindUnitMatchingCallback(
-            (u8 *)action,
+            (s32)(u8 *)action,
             datCalcSkillElement(
                 (struct DatUnit *)((u8 *)((BtlUnit *)((u8 *)((BtlAction *)action)->unit))->datUnit),
                 btlTargetGetStatusEffectMsgCode((u8 *)action, ((BtlAction *)action)->parameters.supportTarget) & 0xFFFF) & 0xFFFF,
@@ -2036,7 +2037,6 @@ void btlActionMoveTargetInit(u8 *actionBytes)
     extern void btlUnitGetGridSphereCenterTowardTarget(BtlUnit *unit, BtlUnit *target, RwV3d *outPosition);
     extern void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion,
                             f32 *outPosition, f32 *outRotation, s32 slot);
-    extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
 
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *vector);
     extern s32 btlActionAnyTargetHitRowFlagged(u8 *action);
@@ -2286,7 +2286,7 @@ range_done:
                 destination.vector.y = targetCenter.y + awayDirection.y;
                 destination.vector.z = targetCenter.z + awayDirection.z;
                 destination.vector.y = unit->pos.y;
-                btlTargetBlendVectors((u8 *)rotation, (u8 *)destination.values, (u8 *)&targetCenter);
+                btlTargetBlendVectors((struct RtQuat *)((u8 *)rotation), (const struct RwV3d *)((u8 *)destination.values), (const struct RwV3d *)((u8 *)&targetCenter));
                 packet = btlUnitCreateOverridePacket((u8 *)unit, (u8 *)destination.values, (u8 *)rotation, NULL);
                 ((BtlPacket *)packet)->actionUID = action->uid;
                 btlPacketEnqueue(packet, 0);
@@ -2393,7 +2393,7 @@ void btlActionMoveHomeInit(s64 *action)
         btlActionSetState((BtlAction *)action, actionState);
         return;
     }
-    btlUnitGetAnchorPose(battleUnit, (u8 *)&destination, NULL, NULL);
+    btlUnitGetAnchorPose((struct BtlUnit *)(battleUnit), (struct RwV3d *)((u8 *)&destination), NULL, NULL);
     if (!(btlTargetVectorDistance((RwV3d *)(battleUnit + 4), &destination) <= 75.0f)) {
         btlActionFinishPresentation((BtlAction *)action);
         speedIndex = 2;
@@ -3390,7 +3390,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern BtlPacket *btlFormationCreateStepPacket();
     extern BtlPacket *btlFormationCreateTurnPacket(u32 actor, u32 targetAction, u32 partnerAction, u16 skill);
     extern s32 btlFormationAllocWork(u32 mode);
-    extern void btlFormationSetPlacement(u32 formation);
     extern u32 btlFormationGetFlags(s32 record);
     extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
     extern u16 btlTargetGetUnitIndex(BtlTarget *target);
@@ -5352,7 +5351,7 @@ reactionPacket:
         btlPacketEnqueue((u8 *)endSequencePacket, 1);
     }
     if (actionFlag4000 == 0) {
-        btlFormationSetPlacement(formationHandle);
+        btlFormationSetPlacement((struct BtlFormationState *)(formationHandle));
     }
     if (hasCutinPartner != 0) {
         u8 *partner = act->cutinPartner;
@@ -5394,7 +5393,6 @@ void btlActionSummonUpdate(s64 *actionBytes)
     typedef struct DatUnit DatUnit;
     typedef struct DatUnitEc DatUnitEc;
     extern s32 btlFormationAllocWork(u32 mode);
-    extern void btlFormationSetPlacement(u32 formation);
     extern BtlPacket *btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame);
     extern u8 *btlTargetCreateHitPacket(u8 *action);
     extern void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint);
@@ -5719,7 +5717,7 @@ void btlActionSummonUpdate(s64 *actionBytes)
         (*(s64 *)&((BtlPacket *)packet)->actionUID) = actionUid;
         btlPacketEnqueue(packet, 0);
     }
-    btlFormationSetPlacement(formationHandle);
+    btlFormationSetPlacement((struct BtlFormationState *)(formationHandle));
     if (btlSoundCanReceiveStatus((u8 *)action) != 0) {
         btlActionSetState((BtlAction *)action, 0x1B);
     } else {
@@ -6416,7 +6414,7 @@ void btlActionEscapeUpdate(s64 *actionBytes)
     for (actionIndex = 0; actionIndex < count; actionIndex++) {
         escapingAction = collected[actionIndex];
         btlUnitGetSphereWorldCenter((BtlUnit *)escapingAction->unit, &sphereCenter);
-        btlUnitGetAnchorPose((u8 *)escapingAction->unit, NULL, facing.values, NULL);
+        btlUnitGetAnchorPose((struct BtlUnit *)((u8 *)escapingAction->unit), NULL, (struct RtQuat *)(facing.values), NULL);
         RtQuatTransformVectors(&escapeOffset, &D_0060A100, 1, &facing.rotation);
         if (action->unit->genus == 0) {
             escapeOffset.x = escapeOffset.x * 500.0f;

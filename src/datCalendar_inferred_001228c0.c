@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "sdk_ot_append_api.h"
@@ -25,7 +26,7 @@ extern u8 D_005E5870[];
 
 extern void calendarSetMode(s32 mode);
 extern s32 iGpffffb1e0;
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void calendarDrawBackdrop(void *unusedNode, void *work);
 extern char D_00795F50[];
@@ -807,7 +808,7 @@ s32 clndSceneUpdate(u8 *task)
     extern s32 logoTaskStart(void);
     extern s32 titleSoundReapTask(s32 task);
     extern s32 mwPlayerCreate(void *parent, s32 movieIndex, void *queueName);
-    extern void calendarStart(void);
+    extern s32 calendarStart(void);
     extern s32 fadeBeginReturnTransition(s32 mode, s32 duration);
     extern s32 titleStartLoader(void);
     extern s32 titleLoaderReap(s32 task);

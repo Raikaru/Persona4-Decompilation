@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "k_view_fov_api.h"
@@ -303,7 +304,7 @@ s32 FldFrame_RaycastField(const RwV3d *line, RwV3d *hitPointDst)
     extern s32* MT_Scene_GetFrameState(void);
     extern void *FldFrame_RaycastWorldLocal(void *collisionWorld, void *data);
     extern void *RpClumpForAllAtomics(void *collisionWorld, void *(*cb)(void *, void *), void *ray);
-    extern void *mdlGetClump(void *model);
+
     extern f32 fGpffff82b4;
     extern u8 *iGpffff9db0;
     extern s32 D_005F1670[];

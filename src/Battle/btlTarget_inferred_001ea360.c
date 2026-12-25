@@ -1,3 +1,4 @@
+#include "scr_ai_state_api.h"
 #include "btl_action_presentation_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_target_internal.h"
@@ -19,7 +20,6 @@ extern void *D_00609850[];
    the 32-bit call result at this store site. */
 extern s32 scrGetParamIntS32(s32 index);
 
-extern u8 *scrGetAiState();
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;

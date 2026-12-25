@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -44,7 +45,7 @@ s32 strlen(const char *text);
 void chkmemAllocSiteTag(const void *file, s32 line);
 void memcpy(void *dst, const void *src, u32 size);
 void memset(void *dst, s32 value, u32 size);
-u8 *sdkSpriteRequestLoad(const char *name);
+
 f32 sdkSpriteEntryWidth(void *blob, s32 index);
 s32 sdkSpriteSlotHandle(u8 *pack, s32 recordIndex);
 void kAssertFail(const void *file, s32 line);
@@ -138,7 +139,7 @@ s32 shdSpriteEnsureLoaded(u8 *pack)
 {
     u8 **runtimeEntry;
     ShdSpritePack *packFields = (ShdSpritePack *)pack;
-    u8 *sdkSpriteRequestLoad(const char *);
+
     s32 requestState;
     s32 index;
     s32 offset;

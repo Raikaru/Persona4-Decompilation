@@ -1,3 +1,6 @@
+#include "kwln_camera_query_internal.h"
+#include "scr_ai_state_api.h"
+#include "btl_target_yaw_internal.h"
 #include "dat_calc_low_hp_internal.h"
 #include "dat_calc_level_internal.h"
 #include "rw_v3d_length_api.h"
@@ -42,7 +45,6 @@ extern u8 *btlTargetCreateSimplePacket(s32, s64); /* lint: allow H011 -- raw s64
 extern s64 scrGetParamInt(); /* lint: allow H011 -- raw s64 call result feeds s64 temporaries, as in code1_001e */
 extern s32 scrGetParamIntS32(s32 index);
 extern s64 btlPacketEnqueue(u8 *, u32);
-extern u8 *scrGetAiState(void); /* lint: allow H011 -- pointer view of the s32 definition, as in code1_001e */
 extern void btlAICommandSetActionCode(u8 *, u8 *, u16);
 extern s32 btlAICommandPickTableAction(u8 *); /* lint: allow H011 -- s32 view of the u8 definition, as in code1_001e; the u8 view changes the caller's extension */
 extern u8 *btlAISelectWeightedEntry(u8 *, u32);
@@ -225,7 +227,7 @@ done:
 
 /* Build a yaw rotation from the XZ displacement; coincident positions use zero heading. */
 // FUN_001EC1C0
-void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second) {
+void btlTargetBlendVectors(struct RtQuat *rotation, const struct RwV3d *first, const struct RwV3d *second) {
     f32 deltaX;
     f32 deltaZ;
     f32 heading;
@@ -304,7 +306,6 @@ f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection)
 s32 btlTargetFindInRange(s32 position, u8 *output)
 {
     extern void func_003e42a0();
-    extern u8 *kwlnGetCamera(); /* lint: allow H011 -- pointer view of the s32 definition, as in code1_001e */
     f32 cameraPosition[3];
     f32 farPlane;
     f32 screenY;
@@ -312,7 +313,7 @@ s32 btlTargetFindInRange(s32 position, u8 *output)
     f32 screenX;
     u8 *camera;
 
-    camera = kwlnGetCamera() + 0x20;
+    camera = (u8 *)kwlnGetCamera() + 0x20;
     func_003e42a0(cameraPosition, position, camera);
     nearPlane = ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
     farPlane = ((MdlEffectCamera *)kwlnGetCamera())->farPlane;

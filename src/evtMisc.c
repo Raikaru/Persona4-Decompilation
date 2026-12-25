@@ -1,3 +1,6 @@
+#include "kwln_task_membership_internal.h"
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_query_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -6,25 +9,18 @@
 #include "sdk_task_registration.h"
 #include "effect_instance_internal.h"
 #include "include_asm.h"
-extern s32 kwlnTaskGetTaskByName();
 extern u8 iGpffffa7a8;
 
-/* Old-style declaration: the donor source called this without a prototype, and
- * several call sites below pass an argument (a0 is set by the caller), which a
- * (void) prototype would forbid. */
-s32 *kwlnTaskGetWork(void* task);
 extern void (*jtbl_008873EC[])(void *);
 
 void chkmemAllocSiteTag(const void *file, s32 line);
 void kAssertFail(const void *file, s32 line);
-s32 kwlnTaskIsLinked(s32 target);
 s32 strcmp(s32 *input, s32 secondInput);
 s32 strcpy(s32 *input, s32 secondInput);
 s32 evtMemAccount(s32 slot, s32 byteCount);
 void func_00440b68(const void *input, const void *secondInput, s32 thirdInput);
 s32 scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
 u8 *kwlnGetColorRgb(void);
-void *kwlnGetCamera(void);
 
 s32 evtTintTaskUpdate(u8 *unusedTask);
 void evtTintTaskDestroy(u8 *unusedTask);
@@ -185,7 +181,7 @@ s32 evtBlurFilterTaskUpdate(u8 *unusedTask) {
     s32 *work;
     s32 kind;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
     kind = work[0];
     switch (kind) {
     case 0:
@@ -206,7 +202,7 @@ void evtBlurFilterTaskDestroy(u8 *unusedTask) {
     s32 *work;
     s32 kind;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
     kind = work[0];
     switch (kind) {
     case 0:
@@ -219,9 +215,6 @@ void evtBlurFilterTaskDestroy(u8 *unusedTask) {
     jtbl_008873EC[0](work);
 }
 
-
-// kwlnTaskGetWork is left undeclared on purpose, as in P3FES comuTimerSequence; a typed prototype
-// adds zero-extension code retail never has.
 
 // Event command blur-filter task for types 1 and 2: builds filter parameters from the record (mode,
 // colours, alpha, timing) and creates the task under parentTask. Only the filter reference slot is
@@ -949,7 +942,7 @@ s32 evtTintTaskUpdate(u8 *unusedTask)
     u8 g;
     u8 b;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
     work[0]++;
     progress = (f32)work[0] / (f32)work[11];
     if (progress > 1.0f) {
@@ -1006,7 +999,6 @@ s32 evtTintTaskUpdate(u8 *unusedTask)
 // FUN_0028F360
 void evtTintTaskDestroy(u8 *unusedTask)
 {
-    extern s32 *kwlnTaskGetWork(void* task);
     int work;
 
     work = (s32)kwlnTaskGetWork((void*)(unusedTask));
@@ -1055,7 +1047,7 @@ void evtCreateTintTask(s32 parentTask, s32 *parameters, s32 duration) {
 void evtTintTaskKill(void) {
     s32 h;
 
-    if (h = kwlnTaskGetTaskByName(&iGpffffa7a8)) {
+    if (h = (s32)kwlnTaskGetTaskByName((const char *)&iGpffffa7a8)) {
         kwlnTaskDestroyWithHierarchy(h);
     }
 }
@@ -1073,7 +1065,7 @@ s32 evtScriptLoadStep(u8 *unusedTask) {
     u32 resourceSize;
     u8 *scriptData;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
     switch (work[0]) {
     case 0:
         if (work[0x43] != 0) {
@@ -1099,7 +1091,7 @@ s32 evtScriptLoadStep(u8 *unusedTask) {
         }
         work[0] = 3;
     case 3:
-        if (kwlnTaskIsLinked(work[0x44]) != 0) {
+        if (kwlnTaskIsLinked((void *)work[0x44]) != 0) {
             break;
         }
         work[0x44] = 0;
@@ -1116,8 +1108,8 @@ s32 evtScriptLoadStep(u8 *unusedTask) {
 void evtScriptLoadDestroy(u8 *unusedTask) {
     s32 *work;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
-    if (work[0x44] != 0 && kwlnTaskIsLinked(work[0x44]) != 0) {
+    work = (s32 *)kwlnTaskGetWork((void*)(unusedTask));
+    if (work[0x44] != 0 && kwlnTaskIsLinked((void *)work[0x44]) != 0) {
         kwlnTaskDestroyWithHierarchy(work[0x44]);
     }
     if (work[0x43] != 0) {
@@ -1146,10 +1138,10 @@ s32 evtStartScriptLoad(s32 parentTask) {
 s32 evtScriptLoadRequest(s32 task, s32 procedureKind, s32 filename, s32 procedureIndex) {
     s32 *work;
 
-    if (kwlnTaskIsLinked(task) == 0) {
+    if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C638, 0x137E);
     }
-    work = kwlnTaskGetWork((void*)(task));
+    work = (s32 *)kwlnTaskGetWork((void*)(task));
     if (work[0] == 4) {
         work[2] = procedureKind;
         work[1] = procedureIndex;
@@ -1167,10 +1159,10 @@ s32 evtScriptLoadRequest(s32 task, s32 procedureKind, s32 filename, s32 procedur
 // Returns 1 when the script load task is in the ready state (state 4), else 0.
 // FUN_0028F8E0
 s32 evtScriptLoadIsReady(s32 task) {
-    if (kwlnTaskIsLinked(task) == 0) {
+    if (kwlnTaskIsLinked((void *)task) == 0) {
         kAssertFail(D_0063C638, 0x1393);
     }
-    if (kwlnTaskGetWork((void*)(task))[0] == 4) {
+    if (((s32 *)kwlnTaskGetWork((void*)(task)))[0] == 4) {
         return 1;
     }
     return 0;

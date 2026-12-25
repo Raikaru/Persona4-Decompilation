@@ -1,3 +1,4 @@
+#include "fr_font_node_measure_api.h"
 #include "runtime_debug_site_internal.h"
 #include "ed_scroll_hold_internal.h"
 #include "type.h"
@@ -12,7 +13,6 @@ extern void frFontListKeepOrRelease(u32 list);
 extern void frFontMoveListTo(u32 list, s32 x, s32 y);
 extern void frFontExSetScale(u32 font, f32 scale);
 
-extern void frFontSetGlyphColor(u32 list, u32 color);
 
 
 extern char D_0064F220[];
@@ -28,7 +28,7 @@ extern s32 strlen(const char *text);
 extern void strncpy(void *dst, const void *src, s32 size);
 extern void frFontSetFlagBits(s32 bits);
 extern void frFontClearFlagBits(s32 bits);
-extern s32 frFontNodeWidth(u32 node);
+
 
 typedef struct EdColor {
     u8 r;
@@ -411,7 +411,7 @@ void edScrollLayoutText(u32 *work, char *text, s32 align)
                     ((EdScrollRecord *)work)->glyphs[count].x = width;
                     count++;
                     start += tokenLength;
-                    width += (f32)frFontNodeWidth(handle);
+                    width += (f32)frFontNodeWidth((struct FrFontNode *)(handle));
                     inToken = 0;
                 }
             }

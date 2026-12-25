@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -9,7 +10,6 @@
 #include "sdk_snd_internal.h"
 #include "ed_staff_internal.h"
 #include "datPersona_internal.h"
-s32 datGetFlag(u32 bit);
 extern void memset(void *dst, s32 value, u32 size);
 extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);
@@ -108,7 +108,6 @@ s32 btlShuffleRollChance(u8 **rosterWork)
 {
     extern u8 datPersonaGetTotalStatById(u16 partyId, s32 statIndex);
     extern s32 datCalcGetLevelById(s32 unitId);
-    extern s32 datGetFlag(s32 bit);
     extern u32 RpRandom(void);
     extern u8 D_0064E760[];
     f32 percent;

@@ -1,3 +1,5 @@
+#include "kwln_camera_query_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "prim_points_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -28,7 +30,7 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s64 iGpffffabe8;
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f32 depth, s32 offsetX, s32 offsetY, f32 angle, f32 scaleX, f32 scaleY);
 extern void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void *positions,
@@ -36,7 +38,6 @@ extern void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, cons
                           f32 rotation, f32 scaleX, f32 scaleY);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
 extern u8 D_007124C0[];
-extern u8 *kwlnGetCamera(void);
 extern f32 sinf(f32 x);
 extern f32 cosf(f32 x);
 extern f32 iGpffff81d0;

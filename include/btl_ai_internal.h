@@ -90,6 +90,6 @@ s32 btlAICommandPickMyNomal(u8 *action, u32 query);
 
 /* Measured input view: the wide formal retains retail's 64-bit shift
  * sequence; only its signed low halfword is consumed as an affinity index. */
-s32 btlAICommandNomalStatusCheck(u8 *action, s64 value);
+s32 btlAICommandNomalStatusCheck(u8 *action, s32 value);
 
 #endif

@@ -1,3 +1,6 @@
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
+#include "model_clump_color_api.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"
 #include "model_lifetime_layer_api.h"
@@ -44,7 +47,6 @@ extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destinati
 extern f32 fGpffff82d4;
 extern u8 D_005F6D00[];
 extern u8 iGpffffa0b0;
-extern void btlUnitGetAnchorPose(void *unit, void *outPosition, s32 outRotation, void *outTarget);
 extern void func_003dc740(void *dst, void *src, f32 angle, s32 mode);
 #define func_003dc740(dst, src, mode, angle) \
     func_003dc740(dst, src, angle, mode)
@@ -161,7 +163,6 @@ u8* btlUnitGetRecordPtr(u8* unit, s32 motion);
 
 RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
                      s32 numPoints, const void* quat);
-void btlTargetBlendVectors(RwV3d* rotation, const RwV3d* first, const RwV3d* second);
 
 extern u8 *iGpffffb3ac;
 extern RwV3d D_00881430;
@@ -189,7 +190,7 @@ void btlUnitGetAnimBoundsWorldCenterTowardUnit(u8 *context, s32 value, u8 *optio
     f32 centerX;
     RwV3d *out;
 
-    btlTargetBlendVectors(&work.rotation, (RwV3d *)(context + 4), (RwV3d *)((u8 *)value + 4));
+    btlTargetBlendVectors((struct RtQuat *)(&work.rotation), (const struct RwV3d *)((RwV3d *)(context + 4)), (const struct RwV3d *)((RwV3d *)((u8 *)value + 4)));
     bounds = (BtlUnitAnimBounds *)btlUnitGetRecordPtr(context, 0xA);
     centerY = (f32)bounds->centerY;
     centerZ = (f32)bounds->centerZ;
@@ -674,7 +675,7 @@ u32 btlUnitMoveToUnitPacketUpdate(BtlUnitPacketMoveToUnit* packet)
         {
             if ((packet->flags & 0x40) == 0)
             {
-                btlTargetBlendVectors(&frame.rotateA, &target->pos, &packet->unit->pos);
+                btlTargetBlendVectors((struct RtQuat *)(&frame.rotateA), (const struct RwV3d *)(&target->pos), (const struct RwV3d *)(&packet->unit->pos));
                 frame.scaleA.x = target->sphereCenter.x * target->scale;
                 frame.scaleA.y = target->sphereCenter.y * target->scale;
                 frame.scaleA.z = target->sphereCenter.z * target->scale;
@@ -686,7 +687,7 @@ u32 btlUnitMoveToUnitPacketUpdate(BtlUnitPacketMoveToUnit* packet)
             }
             else
             {
-                btlTargetBlendVectors(&frame.rotateB, &target->pos, &packet->unit->pos);
+                btlTargetBlendVectors((struct RtQuat *)(&frame.rotateB), (const struct RwV3d *)(&target->pos), (const struct RwV3d *)(&packet->unit->pos));
                 bounds = (const BtlUnitAnimBounds *)btlUnitGetRecordPtr((u8 *)target, 0);
                 centerY = (f32)bounds->centerY;
                 centerZ = (f32)bounds->centerZ;
@@ -760,7 +761,7 @@ u32 btlUnitMoveToUnitPacketUpdate(BtlUnitPacketMoveToUnit* packet)
             frame.positionB.z = frame.transformedF.z + target->pos.z;
         }
 
-        btlTargetBlendVectors(&frame.rotate, &frame.positionA, &frame.positionB);
+        btlTargetBlendVectors((struct RtQuat *)(&frame.rotate), (const struct RwV3d *)(&frame.positionA), (const struct RwV3d *)(&frame.positionB));
         RtQuatTransformVectors(&frame.finalRotation, &D_0060A0F0, 1, &frame.rotate);
         frame.finalRotation.x *= packet->unk_1c;
         frame.finalRotation.y *= packet->unk_1c;
@@ -923,7 +924,7 @@ s32 btlUnitRotateTowardUnitPacketUpdate(u8 *packetData)
         {
             if ((flags & 0x20) != 0)
             {
-                btlUnitGetAnchorPose((u8 *)((BtlUnitPacketPair *)packetData)->second, unit + 0xD0, 0, NULL);
+                btlUnitGetAnchorPose((struct BtlUnit *)((u8 *)((BtlUnitPacketPair *)packetData)->second), (struct RwV3d *)(unit + 0xD0), 0, NULL);
             }
             else
             {
@@ -1395,7 +1396,7 @@ void btlUnitGetGridSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3
     RwV3d scaled;
     RwV3d transformed;
 
-    btlTargetBlendVectors((RwV3d*)&rotation, &unit->pos, &target->pos);
+    btlTargetBlendVectors((struct RtQuat *)((RwV3d*)&rotation), (const struct RwV3d *)(&unit->pos), (const struct RwV3d *)(&target->pos));
     scaled.x = unit->sphereCenter.x * unit->scale;
     scaled.y = unit->sphereCenter.y * unit->scale;
     scaled.z = unit->sphereCenter.z * unit->scale;
@@ -1734,7 +1735,7 @@ void btlUnitFaceTarget(BtlUnit* unit, const RwV3d* target)
 {
     RtQuat rotation;
 
-    btlTargetBlendVectors((RwV3d*)&rotation, &unit->pos, target);
+    btlTargetBlendVectors((struct RtQuat *)((RwV3d*)&rotation), (const struct RwV3d *)(&unit->pos), (const struct RwV3d *)(target));
     if ((unit->flags3 & BTLUNIT_FLAG3_NOROT) == 0)
     {
         unit->rot = rotation;
@@ -1775,7 +1776,7 @@ void btlUnitGetSphereCenterTowardTarget(BtlUnit* unit, BtlUnit* target, RwV3d* o
     RwV3d scaled;
     RwV3d transformed;
 
-    btlTargetBlendVectors((RwV3d*)&rotation, &unit->pos, &target->pos);
+    btlTargetBlendVectors((struct RtQuat *)((RwV3d*)&rotation), (const struct RwV3d *)(&unit->pos), (const struct RwV3d *)(&target->pos));
     scaled.x = unit->sphereCenter.x * unit->scale;
     scaled.y = unit->sphereCenter.y * unit->scale;
     scaled.z = unit->sphereCenter.z * unit->scale;

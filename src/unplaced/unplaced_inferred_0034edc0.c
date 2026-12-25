@@ -7,6 +7,8 @@
 #include "fcl_combine_internal.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "camp_community_step_internal.h"
+#include "sdk_sprite_node_internal.h"
 #include "rw/plcore/barenderstate.h"
 
 /* Same sample layout allocated by sdkSpriteNewNode in Kernel/sdkSpr.c. */
@@ -62,7 +64,6 @@ extern void sdkSpriteDraw(u8 *sample, s32 setStates);
 extern void kAssertFail(const void *file, s32 line);
 extern char D_0064B310[];
 extern u32 RpRandom();
-extern u8 *sdkSpriteNewNode(s32 packAddress, s32 recordIndex);
 extern s32 kwlnGetCamera(void);
 extern f32 fGpffff8224;
 extern void sdkSpriteFreeNode(void *node);

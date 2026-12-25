@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "btl_action_internal.h"
@@ -8,6 +9,7 @@
 #include "fcl_bounds_packet.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "calendar_window_flags_internal.h"
 #include "g_data_date_internal.h"
 #include "member_access.h"
 #include "fcl_assist_internal.h"
@@ -40,8 +42,6 @@ extern s32 itfMesWindowQueueEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIn
 extern u32 datEntryGetFlags(s16 itemId);
 extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
-extern s32 calGetDayWindowFlags(s16 day);
-extern s32 sdkSpriteRequestLoad(void *name);
 
 extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern char D_0063F340[];
@@ -375,12 +375,12 @@ s32 fclMiscUpdateSlots(u8 *manager)
         if (sprite == 0) {
             if (((FclAssistSlot *)pendingSlot)->index == 0) {
                 sprintf(path, &D_0063F340);
-            } else if ((calGetDayWindowFlags((s16)(s64)datGetDateIndex()) & 1) != 0) {
+            } else if ((calGetDayWindowFlags((s32)(s16)(s64)datGetDateIndex()) & 1) != 0) {
                 sprintf(path, &D_0063F360, pendingSlotFields->index);
             } else {
                 sprintf(path, &D_0063F380, MEMBER(s32, pendingSlot, FclAssistSlot, index));
             }
-            MEMBER(s32, pendingSlot, FclAssistSlot, sprite) = sdkSpriteRequestLoad(path);
+            MEMBER(s32, pendingSlot, FclAssistSlot, sprite) = (s32)sdkSpriteRequestLoad((const char *)(path));
         } else if (hMaestroDecodeIsReady((s16 *)(sprite)) != 0) {
             ((FclAssistSlot *)pendingSlot)->flags = ((FclAssistSlot *)pendingSlot)->flags | 2;
             list = (u8 *)managerFields->pending;

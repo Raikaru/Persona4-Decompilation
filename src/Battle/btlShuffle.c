@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "g_data_internal.h"
 #include "sdk_ot_append_api.h"
 /* Original translation unit btlShuffle.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -26,9 +28,7 @@ extern void btlShuffleDrawTaskUpdate(u8 *work);
 
 extern void btlShuffleDrawQueueCardsB(u8 *context);
 
-extern u16 *kwlnTaskGetWork(void* task);
 
-extern s32 kwlnTaskGetTaskByName(void *name);
 
 extern u32 datCalcRandomBelow(u32 limit);
 
@@ -118,7 +118,6 @@ extern BtlShuffleRewardCallbackColumn D_0064E7B8[];
 
 extern void datSetScriptValue(s32 index, u32 value);
 
-extern s32 datGetFlag(s32 bit);
 
 extern void datSetFlag(s32 flagId, s32 enabled);
 
@@ -379,7 +378,7 @@ s32 btlShuffleTaskCreate(u8 *parent, u8 *selection)
 // FUN_0036E7E0
 void btlShuffleTaskSetBusy(u8 *object)
 {
-    u16 *work = kwlnTaskGetWork(object);
+    u16 *work = (u16 *)kwlnTaskGetWork(object);
 
     *work |= BTL_SHUFFLE_FLAG_BUSY;
 }
@@ -388,7 +387,7 @@ void btlShuffleTaskSetBusy(u8 *object)
 // FUN_0036E810
 void btlShuffleTaskResetPhase(u8 *object)
 {
-    u16 *work = kwlnTaskGetWork(object);
+    u16 *work = (u16 *)kwlnTaskGetWork(object);
 
     ((BtlShuffleTaskWork *)work)->frames = 0;
     *(u32 *)&((BtlShuffleTaskWork *)work)->phase = 5;
@@ -397,13 +396,13 @@ void btlShuffleTaskResetPhase(u8 *object)
 // FUN_0036E840
 u32 btlShuffleTaskIsBusy(u8 *object)
 {
-    return kwlnTaskGetWork(object)[0] & BTL_SHUFFLE_FLAG_BUSY;
+    return ((u16 *)kwlnTaskGetWork(object))[0] & BTL_SHUFFLE_FLAG_BUSY;
 }
 
 // FUN_0036E870
 void btlShuffleTaskRequestCancel(u8 *object)
 {
-    u16 *work = kwlnTaskGetWork(object);
+    u16 *work = (u16 *)kwlnTaskGetWork(object);
 
     *work |= BTL_SHUFFLE_FLAG_CANCEL_REQUESTED;
 }
@@ -411,13 +410,13 @@ void btlShuffleTaskRequestCancel(u8 *object)
 // FUN_0036E8A0
 u32 btlShuffleTaskIsCancelRequested(u8 *object)
 {
-    return (kwlnTaskGetWork(object)[0] & BTL_SHUFFLE_FLAG_CANCEL_REQUESTED) != 0;
+    return (((u16 *)kwlnTaskGetWork(object))[0] & BTL_SHUFFLE_FLAG_CANCEL_REQUESTED) != 0;
 }
 
 // FUN_0036E8D0
 s32 btlShuffleFindTask(void)
 {
-    return kwlnTaskGetTaskByName(D_0064E780) != 0;
+    return kwlnTaskGetTaskByName((const char *)D_0064E780) != 0;
 }
 
 // FUN_0036E900

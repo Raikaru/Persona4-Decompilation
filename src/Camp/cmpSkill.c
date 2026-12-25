@@ -1,8 +1,11 @@
+#include "nline_draw_set_api.h"
+#include "sdk_sprite_lookup_internal.h"
 #include "dat_calc_skill_element_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit cmpSkill.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_sprite_node_internal.h"
 #include "dat_party_list_internal.h"
 #include "radar_animation_internal.h"
 #include "include_asm.h"
@@ -47,7 +50,7 @@ void sdkSpriteFreeNode(void *);
 s32 nLineIsIdle(void);
 u32 RpRandom(void);
 void sdkRenderStateSetDefault(void);
-void nLineDrawSet(Vec2f, s32, s32, f32);
+
 void sdkSpriteDrawSized(u8 *, f32, f32, f32,
                    u8, u8, u8, u8,
                    u16, u16, s16, f32, s16);
@@ -65,8 +68,6 @@ extern u8 D_0064B2E4[];
 extern u8 D_0064B2E8[];
 extern u8 D_0064B2EC[];
 extern u8 D_0064B2F4[];
-void *resourceFindByName(char *);
-s32 sdkSpriteNewNode(void *, u8);
 
 void memset(void *, s32, s32);
 s32 cmpSkillSetSelection(s16 *, s32, s32);
@@ -252,15 +253,15 @@ loop4_test:
     ((CmpSkillWork *)work)->partyCount = datBuildPartyIdList((s16 *)(work + 0xF4));
     ((CmpSkillWork *)work)->skillCount = 0;
 
-    asset0 = resourceFindByName(D_005E5830);
+    asset0 = resourceFindByName((char *)D_005E5830);
     if (asset0 == 0) {
         kAssertFail(D_005ED9C0, 0x25F);
     }
-    asset1 = resourceFindByName(D_005E5850);
+    asset1 = resourceFindByName((char *)D_005E5850);
     if (asset1 == 0) {
         kAssertFail(D_005ED9C0, 0x261);
     }
-    ((CmpSkillWork *)work)->footer.texture = asset2 = resourceFindByName(D_005E57F0);
+    ((CmpSkillWork *)work)->footer.texture = asset2 = resourceFindByName((char *)D_005E57F0);
     if (asset2 == 0) {
         kAssertFail(D_005ED9C0, 0x263);
     }
@@ -272,17 +273,17 @@ resolve_body:
         narrow.half = spriteIndex;
         slot = (s32 *)&((CmpSkillWork *)work)->sprites[narrow.half];
         spriteId = D_005ED750[narrow.half];
-        *slot = sdkSpriteNewNode(asset0, spriteId);
+        *slot = (s32)sdkSpriteNewNode((u32)asset0, (u32)spriteId);
     } else if (narrow.half < 0x3A) {
         narrow.half = spriteIndex;
         slot = (s32 *)&((CmpSkillWork *)work)->sprites[narrow.half];
         spriteId = D_005ED750[narrow.half];
-        *slot = sdkSpriteNewNode(asset1, spriteId);
+        *slot = (s32)sdkSpriteNewNode((u32)asset1, (u32)spriteId);
     } else {
         narrow.half = spriteIndex;
         slot = (s32 *)&((CmpSkillWork *)work)->sprites[narrow.half];
         spriteId = D_005ED750[narrow.half];
-        *slot = sdkSpriteNewNode(asset2, spriteId);
+        *slot = (s32)sdkSpriteNewNode((u32)asset2, (u32)spriteId);
     }
     if (*slot == 0) {
         kAssertFail(D_005ED9C0, 0x270);

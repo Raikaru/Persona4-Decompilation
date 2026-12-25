@@ -1,3 +1,4 @@
+#include "rw_matrix_multiply_api.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
@@ -25,7 +26,7 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void mdlEffectBuildBasisRows();
 extern void RwMatrixScale(void *object, f32 *value, s32 options);
 extern void RwMatrixTranslate(void *object, void *value, s32 options);
-extern void RwMatrixMultiply(void *object, void *value, void *options);
+
 extern void func_003a2950();
 
 extern u8 D_00713448[];
@@ -544,7 +545,7 @@ void GeometryMatrixBuildCombined(RwMatrix *matrix, RwV3d *translation, void *bas
     }
     if (basis != 0) {
         mdlEffectBuildBasisRows(&out, basis);
-        RwMatrixMultiply(matrix, &m, &out);
+        RwMatrixMultiply((struct RwMatrixTag *)(matrix), (const struct RwMatrixTag *)(&m), (const struct RwMatrixTag *)(&out));
     } else {
         /* The 64-byte matrix is copied as eight word pairs, the same way retail does it. */
         s32 *sourceWords = (s32 *)&m;

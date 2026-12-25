@@ -1,3 +1,4 @@
+#include "rw_matrix_multiply_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -165,7 +166,6 @@ void EffModelDrawCallback(u8 *drawable)
     extern f32 mdlEffectSampleScalarKeys(u8 *keys, s32 frame, s32 duration);
     extern u8 *func_003e9700(s32 drawable);
 
-    extern u8 *RwMatrixMultiply(void *drawable, void *state, void *count);
     extern void RwMatrixRotate(void *drawable, void *state, f32 fparg0, s32 count);
     extern void RwMatrixScale(void *drawable, void *state, s32 count);
     extern void func_003e4320(void *drawable, void *state, void *count);
@@ -219,7 +219,7 @@ void EffModelDrawCallback(u8 *drawable)
         frame.scale.x = temp;
         RwMatrixScale(frame.matrix, &frame.scale, 2);
         object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
-        RwMatrixMultiply(object, frame.matrix, matrix);
+        RwMatrixMultiply((struct RwMatrixTag *)(object), (const struct RwMatrixTag *)(frame.matrix), (const struct RwMatrixTag *)(matrix));
         frame.scale.x =
             width * (0.5f + (-(f32)(((MdlEffectModelDrawable *)drawable)->x +
                                     ((MdlEffectModelDrawable *)drawable)->offsetX) /

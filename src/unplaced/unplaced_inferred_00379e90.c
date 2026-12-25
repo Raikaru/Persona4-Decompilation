@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "runtime_debug_site_internal.h"
 
 #include "include_asm.h"
@@ -78,7 +79,6 @@ s32 btlShuffleSeq1Run(u8 *context) {
 
     extern char D_0064EAC0[];
     extern u16 D_008C024E[];
-    extern s32 datGetFlag(s32 bit);
     extern void datSetFlag(s32 flagId, s32 enabled);
     extern u16 btlShuffleSeqRoll(void);
     extern s32 btlShuffleSeqRecord(u8 *context, s32 cardIndex, s32 frames);
@@ -409,7 +409,6 @@ extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
 extern char D_0064EAE0[];
 extern char D_0064EB00[];
 extern u16 D_008C024E[];
-extern s32 datGetFlag(s32 bit);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u16 btlShuffleSeqRoll(void);
 extern s32 btlShuffleSeqRecord(u8 *context, s32 cardIndex, s32 frames);

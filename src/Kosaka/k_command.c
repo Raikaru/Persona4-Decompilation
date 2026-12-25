@@ -1,3 +1,5 @@
+#include "model_advance_internal.h"
+#include "k_draw_yaw_internal.h"
 #include "model_prepare_internal.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
@@ -51,14 +53,12 @@ extern void FldFrame_RotateTaskCreate(s32 parentTask, s32 duration, s32 relative
 extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteAngle);
 extern void* mdlCloneModelObject(s32 source);
 
-extern void mdlAdvanceModelFromFlags(s32 model);
 extern void mdlSetLayerTime(s32 model, s32 layer, f32 frameValue);
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 
 
 extern f32 KDraw_MatrixPitchDeg(u8* matrix);
-extern f32 KDraw_MatrixYawDeg(u8* matrix);
 extern f32 KDraw_MatrixRollDeg(u8* matrix);
 extern s32 FldResource_FindFrameForId(s32 resource, s32 entryId, s32* flagsOut);
 extern s32 func_003e9700(s32);
@@ -517,7 +517,7 @@ s32 Cmd_PlaceFieldResource(void)
                     mdlRotateMatrix((void *)(u32)modelResource->handle22C, &rotationAxis, placementRecord->heading, 2);
                     mdlScale((struct Model *)((s32)modelResource->handle22C), (const struct RwV3d *)scale, 2);
                     mdlTranslateMatrix((s32)modelResource->handle22C, placement + 0x140, 2);
-                    mdlAdvanceModelFromFlags((s32)((ResrcRecord *)resource)->handle22C);
+                    mdlAdvanceModelFromFlags((u8 *)(s32)((ResrcRecord *)resource)->handle22C);
                 }
             }
             break;
@@ -622,7 +622,7 @@ s32 Cmd_CreateFieldModel(void)
             f32 rotation[3];
             placementFrame = (u8*)func_003e9700((s32)placementFrame);
             rotation[0] = KDraw_MatrixPitchDeg(placementFrame);
-            rotation[1] = KDraw_MatrixYawDeg(placementFrame);
+            rotation[1] = KDraw_MatrixYawDeg((const struct RwMatrix *)(placementFrame));
             rotation[2] = KDraw_MatrixRollDeg(placementFrame);
             MT_Scene_SetResPlacement(resourceId & 0xFFFF, (u8*)(placementFrame + 0x30), (u8 *)&rotation);
             mdlApplyModelMatrix(model, placementFrame, 0);
@@ -747,7 +747,7 @@ s32 Cmd_SetFieldFloat(void)
                 scale[1] = height;
                 scale[0] = height;
                 mdlScale((struct Model *)((s32)modelResource->handle22C), (const struct RwV3d *)scale, 2);
-                mdlAdvanceModelFromFlags((s32)((ResrcRecord *)resource)->handle22C);
+                mdlAdvanceModelFromFlags((u8 *)(s32)((ResrcRecord *)resource)->handle22C);
             }
         }
         break;
@@ -808,7 +808,7 @@ s32 Cmd_FaceNearestAxis(void)
         diff.z = coordinate - ((RwMatrixTag *)mdlGetMatrix((void *)(D_007EFA00[0])))->pos.z;
         RwV3dNormalize(&diff.x, &diff.x);
         RwV3dNormalize(&forward.x, &forward.x);
-        KDraw_MatrixYawDeg((u8*)func_003e9700((s32)((RwCamera *)kwlnGetCamera())->object.object.parent));
+        KDraw_MatrixYawDeg((const struct RwMatrix *)((u8*)func_003e9700((s32)((RwCamera *)kwlnGetCamera())->object.object.parent)));
         dot = diff.x * forward.x + diff.y * forward.y + diff.z * forward.z;
         if (dot < 0.0f)
         {

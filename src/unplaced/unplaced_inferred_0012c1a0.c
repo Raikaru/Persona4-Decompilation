@@ -1,3 +1,6 @@
+#include "kwln_task_membership_internal.h"
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
 
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -13,9 +16,6 @@ extern void sequenceRequest(s32 , void *, s32 , s32 );
 extern s32 shdWindowTaskCreate(u8 *, s32 , s32 );
 extern void shdWindowMarkDone(u8 *object);
 extern s32 shdWindowQueryState(u8 *object);
-extern s32 kwlnTaskIsLinked();
-extern void *kwlnTaskGetWork(void* task);
-extern void kwlnTaskDestroyWithHierarchy();
 /* titleStartSoundTask allocates exactly 0x10 bytes; the step callback owns
  * the state, memcard result, countdown, and child window handle. */
 typedef struct TitleSoundWork {
@@ -40,12 +40,12 @@ s32 titleSoundReapTask(s32 task)
 {
     TitleSoundWork *work;
 
-    if ((task == 0) || (kwlnTaskIsLinked() == 0)) {
+    if ((task == 0) || (kwlnTaskIsLinked((void *)task) == 0)) {
         return -1;
     }
     work = (TitleSoundWork *)(kwlnTaskGetWork((void*)(task)));
     if (work->result != 0) {
-        kwlnTaskDestroyWithHierarchy(task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
     }
     return work->result;
 }

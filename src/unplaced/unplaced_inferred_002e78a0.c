@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_loop_invariants off
@@ -21,7 +22,6 @@
 typedef struct FclCombineHeaderTasks { struct KwlnTask *tasks[2]; } FclCombineHeaderTasks;
 
 extern void (*jtbl_008873EC[])(void *);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern u32 datGetMoney(void);
 s16 datGetDateIndex(void);
 void calSplitDayOfYear(s32, s32 *, s32 *);
@@ -275,7 +275,6 @@ void fclCombineMenuDestroy(u8 *task)
     /* measured: the remaining header-task and combine-task accesses stay untyped because typed
      * fields change how retail schedules the loop index and reloads. */
     s8 yListSlotRelease(s8 list);
-    s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask *task);
     s16 i;
     s64 j;
     u8 *work;
@@ -301,7 +300,7 @@ loop_7_test:
     i = 0;
     while (i < 2) {
         if (MEMBER(s32, work + (i * 4), FclCombineWork, f184) != 0) {
-            kwlnTaskDestroyWithHierarchy(((FclCombineHeaderTasks *)(work + 0x184))->tasks[i]);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((FclCombineHeaderTasks *)(work + 0x184))->tasks[i]);
         }
         i++;
     }

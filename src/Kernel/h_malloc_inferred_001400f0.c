@@ -1,3 +1,4 @@
+#include "nline_draw_set_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
@@ -10,6 +11,7 @@
 #include "sdk_dbprt.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "dat_wipe_draw_internal.h"
 #include "radar_animation_internal.h"
 #include "sdk_list_state_api.h"
 #include "rw_camera_internal.h"
@@ -61,10 +63,7 @@ extern RadarRenderPrimitive D_00887310_abs[];
 
 typedef struct RwMatrix RwMatrix;
 
-typedef struct {
-    f32 x;
-    f32 y;
-} Float2_0014;
+typedef FclVec2 Float2_0014;
 typedef struct {
     f32 x;
     f32 y;
@@ -249,13 +248,12 @@ extern u8 D_0064B2E0[];
 extern u8 D_0064B2E8[];
 extern f32 D_008872F8[];
 extern void sdkRenderStateSetDefault(void);
-extern void nLineDrawSet(Float2_0014 position, s32 alpha, s32 setIndex, f32 depthOffset);
+
 extern f32 cmpGridCellFade(u8 *cell, f32 xFraction, f32 yFraction, f32 amount);
 extern void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
 extern void sdkSpriteDrawSized(u8 *sprite, f32 x, f32 y, f32 depth, u8 red, u8 green, u8 blue, u8 alpha, u16 scaleX, u16 scaleY, s16 pivotX, f32 angle, s16 pivotY);
 extern void sdkSpriteDrawFooter(Float2_0014 unusedPosition, f32 depth, u8 alpha, s32 style, s32 packAddress);
 extern void datScreenWipeSetAlpha(u8 *task, u8 alpha);
-extern void datScreenWipeDraw(void *task);
 extern void sflDataDrawEntry(CampDisplayWords position, f32 depth, s32 opacity, s16 *state);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern u32 datPersonaNamePart1(s16 unitId);
@@ -331,7 +329,7 @@ void radarDrawFrame(u8 *work)
     }
     if ((menuState->flags & 0x800) != 0) {
         datScreenWipeSetAlpha(((CampMenu *)work)->wipeTask.node, (u8)(255.0f * opacity));
-        datScreenWipeDraw((void *)(menuState->wipeTask.handle));
+        datScreenWipeDraw((u8 *)(menuState->wipeTask.handle));
     }
     if ((menuState->flags & 0x8) != 0) {
         for (i = 0; i < ((CampMenu *)work)->partyCount; i++) {

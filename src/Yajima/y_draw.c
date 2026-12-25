@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 #include "fcl_scale_transition.h"
@@ -158,7 +159,7 @@ void fclSpriteStartFade(u8 *task, u8 startAlpha, u8 endAlpha, u32 duration);
 extern void mdlEffectEmitMaskedTagPair(void);
 #include "kwln_camera_query_internal.h"
 extern void memcpy(void *, s32, s32);
-extern void *PrimAllocQueueNode(void);
+
 
 extern u8 *PrimQueueDrawPrimitive(void *list, s32 , void *, s32 );
 extern f32 fGpffff8504;

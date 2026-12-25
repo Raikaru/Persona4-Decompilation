@@ -1,3 +1,4 @@
+#include "btl_formation_release_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "h_cdvd.h"
 #include "btl_formation_attach_internal.h"
@@ -13,7 +14,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern void (*jtbl_008873EC[])(void *);
-extern void btlFormationSetPlacement(s32 formation);
 extern void btlEffectReleaseAllPlacements(u8 *unused);
 extern u32 iGpffffb3b8;
 
@@ -191,7 +191,7 @@ void btlEffectReleaseAllPlacements(u8 *unused)
         for (firstIndex = 0; firstIndex < 0x30; firstIndex = firstIndex + 1) {
             state = iGpffffb3ac;
             if (*(int *)&((BtlBattleState *)(state + firstIndex * 4))->formations[0] != 0) {
-                btlFormationSetPlacement(*(u32 *)&((BtlBattleState *)(state + firstIndex * 4))->formations[0]);
+                btlFormationSetPlacement((struct BtlFormationState *)(*(u32 *)&((BtlBattleState *)(state + firstIndex * 4))->formations[0]));
                 *(u32 *)&((BtlBattleState *)(iGpffffb3ac + firstIndex * 4))->formations[0] = 0;
             }
         }
@@ -207,7 +207,7 @@ void btlEffectReleaseAllPlacements(u8 *unused)
             formation = *(int *)&((BtlBattleState *)(state + slotOffset))->formations[0];
             if (formation != 0) {
                 (*jtbl_008873EC)((u8 *)(u32)((BtlFormationState *)(formation))->value);
-                btlFormationSetPlacement(*(u32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->formations[0]);
+                btlFormationSetPlacement((struct BtlFormationState *)(*(u32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->formations[0]));
                 *(u32 *)&((BtlBattleState *)(iGpffffb3ac + slotOffset))->formations[0] = 0;
             }
         }

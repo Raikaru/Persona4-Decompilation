@@ -1,3 +1,10 @@
+#include "h_fade_internal.h"
+#include "kwln_task_query_internal.h"
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
+#include "btl_formation_release_internal.h"
+#include "g_data_internal.h"
+#include "model_clump_color_api.h"
 #include "dat_calc_unit_class_internal.h"
 #include "dat_calc_set_status_internal.h"
 #include "dat_calc_has_skill_internal.h"
@@ -78,8 +85,6 @@ extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
 extern s32 btlMainSkillColorDefault(s32);
 extern s32 btlMainSkillTintDefault(s32);
 extern void btlMainSkillColorPairDefaultsAlt(u32, s32 *, s32 *);
-extern void btlFormationSetPlacement(s32);
-extern u32 kwlnTaskGetWork(s32);
 extern s32 hsndGetCurrentCue(s32);
 extern void btlEncounterSetFinish(s32 task);
 extern u8 *btlUnitRecordFindByActionUID(u64, u64);
@@ -94,7 +99,6 @@ extern f32 D_00922CB4[];
 extern f32 D_00922CB8[];
 extern f32 D_00922CBC[];
 extern s32 D_00922CC0[];
-extern void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outTarget);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern s64 btlPacketEnqueue(u8 *, u32);
 extern void btlActionSetState(BtlAction *, u16);
@@ -120,7 +124,6 @@ extern s32 btlBossIsAllowedAction(void);
 extern s32 btlTaskSlotLinkedSlot4(void);
 
 extern s32 fadeBeginTransition(s32, s32);
-extern void H_Fade_SetCustomColor(s32, s32, s32);
 extern void btlMainUnloadFieldScene(void);
 extern u8 D_005F7180[];
 extern u8 D_005F7184[];
@@ -136,7 +139,6 @@ extern void btlActionQueueRequeueLeadingEnemies(s32);
 extern u32 iGpffffa0b8;
 extern void fclMiscSetExternalWord(u32);
 extern void btlMainSetupCameraAndEffects(void);
-extern u32 datGetFlag(s32);
 extern BtlPacket *btlVoiceCreateIdPacket(u16);
 extern u8 *btlSoundCreateWaitPacket(void);
 extern u8 *btlBossCreateLoadPakPacket(void);
@@ -494,7 +496,6 @@ s32 btlMainSceneSetUpdate(void)
     extern u32 btlCountUnitRecords(void);
     extern void fclMiscSetExternalWord(u32);
     extern void btlMainSetupCameraAndEffects(void);
-    extern u32 datGetFlag(s32);
     extern BtlPacket *btlVoiceCreateIdPacket(u16);
     extern s64 btlPacketEnqueue(u8 *, u32);
     extern u8 *btlSoundCreateWaitPacket(void);
@@ -648,7 +649,7 @@ void btlMainUnitCreateInit(void) {
     extern void btlUnitApplyModelState(u8 *, s32);
     extern void btlUnitSetRandomAnimFrame(u8 *);
     extern void mdlRunDataCallback(void *model);
-    extern u8 *mdlGetClump(u8 *);
+
     extern void mdlClumpSetEnvMapState(u8 *);
     extern s32 btlUnitGetMoveStateCode(void);
     extern void btlActionQueueSortKeepingKind(s32);
@@ -808,7 +809,6 @@ s32 btlMainUnitCreateUpdate(void)
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern void btlTargetAddRadiusNode(u8 *, u8 *);
-    extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
     extern BtlPacket *btlUnitCreateModelFramePacket(BtlUnit *unit, s16 value);
     extern BtlPacket *btlUnitCreateMotionRequestPacket(BtlUnit *unit, u16 value);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
@@ -869,13 +869,13 @@ s32 btlMainUnitCreateUpdate(void)
               nodeOrPacket = *(u8* *)&((BtlUnit *)nodeOrPacket)->nextUnit) {
             btlTargetAddRadiusNode(nodeOrPacket,NULL);
             if ((group & 0xffff) == 0) {
-              btlUnitGetAnchorPose(nodeOrPacket,NULL,(f32 *)&rotation,NULL);
+              btlUnitGetAnchorPose((struct BtlUnit *)(nodeOrPacket),NULL,(struct RtQuat *)((f32 *)&rotation),NULL);
             }
             else {
               position.x = (f32)(((BtlUnit *)nodeOrPacket)->unk_94 * 0x19 - 0x6d6);
               position.y = ((BtlUnit *)nodeOrPacket)->pos.y;
               position.z = (f32)(((BtlUnit *)nodeOrPacket)->unk_96 * 0x19 - 0x6d6);
-              btlTargetBlendVectors((u8 *)&rotation,(u8 *)&position,(u8 *)&groupCenter);
+              btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotation),(const struct RwV3d *)((u8 *)&position),(const struct RwV3d *)((u8 *)&groupCenter));
             }
             btlUnitSetRot((BtlUnit *)nodeOrPacket, &rotation);
           }
@@ -903,7 +903,7 @@ s32 btlMainUnitCreateUpdate(void)
             btlUnitSetPos((BtlUnit *)unit, &position);
           }
         } else {
-          btlUnitGetAnchorPose(unit,(u8 *)&position,NULL,(f32 *)&targetDirection);
+          btlUnitGetAnchorPose((struct BtlUnit *)(unit),(struct RwV3d *)((u8 *)&position),NULL,(struct RwV3d *)((f32 *)&targetDirection));
           btlUnitGetGroupBounds(2,0,&groupCenter,NULL,NULL,1);
           if ((((BtlBattleState *)D_0076449C)->flags & 0x20000000) == 0) {
             mode = ((BtlBattleState *)D_0076449C)->openingSide;
@@ -1052,7 +1052,7 @@ normal_opening:
           else {
             value = datCalcChkBadStatus((struct DatUnit *)(MEMBER(u32, unit, BtlUnit, datUnit)),0x180001);
             if (value != 0) {
-              btlTargetBlendVectors((u8 *)&rotation,(u8 *)&position,(u8 *)&groupCenter);
+              btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotation),(const struct RwV3d *)((u8 *)&position),(const struct RwV3d *)((u8 *)&groupCenter));
               btlPacketEnqueue(btlUnitCreateOverridePacket(unit,(u8 *)&position,(u8 *)&rotation,0),0);
               btlPacketEnqueue((u8 *)btlUnitCreateMotionRequestPacket((BtlUnit *)unit, 0),0);
             } else {
@@ -1067,7 +1067,7 @@ normal_opening:
               offset.y = offset.y + groupCenter.y;
               offset.z = offset.z + groupCenter.z;
               offset.y = position.y;
-              btlTargetBlendVectors((u8 *)&rotation,(u8 *)&offset,(u8 *)&position);
+              btlTargetBlendVectors((struct RtQuat *)((u8 *)&rotation),(const struct RwV3d *)((u8 *)&offset),(const struct RwV3d *)((u8 *)&position));
               btlPacketEnqueue(btlUnitCreateOverridePacket(unit,(u8 *)&offset,(u8 *)&rotation,0),0);
               nodeOrPacket = (u8 *)btlUnitCreateMovePacket((BtlUnit *)unit, &position, fGpffff82cc, 8);
               btlPacketEnqueue(nodeOrPacket,0);
@@ -1696,7 +1696,7 @@ void btlMainRevivalInit(void)
     *(s64 *)&((BtlPacket *)next)->dependencyUID = last;
     *(s64 *)&((BtlPacket *)next)->actionUID = *(s64 *)action;
     btlPacketEnqueue(next, 1);
-    btlFormationSetPlacement(form);
+    btlFormationSetPlacement((struct BtlFormationState *)(form));
 }
 
 // FUN_001B4630
@@ -2129,7 +2129,7 @@ s32 flags;
             sdkSndPlayCue(7, 1);
         }
     }
-    ((BtlResultWork *)kwlnTaskGetWork(((BtlBattleState *)D_0076449C)->shuffleTask))->flags |= 1;
+    ((BtlResultWork *)kwlnTaskGetWork((void *)((BtlBattleState *)D_0076449C)->shuffleTask))->flags |= 1;
     ((BtlMainFadeOutWork *)phaseWork)->finishRequested = 0;
     goto done;
 fallback:
@@ -2313,7 +2313,7 @@ s32 btlMainResultUpdate(void)
 {
     u8 *battle;
 
-    if (((BtlResultWork *)kwlnTaskGetWork(((BtlBattleState *)iGpffffb3ac)->shuffleTask))->running != 0) {
+    if (((BtlResultWork *)kwlnTaskGetWork((void *)((BtlBattleState *)iGpffffb3ac)->shuffleTask))->running != 0) {
         return 0;
     }
     kwlnTaskDestroyWithHierarchy((KwlnTask *)((BtlBattleState *)iGpffffb3ac)->shuffleTask);

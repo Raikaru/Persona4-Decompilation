@@ -1,3 +1,6 @@
+#include "kwln_task_query_internal.h"
+#include "sdk_sprite_request_api.h"
+#include "fr_font_node_measure_api.h"
 #include "dat_calc_unit_class_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_sprite_release_api.h"
@@ -55,14 +58,13 @@ extern void chkmemAllocSiteTag(const void *, s32);
 
 extern u8 D_00796340[];
 extern u8 *iGpffffb3c4; /* enemy table: 0x3C-byte records */
-extern s32 sdkSpriteRequestLoad(void *);
+
 extern u8 D_00626C30[];
 extern u8 D_00626CA0[];
 extern void btlEncounterDrawTransition(u8 *drawPayload, s32 workAddress, void *callback);
 
 extern void (*jtbl_008873EC[])(void *);
 extern s32 btlEncounterIsActive(void);
-extern s32 kwlnTaskGetTaskByName(void *);
 extern u8 D_00626C80[];
 extern void btlUiSetScale(void *, f32, f32);
 extern void btlUiSetRect(s32 *, f32, f32, f32, f32);
@@ -1186,7 +1188,7 @@ void btlEncounterStart(s32 parent)
     chkmemAllocSiteTag(&D_00626C30, 0x3A);
     work = (BtlEncounterWork *)jtbl_008873E8[0](0x48, 0x40000);
     memset(work, 0, 0x48);
-    ((BtlEncounterWork *)work)->sprite = sdkSpriteRequestLoad(&D_00626CA0);
+    ((BtlEncounterWork *)work)->sprite = (s32)sdkSpriteRequestLoad((const char *)(&D_00626CA0));
     ((BtlEncounterWork *)work)->state = 1;
     ((BtlRenderNode *)((u8 *)work + 8))->callback = (void *)btlEncounterDrawTransition;
     ((BtlRenderNode *)((u8 *)work + 8))->work = work;
@@ -1239,7 +1241,7 @@ s32 btlEncounterIsInactive(s32 unusedContext)
 // FUN_00213A80
 s32 btlEncounterIsActive(void)
 {
-    return kwlnTaskGetTaskByName(&D_00626C80) != 0;
+    return kwlnTaskGetTaskByName((const char *)&D_00626C80) != 0;
 }
 
 // Initialise encounter parameters with their default values.
@@ -2550,11 +2552,11 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
     extern u8 *frFontCreateTextList(u8 *text, s32 style, s8 mode, s32, u8 *);
     extern void frFontSetCharWidth(s32 list, s32 spacing);
     extern void frFontMoveListTo(s32 drawContext, s32 panel, s32);
-    extern void frFontSetGlyphColor(s32 list, s32 color);
+
     extern void frFontSetFlagBits(s32 bits);
     extern void frFontClearFlagBits(s32 bits);
     extern s32 frFontDrawList(void *drawContext, u32 panel, u32);
-    extern s32 frFontNodeWidth(s32 node);
+
     extern void frFontExSetScale(s32 font, f32 scale);
     extern s32 frFontExDrawText(f32 x, f32 y, f32 scale, s32 color, s8 chr,
                                s32 id, const char *str, s32 flags, s32 unused);
@@ -2644,7 +2646,7 @@ void btlMessageDrawTimed(u8 *drawContext, u8 *panel)
             frFontSetCharWidth(((BtlMessagePanel *)panel)->fontList, -1);
             frFontClearFlagBits(1);
             frFontSetFlagBits(2);
-            textWidth = frFontNodeWidth(((BtlMessagePanel *)panel)->fontList);
+            textWidth = frFontNodeWidth((struct FrFontNode *)(((BtlMessagePanel *)panel)->fontList));
             if (MEMBER(u16, panel, BtlMessagePanel, flags) & 4) {
                 frFontMoveListTo(((BtlMessagePanel *)panel)->fontList, (0xD1 - textWidth / 2) << 4, 0x2A0);
             } else {

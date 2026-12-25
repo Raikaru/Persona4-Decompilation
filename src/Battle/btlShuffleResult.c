@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
@@ -90,7 +91,6 @@ extern void btlShuffleDrawCardEndDetail(u8 *drawWork);
 extern void btlShuffleDrawViewSetActive(u8 *drawWork);
 extern void btlShuffleDrawViewClearActive(u8 *drawWork);
 extern u16 D_008C024E[];
-extern s32 datGetFlag(s32 bit);
 extern s32 cmmCommunityValueForArcana(s32 arcana);
 extern s32 FldStepBandFlagSet(void);
 extern u8 nmMesWindowOpenCurrent(u8 *message);

@@ -1,3 +1,4 @@
+#include "btl_unit_anchor_pose_internal.h"
 #include "btl_action_presentation_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_death_internal.h"
@@ -24,7 +25,6 @@ extern void btlActionSetStateWithDelay(BtlAction *action, u16 state, u16 delay);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern BtlPacket *btlUnitCreateMotionSettlePacket(BtlUnit *unit);
 extern BtlPacket *btlPacketCreateEffectCounter(s32 effect, s32 limit);
-extern void btlUnitGetAnchorPose(u8 *, u8 *, f32 *, f32 *);
 extern f32 btlTargetVectorDistance(const RwV3d *, const RwV3d *);
 extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *, const RwV3d *, f32, u32);
 extern u8 *iGpffffb3cc;
@@ -50,8 +50,6 @@ extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *
 extern u8 *btlPacketCreateHpRatio(u8 *unit);
 extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
 s32 btlTargetCanControlDamagePhase(void);
-s32 btlEffectFindUnitMatchingCallback(u8 *action, s32 conditionValue, s32 sideMask, s32 statusMask, s32 filterFlags,
-                  s32 (*predicate)(u8 *arg0, s64 arg1));
 u32 btlCountUnitRecordsById(u32 id);
 u8 *func_001f99c0(u8 *, u16, s32, s32, s32);
 s16 btlCameraSelectFormationIndex(void);
@@ -320,7 +318,7 @@ void btlActionStartHomeInit(BtlAction *action)
         btlActionSetState(action, ((BtlAction *)(action))->state);
         return;
     }
-    btlUnitGetAnchorPose((u8 *)battleUnit, (u8 *)&anchorPosition, 0, NULL);
+    btlUnitGetAnchorPose((struct BtlUnit *)((u8 *)battleUnit), (struct RwV3d *)((u8 *)&anchorPosition), 0, NULL);
     if (!(btlTargetVectorDistance(&battleUnit->pos, &anchorPosition) <= 75.0f)) {
         moveId = 2;
         tableColumn = (u16)(!(iGpffffb3b8[

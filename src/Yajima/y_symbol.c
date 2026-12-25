@@ -1,3 +1,4 @@
+#include "k_draw_yaw_internal.h"
 #include "model_matrix_color_api.h"
 #include "field_object_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -8,6 +9,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit y_symbol.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_sprite_node_internal.h"
 #include "g_data_internal.h"
 #include "kwln_task_internal.h"
 #include "member_access.h"
@@ -67,7 +69,6 @@ extern u8 *D_007EFA04[];
 
 
 
-extern f32 KDraw_MatrixYawDeg(u8 *matrix);
 
 extern s32 smapGetSpriteHandle(void);
 extern s32 smapWorldToColumn(RwV3d position);
@@ -83,7 +84,6 @@ extern void fclAnchorOffset(f32 *destination, s64 mode, f32 width, f32 height, f
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 sdkSpriteScaledWidth(u8 *sprite);
 extern f32 sdkSpriteScaledHeight(u8 *sprite);
-extern u8 *sdkSpriteNewNode(s32 packAddress, s32 recordIndex);
 extern void sdkSpriteFreeNode(void *node);
 
 extern s32 mapSymbolTaskUpdate(u8 *task);
@@ -144,7 +144,7 @@ s32 mapSymbolMarkerCreate(s32 parent)
     ((MapSymbolMarker *)work)->unk0C.bits = 0x3F400000;
     ((MapSymbolMarker *)work)->angle.bits = 0;
     ((MapSymbolMarker *)work)->mode = 0;
-    sprite = sdkSpriteNewNode(smapGetSpriteHandle(), 0x10);
+    sprite = sdkSpriteNewNode((u32)smapGetSpriteHandle(), 0x10);
     ((MapSymbolMarker *)work)->centerX = (s16)(s32)(sdkSpriteScaledWidth(sprite) / 2.0f);
     ((MapSymbolMarker *)work)->centerY = (s16)(s32)(sdkSpriteScaledHeight(sprite) / 2.0f);
     sdkSpriteFreeNode(sprite);
@@ -161,7 +161,7 @@ void mapSymbolMarkerDraw(u8 *task, s64 position, f32 depth, s32 color)
 
     savedDepth = depth;
     marker = ((KwlnTask *)task)->work;
-    angle = KDraw_MatrixYawDeg((u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0]));
+    angle = KDraw_MatrixYawDeg((const struct RwMatrix *)((u8 *)mdlGetMatrix((void *)(u32)D_007EFA00[0])));
     if (angle >= 0.0f) {
         drawAngle = angle - 180.0f;
     } else {

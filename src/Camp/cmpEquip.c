@@ -1,8 +1,11 @@
+#include "nline_draw_set_api.h"
+#include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Original translation unit cmpEquip.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "sdk_sprite_node_internal.h"
 #include "dat_party_list_internal.h"
 #include "radar_animation_internal.h"
 
@@ -14,8 +17,6 @@ s32 datItemCount(s16 itemId);
 s32 datEntryHasFlag(s16, s16);
 s32 datIdBand(s16);
 void memset(void *, s32, s32);
-void *resourceFindByName(void *);
-s32 sdkSpriteNewNode(void *, s8);
 
 extern u8 D_005E5830[];
 extern u8 D_005E5850[];
@@ -159,15 +160,15 @@ void cmpEquipMenuInit(u8 *workArea)
         }
     }
     cmpEquipSetMode(base, 0);
-    asset0 = resourceFindByName(D_005E5830);
+    asset0 = resourceFindByName((char *)D_005E5830);
     if (asset0 == 0) {
         kAssertFail(D_005E9FA0, 0x26A);
     }
-    asset1 = resourceFindByName(D_005E5850);
+    asset1 = resourceFindByName((char *)D_005E5850);
     if (asset1 == 0) {
         kAssertFail(D_005E9FA0, 0x26C);
     }
-    ((CmpEquipWork *)base)->footerTexture = (s32)(asset2 = resourceFindByName(D_005E57F0));
+    ((CmpEquipWork *)base)->footerTexture = (s32)(asset2 = resourceFindByName((char *)D_005E57F0));
     if (asset2 == 0) {
         kAssertFail(D_005E9FA0, 0x26E);
     }
@@ -175,15 +176,15 @@ void cmpEquipMenuInit(u8 *workArea)
         if (spriteIndex < 0x29) {
             slot = &((CmpEquipWork *)base)->sprites[spriteIndex];
             byte = D_005E76E0[spriteIndex];
-            *slot = sdkSpriteNewNode(asset0, byte);
+            *slot = (s32)sdkSpriteNewNode((u32)asset0, (u32)(s32)byte);
         } else if (spriteIndex < 0x33) {
             slot = &((CmpEquipWork *)base)->sprites[spriteIndex];
             byte = D_005E76E0[spriteIndex];
-            *slot = sdkSpriteNewNode(asset1, byte);
+            *slot = (s32)sdkSpriteNewNode((u32)asset1, (u32)(s32)byte);
         } else {
             slot = &((CmpEquipWork *)base)->sprites[spriteIndex];
             byte = D_005E76E0[spriteIndex];
-            *slot = sdkSpriteNewNode(asset2, byte);
+            *slot = (s32)sdkSpriteNewNode((u32)asset2, (u32)(s32)byte);
         }
         if (*slot == 0) {
             kAssertFail(D_005E9FA0, 0x27B);
@@ -293,11 +294,11 @@ void cmpEquipMenuDraw(u8 *workArea)
 
 {
     CmpEquipWork *menu = (CmpEquipWork *)workArea;
-    typedef struct { f32 x, y; } Vec2f;
+    typedef FclVec2 Vec2f;
     typedef union { Vec2f xy; s64 packed; } PackedVec2f;
     PackedVec2f drawPosition;
     extern void sdkRenderStateSetDefault(void);
-    extern void nLineDrawSet(Vec2f workArea, s32, s32, f32);
+
     extern void sdkSpriteDrawAt(void *workArea, f32, f32, u8, u8, u8, u8);
     extern void sdkSpriteDrawSized(u8 *workArea, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
     extern void datEntryDrawRow(Vec2f workArea, f32, u8, u8 *);

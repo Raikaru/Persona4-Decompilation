@@ -1,3 +1,5 @@
+#include "model_advance_internal.h"
+#include "btl_formation_release_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
 #include "btl_formation_attach_internal.h"
@@ -17,14 +19,12 @@ extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern void btlEffectFreeEntry(s32 pool, s32 entry);
 extern s32 btlEffectStepFormationPlacement(u8 *work);
-extern void btlFormationSetPlacement(s32 formation);
 extern u32 iGpffffb3b8;
 
 extern void mdlEffectFlushTreeFrame(s32 effect);
 extern void TnSetTableBase(s32 table);
 
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
-extern void mdlAdvanceModelFromFlags(s32 model);
 extern void mdlEffectCommitTreeFrame(u8 *effect);
 extern void btlFormationUpdateAttachments(s32 work);
 
@@ -152,7 +152,7 @@ void btlEffectFinishFormationStep(u8 *work)
 {
     BtlEffectFormationStep *formationStep = (BtlEffectFormationStep *)(work);
     btlEffectFreeEntry(*(s32 *)&((BtlUnit *)(((BtlEffectFormationStep *)(work))->unit))->effectNodePool, *(s32 *)&((BtlEffectFormationStep *)(work))->node);
-    btlFormationSetPlacement(*(s32 *)work);
+    btlFormationSetPlacement((struct BtlFormationState *)(*(s32 *)work));
     ((BtlUnit *)(formationStep->unit))->pendingPacketCount =
         ((BtlUnit *)(formationStep->unit))->pendingPacketCount - 1;
 }
@@ -215,7 +215,7 @@ void btlEffectUpdateFadeNodes(void)
             }
             if ((node->flags & 0x220) == 0x220) {
                 if (node->model != NULL) {
-                    mdlAdvanceModelFromFlags((s32)node->model);
+                    mdlAdvanceModelFromFlags((u8 *)(s32)node->model);
                 }
                 if (node->effect != NULL) {
                     mdlEffectCommitTreeFrame(node->effect);

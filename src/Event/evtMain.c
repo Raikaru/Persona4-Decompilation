@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "k_view_fov_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
@@ -41,7 +42,6 @@ extern u32 DAT_007645D8; /* event main flag */
 // lint: allow H011 -- measured: u16 prototype regresses evtCmdResPlace (andi on wide id args)
 u8 *MT_Scene_GetRes(s32 resTypeId);
 
-extern void *kwlnGetCamera(void);
 extern u8 *kwlnGetColorRgb(void);
 void func_003e8180(void *, float);
 void func_003e81c0(void *, float);
@@ -2168,8 +2168,8 @@ s32 evtCmdCamPos(int action, int frame, int eventAddress, int ownerAddress, u16 
         if (((EvtChildNode *)commandWords)->start != frame) {
             goto ret;
         }
-        func_003e8180(kwlnGetCamera(), ((EvtChildNode *)commandWords)->payload.cameraPosition.x);
-        func_003e81c0(kwlnGetCamera(), ((EvtChildNode *)commandWords)->payload.cameraPosition.y);
+        func_003e8180((u8 *)kwlnGetCamera(), ((EvtChildNode *)commandWords)->payload.cameraPosition.x);
+        func_003e81c0((u8 *)kwlnGetCamera(), ((EvtChildNode *)commandWords)->payload.cameraPosition.y);
         return 1;
     default:
     ret:
@@ -2840,9 +2840,9 @@ void evtEnvSlotRestore(int eventAddress, int slotIndex) {
     DAT_00764B44 = (u8)((EvtEnvironmentSlot *)slotAddress)->lightColor;
     kwlnSetColorRgba((((EvtEnvironmentSlot *)slotAddress)->ambientColor >> 16) & 0xFF, (((EvtEnvironmentSlot *)slotAddress)->ambientColor >> 8) & 0xFF, ((EvtEnvironmentSlot *)slotAddress)->ambientColor & 0xFF, 0);
     cameraValue = ((EvtEnvironmentSlot *)slotAddress)->cameraValue;
-    camera = kwlnGetCamera();
+    camera = (u8 *)kwlnGetCamera();
     ((KwlnCamera *)camera)->unk88 = cameraValue;
-    camera = kwlnGetCamera();
+    camera = (u8 *)kwlnGetCamera();
     D_00764B5C = ((EvtEnvironmentSlot *)slotAddress)->value;
 }
 
@@ -2856,9 +2856,9 @@ void evtCamPosSave(int eventAddress) {
     }
     position = ((EvtEventWork *)eventAddress)->savedCamera;
     memset(position, 0, 8);
-    camera = kwlnGetCamera();
+    camera = (u8 *)kwlnGetCamera();
     position[0] = ((KwlnCamera *)camera)->x;
-    camera = kwlnGetCamera();
+    camera = (u8 *)kwlnGetCamera();
     position[1] = ((KwlnCamera *)camera)->y;
 }
 
@@ -2870,6 +2870,6 @@ void evtCamPosRestore(int eventAddress) {
         kAssertFail(D_0063C3B0, 0x110D);
     }
     position = ((EvtEventWork *)eventAddress)->savedCamera;
-    func_003e8180(kwlnGetCamera(), position[0]);
-    func_003e81c0(kwlnGetCamera(), position[1]);
+    func_003e8180((u8 *)kwlnGetCamera(), position[0]);
+    func_003e81c0((u8 *)kwlnGetCamera(), position[1]);
 }

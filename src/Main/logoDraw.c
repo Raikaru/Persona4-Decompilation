@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "sdk_filer_request_api.h"
 #include "kwln_task_membership_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -15,9 +16,6 @@
 
 extern void func_00440b68(...);
 
-
-
-extern void *PrimAllocQueueNode(void);
 
 extern s32 fadeStatus(void);
 extern s32 titleFileLoadStep(u8 *unusedTask);

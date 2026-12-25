@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "runtime_debug_site_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
@@ -44,7 +45,6 @@ extern s32 fclShopCreate(s32 , s8 );
 extern void fclClearMoonFlagEntries(void);
 extern s32 shopSystemCreate(s32 );
 extern void fclCombineApplyPackedResult(void);
-extern s32 kwlnTaskIsLinked(s32 );
 #pragma push
 #pragma no_branch_likely off
 // Seq task update: advances the sequence work each step.
@@ -128,7 +128,7 @@ s32 seqYajiTaskUpdate(u8 *task) {
                           (s32)0x808080FF, 0, 2,
                           (void *)D_0063EEB0, 0, 0);
         }
-        if (kwlnTaskIsLinked(((SeqYajiWork *)work)->childTask) == 0) {
+        if (kwlnTaskIsLinked((void *)((SeqYajiWork *)work)->childTask) == 0) {
             ((SeqYajiWork *)work)->phase.state = 0;
             fclClearMoonFlagEntries();
             fclCombineApplyPackedResult();

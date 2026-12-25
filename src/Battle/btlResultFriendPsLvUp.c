@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "g_data_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -19,12 +21,10 @@ typedef struct BtlResultPersonaPreview {
 
 extern u32 kwlnTaskGetWork(void *task);
 
-extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern u8 *shdPersonaTaskCreate(s32 parentTask, s32 priority, s32 state, s32 openDuration, s32 closeDuration);
 extern void shdPersonaSetOrigin(u8 *task, f32 *position);
 extern void shdPersonaStartSlideIn(u8 *task);
 extern void shdPersonaSetPersonaId(u8 *task, s32 personaId);
-extern u32 datGetFlag(s32 bit);
 extern void datSetFlag(s32 flagId, s32 enabled);
 /* This unit declares the display id as u16 (the definition uses s32); retail compiled units
  * separately and loads the id after the window pointer. */
@@ -38,7 +38,7 @@ extern void btlVoiceFadeOut(void);
 extern void btlSoundPlayIndexed(s32 voiceIndex);
 extern s32 nmMesWindowResetCurrent(void);
 extern u32 shdPersonaLevelUpIsDone(u8 *task);
-extern s32 shdPersonaDestroyTask(u8 *task);
+extern u8 shdPersonaDestroyTask(u8 *task);
 extern s32 btlShuffleOverlayIdle(void);
 extern u8 D_00795F20[];
 extern u8 D_005E4810[];
@@ -112,7 +112,7 @@ s32 btlResultFriendPsUpdate(u8 *sdkTaskBytes)
     switch (state) {
     case 0:
         ((BtlResultSummaryWork *)(u32)work)->partyIndex = 0;
-        value = (s32)kwlnTaskGetTaskByName((s8 *)D_005E4810);
+        value = (s32)kwlnTaskGetTaskByName((const char *)D_005E4810);
         *(s32 *)&((BtlResultSummaryWork *)(u32)work)->personaWindow = value;
         if (value == 0) {
             value = (s32)shdPersonaTaskCreate(0, 15, 4, 5, 0);

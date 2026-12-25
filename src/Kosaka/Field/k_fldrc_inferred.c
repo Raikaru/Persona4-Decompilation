@@ -1,3 +1,4 @@
+#include "h_fade_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "member_access.h"
@@ -330,7 +331,6 @@ static inline u32 fldTransitionEntryActive(u32 index)
     return active != 0;
 }
 extern s32 fadeBeginTransition(s32 mode, s32 duration);
-extern void H_Fade_SetCustomColor(s32 r, s32 g, s32 b);
 extern f32 RwV3dNormalize(f32 *destination, f32 *source);
 extern u8 iGpffff9dd8[8];
 // FUN_0014DCD0

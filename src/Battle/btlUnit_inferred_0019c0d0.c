@@ -1,3 +1,4 @@
+#include "model_advance_internal.h"
 #include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "member_access.h"
@@ -147,7 +148,6 @@ void btlUnitUpdateAll(void)
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern void *mdlTranslateMatrix(void *matrix, void *translation, s32 combineOp);
-    extern void mdlAdvanceModelFromFlags(void *model);
     extern s32 btlTargetRefreshRadiusNode(u8 *unit);
     extern u32 btlUnitIsModelVisible(u8 *unit);
     extern s32 btlEffectFlagToSlotIndex(s32 flag);
@@ -316,7 +316,7 @@ void btlUnitUpdateAll(void)
                     u8 *model = ((BtlUnit *)entry)->layerHandle;
 
                     if ((((MdlFileModel *)model)->flags & 4) != 0) {
-                        mdlAdvanceModelFromFlags(model);
+                        mdlAdvanceModelFromFlags((u8 *)model);
                     }
                 }
                 if (((BtlUnitResources *)(entry + 0xA04))->placement != 0 && btlUnitIsModelVisible(entry) != 0) {

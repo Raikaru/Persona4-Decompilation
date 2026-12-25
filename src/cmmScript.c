@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -21,7 +22,6 @@
 #include "datPersona_internal.h"
 #include "scr_internal.h"
 
-extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern u32 kwlnTaskGetWork(void *task);
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern s32 sdkSndStartChannel(s16 channelIndex, const char *path);
@@ -1017,7 +1017,7 @@ void cmmScriptTaskDestroyHandle(s32 slotIndex)
     s32 task;
     CmmScriptTask *t;
 
-    task = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
     if (slotIndex < 0 || slotIndex >= 5) {
         kAssertFail(D_006359F0, 0x3B2);
     }
@@ -1061,13 +1061,13 @@ s32 cmmScriptSpawnHandle(s32 slotIndex) {
     u8 loaded;
     s64 posXY;
     f32 posZ;
-    task = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
+    task = (s32)(s32)kwlnTaskGetTaskByName((const char *)((s8*)&D_00635A78));
     posXY = *(s64*)D_00635A88;
     posZ = ((CmmFishingOrigin *)D_00635A88)->value.value[2];
     pos.xy = posXY;
     originZ = posZ;
     pos.data.position.value[2] = originZ; /* Retail stores Z separately from the XY pair. */
-    loadTask = (s32)(s32)kwlnTaskGetTaskByName((s8 *)((s8*)&D_00635A78));
+    loadTask = (s32)(s32)kwlnTaskGetTaskByName((const char *)((s8*)&D_00635A78));
     if (loadTask == 0) {
         kAssertFail(&D_006359F0, 0x392);
     }
@@ -1181,7 +1181,7 @@ s32 cmmWeatherRoll(void)
             choiceIndex++;
         }
     }
-    task = (CmmScriptTask *)kwlnTaskGetWork(kwlnTaskGetTaskByName((s8 *)D_00635A78));
+    task = (CmmScriptTask *)kwlnTaskGetWork(kwlnTaskGetTaskByName((const char *)D_00635A78));
     if (task == 0) {
         kAssertFail(D_006359F0, 1041);
     }
@@ -1214,8 +1214,8 @@ s32 cmmScriptStepWaveSprite(u8 *unusedParent, u8 *work)
     s32 fadeFrame;
     s32 nextFadeFrame;
 
-    task = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
-    loadTask = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
+    loadTask = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
     if (loadTask == 0) {
         kAssertFail(D_006359F0, 0x392);
     }
@@ -1297,8 +1297,8 @@ s32 cmmScriptStepPopupBanner(u8 *unusedParent, u8 *work)
     f32 scale;
     f32 y;
 
-    task = kwlnTaskGetTaskByName((s8 *)D_00635A78);
-    loadTask = kwlnTaskGetTaskByName((s8 *)D_00635A78);
+    task = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
+    loadTask = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
     if (loadTask == 0) {
         kAssertFail(D_006359F0, 0x392);
     }
@@ -1460,8 +1460,8 @@ static inline void *cmmScoreAtlas(void)
     u8 *task;
     u8 *loadTask;
     s32 loaded;
-    task = kwlnTaskGetTaskByName((s8 *)D_00635A78);
-    loadTask = kwlnTaskGetTaskByName((s8 *)D_00635A78);
+    task = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
+    loadTask = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
     if (loadTask == NULL) {
         kAssertFail(D_006359F0, 0x392);
     }
@@ -1764,7 +1764,7 @@ void cmmScriptArmEntry(s32 entryIndex, s32 show)
     cmmScriptEntry* e;
     s32 p;
 
-    p = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635B38));
+    p = (s32)kwlnTaskGetTaskByName((const char *)(D_00635B38));
     if (p == 0) {
         kAssertFail(D_006359F0, 0x67E);
     }
@@ -1829,7 +1829,7 @@ s32 cmmScriptStepFishingRound(u8 *work)
         goto done;
     }
 
-    rec = (s32)kwlnTaskGetWork((void *)(u32)((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78))));
+    rec = (s32)kwlnTaskGetWork((void *)(u32)((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78))));
     if (rec == 0) {
         kAssertFail(D_006359F0, 0x41B);
     }
@@ -1862,8 +1862,8 @@ s32 cmmScriptStepFishingRound(u8 *work)
             sdkSndStartChannel((s16)(2), (const char *)(D_00635B50));
         }
 
-        task = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
-        loadTask = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
+        task = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
+        loadTask = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
         if (loadTask == 0) {
             kAssertFail(D_006359F0, 0x392);
         }
@@ -1905,14 +1905,14 @@ s32 cmmScriptStepFishingRound(u8 *work)
         goto done;
     }
 
-    if ((rec = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78))) != 0) {
+    if ((rec = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78))) != 0) {
         rec = (s32)kwlnTaskGetWork((void *)(u32)(rec));
         if (((CmmScriptTask *)rec)->handles[1] != 0) {
             kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(((CmmScriptTask *)rec)->handles[1]));
             MEMBER(s32, rec, CmmScriptTask, handles[1]) = 0;
         }
     }
-    if ((rec = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78))) != 0) {
+    if ((rec = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78))) != 0) {
         rec = (s32)kwlnTaskGetWork((void *)(u32)(rec));
         if (((CmmScriptTask *)rec)->handles[3] != 0) {
             kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(((CmmScriptTask *)rec)->handles[3]));
@@ -1993,7 +1993,7 @@ s32 cmmScriptStepFishingAim(u8 *work)
         goto done;
     }
 
-    fishingData = (u8 *)kwlnTaskGetWork(kwlnTaskGetTaskByName((s8 *)D_00635A78));
+    fishingData = (u8 *)kwlnTaskGetWork(kwlnTaskGetTaskByName((const char *)D_00635A78));
     if (fishingData == 0) {
         kAssertFail(D_006359F0, 0x41B);
     }
@@ -2021,7 +2021,7 @@ s32 cmmScriptStepFishingAim(u8 *work)
         {
             u8 *directionTask;
 
-            directionTask = kwlnTaskGetTaskByName((s8 *)D_00635B38);
+            directionTask = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635B38);
             if (directionTask == 0) {
                 kAssertFail(D_006359F0, 0x696);
             }
@@ -2054,7 +2054,7 @@ s32 cmmScriptStepFishingAim(u8 *work)
         }
         if (directionPressed != 0) {
             sdkSndStartStream(0, 0, 4, 3);
-            task = kwlnTaskGetTaskByName((s8 *)D_00635B38);
+            task = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635B38);
             if (task == 0) {
                 kAssertFail(D_006359F0, 0x6A2);
             }
@@ -2097,8 +2097,8 @@ s32 cmmScriptStepFishingAim(u8 *work)
         f32 origin = start.value[2];
         result.value[2] = (0.0f + origin + delta * ratio);
     }
-    task = kwlnTaskGetTaskByName((s8 *)D_00635A78);
-    loadTask = kwlnTaskGetTaskByName((s8 *)D_00635A78);
+    task = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
+    loadTask = (u8 *)kwlnTaskGetTaskByName((const char *)D_00635A78);
     if (loadTask == 0) {
         kAssertFail(D_006359F0, 0x392);
     }
@@ -2151,7 +2151,7 @@ s32 cmmScriptEntryUpdate(u8 *task)
     case 1:
         e->state = 2;
     case 2:
-        loadTask = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
+        loadTask = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
         if (loadTask == 0) {
             kAssertFail(D_006359F0, 0x392);
         }
@@ -2210,13 +2210,13 @@ s32 cmmScriptStartEntries(void)
     u8* parent;
     u8* e;
 
-    handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
+    handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8));
     if (handle != 0) {
         kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(handle));
     }
-    if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
+    if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
         parent = evtEnsureEventTask();
-        if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
+        if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
             chkmemAllocSiteTag(D_006359F0, 0x402);
             e = D_008873F4[0](1, 0x28, 0x40000);
             ((CmmScriptTask *)e)->state = 0;
@@ -2224,7 +2224,7 @@ s32 cmmScriptStartEntries(void)
         }
     }
     parent = evtEnsureEventTask();
-    handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635B38));
+    handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635B38));
     if (handle != 0) {
         kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(handle));
     }
@@ -2253,9 +2253,9 @@ s32 cmmScriptPollEntryChoice(void)
 
     if (scrGetCmdTimer() == 0) {
         parent = evtEnsureEventTask();
-        if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8)) == 0) {
-            if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
-                if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
+        if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8)) == 0) {
+            if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
+                if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
                     chkmemAllocSiteTag(D_006359F0, 0x402);
                     e = (cmmScriptEntry*)D_008873F4[0](1, 0x28, 0x40000);
                     e->state = 0;
@@ -2267,14 +2267,14 @@ s32 cmmScriptPollEntryChoice(void)
             e->state = 0;
             (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_00635BA8), 0xF, 0, 0, cmmScriptEntryUpdate, cmmScriptEntryDestroy, (u8 *)(e));
         }
-        handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
+        handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8));
         if (handle == 0) {
             kAssertFail(D_006359F0, 0x82A);
         }
         e = (cmmScriptEntry*)(s32)kwlnTaskGetWork((void *)(u32)(handle));
         e->flags |= 1;
     } else {
-        handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
+        handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8));
         if (handle == 0) {
             kAssertFail(D_006359F0, 0x83E);
         }
@@ -2293,7 +2293,7 @@ s32 cmmScriptPollEntryChoice(void)
         }
         if (ret != 0) {
             scrSetReturnInt(ret - 1);
-            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8))));
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8))));
             return 1;
         }
     }
@@ -2313,9 +2313,9 @@ s32 cmmScriptPollEntryConfirm(void)
 
     if (scrGetCmdTimer() == 0) {
         parent = evtEnsureEventTask();
-        if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8)) == 0) {
-            if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
-                if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
+        if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8)) == 0) {
+            if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
+                if ((s32)kwlnTaskGetTaskByName((const char *)(D_00635A78)) == 0) {
                     chkmemAllocSiteTag(D_006359F0, 0x402);
                     e = (cmmScriptEntry*)D_008873F4[0](1, 0x28, 0x40000);
                     e->state = 0;
@@ -2327,14 +2327,14 @@ s32 cmmScriptPollEntryConfirm(void)
             e->state = 0;
             (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_00635BA8), 0xF, 0, 0, cmmScriptEntryUpdate, cmmScriptEntryDestroy, (u8 *)(e));
         }
-        handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
+        handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8));
         if (handle == 0) {
             kAssertFail(D_006359F0, 0x834);
         }
         e = (cmmScriptEntry*)(s32)kwlnTaskGetWork((void *)(u32)(handle));
         e->flags |= 2;
     } else {
-        handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
+        handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8));
         if (handle == 0) {
             kAssertFail(D_006359F0, 0x84E);
         }
@@ -2351,7 +2351,7 @@ s32 cmmScriptPollEntryConfirm(void)
         }
         if (ret != 0) {
             scrSetReturnInt(ret - 1);
-            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8))));
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((const char *)(D_00635BA8))));
             return 1;
         }
     }
@@ -2404,7 +2404,7 @@ s32 cmmScriptReadIndexedValue(void)
         d[1] = b;
         d += 2;
     } while (i > 0);
-    handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78));
+    handle = (s32)kwlnTaskGetTaskByName((const char *)(D_00635A78));
     rec = (u8*)(s32)kwlnTaskGetWork((void *)(u32)(handle));
     if (rec == 0) {
         kAssertFail(D_006359F0, 0x41B);

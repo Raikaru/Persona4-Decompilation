@@ -7,6 +7,7 @@
 #include "include_asm.h"
 #include "sdktask.h"
 #include "type.h"
+#include "camp_community_step_internal.h"
 #include "sdk_list_state_api.h"
 #include "rw_game_device_internal.h"
 #include "sdk_snd_internal.h"
@@ -34,7 +35,6 @@ s32 radarTransferMenuUpdate(u8 *, s32 *, u8 *);
 s32 radarPersonaMenuUpdate(u8 *, s32 *, u8 *);
 s32 radarUpdateState(u32 *, s32 *, u8 *);
 s32 cmpSystemMenuUpdate(u32 *, s32 *, u8 *);
-s32 datCommunityMenuStep(u8 *, s32 *, u8 *);
 s32 titleSlotUpdateAndDraw(u8 *);
 s32 radarStepSlotAnimA(u8 *);
 s32 cmpSkillMenuUpdate(u8 *);
@@ -325,7 +325,7 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
         }
         break;
     case 9:
-        result = datCommunityMenuStep(work + 4, &communityChanged, work + 0x4774);
+        result = datCommunityMenuStep((u32 *)(work + 4), &communityChanged, work + 0x4774);
         switch (result) {
         case 0:
             if (communityChanged != 0) {

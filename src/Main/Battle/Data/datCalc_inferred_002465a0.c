@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "include_asm.h"
@@ -9,7 +10,6 @@
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_00635990[];
 extern u8 D_006359A0[];
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 extern u8 D_006359B0[];
 extern u8 D_006359C0[];
@@ -50,6 +50,6 @@ void mdlNeckTestDestroy(void)
     if (task == 0) {
         kAssertFail(D_006359C0, 0x3D);
     }
-    kwlnTaskDestroyWithHierarchy(task);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
 }
 

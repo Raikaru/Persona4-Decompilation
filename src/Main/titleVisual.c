@@ -1,3 +1,5 @@
+#include "rw_matrix_multiply_api.h"
+#include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_camera_query_internal.h"
 #include "sdk_ot_append_api.h"
@@ -11,7 +13,7 @@
 #include "primitive_queue_internal.h"
 
 extern void chkmemAllocSiteTag(const void *file, s32 line);
-extern u8 *PrimAllocQueueNode();
+
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -35,7 +37,7 @@ extern void datScreenPointToWorldPosition(void *output, s32 screenX, s32 screenY
 extern u8 *func_003e9700(s32);
 extern f32 RwV3dNormalize(void *a, void *b);
 extern void RwMatrixScale(void *a0, void *a1, s32 a2);
-extern void RwMatrixMultiply(void *a, void *b, void *c);
+
 extern void RwMatrixTranslate(void *dst, void *src, s32 mode);
 
 extern void titleVisualDrawSpritePacket(u8 *unused, u8 *packet);
@@ -344,7 +346,7 @@ void titleVisualSubmitModel(f32 x, f32 y, f32 depth, s32 rgb, s32 alpha, f32 sca
     scaleVector[1] = scale;
     scaleVector[0] = scale;
     RwMatrixScale(drawMatrix, scaleVector, 0);
-    RwMatrixMultiply(combinedMatrix, drawMatrix, modelMatrix);
+    RwMatrixMultiply((struct RwMatrixTag *)(combinedMatrix), (const struct RwMatrixTag *)(drawMatrix), (const struct RwMatrixTag *)(modelMatrix));
     combinedQuadwords = (s128 *)combinedMatrix;
     drawQuadwords = (s128 *)drawMatrix;
     quadwordsRemaining = 4;

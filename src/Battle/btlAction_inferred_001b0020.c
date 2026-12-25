@@ -1,3 +1,4 @@
+#include "btl_unit_anchor_pose_internal.h"
 #include "dat_calc_clear_status_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_death_internal.h"
@@ -44,7 +45,6 @@ extern f32 D_00922CB4[];
 extern f32 D_00922CB8[];
 extern f32 D_00922CBC[];
 extern s32 D_00922CC0[];
-extern void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outTarget);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern s64 btlPacketEnqueue(u8 *, u32);
 extern void btlActionSetState(BtlAction *, u16);
@@ -144,7 +144,7 @@ void btlActionEndHomeInit(u8 *action)
     if ((*(u32 *)&((BtlBattleState *)(iGpffffb3ac))->flags & 0x400000) != 0 &&
         (*(u16 *)&((BtlBattleState *)(iGpffffb3ac))->actionEndFlags & 2) != 0) return;
     if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit), 0x180001) != 0) return;
-    btlUnitGetAnchorPose(unit, (u8 *)&position, NULL, NULL);
+    btlUnitGetAnchorPose((struct BtlUnit *)(unit), (struct RwV3d *)((u8 *)&position), NULL, NULL);
     if (*(u8 *)&((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->genus == 0) {
         MEMBER(s32, action, BtlAction, unk_41c) = 1;
     }
@@ -179,7 +179,7 @@ void btlActionEndHomeUpdate(u8 *action)
 
     if (btlUnitIsMoving((struct BtlUnit *)*(u8 * *)&((BtlAction *)(action))->unit) == 0) {
         if (*(s32 *)&((BtlAction *)(action))->unk_41c == 1) {
-            btlUnitGetAnchorPose(MEMBER(u8 *, action, BtlAction, unit), NULL, NULL, direction);
+            btlUnitGetAnchorPose((struct BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)), NULL, NULL, (struct RwV3d *)(direction));
             packet = (u8 *)btlUnitCreateRotatePacket((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)), (const RwV3d *)(direction), (u32)(0));
             *(s64 *)&((BtlPacket *)(packet))->actionUID = *(s64 *)action;
             btlPacketEnqueue(packet, 1);

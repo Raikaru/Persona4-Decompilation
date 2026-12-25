@@ -1,3 +1,6 @@
+#include "model_clump_color_api.h"
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "model_prepare_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -31,15 +34,15 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u16 D_008C024E[];
 extern u8 D_00795E60[];
 
-extern void *PrimAllocQueueNode(void);
 
-extern u8 *kwlnTaskGetTaskByName(s8 *name);
+/* Keep the name lookup explicit without introducing a GetWork prototype. */
+struct KwlnTask *kwlnTaskGetTaskByName(const char *name);
 extern s32 kwlnTaskIsLinked(void *target);
 extern void MT_Scene_DestroyRes(u32);
 extern void MT_Scene_SetResActiveById(s32, s32);
 // lint: allow H011 -- a u16 prototype adds masking on the wide id arguments retail passes.
 extern u16 *MT_Scene_GetRes(s32);
-extern u8 *mdlGetColor(s32);
+
 extern void evtNodeSetRes(u8 *, s32, u16 *);
 extern s32 evtEnsureEventTask(); /* lint: allow H011 -- caller stores the returned value; the definition is void */
 extern s32 evtGetEventTaskWork();
@@ -50,9 +53,9 @@ extern void itfMesWindowApplySlots(s32 handle);
 extern u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color,
                          s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 extern u8 *frFontSplitRun(u8 **listAddress, s32 runIndex);
-extern s32 frFontNodeWidth(u8 *node);
+
 extern void frFontMoveListToFloat(u8 *list, f32 x, f32 y);
-extern void frFontSetGlyphColor(u8 *list, s32 color);
+
 
 /* measured: passing the operands through this helper's parameters keeps retail's offset-first add
  * order; expand it at each use. */
@@ -115,7 +118,7 @@ s32 evtNpcModelTaskUpdate(u8 *unusedTask) {
             kAssertFail(D_0063CF80, 0x3D);
         }
         evtNodeSetRes(workOrNode, modelOrResource, (u16 *)resource);
-        eventWorkOrColor = mdlGetColor(((ResrcRecord *)(resource))->modelHandle164Value);
+        eventWorkOrColor = (u8 *)mdlGetColor((void *)(((ResrcRecord *)(resource))->modelHandle164Value));
         ((EvtNode *)workOrNode)->color = *(EvtColor *)eventWorkOrColor;
         return -1;
     }
@@ -164,7 +167,7 @@ s32 evtCmdNpcModelLoad(void)
         }
         (s32)kwlnTaskCreateChild((void *)(0), (const void *)(D_0063CF90), 0xF, 0, 0, evtNpcModelTaskUpdate, evtNpcModelTaskDestroy, (u8 *)(work));
     } else {
-        if (kwlnTaskIsLinked(kwlnTaskGetTaskByName((s8 *)D_0063CF90)) != 0) {
+        if (kwlnTaskIsLinked(kwlnTaskGetTaskByName((const char *)D_0063CF90)) != 0) {
             goto done;
         }
         return 1;
@@ -223,11 +226,11 @@ void evtDrawCenteredWindowText(f32 x, f32 y, f32 depth, s32 color, s32 alpha,
         node = p;
         sum = 0;
         while (node != NULL) {
-            sum += frFontNodeWidth(node);
+            sum += frFontNodeWidth((struct FrFontNode *)(node));
             node = *(u8 * *)&((FrFontTextRun *)(node))->previous;
         }
         frFontMoveListToFloat(p, x - (f32)sum / 2.0f, y);
-        frFontSetGlyphColor(p, alpha | ~0xFF);
+        frFontSetGlyphColor((s32)(p), alpha | ~0xFF);
         if (remainingText != NULL) {
             frFontDrawList(p, 1, 0);
         }
@@ -319,7 +322,7 @@ s32 evtCmdRestartTask(void)
     u8 *work;
 
     datSetFlag(0x1211, 0);
-    task = (s32)kwlnTaskGetTaskByName((s8 *)D_0063CFA0);
+    task = (s32)kwlnTaskGetTaskByName((const char *)D_0063CFA0);
     if (task != 0) {
         kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task);
     }

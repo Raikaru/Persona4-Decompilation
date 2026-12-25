@@ -1,3 +1,7 @@
+#include "rw_matrix_multiply_api.h"
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_destroy_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_lifetime_layer_api.h"
 #include "mdl_scale_api.h"
@@ -37,7 +41,6 @@ extern void fclModelBeginDraw(u8 *task, u8 *context);
 
 extern void datFreeBlock(u8 *block);
 extern s32 mdlPrepareModel(u8 *model);
-extern void *kwlnGetCamera(void);
 
 extern void *K_Clump_GetLightA(void);
 extern void func_003c38b0(void *task, void *context);
@@ -52,12 +55,11 @@ extern s32 cmbCardEffSpriteFileLoaded(u8 *);
 extern u32 cmbCardEffSpriteIsActive(u8 *);
 extern u8 *datScreenPointToWorldPosition(u8 *, s32, s32, f32);
 extern s32 evtGetEventFrame(void);
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern s16 fclAddClamped(s32, s32, s32, s32, s32);
 
 extern void mdlSetAttachedOwner(u8 *, void *);
-extern void kwlnTaskDestroyWithHierarchy(u8 *);
 extern u8 D_00793E80[];
 extern u8 D_005DCA70[];
 extern u8 D_005DCA1C[];
@@ -137,7 +139,7 @@ typedef struct DatEntryBlock {
 void fclModelBeginDraw(u8 *task, u8 *context)
 {
     extern f32 K_View_GetFov(void *camera);
-    extern void *RwMatrixMultiply(void *a, void *b, void *c);
+
     extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
     extern void memcpy(void *dst, void *src, u32 size);
@@ -239,7 +241,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
             RwMatrixRotate(mat, axisY, (modelWork->entries)[modelWork->modelId].angle, 1);
         }
         RwMatrixTranslate(mat, trans, 2);
-        RwMatrixMultiply(tmpA, mat, parent);
+        RwMatrixMultiply((struct RwMatrixTag *)(tmpA), (const struct RwMatrixTag *)(mat), (const struct RwMatrixTag *)(parent));
         *(M64 *)mat = *(M64 *)tmpA;
         mdlApplyModelMatrix(modelWork->model, mat, 0);
         mdlScale((struct Model *)(modelWork->model), (const struct RwV3d *)scale, 1);
@@ -271,7 +273,7 @@ void fclModelBeginDraw(u8 *task, u8 *context)
             }
         }
         parent = (u8 *)((RwObject *)(u8 *)kwlnGetCamera())->parent + 0x10;
-        ((FclModelWork *)obj)->savedFov = K_View_GetFov(kwlnGetCamera());
+        ((FclModelWork *)obj)->savedFov = K_View_GetFov((u8 *)kwlnGetCamera());
         {
             u8 *cam = (u8 *)K_Clump_GetLightA();
             *(V4 *)&((FclModelWork *)obj)->savedLightA = *(V4 *)&((SceneRenderLight *)cam)->color;
@@ -374,13 +376,13 @@ void fclModelBeginDraw(u8 *task, u8 *context)
             *(s32 *)&matQ[0x38] = 0;
             *(s32 *)&matQ[0x0C] = 3;
         }
-        RwMatrixMultiply(matB, matQ, parent);
+        RwMatrixMultiply((struct RwMatrixTag *)(matB), (const struct RwMatrixTag *)(matQ), (const struct RwMatrixTag *)(parent));
         *(M64 *)matQ = *(M64 *)matB;
         func_003e9cb0(((SceneRenderLight *)(u8 *)K_Clump_GetLightB())->frame, matQ, 0);
         ((RwObject *)(u8 *)K_Clump_GetLightB())->flags = 3;
         (void)K_Clump_GetLightB();
         func_003cbf30(K_Clump_GetWorld(), (s32)K_Clump_GetLightC());
-        func_003e8130(kwlnGetCamera(), win);
+        func_003e8130((u8 *)kwlnGetCamera(), win);
     }
 }
 #pragma pop
@@ -586,13 +588,13 @@ s32 cmbEffModelUpdate(u8 *task)
             if (((FclModelWork *)obj)->previewMode == 0) {
                 u8 *firstSprite = ((FclModelWork *)obj)->spriteA;
                 if (firstSprite != NULL) {
-                    kwlnTaskDestroyWithHierarchy(firstSprite);
+                    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)firstSprite);
                     modelWork->spriteA = NULL;
                 }
                 {
                     u8 *secondSprite = ((FclModelWork *)obj)->spriteB;
                     if (secondSprite != NULL) {
-                        kwlnTaskDestroyWithHierarchy(secondSprite);
+                        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)secondSprite);
                         modelWork->spriteB = NULL;
                     }
                 }

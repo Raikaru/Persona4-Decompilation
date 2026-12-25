@@ -1,3 +1,5 @@
+#include "sdk_sprite_request_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_maestro_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -16,6 +18,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_shop_object_api.h"
 #include "evt_internal.h"
 #include "fcl_draw_types.h"
 #include "sdktask.h"
@@ -84,7 +87,6 @@ typedef FclVec2 F2_0033;
 
 extern u32 fclGetMoney(void);
 extern s32 fclDecimalDigitCount(s32 value);
-extern void fclBustupObjSetAnchorValue(void *, f32);
 extern void fclBustupObjStartPosition(void *, F2_0033, F2_0033, u32, u32, s64);
 extern f32 D_0064A1D8[];
 extern f32 D_0064A1E0[];
@@ -132,7 +134,6 @@ void yListCreate(s32, s32, s32, s32);
 f32 sdkSpriteScaledWidth(void *);
 f32 sdkSpriteScaledHeight(void *);
 void sdkSpriteFreeNode(void *);
-s32 fclBustupObjTestFlagBit(void *, s32);
 void fclBustupObjChangeFlagBit(u8 *task, s32 bit, s8 clear);
 f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 s32 fclPackRgba(u8, u8, u8, u8);
@@ -153,7 +154,7 @@ s32 fclAddClamped(s32, s32, s32, s32, s8);
 s32 fclSubClamped(s32, s32, s32, s32, s8);
 void memcpy(void *, s32, s32);
 s32 fclSpriteUpdateTweens(void *);
-void *PrimAllocQueueNode(void);
+
 
 s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern u8 D_00795FE0[];
@@ -161,7 +162,7 @@ extern u8 D_0064A360[];
 extern u8 D_0064A3A0[];
 extern u8 D_00763A18[];
 extern void fclCombineDrawMoney(u8 *, u8 *);
-extern s32 sdkSpriteRequestLoad(void *);
+
 extern void func_00440b68(void *, void *, s32);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
@@ -181,7 +182,6 @@ extern f32 D_0064A218[];
 extern s32 nmMesWindowGetSlotState(s8 index);
 extern void fclAddMoney(s32 value);
 void fclItemShopDrawList(u8 *shopTask);
-extern void fclBustupStartSlide(void *task);
 extern u16 D_008C024E[];
 extern f32 D_0064A290[];
 extern f32 D_0064A298[];
@@ -194,8 +194,8 @@ extern void FldRc_ReleaseCachedObject(void);
 extern u16 D_008C0276[];
 extern s32 yListLastIndex(void);
 extern s16 yListStepIndex(s16, s16, s16, s16, s16);
-extern void yListAdvanceCursorScroll(s32, s32, s32, s32, void *, void *);
-extern void yListRetreatCursorScroll(s32, s32, s32, s32, void *, void *);
+extern void yListAdvanceCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
+extern void yListRetreatCursorScroll(s32, s32, s32, s32, s16 *, s16 *);
 extern void sprintf(void *dst, void *fmt, s32 val);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
 extern void nmMesWindowRequestRefresh(void);
@@ -253,7 +253,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
     PrimAppendNode(D_00795FE0, task);
     switch (((FclItemShopWork *)work)->state) {
     case 0:
-        ((FclItemShopWork *)work)->spriteFile = sdkSpriteRequestLoad(D_0064A360);
+        ((FclItemShopWork *)work)->spriteFile = (s32)sdkSpriteRequestLoad((const char *)(D_0064A360));
         func_00440b68("%s %d", D_0064A380, 0x17B);
         ((FclItemShopWork *)work)->directory = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_0064A3A0), 0);
         ((FclItemShopWork *)work)->state = 1;
@@ -1094,12 +1094,12 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                 if (shopFields->selectedItem != yListLastIndex()) {
                     sdkSndStartStream(0, 0, 0, 0);
                 }
-                yListAdvanceCursorScroll(shopFields->selectedItem, ((FclItemShopWork *)work)->cursorRow, yListCount(), 5, work + 4, work + 6);
+                yListAdvanceCursorScroll(shopFields->selectedItem, ((FclItemShopWork *)work)->cursorRow, yListCount(), 5, (s16 *)(work + MEMBER_OFFSET(FclItemShopWork, selectedItem)), (s16 *)(work + MEMBER_OFFSET(FclItemShopWork, cursorRow)));
             } else if ((D_008C027A[0] & 4) || (D_008C027A[0] & 0x8000)) {
                 if (shopFields->selectedItem != 0) {
                     sdkSndStartStream(0, 0, 0, 0);
                 }
-                yListRetreatCursorScroll(shopFields->selectedItem, ((FclItemShopWork *)work)->cursorRow, yListCount(), 5, work + 4, work + 6);
+                yListRetreatCursorScroll(shopFields->selectedItem, ((FclItemShopWork *)work)->cursorRow, yListCount(), 5, (s16 *)(work + MEMBER_OFFSET(FclItemShopWork, selectedItem)), (s16 *)(work + MEMBER_OFFSET(FclItemShopWork, cursorRow)));
             } else if (D_008C024E[0] & 0x40) {
                 if (fclItemShopDiscountedPrice(shopTask, yListValueAt(shopFields->selectedItem)) <= fclGetMoney() &&
                     (u8)datItemCount((s16)yListValueAt(shopFields->selectedItem)) < 0x63) {

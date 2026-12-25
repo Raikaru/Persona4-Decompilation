@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **512 C files and 134 headers** relative to unchanged
+The review stack changes **522 C files and 160 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -378,6 +378,11 @@ first-party matches, and an unchanged literal eligible list.
 
 ### Residual canonical interface pass
 
+The [512-C-file, 134-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/4e2c2c36abb75424f521f488e1d74fe9ef22a8dc)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51731647756)
+with both retail hashes, all 8,104 C placements, all 6,860 exact
+first-party matches and the unchanged literal eligible list.
+
 A further source-only pass aligns actual sprite resource lookup,
 scene resource return views, filer request/complete APIs and the
 kind-seven schema pointer, date/time getters, result-discarding
@@ -408,6 +413,46 @@ resource, script and heterogeneous callback leads require further
 owner/caller or target proof. Measured rejected spellings remain
 distinct from unreviewed leads. This is not a claim of complete
 P3FES source-quality parity.
+
+### Combined remaining canonical owner pass
+
+The next pass integrates the proven field, nonbattle discarded-result,
+script, battle, rendering and UI owner corrections. It uses real P4
+callback, task-state and membership, scene, primitive queue, sprite
+node, calendar flags, glyph/font, model, matrix, item-shop and Camp
+contracts, explicitly retaining signed narrow promotions and guest-word
+transport where required. Three legacy implicit task-membership calls
+now pass the actual incoming task; the verified AI state temporary uses
+the real signed word. The actual two-float by-value line-draw input is
+shared with layout-identical local types. The distinct Persona caller
+ABI and item-shop four-argument sprite call are not silently coerced.
+The active matrix multiply provider uses the SDK-correct pointer
+prototype, with its actual 124-byte VU body untouched and exact. The
+remaining HP/MaxHP effect call sites preserve their explicit mask; the
+previously rejected narrow-width source spellings are not promoted.
+
+The combined default-compiler scope contains 232 translation units.
+Both full controls and candidate match all 3,792 first-party functions
+and 29 vendor functions; ten existing ASM windows retain their status.
+The complete 3,831-row reports agree on function addresses, sizes,
+windows, results and normalized differences. The only relocation changes
+are thirteen compiler-local label renumberings with identical recorded
+targets; all 32,321 direct relocations on each side resolve to
+the correct retail addresses, with zero unknown or incorrect targets.
+No alternate compiler was excluded from this affected scope. Local
+source-quality and 941 tests pass, with 22 environment-dependent skips.
+The exact protected whole-image build is required before acceptance.
+
+On the same 707 clean preprocessed units, 838 owner names and 1,240
+disagreeing declaration sites remain, versus 1,083 and 2,626 on December
+22: 1,386 fewer sites (52.8%), and 245 fewer owners, without introducing
+any new owner disagreements or increasing an existing owner's count.
+The lexical first-party advisory count is 1,305 H011, down from 2,108
+at the December 22 review, with zero errors. Raw offsets and some
+ABI-facing declarations still need separate proof; the comparable
+parser measures disagreement, not correctness. P3FES's independently
+curated 148-owner/190-site baseline is not equivalent to this measure.
+Do not copy layout, typedef or ABI assumptions merely to remove a warning.
 
 ## What runs automatically
 
@@ -479,8 +524,10 @@ the site unchanged and record what would prove it.
   passed separately. A host-only match did not establish target matching.
 - **Rank-up sparkles:** The [typed-coordinate trial](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50662017224)
   dropped five functions from C linkage in `comuTimerSequence_inferred_00250ad0.c`
-  and is excluded. Require a scoped CodeWarrior mismatch or placement report
-  before trying another source spelling.
+  and is excluded. That historical rejected spelling was not restored.
+  The December 25 independently measured sparkle-pool layout correction
+  supersedes the original unknown pool extent, without adopting the
+  failed coordinate spelling.
 - **Fishing position:** The [two historical reproductions](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078160882) ([second](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078149552)) both report the same seven relocation-normalized mismatch byte offsets in cmmScriptSpawnHandle (0024BB00): 0, 328, 420, 512, 604, 720 and 816. The [current control](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51078266239) matches the full 828-byte function, with an empty difference list, both retail hashes and the same linked floor. The [standalone categorical diagnostic](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51080561990) now confirms unchanged instruction forms, an inverse stack-frame adjustment pair, and five repeated second-argument stack-address forms with uniform displacement matching frame growth. It prints only categorical comparisons. This establishes a stack-layout mismatch, not a correct replacement storage representation. The December 25 protected-green storage fix above supersedes this historical restriction; the independent request-size word, not the position pointer, was the source of the five displacement differences.
 - **VU-dependent renderer and remaining shadow owners:** effModel, particle, distortion, polygon-track, blur-filter and tree-clone maintain real VU register/clobber dependencies that the host compiler cannot validate. Their next source promotion needs an exact target-code proof (not a host source shim). Field shadow also has conflicting frame, matrix and queue declarations and an unresolved projection-work extent; the retained partial C unit is not evidence of a complete linked implementation.
 - **Larger cut-in callers:** btlAction_inferred_001a1450.c has pre-existing conflicting declarations and 10/16-byte request variants with partially initialized copied tails. The proven ten-byte owner does not establish that a wider caller can safely adopt its stack layout. Require exact per-function stack, call and copy proof.

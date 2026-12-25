@@ -1,3 +1,4 @@
+#include "sdk_sprite_request_api.h"
 #include "sdk_filer_request_api.h"
 #include "sdk_sprite_release_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -8,6 +9,7 @@
 #include "include_asm.h"
 #include "sdk_sprite_loader.h"
 #include "type.h"
+#include "sdk_sprite_node_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "rw_camera_internal.h"

@@ -1,10 +1,10 @@
+#include "btl_formation_release_internal.h"
 #include "btl_effect_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
 /* Canonical grouped function declarations. */
 extern void btlEffectResetEntry(void* node);
-extern void btlFormationSetPlacement(u32 formation);
 extern u8* DAT_0076449c;
 extern void (*jtbl_008873EC[])(void* ptr);
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
@@ -86,7 +86,7 @@ void btlEffectDestroyPlacementEntry(u8* placement)
     formation = *(u32 *)&((BtlEffectPlacement *)(placement))->formation;
     if (formation != 0)
     {
-        btlFormationSetPlacement(formation);
+        btlFormationSetPlacement((struct BtlFormationState *)(formation));
         *(u32 *)&placementState->formation = 0;
     }
     ((void (**)(void*))table)[0](placement);

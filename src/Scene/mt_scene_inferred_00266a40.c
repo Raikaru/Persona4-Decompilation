@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "prim_queue_alloc_api.h"
 #include "kwln_task_query_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
@@ -60,13 +62,10 @@ typedef struct { s32 a, b, c, d; } Quad4;
 typedef void (*Code1_0026Callback)(f32, f32, f32, s32, u8, s8 *, s32, s32, u8 *);
 
 
-extern s32 kwlnTaskIsLinked();
 
 extern s32 sdkSpritePackCreate(u8 *descriptor);
 extern u8 D_00637420[];
 
-
-extern u8 *PrimAllocQueueNode(void);
 
 extern void cldTimeChangeDraw(s32 unusedQueue, s32 task);
 
@@ -169,7 +168,7 @@ s32 cldDayChangeRequest(u32 unused, s32 day) {
 void cldDayChangeMarkDone(u8 *task) {
     u8 *work;
 
-    if (kwlnTaskIsLinked(task) != 0) {
+    if (kwlnTaskIsLinked((void *)task) != 0) {
         work = (u8 *)kwlnTaskGetWork((void*)(task));
         ((CldDayChangeRequest *)work)->flags |= 2;
     }
@@ -182,7 +181,7 @@ s32 cldDayChangeIsDone(s32 task)
     u8 *work;
     s32 flags;
 
-    if (kwlnTaskIsLinked() != 0) {
+    if (kwlnTaskIsLinked((void *)task) != 0) {
         work = (u8 *)kwlnTaskGetWork((void*)(task));
         flags = ((CldDayChangeRequest *)work)->flags;
         if ((flags & 1) && !(flags & 4)) {

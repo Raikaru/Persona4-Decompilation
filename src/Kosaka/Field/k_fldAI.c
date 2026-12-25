@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
 #include "member_access.h"
@@ -1099,7 +1100,7 @@ extern int iGpffffb310; /* 0xffffb310 */
 
 extern void *func_003e0f80(void);
 extern f32 sinf(f32 angle);
-extern void *mdlGetColor(void *);
+
 extern int KMisc_CreateRmdFade(int, int, int, int, int);
 extern int KDraw_IsEffectDone(unsigned char *);
 extern unsigned int FldEvent_HasLineOfSight(void *, void *, float, float);

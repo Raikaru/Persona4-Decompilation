@@ -1,3 +1,6 @@
+#include "rw_matrix_multiply_api.h"
+#include "model_advance_internal.h"
+#include "btl_unit_anchor_pose_internal.h"
 #include "btl_unit_rotation_internal.h"
 #include "btl_unit_position_internal.h"
 #include "mdl_draw_submit_api.h"
@@ -31,16 +34,14 @@ extern u8 D_00625230[];
 
 static u8 *D_0072449C;
 
-extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 extern void mdlApplyModelMatrix(void *model, void *matrix, s32 combineOp);
 
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
 
-extern void mdlAdvanceModelFromFlags(void *model);
 
 extern void RwMatrixScale(void *input, f32 *value, s32 options);
-extern void RwMatrixMultiply(void *input, void *value, void *options);
+
 extern void RtQuatConvertFromMatrix(void *input, void *value);
 extern f32 btlTargetNormalizeVector(void *source, void *destination);
 extern u32 mdlCountIntUserData(u32 model);
@@ -357,7 +358,7 @@ void btlEplStepUnitFadeInOut(u8 *effect)
         vec[2] = ((BtlEplEffect *)effect)->position[2];
         mdlTranslateMatrix((RwMatrix *)*model, (const RwV3d *)vec, 2);
         mdlSetLayerWeight(*model, 0, param->rotate);
-        mdlAdvanceModelFromFlags(*model);
+        mdlAdvanceModelFromFlags((u8 *)*model);
         if (mdlComputeIndexedAttachMatrix(*model, 0, &pos) != 0) {
             hasPos = 1;
         }
@@ -1145,7 +1146,7 @@ void btlEplStepLightFadeInOut(u8 *effect)
         vec[2] = ((BtlEplEffect *)effect)->position[2];
         mdlTranslateMatrix((RwMatrix *)target->model, (const RwV3d *)vec, 2);
         mdlSetLayerWeight(target->model, 0, param->rotate);
-        mdlAdvanceModelFromFlags(target->model);
+        mdlAdvanceModelFromFlags((u8 *)target->model);
         if (mdlCopyIndexedMatrix(target->model, 0, &matrix) != 0) {
             hasMatrix = 1;
         }
@@ -1383,7 +1384,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
                     if ((node->datUnit != 0) &&
                         (btlEplUnitIsSelected(node, &param->select) != 0) &&
                         (datCalcIsDead(node->datUnit, 0) == 0)) {
-                        btlUnitGetAnchorPose(node, anchorPosition, rotation, NULL);
+                        btlUnitGetAnchorPose((struct BtlUnit *)(node), (struct RwV3d *)(anchorPosition), (struct RtQuat *)(rotation), NULL);
                         btlUnitSetPos((struct BtlUnit *)(node), (const struct RwV3d *)(anchorPosition));
                         btlUnitSetRot((struct BtlUnit *)(node), (const struct RtQuat *)(rotation));
                         btlUnitUpdateStatusMotion((u8 *)node, 0);
@@ -1407,7 +1408,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
             scaleVector[2] = ((BtlEplEffect *)effect)->position[2];
             mdlTranslateMatrix((RwMatrix *)*target, (const RwV3d *)scaleVector, 2);
             mdlSetLayerWeight(*target, 0, param->unk08);
-            mdlAdvanceModelFromFlags(*target);
+            mdlAdvanceModelFromFlags((u8 *)*target);
             if (mdlCopyIndexedMatrix(*target, 0, basisMatrix) != 0) {
                 for (i = 0; i < 4; i++) {
                     node = (BtlEplUnit *)((BtlBattleState *)D_0072449C)->unitLists[i * 2];
@@ -1420,7 +1421,7 @@ void btlEplApplyScaleEffect(u8 *effect) {
                             scaleVector[1] = inv;
                             scaleVector[0] = inv;
                             RwMatrixScale(inverseScaleMatrix, scaleVector, 0);
-                            RwMatrixMultiply(unitMatrix, basisMatrix, inverseScaleMatrix);
+                            RwMatrixMultiply((struct RwMatrixTag *)(unitMatrix), (const struct RwMatrixTag *)(basisMatrix), (const struct RwMatrixTag *)(inverseScaleMatrix));
                             RtQuatConvertFromMatrix(rotation, unitMatrix);
                             btlTargetNormalizeVector(rotation, rotation);
                             btlUnitSetRot((struct BtlUnit *)(node), (const struct RtQuat *)(rotation));

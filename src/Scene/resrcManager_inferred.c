@@ -1,3 +1,5 @@
+#include "model_clump_color_api.h"
+#include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_v3d_length_api.h"
@@ -167,7 +169,7 @@ extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern s32 D_007642E4;
 extern u8 D_005EFB10[];
 extern s32 resrcMngRenderTask(u8 *unusedTask);
-extern void FldShadow_SpawnCasterTask(u8 *parentTask);
+extern s32 FldShadow_SpawnCasterTask(u8 *parentTask);
 
 
 typedef struct {
@@ -182,8 +184,6 @@ typedef FieldRgba8 Rgba8_0014;
 
 extern s32 D_007642F0;
 
-
-extern u8 *PrimAllocQueueNode(void);
 
 
 
@@ -702,7 +702,6 @@ s32 resrcMngRenderTask(u8 *unusedTask) {
     extern s32 hMaestroListSetHasEntries(u8 *listSet);
     extern u32 K_Clump_StateFlagIsSet(const u32 *state);
 
-    extern void *mdlGetColor(void *model);
     extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
     extern void mdlEffectFlushWithTable(void *table, void *effect);
     extern void qsort(void *base, size_t count, size_t size,

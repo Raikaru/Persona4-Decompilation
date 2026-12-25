@@ -1,3 +1,5 @@
+#include "btl_unit_anchor_pose_internal.h"
+#include "btl_target_yaw_internal.h"
 #include "dat_calc_status_internal.h"
 #include "btl_unit_sphere_internal.h"
 #include "byte_address_internal.h"
@@ -69,7 +71,6 @@ extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCe
 extern void btlUnitGetGridSphereCenter(void *unit, void *dst);
 extern s32 btlUnitGetEntryPosition(u8 *, f32 *);
 extern u8 *btlActionGetActiveOrQueueFront(void);
-extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
 extern void btlUnitGetSphereCenterTowardTarget(void *unit, void *target, void *outPosition);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
@@ -113,7 +114,7 @@ extern u8 D_00794150[];
 
 /* Return the grid anchor and optionally its facing rotation and selected target point. */
 // FUN_00194FF0
-void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outTarget)
+void btlUnitGetAnchorPose(struct BtlUnit *unit, struct RwV3d *outPosition, struct RtQuat *outRotation, struct RwV3d *outTarget)
 {
     struct Work {
         f32 vec[3];
@@ -147,7 +148,7 @@ void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outT
             }
             break;
         case 1:
-            if (btlUnitGetEntryPosition(unit, frame.vec) != 1) {
+            if (btlUnitGetEntryPosition((u8 *)unit, frame.vec) != 1) {
                 activeAction = btlActionGetActiveOrQueueFront();
                 if ((activeAction != NULL) &&
                     ((activeUnit = (u8 *)((BtlAction *)activeAction)->unit),
@@ -167,7 +168,7 @@ void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outT
             *(P4_95730_Vec3 *)outTarget = *(P4_95730_Vec3 *)frame.vec;
         }
         if (outRotation != NULL) {
-            btlTargetBlendVectors(outRotation, &frame.x, frame.vec);
+            btlTargetBlendVectors((struct RtQuat *)(outRotation), (const struct RwV3d *)(&frame.x), (const struct RwV3d *)(frame.vec));
         }
     }
 }
@@ -233,7 +234,7 @@ void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion, f3
         motionId = motion;
         distance = btlUnitGetMotionDistance(unit, targetUnit, motionId);
         distance = distance + 50.0f;
-        btlTargetBlendVectors(rotation, anchorUnit + 4, origin);
+        btlTargetBlendVectors((struct RtQuat *)(rotation), (const struct RwV3d *)(anchorUnit + 4), (const struct RwV3d *)(origin));
         RtQuatTransformVectors(direction, &D_0060A100, 1, rotation);
         forwardX = direction[0] * distance;
         forwardZ = direction[2] * distance;
@@ -253,7 +254,7 @@ void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion, f3
             *(P4_95730_Vec3 *)outPosition = *(P4_95730_Vec3 *)position;
         }
         if (outRotation != NULL) {
-            btlTargetBlendVectors(outRotation, position, origin);
+            btlTargetBlendVectors((struct RtQuat *)(outRotation), (const struct RwV3d *)(position), (const struct RwV3d *)(origin));
         }
     }
 }

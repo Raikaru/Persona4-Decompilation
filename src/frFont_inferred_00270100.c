@@ -605,7 +605,7 @@ s32 cmmCommunityScriptAddPointsChecked(s32 unusedCommand, u8 *context)
     FrFontContext *streamFieldsReload;
 
     extern s32 cmmCommunityHasRecord(u16 communityId); /* lint: allow H011 -- the u16 prototype reproduces retail's narrowing of the id at this call. */
-    extern s32 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
+    extern u16 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
     s32 second;
     s32 first;
     s32 third;

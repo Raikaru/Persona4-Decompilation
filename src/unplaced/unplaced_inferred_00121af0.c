@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "prim_points_api.h"
 #include "sdk_ot_append_api.h"
@@ -33,7 +34,7 @@ typedef struct FadeQueueNode {
     s32 unkC;
     s32 userData;
 } FadeQueueNode;
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void fadeUpdateCallback(void *, u8 *);
 extern char D_00796340[];

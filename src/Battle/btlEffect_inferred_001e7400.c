@@ -1,3 +1,4 @@
+#include "scr_ai_state_api.h"
 #include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"
@@ -40,7 +41,6 @@ extern s32 datCalcGetHp();
 extern u16 datCalcMaxSp();
 extern s32 datCalcGetSp();
 
-extern u8 *scrGetAiState();
 
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
@@ -112,7 +112,6 @@ s32 btlEffectScriptSelectSideUnit(void) {
     extern u32 datCalcRandomBelow(u32 limit);
     extern s32 scrGetParamInt(s32 paramIdx);
     extern void scrSetReturnInt(s32 retVal);
-    extern u8 *scrGetAiState(void);
     u8 *formation;
     u16 count;
     int selected;
@@ -154,7 +153,6 @@ s32 btlEffectScriptSelectHighestLevelUnit(void) {
     extern s32 datCalcGetLevel();
     extern s64 scrGetParamInt();
     extern void scrSetReturnInt();
-    extern u8 *scrGetAiState();
     u8 *selected;
     s32 index;
     s32 count;
@@ -197,7 +195,6 @@ s32 btlEffectScriptPickRandomHighestOpposingUnit(void)
 {
     BtlAction *candidateFields;
     extern s32 btlEffectCollectTargetUnits(u32, void *, s32, s32, s32);
-    extern u8 *scrGetAiState(void);
     extern u32 datCalcRandomBelow(u32);
     extern s32 datCalcGetLevel(u8 *);
     extern void scrSetReturnInt(s32);
@@ -353,7 +350,6 @@ s32 btlEffectScriptPickRandomHighestLevelUnit(void) {
     extern s32 datCalcGetLevel();
     extern s64 scrGetParamInt();
     extern void scrSetReturnInt();
-    extern u8 *scrGetAiState();
     u8 *action;
     u32 index;
     u32 highestLevel;
@@ -406,7 +402,6 @@ s32 btlEffectScriptCountNoBadStatusUnits(void) {
     extern s32 datCalcGetBadStatusNoDown();
     extern s64 scrGetParamInt();
     extern void scrSetReturnInt();
-    extern u8 *scrGetAiState();
     u8 *action;
     s32 index;
     s32 count;

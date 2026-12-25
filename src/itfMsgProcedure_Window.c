@@ -1,3 +1,5 @@
+#include "fr_font_node_measure_api.h"
+#include "prim_queue_alloc_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "kwln_task_query_internal.h"
@@ -46,7 +48,7 @@ extern u8 D_00796490[];
 extern void msgWinDrawShape(s32 x, s32 y, s32 rgb, s32 opacity, s16 pivotX, s16 pivotY, f32 depth, f32 rotation, f32 scaleX, f32 scaleY, void *queue);
 extern void msgWinDrawRing(s32 centerX, s32 centerY, f32 depth, s32 radius, s32 rgb, s32 alpha, s32 mode, s16 pivotX, s16 pivotY, f32 rotation, f32 scaleX, f32 scaleY, void *queue);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
-extern u8 *PrimAllocQueueNode(void);
+
 
 extern void calDrawScreen(u8 *unusedTask, MsgProcWindowEntry *entry);
 extern void msgWinDrawSprite(u32 x, u32 y, u32 width, u32 height, u32 rgb, u32 alpha, u32 pivotX, s16 pivotY, void *queue, float depth, float rotation, float scaleX, float scaleY);
@@ -77,8 +79,7 @@ extern s16 D_00882064[];
 extern s16 D_00882066[];
 extern f32 iGpffff81d8;
 extern void sdkSpriteDrawQueuedUnscaled(f32, f32, f32, s32, u8, s32, void *, s32, void *);
-extern s32 frFontNodeWidth(void *node);
-extern void frFontSetGlyphColor(void *list, s32 color);
+
 extern void itfMesListSetColorEntry(u8 *run, s32 firstLine, s32 lastLine, s32 value);
 extern void itfMesListSetRangeFlagEntry(u8 *run, s32 firstLine, s32 lastLine, s32 value);
 extern void fclBankCancelPending(void);
@@ -720,7 +721,7 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
             frFontMoveListToFloat(bodyList, 44.0f, 306.0f);
             frFontSetListSlot(bodyList, 0);
             frFontSetGlyphAux(bodyList, 0);
-            frFontSetGlyphColor(bodyList, 0x1B1B1BFF);
+            frFontSetGlyphColor((s32)(bodyList), 0x1B1B1BFF);
         }
         if ((textList = (void *)itfMesWindowGetTextList((void *)window)) != (void *)0) {
             frFontMoveListToFloat(textList, 57.0f, 338.0f);
@@ -800,7 +801,7 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
                 D_00882006[0] = 0;
                 itfMesWindowGetBodyList((void *)window);
                 if ((value = itfMesWindowGetTextList((void *)window)) != 0) {
-                    frFontSetGlyphColor((void *)value, -128);
+                    frFontSetGlyphColor((s32)((void *)value), -128);
                     frFontSetListFlag((void *)value, 0);
                 }
                 completed = 1;
@@ -849,7 +850,7 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
                 sdkSpriteDrawQueuedUnscaled(407.0f, (float)cursorY, 0.0f, 0xFFFFFF, 0xFF, 1, (void *)iGpffffb4d8, 1, D_00796400);
                 if ((value = itfMesWindowGetFontList((void *)window)) != 0) {
                     frFontSetGlyphAux((void *)value, 0);
-                    frFontSetGlyphColor((void *)value, -1);
+                    frFontSetGlyphColor((s32)((void *)value), -1);
                     itfMesListSetColorEntry((void *)value, selectedRow, rowCount, 0);
                     itfMesListSetRangeFlagEntry((void *)value, selectedRow, rowCount, 0x1B1B1BFF);
                 }
@@ -866,7 +867,7 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
             itfMesWindowGetAnimAux((s32)window);
             itfMesWindowGetChoiceCount((s32)window);
             frFontSetGlyphAux(fontList, 0);
-            frFontSetGlyphColor(fontList, 0x1B1B1BFF);
+            frFontSetGlyphColor((s32)(fontList), 0x1B1B1BFF);
         }
         if (itfMsgWindowCanDraw((s32)window) != 0) {
             if (iGpffffb4d8 != 0 && iGpffffb4dc != 0) {
@@ -948,7 +949,7 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
                 if ((value = itfMesWindowGetFontList((void *)window)) != 0 && D_00882006[0] >= durationWord - 5) {
                     extent = (float)(D_00882006[0] - (durationWord - 5)) / 5.0f;
                     frFontSetGlyphAux((void *)value, 0);
-                    frFontSetGlyphColor((void *)value, ((int)(255.0f * (1.0f - extent)) & 0xFF) | 0x1B1B1B00);
+                    frFontSetGlyphColor((s32)((void *)value), ((int)(255.0f * (1.0f - extent)) & 0xFF) | 0x1B1B1B00);
                 }
                 if (D_00882006[0] >= durationWord) {
                     D_00882000[0] &= ~0x10;
@@ -2083,10 +2084,10 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
             frFontSetGlyphAux(fontList, 0);
         }
         if ((textList = (void *)itfMesWindowGetTextList(window)) != NULL) {
-            frFontNodeWidth(textList);
+            frFontNodeWidth((struct FrFontNode *)(textList));
             frFontSetListSlot(textList, 0);
             frFontSetGlyphAux(textList, 0);
-            frFontSetGlyphColor(textList, 0xFFAE20FF);
+            frFontSetGlyphColor((s32)(textList), 0xFFAE20FF);
             frFontSetListFlag(textList, 0xFF);
             frFontSetNodeId(textList, 0xFF);
         }
@@ -2116,12 +2117,12 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
             backgroundY = (4 - rowCount) * 0x1E + 0xCE;
             sflDataDrawNarrowRoundedFrame((s32)(-5.0f - (1.0f - progress) * 500.0f), backgroundY, 0.0f, 0x1C0, (rowCount - 4) * 0x1E + 0xB3, 0x1B1811, 0xE5, 1, 0, 0, (void *)D_00796490, 0.0f, 1.0f, 1.0f);
             if ((fontList = (void *)itfMesWindowGetTextList(window)) != NULL) {
-                textWidth = frFontNodeWidth(fontList);
+                textWidth = frFontNodeWidth((struct FrFontNode *)(fontList));
                 frFontMoveListToFloat(fontList, (progress * 443.0f - 4.0f) - (float)textWidth, 351.0f);
             }
             if ((textList = (void *)itfMesWindowGetFontList(window)) != NULL) {
                 frFontSetGlyphAux(textList, 0);
-                frFontSetGlyphColor(textList, -1);
+                frFontSetGlyphColor((s32)(textList), -1);
                 itfMesListSetColorEntry(textList, selectedRow, rowCount, 0);
                 itfMesListSetRangeFlagEntry(textList, selectedRow, rowCount, 0x1B1B1BFF);
             }
@@ -2154,7 +2155,7 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
                 sdkSpriteDrawQueuedUnscaled(407.0f, (float)rowPosition, 0.0f, 0xFFAE20, 0xFF, 1, (void *)iGpffffb4d8, 1, (void *)D_00796490);
                 if ((fontList = (void *)itfMesWindowGetFontList(window)) != NULL) {
                     frFontSetGlyphAux(fontList, 0);
-                    frFontSetGlyphColor(fontList, -1);
+                    frFontSetGlyphColor((s32)(fontList), -1);
                     itfMesListSetColorEntry(fontList, selectedRow, rowCount, 0);
                     itfMesListSetRangeFlagEntry(fontList, selectedRow, rowCount, 0x1B1B1BFF);
                 }
@@ -2259,7 +2260,7 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
                         float alpha;
                         alpha = (float)(frame - fadeStart) / 5.0f;
                         alpha = 255.0f * (1.0f - alpha);
-                        frFontSetGlyphColor(selection, (s32)alpha | 0x1B1B1B00);
+                        frFontSetGlyphColor((s32)(selection), (s32)alpha | 0x1B1B1B00);
                     }
                 }
                 if ((fontList = (void *)itfMesWindowGetTextList(window)) != NULL && D_00882066[0] < 3) {
@@ -2267,7 +2268,7 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
                     frFontSetNodeId(fontList, 0);
                     progress = (float)D_00882066[0] / 2.0f;
                     frFontSetGlyphAux(fontList, 5);
-                    frFontSetGlyphColor(fontList, (s32)(255.0f * (1.0f - progress)) | 0x1B1B1B00);
+                    frFontSetGlyphColor((s32)(fontList), (s32)(255.0f * (1.0f - progress)) | 0x1B1B1B00);
                 }
                 if (!((s32)D_00882066[0] < total)) {
                     D_00882060[0] &= ~0x10u;

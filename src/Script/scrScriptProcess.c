@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd.h"
@@ -135,7 +136,6 @@ void H_Dbprt_FmtLog(char* fmt, ...);
 void itfMesWindowReleaseIfActive(s32 handle);
 s32 itfMesWindowInstall(u8* record);
 void itfMesWindowApplyStyle(s32 handle, s32 kind, s32 unusedValue);
-s32 kwlnTaskDestroyWithHierarchy(KwlnTask* task);
 u8* sdkFilerTaskCreate(void* parent, const char* path);
 s32 sprintf(char* dst, const char* format, ...);
 u32 strlen(void*);
@@ -962,7 +962,7 @@ s32 scrStartScriptTask(u8 *sdkTask)
                 H_Cdvd_Destroy((struct HCdvd *)(handle));
                 task->directoryHandle = 0;
             }
-            kwlnTaskDestroyWithHierarchy((KwlnTask*)task->filerTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)task->filerTask);
             task->filerTask = 0;
             task->taskPhase = 0;
             break;

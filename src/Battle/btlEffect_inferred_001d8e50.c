@@ -1,3 +1,4 @@
+#include "btl_predicate_dispatch_internal.h"
 #include "dat_calc_max_hp_internal.h"
 #include "dat_calc_status_internal.h"
 #include "dat_calc_hp_internal.h"
@@ -46,7 +47,6 @@ extern u8 iGpffffa4da;
 extern u8 iGpffffa4d9;
 extern u8 iGpffffa4d8;
 
-typedef int (*code)();
 
 
 extern f32 D_0060A100[];
@@ -347,7 +347,7 @@ test:
 
 /* Search active actions by genus, status and optional skill filters, returning at the first successful predicate. */
 // FUN_001D94D0
-int btlEffectFindUnitMatchingCallback(int action, int conditionValue, int sideMask, int statusMask, int filterFlags, code predicate)
+s32 btlEffectFindUnitMatchingCallback(s32 action, s32 conditionValue, s32 sideMask, s32 statusMask, s32 filterFlags, BtlLegacyPredicate predicate)
 {
     BtlUnit *workFields;
     u8 *unit;

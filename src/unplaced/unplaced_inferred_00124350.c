@@ -1,3 +1,5 @@
+#include "kwln_task_membership_internal.h"
+#include "model_advance_internal.h"
 #include "sdk_filer_request_api.h"
 #include "mdl_draw_submit_api.h"
 #include "model_prepare_internal.h"
@@ -31,7 +33,6 @@ typedef signed __int128 s128;
 extern void mdlApplyModelMatrix(void *, void *, s32 );
 extern void titleVisualDrawTintedModel(void *, void *);
 extern void titleVisualSubmitRect(f32 x, f32 y, f32 depth, u8 *color, f32 width, f32 height, s32 flags, void *queue);
-extern void mdlAdvanceModelFromFlags(void *);
 extern void (*jtbl_008873EC[])(void *);
 extern s32 iGpffffb1e8;
 
@@ -69,7 +70,6 @@ typedef struct TitleFileWork {
 } TitleFileWork;
 
 
-extern s32 kwlnTaskIsLinked();
 extern void *kwlnTaskGetWork(void* task);
 extern void kwlnTaskDestroyWithHierarchy();
 extern void func_003ef3a0(void *);
@@ -310,7 +310,7 @@ void taskPrepareSlotModel(s32 modelIndex, u32 packedColor, s32 flags, u32 *conte
             }
             titleVisualDrawTintedModel(attachedModel, color);
             if (!(flags & 0x10000)) {
-                mdlAdvanceModelFromFlags(attachedModel);
+                mdlAdvanceModelFromFlags((u8 *)attachedModel);
             }
         }
     }
@@ -446,7 +446,7 @@ void titleTransformSlotModel(s32 modelIndex,
             modelObject->flags &= ~0x40000;
         }
         if (!(flags & 0x10000)) {
-            mdlAdvanceModelFromFlags(model);
+            mdlAdvanceModelFromFlags((u8 *)model);
         }
         taskPrepareSlotModel(modelIndex, highlightColor, flags | 2, context);
         titleVisualDrawTintedModel(model, color);
@@ -942,7 +942,7 @@ s32 titleLoaderReap(s32 task)
 {
     TitleScene *context;
 
-    if ((task == 0) || (kwlnTaskIsLinked() == 0)) {
+    if ((task == 0) || (kwlnTaskIsLinked((void *)task) == 0)) {
         return -1;
     }
     context = (TitleScene *)(kwlnTaskGetWork((void*)(task)));

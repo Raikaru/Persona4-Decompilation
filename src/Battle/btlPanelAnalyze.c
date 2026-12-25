@@ -1,3 +1,5 @@
+#include "rw_matrix_multiply_api.h"
+#include "kwln_camera_query_internal.h"
 #include "dat_calc_level_internal.h"
 #include "mdl_draw_submit_api.h"
 #include "model_matrix_color_api.h"
@@ -25,7 +27,6 @@ void func_003e8120(void *camera);
 void func_003e8180(void *, f32);
 void func_003e81c0(void *, f32);
 void func_003e9cb0(void *frame, void *transform, s32 combine);
-u8 *kwlnGetCamera(void);
 u8 *K_Clump_GetLightA(void);
 u8 *K_Clump_GetLightC(void);
 void sprintf(void *dst, const void *fmt, s32 value);
@@ -311,7 +312,7 @@ void btlPanelSetupLayout(u8 *panel) {
     PanelVec4X tmp;
 
     dst = panel;
-    func_003e8110(kwlnGetCamera());
+    func_003e8110((u8 *)kwlnGetCamera());
     firstLight = K_Clump_GetLightA();
     *(PanelVec4X *)&analyze->savedLightA = *(PanelVec4X *)&((struct RpLight *)firstLight)->color;
     tmp.x = fGpffff847c;
@@ -345,9 +346,9 @@ void btlPanelSetupLayout(u8 *panel) {
     func_003e9cb0(firstLight, secondLight + 0x10, 0);
     analyze->savedProjection = ((RwCamera *)kwlnGetCamera())->nearPlane;
     analyze->savedFarClip = ((RwCamera *)kwlnGetCamera())->farPlane;
-    func_003e8180(kwlnGetCamera(), 35.0f);
-    func_003e81c0(kwlnGetCamera(), (f32)(s32)0xDAC0);
-    func_003e8120(kwlnGetCamera());
+    func_003e8180((u8 *)kwlnGetCamera(), 35.0f);
+    func_003e81c0((u8 *)kwlnGetCamera(), (f32)(s32)0xDAC0);
+    func_003e8120((u8 *)kwlnGetCamera());
 }
 
 /* Restore the light colors, frame and camera projection saved by the analysis draw callback. The SDK
@@ -357,14 +358,14 @@ void btlPanelResetLayout(u8 *panel) {
     BtlAnalyzePanel *analyze = (BtlAnalyzePanel *)panel;
     u8 *temp;
 
-    func_003e8110(kwlnGetCamera());
+    func_003e8110((u8 *)kwlnGetCamera());
     func_003c38b0(K_Clump_GetLightA(), panel + 0x14);
     temp = K_Clump_GetLightC();
     func_003c38b0(temp, panel + 0x24);
     func_003e9cb0((void *)*(s32 *)&((struct RpLight *)temp)->object.parent, panel + 0x40, 0);
-    func_003e8180(kwlnGetCamera(), ((BtlAnalyzePanel *)panel)->savedProjection);
-    func_003e81c0(kwlnGetCamera(), ((BtlAnalyzePanel *)panel)->savedFarClip);
-    func_003e8120(kwlnGetCamera());
+    func_003e8180((u8 *)kwlnGetCamera(), ((BtlAnalyzePanel *)panel)->savedProjection);
+    func_003e81c0((u8 *)kwlnGetCamera(), ((BtlAnalyzePanel *)panel)->savedFarClip);
+    func_003e8120((u8 *)kwlnGetCamera());
 }
 
 /* The explicit zero-add emits retail's adda/madd sequence; controller input is converted unsigned
@@ -394,7 +395,7 @@ void btlPanelLoadModels(u8 *panel) {
     void mdlSetResetCallback(u8 *, void (*)(u8 *), u8 *);
     void *func_003e4320(void *, const void *, const void *);
     void *RwMatrixRotate(void *, const void *, f32, s32);
-    void *RwMatrixMultiply(void *, const void *, const void *);
+
 
     void mdlSetAlphaBlend(u8 *);
 
@@ -477,7 +478,7 @@ void btlPanelLoadModels(u8 *panel) {
                 analyze->yaw = (f32)-((BtlAnalyzeModelPlacement *)entry)->negativeYawLimit;
             }
         }
-        unit = kwlnGetCamera();
+        unit = (u8 *)kwlnGetCamera();
         translated = ((RwCamera *)unit)->viewWindow[0];
         width = 2.0f * (translated * fGpffff8484);
         height = 2.0f * (((RwCamera *)unit)->viewWindow[1] * fGpffff8484);
@@ -493,7 +494,7 @@ void btlPanelLoadModels(u8 *panel) {
         RwMatrixRotate(&rotation, D_0060A0E0, analyze->yaw, 0);
         RwMatrixRotate(&rotation, D_0060A0D0, ((BtlAnalyzeModelPlacement *)entry)->pitch, 2);
         RwMatrixRotate(&rotation, D_0060A0E0, 180.0f + ((BtlAnalyzeModelPlacement *)entry)->yaw, 2);
-        RwMatrixMultiply((u8 *)mdlGetMatrix(analyze->model), &rotation, matrix);
+        RwMatrixMultiply((struct RwMatrixTag *)((u8 *)mdlGetMatrix(analyze->model)), (const struct RwMatrixTag *)(&rotation), (const struct RwMatrixTag *)(matrix));
         translated = ((RwMatrixTag *)matrix)->pos.x + transformed.x;
         ((RwMatrixTag *)(u8 *)mdlGetMatrix(analyze->model))->pos.x = translated;
         translated = ((RwMatrixTag *)matrix)->pos.y + transformed.y;
@@ -753,7 +754,7 @@ void btlPanelAnimate(s32 unusedTask, u8 *panel)
                 f32 z;
                 f32 sc;
                 z = rwGlobals.device.zBufferFar;
-                m = kwlnGetCamera();
+                m = (u8 *)kwlnGetCamera();
                 sc = ((RwCamera *)m)->nearPlane;
                 qx = 18.0f + slide.x;
                 btlUiDrawSpriteFaded(work, 10, 0x3E, qx, 283.0f, 0x70, 0x70, 0x70, 0xFF);

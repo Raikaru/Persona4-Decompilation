@@ -1,3 +1,4 @@
+#include "g_data_internal.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_membership_internal.h"
 #include "field_step_board_internal.h"
@@ -26,7 +27,6 @@
 typedef RwV3d FldAreaPosition;
 
 extern s32 *MT_Scene_GetFrameState(void);
-extern s32 datGetFlag(s32);
 extern s32 FldStepIndex(void);
 extern void FldSlotBroadcastState(s32);
 extern void FldFrameObjSetActive(s32, s32);

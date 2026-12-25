@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "model_lifetime_layer_api.h"
 #include "rw_game_device_internal.h"
 
@@ -70,7 +71,6 @@ void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
     extern u8 *datCloneEntryBlock(s8 entryIndex);
     extern void RwMatrixRotate(void *object, void *value, f32 angle, s32 mode);
     extern void RwMatrixTranslate(void *object, void *value, s32 mode);
-    extern void kwlnTaskDestroyWithHierarchy(void *task);
     extern u8 *cmbCardEffCreateSprite(void *parent, void *directory, s32 drawOrder);
     extern u8 D_0064A700[];
     extern u8 D_0064A720[];
@@ -116,12 +116,12 @@ void fclCombineSetModel(u8 *task, u16 modelId, s64 kind)
         iGpffffb5a0 = 0;
         if (MEMBER(s8, modelWork, FclCombineModelWork, kind) == 0) {
             if (((FclCombineModelWork *)(modelWork))->firstSprite != NULL) {
-                kwlnTaskDestroyWithHierarchy(((FclCombineModelWork *)(modelWork))->firstSprite);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((FclCombineModelWork *)(modelWork))->firstSprite);
                 MEMBER(u8 *, modelWork, FclCombineModelWork, firstSprite) = NULL;
             }
             MEMBER(u8 *, modelWork, FclCombineModelWork, firstSprite) = cmbCardEffCreateSprite(task, D_0064A700, 0);
             if (((FclCombineModelWork *)(modelWork))->secondSprite != NULL) {
-                kwlnTaskDestroyWithHierarchy(((FclCombineModelWork *)(modelWork))->secondSprite);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((FclCombineModelWork *)(modelWork))->secondSprite);
                 MEMBER(u8 *, modelWork, FclCombineModelWork, secondSprite) = NULL;
             }
             MEMBER(u8 *, modelWork, FclCombineModelWork, secondSprite) = cmbCardEffCreateSprite(task, D_0064A720, 7);

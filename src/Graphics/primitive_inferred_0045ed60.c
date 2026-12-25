@@ -1,3 +1,4 @@
+#include "prim_radial_api.h"
 #include "prim_points_api.h"
 #include "operand_order_internal.h"
 #include "include_asm.h"
@@ -285,7 +286,7 @@ void PrimDrawFlatTriangle(volatile u8 *color, void *positions, s32 preserveState
 #pragma opt_propagation on
 /* Construct three corners 120 degrees apart around the screen center and draw a flat triangle. */
 // FUN_0045EE00
-void PrimDrawRadialTriangle(s32 centerX, s32 centerY, u8 *color, s32 radius, f32 angle, f32 depth, u8 *preserveState) {
+void PrimDrawRadialTriangle(s32 centerX, s32 centerY, u8 *color, s32 radius, f32 angle, f32 depth, s32 preserveState) {
     u8 colors[12];
     f32 coords[6];
     u8 red;
@@ -373,6 +374,6 @@ void PrimDrawRadialTriangle(s32 centerX, s32 centerY, u8 *color, s32 radius, f32
     colors[9] = green;
     colors[10] = blue;
     colors[11] = alpha;
-    PrimDrawPoints(colors, coords, depth, 3, 3, (s32)preserveState);
+    PrimDrawPoints(colors, coords, depth, 3, 3, preserveState);
 }
 

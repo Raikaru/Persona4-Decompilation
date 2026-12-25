@@ -1,3 +1,4 @@
+#include "model_clump_color_api.h"
 #include "k_view_fov_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -266,7 +267,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern void kwlnSetColorRgba(u8 file, u8 room, u8 , u8 );
     extern void kwlnSetColorBytes(u8 file, u8 room, u8 , u8 );
     extern void FldRc_SetClumpVector(void *object, void *scale);
-    extern void *mdlGetClump(s32 model);
+
     extern char D_005EFEB0[];
     extern s32 iGpffffba48;
     extern u8 iGpffffba4c;
@@ -475,12 +476,12 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
             *(CmrVec3 *)&((FldResource *)(base))->clumpScale = ((FldEnvironmentFile *)(data))->clumpScale;
         }
         while (characterResource != NULL) {
-            FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(characterResource))->modelHandle164Value), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
+            FldRc_SetClumpVector(mdlGetClump((void *)(((ResrcRecord *)(characterResource))->modelHandle164Value)), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
             characterResource = (u8 *)((ResrcRecord *)(characterResource))->next;
         }
         while (npcResource != NULL) {
             if ((((ResrcRecord *)(npcResource))->unk28 & 0x10000000) != 0) {
-                FldRc_SetClumpVector(mdlGetClump(((ResrcRecord *)(npcResource))->modelHandle164Value), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
+                FldRc_SetClumpVector(mdlGetClump((void *)(((ResrcRecord *)(npcResource))->modelHandle164Value)), data + MEMBER_OFFSET(FldEnvironmentFile, clumpScale));
             }
             npcResource = (u8 *)((ResrcRecord *)(npcResource))->next;
         }

@@ -11,7 +11,7 @@ extern void btlSetFreeUnitsOnTeardown(void);
 
 extern void fclBankNoop(void);
 extern void fclBankTaskCreate(void);
-extern void titleStartSoundTask(s32);
+extern s32 titleStartSoundTask(s32);
 extern s32 btlIsRunning(void);
 extern void scrCreateScriptChildTask(void *);
 extern void seqYajiTaskCreate(void);

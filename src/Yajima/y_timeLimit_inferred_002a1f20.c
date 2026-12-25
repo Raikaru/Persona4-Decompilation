@@ -1,3 +1,4 @@
+#include "prim_queue_alloc_api.h"
 #include "prim_flat_rectangle_api.h"
 #include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
@@ -26,7 +27,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern void (*D_00887300[])(s32 arg0, s32 arg1);
 
-extern u8 *PrimAllocQueueNode(void);
 
 extern u8 D_00795E60[];
 extern u8 D_007966A0[];

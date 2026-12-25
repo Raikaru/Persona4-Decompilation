@@ -1,3 +1,4 @@
+#include "k_draw_yaw_internal.h"
 #include "model_matrix_color_api.h"
 #include "mdl_scale_api.h"
 #include "h_cdvd_lookup_internal.h"
@@ -131,7 +132,6 @@ extern s32 MT_Scene_CreateRes08(u16 );
 extern void SceneDraw_ResetResource(u16 );
 extern void SceneDraw_SetResVisibleChecked(u16 , u32 );
 extern f32 KDraw_MatrixPitchDeg(u8 *);
-extern f32 KDraw_MatrixYawDeg(u8 *);
 extern f32 KDraw_MatrixRollDeg(u8 *);
 extern void *NpcTable_FindActiveEntry(void);
 extern u16 *NpcTable_GetMarkedEntry(s32 );
@@ -352,7 +352,7 @@ s32 FldFbnReadTable(u8 *file, u8 **cachedDataOut, s32 field, s32 room, s32 varia
         u16 id = MT_Scene_CreateRes08(((FbnPlacement *)(p))->id & 0x3FF);
 
         angles.x = KDraw_MatrixPitchDeg(p + 0x10);
-        angles.y = KDraw_MatrixYawDeg(p + 0x10);
+        angles.y = KDraw_MatrixYawDeg((const struct RwMatrix *)(p + 0x10));
         angles.z = KDraw_MatrixRollDeg(p + 0x10);
         MT_Scene_SetResPlacement(id, p + 0x40, (u8 *)&angles);
         out++;
@@ -443,7 +443,7 @@ s32 FldFbnApplyTable(u8 *file, u8 *cachedData)
             mtx = rec + 0x20;
             *(FbnMatrix *)mdlGetMatrix(iGpffffb2a4[i]) = *(FbnMatrix *)mtx;
             angles.x = KDraw_MatrixPitchDeg(mtx);
-            angles.y = KDraw_MatrixYawDeg(mtx);
+            angles.y = KDraw_MatrixYawDeg((const struct RwMatrix *)(mtx));
             angles.z = KDraw_MatrixRollDeg(mtx);
             MT_Scene_SetResPlacement(rid, rec + 0x50, (u8 *)&angles);
             RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix(iGpffffb2a4[i]));

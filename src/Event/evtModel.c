@@ -7,6 +7,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "nmlist_lifecycle_api.h"
 #include "scene_event_internal.h"
 
 extern u8 D_0063C958[];
@@ -96,7 +97,6 @@ extern s32 mtMiscResourceValue(u32 resourceId);
 extern void *MT_Scene_GetRes(u32 resTypeId);
 
 extern u8 *nmListAllocManager(s32 payloadSize, s32 onInsert, s32 onRemove, s32 onUpdate);
-extern void nmListDestroyManager(void *manager);
 extern u8 *nmListAppendNode(void *manager, s32 owner, s32 payloadSize);
 extern void comuDataRemoveAndReleaseNode(void *owner, void *source, void *nodeStorage);
 extern f32 RwV3dNormalize(void *a, void *b);
@@ -714,7 +714,7 @@ void evtModelTaskDestroy(u8 *unusedTask) {
             node = next;
         }
     }
-    nmListDestroyManager(*list);
+    nmListDestroyManager((u8 *)*list);
 }
 
 // Destroys the event-model manager task by name, with its child tasks.
