@@ -283,8 +283,8 @@ s32 fclShopStateUpdate(u8 *task)
     extern s32 fclSelectBoundedFallback(s32, s32, s32, s32);
     extern s32 nmMesWindowShowSlotRecordStyle1(s64, s32);
     extern s32 nmMesWindowGetSlotState(s8);
-    extern void nmMesWindowDestroySlot(s8);
-    extern s32 nmMesWindowSlotStatus(s8);
+    extern s32 nmMesWindowDestroySlot(s64 slotIndex);
+    extern s32 nmMesWindowSlotStatus(s32 slotIndex);
     extern void nmMesWindowStepSlotRelease(s32);
     extern void yListCreate(s32, s32, s32, s32);
     extern s32 yListAuxValueAtFor(void *, s32);

@@ -161,9 +161,8 @@ extern void *H_Cdvd_AcquireDirectory(void *, s32);
 extern s32 hMaestroDecodeIsReady(s32);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
-extern s32 nmMesWindowSlotStatus(s8 slotIndex);
 extern void nmMesWindowStepSlotRelease(s32 slotIndex);
-extern s8 nmMesWindowAcquire(s32 message);
+extern s64 nmMesWindowAcquire(void *message);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
@@ -196,7 +195,6 @@ extern void yListAdvanceCursorScroll(s32, s32, s32, s32, void *, void *);
 extern void yListRetreatCursorScroll(s32, s32, s32, s32, void *, void *);
 extern void sprintf(void *dst, void *fmt, s32 val);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
-extern void nmMesWindowSetSlotFlag(s64 slotIndex, s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 
 // Drive resource loading, menu/list transitions, purchase confirmation and exit.
@@ -621,15 +619,15 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         shopFields->bandElapsed = 0;
         ((FclItemShopWork *)work)->state = 5;
         if (((FclItemShopWork *)work)->moonItemsUnlocked == 1) {
-            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire((s32)((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
+            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
             nmMesWindowShowSlotRecord(shopFields->messageSlot, 2);
             ((FclItemShopWork *)work)->state = 6;
         } else if (((FclItemShopWork *)work)->discountDay == 1) {
-            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire((s32)((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
+            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
             nmMesWindowShowSlotRecord(shopFields->messageSlot, 3);
             ((FclItemShopWork *)work)->state = 7;
         } else {
-            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire((s32)((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
+            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
             nmMesWindowShowSlotRecord(shopFields->messageSlot, 4);
             ((FclItemShopWork *)work)->state = 7;
         }
@@ -642,7 +640,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         nmMesWindowDestroySlot(shopFields->messageSlot);
         ((FclItemShopWork *)work)->state = 5;
         if (((FclItemShopWork *)work)->discountDay == 1) {
-            shopFields->messageSlot = nmMesWindowAcquire((s32)((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
+            shopFields->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
             nmMesWindowShowSlotRecord(shopFields->messageSlot, 3);
             ((FclItemShopWork *)work)->state = 7;
         }
@@ -1419,7 +1417,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                       datGetItemNameId((s16)yListValueAt(shopFields->selectedItem)), 0, 0, D_007950B0);
         if (D_008C024E[0] & 0x40) {
             sdkSndStartStream(0, 0, 0, 1);
-            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire((s32)((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
+            ((FclItemShopWork *)work)->messageSlot = nmMesWindowAcquire(((HCdvdRequest *)(u8 *)((FclItemShopWork *)work)->directory)->data);
             sprintf(buf, "%d", shopFields->quantity);
             nmMesWindowSetSlotString(shopFields->messageSlot, 1, buf);
             sprintf(buf, "%d", shopFields->quantity * fclItemShopDiscountedPrice(shopTask, yListValueAt(shopFields->selectedItem)));

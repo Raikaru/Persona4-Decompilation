@@ -3,6 +3,7 @@
 
 #include "Utils.h"
 #include "h_cdvd.h"
+#include "h_cdvd_device_internal.h"
 
 typedef void* ADXF;
 
@@ -40,48 +41,6 @@ typedef struct HCdvdCache
     u32 unk_90;
 } HCdvdCache;
 
-typedef struct HCdvdStreamContext
-{
-    u32 reserved00;
-    u32 count;
-    u8 reserved08[0x0c];
-    void* callback14;
-    void* callback18;
-    u8 reserved1c[0x0c];
-    void* callback28;
-    void* callback2c;
-    void* callback30;
-    void* callback34;
-    void* callback38;
-    u8 reserved3c[8];
-    void* callback44;
-    u8 reserved48[4];
-    void* callback4c;
-    u8 reserved50[8];
-    void* slots;
-} HCdvdStreamContext;
-
-typedef struct HCdvdFileContext
-{
-    u32 reserved00;
-    u32 count;
-    u8 reserved08[0x0c];
-    void* callback14;
-    void* callback18;
-    u8 reserved1c[0x0c];
-    void* callback28;
-    void* callback2c;
-    void* callback30;
-    void* callback34;
-    void* callback38;
-    u8 reserved3c[8];
-    void* callback44;
-    u8 reserved48[4];
-    void* callback4c;
-    u8 reserved50[8];
-    u8* slots;
-} HCdvdFileContext;
-
 extern const char D_007117a0[];
 extern HCdvdCache D_008c8780[];
 extern u32 D_008873ec[];
@@ -95,7 +54,6 @@ extern void H_Cdvd_BuildPathUppercase(const char* src, char* dst);
 extern void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst);
 extern void H_Cdvd_NormalizePath(const char* src, char* dst);
 extern void H_Cdvd_SelectDirectory(const char* dir);
-extern u8* H_Cdvd_StreamGetSlot(HCdvdStreamContext* context, u32 index);
 extern ADXF func_004c85a0(const char* path, s32 mode);
 extern void func_004c8a60(ADXF adxf);
 extern void func_004d6f78(void* stream, const char* fileName);

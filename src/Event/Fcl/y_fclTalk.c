@@ -15,7 +15,7 @@ extern char D_0064A030[];
 extern char D_0064A050[];
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 
-extern s8 nmMesWindowAcquire(void *);
+extern s64 nmMesWindowAcquire(void *message);
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
 extern void *datGetItemNameId(s16);
@@ -23,7 +23,6 @@ extern void frFontExCopyString(void *, void *, s32);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8);
-extern s32 nmMesWindowSlotStatus(s8);
 extern void nmMesWindowStepSlotRelease(s32);
 extern u8 D_00645240[];
 extern u8 D_006450E0[];

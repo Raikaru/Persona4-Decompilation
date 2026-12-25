@@ -1,5 +1,6 @@
 #include "admini_exit_test_internal.h"
 #include "h_cdvd.h"
+#include "h_cdvd_device_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "h_cdvd_slot_internal.h"
@@ -104,19 +105,13 @@ extern s32 D_008E413C_abs[];
 extern s32 D_008E4180_abs[];
 extern s32 D_008E41C4_abs[];
 extern s32 D_008E4208_abs[];
-extern s32 func_003dd900(s32);
+extern u8 *func_003dd900(u8 *name);
 extern s32 func_003dd290(void *, s32, s32, s32);
 extern void chkmemAllocSiteTag(void *file, s32 line);
 extern void func_00440b68();
 extern u8 D_007117C8[];
 extern u8 D_007117E0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern void H_Cdvd_FileContextSlot(void);
-extern void H_Cdvd_FileContextFree(void);
-extern void H_Cdvd_SlotRead(void);
-extern void H_Cdvd_SlotWrite(void);
-extern void H_Cdvd_SlotSeek(void);
-extern u8 *H_Cdvd_FileContextPath(void);
 extern u8 D_00711800[];
 extern u8 D_00711810[];
 extern u8 D_00711820[];
@@ -231,8 +226,6 @@ typedef struct Code45Im2DVertex {
 #pragma push
 #pragma pop
 
-extern s32 H_Cdvd_FileOpen(s32 unusedContext, u8 *slot, u8 *name, s32 openMode);
-extern void H_Cdvd_FileClose(u8 *slot);
 #pragma push
 #pragma pop
 #pragma push
@@ -250,45 +243,45 @@ u8 *H_Cdvd_FileContextPath(void)
 // Creates a file device with slotCount entries of bufferSize bytes each, starting at buffer, and
 // registers its callbacks. Returns the device record.
 // FUN_00456C60
-u8 *H_Cdvd_CreateFileDevice(s32 slotCount, u8 *buffer, s32 bufferSize, s32 deviceFlags, s32 deviceId) {
+void *H_Cdvd_CreateFileDevice(s32 slotCount, void *buffer, s32 bufferSize, void *deviceFlags, void *deviceId) {
     s32 index;
     void *(*(*allocators))(size_t, size_t, u32);
     u8 *record;
     u8 *entries;
     u8 *entry;
 
-    if (func_003dd900(deviceId) != 0) {
+    if (func_003dd900((u8 *)deviceId) != NULL) {
         return NULL;
     }
     chkmemAllocSiteTag(D_007117C8, 0x106);
     allocators = D_008873F4;
     record = (*allocators)(1, 0x5C, 0x40000);
-    ((HCdvdFileDevice*)record)->slot = (void *)H_Cdvd_FileContextSlot;
-    ((HCdvdFileDevice*)record)->release = (void *)H_Cdvd_FileContextFree;
-    ((HCdvdFileDevice*)record)->open = (void *)H_Cdvd_FileOpen;
-    ((HCdvdFileDevice*)record)->close = (void *)H_Cdvd_FileClose;
-    ((HCdvdFileDevice*)record)->read = (void *)H_Cdvd_SlotRead;
-    ((HCdvdFileDevice*)record)->write = (void *)H_Cdvd_SlotWrite;
-    ((HCdvdFileDevice*)record)->exitTest = (void *)adminiSeqExitTest;
-    ((HCdvdFileDevice*)record)->seek = (void *)H_Cdvd_SlotSeek;
-    ((HCdvdFileDevice*)record)->probe = (void *)H_Cdvd_ProbeFile;
-    ((HCdvdFileDevice*)record)->path = (void *)H_Cdvd_FileContextPath;
+    ((HCdvdFileContext*)record)->slot = H_Cdvd_FileContextSlot;
+    ((HCdvdFileContext*)record)->release = H_Cdvd_FileContextFree;
+    ((HCdvdFileContext*)record)->open = H_Cdvd_FileOpen;
+    ((HCdvdFileContext*)record)->close = H_Cdvd_FileClose;
+    ((HCdvdFileContext*)record)->read = H_Cdvd_SlotRead;
+    ((HCdvdFileContext*)record)->write = H_Cdvd_SlotWrite;
+    ((HCdvdFileContext*)record)->exitTest = adminiSeqExitTest;
+    ((HCdvdFileContext*)record)->seek = H_Cdvd_SlotSeek;
+    ((HCdvdFileContext*)record)->probe = H_Cdvd_ProbeFile;
+    ((HCdvdFileContext*)record)->path = H_Cdvd_FileContextPath;
     chkmemAllocSiteTag(D_007117C8, 0x116);
     entries = (*allocators)(slotCount, 0x90, 0x40000);
-    ((HCdvdFileDevice*)record)->slots = entries;
+    ((HCdvdFileContext*)record)->slots = entries;
     index = 0;
     goto loop_00456c60_check;
 loop_00456c60_body:
     entry = entries + (index * 0x90);
     ((HCdvdFileSlot*)entry)->context = record;
-    ((HCdvdFileSlot*)entry)->buffer = buffer + (index * bufferSize);
+    ((HCdvdFileSlot*)entry)->buffer = (u8 *)buffer + (index * bufferSize);
     ((HCdvdFileSlot*)entry)->bufferSize = bufferSize;
     index += 1;
 loop_00456c60_check:
     if (index < slotCount) {
         goto loop_00456c60_body;
     }
-    if (func_003dd290(record, slotCount, deviceId, deviceFlags) != 1) {
+    if (func_003dd290(record, slotCount, (s32)deviceId, (s32)deviceFlags) != 1) {
         func_00440b68(D_007117E0, index);
     }
     return record;

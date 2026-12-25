@@ -44,24 +44,4 @@ typedef struct HCdvdMemorySlot {
     u8 pad104[0xC];
 } HCdvdMemorySlot;
 
-/* The file-device constructor allocates 0x5C and installs these callbacks. */
-typedef struct HCdvdFileDevice {
-    u8 pad00[0x14];
-    void *slot;
-    void *release;
-    void *path;
-    u8 pad20[8];
-    void *open;
-    void *close;
-    void *read;
-    void *write;
-    void *seek;
-    u8 pad3C[8];
-    void *exitTest;
-    u8 pad48[4];
-    void *probe;
-    u8 pad50[8];
-    u8 *slots;
-} HCdvdFileDevice;
-
 #endif
