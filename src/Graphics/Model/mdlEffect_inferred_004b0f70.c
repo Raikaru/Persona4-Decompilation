@@ -7,6 +7,7 @@
 #include "btl_shuffle_draw_internal.h"
 #include "effect_update_internal.h"
 #include "effect_vu0_internal.h"
+#include "member_access.h"
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 extern s32 iGpffffbb9c;
@@ -77,10 +78,10 @@ void DistortParticleAppendNode(u8 *instance)
     if (node != NULL) {
         inner = ((MdlEffectEmitter *)node)->parameters;
         /* The embedded draw-list link is cleared before this instance is appended. */
-        ((DistortParticleInstance *)instance)->previous = 0;
+        ((DistortParticleInstance *)instance)->drawNode.previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
-        ((DistortParticleInstance *)instance)->next = 0;
-        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + 0x6C);
+        ((DistortParticleInstance *)instance)->drawNode.next = 0;
+        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
     }
 }
 
@@ -96,10 +97,10 @@ void DistortParticleUpdateAndAppendNode(u8 *instance)
     if (node != NULL) {
         inner = ((MdlEffectEmitter *)node)->parameters;
         /* The embedded draw-list link is cleared before this instance is appended. */
-        ((DistortParticleInstance *)instance)->previous = 0;
+        ((DistortParticleInstance *)instance)->drawNode.previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
-        ((DistortParticleInstance *)instance)->next = 0;
-        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + 0x6C);
+        ((DistortParticleInstance *)instance)->drawNode.next = 0;
+        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
     }
 }
 

@@ -891,9 +891,9 @@ BtlPacket* btlTargetCreateDataPacket(s32 source, s32 action, const void* result,
     u8* work;
 
     packet = (BtlPacket*)btlPacketAlloc(0x700, 0x2c);
-    packet->initFunc = (BtlPacketFunc)btlTargetPacketAddPending;
+    packet->initFunc = btlTargetPacketAddPending;
     packet->updateFunc = (BtlPacketFunc)btlTargetApplyHpSpChange;
-    packet->destroyFunc = (BtlPacketFunc)btlTargetPacketReleasePending;
+    packet->destroyFunc = btlTargetPacketReleasePending;
     work = (u8*)packet->workData;
     ((BtlTargetPacketWork *)work)->source = (BtlAction *)source;
     ((BtlTargetPacketWork *)work)->action = (BtlAction *)action;
@@ -962,9 +962,9 @@ u8 *btlTargetCreateActionPacket(u8 *action, u8 flags)
     u8 *work;
 
     packet = (u8 *)btlPacketAlloc(0x701, 8);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlTargetActionAddPending;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlTargetActionAddPending;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlTargetStatePacketUpdate;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlTargetReleaseUnitPending;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlTargetReleaseUnitPending;
     work = (u8 *)(((BtlPacket *)packet)->workData);
     ((BtlTargetStatePacketWork *)work)->action = (BtlAction *)(action);
     ((BtlTargetStatePacketWork *)work)->flags = flags;
@@ -1001,9 +1001,9 @@ u8 *btlTargetCreateRecordPacket(u8 *action)
     u8 *packet;
 
     packet = (u8 *)btlPacketAlloc(0x703, 4);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlTargetAdvanceWorkPtr;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlTargetAdvanceWorkPtr;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlTargetClearFlaggedBuffs;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlTargetAdvanceWorkCount;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlTargetAdvanceWorkCount;
     ((BtlTargetStatePacketWork *)((BtlPacket *)packet)->workData)->action = (BtlAction *)action;
     return packet;
 }
@@ -1040,9 +1040,9 @@ u8 *btlTargetCreateHitPacket(u8 *action)
     u8 *packet;
 
     packet = (u8 *)btlPacketAlloc(0x702, 4);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlTargetRewindWorkPtr;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlTargetRewindWorkPtr;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlTargetConsumeActionCost;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlTargetRewindWorkCount;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlTargetRewindWorkCount;
     ((BtlTargetStatePacketWork *)((BtlPacket *)packet)->workData)->action = (BtlAction *)action;
     return packet;
 }

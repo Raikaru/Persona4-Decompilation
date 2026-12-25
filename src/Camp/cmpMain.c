@@ -30,10 +30,7 @@ s32 hMaestroDecodeIsReady(s32 state);
 /* Camp-family helpers declared locally; the retail TUs are separate objects. */
 void titleSlotTableInit(u8 *);
 s32 titleSlotsSettled(u8 *);
-void titleSlotSetMode(u8 *, s32);
 s32 titleSlotFramesElapsed(u8 *);
-void titleFreeSpriteNodes(u8 *);
-void titleSelectSlot(u8 *, s32);
 s32 radarItemMenuUpdate(u8 *, s32 *, u8 *);
 s32 radarRecipientMenuUpdate(u32 *, s32 *, u8 *);
 s32 radarTransferMenuUpdate(u8 *, s32 *, u8 *);
@@ -224,7 +221,7 @@ s32 cmpMainTaskStep(u8 *unusedTask) {
             kAssertFail(D_005E5890, 0x133);
         }
         if (titleSlotFramesElapsed(work + 0x18) != 0) {
-            titleFreeSpriteNodes(work + 0x18);
+            titleFreeSpriteNodes((s32)(work + 0x18));
             menu->state.signedValue = menu->nextState;
         }
         break;
@@ -365,7 +362,7 @@ void cmpMainTaskDestroy(u8 *task) {
     case 0:
     case 1:
     case 2:
-        titleFreeSpriteNodes(work + 0x18);
+        titleFreeSpriteNodes((s32)(work + 0x18));
         break;
     case 4:
         radarFreeSpriteNodes(work + 0x2BC);

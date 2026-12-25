@@ -102,7 +102,7 @@ BtlPacket* btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant)
     u16* work;
 
     packet = (BtlPacket*)btlPacketAlloc(0x902, 6);
-    packet->initFunc = (BtlPacketFunc)btlSoundRefreshSlotChannel;
+    packet->initFunc = (BtlPacketInitFunc)btlSoundRefreshSlotChannel;
     packet->updateFunc = btlSoundSetSlotChannel;
     work = (u16*)packet->workData;
     work[0] = channel;
@@ -138,7 +138,7 @@ BtlPacket* btlSoundCreateCuePacket(u16 channel, u16 cue, u16 variant)
     u16* work;
 
     packet = (BtlPacket*)btlPacketAlloc(0x901, 6);
-    packet->initFunc = (BtlPacketFunc)btlSoundStopChannel;
+    packet->initFunc = (BtlPacketInitFunc)btlSoundStopChannel;
     packet->updateFunc = (BtlPacketFunc)btlSoundPlayCue;
     work = (u16*)packet->workData;
     work[0] = channel;
@@ -235,7 +235,7 @@ BtlPacket* btlSoundCreateSkillSEPacket(u16 skillId, u16 flags)
 
     packet = (BtlPacket*)btlPacketAlloc(0x903, sizeof(BtlSoundPacketSkillSE));
     packet->flags &= ~(1 << 0);
-    packet->initFunc = (BtlPacketFunc)btlSoundSkillSEInit;
+    packet->initFunc = btlSoundSkillSEInit;
     packet->updateFunc = btlSoundSkillSEUpdate;
     work = (BtlSoundPacketSkillSE*)packet->workData;
     work->skillId = skillId;

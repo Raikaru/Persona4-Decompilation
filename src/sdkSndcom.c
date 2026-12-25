@@ -3,6 +3,7 @@
 #include "type.h"
 #include "include_asm.h"
 #include "sdk_snd_internal.h"
+#include "sdk_snd_slot_internal.h"
 
 typedef struct HCdvd HCdvd;
 

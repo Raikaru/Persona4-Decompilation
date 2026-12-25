@@ -12,6 +12,7 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 #include "Kosaka/k_fldFrame_internal.h"
 #include "rw_types_internal.h"
 #include "Kosaka/k_shadow_layout_internal.h"
+#include "Kosaka/k_shadow_projection_internal.h"
 #include "resrc_manager_internal.h"
 #include "primitive_queue_internal.h"
 #include "rw_camera_internal.h"
@@ -21,6 +22,24 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 #include "rw_matrix_optimize_internal.h"
 #include "rw_texture_internal.h"
 #include "model_battle_internal.h"
+#include "model_access_internal.h"
+/* These providers are required by more than one shadow callback. Their owner
+ * definitions return the frame/model pointer or consume an allocated queue node. */
+extern struct RwFrame *func_003e9320(void);
+extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
+extern void PrimAppendNode(u8 *list, u8 *node);
+extern void mdlQueueModelForDraw(void *queue, u8 *model);
+extern void *mdlGetColor(void *model);
+
+/* k_spipe emits 600 0x24-byte vertices, followed by counts and the projection
+ * tail. This is the entire mode-one allocation, not just its vertex buffer. */
+typedef char FldShadowCasterSizeCheck[sizeof(FldShadowCaster) == 0xE0 ? 1 : -1];
+typedef char FldShadowRingSizeCheck[sizeof(FldShadowRing) == 0xC ? 1 : -1];
+typedef char FldShadowVertexSizeCheck[sizeof(KosakaShadowVertex) == 0x24 ? 1 : -1];
+typedef char FldShadowProjectionCountOffsetCheck[MEMBER_OFFSET(FldShadowProjectionWork, vertexCount) == 0x5460 ? 1 : -1];
+typedef char FldShadowProjectionTailOffsetCheck[MEMBER_OFFSET(FldShadowProjectionWork, tail) == 0x5470 ? 1 : -1];
+typedef char FldShadowProjectionWorkSizeCheck[sizeof(FldShadowProjectionWork) == 0x54D0 ? 1 : -1];
+
 typedef s32 (*FieldRenderStateSetFunction)(RwRenderState, void *);
 extern u8 D_005F1910[];
 extern f32 sinf(f32 value);
@@ -79,11 +98,7 @@ s32 FldShadow_StepCasterSetup(u8 *task)
     extern u8 *func_003c00e0(void);
     extern struct RpAtomic *func_003c0210(struct RpAtomic *atomic, struct RpGeometry *geometry, u32 flags);
     extern s32 func_003c2a80(struct RpGeometry *geometry);
-    extern struct RwFrame *func_003e9320(void);
-    extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
     extern u8 *PrimAllocQueueNode(void);
-    extern void PrimAppendNode(u8 *list, u8 *node);
-    extern void mdlQueueModelForDraw(void *queue, u8 *model);
     extern RwRGBA iGpffff9f48;
     extern f32 fGpffff82bc;
     extern u8 D_00794330[];
@@ -351,7 +366,7 @@ void *FldShadow_CreateCaster(u8 *parentTask, u16 resourceId, u16 requestedMode)
     resourceIndex = 0;
     chkmemAllocSiteTag(D_005F18C0, 0x5E6);
     table = D_008873F4;
-    caster = table[0](1, 0xE0, 0x40000);
+    caster = table[0](1, sizeof(FldShadowCaster), 0x40000);
     shadow = (FldShadowCaster *)caster;
     if (caster == NULL) {
         return NULL;
@@ -442,7 +457,7 @@ camera_registered:
         ((RwCamera *)*cameraSlot)->frameBuffer = (RwRaster *)*rasterSlot;
 
         chkmemAllocSiteTag(D_005F18C0, 0x62F);
-        ((FldShadowCaster *)caster)->projection = table[0](1, 0x54D0, 0x40000);
+        ((FldShadowCaster *)caster)->projection = table[0](1, sizeof(FldShadowProjectionWork), 0x40000);
         break;
     }
 
@@ -450,7 +465,7 @@ camera_registered:
     case 4:
     case 3:
         chkmemAllocSiteTag(D_005F18C0, 0x634);
-        ((FldShadowCaster *)caster)->ring = (FldShadowRing *)table[0](1, 0xC, 0x40000);
+        ((FldShadowCaster *)caster)->ring = (FldShadowRing *)table[0](1, sizeof(FldShadowRing), 0x40000);
         ((FldShadowRing *)((f32 *)shadow->ring))->radius = 30.0f;
         break;
     }
@@ -638,7 +653,7 @@ void FldShadow_UpdateSceneShadow(u8 *unused, u8 *state)
         if (func_003e8120((u32)camera)) {
             RwRGBA *savedColor = (RwRGBA *)((u8 *)((KwlnTask *)((u8 *)record->handle224))->work + 0x48);
             *savedColor = *(RwRGBA *)mdlGetColor(record->modelHandle164);
-            mdlSetColor((u8 *)record->modelHandle164, &iGpffff9f4c);
+            mdlSetColor((Model *)record->modelHandle164, (const RwRGBA *)&iGpffff9f4c);
         } else {
             kAssertFail(D_005F18C0, 0x764);
         }
@@ -650,8 +665,6 @@ void FldShadow_DrawBlobPacket(u8 *packet, s32 stateAddress, void *callbackSelf)
 {
     extern u32 K_FldShadow_Draw(f32, f32, f32, f32,
                                const RwRGBA *, const RwRGBA *, f32, f32);
-    extern void *mdlGetMatrix(void *);
-    extern void mdlSetColor(struct Model *, const RwRGBA *);
     extern u32 func_003e8110(u32 camera);
     extern u8 D_005F18F0[], D_005F18F4[], D_005F18F8[], D_005F18FC[];
     extern f32 D_008872F8[];
@@ -776,7 +789,7 @@ void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
         if (func_003e8120((u32)camera)) {
             RwRGBA *savedColor = (RwRGBA *)((u8 *)((KwlnTask *)((u8 *)record->handle230))->work + 0x48);
             *savedColor = *(RwRGBA *)mdlGetColor(record->modelHandle164);
-            mdlSetColor((u8 *)record->modelHandle164, &iGpffff9f50);
+            mdlSetColor((Model *)record->modelHandle164, (const RwRGBA *)&iGpffff9f50);
             for (i = 0; i < 5; i++) {
                 ((Model *)(u8 *)record->modelHandle164)->attachedWpns[i].flags &= ~1;
             }
@@ -792,8 +805,6 @@ void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
 void FldShadow_DrawBlobModel(u8 *packet, s32 stateAddress, void *callbackSelf)
 {
     u8 *state = (u8 *)stateAddress;
-    extern void *mdlGetMatrix(void *);
-    extern void mdlSetColor(struct Model *, const RwRGBA *);
     extern u32 func_003e8110(u32 camera);
     extern u32 K_FldShadow_Draw(f32, f32, f32, f32,
                                const RwRGBA *, const RwRGBA *, f32, f32);
@@ -858,9 +869,7 @@ s32 FldShadow_CasterStep(u8 *task)
     extern s32 FldDayEventActive(void);
     extern u8 *PrimAllocQueueNode(void);
     extern void PrimClearNodes(void *, s32);
-    extern void PrimAppendNode(void *, void *);
     extern void sdkOtFlushBuckets(void *);
-    extern void mdlQueueModelForDraw(void *, void *);
     extern void fldShadowSaveLightFlags(u8 *, u8 *);
     extern void fldShadowRestoreLightFlags(u8 *, u8 *);
     extern void FldShadow_DrawBlobPacket(u8 *, s32, void *);

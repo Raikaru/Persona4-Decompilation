@@ -2,6 +2,7 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "fcl_index_table_internal.h"
 #include "member_access.h"
 #include "datUnit_internal.h"
 
@@ -14,12 +15,6 @@ typedef struct FclFusionBaseEntry {
     u16 inheritance;
     u8 pad0c[2];
 } FclFusionBaseEntry;
-/* yListAllocIndexTable allocates 0x62 bytes: 48 signed IDs and a count. */
-typedef struct FclFusionSkillPool {
-    s16 indices[0x30];
-    s16 count;
-} FclFusionSkillPool;
-
 typedef struct FclFusionGate {
     s32 flag;
     s16 persona;
@@ -429,9 +424,6 @@ typedef struct {
 
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 extern u32 datPersonaCountSkills(void *persona);
-extern u8 *yListAllocIndexTable(void);
-extern void fclListAddUnique(u8 *list, s16 itemId);
-extern void fclListRemoveId(u8 *list, s16 itemId);
 extern void fclFreeWorkBlock(u8 *work);
 extern void func_00440b68(const void *message);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
@@ -489,7 +481,7 @@ static inline s32 fclSkillWeight(u16 *persona, s32 id)
 // FUN_00312C60
 s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
 {
-    FclFusionSkillPool *poolFields;
+    FclIndexTable *poolFields;
     u8 *pool;
     s32 *weights;
     s32 remaining;
@@ -513,7 +505,7 @@ s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
         kAssertFail(D_00642F30, 0x3AF);
     }
     pool = yListAllocIndexTable();
-    poolFields = (FclFusionSkillPool *)pool;
+    poolFields = (FclIndexTable *)pool;
     for (i = 0; i < (s8)deckCount; i++) {
         j = 0;
         row = deck + i * 0x30;
@@ -524,7 +516,7 @@ s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
             }
         }
     }
-    remaining = fclSkillPickCount(((FclFusionSkillPool *)pool)->count);
+    remaining = fclSkillPickCount(((FclIndexTable *)pool)->count);
     freeSlots = 8 - datPersonaCountSkills(persona);
     if (freeSlots == 0) {
         func_00440b68(D_00642F50);
@@ -538,7 +530,7 @@ s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
     weights = (*jtbl_008873E8)(poolFields->count * 4, 0x40000);
     while (remaining != 0) {
         total = 0;
-        for (k = 0; k < MEMBER(s16, pool, FclFusionSkillPool, count); k++) {
+        for (k = 0; k < MEMBER(s16, pool, FclIndexTable, count); k++) {
             id = ((s16 *)pool)[k];
             weights[k] = fclSkillWeight(persona, id);
             total += weights[k];
@@ -548,7 +540,7 @@ s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount)
         }
         running = 0;
         roll = RpRandom() % total;
-        n = pool[0x60];
+        n = pool[MEMBER_OFFSET(FclIndexTable, count)];
         for (pick = 0; pick < n; pick++) {
             running += weights[pick];
             if (roll < running) {

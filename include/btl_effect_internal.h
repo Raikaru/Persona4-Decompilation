@@ -74,9 +74,12 @@ typedef struct BtlRewardEntry {
     s16 count;
 } BtlRewardEntry;
 
-/* Generic packet dispatcher prefix used by all packet constructors here.
- * Callback casts retain the existing declarations at each call site. */
+/* Packet lifecycle hooks are invoked for side effects by the dispatcher.
+ * Only the update hook supplies the completion/status word; producers with
+ * concrete work-record pointer types cast at the registration boundary. */
+typedef void (*BtlPacketInitFunc)(void *work);
 typedef u32 (*BtlPacketFunc)(void *work);
+typedef void (*BtlPacketDestroyFunc)(void *work);
 typedef struct BtlPacket {
     union {
         BtlPacketCondition conditions[4];
@@ -107,9 +110,9 @@ typedef struct BtlPacket {
     u8 pad54[4];
     u64 uid;                /* 0x58 */
     u64 actionUID;          /* 0x60 */
-    BtlPacketFunc initFunc;  /* 0x68 */
+    BtlPacketInitFunc initFunc;  /* 0x68 */
     BtlPacketFunc updateFunc;/* 0x6C */
-    BtlPacketFunc destroyFunc;/* 0x70 */
+    BtlPacketDestroyFunc destroyFunc;/* 0x70 */
     s32 (*conditionFunc)(u8 *work); /* 0x74: optional dependency query */
     void *workData;         /* 0x78 */
     u8 *previous;           /* 0x7C: preceding packet in the list */

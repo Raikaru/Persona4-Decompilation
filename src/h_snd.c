@@ -1,68 +1,43 @@
 #include "h_snd_internal.h"
 #include "type.h"
 #include "sdk_snd_internal.h"
-
-typedef struct HsndSlotWork
-{
-    s16 state;               /* 0x00 */
-    s16 param2;              /* 0x02 */
-    s16 param1;              /* 0x04 */
-    s16 pad6;                /* 0x06 */
-    u32 completed;           /* 0x08 */
-    s16 callbackMode;        /* 0x0C */
-    s16 padE;                /* 0x0E */
-    void* data0;             /* 0x10 */
-    void* data1;             /* 0x14 */
-    void* data2;             /* 0x18 */
-    u32 data3;               /* 0x1C */
-    u32 data4;               /* 0x20 */
-    u32 data5;               /* 0x24 */
-} HsndSlotWork;
-
-extern void sdkSndLoadDecodeFiles(s16 index, s16 fileIndex);
-extern s32 sdkSndIsDecodeSlotReady(s16 index);
-
-
-#define HSND_SLOT_COUNT 6
+#include "sdk_snd_slot_internal.h"
 
 extern HsndSlotWork D_008D3ED0[HSND_SLOT_COUNT];
 #define sSlotWork D_008D3ED0
 extern u8 sSlotWork_alt[];
 
-#define HSND_CHANNEL_STARTING 1
-
-
-/* Advances one sound slot: start playback (state 2), then wait for it to finish (state 3). */
+/* Advances one deferred decoder request, either by file index or three memory buffers. */
 // FUN_00459790
 void hsndSlotUpdate(HsndSlotWork* slot)
 {
     switch (slot->state)
     {
-        case 0:
-            slot->state = 1;
+        case HSND_SLOT_INIT:
+            slot->state = HSND_SLOT_STARTING;
             break;
 
-        case 1:
+        case HSND_SLOT_STARTING:
             break;
 
-        case 2:
-            if (slot->callbackMode == 0)
+        case HSND_SLOT_REQUESTED:
+            if (slot->fromMemory == 0)
             {
-                sdkSndLoadDecodeFiles(slot->param1, slot->param2);
+                sdkSndLoadDecodeFiles(slot->decoderSlot, slot->fileIndex);
             }
             else
             {
-                sdkSndLoadDecodeBuffers(slot->param1, slot->param2, slot->data0, slot->data3,
-                               slot->data1, slot->data4, slot->data2, slot->data5);
+                sdkSndLoadDecodeBuffers(slot->decoderSlot, slot->fileIndex, slot->input, slot->inputSize,
+                               slot->intermediate, slot->intermediateSize, slot->output, slot->outputSize);
             }
-            slot->state = 3;
+            slot->state = HSND_SLOT_LOADING;
             break;
 
-        case 3:
-            if (sdkSndIsDecodeSlotReady(slot->param1) != 0)
+        case HSND_SLOT_LOADING:
+            if (sdkSndIsDecodeSlotReady(slot->decoderSlot) != 0)
             {
                 slot->completed = 1;
-                slot->state = 1;
+                slot->state = HSND_SLOT_STARTING;
             }
             break;
 
@@ -81,14 +56,14 @@ u8 hsndQueueSound(s32 id, s32 unused)
 }
 
 
-/* Reports whether the slot is in the starting state (HSND_CHANNEL_STARTING). */
+/* Reports whether the slot is in the starting state (HSND_SLOT_STARTING). */
 // FUN_0045A890
 u32 hsndSlotIsStarting(s32 slotIndex)
 {
     s16 index;
 
     index = slotIndex;
-    return sSlotWork[index].state == HSND_CHANNEL_STARTING;
+    return sSlotWork[index].state == HSND_SLOT_STARTING;
 }
 extern void (*D_00887300[])();
 extern s32 (*D_00887310[])(s32, void *, s32);

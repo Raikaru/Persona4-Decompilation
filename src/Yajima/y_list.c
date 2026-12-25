@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_index_table_internal.h"
 #include "g_data_internal.h"
 #include "kwln_task_internal.h"
 #include "member_access.h"
@@ -1992,14 +1993,14 @@ u8 *yListAllocIndexTable(void) {
     s16 value;
 
     chkmemAllocSiteTag(D_0063FC48, 0x649);
-    indices = (s16 *)D_008873F4[0](1, 0x62, 0x40000);
+    indices = (s16 *)D_008873F4[0](1, sizeof(FclIndexTable), 0x40000);
     index = 0;
     value = -1;
-    while (index < 0x30) {
+    while (index < (s16)(sizeof(((FclIndexTable *)0)->ids) / sizeof(s16))) {
         indices[index] = value;
         index++;
     }
-    indices[0x30] = 0;
+    indices[MEMBER_OFFSET(FclIndexTable, count) / sizeof(s16)] = 0;
     return (u8 *)indices;
 }
 #pragma pop

@@ -53,6 +53,9 @@ typedef struct MdlEffectInstance {
     union { s32 signedWord; u32 word; } elapsed; /* +0x98 */
 } MdlEffectInstance;
 
+typedef char MdlEffectInstanceSizeCheck[sizeof(MdlEffectInstance) == 0x9C ? 1 : -1];
+typedef char MdlDrawableEffectSizeCheck[sizeof(MdlDrawableEffect) == 0xBC ? 1 : -1];
+
 extern void mdlSetLayerTime(u8 *model, s32 layer, f32 frameValue);
 
 extern void TnInvokeCallback(void);
@@ -118,8 +121,8 @@ void *EffModelCreate(void *source) {
     u8 *model;
 
     chkmemAllocSiteTag(D_007144B8, 0x171);
-    effect = (u8 *)jtbl_008873E8[0](0x9C, 0x40000);
-    memset(effect, 0, 0x9C);
+    effect = (u8 *)jtbl_008873E8[0](sizeof(MdlEffectInstance), 0x40000);
+    memset(effect, 0, sizeof(MdlEffectInstance));
     if (effect == NULL) {
         kAssertFail(D_007144A8, 0x73);
     }
@@ -395,8 +398,8 @@ void *EffModelCreateDrawable(void *source) {
     u8 *flaggedModel;
 
     chkmemAllocSiteTag(D_007144B8, 0x171);
-    effect = (u8 *)jtbl_008873E8[0](0xBC, 0x40000);
-    memset(effect, 0, 0xBC);
+    effect = (u8 *)jtbl_008873E8[0](sizeof(MdlDrawableEffect), 0x40000);
+    memset(effect, 0, sizeof(MdlDrawableEffect));
     if (effect == NULL) {
         kAssertFail(D_007144A8, 0x18A);
     }

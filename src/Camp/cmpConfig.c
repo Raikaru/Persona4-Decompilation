@@ -2,6 +2,7 @@
 #include "sdktask.h"
 /* Original translation unit cmpConfig.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_internal.h"
 #include "member_access.h"
 #include "sdk_snd_internal.h"
 
@@ -19,7 +20,6 @@ void memset(void* dest, s32 value, s32 size);
 void nLineSetActive(s32);
 void* resourceFindByName(char*);
 s32 sdkSpriteNewNode();
-s32 datGetFlag(s32);
 void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 void radarAnimateValue(void*, s32, s32);
 void datSmoothTargetStep(void*);

@@ -10,7 +10,7 @@
 extern s32 FldStepTaskCreate(s32 parent, s32 stepIndex, s32 entryValue);
 extern s32 D_00764334;
 
-extern u8 *MT_Scene_GetFrameState(void);
+#include "field_frame_state_internal.h"
 extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
                          s16 direction, s32 sceneFlags, u8 loadMode, s64 secondaryMode, s64 transitionValue,
                          s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags);

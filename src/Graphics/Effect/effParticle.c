@@ -73,8 +73,8 @@ void *ParticleCreateBlock(s32 recordCount)
     u8 *particle;
 
     chkmemAllocSiteTag(D_00713CC0, 0x171);
-    particle = (u8 *)(*jtbl_008873E8)(0x60, 0x40000);
-    memset(particle, 0, 0x60);
+    particle = (u8 *)(*jtbl_008873E8)(sizeof(EffParticleInstance), 0x40000);
+    memset(particle, 0, sizeof(EffParticleInstance));
     if (particle == NULL) {
         kAssertFail(D_00713CD0, 0x1F);
     }
@@ -113,10 +113,10 @@ void *ParticleCreateFromSource(void *opaqueSource)
     chkmemAllocSiteTag(D_00713CC0, 0x171);
     allocatorAddress = (u32)jtbl_008873E8;
     {
-        u8 *const particle = (*(void *(**)(u32, u32))allocatorAddress)(0x60, 0x40000);
+        u8 *const particle = (*(void *(**)(u32, u32))allocatorAddress)(sizeof(EffParticleInstance), 0x40000);
         EffParticleInstance *instance = (EffParticleInstance *)particle;
         WaveSpawnEmitter *emitter;
-        memset(particle, 0, 0x60);
+        memset(particle, 0, sizeof(EffParticleInstance));
         if (particle == NULL) {
             kAssertFail(D_00713CD0, 0x1F);
         }
@@ -250,8 +250,8 @@ void *ParticleCreateFromParent(void *opaqueSource)
         recordCapacity = 0x12C;
     }
     chkmemAllocSiteTag(D_00713CC0, 0x171);
-    createdParticle = (u8 *)(*jtbl_008873E8)(0x60, 0x40000);
-    memset(createdParticle, 0, 0x60);
+    createdParticle = (u8 *)(*jtbl_008873E8)(sizeof(EffParticleInstance), 0x40000);
+    memset(createdParticle, 0, sizeof(EffParticleInstance));
     if (createdParticle == NULL) {
         kAssertFail(D_00713CD0, 0x1F);
     }

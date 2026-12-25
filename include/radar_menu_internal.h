@@ -123,17 +123,26 @@ typedef struct RadarMenuWork {
     u8 padE[2];
     s32 background;
     s32 state;
-    u8 pad18[4];
+    MenuAnimValue mode;                  /* +0x18: cmpSystemSetMode */
     s32 drawFlags;
     s16 elapsed, topWaveFrame, bottomWaveFrame, slideElapsed;
-    s16 selectedHeader, selectedRow, topRow;
-    u8 pad2E[4];
-    s16 previousTopRow, footerMode;
+    union {
+        struct { s16 selectedHeader, selectedRow, topRow; };
+        s16 selection[3];
+    };
+    union {
+        struct { u8 pad2E[4]; s16 previousTopRow; };
+        s16 previousSelection[3];
+    };
+    s16 footerMode;
     u8 pad36[2];
     s32 rowCount;
     s8 messageSlot;
     u8 pad3D[3];
-    FclVec2 cursor;
+    union {
+        FclVec2 cursor;
+        struct { MenuAnimValue cursorX, cursorY; };
+    };
     MenuSlotAnimation panels[29];
     MenuSlotAnimation slide;
     RadarBarTarget bars[11];
@@ -142,5 +151,11 @@ typedef struct RadarMenuWork {
     s32 footerResource;
     RadarSprite configTask;
 } RadarMenuWork;
+
+/* Title selector owner: unplaced_inferred_0012d410.c. Keep the free call's
+ * original 32-bit menu-address transport and the actual update results. */
+s32 titleSelectSlot(u8 *menu, s32 selection);
+s32 titleSlotSetMode(u8 *menu, s32 mode);
+void titleFreeSpriteNodes(s32 menuAddress);
 
 #endif

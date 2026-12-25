@@ -682,9 +682,9 @@ BtlPacket* btlFormationCreateTurnPacket(u32 actor, u32 targetAction, u32 partner
     u32 packet;
 
     packet = (u32)btlPacketAlloc(0xb02, 0x10);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlFormationEnterTurn;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlFormationEnterTurn;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketUpdateFunc)btlFormationPlaceFromRaw;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketUpdateFunc)btlFormationLeaveTurn;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlFormationLeaveTurn;
     work = (u32 *)((BtlPacket *)packet)->workData;
     work[0] = actor;
     work[1] = targetAction;
@@ -1371,7 +1371,7 @@ BtlPacket *btlFormationCreateNamedPacket(u32 resource, const char *path, u16 mod
 
     packet = (BtlPacket *)btlPacketAlloc(0x400, (s32)(strlen(path) + sizeof(FormationStringWork)));
     packet->flags &= 0xfe;
-    packet->initFunc = (BtlPacketFunc)btlBedCopyRecord;
+    packet->initFunc = (BtlPacketInitFunc)btlBedCopyRecord;
     packet->updateFunc = (BtlPacketUpdateFunc)btlBedLoad;
     work = packet->workData;
     work->value = resource;
@@ -1507,11 +1507,11 @@ BtlPacket* btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUni
 
     packet = (u32)btlPacketAlloc(0x301, 0x20);
     ((BtlPacket *)packet)->flags = ((BtlPacket *)packet)->flags & 0xef;
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlFormationRefresh;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlFormationRefresh;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlFormationIsReady;
     /* The optional condition callback is the packet completion predicate. */
     ((BtlPacket *)packet)->conditionFunc = (s32 (*)(u8 *))btlFormationHasEntry;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlFormationRelease;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlFormationRelease;
     work = (u32 *)((BtlPacket *)packet)->workData;
     work[0] = formation;
     work[1] = sourceUnit;

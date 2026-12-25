@@ -56,6 +56,8 @@ extern s32 Encount_GetEntryRateOrOverride(u16 field, u16 room, u16 entryIndex);
 extern s32 Encount_GetEntryFlags(u16 field, u16 room, u16 entryIndex);
 extern void FldSlotBroadcastState(s32 state);
 extern s32 FldUnit_SpawnEncounter(u32 limit, s32 refill);
+extern s32 FldUnit_GetActiveCount(void);
+extern s32 FldUnit_SpawnTintTask(u8 *parent, u8 *unit);
 extern DatUnitEc *datUnitCreateEncounterGroup(u16 encountId);
 extern u8 *FldUnit_CreateEncounterUnit(u32 encounter, u8 *placement, s32 variant);
 extern s32 sprintf(char *dst, const char *fmt, ...);
@@ -63,7 +65,7 @@ extern void kAssertFailAt(const void *msg, const void *file, u32 line);
 extern u32 RpRandom(void);
 extern void mdlSetAttachedOwner(u8 *model, u8 *owner);
 extern s32 FldEvent_AverageEntryValue(void);
-extern void FldShadow_SetRingParticles(s32 task, f32 radius);
+extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
 extern void mdlScale(Model *model, const RwV3d *scale, s32 combineOp);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
@@ -175,7 +177,7 @@ u8 *MT_Scene_GetResListHead(s32 resourceType);
 void kAssertFail(void *file, s32 line);
 void FldUnit_ApplySlotTint(u8 *entry, u8 *placement, s32 resourceId);
 u8 *FldUnit_FindNearestSlot(u8 *limit, u32 *selectedIndex, s32 requestedIndex);
-extern s64 datGetDateIndex(void);
+extern s16 datGetDateIndex(void);
 extern s32 datGetScriptValue(s32 index);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 D_007E8BF8[];
@@ -374,7 +376,6 @@ static inline FieldUnitRecord *fldUnitSlotAt(const s32 *index)
 static inline s32 fldUnitCalendarRoomMatch(void)
 {
     extern s32 calIsCurrentMonthDay(s32 unused, s32 month, s32 day);
-    extern s16 datGetDateIndex(void);
     extern u8 datGetTimeSlot(void);
     extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
     extern FieldUnitRoomKey D_005F1350[];
@@ -581,7 +582,6 @@ void FldUnit_UpdateFacing(void)
     extern u8 *func_003e0f80(void);
     extern void func_003e0f40(u8 *);
     extern f32 RwV3dNormalize(f32 *, f32 *);
-    extern void FldShadow_SetRingParticles(u8 *task, f32 radius);
     extern s32 FldMap_IsCurrentInEitherBand(void);
     extern s32 MT_Scene_CreateModelCharShadowRes(u16 resourceId, u16 shadowModelId, void *model);
     extern f32 D_007615DC;
@@ -997,7 +997,7 @@ s32 FldUnit_SetupSlot(s32 slotIndex)
   }
   if ((unitRecord->variant) == 1)
   {
-    FldShadow_SetRingParticles(*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->effectTask, ((f32 *)D_005F1340)[((FieldUnitRecord *)unit)->levelBand]);
+    FldShadow_SetRingParticles((u8 *)*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->effectTask, ((f32 *)D_005F1340)[((FieldUnitRecord *)unit)->levelBand]);
   }
   mdlScale((Model *)((void *)(unitRecord->model)), (const RwV3d *)((D_005F12E0 + ((unitRecord->variant) * 0x30)) + ((((FieldUnitRecord *)unit)->levelBand) * 0xC)), 2);
   RwMatrixUpdate((struct RwMatrixTag *)mdlGetMatrix((void *)(unitRecord->model)));
@@ -1539,7 +1539,7 @@ void FldUnit_UpdateSlot(s32 slotIndex)
         sceneSlot = (u8 **)(D_007EFA04 + unitOffset);
         sceneResource = (u8 *)MT_Scene_GetRes(actorId);
         *sceneSlot = sceneResource;
-        FldShadow_SetRingParticles(*(s32 *)&((FieldUnitSceneResource *)sceneResource)->effectTask, 60.0f);
+        FldShadow_SetRingParticles((u8 *)*(s32 *)&((FieldUnitSceneResource *)sceneResource)->effectTask, 60.0f);
         unit = D_007EF9B0 + unitOffset;
         matrixDestination = (u8 *)mdlGetMatrix(*modelSlot);
         i = 8;
@@ -1652,7 +1652,7 @@ void FldUnit_UpdateSlotModels(void)
             mdlSetAttachedOwner(*(u8 **)modelSlot, D_005DC920);
             if (*variantSlot == 1) {
                 unitForTint = D_007E8C00 + i * 0x750;
-                FldShadow_SetRingParticles(*(s32 *)&((FieldUnitSceneResource *)*(u8 **)slot)->effectTask, ((f32 *)D_005F1340)[((FieldUnitRecord *)unitForTint)->levelBand]);
+                FldShadow_SetRingParticles((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)slot)->effectTask, ((f32 *)D_005F1340)[((FieldUnitRecord *)unitForTint)->levelBand]);
             }
             slot = D_007E8C00 + i * 0x750;
             variantSlot = slot + 0x1CA;
@@ -1800,7 +1800,7 @@ loop:
             s32 parity;
             s32 base;
             base = 10;
-            state = calGetDayWindowFlags((s16)datGetDateIndex());
+            state = calGetDayWindowFlags((s16)(s64)datGetDateIndex());
             parity = state & 1;
             if (state < 0 && parity != 0) {
                 parity -= 2;

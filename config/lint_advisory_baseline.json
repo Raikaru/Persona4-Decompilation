@@ -37,7 +37,7 @@
     "H011": 1
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
-    "H011": 21
+    "H011": 18
   },
   "src/Battle/btlAction_inferred_001ade90.c": {
     "H011": 10
@@ -302,27 +302,27 @@
     "H011": 5
   },
   "src/Camp/cmpConfig.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Camp/cmpEquip.c": {
     "H003": 1,
     "H011": 1
   },
   "src/Camp/cmpMain.c": {
-    "H011": 5
+    "H011": 2
   },
   "src/Camp/cmpPartyPanel.c": {
     "H003": 1,
     "H011": 1
   },
   "src/Camp/cmpPersona.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Camp/cmpSkill.c": {
     "H011": 3
   },
   "src/Camp/cmpSystem.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Event/Fcl/fclBankManager.c": {
     "H003": 2
@@ -332,7 +332,7 @@
     "H011": 1
   },
   "src/Event/Fcl/fclCombineMisc.c": {
-    "H011": 3
+    "H011": 1
   },
   "src/Event/Fcl/fclMisc_inferred_002bc0b0.c": {
     "H011": 6
@@ -567,7 +567,7 @@
     "H011": 3
   },
   "src/Kernel/Kwln/kwln_inferred_00100e30.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Kernel/h_malloc.c": {
     "H011": 1
@@ -613,13 +613,10 @@
     "H011": 23
   },
   "src/Kosaka/Field/k_field_inferred_00155070.c": {
-    "H011": 8
-  },
-  "src/Kosaka/Field/k_fldAI.c": {
-    "H011": 4
+    "H011": 1
   },
   "src/Kosaka/Field/k_fldEnvironment.c": {
-    "H011": 17
+    "H011": 12
   },
   "src/Kosaka/Field/k_fldEvent.c": {
     "H011": 16
@@ -649,19 +646,19 @@
     "H011": 3
   },
   "src/Kosaka/Field/k_fldLmap.c": {
-    "H011": 14
+    "H011": 13
   },
   "src/Kosaka/Field/k_fldMipmap.c": {
     "H011": 1
   },
   "src/Kosaka/Field/k_fldNpcTable.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Kosaka/Field/k_fldResource.c": {
     "H011": 15
   },
   "src/Kosaka/Field/k_fldUnit.c": {
-    "H011": 18
+    "H011": 16
   },
   "src/Kosaka/Field/k_fldrc_inferred.c": {
     "H011": 7
@@ -1001,9 +998,6 @@
   "src/h_sfdply.c": {
     "H011": 4
   },
-  "src/h_snd.c": {
-    "H011": 1
-  },
   "src/itfMesManager.c": {
     "H003": 1,
     "H011": 16
@@ -1181,7 +1175,7 @@
     "H011": 4
   },
   "src/sdkSnd.c": {
-    "H011": 28
+    "H011": 27
   },
   "src/sdkSndcom.c": {
     "H011": 2

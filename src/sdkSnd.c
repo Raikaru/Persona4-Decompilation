@@ -6,6 +6,7 @@
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "sdk_snd_internal.h"
+#include "sdk_snd_slot_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "sdktask.h"
 
@@ -34,23 +35,6 @@ typedef struct SndCh
     s16 previousCue;  /* 0x130 */
     s16 fadeFrames;   /* 0x132 */
 } SndCh;              /* size 0x134 */
-
-typedef struct HsndSlotWork
-{
-    s16 state;        /* 0x00 */
-    s16 param2;       /* 0x02 */
-    s16 param1;       /* 0x04 */
-    s16 pad6;         /* 0x06 */
-    u32 completed;    /* 0x08 */
-    s16 callbackMode; /* 0x0C */
-    s16 padE;         /* 0x0E */
-    void* data0;      /* 0x10 */
-    void* data1;      /* 0x14 */
-    void* data2;      /* 0x18 */
-    u32 data3;        /* 0x1C */
-    u32 data4;        /* 0x20 */
-    u32 data5;        /* 0x24 */
-} HsndSlotWork;       /* size 0x28 */
 
 /* The task constructor allocates 0x118 bytes and stores the path inline. */
 typedef struct SdkSndStreamWork {
@@ -194,7 +178,7 @@ extern void strcpy();
 extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void kwlnTaskAddChild(void *parent, void *child);
 extern void H_Cdvd_StreamOpenHandle(void*, const char*);
-extern void H_Cdvd_StartStreamLoad();
+extern s32 H_Cdvd_StartStreamLoad(s32 channel, void *path, s32 flags, void *completion);
 extern void H_Cdvd_StreamOpenByPath(void*, const char*);
 extern s32 func_004c7ef8(s32);
 extern void func_004ccb50(void);
@@ -228,8 +212,6 @@ extern void kAssertFail(void *file, s32 line);
 extern void kAssertFailAt(const void *msg, const void *file, u32 line);
 extern void mwPlyInitSfdFx(void *);
 
-extern u32 hsndSlotIsStarting(s32 slotIndex);
-extern void hsndSlotUpdate(HsndSlotWork *slot);
 
 s32 sdkSndStopChannelSlot(s32 channelIndex);
 s32 sdkSndStartRequest(s32 channelIndex);
@@ -325,9 +307,9 @@ void sdkSndInit(void)
     D_008D2B3C[0] = temp;
     LD32(D_008D2F3C, 0) = 0;
     func_00440b68((s32)D_007122B0, temp);
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < HSND_SLOT_COUNT; i++)
     {
-        D_008D3ED0[i].state = 0;
+        D_008D3ED0[i].state = HSND_SLOT_INIT;
         D_008D3ED0[i].completed = 0;
     }
     for (j = 0; j < 0x10; j++)
@@ -357,7 +339,7 @@ void sdkSndUpdate(void)
 
     func_004ccb50();
     func_0043c0c0(3, 0x80, 0x7F, 0x7F);
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < HSND_SLOT_COUNT; i++)
     {
         hsndSlotUpdate(&D_008D3ED0[i]);
     }
@@ -781,23 +763,23 @@ s32 sdkSndQueueSlotRequest(s32 slotIndex, void *input, u32 inputSize, void *inte
 {
     if (hsndSlotIsStarting(slotIndex) != 0)
     {
-        D_008D3ED0[(s16)slotIndex].param2 = 999;
+        D_008D3ED0[(s16)slotIndex].fileIndex = 999;
     }
-    else if (D_008D3ED0[(s16)slotIndex].state == 3)
+    else if (D_008D3ED0[(s16)slotIndex].state == HSND_SLOT_LOADING)
     {
         kAssertFail(D_00712238, 713);
     }
-    D_008D3ED0[(s16)slotIndex].callbackMode = 1;
+    D_008D3ED0[(s16)slotIndex].fromMemory = 1;
     D_008D3ED0[(s16)slotIndex].completed = 0;
-    D_008D3ED0[(s16)slotIndex].param1 = (s16)slotIndex;
-    D_008D3ED0[(s16)slotIndex].param2 = 999;
-    D_008D3ED0[(s16)slotIndex].state = 2;
-    D_008D3ED0[(s16)slotIndex].data0 = input;
-    D_008D3ED0[(s16)slotIndex].data1 = intermediate;
-    D_008D3ED0[(s16)slotIndex].data2 = output;
-    D_008D3ED0[(s16)slotIndex].data3 = inputSize;
-    D_008D3ED0[(s16)slotIndex].data4 = intermediateSize;
-    D_008D3ED0[(s16)slotIndex].data5 = outputSize;
+    D_008D3ED0[(s16)slotIndex].decoderSlot = (s16)slotIndex;
+    D_008D3ED0[(s16)slotIndex].fileIndex = 999;
+    D_008D3ED0[(s16)slotIndex].state = HSND_SLOT_REQUESTED;
+    D_008D3ED0[(s16)slotIndex].input = input;
+    D_008D3ED0[(s16)slotIndex].intermediate = intermediate;
+    D_008D3ED0[(s16)slotIndex].output = output;
+    D_008D3ED0[(s16)slotIndex].inputSize = inputSize;
+    D_008D3ED0[(s16)slotIndex].intermediateSize = intermediateSize;
+    D_008D3ED0[(s16)slotIndex].outputSize = outputSize;
     return 1;
 }
 
@@ -814,7 +796,7 @@ s32 sdkSndSetSlotTrack(s32 slotIndex, s16 trackId)
     }
     else
     {
-        if (D_008D3ED0[(s16)slotIndex].state == 3 &&
+        if (D_008D3ED0[(s16)slotIndex].state == HSND_SLOT_LOADING &&
             trackId != LD16(D_008D3ED2, SLOT_IDX((s16)slotIndex)))
         {
             kAssertFailAt(D_007122D0, D_00712238, 0x2E5);
@@ -824,7 +806,7 @@ s32 sdkSndSetSlotTrack(s32 slotIndex, s16 trackId)
     LD32(D_008D3ED8, SLOT_IDX((s16)slotIndex)) = 0;
     LD16(D_008D3ED4, SLOT_IDX((s16)slotIndex)) = (s16)slotIndex;
     LD16(D_008D3ED2, SLOT_IDX((s16)slotIndex)) = trackId;
-    D_008D3ED0[(s16)slotIndex].state = 2;
+    D_008D3ED0[(s16)slotIndex].state = HSND_SLOT_REQUESTED;
     return 1;
 }
 

@@ -108,9 +108,9 @@ u8 *btlUnitCreateModelLoadPacket(u8 *unit, u16 modelId, s16 motion)
 
     packet = (u8 *)btlPacketAlloc(0x10F, 0x10);
     ((BtlPacket *)packet)->flags &= 0xFE;
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlUnitModelLoadPacketInit;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlUnitModelLoadPacketInit;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlUnitModelMotionPacketUpdate;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingModelLoad;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingModelLoad;
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((BtlUnitModelLoadPacket *)work)->unit = unit;
     ((BtlUnitModelLoadPacket *)work)->motion = motion;

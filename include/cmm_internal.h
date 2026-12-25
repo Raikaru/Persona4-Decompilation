@@ -114,11 +114,30 @@ struct CmmRankUpEntry
     };
 };
 
+/* Three sparkle pools allocated and zeroed by cmmRankUpReserveSparkle
+ * (0x20 bytes per record) and walked by the step/fade routines. The producer
+ * writes coordinate floats and the phase timer. The step routine consumes
+ * those same words and separately advances the fade and oscillation counters. */
+typedef struct CmmRankUpSparkle {
+    union { u32 flags; s32 signedFlags; };
+    union { f32 x; s32 xBits; };
+    union { f32 y; s32 yBits; };
+    s32 timer;
+    s32 fadeFrame;
+    s32 pulseFrame;
+    s32 pulsePeriod;
+    u8 unk1C[4];
+} CmmRankUpSparkle;
+
+typedef char CmmRankUpSparkleSizeCheck[(sizeof(CmmRankUpSparkle) == 0x20) ? 1 : -1];
+
 typedef struct CmmRankUpWork CmmRankUpWork;
 struct CmmRankUpWork
 {
     CmmRankUpEntry entries[0x10]; /* 0x000 */
-    u8 unk_780[0x260];       /* 0x780 */
+    CmmRankUpSparkle burstSparkles[12]; /* 0x780 */
+    CmmRankUpSparkle pulseSparkles[4]; /* 0x900 */
+    CmmRankUpSparkle accentSparkles[3]; /* 0x980 */
     u8 *callerArg;           /* 0x9E0. Argument passed to every entry step */
 };
 /* Card-task work block (0x40 bytes, cmmRankUp.c). cmmRankUpCardTaskUpdate

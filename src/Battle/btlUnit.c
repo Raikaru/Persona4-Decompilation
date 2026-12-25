@@ -776,9 +776,9 @@ BtlPacket* btlUnitCreateMoveToUnitPacket(BtlUnit* unit, BtlUnit* targetUnit, f32
 
     packet = (BtlPacket*)btlPacketAlloc(0x10B, sizeof(BtlUnitPacketMoveToUnit));
 
-    packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingPacket;
+    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingPacket;
     packet->updateFunc = (BtlPacketFunc)btlUnitMoveToUnitPacketUpdate;
-    packet->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingPacket;
+    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingPacket;
 
     work = (BtlUnitPacketMoveToUnit*)packet->workData;
 
@@ -814,9 +814,9 @@ BtlPacket* btlUnitCreateRotatePacket(BtlUnit* unit, const RwV3d* rot, u32 flags)
 
     packet = (BtlPacket*)btlPacketAlloc(0x10D, sizeof(BtlUnitPacketRotate));
 
-    packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingRotate;
+    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingRotate;
     packet->updateFunc = btlUnitRotatePacketUpdate;
-    packet->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingRotate;
+    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingRotate;
 
     work = (BtlUnitPacketRotate*)packet->workData;
 
@@ -959,9 +959,9 @@ BtlPacket* btlUnitCreateAnimPacket(BtlUnit* unit, s16 id, u16 blendFrameCount, f
 
     packet = (BtlPacket*)btlPacketAlloc(0x100, sizeof(BtlUnitPacketAnim));
 
-    packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingAnim;
+    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingAnim;
     packet->updateFunc = btlUnitPlayMotionPacketUpdate;
-    packet->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingAnim;
+    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingAnim;
 
     work = (BtlUnitPacketAnim*)packet->workData;
     work->unit = unit;
@@ -1257,9 +1257,9 @@ BtlPacket* btlUnitCreateLookAtPacket(BtlUnit* unit, const RwV3d* targetPos, u16 
 
     packet = (BtlPacket*)btlPacketAlloc(0x117, sizeof(BtlUnitPacketLookAt));
 
-    packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingLookAtRef;
+    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingLookAtRef;
     packet->updateFunc = btlUnitSetLookAtRanges;
-    packet->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingLookAtRef;
+    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingLookAtRef;
 
     work = (BtlUnitPacketLookAt*)packet->workData;
 
@@ -1413,9 +1413,9 @@ BtlPacket* btlUnitCreateMovePacket(BtlUnit* unit, const RwV3d* targetPos, f32 sp
 
     packet = (BtlPacket*)btlPacketAlloc(0x10A, sizeof(BtlUnitPacketMove));
 
-    packet->initFunc = (BtlPacketFunc)btlUnitHoldPendingMove;
+    packet->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingMove;
     packet->updateFunc = btlUnitMovePacketUpdate;
-    packet->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingMove;
+    packet->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingMove;
 
     work = (BtlUnitPacketMove*)packet->workData;
 

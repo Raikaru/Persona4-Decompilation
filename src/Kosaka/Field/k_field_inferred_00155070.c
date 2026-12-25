@@ -24,17 +24,12 @@ extern f32 iGpffff830c;
 extern s32 D_007D2510[];
 extern s32 FldMap_IsCurrentInEitherBand(void);
 extern u8 *MT_Scene_GetResListHead(s32 );
-extern s32 *MT_Scene_GetFrameState(void);
+#include "field_frame_state_internal.h"
 extern void K_View_SetFov(void *, f32 );
 extern void func_003e0670(void *, s32 );
 extern void func_003e9cb0(s32 , void *, s32 );
-extern void FldCameraAdvanceCurve(s32 , s32 );
-extern void FldFrame_SetViewOffset(s32 , void *);
-extern void FldFrame_SetViewDistance(s32 , f32 );
-extern void fldCameraSetFollowHeight(s32 , f32 );
-extern void FldFrame_SetSlotVector(s32 , s8 , void *);
-extern u8 *FldFrame_GetSlotBuffer(s32 );
-extern void FldCameraUpdateLookAt(s32 );
+#include "field_camera_api_internal.h"
+extern s32 FldFrame_GetSlotBuffer(u8 *task);
 extern s32 kwlnGetCamera(void);
 // Applies the camera parameters from resource 0x14: field of view, view offset, distance, the slot
 // vectors and the frame slot buffer. Scalar pairs are copied in retail load/store order.
@@ -55,21 +50,21 @@ void MT_Scene_ApplyCameraParams(void)
         K_View_SetFov((void *)kwlnGetCamera(), ((ResrcRecord *)(cameraResource))->cameraFov);
         func_003e0670(slotMatrix, ((ResrcRecord *)(cameraResource))->cameraMatrix);
         func_003e9cb0((s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent, slotMatrix, 0);
-        FldCameraAdvanceCurve(MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraCurve);
-        FldFrame_SetViewOffset(MT_Scene_GetFrameState()[1], cameraResource + 0x150);
+        FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraCurve);
+        FldFrame_SetViewOffset((u8 *)MT_Scene_GetFrameState()[1], cameraResource + 0x150);
         if ((((ResrcRecord *)(cameraResource))->cameraViewDistance == 0.0f) &&
             (FldMap_IsCurrentInEitherBand() == 1)) {
             MEMBER(f32, cameraResource, ResrcRecord, cameraViewDistance) = 20.0f;
         }
-        FldFrame_SetViewDistance(MT_Scene_GetFrameState()[1], MEMBER(f32, cameraResource, ResrcRecord, cameraViewDistance));
-        fldCameraSetFollowHeight(MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraFollowHeight);
+        FldFrame_SetViewDistance((u8 *)MT_Scene_GetFrameState()[1], MEMBER(f32, cameraResource, ResrcRecord, cameraViewDistance));
+        fldCameraSetFollowHeight((u8 *)MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraFollowHeight);
         slotIndex = 0;
         goto loop_test;
 loop_body:
         if (((ResrcRecord *)(cameraResource + slotIndex))->cameraSlotEnabled[0] != 0) {
-            FldFrame_SetSlotVector(MT_Scene_GetFrameState()[1],
+            FldFrame_SetSlotVector((u8 *)MT_Scene_GetFrameState()[1],
                           (s8)slotIndex,
-                          cameraResource + slotIndex * 0xC + 0x184);
+                          (RwV3d *)(cameraResource + slotIndex * 0xC + 0x184));
         }
         slotIndex += 1;
 loop_test:
@@ -77,7 +72,7 @@ loop_test:
             goto loop_body;
         }
         func_003e0670(slotMatrix, ((ResrcRecord *)(cameraResource))->cameraSlotMatrix);
-        slotDestination = FldFrame_GetSlotBuffer(MT_Scene_GetFrameState()[1]);
+        slotDestination = (u8 *)FldFrame_GetSlotBuffer((u8 *)MT_Scene_GetFrameState()[1]);
         matrixSource = slotMatrix;
         pairsRemaining = 8;
         do {
@@ -89,7 +84,7 @@ loop_test:
             ((FldCameraMatrixPair *)(slotDestination))->second = secondWord;
             slotDestination += 8;
         } while (pairsRemaining > 0);
-        FldCameraUpdateLookAt(MT_Scene_GetFrameState()[1]);
+        FldCameraUpdateLookAt((u8 *)MT_Scene_GetFrameState()[1]);
     }
 }
 

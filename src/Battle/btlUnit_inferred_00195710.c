@@ -104,9 +104,9 @@ u8 *btlUnitCreateOverridePacket(u8 *unit, u8 *position, u8 *rotation, u8 *color)
     u8 *work;
 
     packet = (u8 *)btlPacketAlloc(0x11C, 0x28);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlUnitHoldPendingOverride;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingOverride;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlUnitOverridePacketUpdate;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingOverride;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingOverride;
     work = (u8 *)((BtlPacket *)packet)->workData;
     workFields = (BtlUnitOverridePacket *)work;
     ((BtlUnitOverridePacket *)work)->unit = unit;

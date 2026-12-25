@@ -16,7 +16,7 @@ extern u8* DAT_0076449c;
 
 
 u8* btlPacketAlloc(s32 packetType, s32 workSize);
-u32 btlBossLoadPakInit(void* work);
+void btlBossLoadPakInit(void* work);
 u32 btlBossLoadPakUpdate(void* work);
 extern s32 btlActionHasNoTargetClass(u32 action);
 extern s32 btlActionSkillReachesTargets(u8 *action);
@@ -417,7 +417,7 @@ void btlBossResetPendingCue(u8 *action)
 }
 /* Format the current encounter resource path and acquire its directory into the battle boss-resource handle. */
 // FUN_002303E0
-u32 btlBossLoadPakInit(void* work)
+void btlBossLoadPakInit(void* work)
 {
     u8 buf[0x80];
 

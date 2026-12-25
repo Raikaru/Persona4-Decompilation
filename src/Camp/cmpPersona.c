@@ -4,6 +4,7 @@
 #include "include_asm.h"
 /* Original translation unit cmpPersona.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "nm_message_window_api_internal.h"
 #include "shd_misc_internal.h"
 #include "datPersona_internal.h"
 
@@ -24,7 +25,6 @@ void radarAnimateValue(void*, s32, s32);
 void datCommunityEntryStep(void*);
 u32 RpRandom(void);
 void sdkSpriteFreeNode(void *node);
-void nmMesWindowResetCurrent(void);
 void datScreenWipeInit(s32, void*, void*);
 void datScreenWipeSetTarget(s32, void*);
 void datScreenWipeSetColor(s32, s32);

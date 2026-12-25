@@ -114,7 +114,7 @@ extern u8 *kwlnGetCamera();
 extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
 extern f32 sinf(f32 param);
 extern f32 cosf(f32 param);
-extern s64 datGetDateIndex();
+extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot();
 extern s64 calGetDayEntryByPhase(s64 day, s32 phase);
 extern s32 datGetFlag(s32 bit);

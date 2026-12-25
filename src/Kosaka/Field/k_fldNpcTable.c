@@ -41,7 +41,7 @@ typedef struct FldNpcSectionEntry {
     u8 pad02[0x1E];
 } FldNpcSectionEntry;
 
-extern u8 *MT_Scene_GetFrameState(void);
+#include "field_frame_state_internal.h"
 extern void (*DAT_008873EC[])(void *);
 extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *destination, const char *source);
@@ -67,7 +67,7 @@ extern s32 D_00764384; /* owned fixed-record table */
 extern s32 D_00764388; /* fixed-table marker count */
 extern s32 D_0076438C; /* fixed-record count */
 extern u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
-extern s32 datGetDateIndex(void);
+extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern void calSplitDayOfYear(s16 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 datGetFlag(s32 bit);
@@ -119,7 +119,7 @@ s32 NpcTable_InstallSceneTable(u8 *request)
         allocation = (s32)(*D_008873F4)(1, (s32)(((HCdvdRequest *)request)->size), 0x40000);
         ((FldFrame *)MT_Scene_GetFrameState())->sceneTable = (u8 *)allocation;
         {
-            u8 *state = MT_Scene_GetFrameState();
+            u8 *state = (u8 *)MT_Scene_GetFrameState();
             s32 size = archiveRequest->signedSize;
             void *dst = ((FldFrame *)state)->sceneTable;
             void *src = ((HCdvdRequest *)request)->data;
@@ -141,7 +141,7 @@ s32 NpcTable_InstallSceneTable(u8 *request)
         allocation = (s32)(*D_008873F4)(1, (s32)(fileSize), 0x40000);
         ((FldFrame *)MT_Scene_GetFrameState())->sceneTable = (u8 *)allocation;
         {
-            u8 *state = MT_Scene_GetFrameState();
+            u8 *state = (u8 *)MT_Scene_GetFrameState();
             s32 size = fileSize;
             void *dst = ((FldFrame *)state)->sceneTable;
             void *src = table;
@@ -179,7 +179,7 @@ void *NpcTable_FindActiveEntry(void)
     endMonth = 3;
     endDay = 0x1F;
     endTimeSlot = 5;
-    calSplitDayOfYear((s16)datGetDateIndex(), &month, &day);
+    calSplitDayOfYear((s16)(s32)datGetDateIndex(), &month, &day);
     i = 0;
     while (i < (u32)((FldFrame *)MT_Scene_GetFrameState())->sceneCount) {
         if (clndIsDateInRange(end->month, end->day, endMonth, endDay) != 1) {
@@ -297,7 +297,7 @@ s32 NpcTable_InstallSecondaryTable(u8 *request)
             ((FldFrame *)MT_Scene_GetFrameState())->secondaryTable = (u16 *)allocation;
             ((FldFrame *)MT_Scene_GetFrameState())->secondaryTableSize = archiveSource->size;
             {
-                u8 *state = MT_Scene_GetFrameState();
+                u8 *state = (u8 *)MT_Scene_GetFrameState();
                 s32 size = ((HCdvdRequest *)source)->signedSize;
                 void *dst = ((FldFrame *)state)->secondaryTable;
                 void *src = ((HCdvdRequest *)source)->data;
@@ -317,7 +317,7 @@ s32 NpcTable_InstallSecondaryTable(u8 *request)
         ((FldFrame *)MT_Scene_GetFrameState())->secondaryTable = (u16 *)allocation;
         ((FldFrame *)MT_Scene_GetFrameState())->secondaryTableSize = fileSize;
         {
-            u8 *state = MT_Scene_GetFrameState();
+            u8 *state = (u8 *)MT_Scene_GetFrameState();
             s32 size = fileSize;
             void *dst = ((FldFrame *)state)->secondaryTable;
             void *src = source;

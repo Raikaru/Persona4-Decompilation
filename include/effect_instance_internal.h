@@ -88,17 +88,29 @@ typedef struct EffParticleInstance {
     ParticleLinkNode *link;  /* +0x5C */
 } EffParticleInstance;
 
+/* The distortion draw node is embedded at +0x6C of the 0x9C-byte
+ * allocation. DistortParticleAlloc writes its tag and owner, and both
+ * append callbacks clear the two link words before queueing this node. */
+typedef struct DistortParticleNode {
+    s32 previous;
+    s32 next;
+    u8 pad08[0x10];
+    s16 tag;
+    u8 pad1A[2];
+    u32 owner;
+    u8 pad20[0x10];
+} DistortParticleNode;
+
 /* Distortion particle instance (effDistortParticle.c). Its layout differs from
  * ObjectParticleInstance: +0x5C is the record list, +0x60 the texture object and +0x68 the
- * record table. Fields before +0x5C are not yet named. */
+ * record table. Fields before +0x5C are interpreted by the allocator's header view. */
 typedef struct DistortParticleInstance {
     u8 field_0x00[0x5C];
     u8 *list;                /* +0x5C: released by DistortParticleFree and DistortParticleReleaseSource */
     u8 *texture;             /* +0x60: texture object, refcount at its +0x54 */
     u8 *field_0x64;
     u8 *table;               /* +0x68: record table released through the allocator table */
-    s32 previous;            /* +0x6C: embedded draw-list link, cleared before append */
-    s32 next;                /* +0x70: allocator reserves 0x9C bytes */
+    DistortParticleNode drawNode; /* +0x6C: embedded node, allocation ends at +0x9C */
 } DistortParticleInstance;
 
 /* Effect RNG state (effMisc.c). A NULL state selects the global generator. */

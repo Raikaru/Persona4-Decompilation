@@ -1,6 +1,9 @@
 /* Whole-file translation unit: src/Camp/cmpSystem.c */
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "type.h"
+#include "radar_menu_internal.h"
+#include "member_access.h"
+#include "nm_message_window_api_internal.h"
 
 extern char D_005E57F0[];
 extern char D_005E5810[];
@@ -16,7 +19,6 @@ extern u8 D_0064DFF0[];
 extern u8 D_0064E240[];
 extern char D_0064E270[];
 
-s8 nmMesWindowAcquire(void *);
 s32 datCommunityDefaultSetting(void);
 void memset(void *, s32, s32);
 void *resourceFindByName(char *);
@@ -24,50 +26,17 @@ s32 sdkSpriteNewNode(void *, u8);
 void kAssertFail(char *, s32);
 s32 cmpSystemSetMode(u8 *, u32);
 
-/* Coordinates are unions because some stores write integer bit patterns directly. */
-typedef union { f32 value; s32 bits; } CmpSystemCoordinate;
-typedef struct {
-    CmpSystemCoordinate startX, startY, targetX, targetY, x, y;
-    u8 startAlpha, targetAlpha, alpha, unk1B;
-    u16 startWidth, targetWidth, width, startHeight, targetHeight, height;
-    s32 startFrame, endFrame;
-} CmpSystemMotion;
 typedef struct {
     f32 x, y;
     u8 alpha;
     u8 pad09[3];
     s32 startFrame, endFrame;
 } CmpSystemLayoutRow;
-typedef struct {
-    s16 target, current, unk04, filled, unk08;
-} CmpSystemGraphBar;
-typedef struct {
-    u8 alpha;
-    u8 pad01[3];
-    s32 originX, originY;
-    u8 pad0C[8];
-    s32 phase;
-    union { s32 signedValue; u32 value; } mode;
-    s32 visible;
-    s16 frame, graphFrame, graphFrame2;
-    u8 pad26[2];
-    s16 selection[3], previousSelection[3];
-    s16 footerMode;
-    u8 pad36[2];
-    s32 unk38;
-    u8 messageWindow;
-    u8 pad3D[3];
-    f32 graphX;
-    s32 graphY;
-    CmpSystemMotion motion[29];
-    CmpSystemMotion tabMotion;
-    CmpSystemGraphBar graph[11];
-    u8 pad656[2];
-    s32 sprites[42];
-    s32 footerTexture;
-    u8 pad704[4];
-} CmpSystemWork;
-typedef char CmpSystemWorkSize[sizeof(CmpSystemWork) == 0x708 ? 1 : -1];
+/* The same work is initialized here and consumed by cmpSystemMenuUpdate,
+ * cmpSystemMenuRelease and radarStepBarWave. Keep the allocation and motion
+ * record extents tied to its shared definition. */
+typedef char RadarMenuWorkSize[sizeof(RadarMenuWork) == 0x708 ? 1 : -1];
+typedef char CmpSystemLayoutRowSize[sizeof(CmpSystemLayoutRow) == 0x14 ? 1 : -1];
 
 // FUN_0035F5B0
 /* Initialize the system menu, its 29 motion records, sprites and message window. measured: retail
@@ -89,34 +58,34 @@ void cmpSystemMenuInit(u8 *work)
     u8 *p;
     u8 *src;
 
-    memset(work, 0, 0x708);
-    ((CmpSystemWork *)work)->originX = 0;
-    ((CmpSystemWork *)work)->originY = 0;
-    ((CmpSystemWork *)work)->alpha = 0xFF;
-    ((CmpSystemWork *)work)->mode.signedValue = -1;
-    ((CmpSystemWork *)work)->phase = 0;
+    memset(work, 0, sizeof(RadarMenuWork));
+    ((RadarMenuWork *)work)->x.s = 0;
+    ((RadarMenuWork *)work)->y.s = 0;
+    ((RadarMenuWork *)work)->alpha = 0xFF;
+    ((RadarMenuWork *)work)->mode.s = -1;
+    ((RadarMenuWork *)work)->state = 0;
     for (selectionIndex = 0; selectionIndex < 3; selectionIndex++) {
-        ((CmpSystemWork *)work)->selection[selectionIndex] = 0;
+        ((RadarMenuWork *)work)->selection[selectionIndex] = 0;
     }
-    ((CmpSystemWork *)work)->graphX = 0x12F;
-    ((CmpSystemWork *)work)->graphY = 0x43050000;
+    ((RadarMenuWork *)work)->cursorX.f = 0x12F;
+    ((RadarMenuWork *)work)->cursorY.s = 0x43050000;
     for (motionIndex = 0; motionIndex < 0x1D; motionIndex++) {
-        src = &D_0064D6B0[motionIndex * 0x14];
-        p = work + motionIndex * 0x30;
-        ((CmpSystemWork *)p)->motion[0].x.value = ((CmpSystemLayoutRow *)src)->x;
-        ((CmpSystemWork *)p)->motion[0].y.value = ((CmpSystemLayoutRow *)src)->y;
-        ((CmpSystemWork *)p)->motion[0].alpha = ((CmpSystemLayoutRow *)src)->alpha;
+        src = &D_0064D6B0[motionIndex * (s32)sizeof(CmpSystemLayoutRow)];
+        p = work + motionIndex * (s32)sizeof(MenuSlotAnimation);
+        ((RadarMenuWork *)p)->panels[0].currentX.f = ((CmpSystemLayoutRow *)src)->x;
+        ((RadarMenuWork *)p)->panels[0].currentY.f = ((CmpSystemLayoutRow *)src)->y;
+        ((RadarMenuWork *)p)->panels[0].currentAlpha = ((CmpSystemLayoutRow *)src)->alpha;
     }
     for (tabIndex = 0; tabIndex <= 0; tabIndex++) {
-        p = work + (s32)(s64)tabIndex * 0x30;
-        ((CmpSystemWork *)p)->tabMotion.x.bits = 0;
-        ((CmpSystemWork *)p)->tabMotion.startX.bits = 0;
-        ((CmpSystemWork *)p)->tabMotion.targetY.bits = 0;
-        ((CmpSystemWork *)p)->tabMotion.startY.bits = 0;
-        ((CmpSystemWork *)p)->tabMotion.targetAlpha = 0;
-        ((CmpSystemWork *)p)->tabMotion.startAlpha = 0;
-        ((CmpSystemWork *)p)->tabMotion.startFrame = 0;
-        ((CmpSystemWork *)p)->tabMotion.endFrame = 3;
+        p = work + (s32)(s64)tabIndex * (s32)sizeof(MenuSlotAnimation);
+        ((RadarMenuWork *)p)->slide.currentX.s = 0;
+        ((RadarMenuWork *)p)->slide.startX.s = 0;
+        ((RadarMenuWork *)p)->slide.targetY.s = 0;
+        ((RadarMenuWork *)p)->slide.startY.s = 0;
+        ((RadarMenuWork *)p)->slide.targetAlpha = 0;
+        ((RadarMenuWork *)p)->slide.startAlpha.u = 0;
+        ((RadarMenuWork *)p)->slide.startFrame.s = 0;
+        ((RadarMenuWork *)p)->slide.endFrame.s = 3;
     }
     itemResource = resourceFindByName(D_005E5830);
     if (itemResource == NULL) {
@@ -126,7 +95,7 @@ void cmpSystemMenuInit(u8 *work)
     if (menuResource == NULL) {
         kAssertFail(D_0064E270, 0x15D);
     }
-    ((CmpSystemWork *)work)->footerTexture = (s32)(footerResource = resourceFindByName(D_005E57F0));
+    ((RadarMenuWork *)work)->footerResource = (s32)(footerResource = resourceFindByName(D_005E57F0));
     if (footerResource == NULL) {
         kAssertFail(D_0064E270, 0x15F);
     }
@@ -136,19 +105,19 @@ void cmpSystemMenuInit(u8 *work)
     }
     for (spriteIndex = 0; spriteIndex < 0x2A; spriteIndex++) {
         if (spriteIndex < 0x25) {
-            slot = &((CmpSystemWork *)work)->sprites[spriteIndex];
+            slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
             *slot = sdkSpriteNewNode(menuResource, spriteId);
         } else if (spriteIndex < 0x28) {
-            slot = &((CmpSystemWork *)work)->sprites[spriteIndex];
+            slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
             *slot = sdkSpriteNewNode(itemResource, spriteId);
         } else if (spriteIndex < 0x29) {
-            slot = &((CmpSystemWork *)work)->sprites[spriteIndex];
+            slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
             *slot = sdkSpriteNewNode(footerResource, spriteId);
         } else {
-            slot = &((CmpSystemWork *)work)->sprites[spriteIndex];
+            slot = &((RadarMenuWork *)work)->sprites[spriteIndex].handle;
             spriteId = D_0064E240[spriteIndex];
             *slot = sdkSpriteNewNode(extraResource, spriteId);
         }
@@ -156,15 +125,15 @@ void cmpSystemMenuInit(u8 *work)
             kAssertFail(D_0064E270, 0x171);
         }
     }
-    ((CmpSystemWork *)work)->messageWindow = nmMesWindowAcquire(&D_0064A790[0]);
+    ((RadarMenuWork *)work)->messageSlot = nmMesWindowAcquire(&D_0064A790[0]);
     for (barIndex = 0; barIndex < 0xB; barIndex++) {
-        p = work + (s32)(s64)barIndex * 0xA;
-        ((CmpSystemWork *)p)->graph[0].target = 1;
-        ((CmpSystemWork *)p)->graph[0].filled = 1;
+        p = work + (s32)(s64)barIndex * (s32)sizeof(RadarBarTarget);
+        ((RadarMenuWork *)p)->bars[0].target = 1;
+        ((RadarMenuWork *)p)->bars[0].current = 1;
     }
-    ((CmpSystemWork *)work)->graphFrame = 0;
-    ((CmpSystemWork *)work)->graphFrame2 = 0;
-    ((CmpSystemWork *)work)->unk38 = datCommunityDefaultSetting();
+    ((RadarMenuWork *)work)->topWaveFrame = 0;
+    ((RadarMenuWork *)work)->bottomWaveFrame = 0;
+    ((RadarMenuWork *)work)->rowCount = datCommunityDefaultSetting();
     cmpSystemSetMode(work, 0);
 }
 /* measured: restores the unit setting after func_0035f5b0. */
@@ -179,8 +148,8 @@ s32 cmpSystemSetSelection(s32 work, s32 mode, s16 selection)
 
     selectionOffset = mode * 2;
     selectionBase = (u8 *)(selectionOffset + work);
-    ((CmpSystemWork *)selectionBase)->previousSelection[0] = ((CmpSystemWork *)selectionBase)->selection[0];
-    ((CmpSystemWork *)selectionBase)->selection[0] = selection;
+    ((RadarMenuWork *)selectionBase)->previousSelection[0] = ((RadarMenuWork *)selectionBase)->selection[0];
+    ((RadarMenuWork *)selectionBase)->selection[0] = selection;
     return 1;
 }
 
@@ -188,7 +157,7 @@ s32 cmpSystemSetSelection(s32 work, s32 mode, s16 selection)
 // FUN_0035FA20
 s32 cmpSystemSetMode(u8 *work, u32 mode)
 {
-    CmpSystemWork *menu = (CmpSystemWork *)work;
+    RadarMenuWork *menu = (RadarMenuWork *)work;
     u8 *layoutTable;
     s32 rowIndex;
     s32 targetIndex;
@@ -196,45 +165,45 @@ s32 cmpSystemSetMode(u8 *work, u32 mode)
     u8 *layoutRow;
 
     layoutTable = NULL;
-    if (menu->mode.value == mode) {
+    if (menu->mode.u == mode) {
         return 0;
     }
     for (rowIndex = 0; rowIndex < 0x1D; rowIndex++) {
-        rowBase = work + rowIndex * 0x30;
-        ((CmpSystemWork *)(rowBase))->motion[0].startX.value = ((CmpSystemWork *)(rowBase))->motion[0].x.value;
-        ((CmpSystemWork *)(rowBase))->motion[0].startY.value = ((CmpSystemWork *)(rowBase))->motion[0].y.value;
-        ((CmpSystemWork *)(rowBase))->motion[0].startAlpha = ((CmpSystemWork *)(rowBase))->motion[0].alpha;
+        rowBase = work + rowIndex * (s32)sizeof(MenuSlotAnimation);
+        ((RadarMenuWork *)(rowBase))->panels[0].startX.f = ((RadarMenuWork *)(rowBase))->panels[0].currentX.f;
+        ((RadarMenuWork *)(rowBase))->panels[0].startY.f = ((RadarMenuWork *)(rowBase))->panels[0].currentY.f;
+        ((RadarMenuWork *)(rowBase))->panels[0].startAlpha.u = ((RadarMenuWork *)(rowBase))->panels[0].currentAlpha;
     }
     switch (mode) {
     case 0:
         layoutTable = &D_0064D460[0];
-        menu->visible = 3;
+        menu->drawFlags = 3;
         menu->footerMode = 0;
         break;
     case 1:
         layoutTable = &D_0064D6B0[0];
-        menu->visible = 3;
+        menu->drawFlags = 3;
         menu->footerMode = 0;
         break;
     case 2:
         layoutTable = &D_0064D900[0];
-        menu->visible = 3;
+        menu->drawFlags = 3;
         menu->footerMode = 0;
         break;
     case 3:
         layoutTable = &D_0064DB50[0];
-        menu->visible = 0xC;
+        menu->drawFlags = 0xC;
         menu->footerMode = 0xF;
-        memset(work + 0x5E8, 0, 0x6E);
+        memset(work + MEMBER_OFFSET(RadarMenuWork, bars), 0, sizeof(((RadarMenuWork *)0)->bars));
         break;
     case 4:
         layoutTable = &D_0064DDA0[0];
-        menu->visible = 0xC;
+        menu->drawFlags = 0xC;
         menu->footerMode = 0xF;
         break;
     case 5:
         layoutTable = &D_0064DFF0[0];
-        menu->visible = 0xC;
+        menu->drawFlags = 0xC;
         menu->footerMode = 0xF;
         break;
     default:
@@ -243,16 +212,16 @@ s32 cmpSystemSetMode(u8 *work, u32 mode)
     }
     if (layoutTable != NULL) {
         for (targetIndex = 0; targetIndex < 0x1D; targetIndex++) {
-            layoutRow = layoutTable + targetIndex * 0x14;
-            rowBase = work + targetIndex * 0x30;
-            ((CmpSystemWork *)(rowBase))->motion[0].targetX.value = ((CmpSystemLayoutRow *)(layoutRow))->x;
-            ((CmpSystemWork *)(rowBase))->motion[0].targetY.value = ((CmpSystemLayoutRow *)(layoutRow))->y;
-            ((CmpSystemWork *)(rowBase))->motion[0].targetAlpha = ((CmpSystemLayoutRow *)(layoutRow))->alpha;
-            ((CmpSystemWork *)(rowBase))->motion[0].startFrame = ((CmpSystemLayoutRow *)(layoutRow))->startFrame;
-            ((CmpSystemWork *)(rowBase))->motion[0].endFrame = ((CmpSystemLayoutRow *)(layoutRow))->endFrame;
+            layoutRow = layoutTable + targetIndex * (s32)sizeof(CmpSystemLayoutRow);
+            rowBase = work + targetIndex * (s32)sizeof(MenuSlotAnimation);
+            ((RadarMenuWork *)(rowBase))->panels[0].targetX.f = ((CmpSystemLayoutRow *)(layoutRow))->x;
+            ((RadarMenuWork *)(rowBase))->panels[0].targetY.f = ((CmpSystemLayoutRow *)(layoutRow))->y;
+            ((RadarMenuWork *)(rowBase))->panels[0].targetAlpha = ((CmpSystemLayoutRow *)(layoutRow))->alpha;
+            ((RadarMenuWork *)(rowBase))->panels[0].startFrame.s = ((CmpSystemLayoutRow *)(layoutRow))->startFrame;
+            ((RadarMenuWork *)(rowBase))->panels[0].endFrame.s = ((CmpSystemLayoutRow *)(layoutRow))->endFrame;
         }
-        menu->mode.value = mode;
-        menu->frame = 0;
+        menu->mode.u = mode;
+        menu->elapsed = 0;
     }
     return 1;
 }

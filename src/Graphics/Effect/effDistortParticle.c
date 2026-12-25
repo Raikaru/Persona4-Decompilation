@@ -5,14 +5,11 @@
 #include "effect_instance_internal.h"
 #include "rw_camera_internal.h"
 #include "particle_spawn_internal.h"
+#include "member_access.h"
 
-typedef struct DistortParticleNode {
-    u8 pad00[0x18];
-    s16 tag;
-    u8 pad1A[2];
-    u32 owner;
-    u8 pad20[0x10];
-} DistortParticleNode;
+typedef char DistortParticleNodeSizeCheck[sizeof(DistortParticleNode) == 0x30 ? 1 : -1];
+typedef char DistortParticleInstanceSizeCheck[sizeof(DistortParticleInstance) == 0x9C ? 1 : -1];
+typedef char DistortParticleNodeOffsetCheck[MEMBER_OFFSET(DistortParticleInstance, drawNode) == 0x6C ? 1 : -1];
 
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -25,6 +22,7 @@ extern void *memset(void *dest, s32 value, s32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
 extern void func_003ef3a0(void *ptr);
 extern void mdlEffectFreeEmitterAllocation(void *instance);
+extern void mdlEffectResetEmitterTicks(u8 *instance);
 extern u8 *mdlEffectAllocateTrackPath(u32 kind, s32 primaryCount, u8 *parameters);
 extern void mdlEffectAdvanceEmitter(void *object);
 extern s32 TnSlotObject(u16 slotIndex);
@@ -72,6 +70,10 @@ typedef struct DistortParticleHeader {
     } yScroll; /* +0x58 */
 } DistortParticleHeader;
 
+typedef char DistortParticleHeaderSizeCheck[sizeof(DistortParticleHeader) == 0x5C ? 1 : -1];
+/* Copy the immutable settings between the fixed header and running scroll values. */
+#define DISTORT_SETTINGS_SIZE (MEMBER_OFFSET(DistortParticleHeader, xScroll) - MEMBER_OFFSET(DistortParticleHeader, sizeVariation))
+
 typedef struct DistortParticleSourceData {
     u8 pad00[0x68];
     s32 count; /* +0x68 */
@@ -108,6 +110,8 @@ typedef struct DistortParticleRecord {
     f32 scale; /* +0x18 */
 } DistortParticleRecord;
 
+typedef char DistortParticleRecordSizeCheck[sizeof(DistortParticleRecord) == 0x1C ? 1 : -1];
+
 typedef struct DistortParticleSourceRecord {
     u8 pad00[0x10];
     s32 state; /* +0x10 */
@@ -137,8 +141,8 @@ u8 *DistortParticleAlloc(u32 recordCount) {
     u8 *particle;
 
     chkmemAllocSiteTag(D_00714538, 0x171);
-    particle = (u8 *)(*jtbl_008873E8)(0x9C, 0x40000);
-    memset(particle, 0, 0x9C);
+    particle = (u8 *)(*jtbl_008873E8)(sizeof(DistortParticleInstance), 0x40000);
+    memset(particle, 0, sizeof(DistortParticleInstance));
     if (particle == NULL) {
         kAssertFail(D_00714550, 0x2F);
     }
@@ -147,8 +151,8 @@ u8 *DistortParticleAlloc(u32 recordCount) {
     ((DistortParticleHeader *)particle)->scale = 0x3F800000;
     ((DistortParticleHeader *)particle)->xScroll.signedValue = 0;
     ((DistortParticleHeader *)particle)->yScroll.signedValue = 0;
-    ((DistortParticleNode *)(particle + 0x6C))->tag = 0x1A;
-    ((DistortParticleNode *)(particle + 0x6C))->owner = (u32)particle;
+    ((DistortParticleInstance *)particle)->drawNode.tag = 0x1A;
+    ((DistortParticleInstance *)particle)->drawNode.owner = (u32)particle;
     return particle;
 }
 
@@ -179,8 +183,8 @@ void *DistortParticleCreateFromSource(void *opaqueSource) {
     if (particle == NULL) {
         kAssertFail(D_00714550, 0x6B);
     }
-    memcpy(particle + 0xC, sourceData, 0x48);
-    DistortParticleRebuildRecords(particle, ((EffSourceDescriptor *)source)->id, sourceData + 0x48);
+    memcpy(particle + MEMBER_OFFSET(DistortParticleHeader, sizeVariation), sourceData, DISTORT_SETTINGS_SIZE);
+    DistortParticleRebuildRecords(particle, ((EffSourceDescriptor *)source)->id, sourceData + DISTORT_SETTINGS_SIZE);
     if (((DistortParticleSourceList *)((DistortParticleInstance *)particle)->list)->count == 0) {
         return particle;
     }
@@ -254,7 +258,7 @@ void *DistortParticleCreateFromParent(void *opaqueSource) {
     if (particle == NULL) {
         kAssertFail(D_00714550, 0xB7);
     }
-    memcpy(particle + 0xC, parent + 0xC, 0x48);
+    memcpy(particle + MEMBER_OFFSET(DistortParticleHeader, sizeVariation), parent + MEMBER_OFFSET(DistortParticleHeader, sizeVariation), DISTORT_SETTINGS_SIZE);
     DistortParticleRebuildRecords(particle, ((WaveSpawnEmitter *)parentInstance->list)->kind, parameters);
     if (((DistortParticleSourceList *)instance->list)->count == 0) {
         return particle;
@@ -309,7 +313,7 @@ void DistortParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *parameters) {
     }
     recordCount = (u32)((DistortParticleSourceList *)instance->list)->count;
     chkmemAllocSiteTag(D_00714550, 0xFE);
-    records = (u8 *)(*jtbl_008873E8)(recordCount * 0x1C, 0x40000);
+    records = (u8 *)(*jtbl_008873E8)(recordCount * (u32)sizeof(DistortParticleRecord), 0x40000);
     instance->table = records;
     if (records == NULL) {
         kAssertFail(D_00714550, 0xFF);
@@ -320,7 +324,7 @@ void DistortParticleRebuildRecords(u8 *particle, u32 sourceId, u8 *parameters) {
     while (recordIndex < recordCount) {
         DistortParticleSeedRecord(particle, record);
         recordIndex += 1;
-        record += 0x1C;
+        record += (s32)sizeof(DistortParticleRecord);
     }
 }
 
@@ -333,7 +337,7 @@ void DistortParticleReleaseSource(u8 *particle)
 
     sourceList = (u32)inst->list;
     if (sourceList != 0) {
-        mdlEffectResetEmitterTicks(sourceList);
+        mdlEffectResetEmitterTicks((u8 *)sourceList);
     }
 }
 
@@ -677,7 +681,7 @@ void DistortParticleUpdateRecords(u8 *particle) {
             }
             recordIndex += 1;
             sourceRecord += 0x20;
-            record += 0x1C;
+            record += (s32)sizeof(DistortParticleRecord);
         }
     }
 }
@@ -749,7 +753,7 @@ void DistortParticleProjectRecords(u8 *particle, s32 drawMode) {
                 }
                 recordIndex += 1;
                 sourceRecord += 0x20;
-                record += 0x1C;
+                record += (s32)sizeof(DistortParticleRecord);
             }
         } else {
             mdlEffectLoadQuadB(updatedList, rotation);
@@ -786,7 +790,7 @@ void DistortParticleProjectRecords(u8 *particle, s32 drawMode) {
                 }
                 transformedIndex += 1;
                 sourceRecord += 0x20;
-                record += 0x1C;
+                record += (s32)sizeof(DistortParticleRecord);
             }
         }
         D_00887300[0](1, 0);

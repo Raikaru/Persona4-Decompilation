@@ -11,6 +11,7 @@
 #include "fcl_draw_task.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_index_table_internal.h"
 #include "mdl_effect_internal.h"
 #include "kwln_task_internal.h"
 #include "fr_font_internal.h"
@@ -24,12 +25,6 @@ extern void *(*D_008873F4[])(size_t numObj, size_t sizeObj, u32 hint);
 extern void chkmemAllocSiteTag(const void *file, u32 line);
 extern s32 datItemMoonGateFirst(s16 itemId);
 extern s32 datItemMoonGateSecond(s16 itemId);
-/* List indices are halfwords; the count follows the 48 ID slots. */
-typedef struct FclItemIdList {
-    s16 ids[0x30];
-    s16 count;
-} FclItemIdList;
-
 /* shopSystemCreate allocates 0x18 bytes and drives the state byte. */
 typedef struct ShopSystemWork {
     s8 state;
@@ -46,16 +41,16 @@ typedef struct ShopSystemWork {
 s32 fclListAddUnique(u8 *list, s32 itemId) {
     s32 i = 0;
     s16 item = (s16)itemId;
-    s16 count = ((FclItemIdList *)list)->count;
+    s16 count = ((FclIndexTable *)list)->count;
 
     while ((s16)i < count) {
-        if (((FclItemIdList *)list)->ids[(s16)i] == item) {
+        if (((FclIndexTable *)list)->ids[(s16)i] == item) {
             return 0;
         }
         i = (s16)(i + 1);
     }
-    ((FclItemIdList *)list)->ids[count] = itemId;
-    ((FclItemIdList *)list)->count = ((FclItemIdList *)list)->count + 1;
+    ((FclIndexTable *)list)->ids[count] = itemId;
+    ((FclIndexTable *)list)->count = ((FclIndexTable *)list)->count + 1;
     return 1;
 }
 #pragma pop
@@ -70,7 +65,7 @@ s32 fclListAddUnique(u8 *list, s32 itemId) {
 #pragma opt_loop_invariants on
 s32 fclListRemoveId(u8 *list, s16 itemId)
 {
-    FclItemIdList *itemList = (FclItemIdList *)list;
+    FclIndexTable *itemList = (FclIndexTable *)list;
     u8 retainedCount;
     s16 clearIndex;
     s16 removeIndex;
@@ -81,33 +76,33 @@ s32 fclListRemoveId(u8 *list, s16 itemId)
     u8 writeIndex;
     s16 copyIndex;
     s16 emptyId;
-    s16 retainedIds[0x30];
+    s16 retainedIds[sizeof(((FclIndexTable *)0)->ids) / sizeof(s16)];
 
     retainedCount = 0;
     emptyId = -1;
-    for (clearIndex = 0; clearIndex < 0x30; clearIndex++) {
+    for (clearIndex = 0; clearIndex < (s16)(sizeof(((FclIndexTable *)0)->ids) / sizeof(s16)); clearIndex++) {
         retainedIds[clearIndex] = emptyId;
     }
     emptyId = -1;
     for (removeIndex = 0, removedId = itemId; removeIndex < itemList->count; removeIndex++) {
-        if (removedId == ((FclItemIdList *)list)->ids[removeIndex]) {
-            ((FclItemIdList *)list)->ids[removeIndex] = emptyId;
+        if (removedId == ((FclIndexTable *)list)->ids[removeIndex]) {
+            ((FclIndexTable *)list)->ids[removeIndex] = emptyId;
         }
     }
     for (readIndex = 0; readIndex < itemList->count; readIndex++) {
-        retainedId = ((FclItemIdList *)list)->ids[readIndex];
+        retainedId = ((FclIndexTable *)list)->ids[readIndex];
         if (retainedId != emptyId) {
             retainedIds[retainedCount++] = retainedId;
         }
     }
     writeIndex = 0;
     emptyId = -1;
-    for (copyIndex = (s16)0; ((FclItemIdList *)list)->count > copyIndex; copyIndex++) {
+    for (copyIndex = (s16)0; ((FclIndexTable *)list)->count > copyIndex; copyIndex++) {
         if (retainedIds[copyIndex] != emptyId) {
-            ((FclItemIdList *)list)->ids[writeIndex++] = retainedIds[copyIndex];
+            ((FclIndexTable *)list)->ids[writeIndex++] = retainedIds[copyIndex];
         }
     }
-    itemList->count = ((FclItemIdList *)list)->count - 1;
+    itemList->count = ((FclIndexTable *)list)->count - 1;
     return 1;
 }
 #pragma pop

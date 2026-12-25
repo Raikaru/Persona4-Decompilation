@@ -1,3 +1,4 @@
+#include "sdk_snd_slot_internal.h"
 #include "nline_control_internal.h"
 #include "rw_sky_clipper_internal.h"
 #include "runtime_hooks_internal.h"
@@ -137,7 +138,6 @@ typedef struct {
 } Float2_0010;
 extern u8 D_00796460[];
 extern void sdkSndInit(void);
-extern void sdkSndSetSlotTrack(s32 slotIndex, s16 trackId);
 extern void mdlRenderInitializeBuffers(void);
 extern void PrimCreatePools(s32 queueCount, s32 batchCount);
 extern void hMaestroCreateServicesTask(void);

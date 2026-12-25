@@ -178,6 +178,9 @@ typedef struct BlurFilterNode {
     u8 pad4C[0x14];
 } BlurFilterNode;
 
+typedef char BlurFilterNodeSizeCheck[sizeof(BlurFilterNode) == 0x60 ? 1 : -1];
+typedef char BlurFilterSlotSizeCheck[sizeof(BlurFilterSlot) == 0x34 ? 1 : -1];
+
 typedef struct BlurFilterConfiguration {
     u8 pad00[0x28];
     union {
@@ -768,9 +771,9 @@ u8 *effBlurFilterAllocSlots(u8 *object) {
     }
     count = ((BlurFilterParameters *)base)->unk00.unsignedValue;
     chkmemAllocSiteTag(D_00714380, 0x16F);
-    alloc = (u8 *)(*jtbl_008873E8)(count * 0x34, 0x40000);
+    alloc = (u8 *)(*jtbl_008873E8)(count * (u32)sizeof(BlurFilterSlot), 0x40000);
     for (i = 0; i < (s32)count; i++) {
-        u8 *item = alloc + i * 0x34;
+        u8 *item = alloc + i * (s32)sizeof(BlurFilterSlot);
         mdlEffectInitRandomQuad(base, item);
         ((BlurFilterSlot *)item)->unk04.scalar = fGpffff80f8;
     }
@@ -899,7 +902,7 @@ void effBlurFilterSubmitZeroTimerSlots(u8 *object) {
             if (((BlurFilterSlot *)list)->unk00.signedValue == 0 && ((BlurFilterSlot *)list)->unk0C.byte[3] > 0) {
                 mdlEffectDrawProjectedBillboard(list + 8, table);
             }
-            list += 0x34;
+            list += (s32)sizeof(BlurFilterSlot);
         }
     }
 }
@@ -918,9 +921,9 @@ u8 *effBlurFilterAllocSlotsSmall(u8 *object) {
     }
     count = ((BlurFilterParameters *)base)->unk00.unsignedValue;
     chkmemAllocSiteTag(D_00714380, 0x298);
-    alloc = (u8 *)(*jtbl_008873E8)(count * 0x34, 0x40000);
+    alloc = (u8 *)(*jtbl_008873E8)(count * (u32)sizeof(BlurFilterSlot), 0x40000);
     for (i = 0; i < (s32)count; i++) {
-        u8 *item = alloc + i * 0x34;
+        u8 *item = alloc + i * (s32)sizeof(BlurFilterSlot);
         ((BlurFilterSlot *)item)->unk04.signedValue = 0;
         ((BlurFilterSlot *)item)->unk00.signedValue = 0;
         ((BlurFilterSlot *)item)->unk10 = ((BlurFilterConfiguration *)object)->unkD0;
@@ -1050,7 +1053,7 @@ void effBlurFilterSubmitActiveSlots(u8 *object) {
             if (!(((BlurFilterSlot *)list)->unk00.scalar < 0.0f) && (((BlurFilterSlot *)list)->unk0C.byte[3] > 0)) {
                 mdlEffectDrawProjectedBillboard(list + 8, table);
             }
-            list += 0x34;
+            list += (s32)sizeof(BlurFilterSlot);
         }
     }
 }
@@ -1174,9 +1177,9 @@ u8 *effBlurFilterAllocSpawnSlots(u8 *object) {
     }
     count = ((BlurFilterParameters *)base)->unk00.unsignedValue;
     chkmemAllocSiteTag(D_00714380, 0x21E);
-    alloc = (u8 *)(*jtbl_008873E8)(count * 0x34, 0x40000);
+    alloc = (u8 *)(*jtbl_008873E8)(count * (u32)sizeof(BlurFilterSlot), 0x40000);
     for (i = 0; i < (s32)count; i++) {
-        u8 *item = alloc + i * 0x34;
+        u8 *item = alloc + i * (s32)sizeof(BlurFilterSlot);
         effBlurFilterSpawnSlot(base, item);
         ((BlurFilterSlot *)item)->unk04.scalar = fGpffff80f8;
     }
@@ -1306,7 +1309,7 @@ void effBlurFilterSubmitZeroTimerSlotsChecked(u8 *object) {
             if (((BlurFilterSlot *)list)->unk00.signedValue == 0 && ((BlurFilterSlot *)list)->unk0C.byte[3] > 0) {
                 mdlEffectDrawProjectedBillboard(list + 8, table);
             }
-            list += 0x34;
+            list += (s32)sizeof(BlurFilterSlot);
         }
     }
 }
@@ -1559,19 +1562,19 @@ u8 *effBlurFilterCopiedCreate(u32 type, const void *initialData)
     s32 dataSize;
     u8 *data;
     u8 *object;
-    s32 headerBytes = 0x60;
+    s32 headerBytes = (s32)sizeof(BlurFilterNode);
     BlurFilterNode *node;
 
     /* A separate typed node local keeps the retail constructor allocation sequence. */
     kind = type & 0xFFFF;
     dataSize = ((BlurFilterSizeEntry *)D_007143A4)[kind].dataBytes;
-    if ((u32)dataSize + 0x60 >= 0x200U)
+    if ((u32)dataSize + (u32)sizeof(BlurFilterNode) >= 0x200U)
         kAssertFail(D_00714450, 0x170);
     chkmemAllocSiteTag(D_00714450, 0x171);
-    allocated = (u8 *)(*jtbl_008873E8)(dataSize + 0x60, 0x40000);
+    allocated = (u8 *)(*jtbl_008873E8)(dataSize + (s32)sizeof(BlurFilterNode), 0x40000);
     object = allocated;
     node = (BlurFilterNode *)object;
-    memset(object, 0, dataSize + 0x60);
+    memset(object, 0, dataSize + (s32)sizeof(BlurFilterNode));
     if (object == (u8 *)0)
         kAssertFail(D_00714380, 0x63B);
     node->kind.signedValue = kind;
@@ -1735,16 +1738,16 @@ u8 *effBlurFilterDirectCreate(u32 type, const void *initialData)
     s32 dataSize;
     u8 *data;
     u8 *object;
-    s32 headerBytes = 0x60;
+    s32 headerBytes = (s32)sizeof(BlurFilterNode);
 
     kind = type & 0xFFFF;
     dataSize = ((BlurFilterSizeEntry *)D_00714474)[kind].dataBytes;
-    if ((u32)dataSize + 0x60 >= 0x200U)
+    if ((u32)dataSize + (u32)sizeof(BlurFilterNode) >= 0x200U)
         kAssertFail(D_00714450, 0x170);
     chkmemAllocSiteTag(D_00714450, 0x171);
-    allocated = (u8 *)(*jtbl_008873E8)(dataSize + 0x60, 0x40000);
+    allocated = (u8 *)(*jtbl_008873E8)(dataSize + (s32)sizeof(BlurFilterNode), 0x40000);
     object = allocated;
-    memset(object, 0, dataSize + 0x60);
+    memset(object, 0, dataSize + (s32)sizeof(BlurFilterNode));
     if (object == (u8 *)0)
         kAssertFail(D_00714380, 0x706);
     ((BlurFilterNode *)object)->kind.signedValue = kind;

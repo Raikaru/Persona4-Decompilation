@@ -103,9 +103,9 @@ u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 ta
 
     packet = (u8 *)btlPacketAlloc(0x50A, 0x3C);
     createdPacket = packet;
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlPacketHitStatusCheck;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlPacketHitStatusCheck;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlPacketBuildHitFlags;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlUnitRotateTowardUnitPacketDestroy;
+    ((BtlPacket *)packet)->destroyFunc = btlUnitRotateTowardUnitPacketDestroy;
     display = (u8 *)((BtlPacket *)packet)->workData;
     memcpy(&((BtlHitDisplayWork *)display)->value0, result, 0x20);
     ((BtlHitDisplayWork *)display)->source = source;

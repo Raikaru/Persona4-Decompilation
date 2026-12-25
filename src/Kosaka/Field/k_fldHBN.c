@@ -62,7 +62,7 @@ typedef struct FldHbnRequest {
 } FldHbnRequest;
 
 
-extern u8 *MT_Scene_GetFrameState(void);
+#include "field_frame_state_internal.h"
 extern void FldHbnFreeEntryTable(void);
 extern void (*DAT_008873EC[])(void *);
 extern s32 FldRc_GetLoadSource(void);

@@ -1,3 +1,6 @@
+#include "sdk_snd_internal.h"
+#include "btl_packet_callback_internal.h"
+#include "btl_cutin_request_internal.h"
 #include "btl_boss_internal.h"
 #include "btl_ai_internal.h"
 #include "list_item_internal.h"
@@ -40,6 +43,16 @@ typedef struct BtlEnemyBattleParameters {
 } BtlEnemyBattleParameters;
 typedef char BtlEnemyBattleParametersSizeCheck[
     sizeof(BtlEnemyBattleParameters) == 0xE8 ? 1 : -1];
+/* These two presentation actions retain their wider stack transport.
+ * Packet constructors copy only the first ten bytes; the six-byte
+ * suffix is intentionally opaque and not passed by value. */
+typedef struct BtlCutinRequestStack16 {
+    BtlCutinRequest request;
+    u8 reserved[6];
+} BtlCutinRequestStack16;
+typedef char BtlCutinRequestStack16SizeCheck[
+    sizeof(BtlCutinRequestStack16) == 0x10 ? 1 : -1];
+
 /* Signed scheduling header of the BtlPacket object; delay is read as s16. dependencyKind 4 waits
  * for the packet whose uid is dependencyUid. */
 typedef struct BtlPacketTiming {
@@ -168,7 +181,6 @@ BtlPacket *btlEffectCreateReleasePacket(u16 mode);
 u8 *btlPacketCreateFinishEffect(void);
 u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
-u8 *btlSoundLoadPacketNew(const void *request);
 s32 btlTargetCanControlDamagePhase(void);
 extern void btlMessageInstallWindow(s32 task, u8 *window);
 u8 *btlSoundLoadTaskStart(void);
@@ -185,10 +197,9 @@ s32 btlTargetGetStatusEffectMsgCode(u8 *action, u8 *target);
 s32 datCalcSkillElement(u8 *unit, u16 skillId);
 u8 *btlSoundStopTaskStart(void);
 u32 btlCountUnitRecordsById(u32 id);
-u8 *btlCutinCreatePacket(u8 *request);
 extern void btlMessageStartLong(u8 *task, u8 *action);
 u8 *btlUnitCreateRotateTowardUnitPacket(u8 *unit, u8 *targetUnit, s32 flags);
-u8 *btlPacketAllocZeroed(s32 callback, s32 data);
+u8 *btlPacketAllocZeroed(void *callback, void *data);
 u8 *btlEffectCreateFormationPacket(s32 formation, s32 unit, s32 duration, s64 key, s32 flags);
 extern s32 btlMessageIsActiveAlt(s32 task);
 extern s32 btlMessageGetResultAlt(s32 task);
@@ -316,7 +327,6 @@ void btlActionCommandInit(s64 *action)
     extern void btlUnitGetGridSphereCenter(u8 *unit, f32 *dst);
     extern s32 btlUnitIsMoving(u8 *unit);
 
-    extern void btlPacketEnqueue(u8 *context, s32 value);
     extern void btlPanelInit(s32 unused, u8 *actionAddress);
     extern void btlEncounterEntrySetEmphasis(s32 task);
 
@@ -413,7 +423,6 @@ void btlActionCommandUpdate(u8 *action)
 {
     BtlAction *actionRecord = (BtlAction *)(action);
 
-    extern u8 *btlCameraCreateSetStatePacket(u8 *action, s32 state);
     extern u16 D_008C024C[];
     s32 panelState;
     u16 waitFrames;
@@ -447,7 +456,7 @@ void btlActionCommandUpdate(u8 *action)
                         ((BtlBattleState *)iGpffffb3ac)->flags = ((BtlBattleState *)iGpffffb3ac)->flags | 0x10000;
                         btlEncounterEntrySetRetracted(((BtlBattleState *)iGpffffb3ac)->uiTask);
                         btlPanelSetFlag(((BtlBattleState *)iGpffffb3ac)->uiTask);
-                        cameraPacket = btlCameraCreateSetStatePacket(action, 40);
+                        cameraPacket = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 40);
                         ((BtlPacket *)cameraPacket)->actionUID = *(s64 *)action;
                         btlPacketEnqueue(cameraPacket, 0);
                     }
@@ -461,7 +470,7 @@ void btlActionCommandUpdate(u8 *action)
             ((BtlBattleState *)iGpffffb3ac)->flags = ((BtlBattleState *)iGpffffb3ac)->flags & ~0x10000;
             btlEncounterEntryClearRetracted(((BtlBattleState *)iGpffffb3ac)->uiTask);
             btlPanelClearFlag(((BtlBattleState *)iGpffffb3ac)->uiTask);
-            cameraPacket = btlCameraCreateSetStatePacket(action, 33);
+            cameraPacket = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 33);
             ((BtlPacket *)cameraPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(cameraPacket, 0);
         }
@@ -558,6 +567,9 @@ void btlActionTargetInit(u8 *action)
         case 1:
         case 2:
             {
+                /* Measured target drift if this call uses the otherwise
+                 * canonical word-wide flag prototype. The authored flags
+                 * are byte fields; preserve the retail call lowering. */
                 extern void btlEffectCollectTargetUnits(
                     u8 *action, u8 *selection, u8 sideFlags, u8 filterFlags, u32 statusMask);
                 btlEffectCollectTargetUnits(
@@ -805,7 +817,6 @@ void btlActionAnalyzeUpdate(u8 *action)
     BtlAction *actionRecord = (BtlAction *)(action);
 
     extern u16 D_008C024C[];
-    extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
 
     if (btlCountUnitRecordsById(0x800) != 0) {
         return;
@@ -988,7 +999,7 @@ void btlActionAiInit(BtlAction *action) {
     if (((BtlAction *)action)->unit->genus != 0) {
         return;
     }
-    btlActionSetState(action, 9);
+    btlActionSetState((BtlAction *)action, 9);
 }
 
 /* Wait for AI selection to finish, mark the action ready, and preserve the accelerated-action flag. */
@@ -1056,8 +1067,6 @@ void btlActionSupportInit(void)
 /* measured: retail recomputes repeated action and unit field loads instead of reusing them. */
 #pragma opt_common_subs off
 void btlActionSupportUpdate(u8 *action) {
-    extern void btlActionSetState(u8 *, u16);
-    extern u8 *btlCameraCreateSetStatePacket(u8 *, u16);
 
     s32 state;
     s32 kind;
@@ -1196,7 +1205,7 @@ void btlActionSupportUpdate(u8 *action) {
         }
         if (state != 0) {
             btlActionFinishPresentation((BtlAction *)action);
-            packet = btlCameraCreateSetStatePacket((u8 *)action, 10);
+            packet = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 10);
             ((BtlPacket *)packet)->actionUID = *(s64 *)action;
             btlPacketEnqueue(packet, 0);
             packet = ((void *)btlPacketCreateEffectCounter(((s32)((BtlAction *)action)->unit), ((s32)state)));
@@ -1205,9 +1214,9 @@ void btlActionSupportUpdate(u8 *action) {
         } else {
 fallback:
             if (btlSoundRollStatusCure((u8 *)action) != 0) {
-                btlActionSetState((u8 *)action, 11);
+                btlActionSetState((BtlAction *)action, 11);
             } else {
-                btlActionSetState((u8 *)action, 3);
+                btlActionSetState((BtlAction *)action, 3);
             }
         }
     }
@@ -1589,7 +1598,7 @@ void btlActionCooperateUpdate(BtlAction *action)
         ((BtlAction *)action)->cooperation.mode = -1;
         ((BtlBattleState *)D_0076449C)->flags |= 0x400000;
         ((BtlBattleState *)D_0076449C)->actionEndFlags |= 7;
-        btlActionSetState(action, 0x20);
+        btlActionSetState((BtlAction *)action, 0x20);
     }
 }
 
@@ -1640,7 +1649,7 @@ loop_test:
         packet = btlSoundStopTaskStart();
         ((BtlPacket *)packet)->actionUID = *(s64 *)action;
         btlPacketEnqueue(packet, 1);
-        btlActionSetState(action, 0x20);
+        btlActionSetState((BtlAction *)action, 0x20);
         return;
     }
     if (btlTargetCanControlDamagePhase() == 1) {
@@ -1657,7 +1666,7 @@ void btlActionPursuitMesUpdate(u8 *action)
 {
     BtlAction *actionRecord = (BtlAction *)(action);
 
-    struct { s16 mode; u16 unitId; u8 reserved[12]; } cutin;
+    BtlCutinRequestStack16 cutin;
     BtlAction *partner;
     s64 *queuedAction;
     u16 waitFrames;
@@ -1666,10 +1675,10 @@ void btlActionPursuitMesUpdate(u8 *action)
 
     if (MEMBER(s32, action, BtlAction, unk_41c) == 0) {
         if ((btlCountUnitRecordsById(0xC00) == 0) && (btlCountUnitRecordsById(0xC04) == 0)) {
-            cutin.mode = 2;
-            cutin.unitId =
+            cutin.request.kind = 2;
+            cutin.request.rawIds[0] =
                 ((BtlUnit *)((u8 *)(actionRecord->unit)))->charId;
-            btlPacketEnqueue(btlCutinCreatePacket((u8 *)&cutin), 1);
+            btlPacketEnqueue(btlCutinCreatePacket((u8 *)&cutin.request), 1);
             btlActionFinishPresentation((BtlAction *)action);
             btlPacketEnqueue(btlPacketCreateEndSequence(), 1);
             btlPacketEnqueue(btlSoundLoadTaskStart(), 1);
@@ -1691,7 +1700,7 @@ void btlActionPursuitMesUpdate(u8 *action)
                 ((u8 *)btlUnitCreateLookAtUnitPacket((BtlUnit *)((u8 *)(actionRecord->unit)), (BtlUnit *)((u8 *)partner->unit), (u16)(0))),
                 1);
             btlPacketEnqueue((u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x30), 0);
-            waitPacket = btlPacketAllocZeroed((s32)btlActionGetCounter420, (s32)action);
+            waitPacket = btlPacketAllocZeroed((void *)btlActionGetCounter420, (void *)action);
             btlPacketEnqueue(waitPacket, 1);
             btlPacketEnqueue(
                 btlEffectCreateFormationPacket((s32)((BtlBattleState *)D_0076449C)->formations[35],
@@ -2343,7 +2352,7 @@ void btlActionMoveTargetUpdate(BtlAction *action) {
             actionState = 0;
             break;
         }
-        btlActionSetState(action, actionState);
+        btlActionSetState((BtlAction *)action, actionState);
     }
 }
 
@@ -2470,7 +2479,7 @@ void btlActionMoveHomeUpdate(BtlAction *action) {
             actionState = 0;
             break;
         }
-        btlActionSetState(action, actionState);
+        btlActionSetState((BtlAction *)action, actionState);
     }
 }
 
@@ -2486,11 +2495,9 @@ void btlActionAttackUpdate(s64 *actionWords) {
     u8 *actionBytes = (u8 *)actionWords;
     BtlAction *actionBytesRecord = (BtlAction *)(actionBytes);
     u8 *battleUnit;
-    extern s64 btlPacketEnqueue(u8 *context, u32 value);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern u8 *btlUnitCreateArcMovePacket();
     extern u8 *btlUnitCreateRotateTowardUnitPacket();
-    extern u8 *btlCameraCreateSetStatePacket();
     /* Retail uses the returned packet pointer for the stores that follow, so the prototype returns
      * a pointer. */
     extern u8 *btlCameraCreatePacketCommand(s32 value, s16 option, s32 first, s32 second);
@@ -2536,7 +2543,7 @@ void btlActionAttackUpdate(s64 *actionWords) {
     /* 001a0290 writes both signed halfword effect indices. */
     s16 effectIndices[2];
     /* The constructor copies ten bytes; mode 3 uses the first four. */
-    struct { u16 mode, unitId; u8 reserved[6]; } cutin;
+    BtlCutinRequest cutin;
     RwV3d targetPosition;
     LargeBattleHitResult result;
     BtlPacket *hitAnimPacketSaved;
@@ -2807,25 +2814,25 @@ void btlActionAttackUpdate(s64 *actionWords) {
                 if (((hasTargetFlags6 == 0) && (hasStatusFlag == 0)) || (actionFlagSaved == 1)) {
                     closeCameraResult = btlActionUsesCloseCamera((u8*)((BtlAction *)actionBytes)->unit, hasTargetFlags6);
                     if (closeCameraResult != 0) {
-                        cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xC));
+                        cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xC));
                     } else {
-                        cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xB));
+                        cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xB));
                     }
                 } else {
-                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0x10));
+                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x10));
                 }
             } else if ((hasStatusFlag == 0) || (actionFlagSaved == 1)) {
                 closeCameraResultB = btlActionUsesCloseCamera((u8*)((BtlAction *)actionBytes)->unit, hasTargetFlags6);
                 if (closeCameraResultB != 0) {
-                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xC));
+                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xC));
                 } else {
-                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xB));
+                    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xB));
                 }
             } else {
-                cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xD));
+                cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xD));
             }
         } else {
-            cameraPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0x2C));
+            cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x2C));
         }
         (((BtlPacketTiming *)cameraPacket)->dependencyKind) = 5;
         (((BtlPacketTiming *)cameraPacket)->dependencyUid) = animUid;
@@ -2840,7 +2847,7 @@ void btlActionAttackUpdate(s64 *actionWords) {
         }
         animDuration = (s32) (btlUnitMotionFollowFrames(battleUnit, actionKind, timeScale));
         if (((battleUnit)[0xA2]) == 0) {
-            cameraEventPacket = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0xE));
+            cameraEventPacket = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0xE));
             (((BtlPacketTiming *)cameraEventPacket)->dependencyKind) = 4;
             (((BtlPacketTiming *)cameraEventPacket)->dependencyUid) = (s64) (((BtlPacketTiming *)leadPacketSaved)->uid);
             (((BtlPacketTiming *)cameraEventPacket)->delay) = startDelay;
@@ -2930,7 +2937,7 @@ void btlActionAttackUpdate(s64 *actionWords) {
             (((BtlPacketTiming *)rotatePacketFocus)->delay) = (s16) lateDelta;
             (((BtlPacketTiming *)rotatePacketFocus)->actionUid) = actionUid;
             btlPacketEnqueue(rotatePacketFocus, 0);
-            cameraPacketFocus = (u8 *)(btlCameraCreateSetStatePacket(actionBytes, 0x11));
+            cameraPacketFocus = (u8 *)(btlCameraCreateSetStatePacket((BtlAction *)actionBytes, 0x11));
             (((BtlPacketTiming *)cameraPacketFocus)->delay) = (s16) lateDelta;
             (((BtlPacketTiming *)cameraPacketFocus)->actionUid) = actionUid;
             (((BtlPacketTiming *)cameraPacketFocus)->duration) = (s16) timingValueShifted;
@@ -3338,8 +3345,8 @@ createReaction:
     }
     cutinUnit = (u8 *)((((BtlAction *)actionBytes)->parameters.support));
     if (cutinUnit != NULL) {
-        cutin.mode = 3;
-        cutin.unitId = (u16)((((BtlUnit *)((u8 *)(((u8*)((BtlAction *)cutinUnit)->unit))))->charId));
+        cutin.kind = 3;
+        cutin.rawIds[0] = (u16)((((BtlUnit *)((u8 *)(((u8*)((BtlAction *)cutinUnit)->unit))))->charId));
         btlPacketEnqueue(btlSoundLoadPacketNew(&cutin), 1);
     }
     if (btlSoundCanReceiveStatus((s64 *)actionBytes) != 0) {
@@ -3374,9 +3381,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
 
 
     extern s32 btlCreateSetFlagsPacket(u32);
-    extern s64 btlPacketEnqueue(u8 *context, u32 value);
     extern u8 *btlPacketCreateImmediate(void);
-    extern u8 *btlPacketAllocZeroed(void *callback, void *data);
     extern s32 btlUnitGetPersonaAlphaColor(u8 *context);
     extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
@@ -3403,7 +3408,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern BtlPacket* btlMainCreateTintPacket(u32 targetColor, u32 duration);
     extern BtlPacket* btlMainCreateColorFadePacket(s32 arg);
     extern BtlPacket* btlMainCreateColorSetPacket(s32 arg);
-    extern BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
     extern u8 *btlCameraCreatePacketCommand(s32 value, s16 option, s32 first, s32 second);
     extern BtlPacket *btlFormationCreateStepPacket();
     extern BtlPacket *btlFormationCreateTurnPacket(u32 actor, u32 targetAction, u32 partnerAction, u16 skill);
@@ -3438,7 +3442,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern u8 *btlSoundCreateMarkReadyPacket(u32 value);
     extern u8 *btlSoundCreateClearReadyPacket(u32 value);
     extern s32 func_001f99c0();
-    extern u8 *btlCutinCreatePacket(u8 *request);
     extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
     extern u8 *btlPacketCreateFinishEffect(void);
     extern BtlPacket *btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame);
@@ -3498,7 +3501,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     /* 0022d540 returns the three formation effect handles together. */
     s32 effectHandles[3];
     /* Both cut-in constructors copy ten bytes; modes 3/4 use four. */
-    struct { u16 mode, unitId; u8 reserved[6]; } cutin;
+    BtlCutinRequest cutin;
     RwV3d targetPosition;
     LargeBattleHitResult result;
     /* Retail reserves 0x60 bytes for the formatted formation name. */
@@ -4040,8 +4043,8 @@ void btlActionSkillUpdate(u8 *actionBytes) {
             btlPacketEnqueue((u8 *)openingCameraPacket, 0);
             sceneUid = openingCameraPacket->uid;
             if (hasCutin != 0) {
-                cutin.mode = 4;
-                cutin.unitId = (u16)((((BtlUnit *)((u8 *)(act->unit)))->charId));
+                cutin.kind = 4;
+                cutin.rawIds[0] = (u16)((((BtlUnit *)((u8 *)(act->unit)))->charId));
                 cutinStartPacket = (BtlPacketTiming *)(btlCutinCreatePacket((u8 *)&cutin));
                 cutinStartPacket->dependencyKind = 4;
                 cutinStartPacket->dependencyUid = cutinUid;
@@ -5380,8 +5383,8 @@ reactionPacket:
     if (hasCutinPartner != 0) {
         u8 *partner = act->cutinPartner;
 
-        cutin.mode = 3;
-        cutin.unitId = ((BtlUnit *)((u8*)((BtlAction *)partner)->unit))->charId;
+        cutin.kind = 3;
+        cutin.rawIds[0] = ((BtlUnit *)((u8*)((BtlAction *)partner)->unit))->charId;
         btlPacketEnqueue((u8 *)(btlSoundLoadPacketNew((u8 *)&cutin)), 1);
     }
     if ((s32)(btlSoundCanReceiveStatus(actionBytes)) != (s32)(0)) {
@@ -5774,7 +5777,7 @@ void btlActionAssistInit(BtlAction *action) {
     resetPacket = (u8 *)btlFormationCreateSlotPacket(3, 0xFFF);
     ((BtlPacket *)resetPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(resetPacket, 0);
-    cameraPacket = (u8 *)btlCameraCreateSetStatePacket(action, 0x2C);
+    cameraPacket = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 0x2C);
     ((BtlPacket *)cameraPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(cameraPacket, 0);
     ((BtlAction *)action)->flags |= 2;
@@ -5785,7 +5788,7 @@ void btlActionAssistInit(BtlAction *action) {
 void btlActionAssistUpdate(BtlAction *action) {
     if ((btlCountUnitRecordsById(0x506) == 0) && (btlCountUnitRecordsById(0x800) == 0)) {
         ((BtlAction *)action)->flags = (u16) (((BtlAction *)action)->flags | 0x100);
-        btlActionSetState(action, 0xFU);
+        btlActionSetState((BtlAction *)action, 0xFU);
     }
 }
 
@@ -5810,7 +5813,7 @@ void btlActionEventInit(void) {
 // FUN_001AC6A0
 void btlActionEventUpdate(BtlAction *action) {
     if (((s32 (*)(void))action->unk_440)() == 0) {
-        btlActionSetState(action, action->eventResumeState);
+        btlActionSetState((BtlAction *)action, action->eventResumeState);
     }
 }
 
@@ -6040,7 +6043,6 @@ void btlActionEndureUpdate(u8 *action) {
     extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
 
     extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
-    void btlActionSetState(u8 *action, u16 state);
     u8 *btlPacketCreateHpRatio(u8 *unit);
     u32 datCalcGetHp(u8 *unit);
     u32 datCalcMaxHp(u8 *unit);
@@ -6134,7 +6136,7 @@ void btlActionEndureUpdate(u8 *action) {
             ((BtlPacket *)removeFlagsPacket)->actionUID = *(s64 *)action;
             btlPacketEnqueue(removeFlagsPacket, 0);
         }
-        btlActionSetState(action, ((BtlAction *)(action))->endureResumeState);
+        btlActionSetState((BtlAction *)action, ((BtlAction *)(action))->endureResumeState);
     }
 }
 
@@ -6233,7 +6235,7 @@ void btlActionWaitUpdate(u8 *action) {
 // FUN_001AD280
 void btlActionEscapeMesInit(u8 *action)
 {
-    s16 cutinParams[8];
+    BtlCutinRequestStack16 cutin;
     u8 *lookAtPacket;
     u8 *resetPacket;
     u8 *cameraPacket;
@@ -6253,8 +6255,8 @@ void btlActionEscapeMesInit(u8 *action)
     cameraPacket = (u8 *)btlCameraCreateSetStatePacket((BtlAction *)action, 9);
     ((BtlPacket *)cameraPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(cameraPacket, 0);
-    cutinParams[0] = 5;
-    cutinPacket = btlSoundLoadPacketNew((u8 *)&cutinParams[0]);
+    cutin.request.kind = 5;
+    cutinPacket = btlSoundLoadPacketNew((u8 *)&cutin.request);
     ((BtlPacket *)cutinPacket)->actionUID = *(s64 *)action;
     btlPacketEnqueue(cutinPacket, 1);
     if (btlTargetCanControlDamagePhase() == 1) {

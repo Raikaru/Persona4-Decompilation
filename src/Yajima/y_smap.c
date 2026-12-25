@@ -172,7 +172,7 @@ typedef char SMapRectangleSize[(sizeof(SMapRectangle) == 0x120) ? 1 : -1];
 /* smapDrawCell callees */
 extern s32 fclPackRgba(u8, u8, u8, u8);
 extern void fclAnchorOffset(f32 *, s64, f32, f32, f32, f32);
-extern u8 *MT_Scene_GetFrameState(void);
+#include "field_frame_state_internal.h"
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern void smapDrawQuad(u8 *task, YVec2f position, f32 width, f32 height, f32 depth, u8 origin, f32 scale, s32 color, s8 orientation, s32 layer);
 extern u8 D_00794DB0[];
@@ -315,7 +315,7 @@ s32 smapGetSpriteHandle(void) {
 #define SMAP_GRID_OFFSET_AT(offset) \
     SMAP_GRID_MAP_VIEW((offset) + (u32)MT_Scene_GetFrameState())
 #define SMAP_GRID_CELL_AT(rowOffset, columnOffset) \
-    (&((FldFrame *)(MT_Scene_GetFrameState() + (rowOffset) + (columnOffset)))->cells[0][0])
+    (&((FldFrame *)((u8 *)MT_Scene_GetFrameState() + (rowOffset) + (columnOffset)))->cells[0][0])
 #define SMAP_GRID_NEIGHBOR_AT(rowOffset, columnOffset, cellOffset) \
     (SMAP_GRID_CELL_AT(rowOffset, columnOffset) + (cellOffset))
 
@@ -1656,7 +1656,7 @@ u8 *smapBuildTiles(u8 *parent, u8 column, u8 row, u8 cellType, u8 variant, u8 or
             columnStep = 0;
             rowOfs = (anchorRow + rowStep) << 8;
             for (; columnStep < 2; columnStep++) {
-                map = MT_Scene_GetFrameState();
+                map = (u8 *)MT_Scene_GetFrameState();
                 kind = ((FldFrameCell *)(rowOfs + (u32)map + (anchorColumn + columnStep) * 0x10 + MEMBER_OFFSET(FldFrame, cells)))->flags >> 4;
                 if (kind == 2) {
                     ((SMapCell *)cell)->iconOffset.x = 9.0f;

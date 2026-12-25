@@ -126,9 +126,9 @@ u8 *btlUnitCreateResourceFreePacket(u8 *packetWork)
     u8 *packet;
 
     packet = (u8 *)btlPacketAlloc(0x11B, 4);
-    ((BtlPacket *)packet)->initFunc = (BtlPacketFunc)btlUnitHoldPendingResourceFree;
+    ((BtlPacket *)packet)->initFunc = (BtlPacketInitFunc)btlUnitHoldPendingResourceFree;
     ((BtlPacket *)packet)->updateFunc = (BtlPacketFunc)btlUnitResourceFreePacketUpdate;
-    ((BtlPacket *)packet)->destroyFunc = (BtlPacketFunc)btlUnitReleasePendingResourceFree;
+    ((BtlPacket *)packet)->destroyFunc = (BtlPacketDestroyFunc)btlUnitReleasePendingResourceFree;
     ((BtlUnitPacketReference *)((BtlPacket *)packet)->workData)->unit = packetWork;
     return packet;
 }

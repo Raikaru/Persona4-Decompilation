@@ -20,6 +20,11 @@ typedef struct EffTrackSourceRecord {
     EffTrackPathParameters parameters;
 } EffTrackSourceRecord;
 
+typedef char TrackInstanceSizeCheck[sizeof(EffTrackInstance) == 0x38 ? 1 : -1];
+typedef char TrackRecordSizeCheck[sizeof(EffTrackRecord) == 0x1C ? 1 : -1];
+typedef char TrackSampleSizeCheck[sizeof(EffTrackSample) == 0x20 ? 1 : -1];
+typedef char TrackRibbonsSizeCheck[sizeof(EffTrackRibbons) == 0x1C ? 1 : -1];
+
 extern void ParticleFree(void *particle);
 extern void mdlEffectDestroyGeometryPair(void *instance);
 extern void mdlEffectFreeEmitterAllocation(u8 *instance);
@@ -92,8 +97,8 @@ void *TrackAllocInstance(u32 count)
     u8 *instance;
 
     chkmemAllocSiteTag(&D_00713E20, 0x171);
-    instance = (u8 *)(*jtbl_008873E8)(0x38, 0x40000);
-    memset(instance, 0, 0x38);
+    instance = (u8 *)(*jtbl_008873E8)(sizeof(EffTrackInstance), 0x40000);
+    memset(instance, 0, sizeof(EffTrackInstance));
     if (instance == NULL) {
         kAssertFail(&D_00713E30, 0x32);
     }
@@ -132,9 +137,9 @@ void *TrackCreateFromEmitter(void *opaqueSource)
         count = 0x64;
     }
     chkmemAllocSiteTag(&D_00713E20, 0x171);
-    instance = (u8 *)(*jtbl_008873E8)(0x38, 0x40000);
+    instance = (u8 *)(*jtbl_008873E8)(sizeof(EffTrackInstance), 0x40000);
     track = (EffTrackInstance *)instance;
-    memset(instance, 0, 0x38);
+    memset(instance, 0, sizeof(EffTrackInstance));
     if (instance == NULL) {
         kAssertFail(D_00713E30, 0x32);
     }
@@ -150,7 +155,7 @@ void *TrackCreateFromEmitter(void *opaqueSource)
 
         TrackLoadRecord(instance, kind, record);
     }
-    TrackRebindPathData(instance, *(volatile u16 *)&descriptor->id, record + 0x1C);
+    TrackRebindPathData(instance, *(volatile u16 *)&descriptor->id, record + (s32)sizeof(EffTrackRecord));
     return instance;
 }
 
@@ -218,7 +223,7 @@ void *TrackCreateWithMode(void *opaqueSource)
         kAssertFail(D_00713E30, 0x61);
     }
     sourceRecord = (EffTrackSourceRecord *)record;
-    parameters = record + 0x1C;
+    parameters = record + (s32)sizeof(EffTrackRecord);
     parameterBlock = (EffTrackPathParameters *)parameters;
     if (sourceRecord->parameters.emissionDuration.value == 0) {
         count = (u32)(parameterBlock->lifetime * parameterBlock->emissionRate);
@@ -238,7 +243,7 @@ void *TrackCreateWithMode(void *opaqueSource)
 
         TrackLoadRecord(instance, kind, record);
     }
-    TrackRebindPathData(instance, *(volatile u16 *)&descriptor->id, record + 0x1C);
+    TrackRebindPathData(instance, *(volatile u16 *)&descriptor->id, record + (s32)sizeof(EffTrackRecord));
     {
         s32 *resource = (s32 *)mdlEffectResolveRelPtrB(source);
 
@@ -302,9 +307,9 @@ void *TrackCreateFromSource(void *opaqueSource)
         count = 0x64;
     }
     chkmemAllocSiteTag(&D_00713E20, 0x171);
-    instance = (u8 *)(*jtbl_008873E8)(0x38, 0x40000);
+    instance = (u8 *)(*jtbl_008873E8)(sizeof(EffTrackInstance), 0x40000);
     track = (EffTrackInstance *)instance;
-    memset(instance, 0, 0x38);
+    memset(instance, 0, sizeof(EffTrackInstance));
     if (instance == NULL) {
         kAssertFail(D_00713E30, 0x32);
     }
@@ -318,7 +323,7 @@ void *TrackCreateFromSource(void *opaqueSource)
     {
         u16 kind = *(volatile u16 *)&((EffTrackPath *)sourceTrack->path.bytes)->kind;
 
-        TrackLoadRecord(instance, kind, source + 0xC);
+        TrackLoadRecord(instance, kind, source + MEMBER_OFFSET(EffTrackInstance, record));
     }
     TrackRebindPathData(instance, *(volatile u16 *)&((EffTrackPath *)sourceTrack->path.bytes)->kind, parameters);
     return instance;
@@ -355,9 +360,9 @@ void *TrackCreateFromSourceCopy(void *opaqueSource)
         count = 0x64;
     }
     chkmemAllocSiteTag(&D_00713E20, 0x171);
-    instance = (u8 *)(*jtbl_008873E8)(0x38, 0x40000);
+    instance = (u8 *)(*jtbl_008873E8)(sizeof(EffTrackInstance), 0x40000);
     track = (EffTrackInstance *)instance;
-    memset(instance, 0, 0x38);
+    memset(instance, 0, sizeof(EffTrackInstance));
     if (instance == NULL) {
         kAssertFail(D_00713E30, 0x32);
     }
@@ -371,7 +376,7 @@ void *TrackCreateFromSourceCopy(void *opaqueSource)
     {
         u16 kind = *(volatile u16 *)&((EffTrackPath *)sourceTrack->path.bytes)->kind;
 
-        TrackLoadRecord(instance, kind, source + 0xC);
+        TrackLoadRecord(instance, kind, source + MEMBER_OFFSET(EffTrackInstance, record));
     }
     TrackRebindPathData(instance, *(volatile u16 *)&((EffTrackPath *)sourceTrack->path.bytes)->kind, parameters);
     TrackCopyState(instance, source);
@@ -411,7 +416,7 @@ void TrackLoadRecord(u8 *instance, u16 kind, u8 *record)
      * generated code. */
     u8 *ribbons;
 
-    memcpy(instance + 0xC, record, 0x1C);
+    memcpy(instance + MEMBER_OFFSET(EffTrackInstance, record), record, sizeof(EffTrackRecord));
     if (track->count.value != 0) {
         if (track->ribbons.value != 0) {
             mdlEffectDestroyGeometryPair((void *)track->ribbons.value);
@@ -502,7 +507,7 @@ void TrackUpdateSlots(u8 *instance)
     count = track->count.signedValue;
     ribbons = track->ribbons.bytes;
     mdlEffectCopyOriginAndLockGeometry(ribbons);
-    for (sampleIndex = 0; sampleIndex < count; sampleIndex++, sample += 0x20) {
+    for (sampleIndex = 0; sampleIndex < count; sampleIndex++, sample += (s32)sizeof(EffTrackSample)) {
         if (mdlEffectSlotIsFree(ribbons, sampleIndex) != 0) {
             continue;
         }
@@ -700,7 +705,7 @@ u8 *TrackAllocRibbons(u16 count, u16 segments) {
         kAssertFail(&D_00713E30, 0x205);
     }
     ribbonCount = count & 0xFFFF;
-    size = (ribbonCount * 2) + 0x1C;
+    size = (ribbonCount * (s32)sizeof(u16)) + (s32)sizeof(EffTrackRibbons);
     chkmemAllocSiteTag(&D_00713E30, 0x20A);
     ribbons = (u8 *)(*jtbl_008873E8)(size, 0x40000);
     allocation = (EffTrackRibbons *)ribbons;
@@ -708,7 +713,7 @@ u8 *TrackAllocRibbons(u16 count, u16 segments) {
         kAssertFail(&D_00713E30, 0x20B);
     }
     memset(ribbons, 0, size);
-    allocation->counts = ribbons + 0x1C;
+    allocation->counts = ribbons + (s32)sizeof(EffTrackRibbons);
     geometry = (u16 *)GeometryCreateStripGridMultiPart(count, segments, (void *)D_00713310, 3, 0x48);
     allocation->ribbon = geometry;
     *geometry &= 0xFFFB;

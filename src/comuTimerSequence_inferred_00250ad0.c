@@ -4,6 +4,7 @@
 #include "include_asm.h"
 #include "type.h"
 #include "cmm_internal.h"
+#include "member_access.h"
 #include "effect_instance_internal.h"
 
 extern s32 D_006367C0[];
@@ -31,6 +32,11 @@ extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 ra
 /* Whole units of `range` covered by the random fraction `unit`. */
 
 
+/* Keep the original signed-word transport in the step routine. Its position
+ * bit reads are matched using this same indexing; field offsets name the
+ * shared record without forcing a different aliasing or load schedule. */
+#define SPARKLE_WORD(field) (MEMBER_OFFSET(CmmRankUpSparkle, field) / sizeof(s32))
+
 /* Animate and draw one rank-up sparkle; return nonzero after its fade or burst finishes. */
 // FUN_00250AD0
 s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
@@ -51,7 +57,7 @@ s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
     f32 rx;
     s32 flags;
 
-    flags = sparkle[0];
+    flags = sparkle[SPARKLE_WORD(signedFlags)];
     if ((flags & 2) || (flags & 4)) {
         if (flags & 4) {
             scale = 0.6f;
@@ -59,58 +65,60 @@ s32 cmmRankUpStepSparkle(s32 *sparkle, u8 *card)
             scale = 1.0f;
         }
         if (flags & 8) {
-            sparkle[4]++;
+            sparkle[SPARKLE_WORD(fadeFrame)]++;
         }
-        fade = sinf(1.5707964f + (1.5707964f * (f32)sparkle[4]) / 30.0f);
-        level = sinf((3.1415927f * (f32)sparkle[3]) / 120.0f);
+        fade = sinf(1.5707964f + (1.5707964f * (f32)sparkle[SPARKLE_WORD(fadeFrame)]) / 30.0f);
+        level = sinf((3.1415927f * (f32)sparkle[SPARKLE_WORD(timer)]) / 120.0f);
         size = 42.0f * scale;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(*(f32 *)&sparkle[SPARKLE_WORD(x)] - size, *(f32 *)&sparkle[SPARKLE_WORD(y)] - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.1f + 0.2f * level) * fade), 0x1B, 0, ((CmmRankUpCardTask *)card)->slot10.sprites, 1,
                       (s16)size, (s16)size, 0.0f, scale, scale);
         level = (f32)RpRandom() / 2147483648.0f;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(*(f32 *)&sparkle[SPARKLE_WORD(x)] - size, *(f32 *)&sparkle[SPARKLE_WORD(y)] - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.1f + 0.4f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
                       (s16)size, (s16)size, 0.0f, scale, scale);
-        level = (1.0f + sinf(-1.5707964f + (6.2831855f * (f32)sparkle[5]) / (f32)sparkle[6])) / 2.0f;
+        level = (1.0f + sinf(-1.5707964f + (6.2831855f * (f32)sparkle[SPARKLE_WORD(pulseFrame)]) / (f32)sparkle[SPARKLE_WORD(pulsePeriod)])) / 2.0f;
         size = 42.0f * 0.6f;
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(*(f32 *)&sparkle[SPARKLE_WORD(x)] - size, *(f32 *)&sparkle[SPARKLE_WORD(y)] - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.3f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
-                      (s16)size, (s16)size, (360.0f * (f32)sparkle[3]) / 120.0f, 0.6f, 0.6f);
+                      (s16)size, (s16)size, (360.0f * (f32)sparkle[SPARKLE_WORD(timer)]) / 120.0f, 0.6f, 0.6f);
         level += 0.2f * ((f32)RpRandom() / 2147483648.0f) - 0.1f;
         if (level < 0.0f) {
             level = 0.0f;
         } else if (!(level <= 1.0f)) {
             level = 1.0f;
         }
-        shdSpriteDrawNowEx(*(f32 *)&sparkle[1] - size, *(f32 *)&sparkle[2] - size, 0.0f, 0xFFFFFF,
+        shdSpriteDrawNowEx(*(f32 *)&sparkle[SPARKLE_WORD(x)] - size, *(f32 *)&sparkle[SPARKLE_WORD(y)] - size, 0.0f, 0xFFFFFF,
                       (u8)(255.0f * (0.3f * level) * fade), 0x1B, 0, cardWork->slot10.sprites, 1,
-                      (s16)size, (s16)size, (360.0f * (f32)sparkle[3]) / 120.0f, 0.6f, 0.6f);
-        if (++sparkle[5] >= sparkle[6]) {
-            sparkle[5] = 0;
-            sparkle[6] = (s32)(60.0f + 40.0f * ((f32)RpRandom() / 2147483648.0f));
+                      (s16)size, (s16)size, (360.0f * (f32)sparkle[SPARKLE_WORD(timer)]) / 120.0f, 0.6f, 0.6f);
+        if (++sparkle[SPARKLE_WORD(pulseFrame)] >= sparkle[SPARKLE_WORD(pulsePeriod)]) {
+            sparkle[SPARKLE_WORD(pulseFrame)] = 0;
+            sparkle[SPARKLE_WORD(pulsePeriod)] = (s32)(60.0f + 40.0f * ((f32)RpRandom() / 2147483648.0f));
         }
-        if (++sparkle[3] >= 120) {
-            sparkle[3] = 0;
+        if (++sparkle[SPARKLE_WORD(timer)] >= 120) {
+            sparkle[SPARKLE_WORD(timer)] = 0;
         }
-        if (sparkle[4] >= 30) {
+        if (sparkle[SPARKLE_WORD(fadeFrame)] >= 30) {
             return 1;
         }
     } else {
-    fade2 = sinf(1.5707964f - (1.5707964f * (f32)sparkle[3]) / 30.0f);
+    fade2 = sinf(1.5707964f - (1.5707964f * (f32)sparkle[SPARKLE_WORD(timer)]) / 30.0f);
     scale = 1.0f + (0.6f * ((f32)RpRandom() / 2147483648.0f) - 0.3f);
     ra = (f32)RpRandom() / 2147483648.0f;
     ry = (f32)RpRandom() / 2147483648.0f;
     rx = (f32)RpRandom() / 2147483648.0f;
-    shdSpriteDrawNowEx((*(f32 *)&sparkle[1] + (f32)operandOrderUnsignedProduct(1.0f, rx)) - 19.0f * scale,
-                  (*(f32 *)&sparkle[2] + (f32)operandOrderUnsignedProduct(1.0f, ry)) - 19.0f * scale,
+    shdSpriteDrawNowEx((*(f32 *)&sparkle[SPARKLE_WORD(x)] + (f32)operandOrderUnsignedProduct(1.0f, rx)) - 19.0f * scale,
+                  (*(f32 *)&sparkle[SPARKLE_WORD(y)] + (f32)operandOrderUnsignedProduct(1.0f, ry)) - 19.0f * scale,
                   0.0f, 0xFFFFFF, (u8)(fade2 * (f32)(((u32)(127.0f * ra)) + 128)),
                   0x2F, 0, ((CmmRankUpCardTask *)card)->slot10.sprites, 1, 0, 0, 0.0f, scale, scale);
-    if (++sparkle[3] >= 30) {
+    if (++sparkle[SPARKLE_WORD(timer)] >= 30) {
         return 1;
     }
     }
     return 0;
 }
+
+#undef SPARKLE_WORD
 
 /* Reserve and zero the first free 0x20-byte sparkle in the selected pool (12, 4 or 3 slots). */
 // FUN_00251570
@@ -121,16 +129,16 @@ u8 *cmmRankUpReserveSparkle(s32 workAddress, s32 poolKind) {
     if (poolKind != 0) {
         goto select_second;
     }
-    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->unk_780);
+    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->burstSparkles);
     slotIndex = 0;
     goto first_test;
 first_body:
     if ((*(u32 *)slot & 1) == 0) {
-        memset(slot, 0, 0x20);
+        memset(slot, 0, sizeof(CmmRankUpSparkle));
         *(u32 *)slot |= 1;
         return slot;
     }
-    slot += 0x20;
+    slot += sizeof(CmmRankUpSparkle);
     slotIndex += 1;
 first_test:
     if (slotIndex >= 0xC) {
@@ -141,16 +149,17 @@ select_second:
     if ((u32)(poolKind - 1) >= 2U) {
         goto select_third;
     }
-    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->unk_780 + 0x180);
+    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->burstSparkles
+                + (MEMBER_OFFSET(CmmRankUpWork, pulseSparkles) - MEMBER_OFFSET(CmmRankUpWork, burstSparkles)));
     slotIndex = 0;
     goto second_test;
 second_body:
     if ((*(u32 *)slot & 1) == 0) {
-        memset(slot, 0, 0x20);
+        memset(slot, 0, sizeof(CmmRankUpSparkle));
         *(u32 *)slot |= 1;
         return slot;
     }
-    slot += 0x20;
+    slot += sizeof(CmmRankUpSparkle);
     slotIndex += 1;
 second_test:
     if (slotIndex >= 4) {
@@ -161,16 +170,17 @@ select_third:
     if (poolKind != 3) {
         goto done;
     }
-    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->unk_780 + 0x200);
+    slot = (u8 *)((u8 *)((CmmRankUpWork *)workAddress)->burstSparkles
+                + (MEMBER_OFFSET(CmmRankUpWork, accentSparkles) - MEMBER_OFFSET(CmmRankUpWork, burstSparkles)));
     slotIndex = 0;
     goto third_test;
 third_body:
     if ((*(u32 *)slot & 1) == 0) {
-        memset(slot, 0, 0x20);
+        memset(slot, 0, sizeof(CmmRankUpSparkle));
         *(u32 *)slot |= 1;
         return slot;
     }
-    slot += 0x20;
+    slot += sizeof(CmmRankUpSparkle);
     slotIndex += 1;
 third_test:
     if (slotIndex < 3) {
@@ -191,40 +201,40 @@ void cmmRankUpStepSparklePools(u8 *work, u8 *card) {
     s32 thirdIndex;
     s32 *firstSparkle;
 
-    firstSparkle = (s32 *)(work + 0x780);
+    firstSparkle = (s32 *)(work + MEMBER_OFFSET(CmmRankUpWork, burstSparkles));
     firstIndex = 0;
     goto loop_5_test;
 loop_5_body:
     if ((*firstSparkle & 1) && (cmmRankUpStepSparkle(firstSparkle, card) != 0)) {
         *firstSparkle &= ~1;
     }
-    firstSparkle = (s32 *)((u8 *)firstSparkle + 0x20);
+    firstSparkle = (s32 *)((u8 *)firstSparkle + sizeof(CmmRankUpSparkle));
     firstIndex += 1;
 loop_5_test:
     if (firstIndex < 0xC) {
         goto loop_5_body;
     }
-    secondSparkle = (s32 *)(work + 0x900);
+    secondSparkle = (s32 *)(work + MEMBER_OFFSET(CmmRankUpWork, pulseSparkles));
     secondIndex = 0;
     goto loop_11_test;
 loop_11_body:
     if ((*secondSparkle & 1) && (cmmRankUpStepSparkle(secondSparkle, card) != 0)) {
         *secondSparkle &= ~1;
     }
-    secondSparkle = (s32 *)((u8 *)secondSparkle + 0x20);
+    secondSparkle = (s32 *)((u8 *)secondSparkle + sizeof(CmmRankUpSparkle));
     secondIndex += 1;
 loop_11_test:
     if (secondIndex < 4) {
         goto loop_11_body;
     }
-    thirdSparkle = (s32 *)(work + 0x980);
+    thirdSparkle = (s32 *)(work + MEMBER_OFFSET(CmmRankUpWork, accentSparkles));
     thirdIndex = 0;
     goto loop_17_test;
 loop_17_body:
     if ((*thirdSparkle & 1) && (cmmRankUpStepSparkle(thirdSparkle, card) != 0)) {
         *thirdSparkle &= ~1;
     }
-    thirdSparkle = (s32 *)((u8 *)thirdSparkle + 0x20);
+    thirdSparkle = (s32 *)((u8 *)thirdSparkle + sizeof(CmmRankUpSparkle));
     thirdIndex += 1;
 loop_17_test:
     if (thirdIndex < 3) {
@@ -243,7 +253,7 @@ void cmmRankUpFadeSparklePools(u8 *work) {
     s32 firstFlags;
     s32 secondIndex;
 
-    firstSparkle = work + 0x780;
+    firstSparkle = work + MEMBER_OFFSET(CmmRankUpWork, burstSparkles);
     firstIndex = 0;
     goto loop_test;
 loop_4:
@@ -251,13 +261,13 @@ loop_4:
     if (firstFlags & 1) {
         *(s32 *)firstSparkle = firstFlags | 8;
     }
-    firstSparkle += 0x20;
+    firstSparkle += sizeof(CmmRankUpSparkle);
     firstIndex += 1;
 loop_test:
     if (firstIndex < 0xC) {
         goto loop_4;
     }
-    secondSparkle = work + 0x900;
+    secondSparkle = work + MEMBER_OFFSET(CmmRankUpWork, pulseSparkles);
     secondIndex = 0;
     goto loop_9_test;
 loop_9:
@@ -265,7 +275,7 @@ loop_9:
     if (secondFlags & 1) {
         *(s32 *)secondSparkle = secondFlags | 8;
     }
-    secondSparkle += 0x20;
+    secondSparkle += sizeof(CmmRankUpSparkle);
     secondIndex += 1;
 loop_9_test:
     if (secondIndex < 4) {

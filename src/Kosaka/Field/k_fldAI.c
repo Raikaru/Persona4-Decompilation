@@ -29,8 +29,11 @@ extern s32 FldAI_PatrolUpdate(u8 *);
 extern u8 *D_007EFA00[];
 extern s32 iGpffffb25c;
 extern u8 *iGpffffb2c8;
-extern s32 K_FldEvent_IsPosWithinFov(u8 *, u8 *, f32 );
-extern s32 K_FldEvent_ArePosWithinDist(u8 *, u8 *, f32 );
+#include "Kosaka/k_fld_predicate_internal.h"
+#include "kwln_task_destroy_internal.h"
+extern struct RwMatrixTag *func_003e9700(struct RwFrame *);
+extern void mdlSetAlphaBlend(void *);
+extern void mdlClearAlphaBlend(void *);
 extern s32 FldFrame_RaycastField(const RwV3d *line, RwV3d *hitPointDst);
 extern f32 RwV3dLength(f32 *);
 extern u8 *mdlGetMatrix(u8 *);
@@ -208,8 +211,6 @@ static inline u8 **fldFollowerModelSlot(u8 *entry)
 #pragma opt_rebuildconditionals off
 s32 FldAI_ChaserUpdate(u8 *task)
 {
-    struct RwFrame;
-    struct RwMatrix;
     extern u8 D_007EF9B0[];
     extern u32 iGpffff9f58;
     extern f32 iGpffff84e0;
@@ -217,9 +218,8 @@ s32 FldAI_ChaserUpdate(u8 *task)
     extern f32 iGpffff82fc;
     extern u8 D_00756510[];
     extern void *func_003e0f80(void);
-    extern struct RwMatrix *func_003e9700(struct RwFrame *);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
-    extern f32 FldEvent_GetVisibleDistance(const struct RwMatrix *, const RwV3d *, f32, f32, f32);
+    extern f32 FldEvent_GetVisibleDistance(const struct RwMatrixTag *, const RwV3d *, f32, f32, f32);
     extern f32 FldEvent_GetMoveStep(void);
     extern f32 func_0044b920(f32);
     extern s32 KMisc_CreateRmdFade(s32, s32, s32, s32, s32);
@@ -236,12 +236,9 @@ s32 FldAI_ChaserUpdate(u8 *task)
     extern s32 FldAI_ChaserGetState(u8 *);
     extern u32 RpRandom(void);
     extern void *memset(void *, int, size_t);
-    extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *);
     extern void kAssertFail(const void *, s32);
     extern s16 mdlGetLayerAnimation(s32, s32);
     extern void mdlSetColor(void *, const void *);
-    extern void mdlSetAlphaBlend(void *);
-    extern void mdlClearAlphaBlend(void *);
 
     u8 *work;
     u8 *entry;
@@ -461,7 +458,7 @@ neighborAvailabilityDone:
             if (neighborReady && MEMBER(u8 *, work, FldAIChaserWork, followerPtr) != entry) {
                 u8 **otherModel = fldFollowerModelSlot(entry);
                 f32 candidate = FldEvent_GetVisibleDistance(
-                    (const struct RwMatrix *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
+                    (const struct RwMatrixTag *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
                     (const RwV3d *)&((FldAIMatrix *)mdlGetMatrix(*otherModel))->pos,
                     ((FldAIChaserWork *)work)->visibleAngle, ((FldAIChaserWork *)work)->visibleDistance, 0.0f);
                 if (!(candidate < 0.0f) && candidate <= 80.0f) {
@@ -775,8 +772,8 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
     }
     if (((FldAINpc *)actor)->heightSlot == 0) {
         distanceMatrix = mdlGetMatrix(((FldAINpc *)actor)->model);
-        if (K_FldEvent_ArePosWithinDist(distanceMatrix + 0x30,
-                          mdlGetMatrix(D_007EFA00[0]) + 0x30,
+        if (K_FldEvent_ArePosWithinDist((const RwV3d *)(distanceMatrix + 0x30),
+                          (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
                           ((FldAIConfig *)config)->nearbyDistance / 3.0f) == 1) {
             visible = 1;
         }
@@ -800,7 +797,7 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
         return 0;
     }
     selfMatrix = mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
-    if (K_FldEvent_IsPosWithinFov(selfMatrix, mdlGetMatrix(D_007EFA00[0]) + 0x30,
+    if (K_FldEvent_IsPosWithinFov((const struct RwMatrixTag *)selfMatrix, (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
                       ((FldAIConfig *)config)->fieldOfView) == 1) {
         selfCoordinate = ((FldAIMatrix *)(mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.x;
         separation.x = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.x - selfCoordinate;
@@ -813,8 +810,8 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
         }
     }
     selfMatrix = mdlGetMatrix(((FldAINpc *)actor)->model);
-    if (K_FldEvent_ArePosWithinDist(selfMatrix + 0x30,
-                      mdlGetMatrix(D_007EFA00[0]) + 0x30,
+    if (K_FldEvent_ArePosWithinDist((const RwV3d *)(selfMatrix + 0x30),
+                      (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
                       ((FldAIConfig *)config)->nearbyDistance) == 1) {
         return 1;
     }
@@ -1099,10 +1096,7 @@ extern float fGpffff8310; /* 0xffff8310 */
 extern int D_00764348; /* 0xffffb258 */
 extern int iGpffffb310; /* 0xffffb310 */
 
-struct RwFrame;
-struct RwMatrix;
 extern void *func_003e0f80(void);
-extern struct RwMatrix *func_003e9700(struct RwFrame *);
 extern f32 sinf(f32 angle);
 extern void *mdlGetColor(void *);
 extern int KMisc_CreateRmdFade(int, int, int, int, int);
@@ -1118,10 +1112,7 @@ extern void FldFrameTask_SetPosition(unsigned char *, unsigned char *);
 extern void FldFrameTask_StartMove(unsigned char *, float);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern float FldEvent_GetMoveStep(void);
-extern int kwlnTaskDestroyWithHierarchy(void *);
 extern int sdkSndStartStream(short, short, short, short);
-extern void mdlSetAlphaBlend(unsigned char *);
-extern void mdlClearAlphaBlend(unsigned char *);
 extern void mdlEffectSetPackedColor(void *, int *);
 extern void mdlEffectGetPackedColor(void *, int *);
 
@@ -1489,7 +1480,7 @@ else {
         if (value == 0) {
           break;
         }
-        kwlnTaskDestroyWithHierarchy((void *)work[0x22]);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)work[0x22]);
         ((FldAIPatrolWork *)work)->fadeTask = 0;
       }
       if (work[0x23] >= 0) {
@@ -1506,7 +1497,7 @@ else {
     case 5:
       value = KDraw_IsEffectDone((unsigned char *)work[0x22]);
       if (value != 0) {
-        kwlnTaskDestroyWithHierarchy((void *)work[0x22]);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)work[0x22]);
         ((FldAIPatrolWork *)work)->fadeTask = 0;
         ((FldAINpc *)((FldAIPatrolWork *)work)->actor)->flags = ((FldAINpc *)((FldAIPatrolWork *)work)->actor)->flags & 0xfffffffd;
         ((FldAIPatrolWork *)work)->state = 1;
@@ -2038,7 +2029,7 @@ else {
     case 0xc:
       value = KDraw_IsEffectDone((unsigned char *)work[0x22]);
       if (value != 0) {
-        kwlnTaskDestroyWithHierarchy((void *)work[0x22]);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)work[0x22]);
         work[0x22] = 0;
         FldFrameTask_SetPosition((unsigned char *)((ResrcRecord *)(int)((FldAINpc *)work[3])->movement)->handle220,(u8 *)&((FldAINpc *)work[3])->origin);
         value = ((FldAIPatrolWork *)work)->actor;
@@ -2064,7 +2055,7 @@ else {
         }
         mdlClearAlphaBlend(((FldAINpc *)work[3])->model);
         ((FldAINpc *)((FldAIPatrolWork *)work)->actor)->flags = ((FldAINpc *)((FldAIPatrolWork *)work)->actor)->flags & 0xfffffff9;
-        kwlnTaskDestroyWithHierarchy((void *)work[0x22]);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)work[0x22]);
         ((FldAIPatrolWork *)work)->fadeTask = 0;
         ((FldAIPatrolWork *)work)->state = 1;
       }

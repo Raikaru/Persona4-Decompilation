@@ -615,7 +615,7 @@ s64 btlPacketEnqueue(u8 *context, u32 value)
     BtlPacket *contextFields = (BtlPacket *)context;
     u32 index;
     u8 *next;
-    void (*callback)(u8 *);
+    BtlPacketInitFunc callback;
 
     ((BtlPacket *)context)->uid = btlGetUID();
     ((BtlPacket *)context)->elapsed = 0;
@@ -623,7 +623,7 @@ s64 btlPacketEnqueue(u8 *context, u32 value)
     ((BtlPacket *)context)->phase = 0;
     ((BtlPacket *)context)->listIndex = value;
     ((BtlPacket *)context)->flags |= 8;
-    callback = (void (*)(u8 *))((BtlPacket *)context)->initFunc;
+    callback = ((BtlPacket *)context)->initFunc;
     if (callback != NULL) {
         callback((u8 *)((BtlPacket *)context)->workData);
     }
@@ -659,7 +659,7 @@ void btlPacketStep(u8 *context)
     u8 index;
     u8 *next;
     u8 *prev;
-    void (*callback)(u8 *);
+    BtlPacketDestroyFunc callback;
     s32 count;
     s32 ok;
     s32 i;
@@ -672,7 +672,7 @@ void btlPacketStep(u8 *context)
         return;
     }
     if ((flags & 4) != 0) {
-        callback = (void (*)(u8 *))((BtlPacket *)context)->destroyFunc;
+        callback = ((BtlPacket *)context)->destroyFunc;
         if (callback != NULL) {
             callback((u8 *)((BtlPacket *)context)->workData);
         }
@@ -738,7 +738,7 @@ void btlPacketStep(u8 *context)
             contextFields->phase = 4;
         case 4:
             if ((s16)contextFields->duration <= 0) {
-                callback = (void (*)(u8 *))((BtlPacket *)context)->destroyFunc;
+                callback = ((BtlPacket *)context)->destroyFunc;
                 if (callback != NULL) {
                     callback((u8 *)((BtlPacket *)context)->workData);
                 }
@@ -793,7 +793,7 @@ void btlPacketFlushAll(void)
     u8 *entry;
     u8 *next;
     u8 *link;
-    void (*callback)(u8 *);
+    BtlPacketDestroyFunc callback;
     u8 index;
     u32 i;
 
@@ -804,7 +804,7 @@ outer:
     goto inner_check;
 inner:
     next = ((BtlPacket *)entry)->next;
-    callback = (void (*)(u8 *))((BtlPacket *)entry)->destroyFunc;
+    callback = ((BtlPacket *)entry)->destroyFunc;
     if (callback != NULL) {
         callback((u8 *)((BtlPacket *)entry)->workData);
     }

@@ -59,13 +59,8 @@ extern u8 *kwlnGetCamera(void);
 extern void K_View_SetFov(void *, f32 );
 extern void func_003e9cb0(void *, void *, s32 );
 extern s32 *MT_Scene_GetFrameState(void);
-extern void FldCameraAdvanceCurve();
-extern void FldFrame_SetViewOffset(s32 , void *);
-extern void FldFrame_SetViewDistance(s32 , f32 );
-extern void fldCameraSetFollowHeight(s32 , f32 );
-extern void FldFrame_SetSlotVector(s32 , s32 , void *);
-extern u8 *FldFrame_GetSlotBuffer(s32 );
-extern void FldCameraUpdateLookAt(s32 );
+#include "field_camera_api_internal.h"
+extern u8 *FldFrame_GetSlotBuffer(s32);
 extern void kAssertFailMsg(const char *, s32 , void *, void *);
 extern void H_Cdvd_Destroy(u8 *);
 extern char D_005EFEF0[];
@@ -797,17 +792,17 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         K_View_SetFov(kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
         func_003e9cb0((void *)(s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent,
                       data + MEMBER_OFFSET(FldCameraFile, cameraMatrix), 0);
-        FldCameraAdvanceCurve(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->curve);
-        FldFrame_SetViewOffset(MT_Scene_GetFrameState()[1], data + MEMBER_OFFSET(FldCameraFile, viewOffset));
-        FldFrame_SetViewDistance(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->viewDistance);
-        fldCameraSetFollowHeight(MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->followHeight);
+        FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->curve);
+        FldFrame_SetViewOffset((u8 *)MT_Scene_GetFrameState()[1], data + MEMBER_OFFSET(FldCameraFile, viewOffset));
+        FldFrame_SetViewDistance((u8 *)MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->viewDistance);
+        fldCameraSetFollowHeight((u8 *)MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->followHeight);
         for (i = 0; i < 0x20; i++) {
             id = ((slotRecord = (FldCameraFile *)(data + i))->slotIds[0]);
             if (id <= -1) {
                 goto CMR_loop_skip;
             }
-            FldFrame_SetSlotVector(MT_Scene_GetFrameState()[1], id,
-                          data + i * (s32)sizeof(CmrVec3) + MEMBER_OFFSET(FldCameraFile, slotVectors));
+            FldFrame_SetSlotVector((u8 *)MT_Scene_GetFrameState()[1], id,
+                          (RwV3d *)(data + i * (s32)sizeof(CmrVec3) + MEMBER_OFFSET(FldCameraFile, slotVectors)));
 CMR_loop_skip:
             ;
         }
@@ -838,7 +833,7 @@ CMR_loop_skip:
             ((FldEnvironmentMatrixPair *)(dst))->second = second;
             dst += 8;
         } while (count > 0);
-        FldCameraUpdateLookAt(MT_Scene_GetFrameState()[1]);
+        FldCameraUpdateLookAt((u8 *)MT_Scene_GetFrameState()[1]);
     }
     if (FldRc_GetLoadSource() == 0) {
         H_Cdvd_Destroy(file);
