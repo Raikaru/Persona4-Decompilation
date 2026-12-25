@@ -404,9 +404,6 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
     extern s32 FldEnvironmentLoad(u8 *file, s32 room);
     extern s32 FldCamOpenFile(void);
     extern s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovOut, s32 *curveOut, u8 *viewOffsetOut, f32 *viewDistanceOut, f32 *cameraValueOut, s32 *slotIdsOut, s32 *slotVectorsOut);
-    /* lint: allow H011 -- retail passes an already-u16-masked ID as a word;
-     * the provider consumes that same u16 ID. */
-    extern void MT_Scene_SetResPlacement(s32 resourceId, u8 *position, u8 *angles);
     /* lint: allow H011 -- the final arguments are array addresses; the provider memcpys 0x20 and
      * 0x180 bytes from them. */
     extern s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8 *firstMatrixInput, u8 *secondMatrixInput, u8 *position, f32 nearValue, f32 farValue, s8 *parameters, Vec3 *data);
