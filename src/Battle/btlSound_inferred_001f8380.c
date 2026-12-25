@@ -1,3 +1,5 @@
+#include "sdk_snd_source_internal.h"
+#include "sdk_snd_transition_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -35,7 +37,7 @@ extern u8 *iGpffffb3e0;
 
 extern void (*jtbl_008873EC[])(void *ptr);
 extern s32 (*D_00624FF0[])(u8 *, s32, s32);
-extern s32 sdkSndIsChannelPlaying(s32);
+
 
 
 extern u32 datCalcRandomBelow();
@@ -54,7 +56,6 @@ extern u16 D_00624FD8[];
 extern u8 D_00624B20[];
 extern u8 D_00624B22[];
 
-extern void sdkSndFadeOutChannelFrames(s32, s32, s32);
 
 extern s32 sdkSndStartIndexedSource(s32, s32, s32);
 

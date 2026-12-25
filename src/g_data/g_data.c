@@ -3,6 +3,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "g_data_internal.h"
 #include "datUnit_internal.h"
 #include "h_cdvd.h"

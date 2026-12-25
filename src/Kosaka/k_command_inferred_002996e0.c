@@ -1,3 +1,4 @@
+#include "sdk_snd_channel_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "h_fade_internal.h"
@@ -24,12 +25,12 @@ extern u8 D_00882EF0[];
 extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
 extern void sprintf(char *buf, const char *fmt, s32 value);
-extern void sdkSndStartChannel(s16 channelIndex, char *path);
+
 extern char D_0063CB30[];
 extern char D_0063D050[];
-extern void sdkSndResetChannel(s32, s32);
+
 void mdlEffectSeqStart(s32 duration, s16 sequenceId);
-s32 sdkSndStopMainChannel(void);
+
 
 
 extern s64 scrGetParamIntS64(s32);

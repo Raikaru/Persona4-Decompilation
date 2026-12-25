@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"
 #include "sdk_task_registration.h"
@@ -258,9 +259,9 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
             for (saveIndex = 0; saveIndex < 6U; saveIndex++) {
                 stateEntry = &D_00712490[saveIndex * 2];
                 ((WindowRenderStateCall)D_00887304[0])((RwRenderState)(stateEntry[0]), (void *)(&savedStates[saveIndex]));
-                D_00887300[0]((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
+                rwGlobals.device.setRenderState((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
             }
-            D_00887300[0]((RwRenderState)(1), (void *)(0));
+            rwGlobals.device.setRenderState((RwRenderState)(1), (void *)(0));
             RpSkyRenderStateSet(2, (void *)(0x48));
             RpSkyRenderStateSet(3, (void *)(0x71801));
         }
@@ -346,9 +347,9 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
             for (stateIndex = 0; stateIndex < 6U; stateIndex++) {
                 stateEntry = &D_00712490[stateIndex * 2];
                 ((WindowRenderStateCall)D_00887304[0])((RwRenderState)(stateEntry[0]), (void *)(&savedStates[stateIndex]));
-                D_00887300[0]((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
+                rwGlobals.device.setRenderState((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
             }
-            D_00887300[0]((RwRenderState)(1), (void *)(0));
+            rwGlobals.device.setRenderState((RwRenderState)(1), (void *)(0));
             RpSkyRenderStateSet(2, (void *)(0x48));
             RpSkyRenderStateSet(3, (void *)(0x71801));
         }

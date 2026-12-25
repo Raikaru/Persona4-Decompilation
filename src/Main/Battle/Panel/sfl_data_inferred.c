@@ -461,7 +461,7 @@ s32 sflDataDrawTexturedQuad(s32 x, s32 y, f32 z, s32 width, s32 height, s32 rgb,
         uv = defaultUv;
     }
     inverse = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
-    depth = D_008872F8[0] - z;
+    depth = rwGlobals.device.zBufferFar - z;
     packed = ((u32)rgb << 8) | (u32)alpha;
     r = (packed >> 24) & 0xFF;
     g = (packed >> 16) & 0xFF;

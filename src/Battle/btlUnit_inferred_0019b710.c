@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -196,8 +197,9 @@ static inline u32 btlUnitBlendColorWords(const u32 *start, const u32 *target, f3
 #pragma push
 #pragma pop
 // FUN_0019B710
-void btlUnitHoldPendingColor(u8 *packetWork)
+void btlUnitHoldPendingColor(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -296,8 +298,9 @@ u32 btlUnitColorPacketUpdate(void *workData)
 
 #pragma pop
 // FUN_0019BBC0
-void btlUnitReleasePendingColor(u8 *packetWork)
+void btlUnitReleasePendingColor(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

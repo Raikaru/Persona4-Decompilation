@@ -1,3 +1,4 @@
+#include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
 /* Original translation unit effBlurFilter.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -16,9 +17,8 @@ extern void kAssertFail(const char *file, s32 line);
 extern void chkmemAllocSiteTag(const char *file, s32 line);
 extern void RpSkyRenderStateGet(s32 param, void *out);
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern void (*D_00887300[])(u32 state, u32 value);
 extern void (*D_00887314[])(s32, void *, s32, void *, s32);
-extern u32 D_00922D90[];
+extern P4PrimitiveRenderStateValue D_00922D90[];
 extern u8 D_00714368[];
 extern void mdlEffectEmitValuePacket(s64 instance);
 extern void mdlEffectEmitSlotPacket(void);
@@ -587,14 +587,14 @@ void effBlurFilterDrawSlotPass(u8 *object) {
     if (((BlurFilterConfiguration *)((BlurFilterNode *)object)->configuration.bytes)->unkC0.byte[3] > 0) {
         RpSkyRenderStateGet(3, &savedState);
         if (mdlEffectProjectBillboardQuad(base, vertices) != 0) {
-            D_00887300[0](1, D_00922D90[0]);
+            rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, D_00922D90[0].pointer);
             RpSkyRenderStateSet(3, 0x31001);
             mdlEffectEmitValuePacket(0x9FC00A | ((s64)0x6FC << 0x20));
             D_00887314[0](3, vertices, 4, D_00714368, 6);
             mdlEffectEmitSlotPacket();
         }
         RpSkyRenderStateSet(3, savedState);
-        D_00887300[0](1, 0);
+        rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, NULL);
     }
 }
 
@@ -745,7 +745,7 @@ void effBlurFilterDrawRefPass(u8 *object) {
         mdlEffectEmitTagPair();
         RpSkyRenderStateSet(2, savedTextureState | 0x10);
         if (mdlEffectProjectBillboardQuad(parameters + 4, overlayVertices) != 0) {
-            (*setState)(1, D_00922D90[0]);
+            (*setState)(1, D_00922D90[0].word);
             RpSkyRenderStateSet(3, 0x31001);
             mdlEffectEmitValuePacket(0x9FC00A | ((s64)0x6FC << 0x20));
             (*sendPacket)(3, overlayVertices, 4, D_00714368, 6);
@@ -1154,7 +1154,7 @@ void effBlurFilterDrawOverlay(u8 *object) {
         RpSkyRenderStateGet(3, &savedState);
         mdlEffectBuildOffsetQuad(base, vertices);
         setState = (void *)D_00887300;
-        (*(void (**)(u32, u32))setState)(1, D_00922D90[0]);
+        (*(void (**)(u32, u32))setState)(1, D_00922D90[0].word);
         RpSkyRenderStateSet(3, 0x31001);
         mdlEffectEmitValuePacket(0x9FC00A | ((s64)0x6FC << 0x20));
         D_00887314[0](3, vertices, 4, D_00714368, 6);
@@ -1403,7 +1403,7 @@ void effBlurFilterDrawAux(u8 *object) {
     if (((BlurFilterConfiguration *)((BlurFilterNode *)object)->configuration.bytes)->unkC0.byte[3] > 0) {
         RpSkyRenderStateGet(3, &savedState);
         mdlEffectBuildDirectRectQuad(base, vertices);
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(3, 0x31001);
         D_00887314[0](3, vertices, 4, D_00714368, 6);
         RpSkyRenderStateSet(3, savedState);

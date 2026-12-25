@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -122,8 +123,9 @@ u8 *btlUnitCreateModelLoadPacket(u8 *unit, u16 modelId, s16 motion)
 }
 
 // FUN_0019B620
-void btlUnitHoldPendingModelRelease(u8 *packetWork)
+void btlUnitHoldPendingModelRelease(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -139,8 +141,9 @@ s32 btlUnitModelReleasePacketUpdate(u8 *packetWork) {
 }
 
 // FUN_0019B680
-void btlUnitReleasePendingModelRelease(u8 *packetWork)
+void btlUnitReleasePendingModelRelease(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

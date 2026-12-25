@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "h_snd_internal.h"
 #include "evt_internal.h"
 #include "byte_address_internal.h"
@@ -53,9 +54,9 @@ s32 kwlnTaskIsLinked(void *target);
 extern u8 D_0063C3C0[];
 extern u8 D_0063C3E0[];
 s32 mtMiscPlayFormattedCue();
-s32 sdkSndStopMainChannel();
-void sdkSndStopChannel();
-void sdkSndFadeOutChannelFrames();
+
+
+
 extern u8 D_0063C5F0[];
 extern u8 D_0063C610[];
 extern s32 (**D_00882204[])(s32, s32, s32, u8 *, u8 *);
@@ -2304,7 +2305,7 @@ s32 evtNodeSoundCue(s32 action, s32 frame, u8 *event, s32 owner, u8 *command) {
             return 0;
         }
         if (((u32)((EvtEventWork *)event)->waitFlags & 0x80000000) && (command == NULL) && (frame == 0)) {
-            sdkSndStopMainChannel(2);
+            sdkSndStopMainChannel();
         }
         return 1;
     case 1:
@@ -2321,10 +2322,10 @@ s32 evtNodeSoundCue(s32 action, s32 frame, u8 *event, s32 owner, u8 *command) {
                 hsndQueueSound((s16)((EvtEventWork *)event)->eventId[0], ((EvtChildNode *)command)->payload.soundCue.cue);
                 break;
             case 2:
-                sdkSndStopChannel(0x78, 1);
+                sdkSndStopChannel(0x78);
                 break;
             case 3:
-                sdkSndStopMainChannel(2, 1);
+                sdkSndStopMainChannel();
                 break;
             default:
                 kAssertFail(D_0063C3B0, 0xE4C);

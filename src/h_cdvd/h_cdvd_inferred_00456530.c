@@ -1,5 +1,7 @@
 #include "include_asm.h"
 #include "h_cdvd_archive_internal.h"
+#include "h_cdvd_cache_internal.h"
+#include "h_cdvd_path_internal.h"
 #include "type.h"
 #include "member_access.h"
 #include "primitive_rectangle_packet.h"
@@ -88,10 +90,8 @@ extern u8 D_008C0346[];
 extern u8 D_008C0347[];
 extern u8 D_008C0348[];
 extern u8 D_008C0349[];
-extern void H_Cdvd_BuildPathUppercase(s32 src, void *dst);
 extern void memcpy(void *dst, void *src, s32 size);
 extern void strcat(void *, void *);
-extern void H_Cdvd_RegisterArchiveEntry(u8 *requestAddress, u8 *value, s32 slot, void *name);
 extern u8 D_007117B0[];
 extern u8 D_00711738[];
 extern u8 D_00711720[];
@@ -246,7 +246,7 @@ void H_Cdvd_RegisterArchiveEntries(u8 *basePath, u8 *archive, s32 singleEntry) {
     s32 blocks;
     s32 scan;
 
-    H_Cdvd_BuildPathUppercase((s32)basePath, directory);
+    H_Cdvd_BuildPathUppercase((const char *)basePath, (char *)directory);
     offset = 0;
 next_entry:
     memcpy(entryPath, directory, 0xFC);

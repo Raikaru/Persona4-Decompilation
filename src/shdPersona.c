@@ -1,3 +1,5 @@
+#include "sdk_snd_channel_internal.h"
+#include "rw_game_device_internal.h"
 /* Original translation unit shdPersona.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
@@ -233,7 +235,7 @@ s32 filerTakeCompletedRequest();
 s32 func_00440b68();
 extern char D_005E4ED0[];
 extern char D_005E4EF0[];
-void sdkSndStartChannel(s16 channelIndex, const char *path);
+
 extern char D_005E4868[];
 extern char D_005E4E20[];
 extern char D_005E4E40[];
@@ -1665,7 +1667,7 @@ void shdPersonaDrawBackdrop(u8 *work)
     }
     RpSkyRenderStateSet(3, (void *)0x71801);
     RpSkyRenderStateSet(2, (void *)0x48);
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     alphaWord = (u32)alpha & 0xFFU;
     positions[0].x = -200.0f;
     positions[0].y = 0.0f;
@@ -2411,7 +2413,7 @@ void shdPersonaDrawByState(u8 *panel)
         color[1] = 0xE9;
         color[2] = 0x2C;
         color[3] = MEMBER(u8, panel, PersonaRenderWork, alpha);
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         PrimDrawFlatRectangle(color, (f32 *)work, 0.0f, 0);
         return;
     default:

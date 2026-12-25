@@ -36,15 +36,15 @@ extern void FldUnit_ClearFlagBlock(void);
 extern void fclMiscStopAndClose(void);
 extern void fclMiscPruneGlobal(void);
 extern void resrcMngSelectDrawSet(s32);
-extern void kwlnTaskDestroyWithHierarchy(s32);
-extern void FldResource_Destroy(s32);
+#include "kwln_task_destroy_internal.h"
+extern void FldResource_Destroy(u8 *resource);
 extern s32 kwlnGetCurrentWorkValue(void);
 extern void FldSlotTablesReset(void);
 extern void FldUnit_ReleaseGroupSlots(void);
 extern void FldUnit_ReleaseAllSlots(void);
 extern void memset(void *, s32, s32);
 extern void FldLoadTaskUnloadScene(u8 *);
-extern u8 *kwlnGetCamera(void);
+extern s32 kwlnGetCamera(void);
 extern void func_003e9df0(s32);
 
 /* Kept as ASM: retail moves task before loading field/room, which the C reconstruction does not
@@ -88,7 +88,7 @@ extern s32 D_007D252C[];
 extern s32 D_007D2530[];
 extern s32 D_007D253C[];
 extern u16 *D_007EFA04[];
-extern s32 datGetFlag(s32);
+#include "g_data_internal.h"
 extern void loadingSpinnerRequestShow(void);
 extern void loadingSpinnerRequestHide(void);
 extern s32 evtPMFileReaderIsDone(s32);
@@ -101,7 +101,7 @@ extern void FldUnit_SpawnAtEntry(u16, u16, u16);
 extern void resrcMngSetRenderSuppressed(s32);
 extern s32 FldLoadTaskCreate(u8 *, u16, u16, s16, s16, s32, s32, s32);
 extern s32 FldUnit_UpdateTable(void);
-extern s32 kwlnTaskIsLinked(s32);
+#include "kwln_task_membership_internal.h"
 extern s32 FldFilterGetEntry(void);
 extern void FldUnit_UpdateFacing(void);
 extern void FldUnit_RequestSceneResource(void);
@@ -109,38 +109,38 @@ extern s32 FldMap_IsCurrentInEitherBand(void);
 extern s32 sprintf(char *, const void *, ...);
 extern void *mdlCreateModelObjectFromData(u32, u16, void *, u32);
 extern s32 FldUnit_InstallResources(void);
-extern s32 mdlPrepareModel(s32);
+extern s32 mdlPrepareModel(u8 *model);
 extern s32 fadeIsIdle(void);
 extern s32 evtCreateEventTask(s32, s32, s32); /* lint: allow H011 -- caller stores the returned handle; the definition takes two arguments and ignores the third */
-extern void FldFrame_BindTypedRes(s32, u16);
-extern void FldFrame_RotateTaskCreate(u8 *, s32, s32);
+extern void FldFrame_BindTypedRes(u8 *task, u16 resourceKey);
+extern u8 *FldFrame_RotateTaskCreate(u8 *parentTask, s32 duration, s32 relativeAngle);
 extern u16 MT_Scene_FindFreeResId(s32);
 extern s32 MT_Scene_CreateModelFldRes(u16, s32);
-extern void SceneDraw_SetResVisible(u16, s32);
+extern void SceneDraw_SetResVisible(u16 resTypeId, u32 visible);
 extern void fldBoardGetOccupiedCenter(f32 *);
-extern void mdlTranslateMatrix(s32, f32 *, s32);
+extern RwMatrixTag *mdlTranslateMatrix(RwMatrixTag *matrix, const RwV3d *translation, s32 combineOp);
 extern s32 scrStartProcedureIndex(s32, u8 *, s32);
 extern s32 FldMap_IsCurrentInBandA(void);
-extern u8 *FldStepEntry(void);
-extern u8 *FldStepLoadNumberedFile(u8);
-extern s32 FldStepLoadIdIsDone(u8 *);
+extern s32 FldStepEntry(void);
+extern s32 FldStepLoadNumberedFile(s32 id);
+extern s32 FldStepLoadIdIsDone(s32 id);
 extern s32 FldStepIndex(void);
 extern s32 FldStepTableEntryFlag(s32);
 extern void FldUnit_UpdateAllEnemySlots(void);
 extern void FldUnit_UpdateEnemySlot(void);
 extern s32 FldUnit_SpawnEncounterTask(u8 *, s32);
 extern s32 FldMap_IsCurrentInBandB(void);
-extern s32 smapCreateSymbols(u8 *);
+extern u8 *smapCreateSymbols(u8 *parent);
 extern void ySymbolSetEnabled(s32);
 extern void FldPanel2dTaskCreate(void);
-extern s32 FldUnit_IsSettled(s32);
-extern void fadeBeginReturnTransition(s32, s32);
+extern u32 FldUnit_IsSettled(u8 *task);
+#include "fade_transition_internal.h"
 extern s32 fadeStatus(void);
-extern s32 scrStartProcedureChecked(s32, u8 *, s32, s32);
-extern void H_Cdvd_Destroy(u8 *);
+extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
+#include "h_cdvd.h"
 extern void MT_Scene_SetFadeForState(u16, u16);
-extern s32 FldSupporterTaskCreate(u8 *);
-extern s32 FldEvent_SpawnTrigger(u8 *);
+extern s32 FldSupporterTaskCreate(s32 parent);
+extern s32 FldEvent_SpawnTrigger(s32 parent);
 extern void FldSlotBroadcastState(s32);
 extern s32 evtMainIsFlagSet(void);
 extern void sequenceRequest(s32, void *, s32, s32);
@@ -207,7 +207,7 @@ s32 FldRootUpdate(u8 *task)
         work->state++;
         /* fallthrough */
     case 3:
-        if (FldUnit_UpdateTable() != 0 && kwlnTaskIsLinked(work->loadTask) != 1) {
+        if (FldUnit_UpdateTable() != 0 && kwlnTaskIsLinked((void *)work->loadTask) != 1) {
             if (FldFilterGetEntry() == 3) {
                 resrcMngSelectDrawSet(1);
             }
@@ -233,7 +233,7 @@ s32 FldRootUpdate(u8 *task)
         break;
     case 5:
         if (FldUnit_InstallResources() == 0) break;
-        if (work->model != 0 && mdlPrepareModel(work->model) == 0) break;
+        if (work->model != 0 && mdlPrepareModel((u8 *)work->model) == 0) break;
         if (work->eventReader != 0) {
             if (fadeIsIdle() != 0) {
                 resrcMngSetRenderSuppressed(0);
@@ -242,14 +242,14 @@ s32 FldRootUpdate(u8 *task)
                 work->state = 14;
             }
         } else {
-            FldFrame_BindTypedRes(D_007D2514[0], *D_007EFA04[0]);
+            FldFrame_BindTypedRes((u8 *)D_007D2514[0], *D_007EFA04[0]);
             FldFrame_RotateTaskCreate(task, 1, -1);
             model = work->model;
             if (model != 0) {
                 modelId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10), model);
                 SceneDraw_SetResVisible(modelId, 1);
                 fldBoardGetOccupiedCenter(position);
-                mdlTranslateMatrix(work->model, position, 2);
+                mdlTranslateMatrix((RwMatrixTag *)work->model, (const RwV3d *)position, 2);
                 object = MT_Scene_GetRes(modelId);
                 ((ResrcRecord *)(object))->unk28 |= 0x02000000;
             }
@@ -265,18 +265,18 @@ s32 FldRootUpdate(u8 *task)
                     work->scriptTask = scrStartProcedureIndex(15, D_007D3D64[0], work->room - 1);
                 }
                 if (FldMap_IsCurrentInBandA() == 1) {
-                    work->roomData = FldStepLoadNumberedFile(((FldStepRecord *)(FldStepEntry()))->fileId);
+                    work->roomData = (u8 *)FldStepLoadNumberedFile(((FldStepRecord *)(FldStepEntry()))->fileId);
                 }
             }
             work->state++;
         }
         break;
     case 7:
-        if (work->eventReader == 0 && work->scriptTask != 0 && kwlnTaskIsLinked(work->scriptTask) == 1) break;
+        if (work->eventReader == 0 && work->scriptTask != 0 && kwlnTaskIsLinked((void *)work->scriptTask) == 1) break;
         work->state++;
         /* fallthrough */
     case 8:
-        if (FldStepLoadIdIsDone(work->roomData) == 0) break;
+        if (FldStepLoadIdIsDone((s32)work->roomData) == 0) break;
         work->state++;
         /* fallthrough */
     case 9:
@@ -288,7 +288,7 @@ s32 FldRootUpdate(u8 *task)
         D_007D2530[0] = FldUnit_SpawnEncounterTask(task, -1);
         if ((FldMap_IsCurrentInBandA() == 1 || FldMap_IsCurrentInBandB() == 1) &&
             (((FieldSceneState *)(iGpffff9db0))->field.value != 0x44 || ((FieldSceneState *)(iGpffff9db0))->room.value != 1)) {
-            D_007D2528[0] = smapCreateSymbols(task);
+            D_007D2528[0] = (s32)smapCreateSymbols(task);
             ySymbolSetEnabled(1);
         }
         if (FldStepIndex() != 0) {
@@ -301,7 +301,7 @@ s32 FldRootUpdate(u8 *task)
         work->state++;
         /* fallthrough */
     case 10:
-        if (FldUnit_IsSettled(D_007D2530[0]) == 0) break;
+        if (FldUnit_IsSettled((u8 *)D_007D2530[0]) == 0) break;
         loadingSpinnerRequestHide();
         fadeBeginReturnTransition(1, 0);
         work->state++;
@@ -310,25 +310,25 @@ s32 FldRootUpdate(u8 *task)
         if (fadeStatus() == 0) break;
         iGpffffb210 = 3;
         if (FldMap_IsCurrentInBandA() == 1) {
-            work->scriptTask = scrStartProcedureChecked(15, (u8 *)((HCdvdRequest *)(work->roomData))->data,
+            work->scriptTask = scrStartProcedureChecked(15, MEMBER(s32, work->roomData, HCdvdRequest, data),
                 ((HCdvdRequest *)(work->roomData))->signedSize, 0);
         } else if (D_007D3D64[0] != NULL && iGpffffb268 == 0) {
             scriptSize = D_007D3D68[0];
-            work->scriptTask = scrStartProcedureChecked(15, D_007D3D64[0], scriptSize, work->room - 1);
+            work->scriptTask = scrStartProcedureChecked(15, (s32)D_007D3D64[0], scriptSize, work->room - 1);
         }
         work->state++;
         /* fallthrough */
     case 12:
         if (work->scriptTask != 0) {
-            if (kwlnTaskIsLinked(work->scriptTask) == 1) break;
+            if (kwlnTaskIsLinked((void *)work->scriptTask) == 1) break;
             if (work->roomData != NULL) {
-                H_Cdvd_Destroy(work->roomData);
+                H_Cdvd_Destroy((struct HCdvd *)work->roomData);
                 work->roomData = NULL;
             }
         }
         MT_Scene_SetFadeForState(work->field, work->room);
-        D_007D252C[0] = FldSupporterTaskCreate(task);
-        D_007D2518[0] = FldEvent_SpawnTrigger(task);
+        D_007D252C[0] = FldSupporterTaskCreate((s32)task);
+        D_007D2518[0] = FldEvent_SpawnTrigger((s32)task);
         FldSlotBroadcastState(0);
         work->state++;
         /* fallthrough */
@@ -338,7 +338,7 @@ s32 FldRootUpdate(u8 *task)
         }
         break;
     case 14:
-        if (kwlnTaskIsLinked(work->eventTask) != 1 && evtMainIsFlagSet() == 0) {
+        if (kwlnTaskIsLinked((void *)work->eventTask) != 1 && evtMainIsFlagSet() == 0) {
             work->state = 18;
         }
         break;
@@ -387,14 +387,14 @@ void FldRootDestroy(u8 *task)
     resrcMngSelectDrawSet(0);
     eventReader = ((KFieldStateWork *)(work))->eventReader;
     if (eventReader != 0) {
-        kwlnTaskDestroyWithHierarchy(eventReader);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)eventReader);
         resourceIndex = 0;
         while (resourceIndex < 0x10) {
             offset = resourceIndex * 4;
             resourceSlot = (s32 *)KFIELD_D_007E8060 + resourceIndex;
             resource = *resourceSlot;
             if (resource != 0) {
-                FldResource_Destroy(resource);
+                FldResource_Destroy((u8 *)resource);
                 *resourceSlot = 0;
                 ((FieldSceneState *)(iGpffff9db0 + offset))->templates[0].signedAddress = 0;
             }
@@ -432,7 +432,7 @@ field_done:
         frameSlot = (s32 *)KFIELD_D_007D2510 + offset;
         childTask = MEMBER(s32, (u8 *)frameSlot, FldFrame, dependentTasks[0]);
         if (childTask != 0) {
-            kwlnTaskDestroyWithHierarchy(childTask);
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)childTask);
             MEMBER(s32, (u8 *)frameSlot, FldFrame, dependentTasks[0]) = 0;
         }
         offset += 1;
@@ -457,7 +457,7 @@ extern s32 D_007D255C[];
 typedef struct { f32 x; f32 y; f32 z; } KFieldVec3;
 extern s64 D_005EFF38[];
 extern f32 D_005EFF40[];
-extern void func_003e9680(void *);
+extern u8 *func_003e9680(u8 *frame);
 extern s32 FldRootUpdate(u8 *);
 /* measured: stack parameters are read in place through casts because retail reloads each one at
  * every use. */

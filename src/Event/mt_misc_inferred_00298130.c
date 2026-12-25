@@ -1,3 +1,4 @@
+#include "sdk_snd_channel_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -18,7 +19,7 @@ extern u8 D_00882EF0[];
 extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
 extern void sprintf(char *buf, const char *fmt, s32 value);
-extern void sdkSndStartChannel(s16, char *buf);
+
 extern char D_0063CB30[];
 extern char D_0063D050[];
 

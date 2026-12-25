@@ -7,14 +7,6 @@
 /* Unit setting: loop invariants off; path builders and the archive parser retain hoisting. */
 #pragma opt_loop_invariants off
 
-/* Prototypes for helpers defined in this TU but called by units that do not
- * declare them (the internal header uses the func_0045xxxx names; the call
- * sites use these named forms). */
-extern void H_Cdvd_BuildPathUppercase(const char* src, char* dst);
-extern void H_Cdvd_NormalizePath(const char* src, char* dst);
-extern void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst);
-extern void H_Cdvd_SelectDirectory(const char* dir);
-
 extern void strcpy(char* destination, const char* source);
 extern u32 strlen(const char* text);
 
@@ -69,8 +61,6 @@ typedef struct HCdvdRequestView
     s16 archiveFileCount;
 } HCdvdRequestView;
 extern char* strcat(char* destination, const char* source);
-extern void H_Cdvd_RegisterRequest(void* request, void* value, u32 slot,
-                          const char* name);
 
 extern void func_004d8d30(void* handle, const char* name);
 
@@ -171,7 +161,7 @@ u32 H_Cdvd_Destroy(HCdvd* cdvd)
     for (i = 0; i < 256; i++)
     {
         if (D_008c8780[i].isValid &&
-            D_008c8780[i].requestData == &cdvd->hasExternalMemory)
+            D_008c8780[i].ownerKey == &cdvd->hasExternalMemory)
         {
             D_008c8780[i].isValid = false;
         }

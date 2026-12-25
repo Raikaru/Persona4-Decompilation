@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "btl_skill_target_internal.h"
 #include "member_access.h"
@@ -851,7 +852,7 @@ void btlTransitionDrawFrame(u8 *glyphs, u8 *transition)
         channel1 = (s32)((packedColor >> 16) & 0xFF);
         channel2 = (s32)((packedColor >> 8) & 0xFF);
         channel3 = (s32)(packedColor & 0xFF);
-        depth = D_008872F8[0];
+        depth = rwGlobals.device.zBufferFar;
         reciprocal = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
         vertices[0][0] = 640.0f;
         vertices[0][1] = 0.0f;
@@ -901,6 +902,6 @@ void btlTransitionDrawFrame(u8 *glyphs, u8 *transition)
         vertices[5][9] = (f32)(u32)channel1;
         vertices[5][10] = (f32)(u32)channel2;
         vertices[5][11] = 0.0f;
-        D_00887310[0](3, vertices, 6);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRILIST, (RwIm2DVertex *)(vertices), 6);
     }
 }

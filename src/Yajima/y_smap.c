@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "smap_reveal_internal.h"
 #include "byte_address_internal.h"
 #include "fcl_scale_transition.h"
@@ -24,7 +25,7 @@
 #include "scene_resource_internal.h"
 extern void (*D_00887304[])(s32, void *);
 
-extern void (*D_00887300[])(s32 state, s32 value);
+extern RwRenderStateSetFunc D_00887300[];
 
 extern void (*jtbl_008873EC[])(void *);
 
@@ -46,7 +47,7 @@ extern u8 D_0063EFC8[];
 extern u8 D_00794C90[];
 extern char D_0063F0F0[];
 
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
 extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
 extern void memset(void *dst, s32 value, u32 size);
@@ -141,7 +142,7 @@ typedef struct SMapWork {
     };
     SMapItem *ends[2];
     u8 drawNode[0x30];
-    s32 renderState;
+    union { s32 renderState; void *savedFogState; };
     s8 mode;
     u8 padB9[3];
     u8 *frames[4];
@@ -845,13 +846,13 @@ s64 smapCellKind(u8 cellFlags) {
 
 // FUN_002ADD10
 void smapSetPrimitiveState(s32 unused, u8 *work) {
-    D_00887304[0](0xE, work + MEMBER_OFFSET(SMapWork, renderState));
-    D_00887300[0](0xE, 0);
+    rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, work + MEMBER_OFFSET(SMapWork, renderState));
+    rwGlobals.device.setRenderState(rwRENDERSTATEFOGENABLE, NULL);
 }
 
 // FUN_002ADD60
 void smapSetStateValue(u8 *unused, u8 *work) {
-    D_00887300[0](0xE, ((SMapWork *)work)->renderState);
+    rwGlobals.device.setRenderState(rwRENDERSTATEFOGENABLE, ((SMapWork *)work)->savedFogState);
 }
 
 

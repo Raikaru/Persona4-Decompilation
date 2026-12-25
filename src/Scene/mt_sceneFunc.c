@@ -104,7 +104,7 @@ extern void func_00440b68(const void *msg, u32 value);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u32 *jtbl_008873E8[];
 extern s32 K_View_SetFov(void *camera, f32 fov);
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern u8 *func_003e0f80(void);
 extern void RwMatrixTranslate(void *dst, void *src, s32 mode);
 extern u32 MT_Scene_GetShakeOffset(float *offset);
@@ -1794,7 +1794,7 @@ void MT_Scene_UpdateCameraResource(u8 *resource)
     f32 axisZ;
     f32 axisX;
 
-    scene = kwlnGetCamera();
+    scene = (u8 *)kwlnGetCamera();
 
     {
         u64 xy = *(u64 *)D_0063B160_abs;

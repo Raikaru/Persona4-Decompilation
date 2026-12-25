@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_loop_invariants off
@@ -11,7 +12,6 @@
 #include "scene_light_override_internal.h"
 #include "evt_internal.h"
 
-extern void sdkSndStopChannel(s16 );
 extern s32 D_008825F0[10];
 // Event result slot: stores a call result in slot (0-9); out-of-range indices are ignored.
 // FUN_0028D020

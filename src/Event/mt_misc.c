@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "mt_scene_internal.h"
 /* Whole-file translation unit: src/Event/mt_misc.c */
@@ -15,8 +16,6 @@ extern char DAT_0063c8a0[];
 extern char DAT_0063c8c0[];
 
 
-extern int sdkSndFadeOutChannelFrames();
-extern int sdkSndResetChannel();
 
 
 /* Append a direct resource-data entry to the effect table and advance its count. */
@@ -167,11 +166,12 @@ u64 mtMiscStopSoundChannel(s16 channel, int fadeFrames)
     int duration;
 
     duration = fadeFrames;
+    /* The command transports channel as a promoted word at both calls. */
     if (duration != 0) {
-        sdkSndFadeOutChannelFrames(channel, 0, fadeFrames);
+        sdkSndFadeOutChannelFrames((s32)channel, 0, fadeFrames);
     }
     else {
-        sdkSndResetChannel(channel, 0, fadeFrames);
+        sdkSndResetChannel((s32)channel, 0);
     }
 
     return 0;

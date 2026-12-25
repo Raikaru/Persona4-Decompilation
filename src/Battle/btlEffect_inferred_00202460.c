@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_ui_task_internal.h"
 #include "btl_skill_target_internal.h"
 #include "list_item_internal.h"
@@ -19,9 +20,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct BtlAction BtlAction;
 
 
-extern void btlPacketIncUnitCounter(u8 *work);
-extern s32 btlPacketUpdateHpRatio(u8 *work);
-extern void btlPacketDecUnitCounter(u8 *work);
 
 
 extern f32 fGpffff815c;
@@ -85,14 +83,14 @@ extern u8 D_006253B0[];
 #pragma pop
 /* Packet callback; increments the unit's pendingPacketCount. */
 // FUN_00202460
-void btlPacketIncUnitCounter(u8 *work)
+void btlPacketIncUnitCounter(void *work)
 {
     ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount = ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount + 1;
 }
 
 // Packet callback; updates the unit HP ratio from current and max HP.
 // FUN_00202480
-s32 btlPacketUpdateHpRatio(u8 *work)
+u32 btlPacketUpdateHpRatio(void *work)
 {
     BtlUnit *unitFields;
     s16 delta;
@@ -127,7 +125,7 @@ s32 btlPacketUpdateHpRatio(u8 *work)
 
 // Packet callback; decrements the unit's pending packet count.
 // FUN_00202570
-void btlPacketDecUnitCounter(u8 *work)
+void btlPacketDecUnitCounter(void *work)
 {
     ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount = ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount + -1;
 }

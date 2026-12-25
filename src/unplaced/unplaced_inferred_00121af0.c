@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -302,7 +303,7 @@ void fadeUpdateCallback(void *unusedContext, u8 *fadeWork)
     s32 alpha;
 
     if ((((CalendarFade *)fadeWork)->drawEnabled & 1) != 0) {
-        D_00887304[0](0xE, &result);
+        rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &result);
         base = D_00887300;
         base[0](0xE, 0);
         base[0](6, 0);

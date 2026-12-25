@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_rebuildconditionals on
@@ -132,9 +133,6 @@ void fclFadeRectSetRenderStates(s32 unusedQueue, u8 *work)
 // FUN_002B52A0
 s32 fclFadeRectTaskUpdate(u8 *task)
 {
-    /* far-plane depth inside the render-state record; sized so that it is
-       re-read after the vertex stores, as retail does */
-    extern f32 D_008872F8[4];
     extern u8 *PrimQueueDrawPrimitive(void *task, s32 , void *, s32 );
     FclFadeRect *work;
     f32 q;
@@ -206,7 +204,9 @@ s32 fclFadeRectTaskUpdate(u8 *task)
     case 1:
         q = 1.0f / ((KwlnView *)kwlnGetCamera())->unk80;
         for (i = 0; i < 4; i++) {
-            f32 farZ = D_008872F8[0];
+            /* Keep the actual far-depth member's address-based read: the
+             * unadorned member expression changes loop load scheduling. */
+            f32 farZ = *(f32 *)&rwGlobals.device.zBufferFar;
 
             work->vtx[i].z = farZ - work->depth;
             work->vtx[i].q = q;

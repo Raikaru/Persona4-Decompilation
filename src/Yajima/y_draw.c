@@ -264,7 +264,7 @@ extern u8 D_0063F1E0[];
 void fclSpriteStartFade(u8 *task, u8 startAlpha, u8 endAlpha, u32 duration);
 
 extern void mdlEffectEmitMaskedTagPair(void);
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern void memcpy(void *, s32, s32);
 extern void *PrimAllocQueueNode(void);
 extern void PrimAppendNode(void *, void *);

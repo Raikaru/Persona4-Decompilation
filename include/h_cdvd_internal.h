@@ -4,6 +4,8 @@
 #include "Utils.h"
 #include "h_cdvd.h"
 #include "h_cdvd_device_internal.h"
+#include "h_cdvd_cache_internal.h"
+#include "h_cdvd_path_internal.h"
 
 typedef void* ADXF;
 
@@ -31,16 +33,6 @@ typedef struct HCdvd
     u8 unk_360[4];
 } HCdvd;
 
-typedef struct HCdvdCache
-{
-    u32 isValid;
-    void* requestData;
-    char path[128];
-    void* fileMemory;
-    u32 fileSize;
-    u32 unk_90;
-} HCdvdCache;
-
 extern const char D_007117a0[];
 extern HCdvdCache D_008c8780[];
 extern u32 D_008873ec[];
@@ -50,10 +42,6 @@ extern void func_004244c8(const char* message, ...);
 extern s32 func_00440b68(const char* message, ...);
 extern s32 strcmp(const char* left, const char* right);
 extern void H_Cdvd_UpdateRequests(void);
-extern void H_Cdvd_BuildPathUppercase(const char* src, char* dst);
-extern void H_Cdvd_SplitPath(const char* path, char* fileNameDst, char* dirDst);
-extern void H_Cdvd_NormalizePath(const char* src, char* dst);
-extern void H_Cdvd_SelectDirectory(const char* dir);
 extern ADXF func_004c85a0(const char* path, s32 mode);
 extern void func_004c8a60(ADXF adxf);
 extern void func_004d6f78(void* stream, const char* fileName);

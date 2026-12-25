@@ -1,3 +1,4 @@
+#include "sequence_request_internal.h"
 #include "btl_action_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"

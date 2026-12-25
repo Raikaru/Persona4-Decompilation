@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "sdktask.h"
 /* Original translation unit cmpConfig.c (from __FILE__ assert strings). */
@@ -766,7 +767,7 @@ void cmpConfigDrawOnOff(u8 *work, s32 optionIndex, s32 drawMode)
     }
     if (drawMode == 2) {
         mdlEffectEmitMaskedTagPair();
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         color[0] = 0;
         color[1] = 0;
         color[2] = 0;

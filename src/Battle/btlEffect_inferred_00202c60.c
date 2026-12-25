@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "btl_skill_target_internal.h"
 #include "list_item_internal.h"
 #include "btl_motion_internal.h"
@@ -834,9 +835,9 @@ void btlPanelDrawOutlineFill(u8 *unused, f32 scaleX, f32 scaleY, u8 r, u8 g, u8 
     sy2 = fGpffff8490 * scaleY;
     sx3 = fGpffff8494 * scaleX;
     sy3 = fGpffff8494 * scaleY;
-    base = D_008872F8[0];
+    base = rwGlobals.device.zBufferFar;
     reciprocal = 1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if ((a & 0xFF) == 0xFF) {
         shdEnableBlendFlag();
         {
@@ -1131,7 +1132,7 @@ void btlPanelDrawCircle(u8 *unused, f32 scaleX, f32 scaleY, f32 depth, s32 color
     u32 initialize;
     scaleX *= fGpffff82e0;
     scaleY *= fGpffff82e4;
-    transformedDepth = D_008872F8[0] - depth;
+    transformedDepth = rwGlobals.device.zBufferFar - depth;
     reciprocal = 1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
     for (initialize = 0; initialize < 81; initialize++) {
         f32 *out = vertices[initialize];
@@ -1185,7 +1186,7 @@ void btlPanelDrawCircle(u8 *unused, f32 scaleX, f32 scaleY, f32 depth, s32 color
             vertex++;
         }
     }
-    D_00887310[0](5, vertices, vertex);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)(vertices), vertex);
 }
 
 /* measured: retail keeps the callback table pointer cached instead of reloading it, which needs
@@ -1334,7 +1335,7 @@ void btlPanelDrawStrip(s32 index, f32 inputX, f32 inputY, f32 depth, f32 angle, 
         initialState[0](1, 0);
     }
     reciprocal = 1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane;
-    depth = D_008872F8[0] - depth;
+    depth = rwGlobals.device.zBufferFar - depth;
     radians = fGpffff836c * angle;
     cosine = cosf(radians);
     sine = sinf(radians);

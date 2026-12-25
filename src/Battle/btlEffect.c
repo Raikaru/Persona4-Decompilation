@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
 #include "member_access.h"
 #include "h_cdvd_request_internal.h"
@@ -40,8 +41,6 @@ typedef struct BtlUnitCounterWork {
 typedef int (*code)();
 
 
-extern void btlEffectReleaseCdvdHandle(void);
-extern u32 btlEffectLoadTable(void);
 extern u32 btlEffectReleaseId(u16 *mode);
 extern u32 btlEffectApplyFadeCustomColor(u8 *request);
 
@@ -232,7 +231,7 @@ void btlPacketSetTag(void* packet, u32 value)
 
 /* Acquire the formation archive, then allocate and populate all 48 slots once the archive is loaded. */
 // FUN_001D7760
-u32 btlEffectLoadTable(void)
+u32 btlEffectLoadTable(void *work)
 {
   u32 firstIndex = 0;
   u32 firstValue = 0;
@@ -264,8 +263,8 @@ u8 *btlEffectCreateLoadPacket(void)
 
   packetAddress = (int)btlPacketAlloc(0x306,0);
   ((BtlPacket *)packetAddress)->flags = ((BtlPacket *)packetAddress)->flags & 0xfe;
-  *(code *)&((BtlPacket *)packetAddress)->initFunc = (code)btlEffectReleaseCdvdHandle;
-  *(code *)&((BtlPacket *)packetAddress)->updateFunc = (code)btlEffectLoadTable;
+  ((BtlPacket *)packetAddress)->initFunc = btlEffectReleaseCdvdHandle;
+  ((BtlPacket *)packetAddress)->updateFunc = btlEffectLoadTable;
   return (u8 *)packetAddress;
 }
 
@@ -640,16 +639,10 @@ BtlPacket* btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame)
   work[2] = 0;
   return (BtlPacket*)packetAddress;
 }
-extern void btlPacketIncUnitCounter(u8 *work);
-extern s32 btlPacketUpdateHpRatio(u8 *work);
-extern void btlPacketDecUnitCounter(u8 *work);
 extern s32 btlPacketStepEffectCounter(u8 *work);
 extern s32 btlPacketStepSpriteFrameLookup(u8 *work);
 extern s32 btlPacketStepSpriteTable(u8 *work);
-extern s32 btlPacketSetHpRatio(u8 **work);
 extern s32 (*D_00887310[])(s32 primType, void *vertices, s32 count);
-extern void btlPacketIncUnitCounterAlt(u8 *work);
-extern void btlPacketDecUnitCounterAlt(u8 *work);
 #pragma opt_propagation on
 /* Keep conditional rebuilding enabled for the neighbouring packet constructors. */
 #pragma opt_rebuildconditionals on
@@ -713,9 +706,9 @@ u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value)
 
     packet = (u8 *)btlPacketAlloc(0x500, 8);
     ((BtlPacket *)packet)->flags &= 0xEF;
-    *(void **)&((BtlPacket *)packet)->initFunc = (void *)btlPacketIncUnitCounter;
-    *(void **)&((BtlPacket *)packet)->updateFunc = (void *)btlPacketUpdateHpRatio;
-    *(void **)&((BtlPacket *)packet)->destroyFunc = (void *)btlPacketDecUnitCounter;
+    ((BtlPacket *)packet)->initFunc = btlPacketIncUnitCounter;
+    ((BtlPacket *)packet)->updateFunc = btlPacketUpdateHpRatio;
+    ((BtlPacket *)packet)->destroyFunc = btlPacketDecUnitCounter;
     temp = (u8 *)((BtlPacket *)packet)->workData;
     ((BtlUnitCounterWork *)temp)->unit = unit;
     ((BtlUnitCounterWork *)temp)->mode = mode;
@@ -731,9 +724,9 @@ u8 *btlPacketCreateHpRatio(u8 *unit)
     u8 *packet;
     packet = (u8 *)btlPacketAlloc(0x501, 4);
     ((BtlPacket *)packet)->flags &= ~(1 << 4);
-    *(void **)&((BtlPacket *)packet)->initFunc = (void *)btlPacketIncUnitCounterAlt;
-    *(void **)&((BtlPacket *)packet)->updateFunc = (void *)btlPacketSetHpRatio;
-    *(void **)&((BtlPacket *)packet)->destroyFunc = (void *)btlPacketDecUnitCounterAlt;
+    ((BtlPacket *)packet)->initFunc = btlPacketIncUnitCounterAlt;
+    ((BtlPacket *)packet)->updateFunc = btlPacketSetHpRatio;
+    ((BtlPacket *)packet)->destroyFunc = btlPacketDecUnitCounterAlt;
     *(u8 **)*(u8 **)&((BtlPacket *)packet)->workData = unit;
 
     return packet;

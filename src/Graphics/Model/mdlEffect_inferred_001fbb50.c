@@ -10,7 +10,7 @@
 #include "mdl_effect_internal.h"
 #include "effect_instance_internal.h"
 #include "rw/plcore/barenderstate.h"
-#include "rw_game_device_internal.h"
+#include "rw_game_device_slot_internal.h"
 #include "btl_skill_internal.h"
 #include "btl_cond_internal.h"
 #include "sdk_snd_internal.h"
@@ -19,9 +19,6 @@
 
 
 extern RwRenderState D_00625210[];
-typedef s32 (*BattleRenderStateFunction)(RwRenderState state, void *value);
-extern BattleRenderStateFunction D_00887300[];
-extern BattleRenderStateFunction D_00887304[];
 extern void mdlEffectDrawScreenTexture(f32 scale, u8 *color, s32 blendMode, s32 testMode, u8 *textureFilter);
 extern u16 D_0076455C;
 extern u16 D_0076455A;
@@ -116,7 +113,7 @@ s32 hFadeTaskUpdate(u8 *work) {
     result = 0;
     for (stateIndex = 0; stateIndex < 7; stateIndex++) {
         u32 offset = stateIndex * sizeof(savedStates[0]);
-        D_00887304[0](D_00625210[stateIndex], (u8 *)savedStates + offset);
+        rwGameDeviceGetState(D_00625210[stateIndex], (u8 *)savedStates + offset);
     }
     work = ((MdlEffectCommand *)work)->parameters;
     {
@@ -134,13 +131,13 @@ s32 hFadeTaskUpdate(u8 *work) {
                 fadeProgress = (f32)(u32)D_0076455A / 20.0f;
                 /* Keep the table address; each draw state reloads its callback. */
                 stateInterface = (uintptr_t)D_00887300;
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATESHADEMODE, (void *)2);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATECULLMODE, (void *)1);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEFOGENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEZTESTENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEZWRITEENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)1);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATETEXTURERASTER, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATESHADEMODE, (void *)2);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATECULLMODE, (void *)1);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEFOGENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEZTESTENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEZWRITEENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)1);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATETEXTURERASTER, (void *)0);
                 RpSkyRenderStateSet(2, (void *)0x44);
                 RpSkyRenderStateSet(3, (void *)0x31801);
                 mdlEffectEmitMaskedTagPair();
@@ -163,13 +160,13 @@ s32 hFadeTaskUpdate(u8 *work) {
                 }
                 layerScale = 1.5f * ((f32)(u32)D_0076455A / 20.0f);
                 kwlnGetCamera();
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATESHADEMODE, (void *)2);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATECULLMODE, (void *)1);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEFOGENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEZTESTENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEZWRITEENABLE, (void *)0);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)1);
-                (*(BattleRenderStateFunction *)stateInterface)(rwRENDERSTATETEXTURERASTER, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATESHADEMODE, (void *)2);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATECULLMODE, (void *)1);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEFOGENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEZTESTENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEZWRITEENABLE, (void *)0);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATEVERTEXALPHAENABLE, (void *)1);
+                (*(RwRenderStateSetFunc *)stateInterface)(rwRENDERSTATETEXTURERASTER, (void *)0);
                 RpSkyRenderStateSet(2, (void *)0x44);
                 RpSkyRenderStateSet(3, (void *)0x31801);
                 btlPanelDrawCircle(0, layerScale, layerScale, rwGlobals.device.zBufferNear, colors.radial.word);
@@ -223,10 +220,10 @@ s32 hFadeTaskUpdate(u8 *work) {
             u32 k;
 
             for (k = 0; k < 7; k++) {
-                D_00887300[0](D_00625210[k], savedStates[k]);
+                rwGameDeviceSetState(D_00625210[k], savedStates[k]);
             }
         }
-        D_00887300[0](rwRENDERSTATETEXTURERASTER, NULL);
+        rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, NULL);
         RpSkyRenderStateSet(2, (void *)0x44);
         RpSkyRenderStateSet(3, (void *)0x717FB);
         func_003e8110(kwlnGetCamera());

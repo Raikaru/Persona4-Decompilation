@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "btl_runtime_hooks_internal.h"
 
 #include "datCalc_unit_internal.h"
@@ -361,7 +362,7 @@ void btlDamageDrawGaugeBar(u8 *drawContext, u8 *trail)
     s32 segmentCount;
     s32 segmentIndex;
 
-    D_00887300[0](rwRENDERSTATETEXTURERASTER, (void *)btlAdvantageGetRaster());
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, (void *)btlAdvantageGetRaster());
     btlUiSetRenderMode(2);
     frame.bytes[0] = 0x52;
     frame.bytes[1] = 0xF3;
@@ -787,7 +788,7 @@ void btlEncounterDrawTransition(u8 *drawPayload, s32 workAddress, void *callback
     green = ((u32)packedColor >> 16) & 0xFF;
     blue = ((u32)packedColor >> 8) & 0xFF;
     opacity = (u32)packedColor & 0xFF;
-    fanDepth = D_008872F8[0];
+    fanDepth = rwGlobals.device.zBufferFar;
     camera = (u8 *)(u32)kwlnGetCamera();
     fanReciprocalZ = 1.0f / ((RwCamera *)(camera))->nearPlane;
     fan[0].u.els.scrVertex.x = 640.0f;

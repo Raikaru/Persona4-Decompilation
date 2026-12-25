@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "fcl_index_table_internal.h"
 #include "g_data_internal.h"
 #include "kwln_task_internal.h"
@@ -54,8 +55,6 @@ extern void *memcpy(void *dst, const void *src, u32 size);
 extern s32 datItemCount(s16 );
 extern u32 datEntryGetFlags(s16 );
 extern u32 datEntryCategoryMask(s16 );
-extern u32 datItemMoonGateFirst(s16 );
-extern u32 datItemMoonGateSecond(s16 );
 
 /* Slot constructors allocate 0x3014 bytes. Kinds using the roster reserve
    a 12-by-12 availability matrix before their twelve 0x30-byte records;

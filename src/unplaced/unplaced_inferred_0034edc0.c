@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "nline_vertex_internal.h"
 #include "member_access.h"
@@ -116,7 +117,7 @@ void nLineDrawLayers(u8 *work, f32 originX, f32 originY, f32 amount)
     unit = (u8 *)(work);
     baseX = originX;
     if (!(amount <= 0.0f)) {
-        delta = D_008872F8[0] - D_0088467C[0];
+        delta = rwGlobals.device.zBufferFar - D_0088467C[0];
         /* The camera near plane supplies the projection divisor. */
         invScale = 1.0f / ((RwCamera *)((u8 *)kwlnGetCamera()))->nearPlane;
         layers = unit + 0x790;

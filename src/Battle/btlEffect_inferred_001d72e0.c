@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "h_cdvd.h"
 #include "btl_formation_attach_internal.h"
 #include "btl_effect_internal.h"
@@ -216,7 +217,7 @@ void btlEffectReleaseAllPlacements(u8 *unused)
 
 /* Release the formation archive in its owning mode and clear the handle in either mode. */
 // FUN_001D7700
-void btlEffectReleaseCdvdHandle(void)
+void btlEffectReleaseCdvdHandle(void *work)
 {
     u8 *handle;
     u8 *state;

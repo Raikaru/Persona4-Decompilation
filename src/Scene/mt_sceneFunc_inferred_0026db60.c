@@ -81,7 +81,7 @@ extern s32 D_008815B0[];
 extern u8 iGpffffa734;
 extern f32 RwV3dLength(f32 *);
 extern u8 *func_003e9700(s32);
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern void mdlEffectBuildObjectMatrix(s32 object, f32 *matrix);
 
 extern f32 D_007612C4;
@@ -194,7 +194,7 @@ s32 mtSceneUnitDepthCompare(u8 **left, u8 **right)
     u8 *rightResource;
     u8 *cameraOrResource;
 
-    cameraOrResource = kwlnGetCamera();
+    cameraOrResource = (u8 *)kwlnGetCamera();
     cameraOrResource = func_003e9700(((SceneRenderObject *)cameraOrResource)->frame);
     cameraX = ((struct RwMatrix *)cameraOrResource)->pos.x;
     cameraY = ((struct RwMatrix *)cameraOrResource)->pos.y;

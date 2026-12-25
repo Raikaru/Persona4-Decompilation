@@ -1,3 +1,5 @@
+#include "sdk_snd_transition_internal.h"
+#include "rw_game_device_internal.h"
 
 #include "model_motion_internal.h"
 typedef signed __int128 s128;
@@ -76,7 +78,7 @@ extern s32 titleTaskUpdate(u8 *);
 extern void titleLoaderTeardown(u8 *unusedTask);
 extern void sdkSpritePackDestroy(s32 );
 extern void H_Cdvd_Destroy(s32 );
-extern void sdkSndStopChannel(s32 );
+
 extern void mdlDestroyModelObject(s32 );
 #pragma optimization_level 2
 /* Choose a title scene variant using weighted random branches and the global progression value. */
@@ -763,7 +765,7 @@ void titleBuildPointRows(f32 originX, f32 originY, f32 depth, s32 opacity, u8 *c
     }
 
     titleSkyApplyBasePreset();
-    D_00887300[0](6, 1);
+    rwGlobals.device.setRenderState(rwRENDERSTATEZTESTENABLE, (void *)(uintptr_t)(1));
     RpSkyRenderStateSet(3, 0x5000D);
     RpSkyRenderStateSet(2, 0x58);
     PrimDrawTransformed(colors, points, depth, 6, 4, 0, 0, 0,

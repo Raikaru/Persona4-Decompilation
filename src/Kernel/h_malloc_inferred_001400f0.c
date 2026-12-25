@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
 #include "model_callbacks_internal.h"
@@ -34,16 +35,7 @@ extern RwBool RpSkyRenderStateSet(RpSkyRenderState state, void *value);
 
 /* Device callback signatures and the PS2 vertex layout follow badevice.h
    and sky2/rwplcore.h. The owning packet contains seven complete vertices. */
-typedef enum RwPrimitiveType {
-    rwPRIMTYPENAPRIMTYPE = 0,
-    rwPRIMTYPELINELIST,
-    rwPRIMTYPEPOLYLINE,
-    rwPRIMTYPETRILIST,
-    rwPRIMTYPETRISTRIP,
-    rwPRIMTYPETRIFAN,
-    rwPRIMTYPEPOINTLIST,
-    rwPRIMITIVETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
-} RadarPrimitive;
+typedef RwPrimitiveType RadarPrimitive;
 typedef struct RwRGBAReal { f32 r, g, b, a; } RadarColorReal;
 typedef struct RwSky2DVertexFields {
     RwV3d scrVertex;
@@ -502,7 +494,7 @@ void radarDrawFrame(u8 *work)
             }
         }
         {
-            f32 screenDepth = D_008872F8[0];
+            f32 screenDepth = rwGlobals.device.zBufferFar;
             f32 fillY;
             f32 fadedAlpha;
             f32 fillX;
@@ -529,8 +521,8 @@ void radarDrawFrame(u8 *work)
         }
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x71801);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
-        D_00887300_abs[0](rwRENDERSTATETEXTURERASTER, NULL);
-        D_00887310_abs[0](rwPRIMTYPETRIFAN, vertices, 5);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)(vertices), 5);
         RpSkyRenderStateSet(rpSKYRENDERSTATEATEST_1, (void *)0x717FB);
         RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x44);
         position.xy.x = originX;
@@ -985,10 +977,10 @@ void radarDrawPolygon(Float2_0014 pos, f32 depthOffset, s32 opacity, u8 *state)
     f32 offsetY;
     originY = pos.y;
     originX = pos.x;
-    screenDepth = D_008872F8[0];
+    screenDepth = rwGlobals.device.zBufferFar;
     reciprocalNear = (1.0f / ((RwCamera *)(u32)kwlnGetCamera())->nearPlane);
     palette = (struct RadarColor *)D_0064B2F4;
-    D_00887300_abs[0](rwRENDERSTATETEXTURERASTER, NULL);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     packet.vertices[0].u.els.scrVertex.x = 1.0f + ((f32)0x19F + originX);
     packet.vertices[0].u.els.scrVertex.y = 1.0f + (221.0f + originY);
     vertexDepth = screenDepth - depthOffset;
@@ -1015,7 +1007,7 @@ void radarDrawPolygon(Float2_0014 pos, f32 depthOffset, s32 opacity, u8 *state)
         pointIndex += 1;
     }
     shdEnableBlendFlag();
-    D_00887310_abs[0](rwPRIMTYPETRIFAN, packet.vertices, 7);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRIFAN, (RwIm2DVertex *)(packet.vertices), 7);
     shdDisableBlendFlag();
     sprite = ((CampMenu *)state)->sprites[10].object;
     palette = (struct RadarColor *)D_0064B2E8;
@@ -1060,8 +1052,8 @@ void radarDrawSegment(s64 work, s64 value, s32 context, f32 depth, s32 option)
     if (context >= 5) {
         kAssertFail(&D_005EF6C8, 0x5B6);
     }
-    startValue = D_008872F8[0];
-    D_00887300[0](1, 0);
+    startValue = rwGlobals.device.zBufferFar;
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     vertexIndex = 0;
     base = D_005EF710 + (context << 5);
     diff = startValue - depth;
@@ -1084,7 +1076,7 @@ void radarDrawSegment(s64 work, s64 value, s32 context, f32 depth, s32 option)
         vertexIndex += 1;
     }
     shdEnableBlendFlag();
-    D_00887310[0](4, packet, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(packet), 4);
     shdDisableBlendFlag();
 }
 

@@ -1,3 +1,4 @@
+#include "sequence_request_internal.h"
 #include "scr_context_internal.h"
 
 #include "list_item_internal.h"

@@ -625,7 +625,7 @@ void DistortParticleDrawSky(u8 *particle, u8 *record, void *sourceRecord, void *
     }
     case 1:
         RpSkyRenderStateSet(2, 0x42);
-        D_00887310[0](4, quad, 4);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(quad), 4);
         break;
     }
     RpSkyRenderStateSet(2, savedTextureState);
@@ -724,7 +724,7 @@ void DistortParticleProjectRecords(u8 *particle, s32 drawMode) {
         raster = ((DistortTextureReference *)(s32)TnSlotObject(0x15))->raster;
         textureRaster = (DistortParticleRaster *)raster;
         if ((drawMode & 0xFF) == 1) {
-            D_00887300[0](1, (u32)raster);
+            rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, (void *)(uintptr_t)((u32)raster));
         }
         textureSize[0] = (f32)textureRaster->unk0C;
         textureSize[1] = (f32)textureRaster->unk10;
@@ -793,6 +793,6 @@ void DistortParticleProjectRecords(u8 *particle, s32 drawMode) {
                 record += (s32)sizeof(DistortParticleRecord);
             }
         }
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     }
 }

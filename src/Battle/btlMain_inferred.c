@@ -39,9 +39,9 @@ extern f32 D_00922CBC[];
 extern s32 D_00922CC0[];
 
 extern u8 *D_0076449C;
-extern s32 btlColorBlendPacketUpdate(struct ColorBlendWork *work);
+extern u32 btlColorBlendPacketUpdate(void *work);
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
-extern s32 btlQuatMatrixPacketUpdate(u8 *work);
+extern u32 btlQuatMatrixPacketUpdate(void *work);
 extern u8 D_005F7180[];
 extern u8 D_005F7184[];
 extern u8 D_005F7000[];
@@ -116,8 +116,9 @@ struct RwV3d;
 /* Blend the current window RGBA toward the packet color, rounding each normalized channel back to a
  * byte. The 1/255 scale is a pooled literal, and the start colour is copied as one struct. */
 // FUN_001BA0E0
-s32 btlColorBlendPacketUpdate(ColorBlendWork *work)
+u32 btlColorBlendPacketUpdate(void *workData)
 {
+    ColorBlendWork *work = (ColorBlendWork *)workData;
     extern u8 *kwlnGetColorRgb(void);
     extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
     f32 t;
@@ -152,7 +153,7 @@ u8 *btlColorBlendPacketCreate(s32 targetColor, s32 duration) {
     u8 *packet = btlPacketAlloc(0x608, 0x10);
     u8 *work;
 
-    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = (BtlPacketFunc)btlColorBlendPacketUpdate;
+    ((BtlPacket *)packet)->updateFunc = btlColorBlendPacketUpdate;
     work = (u8 *)((BtlPacket *)packet)->workData;
     ((ColorBlendWork *)work)->targetPacked = targetColor;
     *(s32 *)&((ColorBlendWork *)work)->frames = duration;
@@ -162,8 +163,9 @@ u8 *btlColorBlendPacketCreate(s32 targetColor, s32 duration) {
 /* Capture the initial scene quaternion, then publish the target rotation matrix when its duration
  * ends. */
 // FUN_001BA590
-s32 btlQuatMatrixPacketUpdate(u8 *work)
+u32 btlQuatMatrixPacketUpdate(void *workData)
 {
+    u8 *work = (u8 *)workData;
     typedef struct {
         f32 x;
         f32 y;
@@ -265,7 +267,7 @@ u8 *btlQuatMatrixPacketCreate(f32 *rotation, s32 duration) {
     u8 *packet = btlPacketAlloc(0x60A, 0x28);
     f32 *work;
 
-    MEMBER(BtlPacketFunc, packet, BtlPacket, updateFunc) = (BtlPacketFunc)btlQuatMatrixPacketUpdate;
+    ((BtlPacket *)packet)->updateFunc = btlQuatMatrixPacketUpdate;
     work = (f32 *)((BtlPacket *)packet)->workData;
     value = *(struct F4 *)rotation;
     *(struct F4 *)work = value;

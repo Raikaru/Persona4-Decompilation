@@ -1668,7 +1668,7 @@ void ParticleDrawBillboards(u8 *particle)
                     f32 width;
                     f32 height;
                     TlpSelectFrame((TLP *)instance->tlpRef, (u32)entry->age, &selection);
-                    D_00887300[0](rwRENDERSTATETEXTURERASTER, *(void **)selection.tex);
+                    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, *(void **)selection.tex);
                     width = entry->size * ((selection.w / 32.0f) * selection.a);
                     height = entry->size * ((selection.h / 32.0f) * selection.b);
                     vertices[0].u.els.color.r = (f32)(u32)packed.bytes.red;
@@ -1738,7 +1738,7 @@ void ParticleDrawBillboards(u8 *particle)
                                 vertices[3].u.els.scrVertex.z = projectedDepth;
                                 vertices[3].u.els.recipZ = reciprocalDepth;
                             }
-                            D_00887310[0](rwPRIMTYPETRISTRIP, vertices, 4);
+                            rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(vertices), 4);
                         }
                     }
                 }
@@ -1819,7 +1819,7 @@ void ParticleDrawBillboards(u8 *particle)
 
                         frameIndex = ((u32)((const SpawnParticle *)(record))->age);
                         TlpSelectFrame((TLP *)instance->tlpRef, frameIndex, &selection);
-                        D_00887300[0](rwRENDERSTATETEXTURERASTER, *(void **)selection.tex);
+                        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, *(void **)selection.tex);
                         {
                             f32 particleScale = entry->size;
                             f32 dimension = selection.w / scale32;
@@ -1895,7 +1895,7 @@ void ParticleDrawBillboards(u8 *particle)
                                     vertices[3].u.els.scrVertex.z = projectedDepth;
                                     vertices[3].u.els.recipZ = inv2;
                                 }
-                                D_00887310[0](rwPRIMTYPETRISTRIP, vertices, 4);
+                                rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(vertices), 4);
                             }
                         }
                     }
@@ -1910,5 +1910,5 @@ void ParticleDrawBillboards(u8 *particle)
         kAssertFail(D_00713CD0, 0x4F3);
         break;
     }
-    D_00887300[0](rwRENDERSTATETEXTURERASTER, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
 }

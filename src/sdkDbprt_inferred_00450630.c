@@ -359,7 +359,7 @@ void sdkDbprtDrawText(PackedColor4 color, PackedVec2f position, f32 depth, void 
     if (font == 0) {
         return;
     }
-    D_00887300[0](1, font);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, (void *)(uintptr_t)(font));
     vertexIndex = 0;
     while (vertexIndex < 4) {
         FontVertex *vertex = &vertices[vertexIndex];

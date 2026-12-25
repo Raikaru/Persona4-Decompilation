@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -91,8 +92,9 @@ extern u8 D_00794150[];
 #pragma push
 #pragma pop
 // FUN_0019A9E0
-void btlUnitHoldPendingModelFrame(u8 *packetWork)
+void btlUnitHoldPendingModelFrame(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -111,8 +113,9 @@ s32 btlUnitModelFramePacketUpdate(u8 *packetWork)
 }
 
 // FUN_0019AA50
-void btlUnitReleasePendingModelFrame(u8 *packetWork)
+void btlUnitReleasePendingModelFrame(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

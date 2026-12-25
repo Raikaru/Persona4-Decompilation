@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -145,7 +146,7 @@ void itfMesWindowAdvanceRow(u8 *window)
     extern void datSetIndexedWord(s32 index, s32 value);
     extern void itfMesWindowBuildRow(u8 *window);
     extern void func_00440b68(void *window);
-    extern void sdkSndResetChannel(s32 window, s32 value);
+
     extern u16 D_008C024C[];
     extern s32 iGpffffb4d0;
     extern u8 D_0063BF40[];

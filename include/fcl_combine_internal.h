@@ -31,6 +31,12 @@ void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVe
 void fclCombineStartMove(u8 *task, FclVec2 start, FclVec2 end, s16 duration,
                    s16 delay);
 
+/* The fusion picker returns a signed-byte mask; model operations consume
+ * task pointers. Preserve the existing fixed-width handle transport at
+ * caller boundaries. */
+s8 fclFuseRollPersona(u16 *persona, u8 *deck, s32 deckCount);
+void fclCombineSetModel(u8 *task, u16 modelId, s64 kind);
+void fclCombineClearState(u8 *task);
 u8 *fclCombineSlotRecord(u8 *task, s8 slotIndex);
 s32 fclCombineGetWorkAlt(u8 *task);
 

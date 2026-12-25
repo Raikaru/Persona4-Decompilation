@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **277 C files and 72 headers** relative to unchanged
+The review stack changes **324 C files and 79 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -225,6 +225,40 @@ matching remains separate from whole-image linkage and hash verification.
   its own protected build; an earlier field predicate header trial missed
   a shared header consumer and was corrected to use the actual local
   matrix tag with all affected consumers checked. The repaired local transitive verification matched all 3,503 first-party functions in 310 affected translation units, and protected CI retained both hashes, 8,104 C placements and 6,860 matches.
+
+### December 25 follow-up owner pass
+
+The first December 25 consolidated checkpoint is [277 C files and 72 headers](https://github.com/Raikaru/Persona4-Decompilation/commit/a2017fa9cc2b36680af50faae156ed997bc849df). Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51725291904) preserved both retail hashes, 8,104 C placements and all 6,860 previously matching first-party functions.
+
+The follow-up preserves the actual CMM storage fix while aligning its
+remaining real lookup, allocator, task, Persona/data, model, flag and
+sequence interfaces. Its CMM declaration advisory count fell from 37 to
+one: the remaining calendar extra-argument expression is retained after
+measured target drift. Other task and fusion-event wrappers explicitly
+return proven task handles, with actual caller representations preserved.
+
+This batch also consolidates packet lifecycle callback ownership and the
+larger cut-in request's actual frame extent, audio reset/transition and
+file/decoder state, field root and camera query contracts, CDVD cache
+records and request registration, the Shop item gate, and the renderer's
+directly addressed device slots. Old signed-word/unsigned-pointer
+transport is retained where target lowering is sensitive. Scoped local
+verification matched 2,272 first-party functions in the changed units
+(plus one matching vendor function and two unchanged ASM windows).
+A recursive affected-header consumer check then matched all 4,794
+first-party functions in 415 default-compiler units (one vendor match
+and three unchanged ASM windows); no other compiler was excluded from
+that selected scope. Local source-quality and 941 tests passed.
+The consolidated source still requires its own protected build.
+
+A same-scope scratch comparison using the active P3FES prototype parser on
+707 clean preprocessed P4 units (28 warning units excluded from 735)
+finds 974 owner-defined functions with 2,391 disagreeing declaration
+sites, compared with 1,083 and 2,626 at the December 22 checkpoint.
+No owner gained disagreement sites. This is a directional measurement,
+not the P3FES curated baseline: the rule populations and reviewed
+allowances differ, and the remaining sites include genuine unresolved
+interfaces as well as measured target-sensitive representations.
 
 ## What runs automatically
 

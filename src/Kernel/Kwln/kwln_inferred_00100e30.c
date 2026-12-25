@@ -1,3 +1,4 @@
+#include "sequence_request_internal.h"
 #include "sdk_snd_slot_internal.h"
 #include "nline_control_internal.h"
 #include "rw_sky_clipper_internal.h"
@@ -80,7 +81,7 @@ extern s32 kwlnEnableInterrupts(void);
 extern void mainDrawStartClearOt(void);
 extern void mainDrawStartFrame(void);
 extern void sequenceCreate(void);
-extern void sequenceRequest(s32 sequenceId, s32 parameters, s32 parameterSize, s32 delay);
+
 extern void datKernelInitNoop(void);
 extern void tickerStartTask(void);
 extern void fadeCreateController(s32 parentTask);

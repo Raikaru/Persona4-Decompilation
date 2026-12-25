@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit btlShuffleDraw.c (from __FILE__ assert strings). */
@@ -1668,7 +1669,7 @@ void btlShuffleDrawCardSprites(u8 *context, s32 cardIndex, const BtlShuffleVec3 
     BtlShuffleSkyFields *slot;
     s32 index;
 
-    datw = D_008872F8_abs[0];
+    datw = rwGlobals.device.zBufferFar;
     /* The SDK camera stays opaque here; offset 0x80 is its near-plane scalar. */
     scale = 1.0f / ((RwCamera *)(u8 *)kwlnGetCamera())->nearPlane;
     if (position != 0) {
@@ -1736,11 +1737,11 @@ void btlShuffleDrawCardSprites(u8 *context, s32 cardIndex, const BtlShuffleVec3 
         slot->color.a = (f32)(u32)color[3];
         slot->recipZ = scale;
     }
-    D_00887300[0](rwRENDERSTATETEXTURERASTER, NULL);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if (restoreAlpha != 0 && color[3] == 0xFF) {
         shdEnableBlendFlag();
     }
-    D_00887310[0](rwPRIMTYPETRISTRIP, mat, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(mat), 4);
     if (restoreAlpha != 0 && color[3] == 0xFF) {
         shdDisableBlendFlag();
     }

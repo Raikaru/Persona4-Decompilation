@@ -24,6 +24,9 @@ typedef char FclCombineEventTaskCheck[(MEMBER_OFFSET(FclCombineEventWork, eventT
 typedef char FclCombineEventGateCheck[(MEMBER_OFFSET(FclCombineEventWork, gateTask) == 0xC) ? 1 : -1];
 typedef char FclCombineEventIndexCheck[(MEMBER_OFFSET(FclCombineEventWork, eventIndex) == 0x10) ? 1 : -1];
 
+s32 fclCombineEventTaskCreate(u8 *parentTask, s8 eventIndex);
+s32 fclCombineEventGateCreate(u8 *parentTask, s32 flagId);
+s32 fclCombineEventSceneCreate(u8 *parentTask, s32 eventId, s32 eventType);
 s32 fclCombineEventTaskUpdate(u8 *task);
 void fclCombineEventTaskDestroy(u8 *task);
 

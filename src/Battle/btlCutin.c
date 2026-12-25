@@ -12,8 +12,6 @@ extern u8 *iGpffffb3ac;
 extern void mdlEffectDestroyWithNodes();
 extern s32 btlCutinPoll();
 extern void memcpy();
-extern void btlCutinLoad(u8 *request);
-extern s32 btlCutinLoadStatus();
 extern s32 mdlEffectIsFinished();
 extern void mdlEffectCommitTreeFrame();
 extern void mdlEffectFlushTreeFrame();
@@ -45,7 +43,8 @@ extern char D_00625160[];
 /* Build cut-in resource paths from the request and day window, then start the required asynchronous
  * loads. */
 // FUN_001F9CF0
-void btlCutinLoad(u8 *request) {
+void btlCutinLoad(void *work) {
+    u8 *request = (u8 *)work;
     s32 slotOffset;
     s32 dayWindow;
     s32 slotIndex;
@@ -94,7 +93,7 @@ void btlCutinLoad(u8 *request) {
 
 /* Poll all pending resource handles; build loaded effects unless cancellation is pending, and release each loaded handle. */
 // FUN_001F9FA0
-s32 btlCutinLoadStatus(void) {
+u32 btlCutinLoadStatus(void *work) {
     s32 slotIndex;
     s32 allLoaded;
     s32 slotOffset;
@@ -136,8 +135,8 @@ u8 *btlCutinCreatePacket(u8 *request) {
     u8 *p = btlPacketAlloc(0xC00, sizeof(BtlCutinRequest));
 
     ((BtlPacket *)p)->flags &= 0xEE;
-    *(void **)&((BtlPacket *)p)->initFunc = (void *)btlCutinLoad;
-    *(void **)&((BtlPacket *)p)->updateFunc = (void *)btlCutinLoadStatus;
+    ((BtlPacket *)p)->initFunc = btlCutinLoad;
+    ((BtlPacket *)p)->updateFunc = btlCutinLoadStatus;
     memcpy((s32 *)((BtlPacket *)p)->workData, request, sizeof(BtlCutinRequest));
     return p;
 }
@@ -245,7 +244,8 @@ u8 *btlCutinCreateStartPacket(void) {
 
 /* Load the requested cut-in name resource, or create the special draw task from date and flag-dependent parameters. */
 // FUN_001FA490
-void btlCutinSetupName(u8 *request) {
+void btlCutinSetupName(void *work) {
+    u8 *request = (u8 *)work;
     struct { s16 a; s16 b; } drawParams;
     char path[0x10C];
     s32 dayWindow;

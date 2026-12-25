@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "include_asm.h"
 #include "list_item_internal.h"
@@ -73,7 +74,7 @@ extern u8 D_00638FA0[];
 extern u8 D_00638FB0[];
 extern void kAssertFail(void *file, s32 line);
 extern s32 cldTimeChangeUpdate(u8 *task);
-extern s32 sdkSndStopChannel(s32 fadeFrames);
+
 extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 shdSpriteEnsureLoaded(u8 *pack);
 extern u8 D_00638F90[];

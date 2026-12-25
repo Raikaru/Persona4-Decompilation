@@ -1,3 +1,5 @@
+#include "sequence_request_internal.h"
+#include "sdk_snd_transition_internal.h"
 
 #include "include_asm.h"
 #include "member_access.h"
@@ -52,9 +54,7 @@ extern void nmMesWindowStepSlot(s32 slotIndex, s32 release);
 extern void sdkListStateConfigure(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
 extern void sdkListStateSetSecondaryMasks(void *state, s32 value, s32 itemCount, s32 cursor, s32 scroll);
 extern s32 sdkListStateHandleInput(void *state);
-extern void sdkSndStopChannel(s32 fadeFrames);
-extern void sdkSndFadeOutChannelFrames(s32 channelIndex, s32 requestValue, s32 fadeFrames);
-extern void sequenceRequest(s32 sequenceId, s32 parameters, s32 parameterSize, s32 delay);
+
 extern void fadeBeginTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern u16 D_008C024E[];

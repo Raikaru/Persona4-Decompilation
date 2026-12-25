@@ -110,7 +110,7 @@ extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s1
 extern f32 RwV3dNormalize(f32 *param, f32 *out);
 extern u8 *mdlGetMatrix(s32 model);
 extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const RwV3d *translation, int combineOp);
-extern u8 *kwlnGetCamera();
+#include "kwln_camera_query_internal.h"
 extern void K_ClumpLookAtBasis(u8 *object, u8 *position, u8 *target, s32 referenceUp);
 extern f32 sinf(f32 param);
 extern f32 cosf(f32 param);
@@ -527,11 +527,11 @@ s32 FldLmapUpdate(u8 *task)
         }
         *(FldLmapMatrix *)mapWork->camera = *(FldLmapMatrix *)MT_Scene_GetCameraResFirst();
         {
-            u8 *camera = kwlnGetCamera();
+            u8 *camera = (u8 *)kwlnGetCamera();
             K_View_SetFov(camera, MT_Scene_GetCameraFov());
         }
         {
-            u8 *camera = kwlnGetCamera();
+            u8 *camera = (u8 *)kwlnGetCamera();
             func_003e9cb0((s32)((RwObject *)camera)->parent, ((FldLmapWork *)work)->camera, 0);
         }
         ((FldLmapWork *)work)->sprites[0].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2010, &fileSize));
@@ -1330,7 +1330,7 @@ s32 FldLmapPathUpdate(u8 *task)
         ((FldLmapPathWork *)work)->target.x = ((FldLmapPathWork *)work)->target.x + direction[0];
         ((FldLmapPathWork *)work)->target.y = ((FldLmapPathWork *)work)->target.y + direction[1];
         ((FldLmapPathWork *)work)->target.z = ((FldLmapPathWork *)work)->target.z + direction[2];
-        K_ClumpLookAtBasis(kwlnGetCamera(), work + MEMBER_OFFSET(FldLmapPathWork, eye), work + MEMBER_OFFSET(FldLmapPathWork, target), 0);
+        K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), work + MEMBER_OFFSET(FldLmapPathWork, eye), work + MEMBER_OFFSET(FldLmapPathWork, target), 0);
         /* measured: retail output needs the raw pointer-cast access here; a typed field access
          * changes it. */
         nextFrame = pathWork->frame + 1;
@@ -1341,7 +1341,7 @@ s32 FldLmapPathUpdate(u8 *task)
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */
             cameraPose = (u8 *)D_005F2190 + (pathWork->targetSlot * 0x18);
-            K_ClumpLookAtBasis(kwlnGetCamera(), cameraPose, cameraPose + 0xC, 0);
+            K_ClumpLookAtBasis((u8 *)kwlnGetCamera(), cameraPose, cameraPose + 0xC, 0);
             eye = (u8 *)D_005F2190 + (((FldLmapPathWork *)work)->targetSlot * 0x18);
             /* measured: retail output needs the raw pointer-cast access here; a typed field access
              * changes it. */

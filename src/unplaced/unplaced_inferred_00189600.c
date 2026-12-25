@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"
@@ -203,7 +204,7 @@ s32 FldPanel2dUpdate(u8 *task)
 
     switch (((FldPanel2dWork *)work)->state) {
     case 0:
-        depth = D_008872F8[0] - (f32)58980;
+        depth = rwGlobals.device.zBufferFar - (f32)58980;
         reciprocalDepth = 1.0f / depth;
         ((FldPanel2dWork *)work)->side = 0;
         panelWork->slotX[panelWork->side] = 175.0f;

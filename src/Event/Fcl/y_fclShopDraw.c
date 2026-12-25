@@ -1,3 +1,4 @@
+#include "sdk_snd_channel_internal.h"
 #include "operand_order_internal.h"
 #include "member_access.h"
 #include "fcl_object_internal.h"
@@ -13,6 +14,7 @@
 #include "fcl_draw_task.h"
 /* Original translation unit y_fclShopDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "fr_font_internal.h"
 s32 sdkSndStartStream(s16, s16, s16, s16);
 
@@ -127,7 +129,6 @@ s32 fclShopStateUpdate(u8 *task);
 void fclMiscInitRenderStates(void);
 s32 datPersonaNamePart1(s16);
 void datClampUnitHpSp(s32);
-s32 datItemMoonGateFirst(s16);
 void chkmemAllocSiteTag(const void *, u32);
 
 s32 fclShopItemPanelUpdate(u8 *task);
@@ -277,7 +278,6 @@ s32 fclShopStateUpdate(u8 *task)
     extern s32 H_Cdvd_IsFileLoaded(void *);
     extern s32 datGetFlag(s32);
     extern void datSetFlag(s32, s32);
-    extern s32 datItemMoonGateSecond(s16);
     extern void datAssignEquippedItem(s16, s16, s16);
     extern s64 calGetDayEntryForMonthDay(s32, s32);
     extern s32 fclSelectBoundedFallback(s32, s32, s32, s32);
@@ -294,7 +294,7 @@ s32 fclShopStateUpdate(u8 *task)
     extern void weaponShopTalkCreate(u8 *);
     extern s32 sprintf(char *, const char *, ...);
     extern s32 kwlnTaskGetTaskByName(void *);
-    extern u8 sdkSndStartChannel(s16, const char *);
+
     extern void fclShopShowUnlockMessage(void *task);
     extern s32 fclShopIsSpecialItem(u16 itemId);
     extern void fclShopItemPanelDestroy(u8 *task);

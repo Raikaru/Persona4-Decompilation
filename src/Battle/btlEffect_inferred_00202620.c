@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "member_access.h"
 #include "btl_ui_task_internal.h"
 #include "btl_skill_target_internal.h"
@@ -20,8 +21,6 @@ typedef struct BtlUnit BtlUnit;
 typedef struct BtlAction BtlAction;
 
 
-extern void btlPacketIncUnitCounter(u8 *work);
-extern void btlPacketDecUnitCounter(u8 *work);
 
 
 extern f32 fGpffff815c;
@@ -32,7 +31,6 @@ extern s32 iGpffffb448;
 extern s32 D_0062656C[];
 
 
-extern s32 btlPacketSetHpRatio(u8 **work);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_00626C30[];
@@ -78,8 +76,6 @@ extern u8 D_00795080[];
 
 extern u8 D_006253B0[];
 
-extern void btlPacketIncUnitCounter(u8 *work);
-extern void btlPacketDecUnitCounter(u8 *work);
 /* measured: retail loads the vtable address once across these callback calls and computes the
  * opacity base before byte promotion. */
 #pragma push
@@ -88,20 +84,20 @@ extern void btlPacketDecUnitCounter(u8 *work);
 #pragma pop
 /* Second increment callback for the unit counter; same body as btlPacketIncUnitCounter. */
 // FUN_00202620
-void btlPacketIncUnitCounterAlt(u8 *work)
+void btlPacketIncUnitCounterAlt(void *work)
 {
     ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount = ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount + 1;
 }
 
 // Packet callback; sets the HP ratio from the current HP and resets the marker fields.
 // FUN_00202640
-s32 btlPacketSetHpRatio(u8 **work)
+u32 btlPacketSetHpRatio(void *work)
 {
     f32 maximumHp;
     f32 hp;
     u8 *unit;
 
-    unit = *work;
+    unit = *(u8 **)work;
     hp = (f32)(u32)datCalcGetHp((s32)((BtlUnit *)unit)->datUnit);
     maximumHp = (f32)(u32)datCalcMaxHp(MEMBER(s32, unit, BtlUnit, datUnit));
     ((BtlUnit *)unit)->hpRatio = hp / maximumHp;
@@ -113,7 +109,7 @@ s32 btlPacketSetHpRatio(u8 **work)
 // Second decrement callback for the unit's pending packet count; same body as
 // btlPacketDecUnitCounter.
 // FUN_00202720
-void btlPacketDecUnitCounterAlt(u8 *work)
+void btlPacketDecUnitCounterAlt(void *work)
 {
     ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount = ((BtlUnit *)((BtlHpRatioWork *)work)->unit)->pendingPacketCount + -1;
 }

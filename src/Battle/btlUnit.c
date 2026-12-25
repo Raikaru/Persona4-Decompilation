@@ -1,3 +1,5 @@
+#include "btl_packet_work_callbacks_internal.h"
+#include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -1451,31 +1453,35 @@ void btlUnitReleasePendingPacket(BtlUnitPacketCountRef* packet)
 
 /* Retain the referenced unit or units for the lifetime of this packet. */
 // FUN_00198020
-void btlUnitHoldPendingPair(BtlUnitPacketPair* packet)
+void btlUnitHoldPendingPair(void *workData)
 {
+    BtlUnitPacketPair* packet = (BtlUnitPacketPair*)workData;
     packet->first->pendingPacketCount++;
     packet->second->pendingPacketCount++;
 }
 
 /* Release the unit references held by this packet. */
 // FUN_001982D0
-void btlUnitReleasePendingPair(BtlUnitPacketPair* packet)
+void btlUnitReleasePendingPair(void *workData)
 {
+    BtlUnitPacketPair* packet = (BtlUnitPacketPair*)workData;
     packet->first->pendingPacketCount--;
     packet->second->pendingPacketCount--;
 }
 
 /* Retain the referenced unit or units for the lifetime of this packet. */
 // FUN_0019A350
-void btlUnitHoldPendingUnit(BtlUnitPacketUnitAtC* packet)
+void btlUnitHoldPendingUnit(void *workData)
 {
+    BtlUnitPacketUnitAtC* packet = (BtlUnitPacketUnitAtC*)workData;
     packet->unit->pendingPacketCount++;
 }
 
 /* Release the unit references held by this packet. */
 // FUN_0019A5C0
-void btlUnitReleasePendingUnit(BtlUnitPacketUnitAtC* packet)
+void btlUnitReleasePendingUnit(void *workData)
 {
+    BtlUnitPacketUnitAtC* packet = (BtlUnitPacketUnitAtC*)workData;
     packet->unit->pendingPacketCount--;
 }
 
@@ -1508,8 +1514,9 @@ void btlUnitHoldPendingLookAtRef(BtlUnitPacketCountRef* context) {
 
 /* Retain the referenced unit or units for the lifetime of this packet. */
 // FUN_0019E1F0
-void btlUnitHoldPendingLookAtUnits(BtlUnitPacketTwoUnits* packet)
+void btlUnitHoldPendingLookAtUnits(void *workData)
 {
+    BtlUnitPacketTwoUnits* packet = (BtlUnitPacketTwoUnits*)workData;
     if (packet->first != NULL)
     {
         packet->first->pendingPacketCount++;
@@ -1667,8 +1674,9 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
 }
 /* Release the unit references held by this packet. */
 // FUN_0019E520
-void btlUnitReleasePendingLookAtUnits(BtlUnitPacketTwoUnits* packet)
+void btlUnitReleasePendingLookAtUnits(void *workData)
 {
+    BtlUnitPacketTwoUnits* packet = (BtlUnitPacketTwoUnits*)workData;
     if (packet->first != NULL)
     {
         packet->first->pendingPacketCount--;
@@ -1697,7 +1705,7 @@ extern f32 DAT_007613f8;
 
 /* Retain the referenced unit or units for the lifetime of this packet. */
 // FUN_0019E830
-void btlUnitHoldPendingLookAt(u8 *context) {
+void btlUnitHoldPendingLookAt(void *context) {
     u8 *temp;
 
     temp = *(u8 **)context;
@@ -1707,7 +1715,7 @@ void btlUnitHoldPendingLookAt(u8 *context) {
 }
 /* Release the unit references held by this packet. */
 // FUN_0019E9D0
-void btlUnitReleasePendingLookAt(u8 *context) {
+void btlUnitReleasePendingLookAt(void *context) {
     u8 *temp;
 
     temp = *(u8 **)context;

@@ -597,11 +597,11 @@ void shdDrawRectOutline(Vec2f position, f32 depth, s32 color, f32 angle, f32 wid
         row[10] = (f32)(u32)blue;
         row[11] = (f32)(u32)alpha;
     }
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     if (mode != 0 && (alpha & 0xFF) == 0xFF) {
         iGpffffabe8 |= 0x80;
     }
-    D_00887310[0](4, output, 10);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(output), 10);
     if (mode != 0 && (alpha & 0xFF) == 0xFF) {
         iGpffffabe8 &= ~0x80;
     }

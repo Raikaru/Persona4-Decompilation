@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "btl_cutin_request_internal.h"
 #include "btl_skill_target_internal.h"
 #include "include_asm.h"
@@ -14,10 +15,9 @@ extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
 extern s32 btlCond_ESCAPE(u8 *action, s32 conditionValue);
 
 extern BtlBattleState* iGpffffb3ac; /* active battle state */
-extern void sdkSndStopMainChannel(void);
-extern void sdkSndStopChannel(s32 fadeFrames);
 
-extern void sdkSndFadeOutChannelFrames(s16 channelIndex, s32 requestValue, s32 fadeFrames);
+
+
 
 extern void btlSoundRefreshSlotChannel(void* work);
 extern u32 btlSoundSetSlotChannel(void* work);
@@ -76,13 +76,14 @@ void btlSoundStopBgmIfEnabled(void)
 }
 
 
-/* Fade the main battle stream when audio is enabled. */
+/* Fade the main battle stream when audio is enabled; retain the promoted
+ * duration word at the call boundary. */
 // FUN_001F7570
 void btlSoundFadeOutBgm(s16 fadeDuration)
 {
     if ((iGpffffb3ac->flags & 0x40) != 0)
     {
-        sdkSndStopChannel(fadeDuration);
+        sdkSndStopChannel((s32)fadeDuration);
     }
 }
 
@@ -385,7 +386,6 @@ BtlPacket* btlSoundCreateWaitPacket(void)
     work[1] = 0;
     return packet;
 }
-extern s32 btlCdvdLoadPoll(void);
 extern s32 btlSoundLoadPoll(s32 *progress);
 
 extern u8 *iGpffffb3b8;
@@ -396,8 +396,6 @@ extern void mdlEffectDestroyWithNodes(s32 effect);
 extern void mdlEffectUpdateChildren(s32 effect);
 extern void taskRecordRequestPrimary(s32 task);
 extern void memcpy(void *input, void *value, u32 option);
-extern void func_001fa490(void);
-extern s32 btlCdvdLoadPoll(void);
 extern s32 btlUnitStatusWindowShow(u8 *action, s16 slotIndex);
 extern s32 btlTaskSlotIsLinked(s32 slotIndex);
 extern s32 btlTaskSlotIsSet(void);
@@ -415,7 +413,7 @@ extern s32 btlVoiceIdPacketUpdate(u8 *context);
 /* measured: retail hoists the loop invariant into the preheader. Polls the battle state's CDVD file
  * load; once loaded, caches the node, destroys the handle and returns 1. */
 // FUN_001FA660
-s32 btlCdvdLoadPoll(void)
+u32 btlCdvdLoadPoll(void *unusedWork)
 {
     s32 flags;
     u8 *base;
@@ -454,8 +452,8 @@ u8 *btlSoundLoadPacketNew(const void *request) {
 
     packetBytes = (u8 *)btlPacketAlloc(0xC04, sizeof(BtlCutinRequest));
     ((BtlPacket *)packetBytes)->flags &= 0xEE;
-    *(void **)&((BtlPacket *)packetBytes)->initFunc = (void *)func_001fa490;
-    *(void **)&((BtlPacket *)packetBytes)->updateFunc = (void *)btlCdvdLoadPoll;
+    ((BtlPacket *)packetBytes)->initFunc = btlCutinSetupName;
+    ((BtlPacket *)packetBytes)->updateFunc = btlCdvdLoadPoll;
     memcpy(*(s32 **)&((BtlPacket *)packetBytes)->workData, (void *)request, sizeof(BtlCutinRequest));
     return packetBytes;
 }

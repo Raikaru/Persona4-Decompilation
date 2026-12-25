@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "snd_area_internal.h"
 #include "sdk_snd_internal.h"
 
@@ -31,7 +32,7 @@ extern s32 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
 extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 extern s32 FldStepIndex(void);
-extern void sdkSndStopChannel(s32 fadeFrames);
+
 extern s32 iGpffffb264;
 extern u8 *iGpffff9db0;
 /* First two words select the current field area and its sub-area. */
@@ -231,8 +232,8 @@ s32 sndPlayAreaCue(void) {
 // FUN_0018CED0
 s32 sndRequestAreaTrack(void)
 {
-    extern void sdkSndFadeOutChannelFrames(s32 channelIndex, s32 requestValue, s32 fadeFrames);
-    extern void sdkSndRequestTrack(s32 trackId);
+
+
     u8 *location;
     s32 area;
     s32 track;

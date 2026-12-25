@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"
@@ -94,7 +95,6 @@ extern s32 RpSkyRenderStateSet(s32 command, void *value);
 extern u8 *RpSkyGetDisplayBufferRaster(void);
 extern u8 D_008872FC_abs[]; /* screen-space depth for immediate-mode vertices */
 extern BtlShuffleRenderStateSet D_00887300[]; /* active render-state dispatch */
-extern BtlShuffleRenderPrimitive D_00887310_abs[]; /* immediate-mode primitive dispatch */
 
 extern void (*jtbl_008873EC[])(void *);
 /* The six framed tail-jump wrappers listed above are intentionally retained
@@ -218,7 +218,7 @@ s32 effCrossfadeCaptureDisplay(u8 *object) {
     vertices[3].u.els.recipZ = reciprocalFarPlane;
     vertices[3].u.els.u = textureWidth;
     vertices[3].u.els.v = textureHeight;
-    D_00887310_abs[0](rwPRIMTYPETRISTRIP, vertices, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     renderState[0](rwRENDERSTATETEXTURERASTER, (void *)0);
     func_003e8110(work->camera);
     return 1;

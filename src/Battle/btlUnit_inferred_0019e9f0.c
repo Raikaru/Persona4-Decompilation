@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -132,9 +133,6 @@ static inline void btlUnitInitChildOrdered(u16 characterId, u8 *unit)
 {
     btlUnitInitChild(unit, characterId);
 }
-extern void btlUnitHoldPendingLookAt(u8 *context);
-extern s32 btlUnitLookAtSidePacketUpdate(u8 *work);
-extern void btlUnitReleasePendingLookAt(u8 *context);
 extern void (*jtbl_008873EC[])(void *arg0);
 extern u8 D_005F6C00[];
 extern u8 D_005F6D10[];
@@ -153,9 +151,9 @@ u8 *btlUnitCreateLookAtSidePacket(u8 *unit, s16 sideFlags)
     u8 *work;
 
     packet = (u8 *)btlPacketAlloc(0x11A, 8);
-    *(void **)&((BtlPacket *)packet)->initFunc = (void *)btlUnitHoldPendingLookAt;
-    *(void **)&((BtlPacket *)packet)->updateFunc = (void *)btlUnitLookAtSidePacketUpdate;
-    *(void **)&((BtlPacket *)packet)->destroyFunc = (void *)btlUnitReleasePendingLookAt;
+    ((BtlPacket *)packet)->initFunc = btlUnitHoldPendingLookAt;
+    ((BtlPacket *)packet)->updateFunc = btlUnitLookAtSidePacketUpdate;
+    ((BtlPacket *)packet)->destroyFunc = btlUnitReleasePendingLookAt;
     work = *(u8 **)&((BtlPacket *)packet)->workData;
     ((BtlUnitLookSideWork *)work)->unit = unit;
     *(s16 *)&((BtlUnitLookSideWork *)work)->flags = sideFlags;

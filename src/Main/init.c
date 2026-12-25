@@ -1,3 +1,4 @@
+#include "sequence_request_internal.h"
 #include "kwln_task_query_internal.h"
 /* Whole-file translation unit: src/Main/init.c */
 /* Original filename recovered from embedded __FILE__ strings. */
@@ -31,7 +32,7 @@ extern s32 calendarStartTasks(s32);
 extern void loadingSpinnerRequestShow(void);
 extern void loadingSpinnerRequestHide(void);
 extern s32 hsndSlotIsStarting();
-extern void sequenceRequest(s32, s32, s32, s32);
+
 extern void datInitDefaultGameState(void);
 extern void (*jtbl_008873EC[])(void *);
 extern void *(*D_008873F4[])(size_t, size_t, u32);

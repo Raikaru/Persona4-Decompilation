@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
@@ -12,7 +13,7 @@ typedef struct BtlPacket BtlPacket;
 extern u8 *iGpffffb3ac;
 
 extern u8 *iGpffffa5f0;
-extern void sdkSndResetChannel(s32 value, s32 option);
+
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 btlBossLoadEndBgmStep(u8 *work);
 

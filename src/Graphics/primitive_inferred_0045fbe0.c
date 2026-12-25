@@ -1,6 +1,6 @@
 #include "include_asm.h"
 #include "type.h"
-#include "rw_game_device_internal.h"
+#include "rw_game_device_slot_internal.h"
 #include "primitive_rectangle_packet.h"
 #include "shd_misc_internal.h"
 #include "Kosaka/k_clump_internal.h"
@@ -32,12 +32,10 @@ typedef struct Code45CurrentEntities {
     u16 pad[2];
 } Code45CurrentEntities;
 extern Code45CurrentEntities D_008872E0;
-extern void (*D_00887300[])();
 extern s64 D_00711858[];
 extern f32 D_00711860[];
 extern u8 *iGpffffb9e0;
 extern void RpSkyRenderStateSet(s32 param, s32 value);
-extern void (*D_00887304[])();
 extern void (*D_008873EC[])(void *);
 extern u8 D_007124C0[];
 typedef struct {
@@ -55,11 +53,6 @@ typedef struct RwSphere {
 typedef struct {
     u8 red, green, blue, alpha;
 } Code45RGBA;
-typedef struct Code45RenderState {
-    s32 state;
-    s32 val;
-} Code45RenderState;
-extern Code45RenderState D_00712490[6];
 extern s32 iGpffffac74;
 extern s32 iGpffffad88;
 extern s16 iGpffffba1c;
@@ -237,7 +230,7 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
     Code45Vec3 worldPoint;
     Code45Vec3 cameraPoint;
     Code45Im2DVertex vertices[21];
-    s32 savedStates[6];
+    P4PrimitiveRenderStateValue savedStates[6];
     RingMatrix matrix;
     Code45Sphere sphere;
     u8 *colors;
@@ -303,11 +296,11 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
         matrix.fields.pos = *center;
         if (preserveState != 0) {
             for (stateIndex = 0; stateIndex < 6; stateIndex++) {
-                const Code45RenderState *state = &D_00712490[stateIndex];
-                D_00887304[0](state->state, &savedStates[stateIndex]);
-                D_00887300[0](state->state, state->val);
+                const P4PrimitiveRenderState *state = &D_00712490[stateIndex];
+                rwGameDeviceGetState(state->state, &savedStates[stateIndex]);
+                rwGameDeviceSetState(state->state, state->value.pointer);
             }
-            D_00887300[0](1, 0);
+            rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, NULL);
             RpSkyRenderStateSet(2, 0x48);
             RpSkyRenderStateSet(3, 0x71801);
         }
@@ -358,8 +351,8 @@ void primCircleLine3D(const Code45Vec3 *center, f32 radius, u8 *inputColors, f32
         }
         if (preserveState != 0) {
             for (restoreIndex = 0; restoreIndex < 6; restoreIndex++) {
-                const Code45RenderState *state = &D_00712490[restoreIndex];
-                D_00887300[0](state->state, savedStates[restoreIndex]);
+                const P4PrimitiveRenderState *state = &D_00712490[restoreIndex];
+                rwGameDeviceSetState(state->state, savedStates[restoreIndex].pointer);
             }
         }
     }

@@ -1,4 +1,5 @@
 
+#include "sequence_request_internal.h"
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"
 #include "sdk_dbprt.h"

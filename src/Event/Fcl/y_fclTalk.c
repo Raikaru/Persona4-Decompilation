@@ -6,6 +6,7 @@
 #include "kwln_task_internal.h"
 /* Original translation unit y_fclTalk.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "member_access.h"
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -31,8 +32,6 @@ extern u32 D_0064A078[];
 extern u32 D_0064A07C[];
 extern u32 D_0064A080[];
 extern u8 D_006450B0[];
-extern s32 datItemMoonGateFirst(s16);
-extern s32 datItemMoonGateSecond(s16);
 extern s32 fclShopIsSpecialItem(u16);
 extern u32 RpRandom(void);
 extern s32 weaponShopTalkUpdate(u8 *task);
@@ -257,12 +256,12 @@ state_one_32520:
         if (category != 0x10 && category != 0x11 && category != 0x12) {
             if (work[0x1808] == datItemAvailableMonth((s16)i)) {
                 if (fclShopIsSpecialItem(
-                        (u16)((datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8)) == 0) {
+                        (u16)(((s32)datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8)) == 0) {
                     if (fclMoonPhaseAtLeast(
-                            (datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8,
+                            ((s32)datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8,
                             datItemMoonGateFirst((s16)i) & 0xFF) == 0 ||
                         fclMoonPhaseAtLeast(
-                            (datItemMoonGateSecond((s16)i) & 0xFFF00) >> 8,
+                            ((s32)datItemMoonGateSecond((s16)i) & 0xFFF00) >> 8,
                             datItemMoonGateSecond((s16)i) & 0xFF) == 0) {
                         ((FclMaterialTalkWork *)work)->items[materialWork->count] = i;
                         materialWork->count =
@@ -282,10 +281,10 @@ state_two_32520:
     } else {
         offset = (RpRandom() % materialWork->count) * 4;
         selected = MEMBER(s32, offset + (u32)work, FclMaterialTalkWork, items[0]);
-        if (((datItemMoonGateFirst((s16)selected) & 0xFFF00) >> 8) != 0x500) {
+        if ((((s32)datItemMoonGateFirst((s16)selected) & 0xFFF00) >> 8) != 0x500) {
             wshopMaterialTalkShowRequirement(task, selected,
                           datItemMoonGateFirst((s16)selected));
-        } else if (((datItemMoonGateSecond((s16)selected) & 0xFFF00) >> 8) !=
+        } else if ((((s32)datItemMoonGateSecond((s16)selected) & 0xFFF00) >> 8) !=
                    0x500) {
             wshopMaterialTalkShowRequirement(task, selected,
                           datItemMoonGateSecond((s16)selected));

@@ -1,4 +1,5 @@
 /* Original translation unit sequence.c (from __FILE__ assert strings). */
+#include "sequence_request_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -63,7 +64,7 @@ s32 sequenceCreate(void)
 // FUN_001029A0
 /* Request a sequence change, stopping the old sequence first. Callback symbols are interior aliases
  * in a 0x50-byte table, so function pointers are loaded byte-relative. */
-void sequenceRequest(s32 sequenceId, s32 parameters, s32 parameterSize, s32 delay)
+void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay)
 {
     SequenceWork *sequenceState;
     SequenceWork *previousState;
@@ -98,7 +99,7 @@ void sequenceRequest(s32 sequenceId, s32 parameters, s32 parameterSize, s32 dela
             chkmemAllocSiteTag(D_005DCB28, 0x10A);
             temp = D_008873F4[0](1, parameterSize, 0x40000);
             ((SequenceWork *)work)->payload = temp;
-            memcpy(temp, (const void *)parameters, parameterSize);
+            memcpy(temp, parameters, parameterSize);
         } else {
             ((SequenceWork *)work)->payload = NULL;
         }
@@ -108,7 +109,7 @@ void sequenceRequest(s32 sequenceId, s32 parameters, s32 parameterSize, s32 dela
     *(s32 *)work &= ~1;
     ((SequenceWork *)work)->delay = 0;
     ((SequenceWork *)work)->payload = NULL;
-    D_005DCC64[sequenceState->current].callback (parameters);
+    D_005DCC64[sequenceState->current].callback ((s32)parameters);
 }
 
 

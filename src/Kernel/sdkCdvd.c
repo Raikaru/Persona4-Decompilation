@@ -1,5 +1,7 @@
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_device_internal.h"
+#include "h_cdvd_cache_internal.h"
+#include "h_cdvd_path_internal.h"
 /* Original translation unit sdkCdvd.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"
@@ -8,8 +10,6 @@ extern u8 D_008C0680[];
 extern u8 D_008C0780[];
 extern u8 D_008C0880[];
 extern u8 D_005BC790[];
-void H_Cdvd_BuildPathUppercase(void* src, void* dst);
-void H_Cdvd_SplitPath(void* path, void* fileNameDst, void* dirDst);
 s32 func_004c74f8(void* a0, void* a1, void* a2, void* a3);
 void memcpy(void* dst, void* src, u32 size);
 /* Fixed stream device and 0x110-byte per-channel storage initialized below. */
@@ -53,15 +53,6 @@ typedef struct HCdvd {
     s16 classes;                /* 0x362 */
 } HCdvd;                         /* 0x364 allocation */
 
-typedef struct HCdvdCache {
-    s32 isValid;                 /* 0x00 */
-    s32 *requestData;            /* 0x04 */
-    u8 name[0x80];             /* 0x08 */
-    s32 value;                 /* 0x88 */
-    s32 slot;                  /* 0x8C */
-    s32 unk90;                 /* 0x90 */
-} HCdvdCache;                    /* 0x94 */
-
 extern HCdvdCache D_008C8780[];
 extern u8 D_008C8784[];
 extern u8 D_008C8808[];
@@ -71,12 +62,10 @@ extern char D_007116D0[];
 extern char D_00710870[];
 void kAssertFailAt(const void* msg, const void* file, u32 line);
 void chkmemAllocSiteTag(const void* file, s32 line);
-void H_Cdvd_NormalizePath(void* src, void* dst);
 s32 strcmp(void* a0, void* a1);
 void H_Dbprt_FmtLog(void* a0, void* a1);
 void func_00440b68();
-s16 chkmemGetClasses(void);
-void H_Cdvd_BuildVolumePaths(void* path, void* fileNameDst, void* dirDst);
+u16 chkmemGetClasses(void);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_008D1B80[];
 extern u8* D_008D1B84[];
@@ -93,7 +82,6 @@ void H_Cdvd_UpdateRequests(void)
 {
     extern void sdkPakUpdateDirectoryLoads(void);
     extern void movieLoadStep(void);
-    extern void H_Cdvd_SelectDirectory(void *dir);
     extern void H_Cdvd_ParseArchive(void *requestData);
     extern ADXF func_004c85a0(void *name, s32 mode);
     extern void func_004c8a60(ADXF handle);
@@ -132,7 +120,7 @@ loop:
         switch (node->readState) {
         case 0:
             node->readPollCount = 0;
-            H_Cdvd_SelectDirectory(node->dir);
+            H_Cdvd_SelectDirectory((const char *)node->dir);
             node->adxf = func_004c85a0(node->fileName, 0);
             handle = node->adxf;
             if (handle == NULL) {
@@ -229,8 +217,8 @@ tail:
             }
             for (i = 0; i < 0x100; i++) {
                 slot = &D_008C8780[i];
-                if (slot->isValid != 0 && slot->requestData == &node->hasExternalMemory) {
-                    slot->isValid = 0;
+                if (slot->signedValid != 0 && slot->ownerKeyWords == &node->hasExternalMemory) {
+                    slot->signedValid = 0;
                 }
             }
             handle = node->adxf;
@@ -257,7 +245,7 @@ u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags) {
 
     H_Dbprt_FmtLog(D_00710900, path);
     node = D_008D1B80;
-    H_Cdvd_BuildPathUppercase(path, normalizedPath);
+    H_Cdvd_BuildPathUppercase((const char *)path, (char *)normalizedPath);
     func_00440b68(D_00710910, path);
     if (D_008D1B84[0] != NULL) {
         while (1) {
@@ -273,8 +261,8 @@ u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags) {
     }
     chkmemAllocSiteTag(D_00710870, 0x198);
     newNode = D_008873F4[0](1, 0x364, 0x40000);
-    H_Cdvd_BuildPathUppercase(path, newNode + 0x10);
-    H_Cdvd_BuildVolumePaths(newNode + 0x10, newNode + 0x158, newNode + 0x258);
+    H_Cdvd_BuildPathUppercase((const char *)path, (char *)(newNode + 0x10));
+    H_Cdvd_BuildVolumePaths((const char *)(newNode + 0x10), (char *)(newNode + 0x158), (char *)(newNode + 0x258));
     ((HCdvd *)newNode)->readState = 0;
     *(u8* *)&(((HCdvd *)node)->next) = newNode;
     *(u8* *)&(((HCdvd *)newNode)->prev) = node;
@@ -466,17 +454,17 @@ void kAssertFailAt(const void* msg, const void* file, u32 line);
 // Stores a request record (three words and a 0x80-byte name) in the first free request slot;
 // asserts when the table is full.
 // FUN_00455D70
-void H_Cdvd_RegisterRequest(u8* request, u8* value, u8* slot, u8* name) {
+void H_Cdvd_RegisterRequest(void *ownerKey, void *fileMemory, u32 fileSize, const char *path) {
     s32 i;
 
     for (i = 0; i < 0x100; i++) {
-        if (D_008C8780[i].isValid == 0) {
-            D_008C8780[i].isValid = 1;
-            D_008C8780[i].requestData = (s32 *)request;
-            D_008C8780[i].value = (s32)value;
-            D_008C8780[i].slot = (s32)slot;
-            D_008C8780[i].unk90 = 0;
-            memcpy(D_008C8780[i].name, name, 0x80);
+        if (D_008C8780[i].signedValid == 0) {
+            D_008C8780[i].signedValid = 1;
+            D_008C8780[i].ownerKeyWords = (s32 *)ownerKey;
+            D_008C8780[i].value = (s32)fileMemory;
+            D_008C8780[i].signedSize = (s32)fileSize;
+            D_008C8780[i].signedOffset = 0;
+            memcpy(D_008C8780[i].name, (void *)path, 0x80);
             return;
         }
         if (i == 0xFF) {
@@ -524,13 +512,13 @@ s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot) {
     if (pathAddress == 1) {
         return 0;
     }
-    H_Cdvd_BuildPathUppercase((void*)pathAddress, uppercasePath);
-    H_Cdvd_NormalizePath(uppercasePath, normalizedPath);
+    H_Cdvd_BuildPathUppercase((const char *)pathAddress, (char *)uppercasePath);
+    H_Cdvd_NormalizePath((const char *)uppercasePath, (char *)normalizedPath);
     for (i = 0; i < 0x100; i++) {
-        if (D_008C8780[i].isValid != 0) {
-            H_Cdvd_NormalizePath(D_008C8780[i].name, normalizedEntry);
+        if (D_008C8780[i].signedValid != 0) {
+            H_Cdvd_NormalizePath((const char *)D_008C8780[i].name, (char *)normalizedEntry);
             if (strcmp(normalizedEntry, normalizedPath) == 0) {
-                *slot = D_008C8780[i].slot;
+                *slot = D_008C8780[i].signedSize;
                 return D_008C8780[i].value;
             }
         }
@@ -541,8 +529,8 @@ s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot) {
 // Starts a stream load of path on channel, reporting completion through completion; returns 0.
 // FUN_00456250
 s32 H_Cdvd_StartStreamLoad(s32 channel, void* path, s32 flags, void* completion) {
-    H_Cdvd_BuildPathUppercase(path, D_008C0680);
-    H_Cdvd_SplitPath(D_008C0680, D_008C0780, D_008C0880);
+    H_Cdvd_BuildPathUppercase((const char *)path, (char *)D_008C0680);
+    H_Cdvd_SplitPath((const char *)D_008C0680, (char *)D_008C0780, (char *)D_008C0880);
     func_004c74f8((void*)channel, D_008C0780, D_005BC790, completion);
     return 0;
 }
@@ -550,17 +538,17 @@ s32 H_Cdvd_StartStreamLoad(s32 channel, void* path, s32 flags, void* completion)
 // Stores an archive entry record (three words and a 0x80-byte name) in the first free request slot;
 // asserts when the table is full.
 // FUN_00456400
-void H_Cdvd_RegisterArchiveEntry(s32 requestAddress, s32 value, s32 slot, u8* name) {
+void H_Cdvd_RegisterArchiveEntry(u8 *ownerKey, u8 *fileMemory, s32 fileSize, u8 *path) {
     s32 i;
 
     for (i = 0; i < 0x100; i++) {
-        if (D_008C8780[i].isValid == 0) {
-            D_008C8780[i].isValid = 1;
-            D_008C8780[i].requestData = (s32 *)requestAddress;
-            D_008C8780[i].value = value;
-            D_008C8780[i].slot = slot;
-            D_008C8780[i].unk90 = 0;
-            memcpy(D_008C8780[i].name, name, 0x80);
+        if (D_008C8780[i].signedValid == 0) {
+            D_008C8780[i].signedValid = 1;
+            D_008C8780[i].ownerKeyWords = (s32 *)ownerKey;
+            D_008C8780[i].value = (s32)fileMemory;
+            D_008C8780[i].signedSize = fileSize;
+            D_008C8780[i].signedOffset = 0;
+            memcpy(D_008C8780[i].name, path, 0x80);
             return;
         }
         if (i == 0xFF) {

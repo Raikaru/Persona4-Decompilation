@@ -829,9 +829,9 @@ s32 sdkSndFadeOutChannel(s32 channelIndex, s32 unusedFlags)
 }
 
 // Stops the channel at channelIndex if it is active and resets its record. Indexes of 5 or more are
-// ignored. Returns 1.
+// ignored. Callers pass a second flags word, which is not consumed. Returns 1.
 // FUN_0045A9A0
-s32 sdkSndResetChannel(s16 channelIndex)
+s32 sdkSndResetChannel(s16 channelIndex, s32 unusedFlags)
 {
     if (channelIndex < 5)
     {

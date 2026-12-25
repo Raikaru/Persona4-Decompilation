@@ -1,4 +1,4 @@
-#include "rw_game_device_internal.h"
+#include "rw_game_device_slot_internal.h"
 #include "member_access.h"
 #include "include_asm.h"
 /* Whole-file translation unit (functions contiguous in retail). */
@@ -21,7 +21,7 @@ struct FrFontRasterEntry {
     union { s16 value; u16 bits; } age;
     FrFontRasterLink bitmap;
     u32 references;
-    u32 texture;
+    union { u32 texture; void *rasterPointer; };
     FrFontRasterLink next;
     u8 pixels[0x200];
 };
@@ -57,7 +57,6 @@ extern float D_008872f8[];
 extern code D_008873e8_abs[]; /* RwMalloc */
 extern code D_008873ec_abs[]; /* RwFree */
 extern u32 DAT_00881750_abs[];
-extern void (*D_00887300[])(u32 state, u32 value); /* device.setRenderState */
 
 /* Runtime helpers (old-style where retail passes no prototype-driven
  * zero-extension). */
@@ -302,7 +301,7 @@ s32 frFontRasterDrawGlyph(s32 x, s32 y, f32 depth, u8 *glyph,
         return 0;
     }
     memset(vertices, 0, 0x100);
-    depthZ = D_008872F8[0] - depth;
+    depthZ = rwGlobals.device.zBufferFar - depth;
     /* Unpacks the shifted color channels once; each byte is converted to float where it is stored. */
     vertexIndex = 0;
     redShifted = rgba >> 24;
@@ -327,7 +326,7 @@ s32 frFontRasterDrawGlyph(s32 x, s32 y, f32 depth, u8 *glyph,
         vertex[1] = *(position + 1);
         vertexIndex += 1;
     }
-    D_00887300[0](1, ((FrFontRasterEntry *)raster)->texture);
+    rwGameDeviceSetState(rwRENDERSTATETEXTURERASTER, ((FrFontRasterEntry *)raster)->rasterPointer);
     rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, 4);
     return 0;
 }

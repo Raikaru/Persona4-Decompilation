@@ -261,7 +261,7 @@ void btlShuffleDrawFrameFade(u8 *drawWork)
     groupCount = ((BtlShuffleContext *)ctx)->cardCount;
     stride = (groupCount < 6) ? groupCount * 2 : groupCount;
     count = btlShuffleDrawTableLookup(groupCount, ((BtlShuffleContext *)ctx)->pattern);
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     reciprocalZ = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
     colors[0] = 0x5F;
     colors[1] = 0x31;
@@ -1015,7 +1015,7 @@ void btlShuffleDrawRevealFan(u8 *drawWork)
     base = ((BtlShuffleDrawViewWork *)drawWork)->context;
     baseFields = (BtlShuffleContext *)(base);
     state = drawWork + 0x46;
-    view.depth = D_008872F8[0];
+    view.depth = rwGlobals.device.zBufferFar;
     view.recipZ = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
     ((BtlShuffleFade *)(state))->payload.reveal.pulse = (((BtlShuffleFade *)(state))->payload.reveal.pulse + 1) % 10;
     view.phase = (fGpffff82fc * (f32)((BtlShuffleFade *)(state))->payload.reveal.pulse) / 10.0f;
@@ -1891,9 +1891,9 @@ void btlShuffleDrawWave(u8 **drawWork)
     BtlShuffleWaveWorkspace work;
 
     raw = (u8 *)drawWork + 0xA0;
-    z = D_008872F8[0];
+    z = rwGlobals.device.zBufferFar;
     scale = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
-    D_00887300[0]((RwRenderState)1, (void *)0);
+    rwGlobals.device.setRenderState((RwRenderState)1, (void *)0);
     RpSkyRenderStateSet(3, (void *)0x71801);
     RpSkyRenderStateSet(2, (void *)0x48);
     for (outer = 0; outer < 4; outer++) {
@@ -2007,13 +2007,13 @@ void btlShuffleDrawWave(u8 **drawWork)
                 RpSkyRenderStateSet(3, (void *)0x71801);
                 RpSkyRenderStateSet(2, (void *)0x42);
             }
-            D_00887310[0](2, work.vertices, 62);
+            rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPEPOLYLINE, (RwIm2DVertex *)(work.vertices), 62);
             if (found != 0) {
                 RpSkyRenderStateSet(3, (void *)0x71801);
                 RpSkyRenderStateSet(2, (void *)0x48);
             }
         }
-        D_00887310[0](4, work.vertices, 62);
+        rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(work.vertices), 62);
         shdDisableBlendFlag();
     }
     RpSkyRenderStateSet(3, (void *)0x717FB);
@@ -2119,7 +2119,7 @@ void btlShuffleDrawRing(u8 *drawWork)
     s32 i;
     s32 count;
 
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     reciprocalZ = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
     axis.x = 0.0f;
     axis.y = 0.0f;
@@ -2162,7 +2162,7 @@ void btlShuffleDrawRing(u8 *drawWork)
         kAssertFail(D_0064F0E0, 0x21E);
     }
     func_003e0f40(matrix);
-    D_00887300[0]((RwRenderState)1, (void *)0);
+    rwGlobals.device.setRenderState((RwRenderState)1, (void *)0);
     shdEnableBlendFlag();
     rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)vertices, count);
     shdDisableBlendFlag();
@@ -2840,7 +2840,7 @@ void btlShuffleDrawSelectionColumn(u8 *drawWork)
 
     state = (BtlShuffleSelection *)(drawWork + 0x1A0);
     base = ((BtlShuffleCardWork *)drawWork)->context + 0x1F1D0;
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     reciprocalZ = 1.0f / ((MdlEffectCamera *)kwlnGetCamera())->nearPlane;
     mode = ((BtlShuffleSequence *)base)->choice;
     mode = (mode < 3) ? mode : 2;
@@ -2893,7 +2893,7 @@ void btlShuffleDrawSelectionColumn(u8 *drawWork)
     work[3].color[2] = 0.0f;
     work[3].color[3] = 255.0f;
     work[3].scale = reciprocalZ;
-    D_00887300[0]((RwRenderState)1, (void *)0);
+    rwGlobals.device.setRenderState((RwRenderState)1, (void *)0);
     shdEnableBlendFlag();
     rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&work[0], 4);
     shdDisableBlendFlag();

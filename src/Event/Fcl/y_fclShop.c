@@ -5,6 +5,7 @@
 /* Original filename recovered from embedded __FILE__ strings. */
 #include "list_item_internal.h"
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "sdk_task_registration.h"
 
 /* Prefix of the 0x1840-byte shop work block, as shown by the constructor's stores; unknown
@@ -37,8 +38,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 s32 fclShopDrawCreate(s32);
 s32 fclCalendarMonthOrder(s32);
-s32 datItemMoonGateFirst(s16);
-s32 datItemMoonGateSecond(s16);
 
 void chkmemAllocSiteTag(const void *, u32);
 void func_00440b68();
@@ -80,8 +79,8 @@ s32 fclShopCreate(s32 parentTask, s8 mode)
     work->unk24 = 0;
     sdkSndFadeOutChannelFrames(3, 0, 0x1E);
     for (itemId = 0; itemId < 0x2FF; itemId++) {
-        if (((datItemMoonGateFirst(itemId) & 0xFFF00) >> 8) == 0 &&
-            ((datItemMoonGateSecond(itemId) & 0xFFF00) >> 8) == 0) {
+        if ((((s32)datItemMoonGateFirst(itemId) & 0xFFF00) >> 8) == 0 &&
+            (((s32)datItemMoonGateSecond(itemId) & 0xFFF00) >> 8) == 0) {
             datSetStateTableEntry(itemId, clndGetMoonPhase(itemId) | 4);
         } else if (!(datItemMoonGateFirst(itemId) & 0xFF) && !(datItemMoonGateSecond(itemId) & 0xFF)) {
             datSetStateTableEntry(itemId, clndGetMoonPhase(itemId) | 4);

@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "mdl_file_internal.h"
 #include "Kosaka/k_clump_draw_internal.h"
@@ -335,7 +336,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
             RwCameraClear(kwlnGetCamera(), &clearColor[0], ((OtPrimitiveNode *)bucket)->primitive);
             break;
         case 2:
-            D_00887300[0]((RwRenderState)(((OtPrimitiveNode *)bucket)->primitive), (void *)((s32)((OtPrimitiveNode *)bucket)->vertices));
+            rwGlobals.device.setRenderState((RwRenderState)(((OtPrimitiveNode *)bucket)->primitive), (void *)((s32)((OtPrimitiveNode *)bucket)->vertices));
             break;
         case 3:
             RpSkyRenderStateSet(((OtPrimitiveNode *)bucket)->primitive, (void *)(MEMBER(s32, bucket, OtPrimitiveNode, vertices)));
@@ -367,7 +368,7 @@ void sdkOtFlushBuckets(u8 *firstBucket)
             func_003c9d00((u8 *)((OtPrimitiveNode *)bucket)->primitive);
             break;
         case 11:
-            D_00887310[0](((OtPrimitiveNode *)bucket)->primitive, ((OtPrimitiveNode *)bucket)->vertices, ((OtPrimitiveNode *)bucket)->count);
+            rwGlobals.device.fpIm2DRenderPrimitive((RwPrimitiveType)(((OtPrimitiveNode *)bucket)->primitive), (RwIm2DVertex *)(((OtPrimitiveNode *)bucket)->vertices), ((OtPrimitiveNode *)bucket)->count);
             break;
         case 12:
             D_00887314[0](((OtPrimitiveNode *)bucket)->primitive, ((OtPrimitiveNode *)bucket)->vertices, ((OtPrimitiveNode *)bucket)->count, (void *)((OtPrimitiveNode *)bucket)->reserved28[0], MEMBER(s32, bucket, OtPrimitiveNode, reserved28[1]));

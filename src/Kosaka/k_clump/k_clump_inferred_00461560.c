@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "Kosaka/k_clump_draw_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"
@@ -284,15 +285,15 @@ loop_00461560_first_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)node)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET2_AND_SENTINEL_BUCKET5 == 1) {
                 object = (u8 *)((KClumpDrawEntry *)node)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)object)->renderCallBack))(object);
             }
             if (((KClumpDrawEntry *)node)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         node = (u8 *)((KClumpDrawEntry *)node)->next;
@@ -312,15 +313,15 @@ loop_00461560_second_body:
                 RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                               func_003bfae0((s32)((KClumpDrawEntry *)nodeB)->atomic)) != 0) {
                 if (drawEntry->disableVertexAlpha == 1) {
-                    D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                    rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
                 }
                 if (MOVIE_DRAW_GATE_BUCKET2_AND_SENTINEL_BUCKET5 == 1) {
                     objectB = (u8 *)((KClumpDrawEntry *)nodeB)->atomic;
                     ((void (*)(u8 *))(((struct RpAtomic *)objectB)->renderCallBack))(objectB);
                 }
                 if (((KClumpDrawEntry *)nodeB)->disableVertexAlpha == 1) {
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
                 }
             }
         }
@@ -346,15 +347,15 @@ loop_00461560_third_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)nodeC)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET6 == 1) {
                 objectC = (u8 *)((KClumpDrawEntry *)nodeC)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectC)->renderCallBack))(objectC);
             }
             if (((KClumpDrawEntry *)nodeC)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         nodeC = (u8 *)((KClumpDrawEntry *)nodeC)->next;
@@ -379,15 +380,15 @@ loop_00461560_fourth_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)nodeD)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET7 == 1) {
                 objectD = (u8 *)((KClumpDrawEntry *)nodeD)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectD)->renderCallBack))(objectD);
             }
             if (((KClumpDrawEntry *)nodeD)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         nodeD = (u8 *)((KClumpDrawEntry *)nodeD)->next;
@@ -432,15 +433,15 @@ loop_00461A40_body:
                 (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                                func_003bfae0((s32)((KClumpDrawEntry *)node)->atomic)) != 0)) {
                 if (drawEntry->disableVertexAlpha == 1) {
-                    D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                    rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
                 }
                 if (iGpffffaf60 == 1) {
                     object = (u8 *)((KClumpDrawEntry *)node)->atomic;
                     ((void (*)(u8 *))(((struct RpAtomic *)object)->renderCallBack))(object);
                 }
                 if (((KClumpDrawEntry *)node)->disableVertexAlpha == 1) {
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
                 }
             }
         }
@@ -492,15 +493,15 @@ loop_00461BE0_first_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)node)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET3 == 1) {
                 object = (u8 *)((KClumpDrawEntry *)node)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)object)->renderCallBack))(object);
             }
             if (((KClumpDrawEntry *)node)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         node = (u8 *)((KClumpDrawEntry *)node)->next;
@@ -517,15 +518,15 @@ loop_00461BE0_second_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)nodeB)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET4 == 1) {
                 objectB = (u8 *)((KClumpDrawEntry *)nodeB)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectB)->renderCallBack))(objectB);
             }
             if (((KClumpDrawEntry *)nodeB)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         nodeB = (u8 *)((KClumpDrawEntry *)nodeB)->next;
@@ -555,15 +556,15 @@ loop_00461BE0_third_body:
                 RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                               func_003bfae0((s32)((KClumpDrawEntry *)nodeC)->atomic)) != 0) {
                 if (drawEntry->disableVertexAlpha == 1) {
-                    D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                    rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
                 }
                 if (MOVIE_DRAW_GATE_NONSENTINEL_BUCKET5 == 1) {
                     objectC = (u8 *)((KClumpDrawEntry *)nodeC)->atomic;
                     ((void (*)(u8 *))(((struct RpAtomic *)objectC)->renderCallBack))(objectC);
                 }
                 if (((KClumpDrawEntry *)nodeC)->disableVertexAlpha == 1) {
-                    D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                    rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
                 }
             }
         }
@@ -581,15 +582,15 @@ loop_00461BE0_fourth_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)nodeD)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET10 == 1) {
                 objectD = (u8 *)((KClumpDrawEntry *)nodeD)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectD)->renderCallBack))(objectD);
             }
             if (((KClumpDrawEntry *)nodeD)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         nodeD = (u8 *)((KClumpDrawEntry *)nodeD)->next;
@@ -606,15 +607,15 @@ loop_00461BE0_fifth_body:
         if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0,
                           func_003bfae0((s32)((KClumpDrawEntry *)nodeE)->atomic)) != 0) {
             if (drawEntry->disableVertexAlpha == 1) {
-                D_00887304[0]((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
-                D_00887300[0]((RwRenderState)(0xE), (void *)(0));
+                rwGlobals.device.getRenderState((RwRenderState)(0xE), (void *)(&savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(0));
             }
             if (MOVIE_DRAW_GATE_BUCKET9 == 1) {
                 objectE = (u8 *)((KClumpDrawEntry *)nodeE)->atomic;
                 ((void (*)(u8 *))(((struct RpAtomic *)objectE)->renderCallBack))(objectE);
             }
             if (((KClumpDrawEntry *)nodeE)->disableVertexAlpha == 1) {
-                D_00887300[0]((RwRenderState)(0xE), (void *)(savedVertexAlpha));
+                rwGlobals.device.setRenderState((RwRenderState)(0xE), (void *)(savedVertexAlpha));
             }
         }
         nodeE = (u8 *)((KClumpDrawEntry *)nodeE)->next;

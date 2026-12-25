@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_runtime_hooks_internal.h"
@@ -108,7 +109,7 @@ extern void btlFadeStart(s32);
 extern s32 btlStatusWindowShowSlot0(u8 *);
 extern s32 btlBossIsAllowedAction(void);
 extern s32 btlTaskSlotLinkedSlot4(void);
-extern void sdkSndResetChannel(s32, s32);
+
 extern void fadeBeginTransition(s32, s32);
 extern void H_Fade_SetCustomColor(s32, s32, s32);
 extern void btlMainUnloadFieldScene(void);

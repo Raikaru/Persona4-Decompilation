@@ -1,3 +1,5 @@
+#include "sdk_snd_transition_internal.h"
+#include "rw_game_device_internal.h"
 
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -221,7 +223,7 @@ void calendarDrawBackdrop(void *unusedNode, void *work)
     f32 yOffset;
     calendar = (CalendarState *)work;
     parent = 0;
-    D_00887304[0](rwRENDERSTATEFOGENABLE, &savedFog);
+    rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &savedFog);
     states = D_00887300;
     states[0](rwRENDERSTATEFOGENABLE, (void *)0);
     states[0](6, (void *)0);
@@ -798,7 +800,7 @@ s32 clndSceneUpdate(u8 *task)
 {
     extern s32 fadeBeginTransition(s32 mode, s32 duration);
     extern void calSetDefaultDayFlags(s32 clearSavedMask);
-    extern void sdkSndStopMainChannel(void);
+
     extern s32 logoTaskStart(void);
     extern s32 titleSoundReapTask(s32 task);
     extern s32 mwPlayerCreate(void *parent, s32 movieIndex, void *queueName);

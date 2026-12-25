@@ -1,3 +1,4 @@
+#include "sdk_snd_source_internal.h"
 #include "member_access.h"
 #include "type.h"
 /* Font metric payloads carry a byte count before variable-sized data. */
@@ -49,7 +50,7 @@ extern u32 DAT_0088179C_abs[];
 extern u32 frFontListRelease(int list);
 extern u32 frFontFadeNodes(int list);
 extern void *memset(void *dst, s32 value, u32 size);
-extern int sdkSndIsChannelPlaying(int channelIndex);
+
 extern void nmMesWindowResetRecords(void);
 extern int fclBankManagerCreate(void);
 extern void fclMiscCreateAssistTask(void);

@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
 #include "btl_camera_palette_internal.h"
@@ -46,8 +47,7 @@ extern u16 D_00624FC0[];
 extern u16 D_00624FD8[];
 extern u8 D_00624B20[];
 extern u8 D_00624B22[];
-extern void sdkSndResetChannel(s32 input, s32 value);
-extern s32 sdkSndStopMainChannel(void);
+
 
 
 extern u8 iGpffffb468;

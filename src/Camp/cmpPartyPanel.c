@@ -119,7 +119,7 @@ void cmpPartyPanelDrawGauge(f32 originX, f32 originY, f32 fillRatio) {
     x = originX;
     y = originY;
     z = fillRatio;
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     /* A lightweight camera layout keeps this file independent of the full camera header; nearPlane
      * matches bacamera.h. */
     reciprocalDepth = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
@@ -165,7 +165,7 @@ void cmpPartyPanelDrawGauge(f32 originX, f32 originY, f32 fillRatio) {
     *(s32 *)&packet.vertices[3].color.b = 0x42080000;
     *(s32 *)&packet.vertices[3].color.a = 0x437F0000;
     packet.vertices[3].recipZ = reciprocalDepth;
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&packet, 4);
 }
 

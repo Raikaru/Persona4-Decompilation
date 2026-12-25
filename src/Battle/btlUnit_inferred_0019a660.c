@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "operand_order_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
@@ -91,8 +92,9 @@ extern u8 D_00794150[];
 #pragma push
 #pragma pop
 // FUN_0019A660
-void btlUnitHoldPendingEnemyDodge(u8 *packetWork)
+void btlUnitHoldPendingEnemyDodge(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -165,8 +167,9 @@ block_11:
 }
 
 // FUN_0019A840
-void btlUnitReleasePendingEnemyDodge(u8 *packetWork)
+void btlUnitReleasePendingEnemyDodge(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -913,7 +914,7 @@ void datScreenWipeDraw(u8 *task) {
 
     wipe = ((SdkTask *)task)->work;
     typedWipe = (DatScreenWipe *)wipe;
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     reciprocalDepth = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     if ((((DatScreenWipe *)wipe)->loaded == 0) || (((DatScreenWipe *)wipe)->textureId == 0)) {
         return;
@@ -989,7 +990,7 @@ void datScreenWipeDraw(u8 *task) {
     RpSkyRenderStateSet(3, 0x717FB);
     RpSkyRenderStateSet(2, 0x44);
     ((void (*)(u32, u32))*(u32 *)base)(1, *(*(u32* *)&((DatScreenWipe *)wipe)->textSlot.result));
-    D_00887310[0](4, &vertices[0], 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(&vertices[0]), 4);
 }
 
 // Set the screen wipe's target from the argument, or return it to the current position when the
@@ -2101,7 +2102,7 @@ void datCommunityListDraw(u8 *work) {
                 rectangle.integer[1] = (s32)position.y;
                 rectangle.integer[2] = 0x280;
                 rectangle.integer[3] = 3;
-                D_00887300[0](1, 0);
+                rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
                 PrimDrawFlatRectangle((u8 *)&color, rectangle.transport, 0.0f, (s64)0);
         }
         for (visibleIndex = 0; visibleIndex < 5; visibleIndex++) {
@@ -2877,7 +2878,7 @@ void datPartyHudDraw(s32 rowIndex, u8 *menuWork)
     rc[1] = y;
     rc[2] = 640.0f * w / 4096.0f;
     rc[3] = 59.0f * h / 4096.0f;
-    D_00887300[0](1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     PrimDrawFlatRectangle(col, (u8 *)rc, 0.0f, 0);
     x2 = 5.0f + (x0 + ((MenuSlotAnimation *)(byteAddressAdd((rowIndex * 48), menuWork) + 0x180))->currentX.f);
     y2 = 78.0f + (rowY + (y0 + ((MenuSlotAnimation *)(byteAddressAdd((rowIndex * 48), menuWork) + 0x180))->currentY.f));
@@ -3182,7 +3183,7 @@ f32 datCommunityPortraitDraw(u8 *task, u8 opacity)
     /* The SDK task transports its work as u8 *; the captured value and the
      * post-camera visibility view deliberately have separate lifetimes. */
     portrait = (CommunityPortrait *)typedTask->work;
-    z = D_008872F8[0];
+    z = rwGlobals.device.zBufferFar;
     q = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     {
         CommunityPortrait *t = (CommunityPortrait *)((SdkTask *)task)->work;
@@ -3586,7 +3587,7 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
 
     labelWork = ((SdkTask *)task)->work;
     typedLabelWork = (DatPortraitLabel *)labelWork;
-    depth = D_008872F8[0];
+    depth = rwGlobals.device.zBufferFar;
     reciprocalDepth = 1.0f / ((RwCamera *)kwlnGetCamera())->nearPlane;
     {
         u8 *visibilityWork = MEMBER(u8 *, task, SdkTask, work);
@@ -3662,8 +3663,8 @@ f32 datPortraitTextDraw(u8 *task, u8 opacity)
     vertices[3].reciprocalDepth = reciprocalDepth;
     shdDrawColourQuad(0.0f, ((DatPortraitLabel *)labelWork)->color | (opacity & 0xFF), typedLabelWork->smoothed.x + -30.0f, typedLabelWork->smoothed.y, *(f32 *)labelWork, typedLabelWork->position.y, 256.0f, 256.0f, *(s32 **)&typedLabelWork->textSlot.result.handle, 1, 0);
     sdkRenderStateSetDefault();
-    D_00887300[0](1, ((CommunityTexture *)((DatPortraitLabel *)labelWork)->textSlot.result.texture)->rasterAddress);
-    D_00887310[0](4, &vertices[0], 4);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, ((CommunityTexture *)((DatPortraitLabel *)labelWork)->textSlot.result.texture)->raster);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&vertices[0], 4);
     return blend;
 }
 #pragma pop

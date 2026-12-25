@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
 #include "fcl_color.h"
@@ -17,7 +18,7 @@ extern s32 D_0063F2C8[];
 extern s32 D_00882F60[];
 extern char D_0063F2A0[];
 extern char D_007488E8[];
-extern void sdkSndResetChannel(s32, s32);
+
 
 
 extern u8 *D_00882F40[];

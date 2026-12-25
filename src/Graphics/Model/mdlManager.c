@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "mdl_effect_dispatch_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
@@ -3694,7 +3695,7 @@ void mdlUpdateDrawState(MdlDrawState* owner)
     renderStateSet = (MdlRenderDevice*)D_00887300_abs;
     renderStateSet->set(6, 1);
     renderStateSet->set(8, 0);
-    D_00887304[0](0xE, &renderState);
+    rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &renderState);
     renderStateSet->set(0xE, 0);
     RpSkyRenderStateSet(2, 0x44);
     if ((owner->flagsD8 & 0x80000) != 0) {
@@ -3918,7 +3919,7 @@ void mdlDrawSkyPass(Model* model)
     }
     renderStates = D_00887300_abs;
     renderStates[0](6, 1);
-    D_00887304[0](0xE, &previousRenderState);
+    rwGlobals.device.getRenderState(rwRENDERSTATEFOGENABLE, &previousRenderState);
     renderStates[0](0xE, 0);
     if (model->drawBuckets == NULL || (model->flags & 0x200)) {
         mdlDrawVisibleAtomics(model->clump);

@@ -27,7 +27,8 @@ typedef struct FldFoodCourtMatrixPair {
     s32 second;
 } FldFoodCourtMatrixPair;
 
-extern void H_Cdvd_Destroy(void *);
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 extern void func_003e0f40(void *);
 extern void fieldSceneUnload(void);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -48,12 +49,12 @@ extern void fieldSceneRequestSecondaryRoom(s64 );
 extern s32 clndIsDateInRange(s32 , s32 , s32 , s32 );
 extern s32 fieldSceneLoadStep(void);
 extern s32 mtSceneResListPrepareAll(void);
-extern s64 datGetDateIndex(void);
+extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s64 , s32 );
 extern u8 *MT_Scene_GetCameraResSecond(void);
 extern u8 *MT_Scene_GetCameraResFirst(void);
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern f32 MT_Scene_GetCameraFov(void);
 extern void K_View_SetFov(u8 *, f32 );
 extern void func_003e9cb0(s32 , u8 *, s32 );
@@ -99,13 +100,13 @@ s32 K_FldFoodCourt_Update(u8 *task) {
         *(s32 *)work += 1;
     case 1:
         if (fieldSceneLoadStep() != 0) {
-            if (H_Cdvd_IsFileLoaded(((FldFoodCourtWork *)(work))->scriptRequest) == 0) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FldFoodCourtWork *)(work))->scriptRequest) == 0) {
                 return 0;
             }
             if (mtSceneResListPrepareAll() == 0) {
                 return 0;
             }
-            date = (s16)datGetDateIndex();
+            date = (s16)(s64)datGetDateIndex();
             if ((s8)calGetDayEntryByPhase(date, datGetTimeSlot() & 0xFF) == 1) {
                 secondaryMatrix = (u8 *)MT_Scene_GetCameraResSecond();
                 matrixDestination = ((FldFoodCourtWork *)(work))->cameraMatrix;
@@ -178,7 +179,7 @@ void K_FldFoodCourt_Destroy(u8 *task)
     u8 *work;
 
     work = ((SdkTask *)task)->work;
-    H_Cdvd_Destroy(((FldFoodCourtWork *)(work))->scriptRequest);
+    H_Cdvd_Destroy((struct HCdvd *)((FldFoodCourtWork *)(work))->scriptRequest);
     func_003e0f40(((FldFoodCourtWork *)(work))->cameraMatrix);
     fieldSceneUnload();
     jtbl_008873EC[0](MEMBER(void *, task, SdkTask, work));

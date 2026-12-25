@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -32,16 +33,7 @@ typedef enum RpSkyRenderState {
 
 /* Device callback signatures and the PS2 vertex layout follow badevice.h
    and sky2/rwplcore.h. The owning packet contains seven complete vertices. */
-typedef enum RwPrimitiveType {
-    rwPRIMTYPENAPRIMTYPE = 0,
-    rwPRIMTYPELINELIST,
-    rwPRIMTYPEPOLYLINE,
-    rwPRIMTYPETRILIST,
-    rwPRIMTYPETRISTRIP,
-    rwPRIMTYPETRIFAN,
-    rwPRIMTYPEPOINTLIST,
-    rwPRIMITIVETYPEFORCEENUMSIZEINT = 0x7FFFFFFF
-} RadarPrimitive;
+typedef RwPrimitiveType RadarPrimitive;
 typedef struct RwRGBAReal { f32 r, g, b, a; } RadarColorReal;
 typedef struct RwSky2DVertexFields {
     RwV3d scrVertex;
@@ -503,7 +495,7 @@ void resrcMngRenderCameraFade(u8 *unusedQueue, u8 *savedState) {
                   (iGpffffba4c << 0x10))));
         renderStates[0](0x10, 1);
     }
-    D_00887300[0](0x14, 2);
+    rwGlobals.device.setRenderState(rwRENDERSTATECULLMODE, (void *)(uintptr_t)(2));
 }
 
 /* Save the state of the three clump lights and the frames of lights B and C into savedState while

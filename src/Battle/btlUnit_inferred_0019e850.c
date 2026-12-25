@@ -1,3 +1,4 @@
+#include "btl_packet_work_callbacks_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
@@ -89,7 +90,6 @@ extern f32 DAT_0076112c;
 extern u8 *btlPacketAlloc(s32 packetType, s32 workSize);
 extern s32 iGpffffb444;
 
-extern s32 btlUnitLookAtSidePacketUpdate(u8 *work);
 extern u8 D_005F6C00[];
 extern u8 D_005F6D10[];
 extern u8 D_005F6010[];
@@ -117,7 +117,7 @@ extern u8 D_00794150[];
 #pragma pop
 /* Refresh active look controllers for the requested side(s), or one unit. */
 // FUN_0019E850
-s32 btlUnitLookAtSidePacketUpdate(u8 *work)
+u32 btlUnitLookAtSidePacketUpdate(void *work)
 {
     BtlUnit *typedUnit;
     BtlUnit *typedEnemyUnit;

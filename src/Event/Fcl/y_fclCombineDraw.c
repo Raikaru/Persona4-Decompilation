@@ -11,6 +11,7 @@
 #include "shdPersona_internal.h"
 /* Original translation unit y_fclCombineDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_internal.h"
 #include "sdk_snd_internal.h"
 
 #include "fcl_combine_internal.h"
@@ -155,7 +156,6 @@ extern void *memset(void *dest, s32 value, s32 size);
 extern u8 *shdPersonaTaskCreate(s32, s32, s32, s32, s32);
 extern s32 fclDrawTaskStep(u8 *ownerTask);
 extern void fclDrawTaskDestroy(u8 *task);
-extern s32 datGetFlag(s32);
 extern s32 kwlnTaskIsLinked(void *);
 extern void shdPersonaSetOrigin(u8 *task, f32 *position);
 extern void shdPersonaSetDisplayState(u8 *, s32, u32, s8);
@@ -237,7 +237,6 @@ extern u8 D_00796310[];
 extern u8 D_00796370[];
 extern s32 itfMesWindowQueueEntry(f32, f32, f32, s32, s32, s32, s32, s32, s32, u8 *);
 extern int frFontExDrawTextDeferredOutB(f32, f32, f32, int, s8, int, const char *, int, int, void *, int);
-extern void fclCombineSetModel(s32, u16, s64);
 extern s32 fclCombineGetWork(u8 *);
 extern void shdPersonaSetOpacity(u8 *, f32);
 extern s8 fclCombineGetRowCount(void);
@@ -645,7 +644,7 @@ void fclCombineDrawSlotRows(u8 *task, s64 delay) {
  * sprites out. */
 // FUN_00315600
 void fclCombineLayoutDetailSprites(u8 *task, s64 mode) {
-    extern s64 datGetDateIndex(void);
+    extern s16 datGetDateIndex(void);
     extern s32 calGetWeekdayOfDay(s32 dateIndex);
     extern s32 calHasDayEntry(s32 day);
     extern s64 calGetDayEntryForMonthDay(s32 month, s32 day);
@@ -4869,7 +4868,7 @@ void fclCombineDrawSelectedName(u8 *task)
     n = (s16)fclCombineGetRowCount();
     itfMesWindowQueueEntry(54.0f, 138.0f, 1.0f, -1, 1, 0, 1, n,
         ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId, D_00796370);
-    fclCombineSetModel((s32)obj->model, ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId, 1);
+    fclCombineSetModel((u8 *)obj->model, ((FclCombinePersonaHeader *)yListSlotEntry(0, obj->selection))->personaId, 1);
     ((FclCombineModelState *)(fclCombineGetWork(obj->model)))->unk1 = 0;
     shdPersonaSetOpacity(fclDrawPersonaTask(obj->draw), 64000.0f);
 }

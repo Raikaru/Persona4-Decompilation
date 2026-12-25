@@ -1,3 +1,5 @@
+#include "sdk_snd_channel_internal.h"
+#include "sdk_snd_transition_internal.h"
 #include "h_snd_internal.h"
 #include "sdk_snd_internal.h"
 #include "h_cdvd.h"
@@ -138,7 +140,7 @@ extern u8 *datScreenPointToWorldPosition(u8 *output, s32 screenX, s32 screenY, f
 extern u8 *kwlnGetCamera(void);
 extern s32 func_003e9700(s32 value);
 extern void itfMesWindowSetString(s32 handle, s32 slotIndex, void *text);
-extern void sdkSndStartChannel(s32 channelIndex, void *path);
+
 extern f32 fGpffffa66c;
 extern f32 fGpffffa670;
 extern f32 fGpffffa674;
@@ -2606,9 +2608,9 @@ s32 cmmRankUpRender(u8 *task) {
                 if (exitElapsed == 1) {
                     exitAnimationMode = (s32)(context->animationMode);
                     if ((exitAnimationMode == 0xA) || (exitAnimationMode == 0)) {
-                        sdkSndStartChannel(2, &D_00635C80);
+                        sdkSndStartChannel(2, (const char *)&D_00635C80);
                     } else {
-                        sdkSndStartChannel(2, &D_00635CA0);
+                        sdkSndStartChannel(2, (const char *)&D_00635CA0);
                     }
                 }
                 cmmRankUpDrawFadedExpansion(0.0f, 0.0f, 0.0f, 0xFFFFFF, (s32)( (255.0f * (1.0f - ((f32) exitElapsed / 40.0f)))), 0.0f, expansion, firstTexture, secondTexture);
@@ -2637,7 +2639,7 @@ s32 cmmRankUpRender(u8 *task) {
             mdlEffectSetChildPositionVec((void *)(maxStartEffect), position);
         }
         if (context->mode == 0xA) {
-            sdkSndStartChannel(2, &D_006366D0);
+            sdkSndStartChannel(2, (const char *)&D_006366D0);
         }
         effectFrame = (s32)(context->mode);
         if (((effectFrame % 10) == 0) && (effectFrame < 0x1CD)) {
@@ -2816,9 +2818,9 @@ s32 cmmRankUpRender(u8 *task) {
             if (maxExitElapsed == 1) {
                 maxExitAnimationMode = (s32)(context->animationMode);
                 if ((maxExitAnimationMode == 0xA) || (maxExitAnimationMode == 0)) {
-                    sdkSndStartChannel(2, &D_00635C80);
+                    sdkSndStartChannel(2, (const char *)&D_00635C80);
                 } else {
-                    sdkSndStartChannel(2, &D_00635CA0);
+                    sdkSndStartChannel(2, (const char *)&D_00635CA0);
                 }
             }
             cmmRankUpDrawFadedExpansion(0.0f, 0.0f, 0.0f, 0xFFFFFF, (s32)( (255.0f * (1.0f - ((f32) maxExitElapsed / 40.0f)))), 0.0f, maxExpansion, firstTexture, secondTexture);
@@ -3122,7 +3124,7 @@ extern u8 *filerTakeCompletedRequest(u8 *request, s32 *completed, s32 *resultVal
 extern s32 hsndGetCurrentCue();
 extern s32 hsndGetCurrentTrack();
 extern s32 sdkSndFadeMainChannel();
-extern void sdkSndFadeOutChannelFrames();
+
 extern void shdEffectSetRenderParams(u8 *effect, s32 parameter, u8 flags);
 extern void shdEffectFillFbufParams(u8 *dst, u8 flags, u32 firstColor, u32 secondColor, u32 thirdColor, u32 fourthColor, f32 firstValue, f32 secondValue);
 extern void shdEffectSetFargParams(u8 *dst, s32 firstValue, s32 secondValue, f32 firstFloat, f32 secondFloat);
@@ -3153,9 +3155,9 @@ extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
 extern s32 datGetFlag();
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern void sdkSndSetMainChannelData();
-extern void sdkSndStopMainChannel();
-extern void sdkSndStopChannel();
-extern void sdkSndRequestTrack();
+
+
+
 extern s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes);
 extern void cmmRankUpCardTaskDestroy(u8 *task);
 extern void PrimAppendNode();

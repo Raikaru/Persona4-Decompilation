@@ -23,5 +23,8 @@ typedef char BtlCutinRequestCountCheck[(MEMBER_OFFSET(BtlCutinRequest, count) ==
  * used for their kind; preserve the byte-buffer entry points. */
 u8 *btlCutinCreatePacket(u8 *request);
 u8 *btlSoundLoadPacketNew(const void *request);
+/* Dispatcher passes the owned request to both lifecycle hooks. */
+void btlCutinLoad(void *work);
+void btlCutinSetupName(void *work);
 
 #endif

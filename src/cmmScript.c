@@ -1,9 +1,15 @@
 #include "cmm_date_table_internal.h"
+#include "g_data_internal.h"
 /* Original translation unit cmmScript.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
 #include "include_asm.h"
 #include "sdk_sprite_loader.h"
 #include "sdk_task_registration.h"
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_membership_internal.h"
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
+#include "sdk_snd_transition_internal.h"
 #include "type.h"
 #include "member_access.h"
 #include "evt_internal.h"
@@ -18,11 +24,11 @@ extern s32 sdkSndStartChannel(s16 channelIndex, const char *path);
 extern s32 sdkSndStartStream(s16 index, s16 stream, s16 value, s16 flags);
 extern void kAssertFail(void *file, s32 line);
 
-u16 cmmTopReversedCommunity();
+s32 cmmTopReversedCommunity(void);
 
-u16 cmmFindFreshReverseCandidate();
+s32 cmmFindFreshReverseCandidate(void);
 
-u16 cmmFindReverseCandidate();
+s32 cmmFindReverseCandidate(void);
 
 extern s32 cmmCommunityFindActiveSlotInGroup(s32 group);
 extern s32 cmmCommunityGetCurrentEntryValue(s32 entryId);
@@ -30,67 +36,60 @@ extern void cmmCommunityAddTotal(s32 value);
 
 extern s32 cmmCommunityGetTotal(void);
 extern void datResetTotalBtl(void);
-extern void datAddMoney(s32 delta);
+extern s32 datAddMoney(s32 delta);
 
 extern s16 datGetDateIndex(void);
 extern s32 cmmDateTableFindIndex(s32 seed);
-extern s32 cmmDateTableHasSpecialRecord(s32 date);
+extern s32 cmmDateTableHasSpecialRecord(u32 date);
 extern s32 cmmDateTableReadColumn(s32 special, s32 date, s32 column);
 extern s32 cmmDateTableApplyColumnDelta(s32 date, s32 column);
 
-extern u8* cmmCommunityGetCurrentWork(void);
+extern s32 cmmCommunityGetCurrentWork(void);
 extern s32 cmmCommunityGetCurrentId(void);
 extern void cmmCommunityAdvanceForm(s32 communityId);
 extern void cmmCommunitySetMarked(s32 communityId);
 extern void datDestroyTaskByName(void);
-extern void cmmCommunitySetCurrent(u16 communityId);
-extern s16 cmmResolveCounterpart(s64 value);
+extern void cmmCommunitySetCurrent(s32 communityId);
+extern s64 cmmResolveCounterpart(s64 value);
 extern s32 cmmDateTableAddCount(s32 value, s32 option);
-extern s16 cmmTopPersonaOfArcana(s16 value);
-extern u8* cmmMsgStreamEntry(s32 requestedKind, u16 communityId);
+extern s16 cmmTopPersonaOfArcana(s32 value);
+extern u8* cmmMsgStreamEntry(s32 requestedKind, s32 communityId);
 extern s32 cmmDateTableFindNthMatch(s32 date, s32 status, s32 requestedIndex);
 extern void cmmRankUpSequenceStart(s32 parentTask, s32 communityId, s32 rank, s32 resourceId);
 extern s32 K_Cmd_TASK_LOOKUP(void);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern s32 D_00635A78[];
 extern s32 D_006359F0[];
 extern s32 D_00635A20[];
 extern s32 D_00635A00[];
 extern s16 D_00635BB8[];
 extern s32 D_00635B38[];
-extern void sdkSndFadeOutChannelFrames(s32 channelIndex, s32 requestValue, s32 fadeFrames);
-extern s32 kwlnTaskIsLinked(s32 target);
 extern void sdkSpriteRelease(u8* node);
-extern void H_Cdvd_Destroy(u8* cdvd);
 extern u8* H_Cdvd_AcquireDirectory(void* path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(u8* cdvd);
-extern s32 H_Cdvd_LookupRequest(void* pathAddress, u32* slot);
-extern s32 hMaestroDecodeIsReady(s32 state);
+extern u32 hMaestroDecodeIsReady(s16* state);
 extern void func_00440b68(void* input, void* secondInput, u32 thirdInput);
 extern u8* cmmItemInfoRecord(s32 itemId);
-extern void cmmAdvanceReverseProgress(s32 excludedCommunity);
-extern void datPersonaCollectSkills(s32 personaId, void* skills, s32* skillCount);
+extern void cmmAdvanceReverseProgress(u16 excludedCommunity);
+extern void datPersonaCollectSkills(u16 personaId, u16* skills, s32* skillCount);
 extern void sequenceRequest(s32 sequenceId, void* parameters, s32 parameterSize, s32 delay);
 extern s32 kwlnGetCurrentWorkValue(void);
-extern s32 datPersonaDisplayName(s16 unitId);
-extern s8 cmmCommunityEventValue(s32 value, s32 option);
-extern s32 cmmNameRecord(s32 nameId);
+extern u32 datPersonaDisplayName(s16 unitId);
+extern s8 cmmCommunityEventValue(s32 value, s8 option);
+extern u8* cmmNameRecord(u32 nameId);
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 func_002438b0(s32 input);
-extern s32 cmmLabelRecord(s32 labelId);
-extern s32 cmmCommunityRecordValue(s32 communityId);
+extern u8* cmmLabelRecord(u32 labelId);
+extern u16 cmmCommunityRecordValue(s32 communityId);
 extern s32 cmmNextUnlistedDate(s32 startDate);
 extern s32 calGetWeekdayOfDay(s32 input, s32* secondInput, s32* thirdInput);
-extern s32 cmmTextRecord(s32 textId);
-extern s32 datGetItemNameId(s32 itemId);
-extern s32 cmmDateTableFindRecord(s32 seed);
-extern s32 cmmDateTableFindSpecialRecord(s32 date);
+extern u8* cmmTextRecord(u32 textId);
+extern u32 datGetItemNameId(s16 itemId);
+extern u8* cmmDateTableFindRecord(s32 seed);
+extern u8* cmmDateTableFindSpecialRecord(u32 date);
 extern void itfMesWindowSetNumber(s32 handle, s32 slotIndex, s32 value);
-extern s32 cmmItemDescRecordOrNull(s32 value);
-extern s32 cmmItemExtraRecordOrNull(s32 value);
+extern u8* cmmItemDescRecordOrNull(u32 value);
+extern u8* cmmItemExtraRecordOrNull(u32 value);
 extern u8 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
-extern s32 datGetFlag(s32 bit);
 extern u32 RpRandom(void);
 
 
@@ -108,9 +107,9 @@ extern s32 cmmDateTableRollValue(s32 index);
 extern void cmmDateTableRunEffect(s32 entryId);
 extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 extern f32 sinf(f32 input);
-extern void mdlEffectGetPackedColor(s32 object, void* color);
-extern void mdlEffectGetPosition(s32 effect, void* position);
-extern void mdlEffectSetPackedColor(s32 object, void* packedColor);
+extern void mdlEffectGetPackedColor(void* object, s32* color);
+extern void mdlEffectGetPosition(u8* effect, f32* position);
+extern void mdlEffectSetPackedColor(void* object, s32* packedColor);
 extern u16 D_008C024E[];
 extern u8 D_00635B50[];
 extern u8 D_00635B90[];
@@ -241,8 +240,8 @@ s32 cmmMsgStreamStart(void)
 
     a = scrGetParamInt(0);
     b = scrGetParamInt(1);
-    cmmCommunitySetCurrent(b);
-    p = cmmCommunityGetCurrentWork();
+    cmmCommunitySetCurrent((u16)b);
+    p = (u8*)(uintptr_t)cmmCommunityGetCurrentWork();
     if (p == 0) {
         kAssertFail(D_006359F0, 0xE7);
     }
@@ -280,7 +279,7 @@ s32 cmmMsgStreamUpdate(void)
     cmmMsgPack pack1;
     cmmMsgPack pack2;
 
-    p = (cmmMsgState *)cmmCommunityGetCurrentWork();
+    p = (cmmMsgState *)(uintptr_t)cmmCommunityGetCurrentWork();
     if (p == 0) {
         kAssertFail(D_006359F0, 0x109);
     }
@@ -329,7 +328,7 @@ s32 cmmMsgStreamGetResult(void)
 {
     cmmMsgState *p;
 
-    p = (cmmMsgState *)cmmCommunityGetCurrentWork();
+    p = (cmmMsgState *)(uintptr_t)cmmCommunityGetCurrentWork();
     if (p != 0) {
         scrSetReturnInt(p->view.raw.unk0A);
     }
@@ -611,7 +610,7 @@ s32 cmmScriptSetMarkedCommunity(void)
 // FUN_0024ACA0
 s32 cmmScriptResolveCounterpart(void)
 {
-    scrSetReturnInt(cmmResolveCounterpart((s16)(scrGetParamInt(0) & 0xFFFF)));
+    scrSetReturnInt((s16)cmmResolveCounterpart((s16)(scrGetParamInt(0) & 0xFFFF)));
     return 1;
 }
 
@@ -749,9 +748,9 @@ s32 cmmItemInfoShow(void)
     rec = scrGetParamInt(0);
     slot = datGetDateIndex();
     if (rec == 0) {
-        rec = cmmDateTableFindRecord(slot);
+        rec = (s32)(uintptr_t)cmmDateTableFindRecord(slot);
     } else {
-        rec = cmmDateTableFindSpecialRecord(slot);
+        rec = (s32)(uintptr_t)cmmDateTableFindSpecialRecord(slot);
     }
     dateRecord = (CmmDateRecord *)rec;
     if (rec == 0) {
@@ -968,19 +967,19 @@ s32 cmmScriptLoadStep(u8 *task)
         func_00440b68(&iGpffffa658, D_006359F0, 0x35D);
         t->cdvdHandle = (s32)H_Cdvd_AcquireDirectory(D_00635A40, 1);
     case 2:
-        if (H_Cdvd_IsFileLoaded((u8*)t->cdvdHandle) != 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd*)(uintptr_t)t->cdvdHandle) != 0) {
             t->state = 3;
             t->flags |= 1;
         }
         break;
     case 3:
         t->state = 4;
-        loadId = H_Cdvd_LookupRequest(D_00635A60, (u32*)&resourceSize);
+        loadId = H_Cdvd_LookupRequest((s32)(uintptr_t)D_00635A60, &resourceSize);
         if (loadId != 0) {
             t->data = (s32)sdkSpriteAdoptBlob((u32)loadId);
         }
     case 4:
-        if (hMaestroDecodeIsReady(t->data) != 0) {
+        if (hMaestroDecodeIsReady((s16*)(uintptr_t)t->data) != 0) {
             t->state = 5;
         }
         break;
@@ -1002,8 +1001,8 @@ void cmmScriptTaskDestroy(u8 *task)
     for (i = 0; i < 5; i++) {
         h = ((CmmScriptTask *)((u8 *)t + i * 4))->handles[0];
         if (h != 0) {
-            if (kwlnTaskIsLinked(h) != 0) {
-                kwlnTaskDestroyWithHierarchy(h);
+            if (kwlnTaskIsLinked((void*)h) != 0) {
+                kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(h));
             }
         }
     }
@@ -1012,7 +1011,7 @@ void cmmScriptTaskDestroy(u8 *task)
         sdkSpriteRelease((u8*)x);
         t->data = 0;
     }
-    H_Cdvd_Destroy((u8*)t->cdvdHandle);
+    H_Cdvd_Destroy((struct HCdvd*)(uintptr_t)t->cdvdHandle);
     DAT_008873ec_abs[0]((u8*)t);
 }
 // Script handle clear: destroys the hierarchy in slot arg0 (0-4) and clears the slot.
@@ -1029,7 +1028,7 @@ void cmmScriptTaskDestroyHandle(s32 slotIndex)
     if (task != 0) {
         t = (CmmScriptTask *)((int)(s32)kwlnTaskGetWork((void *)(u32)(task)));
         if (t->handles[slotIndex] != 0) {
-            kwlnTaskDestroyWithHierarchy(t->handles[slotIndex]);
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(t->handles[slotIndex]));
             t->handles[slotIndex] = 0;
         }
     }
@@ -1040,8 +1039,6 @@ void cmmScriptTaskDestroyHandle(s32 slotIndex)
 // FUN_0024BB00
 #pragma optimization_level 1
 s32 cmmScriptSpawnHandle(s32 slotIndex) {
-    extern s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask* task);
-    extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32* slot);
     extern s32 cmmScriptTaskGetWorkValue(s32 task);
     /* The lookup's output word occupies the fourth word of the retail
      * stack block, after the three position coordinates. Keep that word
@@ -1808,8 +1805,8 @@ s32 cmmScriptStepFishingRound(u8 *work)
     s32 loaded;
     u32 random;
     f32 value;
-    u8 color[4];
-    u8 pos[12];
+    union { s32 word; u8 bytes[4]; } color;
+    CmmFishingPosition pos;
     u8 *entry;
 
     result = 0;
@@ -1885,14 +1882,14 @@ s32 cmmScriptStepFishingRound(u8 *work)
             resource = 0;
         }
         if (resource != 0) {
-            mdlEffectGetPackedColor(resource, color);
-            mdlEffectGetPosition(resource, pos);
+            mdlEffectGetPackedColor((void*)(uintptr_t)resource, &color.word);
+            mdlEffectGetPosition((u8*)(uintptr_t)resource, pos.value);
             value = sinf((iGpffff8084 * (f32)state) /
                                   (f32)((CmmFishingRecord *)entry)->biteFrames);
-            ((CmmFishingPosition *)pos)->value[1] = -55.0f - (20.0f * value);
-            color[3] = (u8)(255.0f * (1.0f - value));
-            mdlEffectSetPackedColor(resource, color);
-            mdlEffectSetChildPositionVec((void *)(u32)(resource), (f32 *)(pos));
+            pos.value[1] = -55.0f - (20.0f * value);
+            color.bytes[3] = (u8)(255.0f * (1.0f - value));
+            mdlEffectSetPackedColor((void*)(uintptr_t)resource, &color.word);
+            mdlEffectSetChildPositionVec((void *)(u32)(resource), pos.value);
         }
         if (state <= ((CmmFishingRecord *)entry)->biteFrames) {
             signal = 1;
@@ -1915,14 +1912,14 @@ s32 cmmScriptStepFishingRound(u8 *work)
     if ((rec = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78))) != 0) {
         rec = (s32)kwlnTaskGetWork((void *)(u32)(rec));
         if (((CmmScriptTask *)rec)->handles[1] != 0) {
-            kwlnTaskDestroyWithHierarchy(((CmmScriptTask *)rec)->handles[1]);
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(((CmmScriptTask *)rec)->handles[1]));
             MEMBER(s32, rec, CmmScriptTask, handles[1]) = 0;
         }
     }
     if ((rec = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78))) != 0) {
         rec = (s32)kwlnTaskGetWork((void *)(u32)(rec));
         if (((CmmScriptTask *)rec)->handles[3] != 0) {
-            kwlnTaskDestroyWithHierarchy(((CmmScriptTask *)rec)->handles[3]);
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(((CmmScriptTask *)rec)->handles[3]));
             MEMBER(s32, rec, CmmScriptTask, handles[3]) = 0;
         }
     }
@@ -2219,7 +2216,7 @@ s32 cmmScriptStartEntries(void)
 
     handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8));
     if (handle != 0) {
-        kwlnTaskDestroyWithHierarchy(handle);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(handle));
     }
     if ((s32)kwlnTaskGetTaskByName((s8 *)(D_00635A78)) == 0) {
         parent = evtEnsureEventTask();
@@ -2233,7 +2230,7 @@ s32 cmmScriptStartEntries(void)
     parent = evtEnsureEventTask();
     handle = (s32)kwlnTaskGetTaskByName((s8 *)(D_00635B38));
     if (handle != 0) {
-        kwlnTaskDestroyWithHierarchy(handle);
+        kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)(handle));
     }
     chkmemAllocSiteTag(D_006359F0, 0x66C);
     e = D_008873F4[0](1, 0x5C, 0x40000);
@@ -2300,7 +2297,7 @@ s32 cmmScriptPollEntryChoice(void)
         }
         if (ret != 0) {
             scrSetReturnInt(ret - 1);
-            kwlnTaskDestroyWithHierarchy((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8)));
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8))));
             return 1;
         }
     }
@@ -2358,7 +2355,7 @@ s32 cmmScriptPollEntryConfirm(void)
         }
         if (ret != 0) {
             scrSetReturnInt(ret - 1);
-            kwlnTaskDestroyWithHierarchy((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8)));
+            kwlnTaskDestroyWithHierarchy((KwlnTask *)(uintptr_t)((s32)kwlnTaskGetTaskByName((s8 *)(D_00635BA8))));
             return 1;
         }
     }

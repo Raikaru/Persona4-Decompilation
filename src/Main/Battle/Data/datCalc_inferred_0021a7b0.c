@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "btl_runtime_hooks_internal.h"
 
 #include "datCalc_unit_internal.h"
@@ -181,7 +182,7 @@ void btlPanelDrawFlourish(u8 *task, u8 *state)
             s32 pairsLeft;
             s32 firstIndex;
             s32 secondIndex;
-            screenDepth = D_008872F8[0];
+            screenDepth = rwGlobals.device.zBufferFar;
             reciprocalDepth = 1.0f / ((RwCamera *)((u8 *)(u32)kwlnGetCamera()))->nearPlane;
             sourceIndices = D_00628FA0;
             outputIndices = indexBytes;
@@ -258,7 +259,7 @@ void btlPanelDrawFlourish(u8 *task, u8 *state)
                 vertex->u.els.color.b = 0;
                 vertex->u.els.color.a = 0;
             }
-            D_00887300[0](rwRENDERSTATETEXTURERASTER, 0);
+            rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
             D_00887314_abs[0](3, vertices, 6, indexBytes, 12);
         }
         effectPosition.xy.x = 502.0f;
@@ -579,7 +580,7 @@ void btlPanelDrawQuad(f32 x, f32 y, f32 depth, f32 width,
     f32 zval;
     f32 scale;
 
-    zval = D_008872F8[0] - depth;
+    zval = rwGlobals.device.zBufferFar - depth;
     scale = 1.0f / ((RwCamera *)(kwlnGetCamera()))->nearPlane;
     u0 = u0 / 256.0f;
     v0 = v0 / 256.0f;
@@ -634,7 +635,7 @@ void btlPanelDrawQuad(f32 x, f32 y, f32 depth, f32 width,
     ((PanelQuad *)p)->u = u1;
     ((PanelQuad *)p)->v = v1;
     ((PanelQuad *)p)->scale = scale;
-    D_00887310[0](4, &quads[0], 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)(&quads[0]), 4);
 }
 
 // Draw the sky pulse effect for one frame index.
@@ -671,7 +672,7 @@ void btlEffectDrawSkyPulse(s32 packedColor, u16 frame)
 
     coords.raw.low = 0x43A00000;
     coords.raw.high = 0x43640000;
-    D_00887300[0](rwRENDERSTATETEXTURERASTER, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     frame = frame & 0xFFFF;
     if ((frame >= 0x21) && (frame < 0x30)) {
         color.bytes[0] = 0;
@@ -895,7 +896,7 @@ void btlAdvantageDrawPanel(u8 *drawPayload, s32 workAddress, void *callback)
                 color.bytes[2] = 0xFF;
                 color.bytes[3] = 0xFF;
                 btlEffectDrawSkyPulse(color.word, advantageWork->frame);
-                D_00887300[0](rwRENDERSTATETEXTURERASTER, (void *)iGpffffb470);
+                rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, (void *)iGpffffb470);
                 btlAdvantageBackground();
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
                 color.bytes[0] = 0x6B;
@@ -933,7 +934,7 @@ void btlAdvantageDrawPanel(u8 *drawPayload, s32 workAddress, void *callback)
                 color.bytes[3] = 0xFF;
                 advantageState = (BtlAdvantageState *)(work);
                 btlEffectDrawSkyPulse(color.word, advantageState->frame);
-                D_00887300[0](rwRENDERSTATETEXTURERASTER, (void *)iGpffffb470);
+                rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, (void *)iGpffffb470);
                 btlAdvantageBackground();
                 RpSkyRenderStateSet(rpSKYRENDERSTATEALPHA_1, (void *)0x48);
                 color.bytes[0] = 0xFF;

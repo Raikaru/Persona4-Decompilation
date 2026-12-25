@@ -21,7 +21,7 @@
     "H011": 4
   },
   "src/Battle/battle_inferred_001927c0.c": {
-    "H011": 9
+    "H011": 8
   },
   "src/Battle/battle_inferred_00193630.c": {
     "H011": 2
@@ -37,7 +37,7 @@
     "H011": 1
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
-    "H011": 18
+    "H011": 12
   },
   "src/Battle/btlAction_inferred_001ade90.c": {
     "H011": 9
@@ -49,7 +49,7 @@
     "H011": 1
   },
   "src/Battle/btlAction_inferred_001b1510.c": {
-    "H011": 34
+    "H011": 33
   },
   "src/Battle/btlBED.c": {
     "H011": 5
@@ -62,7 +62,7 @@
     "H011": 8
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlCamera.c": {
     "H011": 5
@@ -206,16 +206,13 @@
     "H011": 1
   },
   "src/Battle/btlSound.c": {
-    "H011": 17
+    "H011": 14
   },
   "src/Battle/btlSound_inferred_001f6100.c": {
     "H011": 12
   },
-  "src/Battle/btlSound_inferred_001f75b0.c": {
-    "H011": 1
-  },
   "src/Battle/btlSound_inferred_001f8380.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Battle/btlTarget.c": {
     "H011": 11
@@ -254,7 +251,7 @@
     "H011": 8
   },
   "src/Battle/btlUnit_functions.c": {
-    "H011": 36
+    "H011": 8
   },
   "src/Battle/btlUnit_inferred_00193840.c": {
     "H011": 5
@@ -340,9 +337,6 @@
   "src/Event/Fcl/fclMisc_inferred_002bd280.c": {
     "H011": 1
   },
-  "src/Event/Fcl/fclMisc_inferred_002bd3e0.c": {
-    "H011": 1
-  },
   "src/Event/Fcl/fclMisc_inferred_002bd7b0.c": {
     "H011": 3
   },
@@ -353,10 +347,10 @@
     "H011": 1
   },
   "src/Event/Fcl/y_fclCombine.c": {
-    "H011": 24
+    "H011": 14
   },
   "src/Event/Fcl/y_fclCombineDraw.c": {
-    "H011": 5
+    "H011": 2
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
     "H011": 8
@@ -364,17 +358,14 @@
   "src/Event/Fcl/y_fclModel.c": {
     "H011": 6
   },
-  "src/Event/Fcl/y_fclShop.c": {
-    "H011": 2
-  },
   "src/Event/Fcl/y_fclShopDraw.c": {
-    "H011": 20
+    "H011": 17
   },
   "src/Event/Fcl/y_fclShopDraw_inferred_002e04e0.c": {
     "H011": 3
   },
   "src/Event/Fcl/y_fclTalk.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Event/evtEffect.c": {
     "H011": 3
@@ -386,7 +377,7 @@
     "H011": 10
   },
   "src/Event/evtMain.c": {
-    "H011": 12
+    "H011": 10
   },
   "src/Event/evtMessage.c": {
     "H011": 1
@@ -414,9 +405,6 @@
   },
   "src/Event/mt_misc_inferred_002962f0.c": {
     "H011": 3
-  },
-  "src/Event/mt_misc_inferred_00298130.c": {
-    "H011": 1
   },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 3
@@ -588,7 +576,7 @@
     "H011": 7
   },
   "src/Kernel/sdkCdvd.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Kernel/sdkChkmem.c": {
     "H011": 1
@@ -607,13 +595,13 @@
     "H011": 2
   },
   "src/Kosaka/Field/k_field.c": {
-    "H011": 23
+    "H011": 2
   },
   "src/Kosaka/Field/k_field_inferred_00155070.c": {
     "H011": 1
   },
   "src/Kosaka/Field/k_fldEnvironment.c": {
-    "H011": 12
+    "H011": 10
   },
   "src/Kosaka/Field/k_fldEvent.c": {
     "H011": 16
@@ -621,14 +609,11 @@
   "src/Kosaka/Field/k_fldFBN.c": {
     "H011": 1
   },
-  "src/Kosaka/Field/k_fldFilter_inferred_00160440.c": {
-    "H011": 1
-  },
   "src/Kosaka/Field/k_fldFilter_inferred_001614d0.c": {
     "H011": 3
   },
   "src/Kosaka/Field/k_fldFoodCourt.c": {
-    "H011": 8
+    "H011": 5
   },
   "src/Kosaka/Field/k_fldFrame.c": {
     "H011": 2
@@ -637,13 +622,13 @@
     "H011": 1
   },
   "src/Kosaka/Field/k_fldFrame_inferred_0016b8a0.c": {
-    "H011": 7
+    "H011": 6
   },
   "src/Kosaka/Field/k_fldHBN.c": {
     "H011": 3
   },
   "src/Kosaka/Field/k_fldLmap.c": {
-    "H011": 13
+    "H011": 12
   },
   "src/Kosaka/Field/k_fldMipmap.c": {
     "H011": 1
@@ -661,7 +646,7 @@
     "H011": 7
   },
   "src/Kosaka/Field/k_fldrc_inferred_002e6f90.c": {
-    "H011": 4
+    "H011": 2
   },
   "src/Kosaka/Field/k_fldrc_inferred_00468d10.c": {
     "H011": 8
@@ -698,7 +683,7 @@
     "H011": 3
   },
   "src/Kosaka/k_command_inferred_00175f70.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Kosaka/k_command_inferred_001768e0.c": {
     "H011": 1
@@ -717,9 +702,6 @@
   },
   "src/Kosaka/k_command_inferred_0025d150.c": {
     "H011": 6
-  },
-  "src/Kosaka/k_command_inferred_002996e0.c": {
-    "H011": 2
   },
   "src/Kosaka/k_draw.c": {
     "H011": 1
@@ -740,16 +722,13 @@
     "H011": 1
   },
   "src/Kosaka/k_test.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Kosaka/k_testMenu.c": {
     "H011": 3
   },
   "src/Kosaka/k_texStrip.c": {
     "H011": 2
-  },
-  "src/Kosaka/k_viewer.c": {
-    "H011": 1
   },
   "src/Kosaka/k_vpad.c": {
     "H011": 1
@@ -826,10 +805,10 @@
     "H011": 1
   },
   "src/Scene/mt_sceneFunc.c": {
-    "H011": 8
+    "H011": 7
   },
   "src/Scene/mt_sceneFunc_inferred_0026db60.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Scene/mt_scene_inferred_001453a0.c": {
     "H011": 2
@@ -838,13 +817,13 @@
     "H011": 9
   },
   "src/Scene/mt_scene_inferred_00266a40.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Scene/resrcManager_inferred.c": {
     "H011": 8
   },
   "src/Script/scrCommonCommand.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Script/scrCommonCommand_inferred_00298d30.c": {
     "H011": 2
@@ -864,7 +843,7 @@
   },
   "src/Yajima/y_draw.c": {
     "H003": 3,
-    "H011": 2
+    "H011": 1
   },
   "src/Yajima/y_list.c": {
     "H003": 3,
@@ -879,7 +858,7 @@
   },
   "src/Yajima/y_smap.c": {
     "H003": 3,
-    "H011": 4
+    "H011": 3
   },
   "src/Yajima/y_symbol.c": {
     "H011": 1
@@ -903,7 +882,7 @@
     "H011": 1
   },
   "src/calendar.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/cldDayChange.c": {
     "H011": 2
@@ -912,7 +891,7 @@
     "H011": 2
   },
   "src/cldScheduler.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/cmmCommunity.c": {
     "H011": 4
@@ -923,11 +902,11 @@
   },
   "src/cmmRankUp.c": {
     "H003": 2,
-    "H011": 32
+    "H011": 27
   },
   "src/cmmScript.c": {
     "H003": 1,
-    "H011": 37
+    "H011": 1
   },
   "src/comuTimerSequence_inferred_002519e0.c": {
     "H011": 5
@@ -939,7 +918,7 @@
     "H003": 1
   },
   "src/datCalendar_inferred_001228c0.c": {
-    "H011": 12
+    "H011": 10
   },
   "src/evtMisc.c": {
     "H011": 10
@@ -955,7 +934,7 @@
   },
   "src/frFont.c": {
     "H003": 1,
-    "H011": 6
+    "H011": 5
   },
   "src/frFontEx.c": {
     "H003": 1,
@@ -980,9 +959,6 @@
     "H003": 1,
     "H011": 1
   },
-  "src/h_cdvd/h_cdvd_inferred_00456530.c": {
-    "H011": 2
-  },
   "src/h_cdvd/h_cdvd_inferred_00456e40.c": {
     "H011": 2
   },
@@ -997,7 +973,7 @@
     "H011": 16
   },
   "src/itfMesManager_inferred_0027a6f0.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/itfMesManager_inferred_0027ac50.c": {
     "H011": 2
@@ -1041,7 +1017,7 @@
     "H011": 10
   },
   "src/promoted/code1_0012.c": {
-    "H011": 23
+    "H011": 22
   },
   "src/promoted/code1_0013.c": {
     "H011": 5
@@ -1181,7 +1157,7 @@
     "H011": 1
   },
   "src/shdPersona.c": {
-    "H011": 11
+    "H011": 10
   },
   "src/shdScript.c": {
     "H011": 3
@@ -1213,10 +1189,10 @@
     "H011": 1
   },
   "src/unplaced/unplaced_inferred_00124350.c": {
-    "H011": 10
+    "H011": 9
   },
   "src/unplaced/unplaced_inferred_0012c1a0.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/unplaced/unplaced_inferred_001302d0.c": {
     "H003": 1
@@ -1255,7 +1231,7 @@
   },
   "src/unplaced/unplaced_inferred_0018c6c0.c": {
     "H003": 2,
-    "H011": 7
+    "H011": 4
   },
   "src/unplaced/unplaced_inferred_0018dde0.c": {
     "H003": 1
@@ -1311,8 +1287,7 @@
     "H011": 1
   },
   "src/unplaced/unplaced_inferred_0028d020.c": {
-    "H003": 1,
-    "H011": 1
+    "H003": 1
   },
   "src/unplaced/unplaced_inferred_0029e9b0.c": {
     "H003": 1,
@@ -1342,15 +1317,12 @@
     "H003": 3,
     "H011": 2
   },
-  "src/unplaced/unplaced_inferred_00331560.c": {
-    "H011": 1
-  },
   "src/unplaced/unplaced_inferred_00331980.c": {
     "H003": 1,
     "H011": 5
   },
   "src/unplaced/unplaced_inferred_0033d310.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/unplaced/unplaced_inferred_0033e1e0.c": {
     "H011": 3
@@ -1370,7 +1342,7 @@
     "H011": 1
   },
   "src/unplaced/unplaced_inferred_00361970.c": {
-    "H011": 13
+    "H011": 11
   },
   "src/unplaced/unplaced_inferred_0036d860.c": {
     "H003": 1,

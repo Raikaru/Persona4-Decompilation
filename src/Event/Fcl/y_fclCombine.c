@@ -1,3 +1,4 @@
+#include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "fcl_scale_transition.h"
 #include "member_access.h"
@@ -17,11 +18,13 @@
 #include "kwln_task_internal.h"
 #include "datUnit_internal.h"
 #include "fcl_combine_row_internal.h"
+#include "fcl_combine_event_internal.h"
 #include "scene_resource_internal.h"
 #include "h_cdvd_request_internal.h"
 extern s32 fclCombineMenuUpdate(u8 *task);
 extern void fclCombineMenuDestroy(u8 *task);
 #include "type.h"
+#include "g_data_internal.h"
 
 /* measured: loop-invariant code motion is enabled for this whole unit. */
 #pragma opt_loop_invariants on
@@ -309,7 +312,7 @@ extern u8 datPersonaGetArcana(u16);
 extern s32 fclCombineGetMesWindow(void);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
 extern s32 datGetPersonaCacheCompletionPercent(void);
-extern void *datGetItemNameId(s16);
+extern u32 datGetItemNameId(s16 itemId);
 extern s16 D_00749040[];
 extern s16 D_00749060[];
 extern s16 D_00749080[];
@@ -329,10 +332,10 @@ extern u8 D_00641C00[];
 extern char iGpffffa8c8;
 extern void func_00440b68(const void *, const void *, s32 );
 extern s32 H_Cdvd_AcquireDirectory(void *, s32 );
-extern void sdkSndFadeOutChannelFrames(s32, s32, s32);
-extern s32 datGetClearedWord(void);
-extern void datSetHeroLevel(s32, s32);
-extern void datSetMoney(s32);
+
+extern u32 datGetClearedWord(void);
+extern void datSetHeroLevel(s16 unit, u8 level);
+extern void datSetMoney(u32 money);
 extern u8 *datPersonaAddRosterMember(u16 personaId);
 extern void fclCombineMoveGridCursor(u8 *, s32);
 extern u16 D_008C0276[];
@@ -348,7 +351,6 @@ extern s32 datPersonaInsertRosterRecord(u8 *);
 extern s32 datPersonaSelectRosterMemberById(s32);
 extern void datPersonaRemoveSelectedRosterMember(void);
 extern void datPersonaInitRecord(u8 *, u16 );
-extern s64 fclFuseRollPersona(u16 *, u8 *, s32);
 /* The item id is an s16; the callee sign-extends its own table index. */
 extern s32 datGetSelectorByte(s16 );
 extern u8 fclCalendarMonth(void);
@@ -381,7 +383,6 @@ extern s32 H_Cdvd_IsFileLoaded(void *);
 extern void fieldSceneLoad(s32, s32);
 extern void fieldSceneRequestRoom(s64);
 extern s16 datCategoryRank(s16);
-extern s32 fclCombineEventSceneCreate(u8 *, s32, s32);
 extern void cmmCommunityAllocRecord(s32);
 extern s32 fieldSceneLoadStep(void);
 extern u8 *MT_Scene_GetResListHead(s32);
@@ -613,7 +614,6 @@ void fclCombineMenuRoot(u8 *task)
 {
     FclCombineReward *rewardEntry;
     extern u8 D_00641870[];
-    extern s32 datGetFlag(s32);
     extern s32 fclBustupIsActive(u8 *);
     extern void fclCombineDrawSlotRows(u8 *, s64);
     extern void fclCombineStepSlotSelection(u8 *, s8);
@@ -5889,7 +5889,7 @@ s32 fclCombineClaimSlot(u8 *task) {
         if ((datGetFlag((s32)i + 0x1309) == 0) && (datGetPersonaCacheCompletionPercent() >= D_00749100[(s32)i])) {
             menuState->claimSlot = (s8)i;
             ((FclCombineWork *)p)->fD = nmMesWindowAcquire((void *)fclCombineGetMesWindow());
-            nmMesWindowSetSlotString(menuState->fD, 0, datGetItemNameId((s16)(menuState->claimSlot + 0x464)));
+            nmMesWindowSetSlotString(menuState->fD, 0, (void *)datGetItemNameId((s16)(menuState->claimSlot + 0x464)));
             nmMesWindowShowSlotRecord(menuState->fD, menuState->claimSlot + 0x17);
             datSetFlag((s32)i + 0x1309, 1);
             datItemSetCount((s16)(i + 0x464), 1);
@@ -7955,14 +7955,11 @@ static inline void fclCombineStartFade(u8 *task)
 // FUN_003097E0
 void fclCombineMenuResult(u8 *task) {
     FclCombineWork *menuState;
-    extern void fclCombineSetModel(s32, u16, s64);
     extern s32 cmbCardEffSpawnChild(u8 *, u16 *, s32); /* lint: allow H011 -- keeps the caller's declared types. */
     extern s32 cmbCardEffCreateSprite(u8 *, void *, s32); /* lint: allow H011 -- keeps the caller's declared types. */
     extern s8 *cmbCardEffWork(s32); /* lint: allow H011 -- keeps the caller's types; the s8 return is dereferenced. */
     extern s32 cmbCardEffSpriteFileLoaded(s32); /* lint: allow H011 -- keeps the caller's declared types. */
-    extern s32 fclCombineEventTaskCreate(u8 *, s8);
     extern void frFontExCopyString(void *, void *, s32);
-    extern void fclCombineClearState(s32);
     extern s32 cmmCommunityName(s64);
     extern void fclDrawSetState(u8 *, s8);
     extern void fclCombineRollOutcomeList(u8 *);
@@ -8003,7 +8000,7 @@ void fclCombineMenuResult(u8 *task) {
             fclSpriteSetFlag(i, 0, 1);
         }
         fclCombineRollOutcomeList(task);
-        fclCombineSetModel(((FclCombineWork *)p)->detailTask.handle, cls, 0);
+        fclCombineSetModel((u8 *)((FclCombineWork *)p)->detailTask.handle, cls, 0);
         *(((s8 *)fclCombineGetWork(menuState->detailTask.task)) + 1) = 0;
         for (k = 0; k < 0xC; k++) {
             buf[k] = 0;
@@ -8244,13 +8241,13 @@ void fclCombineMenuResult(u8 *task) {
                 p[1] = 0xD0;
                 return;
             }
-            fclCombineClearState(((FclCombineWork *)p)->detailTask.handle);
+            fclCombineClearState((u8 *)((FclCombineWork *)p)->detailTask.handle);
             datSetFlag(0x59, 1);
             fclCombineStartFade(task);
             p[1] = 0xD1;
         } else {
             ((FclCombineWork *)p)->unk10 = cmmCommunityExpRemaining(cmmTopCommunityOfArcana(iGpffffb3d4[cls * 0xE + 2]), yListSlotEntry(menuState->f2F9, menuState->f2FA), 0);
-            fclCombineClearState(((FclCombineWork *)p)->detailTask.handle);
+            fclCombineClearState((u8 *)((FclCombineWork *)p)->detailTask.handle);
             datSetFlag(0x59, 1);
             fclCombineStartFade(task);
             p[1] = 0xD1;
@@ -8328,7 +8325,7 @@ void fclCombineMenuResult(u8 *task) {
             return;
         }
         nmMesWindowDestroySlot(menuState->fD);
-        fclCombineClearState(((FclCombineWork *)p)->detailTask.handle);
+        fclCombineClearState((u8 *)((FclCombineWork *)p)->detailTask.handle);
         datSetFlag(0x59, 1);
         fclCombineStartFade(task);
         p[1] = 0xD1;
@@ -8732,7 +8729,6 @@ static inline u16 fclItemHalf(const s32 *value)
 void fclCombineMenuResultGrowth(u8 *task) {
     FclCombineWork *menuState;
     KwlnTask *ownerTask = (KwlnTask *)task;
-    extern s32 datGetFlag(s32);
     extern u32 shdPersonaLevelUpIsDone(u8 *);
     extern void fclDrawSetHandleValue(u8 *, u32);
     extern s32 sdkSndStopStream(s16, s16);

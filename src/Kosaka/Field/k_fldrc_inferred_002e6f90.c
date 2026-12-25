@@ -11,6 +11,7 @@
 #include "fcl_draw_task.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_item_gate_internal.h"
 #include "fcl_index_table_internal.h"
 #include "mdl_effect_internal.h"
 #include "kwln_task_internal.h"
@@ -23,8 +24,6 @@ extern u8 D_0063FC80[];
 extern u8 D_0063FC90[];
 extern void *(*D_008873F4[])(size_t numObj, size_t sizeObj, u32 hint);
 extern void chkmemAllocSiteTag(const void *file, u32 line);
-extern s32 datItemMoonGateFirst(s16 itemId);
-extern s32 datItemMoonGateSecond(s16 itemId);
 /* shopSystemCreate allocates 0x18 bytes and drives the state byte. */
 typedef struct ShopSystemWork {
     s8 state;
@@ -250,8 +249,8 @@ s32 shopSystemCreate(s32 parent)
     sdkSndFadeOutChannelFrames(3, 0, 0x1E);
 
     for (i = 0; i < 0x2FF; i++) {
-        if (((datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8) == 0 &&
-            ((datItemMoonGateSecond((s16)i) & 0xFFF00) >> 8) == 0) {
+        if ((((s32)datItemMoonGateFirst((s16)i) & 0xFFF00) >> 8) == 0 &&
+            (((s32)datItemMoonGateSecond((s16)i) & 0xFFF00) >> 8) == 0) {
             datSetStateTableEntry(i, (clndGetMoonPhase(i) & 0xFF) | 4);
         } else if ((datItemMoonGateFirst((s16)i) & 0xFF) == 0 &&
                    (datItemMoonGateSecond((s16)i) & 0xFF) == 0) {

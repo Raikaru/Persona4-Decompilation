@@ -11,6 +11,8 @@ void FldFrame_SetViewOffset(u8 *task, u8 *value);
 void FldFrame_SetViewDistance(u8 *task, f32 value);
 void fldCameraSetFollowHeight(u8 *task, f32 value);
 void FldFrame_SetSlotVector(u8 *task, s32 slotIndex, RwV3d *vector);
+/* The slot-buffer owner returns the signed guest address. */
+s32 FldFrame_GetSlotBuffer(u8 *task);
 void FldCameraUpdateLookAt(u8 *task);
 
 #endif

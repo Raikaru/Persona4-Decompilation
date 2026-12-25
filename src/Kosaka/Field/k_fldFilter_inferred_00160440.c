@@ -40,7 +40,7 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void H_Cdvd_ReadSync(void *);
 extern void memcpy(void *dst, void *src, u32 size);
-extern u8 *kwlnGetCamera();
+#include "kwln_camera_query_internal.h"
 extern void K_FldFilter_InitQuads(u8 *);
 extern s32 iGpffff9f00;
 extern char D_005F11E8[];
@@ -128,7 +128,7 @@ void FldFilterLoadFile(void)
     H_Cdvd_ReadSync(file);
     memcpy(iGpffffb2b0, ((HCdvdRequest *)(file))->data, 0x12400);
     H_Cdvd_Destroy((struct HCdvd *)file);
-    K_FldFilter_InitQuads(kwlnGetCamera());
+    K_FldFilter_InitQuads((u8 *)kwlnGetCamera());
 }
 
 #pragma push

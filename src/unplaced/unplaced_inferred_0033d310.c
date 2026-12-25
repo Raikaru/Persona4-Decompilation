@@ -50,7 +50,6 @@ extern f32 MT_Scene_GetCameraFov(void);
 extern s32 MT_Scene_GetCameraResFirst(void);
 extern void func_003e9cb0(s32 , s32 , s32 );
 extern s32 fadeStatus(void);
-extern s32 fclCombineEventGateCreate(u8 *, s32 );
 extern void PrimQueueBatchAlpha(void *, void *, f32, s32, s32, s32, s16, s16,
                          f32, f32, f32, void *);
 extern u8 D_00794A80[];

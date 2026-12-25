@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "mdl_item_slots_internal.h"
 #include "member_access.h"
 #include "field_frame_internal.h"
@@ -136,32 +137,6 @@ enum RwOpCombineType
                                 the given transformation is applied
                                 after all others */
     rwOPCOMBINETYPEFORCEENUMSIZEINT = 0x7fffffff
-};
-enum RwPrimitiveType
-{
-    rwPRIMTYPENAPRIMTYPE = 0,   /**<Invalid primative type */
-    rwPRIMTYPELINELIST = 1,     /**<Unconnected line segments, each line is specified by
-                                 * both its start and end index, independently of other lines
-                                 * (for example, 3 segments specified as 0-1, 2-3, 4-5) */
-    rwPRIMTYPEPOLYLINE = 2,     /**<Connected line segments, each line's start index
-                                 * (except the first) is specified by the index of the end of
-                                 * the previous segment (for example, 3 segments specified as
-                                 * 0-1, 1-2, 2-3) */
-    rwPRIMTYPETRILIST = 3,      /**<Unconnected triangles: each triangle is specified by
-                                 * three indices, independently of other triangles (for example,
-                                 * 3 triangles specified as 0-1-2, 3-4-5, 6-7-8) */
-    rwPRIMTYPETRISTRIP = 4,     /**<Connected triangles sharing an edge with, at most, one
-                                 * other forming a series (for example, 3 triangles specified
-                                 * as 0-2-1, 1-2-3-, 2-4-3) */
-    rwPRIMTYPETRIFAN = 5 ,      /**<Connected triangles sharing an edge with, at most,
-                                 * two others forming a fan (for example, 3 triangles specified
-                                 * as 0-2-1, 0-3-2, 0-4-3) */
-    rwPRIMTYPEPOINTLIST = 6,    /**<Points 1, 2, 3, etc. This is not
-                                 * supported by the default RenderWare
-                                 * immediate or retained-mode pipelines
-                                 * (except on PlayStation 2), it is intended
-                                 * for use by user-created pipelines */
-    rwPRIMITIVETYPEFORCEENUMSIZEINT = 0x7fffffff
 };
 struct _RxObjSpace3DVertex;
 /* measured: retail code for FldShadow_DrawProjection is compiled without constant/copy propagation. */
@@ -462,7 +437,7 @@ void FldShadow_CmdProjectBounds(u8 *unused, u8 *caster)
                           shadow->projection);
         }
         if (iGpffffba48 == 1)
-            D_00887300[0]((RwRenderState)0xE, (void *)1);
+            rwGlobals.device.setRenderState((RwRenderState)0xE, (void *)1);
     }
 }
 
@@ -596,7 +571,7 @@ void FldShadow_CmdEndFlip(u8 *unused, u8 *caster)
     model = shadow->model;
     shadowModel = (Model *)model;
     shadowModel->flags &= ~0x40;
-    D_00887300[0]((RwRenderState)0x14, (void *)2);
+    rwGlobals.device.setRenderState((RwRenderState)0x14, (void *)2);
     matrixCursor = (FldShadowWordPair *)mdlGetMatrix(shadow->model);
     savedCursor = (FldShadowWordPair *)shadow->savedMatrix;
     index = 8;

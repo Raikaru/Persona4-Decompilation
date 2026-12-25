@@ -29,7 +29,6 @@ extern void K_View_SetFov(void *, f32 );
 extern void func_003e0670(void *, s32 );
 extern void func_003e9cb0(s32 , void *, s32 );
 #include "field_camera_api_internal.h"
-extern s32 FldFrame_GetSlotBuffer(u8 *task);
 extern s32 kwlnGetCamera(void);
 // Applies the camera parameters from resource 0x14: field of view, view offset, distance, the slot
 // vectors and the frame slot buffer. Scalar pairs are copied in retail load/store order.

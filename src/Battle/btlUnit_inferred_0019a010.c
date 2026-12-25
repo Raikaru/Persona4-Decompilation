@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -88,8 +89,9 @@ extern u8 D_00794150[];
 #pragma push
 #pragma pop
 // FUN_0019A010
-void btlUnitHoldPendingMotionRequest(u8 *packetWork)
+void btlUnitHoldPendingMotionRequest(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + 1;
 }
 
@@ -120,8 +122,9 @@ u32 btlUnitMotionRequestPacketUpdate(void *workData)
 }
 
 // FUN_0019A0A0
-void btlUnitReleasePendingMotionRequest(u8 *packetWork)
+void btlUnitReleasePendingMotionRequest(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

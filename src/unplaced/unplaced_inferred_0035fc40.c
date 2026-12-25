@@ -209,7 +209,7 @@ void datCommunityMenuDraw(u8 *work)
         colorBytes[2] = D_0064B2E8[2];
         sdkSpriteDrawAt(cursorSprite, position.x, position.y, colorBytes[0], colorBytes[1], colorBytes[2], lastRowAlpha);
         mdlEffectEmitMaskedTagPair();
-        D_00887300[0](1, 0);
+        rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
         colorBytes[3] = 0;
         effMiscDrawScreenColor(colorBytes, 0);
         sdkSpriteDrawAt(cursorSprite, position.x, position.y, colorBytes[0], colorBytes[1], colorBytes[2], 0xFF);

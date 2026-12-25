@@ -1,3 +1,4 @@
+#include "btl_unit_packet_hooks_internal.h"
 #include "model_battle_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_packet_internal.h"
@@ -136,7 +137,8 @@ u8 *btlUnitCreateResourceFreePacket(u8 *packetWork)
 /* The model motion object is the callback record tested before starting data work. */
 /* Hold the unit and optionally start its model data callback immediately. */
 // FUN_0019BF10
-void btlUnitResourceLoadPacketInit(u8 *packetWork) {
+void btlUnitResourceLoadPacketInit(void *workData) {
+    u8 *packetWork = (u8 *)workData;
     u8 *model;
     u8 *unit;
 
@@ -176,8 +178,9 @@ block_6:
 }
 
 // FUN_0019C010
-void btlUnitReleasePendingResourceLoad(u8 *packetWork)
+void btlUnitReleasePendingResourceLoad(void *workData)
 {
+    u8 *packetWork = (u8 *)workData;
     ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount = ((BtlUnit *)((BtlUnitPacketReference *)packetWork)->unit)->pendingPacketCount + -1;
 }
 

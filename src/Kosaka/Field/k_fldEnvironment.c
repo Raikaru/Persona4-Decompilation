@@ -55,12 +55,11 @@ extern s32 H_Cdvd_IsFileLoaded(u8 *);
 extern u8 *H_Cdvd_LookupRequest(void *, void *);
 extern void memcpy(void *, void *, u32 );
 extern void memset(void *, s32 , u32 );
-extern u8 *kwlnGetCamera(void);
+#include "kwln_camera_query_internal.h"
 extern void K_View_SetFov(void *, f32 );
 extern void func_003e9cb0(void *, void *, s32 );
 extern s32 *MT_Scene_GetFrameState(void);
 #include "field_camera_api_internal.h"
-extern u8 *FldFrame_GetSlotBuffer(s32);
 extern void kAssertFailMsg(const char *, s32 , void *, void *);
 extern void H_Cdvd_Destroy(u8 *);
 extern char D_005EFEF0[];
@@ -335,16 +334,16 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     iGpffffba68 = 0;
     kwlnSetColorRgba(((FldEnvironmentFile *)(data))->red, ((FldEnvironmentFile *)(data))->green, ((FldEnvironmentFile *)(data))->blue, 0);
     kwlnSetColorBytes(MEMBER(u8, data, FldEnvironmentFile, red), MEMBER(u8, data, FldEnvironmentFile, green), MEMBER(u8, data, FldEnvironmentFile, blue), 0);
-    func_003e81c0(kwlnGetCamera(), ((FldEnvironmentFile *)(data))->farPlane);
+    func_003e81c0((u8 *)kwlnGetCamera(), ((FldEnvironmentFile *)(data))->farPlane);
     fogDistance = ((FldEnvironmentFile *)(data))->fogPlane;
     ((RwCamera *)(kwlnGetCamera()))->fogPlane = fogDistance;
     kwlnGetCamera();
     if ((u32)((FldEnvironmentFile *)(data))->version > 0x10003U) {
         if (((FldEnvironmentFile *)(data))->nearPlane > 1.0f) {
-            func_003e8180(kwlnGetCamera(), ((FldEnvironmentFile *)(data))->nearPlane);
+            func_003e8180((u8 *)kwlnGetCamera(), ((FldEnvironmentFile *)(data))->nearPlane);
         }
         if (MEMBER(f32, data, FldEnvironmentFile, nearPlane) == 50.0f) {
-            func_003e8180(kwlnGetCamera(), 100.0f);
+            func_003e8180((u8 *)kwlnGetCamera(), 100.0f);
         }
         if (((FldEnvironmentFile *)(data))->overrideEnabled == 0xFF) {
             kwlnSetColorRgba(((FldEnvironmentFile *)(data))->overrideRed, ((FldEnvironmentFile *)(data))->overrideGreen, ((FldEnvironmentFile *)(data))->overrideBlue, 0);
@@ -789,7 +788,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
         s32 first;
         s32 second;
 
-        K_View_SetFov(kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
+        K_View_SetFov((u8 *)kwlnGetCamera(), ((FldCameraFile *)(data))->fieldOfView);
         func_003e9cb0((void *)(s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent,
                       data + MEMBER_OFFSET(FldCameraFile, cameraMatrix), 0);
         FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((FldCameraFile *)(data))->curve);
@@ -821,7 +820,7 @@ CMR_loop_skip:
             ((RwMatrixTag *)(slotMatrixOut))->pos.x = 0.0f;
             ((RwMatrixTag *)(slotMatrixOut))->flags |= 0x20003;
         }
-        dst = FldFrame_GetSlotBuffer(MT_Scene_GetFrameState()[1]);
+        dst = (u8 *)FldFrame_GetSlotBuffer((u8 *)MT_Scene_GetFrameState()[1]);
         src = (s32 *)(data + MEMBER_OFFSET(FldCameraFile, slotMatrix));
         count = 8;
         do {

@@ -44,15 +44,17 @@ extern void fieldSceneUnload(void);
 
 /* Register the combine-event controller and store its signed event index. */
 // FUN_0033DC90
-void fclCombineEventTaskCreate(u8 *parentTask, s8 eventIndex)
+s32 fclCombineEventTaskCreate(u8 *parentTask, s8 eventIndex)
 {
     FclCombineEventWork *work;
+    s32 task;
 
     chkmemAllocSiteTag(D_0064A400, 0xAF);
     work = D_008873F4[0](1, sizeof(FclCombineEventWork), 0x40000);
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A420), 0xF, 0, 0, fclCombineEventTaskUpdate, fclCombineEventTaskDestroy, (u8 *)(work));
+    task = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A420), 0xF, 0, 0, fclCombineEventTaskUpdate, fclCombineEventTaskDestroy, (u8 *)(work));
     work->state = 0;
     work->eventIndex = eventIndex;
+    return task;
 }
 
 
@@ -93,14 +95,16 @@ void fclCombineEventDestroy(u8 *task) {
 
 /* Register a gate whose four-byte work allocation holds the flag to set. */
 // FUN_0033DE90
-void fclCombineEventGateCreate(u8 *parentTask, s32 flagId)
+s32 fclCombineEventGateCreate(u8 *parentTask, s32 flagId)
 {
     s32 *work;
+    s32 task;
 
     chkmemAllocSiteTag(D_0064A400, 0x10A);
     work = D_008873F4[0](1, 4, 0x40000);
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A440), 0xF, 0, 0, fclCombineEventGate, fclCombineEventDestroy, (u8 *)(work));
+    task = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A440), 0xF, 0, 0, fclCombineEventGate, fclCombineEventDestroy, (u8 *)(work));
     *work = flagId;
+    return task;
 }
 
 
