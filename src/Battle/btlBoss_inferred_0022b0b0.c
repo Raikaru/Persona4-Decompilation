@@ -1,3 +1,4 @@
+#include "btl_packet_callback_internal.h"
 #include "btl_unit_internal.h"
 #include "sdk_snd_internal.h"
 #include "member_access.h"
@@ -87,7 +88,6 @@ extern u8 D_008C0240[0x94];
 extern u8 D_00635560[], D_00635580[];
 extern u8 iGpffffa4d8[4];
 extern u8 *btlTargetCreateProcedurePacket(s32 action, s32 scriptKind, u8 *procedureName);
-extern u8 *btlPacketAllocZeroed(void *callback, void *data);
 extern BtlPacket *btlEffectCreateMessagePacket(u8 *color, u16 fadeMode);
 extern BtlPacket *btlEffectCreateFadeLevelPacket(u16 level);
 extern BtlPacket *btlUnitCreateModelReleasePacket(BtlUnit *unit);
