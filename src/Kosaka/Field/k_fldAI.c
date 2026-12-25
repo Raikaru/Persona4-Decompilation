@@ -219,7 +219,7 @@ s32 FldAI_ChaserUpdate(u8 *task)
     extern u8 D_00756510[];
     extern void *func_003e0f80(void);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
-    extern f32 FldEvent_GetVisibleDistance(const struct RwMatrixTag *, const RwV3d *, f32, f32, f32);
+    extern f32 FldEvent_GetVisibleDistance(const struct RwMatrix *, const RwV3d *, f32, f32, f32);
     extern f32 FldEvent_GetMoveStep(void);
     extern f32 func_0044b920(f32);
     extern s32 KMisc_CreateRmdFade(s32, s32, s32, s32, s32);
@@ -458,7 +458,7 @@ neighborAvailabilityDone:
             if (neighborReady && MEMBER(u8 *, work, FldAIChaserWork, followerPtr) != entry) {
                 u8 **otherModel = fldFollowerModelSlot(entry);
                 f32 candidate = FldEvent_GetVisibleDistance(
-                    (const struct RwMatrixTag *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
+                    (const struct RwMatrix *)mdlGetMatrix(((FldAINpc *)MEMBER(u8 *, work, FldAIChaserWork, followerPtr))->model),
                     (const RwV3d *)&((FldAIMatrix *)mdlGetMatrix(*otherModel))->pos,
                     ((FldAIChaserWork *)work)->visibleAngle, ((FldAIChaserWork *)work)->visibleDistance, 0.0f);
                 if (!(candidate < 0.0f) && candidate <= 80.0f) {
@@ -797,7 +797,7 @@ s32 FldAI_ChaserCanSeeTarget(u8 *actor)
         return 0;
     }
     selfMatrix = mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model));
-    if (K_FldEvent_IsPosWithinFov((const struct RwMatrixTag *)selfMatrix, (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
+    if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)selfMatrix, (const RwV3d *)(mdlGetMatrix(D_007EFA00[0]) + 0x30),
                       ((FldAIConfig *)config)->fieldOfView) == 1) {
         selfCoordinate = ((FldAIMatrix *)(mdlGetMatrix(MEMBER(u8 *, actor, FldAINpc, model))))->pos.x;
         separation.x = ((FldAIMatrix *)mdlGetMatrix(D_007EFA00[0]))->pos.x - selfCoordinate;
