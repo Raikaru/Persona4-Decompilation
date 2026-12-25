@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"
 #include "include_asm.h"
@@ -23,7 +24,7 @@ extern Code1_0049Color iGpffffbb64;
 
 
 extern void mdlEffectSetRibbonMaterialColor(u8 *ribbons, u16 materialIndex, Code1_0049Color *color);
-extern void mdlEffectInterpolateRibbonColors(u8 *track, u32 *colors);
+
 /* Widen the ribbon index before selecting its retained count slot. measured: retail widens only the
  * count-slot index this way; vertex indices use plain casts. */
 static inline u32 mdlEffectTrackIndex(u16 value)

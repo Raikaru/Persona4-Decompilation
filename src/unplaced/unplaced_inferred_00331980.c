@@ -1,3 +1,4 @@
+#include "nm_message_slot_lifecycle_api.h"
 #include "nm_message_slot_api.h"
 #include "kwln_task_query_internal.h"
 
@@ -38,7 +39,6 @@ extern u16 cmmCommunityRecordValue(s32 );
 extern s32 nmMesWindowShowSlotRecord(s8 , s32 );
 extern s32 datItemCount(s16 );
 extern void nmMesWindowStepSlotRelease(s32 );
-extern s32 nmMesWindowDestroySlot(s64);
 extern void wshopMaterialTalkCreate(u8 *);
 extern u8 D_00644ED0[];
 extern u8 D_00645090[];

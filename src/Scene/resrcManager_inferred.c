@@ -1,3 +1,5 @@
+#include "field_filter_task_api.h"
+#include "mdl_effect_table_flush_api.h"
 #include "model_clump_color_api.h"
 #include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
@@ -128,7 +130,7 @@ extern s32 kwlnGetCamera(void);
 extern u8 *K_Clump_GetLightA(void);
 extern u8 *K_Clump_GetLightB(void);
 extern u8 *K_Clump_GetLightC(void);
-extern u8 *K_Clump_GetWorld(void);
+extern s32 K_Clump_GetWorld(void);
 extern void func_003cbe80(void *, void *);
 extern u8 *resrcMngGetColorValue(void);
 extern u8 D_007E8020[];
@@ -192,13 +194,9 @@ extern void resrcMngSetDrawEnabled(s32 enabled, s32 includeFieldModels);
 extern void MT_Scene_ScaleResColors(u32 *resource, const f32 *color);
 extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
 extern s8 *kwlnGetColorBytes(void);
-extern void FldFilterSetPrimary(s32 task, s32 value);
 
-extern void FldFilterSetSecondary(s32 task, s32 value);
 
-extern void FldFilterSetTertiary(s32 task, s32 value);
 
-extern void FldFilterSetIntensity(s32 task, s32 value);
 extern s32 iGpffff9dd0;
 extern s32 iGpffffb1f8;
 extern s32 iGpffffb1fc;
@@ -402,7 +400,7 @@ void resrcMngRenderCamera(u8 *unusedQueue, u8 *savedState) {
     u8 *world;
 
     func_003e8110(((u8 *)(u32)kwlnGetCamera()));
-    world = K_Clump_GetWorld();
+    world = (u8 *)K_Clump_GetWorld();
     func_003cbe80(world, K_Clump_GetLightC());
     if (resrcMngGetColorValue() != NULL) {
         func_003c38b0(K_Clump_GetLightA(), savedState);
@@ -698,12 +696,12 @@ s32 resrcMngRenderTask(u8 *unusedTask) {
     extern void FldResource_QueueDrawCallbacks(u8 *list, u8 *resource);
     extern void FldResource_QueueDrawCallbacksPrimary(u8 *list, u8 *resource);
     extern void FldResource_QueueDrawCallbacksSecondary(u8 *list, u8 *resource);
-    extern void mdlEffectAdvanceAndFlushWithTable(void *table, void *effect);
+
     extern s32 hMaestroListSetHasEntries(u8 *listSet);
     extern u32 K_Clump_StateFlagIsSet(const u32 *state);
 
     extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
-    extern void mdlEffectFlushWithTable(void *table, void *effect);
+
     extern void qsort(void *base, size_t count, size_t size,
                       s32 (*compare)(const void *, const void *));
     extern s32 FldMap_IsCurrentInEitherBand(void);
@@ -1303,7 +1301,7 @@ u8 *resrcMngGetTransform(void) {
 void resrcMngSetEnvPrimary(s32 value)
 {
     MT_Scene_GetResListHead(12);
-    FldFilterSetPrimary(((SceneContext *)D_00762EA0)->environment, value);
+    FldFilterSetPrimary((u8 *)(((SceneContext *)D_00762EA0)->environment), value);
 }
 
 /* Forward the secondary value through the active scene environment handle. */
@@ -1311,7 +1309,7 @@ void resrcMngSetEnvPrimary(s32 value)
 void resrcMngSetEnvSecondary(s32 value)
 {
     MT_Scene_GetResListHead(12);
-    FldFilterSetSecondary(((SceneContext *)D_00762EA0)->environment, value);
+    FldFilterSetSecondary((u8 *)(((SceneContext *)D_00762EA0)->environment), value);
 }
 
 /* Forward the tertiary value through the active scene environment handle. */
@@ -1319,7 +1317,7 @@ void resrcMngSetEnvSecondary(s32 value)
 void resrcMngSetEnvTertiary(s32 value)
 {
     MT_Scene_GetResListHead(12);
-    FldFilterSetTertiary(((SceneContext *)D_00762EA0)->environment, value);
+    FldFilterSetTertiary((u8 *)(((SceneContext *)D_00762EA0)->environment), value);
 }
 
 /* Forward the intensity value through the active scene environment handle. */
@@ -1327,7 +1325,7 @@ void resrcMngSetEnvTertiary(s32 value)
 void resrcMngSetEnvIntensity(s32 value)
 {
     MT_Scene_GetResListHead(12);
-    FldFilterSetIntensity(((SceneContext *)D_00762EA0)->environment, value);
+    FldFilterSetIntensity((u8 *)(((SceneContext *)D_00762EA0)->environment), value);
 }
 
 // FUN_00149EA0

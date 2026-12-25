@@ -1,3 +1,4 @@
+#include "btl_packet_find_uid_internal.h"
 #include "btl_formation_entry_alloc_internal.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"
@@ -88,7 +89,6 @@ s32 btlEffectStepFormationPlacement(u8 *work)
 {
     BtlEffectFormationStep *formationStep = (BtlEffectFormationStep *)(work);
     BtlEffectNode *fadeNode;
-    extern s32 btlUnitRecordFindByUID(s64 uid, s64 mask);
     extern u32 btlFormationGetCount(void *formation);
     extern s32 btlFormationGetIndex(s32 formation, s32 side);
     s32 count;
@@ -117,7 +117,7 @@ s32 btlEffectStepFormationPlacement(u8 *work)
         count = ((BtlEffectFormationStep *)(work))->duration;
         if ((count != 0 && ((BtlEffectFormationStep *)(work))->elapsed >= count * 2 - 13) ||
             ((key = ((BtlEffectFormationStep *)(work))->key) != 0 &&
-             btlUnitRecordFindByUID(key, (s64)0x3FFFFFFFFFFFFFFF) == 0) ||
+             (s32)(btlUnitRecordFindByUID(key, (s64)0x3FFFFFFFFFFFFFFF)) == 0) ||
             (index != 0 && ((BtlEffectFormationStep *)(work))->elapsed >= index)) {
             if ((*(s32 *)&formationStep->flags & 0x2000) != 0)
                 *(s8 *)&((BtlEffectNode *)(*(u8 * *)&formationStep->node))->fadeStep = 7;

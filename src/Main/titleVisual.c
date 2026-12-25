@@ -1,3 +1,4 @@
+#include "mdl_item_slots_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "prim_queue_alloc_api.h"
@@ -31,7 +32,6 @@ extern void mdlEffectEmitTagPair(void);
 
 extern void mdlApplyColorToAtomics(void *model);
 
-extern void mdlPrepareItemSlots(void *model);
 extern void mdlDrawVisibleAtomics(s32 clump);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
 extern void datScreenPointToWorldPosition(void *output, s32 screenX, s32 screenY, f32 distance);

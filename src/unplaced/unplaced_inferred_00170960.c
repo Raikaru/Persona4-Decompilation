@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 #include "g_data_internal.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_membership_internal.h"
@@ -29,7 +30,6 @@ typedef RwV3d FldAreaPosition;
 extern s32 *MT_Scene_GetFrameState(void);
 extern s32 FldStepIndex(void);
 extern void FldSlotBroadcastState(s32);
-extern void FldFrameObjSetActive(s32, s32);
 extern s32 scrStartProcedureIndex(s32, u8 *, s32);
 extern s32 iGpffffb284;
 extern s32 FldMap_IsCurrentInBandA(void);
@@ -85,7 +85,7 @@ s32 FldSmapViewTriggerRun(u8 *task)
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
         frame = (u8 *)MT_Scene_GetFrameState();
-        FldFrameObjSetActive((s32)((FldFrame *)frame)->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 1);
         sdkSndStartStream(0, 0, 0, 3);
         frame = (u8 *)MT_Scene_GetFrameState();
         FldPanel2dSetState((s32)((FldFrame *)frame)->panelTask, 1);
@@ -97,7 +97,7 @@ s32 FldSmapViewTriggerRun(u8 *task)
         if (D_008C024E[0] & 0x820) {
             FldSlotBroadcastState(0);
             frame = (u8 *)MT_Scene_GetFrameState();
-            FldFrameObjSetActive((s32)((FldFrame *)frame)->supporterTask, 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 0);
             frame = (u8 *)MT_Scene_GetFrameState();
             FldPanel2dSetState((s32)((FldFrame *)frame)->panelTask, 0);
             frame = (u8 *)MT_Scene_GetFrameState();
@@ -150,7 +150,7 @@ s32 FldCampTriggerRun(u8 *task)
             FldPanel2dSetState((s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 1);
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
-        FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 1);
         ((FldEventWork *)work)->scriptTask = cmpMainTaskCreate((s32)task, 1);
         if (((FldFrame *)MT_Scene_GetFrameState())->smapObject != 0)
             smapSetPhase((s32)((FldFrame *)MT_Scene_GetFrameState())->smapObject, 1);
@@ -171,7 +171,7 @@ s32 FldCampTriggerRun(u8 *task)
                 if (((FldFrame *)MT_Scene_GetFrameState())->smapObject != 0)
                     smapSetPhase((s32)((FldFrame *)MT_Scene_GetFrameState())->smapObject, 0);
                 FldSlotBroadcastState(0);
-                FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
+                FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 0);
                 eventWork->scriptTask = 0;
                 eventWork->state += 1;
             }
@@ -218,7 +218,7 @@ s32 FldFieldScriptTriggerRun(u8 *task)
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
         frame = (u8 *)MT_Scene_GetFrameState();
-        FldFrameObjSetActive((s32)((FldFrame *)frame)->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 1);
         ((FldEventWork *)work)->scriptTask = scrStartProcedureIndex(0xF, (u8 *)iGpffffb284, 1);
         FldSlotBroadcastState(1);
         eventWork->state += 1;
@@ -227,7 +227,7 @@ s32 FldFieldScriptTriggerRun(u8 *task)
         if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) == 1)
             break;
         frame = (u8 *)MT_Scene_GetFrameState();
-        FldFrameObjSetActive((s32)((FldFrame *)frame)->supporterTask, 0);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 0);
         FldSlotBroadcastState(0);
         eventWork->state += 1;
     case 2:
@@ -356,7 +356,7 @@ s32 FldStepAreaTriggerRun(u8 *task)
             fldStepSaveBoard(FldStepIndex());
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
-        FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 1);
         scriptData = FldStepGetScriptData();
         ((FldEventWork *)work)->scriptTask =
             scrStartProcedureChecked(0xF, scriptData, FldStepGetScriptSize(), 0);
@@ -365,7 +365,7 @@ s32 FldStepAreaTriggerRun(u8 *task)
         break;
     case 1:
         if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
-            FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 0);
             FldSlotBroadcastState(0);
             eventWork->state += 1;
         }
@@ -421,7 +421,7 @@ s32 FldStepAreaAltTriggerRun(u8 *task)
             fldStepSaveBoard(FldStepIndex());
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
-        FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 1);
         scriptData = FldStepGetScriptData();
         ((FldEventWork *)work)->scriptTask =
             scrStartProcedureChecked(0xF, scriptData, FldStepGetScriptSize(), 1);
@@ -430,7 +430,7 @@ s32 FldStepAreaAltTriggerRun(u8 *task)
         break;
     case 1:
         if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
-            FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 0);
             FldSlotBroadcastState(0);
             eventWork->scriptTask = 0;
             eventWork->state += 1;

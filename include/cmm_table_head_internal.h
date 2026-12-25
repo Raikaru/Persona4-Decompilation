@@ -5,5 +5,6 @@
 
 /* Sets the community table head from a saved unsigned halfword ID. */
 void cmmCommunitySetTableHead(u16 value);
+u16 cmmCommunityGetTableHead(void);
 
 #endif

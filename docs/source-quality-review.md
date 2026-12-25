@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **561 C files and 248 headers** relative to unchanged
+The review stack changes **577 C files and 293 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -542,6 +542,11 @@ from these counts or changing unproved ABI cases to satisfy a parser.
 
 ### Proven singleton and smaller owner groups
 
+The [561-C-file, 248-header checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/d447cf46045d5a2de177de0a6041b0d0e916d925)
+passed [protected CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51735684571)
+with both retail hashes, 8,104 C placements, all 6,860 exact first-party
+matches and an unchanged literal eligible list.
+
 The next pass aligns typed renderer vector/frame/color aggregates,
 primitive line/axis/quad paths, sprite measurements, model/effect
 translation, pose, lifetime and layer owners, pool/resource and
@@ -581,6 +586,49 @@ remaining clusters include measured target-sensitive width, callback
 and arity cases as well as unproved singletons. Presence of an
 identical machine-code result is not license to use semantically
 false types or a dual view.
+
+### Smaller owner families and measured queue extents
+
+The broad continuation covers genuine effect/placement/queue and model
+owner contracts, camera/boss/audio packet factories, unit and actor
+state, field resource/object/task queries, data/calendar/CMM and
+script records, real UI message state and list creation, and
+middleware memory/resource/stream helpers. The common 0x30 primitive
+queue allocation, batch extent and clear size are sourced from the
+actual owner and measured packet prefix. No new dual-view records
+are needed. The remaining field callback review sites retain the
+previously documented heterogeneous dispatch semantics.
+
+A first candidate's shared flat-triangle declaration moved the preexisting
+volatile qualifier into a header, which would grow a per-file advisory
+budget. Natural nonvolatile spellings differed by 43 bytes and the
+closest measured scoped alternative still differed by four. The entire
+new flat-triangle family is therefore withheld, including the new header;
+the historical owner and its existing measured allowance are preserved.
+The finder provider's actual BtlAction return pointer is shared with
+explicit caller result views, but the measured selector argument
+width and legacy unprototyped transport are retained. An unused
+shadowed declaration is removed. No advisory ceiling was increased
+to accommodate either trial.
+
+After these corrections, full control and candidate checks cover 152
+affected default-compiler units and all 3,382 first-party functions
+match. Complete report metadata differs only in 49 compiler-local label
+renumberings with the same targets; 31,196 direct relocations each
+resolve with zero unknown or wrong targets. Source quality and 941
+local tests pass (22 skips); full protected CI remains required.
+
+The same 707 clean comparable preprocessed units contain 619 owner
+names with disagreements and 747 disagreeing declaration sites,
+versus 1,083/2,626 in December 22 (1,879 fewer sites, or 71.6%).
+There are no new or increased owner disagreements relative to the
+previous or December 22 checkpoint. Lexical H011 is 923, with zero
+errors and the original single historical H001 allowance. The raw
+lexical subset is only a triage measure: explicit typed guest casts
+can increase while actual owner declarations improve. Further honest
+layout recovery and target-sensitive singleton review remain distinct
+from declaration cleanup. Do not treat these reduced counts as proof
+of full P3FES parity.
 
 ## What runs automatically
 

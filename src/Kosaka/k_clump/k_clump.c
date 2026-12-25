@@ -1,3 +1,4 @@
+#include "prim_world_sphere_api.h"
 #include "k_clump_material_query_internal.h"
 #include "k_clump_texture_list_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -33,7 +34,7 @@ extern s32 RwCameraFrustumTestSphere(void* camera, void* sphere);
 extern void* D_008872E0[];
 extern u32 D_00764068;
 extern f32 D_00764b80;
-extern void primSphereLine3D(void* center, f32 radius, void* color, u32 preserveState);
+
 
 extern s32 func_003b83f0(void* object);
 extern s32 func_003b85b0(void* object);
@@ -482,7 +483,7 @@ process:
 
                 debugValue = D_00764b80;
                 sphere2 = func_003bfae0(item);
-                primSphereLine3D(sphere2, sphere2->radius, &debugValue, 0);
+                primSphereLine3D((u8 *)(sphere2), sphere2->radius, (u8 *)(&debugValue), 0);
             }
         }
     }

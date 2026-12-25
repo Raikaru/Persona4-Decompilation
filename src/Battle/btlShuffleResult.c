@@ -1,3 +1,5 @@
+#include "nm_message_current_apply_api.h"
+#include "nm_message_current_state_api.h"
 #include "g_data_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -32,7 +34,6 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void nmMesWindowStepCurrent(s32 release);
 extern s32 nmMesWindowCurrentOpenState(void);
 extern u32 nmMesWindowCloseCurrent(int release);
-extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void *memset(void *dst, s32 value, size_t size);
 
 
@@ -67,8 +68,6 @@ extern s32 btlShuffleResultLayout(u8 *work);
 extern s32 btlShuffleResultMenu(u8 *work);
 extern u8 *shdPersonaTaskCreate(s32 parentTask, s32 priority, s32 state, s32 openDuration, s32 closeDuration);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);
-extern s32 nmMesWindowSetCurrentParam(s32 recordIndex);
-extern void nmMesWindowSetCurrentFlag(u8 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern s32 nmMesWindowCurrentAnimFlag(void);
 extern void shdPersonaSetDisplayState(u8 *task, s32 inputCategory, u32 personaAddress, s8 cursor);

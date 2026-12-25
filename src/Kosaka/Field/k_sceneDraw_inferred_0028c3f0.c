@@ -1,3 +1,4 @@
+#include "field_scene_query_api.h"
 
 #include "field_transition_internal.h"
 #include "include_asm.h"
@@ -16,7 +17,6 @@ typedef struct EvtSceneLightDefaults {
 } EvtSceneLightDefaults;
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
-extern s32 MT_Scene_GetTotalResInList(s32 resType);
 extern void SceneDraw_SetCustomLight(u16 resTypeId, u32 customLight);
 extern void *SceneDraw_GetList5FirstColor(void);
 extern void *SceneDraw_GetList5SecondColor(void);

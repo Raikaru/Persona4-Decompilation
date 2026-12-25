@@ -1,3 +1,4 @@
+#include "nm_message_current_state_api.h"
 #include "runtime_debug_site_internal.h"
 #include "nm_message_window_transition_internal.h"
 #include "g_data_internal.h"
@@ -58,7 +59,6 @@ extern s32 nmMesWindowCurrentOpenState(void);
 extern s32 nmMesWindowCurrentAnimFlag(void);
 extern void memset(void *dst, s32 c, s32 n);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-extern void nmMesWindowSetCurrentFlag(s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern void strcpy(char *dst, s32 value);
 extern char *datCalcGetSlotRecord(s32 slotIndex);

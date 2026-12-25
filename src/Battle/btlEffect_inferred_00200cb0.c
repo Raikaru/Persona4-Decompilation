@@ -1,3 +1,5 @@
+#include "btl_entry_list_flush_internal.h"
+#include "eff_battle_handler_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "btl_ui_scale_api.h"
 #include "sdk_sprite_release_api.h"
@@ -37,7 +39,6 @@ extern f32 fGpffff815c;
 extern f32 fGpffff83b0;
 
 extern void btlUiDrawSpriteEntry(u8 *work, s32 slot, s32 segment, f32 x, f32 y);
-extern void btlEntryListFlush(u8 *head);
 extern u8 *D_0076449C;
 extern s32 iGpffffb448;
 extern s32 D_0062656C[];
@@ -60,7 +61,6 @@ extern void btlUiInitComponents(s32 task, u8 *work);
 extern s32 btlPacketBuildHitFlags(u8 *work);
 extern void itfMesWindowReleaseIfActive(s32 handle);
 
-extern void EffBattleSetHandlerTable(void *handlers, void *context);
 extern u8 D_00625240[];
 extern f32 fGpffff8184;
 extern f32 fGpffff84a4;
@@ -147,7 +147,7 @@ f32 btlUiSpriteHeight(u8 *work, s32 slot, s32 segment);
 // Register the overlay-ready callback for the UI object.
 // FUN_00200CB0
 void btlUiRegisterAvailability(void) {
-    EffBattleSetHandlerTable((void *)&D_00625240, (void *)btlUiIsOverlayReady);
+    EffBattleSetHandlerTable((u8 *)&D_00625240, btlUiIsOverlayReady);
 }
 
 // Report whether the overlay work block exists; used as the availability callback.
@@ -229,7 +229,7 @@ void btlUiTaskDestroy(u8 *unusedTask)
     s32 sprite;
     s32 slotIndex;
     work = (u8 *)kwlnTaskGetWork(unusedTask);
-    btlEntryListFlush(((BtlUiTaskWork *)work)->damage);
+    btlEntryListFlush((u8 **)(((BtlUiTaskWork *)work)->damage));
     slotIndex = 0;
     goto loop_test;
 loop_body:

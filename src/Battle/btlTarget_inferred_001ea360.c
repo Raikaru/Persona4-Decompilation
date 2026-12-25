@@ -1,3 +1,5 @@
+#include "btl_unit_side_find_internal.h"
+#include "btl_camera_set_state_packet_internal.h"
 #include "btl_packet_enqueue_internal.h"
 #include "scr_ai_state_api.h"
 #include "btl_action_presentation_internal.h"
@@ -29,7 +31,6 @@ extern s32 *gEncountTbl;
 extern s32 btlCurrentUnitId(void);
 extern s32 D_00724504;
 extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
-extern u8 *btlCameraCreateSetStatePacket(s32, s32);
 
 
 extern f32 fGpffff8048;
@@ -65,7 +66,6 @@ extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 *btlCameraCreatePoseSequencePacket(s32, f32 *, f32 *, f32, f32 *, f32 *, f32, f32);
 extern u8 D_00609E40[];
-extern s32 btlUnitFindInSideById(s32, s32);
 extern s32 btlActionFindByUnit(s32);
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
 extern void btlActionRunFormationSequence(u8 *action);
@@ -136,7 +136,7 @@ body:
         goto done;
     if ((void *)((BtlBattleState *)iGpffffb3ac)->encounterSequenceUpdate == (void *)btlEncounterFinishSetup)
         goto done;
-    unit = btlUnitFindInSideById(1, 0x10B);
+    unit = (s32)(btlUnitFindInSideById(1, 0x10B));
     if (unit == 0)
         goto done;
     action = btlActionFindByUnit(unit);
@@ -154,7 +154,7 @@ s32 btlEffectScriptFinishWithCameraState21(void)
 {
     btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
-    btlPacketEnqueue(btlCameraCreateSetStatePacket((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction), 0x21), 0);
+    btlPacketEnqueue((u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)), (u16)(0x21))), 0);
     return 1;
 }
 
@@ -165,7 +165,7 @@ s32 btlEffectScriptFinishWithCameraState2C(void)
 {
     btlActionFinishPresentation((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)));
     btlPacketEnqueue((u8 *)btlFormationCreateSlotPacket(3, 0xFFF), 0);
-    btlPacketEnqueue(btlCameraCreateSetStatePacket((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction), 0x2C), 0);
+    btlPacketEnqueue((u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)((s32)(((BtlBattleState *)iGpffffb3ac)->selectedAction)), (u16)(0x2C))), 0);
     return 1;
 }
 

@@ -1,3 +1,5 @@
+#include "btl_camera_set_state_packet_internal.h"
+#include "btl_unit_group_bounds_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -84,7 +86,6 @@ void btlCameraLookAtQuat(void* out, const void* first, const void* second, const
 void btlCameraSetupActionGeometry(u8* action, u8* first, f32* second, f32 radius, u16 mode);
 
 
-extern f32 btlUnitGetGroupBounds(u32, u32, void*, f32*, void*, u32);
 extern void btlUnitGetGridSphereCenter(BtlUnit*, RwV3d*);
 extern f32 tanf(f32 x);
 extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
@@ -1114,7 +1115,7 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
 
     cam = (BtlCamera *)camera;
     btlCameraCopyPose((f32 *)&frames[0], (f32 *)&((BtlCamera *)camera)->pose);
-    groupRadius = btlUnitGetGroupBounds(2, 0, &target, &distance, NULL, 1);
+    groupRadius = btlUnitGetGroupBounds(2, 0, (struct RwV3d *)(&target), &distance, NULL, 1);
     if (distance < 350.0f) {
         target.y = 0.25f * distance;
     } else {
@@ -1576,8 +1577,8 @@ void btlCameraFrameSlerpTarget(u8 *camera, f32 *out)
     f32 minDistance;
     f32 factor;
 
-    value = btlUnitGetGroupBounds(3, 1, work.target, &work.distance,
-                           &work.aux, 1);
+    value = btlUnitGetGroupBounds(3, 1, (struct RwV3d *)(work.target), &work.distance,
+                           (f32 *)(&work.aux), 1);
     angleScale = tanf(DAT_00761200 *
                                (0.5f * ((BtlCamera *)camera)->fovRad));
     angleScale = value / angleScale;
@@ -1729,7 +1730,7 @@ void btlCameraFrameClampedDistance(BtlCamera* camera)
         unitAddress = (int)((BtlAction *)(int)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit;
     }
     selectedUnitData = (BtlUnit *)unitAddress;
-    distance = btlUnitGetGroupBounds(3, 1, &scratch.target, &height, 0, 1);
+    distance = btlUnitGetGroupBounds(3, 1, (struct RwV3d *)(&scratch.target), &height, 0, 1);
     btlUnitGetGridSphereCenter((BtlUnit*)unitAddress, &scratch.pos);
     scratch.target.y = 0.0f;
     scratch.pos.y = 0.0f;
@@ -1801,7 +1802,6 @@ void btlCameraClampedDistanceUpdateNoop(void)
 void btlAct_NOP(u8 *camera)
 {
     BtlCamera *cameraData = (BtlCamera *)camera;
-    extern f32 btlUnitGetGroupBounds(u32, u32, RwV3d *, f32 *, f32 *, u32);
     extern void mdlBlendTranslationRotation(f32 *result, f32 *from, f32 *to, f32 blend);
     extern void btlMainCurveSetThreePoses(u16 *curve, f32 *firstPose, f32 *middlePose, f32 *lastPose, u16 mode);
     extern RtQuat *func_003dc740(RtQuat *rotation, const RwV3d *axis, f32 angle, s32 mode);

@@ -1,10 +1,11 @@
+#include "btl_effect_node_reset_internal.h"
+#include "btl_effect_placement_destroy_internal.h"
 #include "btl_formation_release_internal.h"
 #include "btl_effect_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
 /* Canonical grouped function declarations. */
-extern void btlEffectResetEntry(void* node);
 extern u8* DAT_0076449c;
 extern void (*jtbl_008873EC[])(void* ptr);
 extern void* (*jtbl_008873E8[])(u32 size, u32 align);
@@ -54,7 +55,7 @@ u8* btlEffectCreatePlacementEntry(s32 unit)
 
 /* Reset and unlink the placement's node, release its optional formation, and free both allocations. */
 // FUN_001D7040
-void btlEffectDestroyPlacementEntry(u8* placement)
+void btlEffectDestroyPlacementEntry(struct BtlEffectPlacement * placement)
 {
     BtlEffectNode *nodeState;
     BtlEffectPlacement *placementState = (BtlEffectPlacement *)(placement);
@@ -66,7 +67,7 @@ void btlEffectDestroyPlacementEntry(u8* placement)
 
     node = *(u8* *)&((BtlEffectPlacement *)(placement))->node;
     nodeState = (BtlEffectNode *)(node);
-    btlEffectResetEntry(node);
+    btlEffectResetEntry((struct BtlEffectNode *)(node));
     next = *(u8* *)&((BtlEffectNode *)(node))->next;
     if (next != 0)
     {

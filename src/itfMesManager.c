@@ -1,3 +1,4 @@
+#include "itf_message_procedure_api.h"
 #include "fr_font_glyph_style_api.h"
 #include "fr_font_enable_api.h"
 #include "fr_font_run_api.h"
@@ -100,7 +101,6 @@ extern char D_0063BE80[];
 extern char D_0063BEA0[];
 typedef signed __int128 s128;
 u32 frFontMaskFlags(u32 value);
-s32 itfMesWindowGetProcedureParam(s32 handle, s32 index);
 void itfMesWindowSendChoiceMeasure(s32 handle);
 void itfMesWindowSendChoiceBuilt(s32 handle);
 int itfMesCountClearBits(int count, u32 mask);
@@ -126,7 +126,6 @@ void itfMesWindowRelease(s32 handle);
 void itfMesWindowSetFlagBits(s32 handle, s32 flags);
 void itfMesWindowClearFlagBits(s32 handle, s32 flags);
 extern s32 DAT_007245C4;
-void itfMesWindowSetProcedureParam(s32 handle, s32 index, s32 value);
 void itfMesWindowSendStyledParameter(s32 handle);
 void itfMesWindowClear(s32 handle, s32 clearLabel);
 void itfMesWindowLayout(s32 handle, s32 recordIndex);

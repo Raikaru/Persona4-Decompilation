@@ -1,3 +1,4 @@
+#include "btl_formation_current_entry_internal.h"
 #include "fr_font_run_api.h"
 #include "fr_font_flags_api.h"
 #include "dat_calc_threshold_kind_internal.h"
@@ -69,7 +70,6 @@ extern u32 kwlnTaskGetWork(void* task);
 extern f32 fGpffff815c;
 extern f32 fGpffff83b0;
 
-extern u32 btlFormationCurrentEntry(void *formation);
 extern void shdPersonaFinishPhase(u8 *task);
 extern s32 shdPersonaIsTransitioning(u8 *task);
 extern void shdPersonaSetDisplayState(u8 *task, s32 inputCategory, u32 personaAddress, s8 cursor);
@@ -4044,7 +4044,7 @@ void btlSelectionClearTargetMark(s32 task)
 u32 btlSelectionGetFormationEntry(s32 task)
 {
     extern u32 kwlnTaskGetWork(void *task);
-    return btlFormationCurrentEntry(((BtlSelectionTransition *)((BtlUiTaskWork *)(u8 *)kwlnTaskGetWork((void*)((void *)task)))->selection)->targets);
+    return btlFormationCurrentEntry((struct BtlTargetSelection *)(((BtlSelectionTransition *)((BtlUiTaskWork *)(u8 *)kwlnTaskGetWork((void*)((void *)task)))->selection)->targets));
 }
 
 // Duplicate of btlSelectionGetFormationEntry.
@@ -4054,7 +4054,7 @@ u32 btlSelectionGetFormationEntry(s32 task)
 u32 btlSelectionGetFormationEntryAlt(s32 task)
 {
     extern u32 kwlnTaskGetWork(void *task);
-    return btlFormationCurrentEntry(((BtlSelectionTransition *)((BtlUiTaskWork *)(u8 *)kwlnTaskGetWork((void*)((void *)task)))->selection)->targets);
+    return btlFormationCurrentEntry((struct BtlTargetSelection *)(((BtlSelectionTransition *)((BtlUiTaskWork *)(u8 *)kwlnTaskGetWork((void*)((void *)task)))->selection)->targets));
 }
 
 // Clears the buff flag on every party unit and marks the selection task as ready.
@@ -4106,7 +4106,7 @@ void btlSelectionUpdateTransition(u8 *transition)
                 btlEffectSelectNeighbourTarget(((BtlSelectionTransition *)transition)->action, transitionState->targets);
                 if (((BtlTargetSelection *)(transitionState->targets))->flags & 1) {
                     if ((u16)datGetSkillPropertyByte(((BtlSelectionTransition *)transition)->skill) == 0) {
-                        selected = (u8 *)btlFormationCurrentEntry(((BtlSelectionTransition *)transition)->targets);
+                        selected = (u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)(((BtlSelectionTransition *)transition)->targets));
                         selectedAction = (BtlAction *)selected;
                         btlPanelStartEntry(transitionState->task, btlUnitGetDataRowAlt((u8 *)((BtlAction *)selected)->unit));
                         btlPanelSetCountdown(transitionState->task, -1);

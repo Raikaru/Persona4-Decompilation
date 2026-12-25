@@ -1,3 +1,4 @@
+#include "field_scene_query_api.h"
 #include "resrc_list_head_internal.h"
 #include "type.h"
 #include "scene_event_internal.h"

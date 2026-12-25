@@ -1,3 +1,4 @@
+#include "prim_world_sphere_api.h"
 #include "prim_world_axis_api.h"
 #include "k_draw_roll_api.h"
 #include "k_draw_pitch_api.h"
@@ -50,7 +51,7 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 
 extern void (*jtbl_008873EC[])(void *);
-extern void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState);
+
 extern u8 D_005EFBC8[];
 extern u8 D_005EFBD8[];
 extern u8 D_005EFBE8[];

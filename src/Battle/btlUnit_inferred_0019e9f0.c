@@ -1,3 +1,4 @@
+#include "btl_unit_side_find_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "btl_unit_anim_packet_internal.h"
@@ -307,7 +308,7 @@ void btlUnitInitChild(u8 *unit, u16 characterId) {
  * indexing does not fix it. */
 // FUN_0019EF90
 #pragma opt_propagation off
-u8 *btlUnitFindInSideById(s32 genus, s32 characterId)
+struct BtlUnit * btlUnitFindInSideById(s32 genus, s32 characterId)
 {
     /* Walk one genus list backward to find a matching character id. */
     u8 *base;
@@ -321,7 +322,7 @@ u8 *btlUnitFindInSideById(s32 genus, s32 characterId)
     characterId = (u16)characterId;
     while (unit != NULL) {
         if (((BtlUnit *)unit)->charId == characterId) {
-            return unit;
+            return (BtlUnit *)unit;
         }
         unit = *(u8 **)&((BtlUnit *)unit)->prevUnit;
     }

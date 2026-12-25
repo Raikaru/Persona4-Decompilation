@@ -1,3 +1,4 @@
+#include "mdl_effect_table_flush_api.h"
 #include "rw_v2d_length_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "eff_screen_color_api.h"
@@ -3154,7 +3155,6 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
 {
     BtlShuffleEffects *drawWorkFields;
 
-    extern void mdlEffectAdvanceAndFlushWithTable(void *table, s32 effect);
     extern u8 D_005DC824[];
     extern u8 D_005DC974[];
     extern u8 D_005DC9C8[];
@@ -3174,7 +3174,7 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             drawWorkFields->flags = drawWorkFields->flags & 0xFFFE;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 2) {
@@ -3187,7 +3187,7 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             ((BtlShuffleEffects *)(drawWork))->flags = ((BtlShuffleEffects *)(drawWork))->flags & 0xFFFD;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 4) {
@@ -3200,7 +3200,7 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             drawWorkFields->flags = drawWorkFields->flags & 0xFFFB;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 8) {
@@ -3213,7 +3213,7 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             ((BtlShuffleEffects *)(drawWork))->flags = ((BtlShuffleEffects *)(drawWork))->flags & 0xFFF7;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 0x10) {
@@ -3226,7 +3226,7 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             ((BtlShuffleEffects *)(drawWork))->flags = ((BtlShuffleEffects *)(drawWork))->flags & 0xFFEF;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 0x20) {
@@ -3239,16 +3239,16 @@ void btlShuffleUpdateRewardEffects(s32 *effectWork)
             }
             ((BtlShuffleEffects *)(drawWork))->flags = ((BtlShuffleEffects *)(drawWork))->flags & 0xFFDF;
         } else {
-            mdlEffectAdvanceAndFlushWithTable(D_005DC974, ((BtlShuffleTimedEffect *)timer)->handle);
+            mdlEffectAdvanceAndFlushWithTable(D_005DC974, (void *)(((BtlShuffleTimedEffect *)timer)->handle));
         }
     }
     if (drawWorkFields->flags & 0x40) {
-        mdlEffectAdvanceAndFlushWithTable(D_005DC9C8, ((BtlShuffleEffects *)drawWork)->handle3C);
+        mdlEffectAdvanceAndFlushWithTable(D_005DC9C8, (void *)(((BtlShuffleEffects *)drawWork)->handle3C));
     }
     if (drawWorkFields->flags & 0x80) {
-        mdlEffectAdvanceAndFlushWithTable(D_005DC9C8, ((BtlShuffleEffects *)drawWork)->handle44);
+        mdlEffectAdvanceAndFlushWithTable(D_005DC9C8, (void *)(((BtlShuffleEffects *)drawWork)->handle44));
     }
     if (drawWorkFields->flags & 0x100) {
-        mdlEffectAdvanceAndFlushWithTable(D_005DC824, ((BtlShuffleEffects *)drawWork)->handle4C);
+        mdlEffectAdvanceAndFlushWithTable(D_005DC824, (void *)(((BtlShuffleEffects *)drawWork)->handle4C));
     }
 }

@@ -8,7 +8,7 @@
 #include "type.h"
 
 extern u8 *mdlEffectCreateFromResource(s32 resource);
-extern void MT_Scene_SpawnIconTask(s32 effectHandle);
+extern void MT_Scene_SpawnIconTask(u32 effectHandle);
 extern s32 D_0063B4F0[];
 
 /* Work block allocated by mtSceneIconSpawnTask; resource index and request result are words, the

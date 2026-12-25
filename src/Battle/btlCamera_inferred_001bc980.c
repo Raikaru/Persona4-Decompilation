@@ -1,3 +1,4 @@
+#include "btl_unit_flags_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "dat_calc_enemy_flag_internal.h"
 #include "rw_v3d_length_api.h"
@@ -31,7 +32,6 @@ typedef struct BtlAction BtlAction;
 extern void (*D_00887300[])();
 extern s32 iGpffffb3ac;
 extern u8 *iGpffffb3e0;
-extern void btlUnitSetFlags(u8 *unit, s32 flags);
 extern void btlUnitClearFlags(u8 *unit, s32 flags);
 extern void (*jtbl_008873EC[])(void *);
 extern f32 D_00922CA0[];
@@ -228,7 +228,6 @@ u8 *btlCameraCreatePacketCommand(s32 value, s16 option, s32 first, s32 second) {
 // FUN_001BCD40
 void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode)
 {
-    extern void btlUnitSetFlags(BtlUnit *unit, u16 flags);
     extern void btlUnitClearFlags(BtlUnit *unit, u16 flags);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
     struct {
@@ -398,7 +397,6 @@ outer_check:
 // FUN_001BD390
 void btlCameraUpdateUnitInRangeFlags(void)
 {
-    extern void btlUnitSetFlags();
 
     u8 *current;
     s32 counter;
@@ -426,7 +424,7 @@ inner_body:
         if (RwV3dLength((const struct RwV3d *)delta) <=
             0.0f + 200.0f +
             ((BtlUnit *)current)->sphereRadius * ((BtlUnit *)current)->scale) {
-            btlUnitSetFlags(current, 1);
+            btlUnitSetFlags((struct BtlUnit *)(current), (u16)(1));
         } else {
             btlUnitClearFlags(current, 1);
         }
@@ -445,7 +443,7 @@ outer_check:
 // FUN_001BD4F0
 /* Mark the unit framed/visible and clear the alternate visibility flag. */
 void btlCameraMarkUnitFramed(u8 *unit) {
-    btlUnitSetFlags(unit, 0xA);
+    btlUnitSetFlags((struct BtlUnit *)(unit), (u16)(0xA));
     btlUnitClearFlags(unit, 4);
 }
 

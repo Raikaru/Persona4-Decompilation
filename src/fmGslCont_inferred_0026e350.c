@@ -61,7 +61,7 @@ typedef void (*Code1_0026Callback)(f32, f32, f32, s32, u8, s8 *, s32, s32, u8 *)
 
 extern u8 D_00637420[];
 
-extern s32 datEntryGetFlags(s16 itemId);
+extern u32 datEntryGetFlags(s16 itemId);
 
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -109,7 +109,7 @@ s32 frFontGetPendingFlag(void)
 // Map a data entry's flag bits to a glyph class index from 0 to 14 (default 13).
 // FUN_0026E360
 s32 frFontDataEntryClass(s64 entryId) {
-    s32 flags = datEntryGetFlags((s16) entryId);
+    s32 flags = (s32)datEntryGetFlags((s16) entryId);
 
     if (flags & 1) {
         return 0;

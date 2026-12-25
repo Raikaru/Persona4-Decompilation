@@ -1,3 +1,5 @@
+#include "nm_message_current_apply_api.h"
+#include "nm_message_current_state_api.h"
 #include "y_time_track_key_api.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -32,10 +34,6 @@ extern s32 yTimeTrackIsIdle(u8 *track);
 extern u8 D_007485D0[];
 extern s32 iGpffffb530;
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-extern void nmMesWindowShowCurrentRecord(s32 recordIndex);
-extern void nmMesWindowSetCurrentParam(s32 recordIndex);
-extern void nmMesWindowSetCurrentFlag(s32 cursor);
-extern s32 nmMesWindowCurrentAnim(void);
 extern void nmMesWindowResetCurrent(void);
 extern s32 nmMesWindowCurrentOpenState(void);
 
@@ -101,7 +99,7 @@ s32 yTimeNameConfirm(u8 *task) {
         if (nmMesWindowCurrentOpenState() != 0) {
             nmMesWindowStepCurrentRelease();
             if (nmMesWindowLatchAnimAux() == 0) {
-                iGpffffb52c = nmMesWindowCurrentAnim();
+                iGpffffb52c = (s32)nmMesWindowCurrentAnim();
             }
         } else {
             work->messageStep = 2;

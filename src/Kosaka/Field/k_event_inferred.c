@@ -1,3 +1,5 @@
+#include "field_event_query_api.h"
+#include "prim_world_sphere_api.h"
 #include "prim_world_line_api.h"
 #include "Kosaka/k_fld_predicate_internal.h"
 #include "prim_queue_alloc_api.h"
@@ -297,7 +299,6 @@ u8 *FldEvent_FindNearestVisibleActor(u8 *actor, f32 maxDistance, f32 fieldOfView
         u8 padAC[4];
         f32 diffB0[3];
     } stack;
-    extern s32 K_FldEvent_IsPosWithinFov(u8 *actor, u8 *, f32 maxDistance);
     extern f32 fGpffff82b4;
     extern u8 *D_007E8020_abs[];
 
@@ -309,8 +310,8 @@ u8 *FldEvent_FindNearestVisibleActor(u8 *actor, f32 maxDistance, f32 fieldOfView
 loop_body_0014c540:
     savedEntry = (u8 **)(D_007E8020 + (i * 4));
     if (*savedEntry != 0) {
-        if (K_FldEvent_IsPosWithinFov((u8 *)mdlGetMatrix((void *)((FldEventActor *)(sourceActor))->model),
-                          (u8 *)mdlGetMatrix((void *)((FldEventActor *)(*savedEntry))->model) + 0x30,
+        if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(sourceActor))->model)),
+                          (const struct RwV3d *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(*savedEntry))->model) + 0x30),
                           fieldOfView) != 0) {
             entry = D_007E8020_abs + (u32)i;
             candidateX = ((RwMatrixTag *)((u8 *)mdlGetMatrix((void *)((FldEventActor *)(*entry))->model)))->pos.x;
@@ -649,7 +650,6 @@ void FldEventDrawMarker(u8 *queueNode, u8 *curve)
     extern s32 func_003bb330(u8 *queueNode);
     extern void func_003bb3a0(u8 *queueNode, s32 curve, void *);
 
-    extern void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState);
     extern f32 D_005EFBB8[];
     extern u8 D_005EFBBC[];
     extern u8 D_005EFBBD[];

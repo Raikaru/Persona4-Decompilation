@@ -1,3 +1,4 @@
+#include "itf_message_procedure_api.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit: src/itfMsgProcedure.c */
 /* Original filename recovered from embedded __FILE__ strings. */

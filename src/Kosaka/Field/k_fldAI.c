@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"

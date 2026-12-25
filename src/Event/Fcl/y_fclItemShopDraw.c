@@ -1,3 +1,4 @@
+#include "y_list_create_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "fcl_clamp_api.h"
@@ -133,7 +134,6 @@ void yListDestroy(void);
 
 s32 datItemPrice(s16);
 void *sdkSpriteNewNode(void *, s32, ...);
-void yListCreate(s32, s32, s32, s32);
 void sdkSpriteFreeNode(void *);
 void fclBustupObjChangeFlagBit(u8 *task, s32 bit, s8 clear);
 f32 fclEaseInterpolate(s64, f32, f32, f32, f32);

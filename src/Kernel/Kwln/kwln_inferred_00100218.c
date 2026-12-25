@@ -299,7 +299,8 @@ void kwlnInitIop(void)
 // FUN_00100670
 void kwlnInitEngine(void)
 {
-    extern s32 chkmemInitRenderWareMemoryFunctions(void);
+    typedef s32 (*ChkmemAllocHook)(u32);
+    extern ChkmemAllocHook *chkmemInitRenderWareMemoryFunctions(void);
     extern s32 RwEngineInit(s32, s32, s32);
     extern s32 func_0039b5a0(s32);
     extern s32 func_0039b680(s32);
@@ -327,7 +328,7 @@ void kwlnInitEngine(void)
     extern void kwlnInitSceneRig(void);
 
     extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-    extern void initEntryTable(void *buffer, s32 size);
+    extern void initEntryTable(u8 *buffer, s32 size);
     typedef RwImage *(*ImageReadCallback)(const char *name);
     typedef RwImage *(*ImageWriteCallback)(RwImage *image, const char *name);
     extern s32 func_003eb1f0(const char *extension, ImageReadCallback readImage, ImageWriteCallback writeImage);

@@ -1,3 +1,6 @@
+#include "mdl_effect_table_flush_api.h"
+#include "mdl_effect_geometry_api.h"
+#include "mdl_effect_clone_unique_api.h"
 #include "mdl_effect_matrix_pose_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "mdl_effect_track_share_api.h"
@@ -38,7 +41,6 @@ typedef int (*code)();
 extern code DAT_008873ec_abs[];
 extern void mdlEffectListReleaseNodes(u32 *list);
 
-extern void mdlEffectFlushWithTable(s32 table, s32 effect);
 
 extern void mdlEffectStart(u8 *object);
 
@@ -48,7 +50,7 @@ extern void mdlEffectSetUniformScale(u8 *data, float value);
 extern void mdlEffectListReleaseHandles(u32 *list);
 
 extern u32 mdlEffectCreateFromResource(u32 resource);
-extern u32 mdlEffectClone();
+
 
 extern void mdlEffectAdvanceTrackQuad(int *player, u8 *track, float *output);
 
@@ -446,7 +448,7 @@ void mdlEffectListInvokeEach(s32 context, u8 **list)
     while (node != NULL) {
         payload = ((MdlEffectListNode *)node)->handle;
         if (payload != 0) {
-            mdlEffectFlushWithTable(context, payload);
+            mdlEffectFlushWithTable((void *)(context), (void *)(payload));
         }
         node = (u8 *)((MdlEffectListNode *)node)->next;
     }
@@ -549,7 +551,7 @@ void mdlEffectListRefreshHandles(u32 *list)
             current[2] = value;
             ((MdlEffectListData *)*current)->handle = value;
         } else {
-            value = mdlEffectClone((u64*)((u32*)*current)[1]);
+            value = (u32)mdlEffectClone((u8 *)((u64*)((u32*)*current)[1]));
             current[2] = value;
         }
     }
@@ -1843,8 +1845,6 @@ void EffEmitterApplyScale(u16 *emitter, f32 scale) {
     D_00713D54[*emitter * 4]((u8 *)emitter, scale);
 }
 
-
-extern void mdlEffectDestroyMultipartGeometry(u8 *source);
 /* Releases both owned geometry blocks and frees the containing object. */
 // FUN_00494680
 void mdlEffectDestroyGeometryPair(void *instance)

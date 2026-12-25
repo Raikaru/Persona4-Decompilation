@@ -1,3 +1,5 @@
+#include "dat_calc_clear_block_internal.h"
+#include "dat_calc_set_hp_internal.h"
 #include "dat_calc_threshold_kind_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "dat_calc_guarding_internal.h"

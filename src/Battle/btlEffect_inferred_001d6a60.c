@@ -1,3 +1,5 @@
+#include "btl_effect_node_reset_internal.h"
+#include "btl_effect_node_pool_free_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_skill_target_internal.h"
@@ -11,7 +13,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern s32 btlEffectStepFormationPlacement(u8 *work);
-extern void btlEffectResetEntry(u8 *node);
 extern void (*jtbl_008873EC[])(void *);
 extern void btlEffectReleaseNode(u8 *node);
 extern void btlEffectReleaseAllPlacements(u8 *unused);
@@ -139,7 +140,7 @@ u8 *btlEffectAllocNodePool(void)
 
 /* Reset and unlink every pool node before freeing it, then release the pool allocation. */
 // FUN_001D6C10
-void btlEffectFreeNodePool(u8 *pool)
+void btlEffectFreeNodePool(struct BtlEffectNodePool * pool)
 {
     BtlEffectNode *entryState;
     u32 i;
@@ -151,7 +152,7 @@ void btlEffectFreeNodePool(u8 *pool)
     while (i < 0x30U) {
         entry = *(u8 * *)&((BtlEffectNodePool *)pool)->nodes[i];
         entryState = (BtlEffectNode *)(entry);
-        btlEffectResetEntry(entry);
+        btlEffectResetEntry((struct BtlEffectNode *)(entry));
         next = *(u8 * *)&((BtlEffectNode *)(entry))->next;
         if (next != NULL) {
             *(u8 * *)&((BtlEffectNode *)(next))->previous = *(u8 * *)&((BtlEffectNode *)(entry))->previous;

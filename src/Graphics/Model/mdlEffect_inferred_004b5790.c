@@ -1,3 +1,4 @@
+#include "eff_battle_handler_api.h"
 #include "effect_after_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
@@ -63,10 +64,10 @@ extern void AfPackListAppend();
 #pragma pop
 // Installs the battle effect handler table (handlers) and its gate (context). Record callers run a table entry only while the gate returns nonzero.
 // FUN_004B5790
-void EffBattleSetHandlerTable(u8 *handlers, s32 context)
+void EffBattleSetHandlerTable(u8 *handlers, EffBattleGate context)
 {
     iGpffffbba0 = handlers;
-    iGpffffbba4 = (s32 (*)(void))context;
+    iGpffffbba4 = context;
 }
 
 // Binds the object's resource, stores context as its owner, creates the instance, appends it to the

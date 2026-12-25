@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 #include "mdl_clone_object_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "mdl_matrix_translate_api.h"
@@ -85,10 +86,7 @@ extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 extern void SceneDraw_SetResVisibleChecked(u16 resTypeId, u32 visible);
 
 extern void mdlAdvanceModelFromFlags(u8 *model);
-extern s32 FldAI_SpawnPatrol(s32 parent, u8 *actor, s32 behavior);
 extern s32 FldCharacterAnimSelect(s32 characterType);
-extern s32 FldAI_SpawnChaser(s32 parent, u8 *follower, u8 *leader);
-extern void FldAI_ChaserEnable(s32 task);
 extern s32 FldPlayerIconTaskCreate(u8 *task);
 
 extern s32 Encount_PickEncounter(s32 field, s32 room, s32 encounter, s32 level);
@@ -789,8 +787,8 @@ void FldUnit_UpdateFacing(void)
             FieldUnitRecord *unitForUpdate = fldUnitSlotAt(&partyIndex);
 
             ((FieldUnitRecord *)(u32)unitForUpdate)->followerTask =
-                FldAI_SpawnChaser(0, (u8 *)unitForUpdate,
-                             D_007EF9B0 + (partyIndex - 1) * 0x750);
+                FldAI_SpawnChaser(0, (s32)((u8 *)unitForUpdate),
+                             (s32)(D_007EF9B0 + (partyIndex - 1) * 0x750));
         }
         {
             FieldUnitRecord *unitForUpdate = fldUnitSlotAt(&partyIndex);
@@ -1008,7 +1006,7 @@ s32 FldUnit_SetupSlot(s32 slotIndex)
   markerScale[0] = markerRadius;
   mdlScale((Model *)((*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->markerModel)), (const RwV3d *)(markerScale), 2);
   mdlAdvanceModelFromFlags((u8 *) (*(s32 *)&((FieldUnitSceneResource *)((u8 *)(unitRecord->scene)))->markerModel));
-  ((FieldUnitRecord *)unit)->followerTask = FldAI_SpawnPatrol(0, unit, unitRecord->variant);
+  ((FieldUnitRecord *)unit)->followerTask = FldAI_SpawnPatrol(0, (s32)(unit), unitRecord->variant);
   ((FieldUnitRecord *)unit)->tintTask = FldUnit_SpawnTintTask((u8 *) 0, unit);
   return 1;
 }
@@ -1569,9 +1567,9 @@ void FldUnit_UpdateSlot(s32 slotIndex)
         if (slotIndex != 0) {
             stride = 0x750;
             link = (s32 *)(D_007EFB60 + slotIndex * stride);
-            followerTask = FldAI_SpawnChaser(0, unit, D_007EF9B0 + ((slotIndex - 1) * stride));
+            followerTask = FldAI_SpawnChaser(0, (s32)(unit), (s32)(D_007EF9B0 + ((slotIndex - 1) * stride)));
             *link = followerTask;
-            FldAI_ChaserEnable(followerTask);
+            FldAI_ChaserEnable((u8 *)(followerTask));
         }
         if (slotIndex == 0) {
             ((FieldUnitIconTask *)((u8 *)D_007EFB64 + unitOffset))->task = FldPlayerIconTaskCreate(0);
@@ -1678,7 +1676,7 @@ void FldUnit_UpdateSlotModels(void)
             markerScale[0] = markerRadius;
             mdlScale((Model *)(*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->markerModel), (const RwV3d *)(markerScale), 2);
             mdlAdvanceModelFromFlags((u8 *)*(s32 *)&((FieldUnitSceneResource *)*(u8 **)sceneSlot)->markerModel);
-            ((FieldUnitRecord *)slot)->followerTask = FldAI_SpawnPatrol(0, slot, *variantSlot);
+            ((FieldUnitRecord *)slot)->followerTask = FldAI_SpawnPatrol(0, (s32)(slot), *variantSlot);
             tintTaskSlot = slot + 0x1B8;
             if (*(s32 *)tintTaskSlot == 0) {
                 *(s32 *)tintTaskSlot = FldUnit_SpawnTintTask((u8 *)0, D_007E8C00 + i * 0x750);

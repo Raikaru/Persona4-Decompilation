@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "model_matrix_color_api.h"
 #include "kwln_camera_query_internal.h"

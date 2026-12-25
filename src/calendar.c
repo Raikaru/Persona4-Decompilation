@@ -6,6 +6,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit calendar.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "dat_calendar_pending_internal.h"
 #include "shd_misc_internal.h"
 #include "kwln_task_internal.h"
 
@@ -39,10 +40,8 @@ extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern u8 datGetTimeSlot(void);
 extern u16 D_008C0276[];
 extern u16 D_008C027A[];
-extern void datSetDateIndex(s32 date);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
 extern void calendarSyncFromDate(void);
-extern void datSetTimeSlot(s32 timeSlot);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calGetWeekOfYear(s32 dateIndex);
 extern s32 calDayOfYearFromMonthDay(s32 month, s32 day);

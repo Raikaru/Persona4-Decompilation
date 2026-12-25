@@ -1,3 +1,6 @@
+#include "field_scene_query_api.h"
+#include "mdl_effect_table_flush_api.h"
+#include "mdl_effect_clone_unique_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "h_fade_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -163,7 +166,7 @@ extern s32 D_00762EA0;
 
 extern s32 mdlEffectCreateFromResource(s32 resource);
 extern void mdlEffectStart(u8 *object);
-extern s32 mdlEffectClone(s32 effect);
+
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 
 extern s32 D_007642E4;
@@ -521,7 +524,6 @@ void FldRc_QueueScreenQuad(u8 *queue, u8 *quad,
 s32 FldRc_FileLoadStep(u8 *task) {
     FldRcEffectWork *effectWork;
 
-    extern void mdlEffectFlushWithTable();
 
     extern u8 D_005DC7D0[];
     s32 resourceSize;
@@ -571,10 +573,8 @@ block_10:
                 if ((u32)((FldRcEffectWork *)work)->primaryElapsed <
                     (u32)((FldRcEffectWork *)work)->duration) {
                     mdlEffectCommitAndAdvance(*(u8 * *)&((FldRcEffectWork *)work)->templateEffect);
-                    mdlEffectFlushWithTable(
-                        (s32)&D_005DC7D0 +
-                        (*(u16 *)&((FldRcEffectWork *)work)->primaryPriority * 0x54),
-                        effectWork->templateEffect);
+                    mdlEffectFlushWithTable((void *)((s32)&D_005DC7D0 +
+                        (*(u16 *)&((FldRcEffectWork *)work)->primaryPriority * 0x54)),(void *)(effectWork->templateEffect));
                     effectWork->primaryElapsed =
                         effectWork->primaryElapsed + 1;
                 } else {
@@ -594,11 +594,9 @@ loop_body:
                     if ((u32)((FldRcEffectWork *)slotWork)->elapsed[0] <
                         (u32)((FldRcEffectWork *)work)->duration) {
                         mdlEffectCommitAndAdvance((u8 *)effect);
-                        mdlEffectFlushWithTable(
-                            (s32)&D_005DC7D0 +
+                        mdlEffectFlushWithTable((void *)((s32)&D_005DC7D0 +
                             (*(u16 *)&((FldRcEffectWork *)work)->priority[slotIndex] *
-                             0x54),
-                            *effectSlot);
+                             0x54)),(void *)(*effectSlot));
                         *elapsedSlot = *elapsedSlot + 1;
                     } else {
                         mdlEffectDestroy((u8 *)(effect));
@@ -713,7 +711,7 @@ loop_done_4:
         }
         slotOffset = slotIndex * 4;
         effectSlot = byteAddressAdd(slotOffset, work) + 0x24;
-        effect = mdlEffectClone(((FldRcEffectWork *)work)->templateEffect);
+        effect = (s32)mdlEffectClone((u8 *)(((FldRcEffectWork *)work)->templateEffect));
         *(s32 *)effectSlot = effect;
         mdlEffectSetChildPositionVec((void *)effect, position);
         ((FldRcEffectWork *)byteAddressAdd(slotOffset, work))->elapsed[0] = 0;

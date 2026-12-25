@@ -1,3 +1,4 @@
+#include "field_event_query_api.h"
 #include "k_clump_material_query_internal.h"
 #include "field_resource_destroy_internal.h"
 #include "k_draw_yaw_internal.h"

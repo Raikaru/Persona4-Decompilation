@@ -1,3 +1,5 @@
+#include "nm_message_slot_record_api.h"
+#include "nm_message_slot_lifecycle_api.h"
 #include "mdl_effect_matrix_pose_api.h"
 #include "sdk_sprite_width_api.h"
 #include "nm_message_slot_api.h"
@@ -3140,11 +3142,8 @@ extern void cmmRankUpPlayRankSound();
 extern s32 FldPanel2dRelease();
 extern s32 itfMesWindowInstall(u8 *record);
 extern void itfMesWindowReleaseIfActive();
-extern void nmMesWindowRestartSlot();
-extern void nmMesWindowDestroySlot();
 extern void nmMesWindowStepSlotRelease(s32);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
-extern void nmMesWindowShowSlotRecordStyle1();
 extern s32 cmmRankUpSelectDisplayIndex();
 extern s64 cmmCommunityArcana(s32 communityId);
 extern u8 *func_002438b0();
@@ -3402,7 +3401,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
     case 14:
         if (nmMesWindowSlotStatus(context->pulse120.low) == 0) {
             s8 completedRank;
-            nmMesWindowRestartSlot(context->pulse120.low);
+            nmMesWindowRestartSlot((s64)(context->pulse120.low));
             rankOrFlags = context->animationMode;
             completedRank = (s8)rankOrFlags;
             if (completedRank == 0) {
@@ -3411,7 +3410,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
             if (rankOrFlags != 0xB && rankOrFlags != 0xC && cmmRankUpSelectDisplayIndex(context->slot18.word, completedRank) != 0) {
                 context->relation = 0xF;
             } else {
-                nmMesWindowDestroySlot(context->pulse120.low);
+                nmMesWindowDestroySlot((s64)(context->pulse120.low));
                 context->relation = 1;
                 context->flags |= 4;
             }
@@ -3430,19 +3429,19 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
             datSetFlag((s32)(unlockFlags.values[displayIndex - 2]), (s32)( 1));
             switch (displayIndex) {
             case 2:
-                nmMesWindowShowSlotRecordStyle1(context->pulse120.low, 0xD);
+                nmMesWindowShowSlotRecordStyle1((s64)(context->pulse120.low), 0xD);
                 break;
             case 3:
-                nmMesWindowShowSlotRecordStyle1(context->pulse120.low, 0xE);
+                nmMesWindowShowSlotRecordStyle1((s64)(context->pulse120.low), 0xE);
                 break;
             case 4:
-                nmMesWindowShowSlotRecordStyle1(context->pulse120.low, 0xF);
+                nmMesWindowShowSlotRecordStyle1((s64)(context->pulse120.low), 0xF);
                 break;
             case 5:
-                nmMesWindowShowSlotRecordStyle1(context->pulse120.low, 0x10);
+                nmMesWindowShowSlotRecordStyle1((s64)(context->pulse120.low), 0x10);
                 break;
             case 6:
-                nmMesWindowShowSlotRecordStyle1(context->pulse120.low, 0x11);
+                nmMesWindowShowSlotRecordStyle1((s64)(context->pulse120.low), 0x11);
                 break;
             }
             context->flags &= ~0x20;
@@ -3497,11 +3496,11 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
     case 16:
     case16tail:
         if (nmMesWindowSlotStatus(context->pulse120.low) == 0) {
-            nmMesWindowRestartSlot(context->pulse120.low);
+            nmMesWindowRestartSlot((s64)(context->pulse120.low));
             if ((context->flags & 0x20) != 0) {
                 context->relation = 0xF;
             } else {
-                nmMesWindowDestroySlot(context->pulse120.low);
+                nmMesWindowDestroySlot((s64)(context->pulse120.low));
                 context->relation = 1;
                 context->flags |= 4;
             }

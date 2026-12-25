@@ -1,3 +1,4 @@
+#include "btl_unit_request_look_internal.h"
 #include "btl_formation_entry_alloc_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "rw_v2d_length_api.h"
@@ -43,7 +44,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *D_0076449C;
 extern void btlUnitClearMoveFlags(void *unit);
 extern void btlUnitClearRotateFlags(void *unit);
-extern void btlUnitRequestLookAt(void *unit);
 extern void btlTargetRefreshRadiusNode(void *unit);
 extern void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused);
 extern f32 RwV3dNormalize(f32 *context, f32 *value);
@@ -303,7 +303,7 @@ u32 btlFormationPlaceUnits(u32 *work)
                     btlUnitSetRot((struct BtlUnit *)(targetUnit), (const struct RtQuat *)(rotation));
                 }
                 btlUnitClearRotateFlags(targetUnit);
-                btlUnitRequestLookAt(targetUnit);
+                btlUnitRequestLookAt((u8 *)(targetUnit));
             }
             if (work[1] == 1) {
                 direction[0] = actorCenter[0] - targetCenter.v[0];
@@ -537,7 +537,7 @@ u32 btlFormationPlaceUnits(u32 *work)
             btlTargetBlendVectors((struct RtQuat *)((u8 *)(rotation)), (const struct RwV3d *)((u8 *)(actorCenter)), (const struct RwV3d *)((u8 *)((f32 *)&farthestCenter)));
             btlUnitSetRot((struct BtlUnit *)(groupUnit), (const struct RtQuat *)(rotation));
             btlUnitClearRotateFlags(groupUnit);
-            btlUnitRequestLookAt(groupUnit);
+            btlUnitRequestLookAt((u8 *)(groupUnit));
         }
         for (groupNode = ((BtlBattleState *)iGpffffb3ac)->unitLists[1]; groupNode != NULL; groupNode = (u8 *)((BtlUnit *)groupNode)->prevUnit) {
             if ((((BtlUnit *)groupNode)->flags3 & 8) != 0) {
@@ -840,7 +840,7 @@ u32 btlFormationUpdateMovement(u16 *options)
                     if (resetRotation != 0) {
                         btlUnitSetRot((struct BtlUnit *)(unit), (const struct RtQuat *)(rotation));
                         btlUnitClearRotateFlags(unit);
-                        btlUnitRequestLookAt(unit);
+                        btlUnitRequestLookAt((u8 *)(unit));
                     }
                 }
                 unit = (u8 *)((BtlUnit *)unit)->nextUnit;

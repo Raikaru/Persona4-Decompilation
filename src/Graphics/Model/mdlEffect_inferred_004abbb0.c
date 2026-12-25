@@ -1,3 +1,5 @@
+#include "eff_model_create_init_api.h"
+#include "mdl_effect_clone_unique_api.h"
 #include "mdl_layer_present_api.h"
 #include "mdl_identity_matrix_api.h"
 #include "model_lifetime_layer_api.h"

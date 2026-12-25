@@ -1,3 +1,5 @@
+#include "btl_effect_node_pool_free_internal.h"
+#include "btl_effect_placement_destroy_internal.h"
 #include "btl_unit_list_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -67,8 +69,6 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 extern u8 iGpffffa4d8;
 extern void btlCameraSetUnitSlotValue(u8 *unit, s32 slotIndex, s32 slotValue);
 extern void btlTargetRemoveRadiusNode(u8 *unit);
-extern void btlEffectDestroyPlacementEntry(s32 placement);
-extern void btlEffectFreeNodePool(s32 pool);
 extern void btlUnitUnlinkAndFree(u8 *incomingUnit);
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
@@ -126,12 +126,12 @@ void btlUnitUnlinkAndFree(u8 *incomingUnit)
         btlUnitUnlinkAndFree(child);
     placement = ((BtlUnitResources *)(unit + 0xA04))->placement;
     if (placement != 0) {
-        btlEffectDestroyPlacementEntry(placement);
+        btlEffectDestroyPlacementEntry((struct BtlEffectPlacement *)(placement));
         ((BtlUnitResources *)(unit + 0xA04))->placement = 0;
     }
     nodePool = ((BtlUnitResources *)(unit + 0xA04))->nodePool;
     if (nodePool != 0) {
-        btlEffectFreeNodePool(nodePool);
+        btlEffectFreeNodePool((struct BtlEffectNodePool *)(nodePool));
         *(s32 *)&((BtlUnit *)unit)->effectNodePool = 0;
     }
     btlTargetRemoveRadiusNode(unit);

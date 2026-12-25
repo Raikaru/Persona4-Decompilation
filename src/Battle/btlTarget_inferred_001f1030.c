@@ -1,3 +1,4 @@
+#include "dat_calc_clear_block_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -67,7 +68,6 @@ extern u8 D_00624B20[];
 extern u8 D_00624B22[];
 
 
-extern void datCalcClearStatusBlocked(s32 unitFlags);
 
 extern u8 iGpffffb468;
 extern u8 iGpffffb469;
@@ -1003,7 +1003,7 @@ void btlTargetSetDefeatState(u8 *context, s32 argument)
     u8 *work;
 
     work = (u8 *)((BtlAction *)context)->unit;
-    datCalcClearStatusBlocked((s32)((BtlUnit *)work)->datUnit);
+    datCalcClearStatusBlocked((u16 *)((s32)((BtlUnit *)work)->datUnit));
     if (argument == 1) {
         if ((((BtlAction *)(context))->targetBlock.recovery.enduranceSkill) != 0x154) {
             datCalcSetHp((DatUnit *)MEMBER(s32, work, BtlUnit, datUnit), 1);

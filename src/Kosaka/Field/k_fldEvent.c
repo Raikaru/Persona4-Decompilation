@@ -1,3 +1,5 @@
+#include "field_event_query_api.h"
+#include "field_actor_task_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "k_clump_material_query_internal.h"
 #include "field_resource_destroy_internal.h"
@@ -33,7 +35,6 @@ struct RwMatrix;
 struct RwMatrixTag;
 struct Resrc;
 struct DatUnitGenusBase;
-struct P4_0015_Vec3;
 
 
 
@@ -61,7 +62,6 @@ s32 datPersonaFindSkillSlot(u8 *, u16);
 s32 FldEvent_TriggerUpdate(u8 *);
 s32 FldMap_IsCurrentInEitherBand(void);
 s32 FldStepIndex(void);
-s32 FldEvent_FindFirstRegionActor(void *, f32, f32);
 u8 *FldAmbientFlagPtr(void);
 s32 FldStepFileTask(s32);
 s32 FldRc_RequestPositionSlot(u8 *, f32 *);
@@ -69,21 +69,18 @@ void FldSlotBroadcastState(s32);
 extern void FldFrameTask_Rotate(u8 *task, const void *axis, f32 angle);
 void FldFrameTask_SetOrientation(u8 *, u8 *);
 s32 *MT_Scene_GetFrameState(void);
-void FldFrameObjSetActive(s32, s32);
 void fclMiscStopAndClose(void);
 void fclMiscSetDoneFlag(void);
 s32 FldStepGetScriptData(void);
 s32 FldStepGetScriptSize(void);
 s32 scrStartProcedureChecked(s32, s32, s32, s32);
 s32 kwlnTaskIsLinked(void *);
-s32 *FldObjFindFree(void);
 /* lint: allow H011 -- load-bearing: the caller passes its s32 unmasked; the header's u16 prototype adds an andi and moves FldEvent_BeginEncounter */
 s32 datUnitCreateEncounterGroup(s32);
 s32 FldEvent_FieldToBattle(u8 *);
 u32 datUnitGroupIsDefeated(struct DatUnitGenusBase *);
 
 u8 *MT_Scene_GetResListHead(s32 resourceType);
-s32 FldNpcControlReady(s32);
 u32 K_FldEvent_IsPosWithinFov(const struct RwMatrix *, const struct RwV3d *, f32);
 s32 FldStepCopyTableEntry(s32, s32, s32);
 
@@ -96,12 +93,8 @@ s32 FldCharacterAnimSelect(s32);
 void FldFrame_SetStateFlags(s32, s32);
 void FldFrame_ClearStateFlags(s32, s32);
 void FldPlayerIconUpdatePos(u8 *);
-void FldPlayerIconSetActive(s32, s32);
 s32 FldEvent_StepMoveToward(u8 *);
 s32 fldNpcControlIsTurning();
-void FldNpcControlFacePlayer(s32);
-void FldNpcSetPositionLock(s32, s32);
-void FldNpcControlTurnBack(s32);
 
 void MT_Scene_BeginValueStep(u8 *, u16, u16, u16);
 
@@ -333,7 +326,7 @@ s32 FldEvent_RunTriggerAndReset(s32 task)
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
         r = (s32)MT_Scene_GetFrameState();
-        FldFrameObjSetActive((s32)((FldFrame *)(r))->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)(r))->supporterTask), 1);
         h[4] = scrStartProcedureChecked(0xF, FldStepGetScriptData(), FldStepGetScriptSize(), 3);
         FldSlotBroadcastState(1);
         h[1]++;
@@ -341,7 +334,7 @@ s32 FldEvent_RunTriggerAndReset(s32 task)
     case 1:
         if (kwlnTaskIsLinked((void *)(h[4])) != 1) {
             r = (s32)MT_Scene_GetFrameState();
-            FldFrameObjSetActive((s32)((FldFrame *)(r))->supporterTask, 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)(r))->supporterTask), 0);
             FldSlotBroadcastState(0);
             D_007243EC = 0;
             D_007243E8 = 0;
@@ -365,7 +358,7 @@ s32 FldEvent_AcquirePointEntry(s32 task)
     s32 r;
 
     h = (s32 *)((SdkTask *)task)->work;
-    r = FldEvent_FindFirstRegionActor( D_007EF9B0, 250.0f,  90.0f);
+    r = (s32)FldEvent_FindFirstRegionActor( D_007EF9B0, 250.0f,  90.0f);
     if (r == 0) {
         goto fail;
     }
@@ -396,7 +389,7 @@ s32 FldEvent_RunTriggerHold(s32 task)
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
         r = (s32)MT_Scene_GetFrameState();
-        FldFrameObjSetActive((s32)((FldFrame *)(r))->supporterTask, 1);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)(r))->supporterTask), 1);
         h[4] = scrStartProcedureChecked(0xF, FldStepGetScriptData(), FldStepGetScriptSize(), 2);
         FldSlotBroadcastState(1);
         h[1]++;
@@ -405,11 +398,11 @@ s32 FldEvent_RunTriggerHold(s32 task)
         r = (s32)MT_Scene_GetFrameState();
         if ((s32)((FldFrame *)(r))->supporterTask != 0) {
             r = (s32)MT_Scene_GetFrameState();
-            FldFrameObjSetActive((s32)((FldFrame *)(r))->supporterTask, 1);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)(r))->supporterTask), 1);
         }
         if (kwlnTaskIsLinked((void *)(h[4])) != 1) {
             r = (s32)MT_Scene_GetFrameState();
-            FldFrameObjSetActive((s32)((FldFrame *)(r))->supporterTask, 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)(r))->supporterTask), 0);
             FldSlotBroadcastState(0);
             h[1]++;
         }
@@ -437,7 +430,7 @@ s32 FldEvent_FindNearbyEntry(void)
     while (p != 0) {
         if ((((ResrcRecord *)(p))->unk28 & 0x10000000) != 0 &&
             (((ResrcRecord *)(p))->unk28 & 2) != 0) {
-            if (FldNpcControlReady(((ResrcRecord *)(p))->handle294) == 1) {
+            if (FldNpcControlReady((u8 *)(((ResrcRecord *)(p))->handle294)) == 1) {
                 g = (void *)(u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
                 t2 = (s32 *)(u8 *)mdlGetMatrix((void *)((s32)((ResrcRecord *)(p))->modelHandle164));
                 if (K_FldEvent_IsPosWithinFov((const struct RwMatrix *)(g), (const struct RwV3d *)(t2 + 0xC), 120.0f) == 1) {
@@ -524,14 +517,14 @@ s32 FldEvent_RunKindSequence(u8 *task)
             if (fldNpcControlIsTurning(v, s) == 1) {
                 goto ret1;
             }
-            FldNpcControlFacePlayer(((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->controller);
+            FldNpcControlFacePlayer((u8 *)(((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->controller));
         }
         FldSlotBroadcastState(1);
         (((FldEventWork *)h)->state)++;
     case 1:
         v = ((ResrcRecord *)(MEMBER(u8 *, h, FldEventWork, npcResource)))->handle294;
         if (v == 0 || i != 1 || fldNpcControlIsTurning(v) != 1) {
-            FldNpcSetPositionLock(((ResrcRecord *)(MEMBER(u8 *, h, FldEventWork, npcResource)))->handle294, 1);
+            FldNpcSetPositionLock((u8 *)(((ResrcRecord *)(MEMBER(u8 *, h, FldEventWork, npcResource)))->handle294), 1);
             s2 = ((FldEventWork *)h)->npcResource;
             if (((FldEventNpcResource *)(s2))->scriptKind == 1) {
                 t = ((FldEventSecondaryEntry *)(((FldEventNpcResource *)(s2))->secondaryEntry))->procedure;
@@ -556,7 +549,7 @@ s32 FldEvent_RunKindSequence(u8 *task)
                 if (((ResrcRecord *)(s2))->handle288 != 0) {
                     fclMiscStopAndClose();
                     fclMiscSetDoneFlag();
-                    FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 1);
+                    FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 1);
                     t2 = ((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->scriptSize;
                     ((FldEventWork *)h)->scriptTask = scrStartProcedureChecked(
                         0xF, ((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->scriptData, t2, 1);
@@ -571,10 +564,10 @@ s32 FldEvent_RunKindSequence(u8 *task)
         if (kwlnTaskIsLinked((void *)(((FldEventWork *)h)->scriptTask)) != 1) {
             v = ((ResrcRecord *)(MEMBER(u8 *, h, FldEventWork, npcResource)))->handle294;
             if (v != 0 && i == 1) {
-                FldNpcControlTurnBack(v);
+                FldNpcControlTurnBack((u8 *)(v));
             }
-            FldNpcSetPositionLock(((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->controller, 0);
-            FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
+            FldNpcSetPositionLock((u8 *)(((FldEventNpcResource *)(((FldEventWork *)h)->npcResource))->controller), 0);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 0);
             FldSlotBroadcastState(0);
             (((FldEventWork *)h)->state)++;
         }
@@ -766,7 +759,7 @@ s32 FldEvent_HighlightEntry(u8 *task)
         } else {
             fclMiscStopAndClose();
             fclMiscSetDoneFlag();
-            FldFrameObjSetActive((s32)((FldFrame *)((u8 *)(s32)MT_Scene_GetFrameState()))->supporterTask, 1);
+            FldFrameObjSetActive((u8 *)((s32)((FldFrame *)((u8 *)(s32)MT_Scene_GetFrameState()))->supporterTask), 1);
             ((FldEventWork *)h)->scriptTask = scrStartProcedureChecked(0xF, MEMBER(s32, (u8 *)(s32)MT_Scene_GetFrameState(), FldFrame, auxBuffer),
                                                ((FldFrame *)((u8 *)(s32)MT_Scene_GetFrameState()))->auxSize, FLD_EVT_ENTRY(h)->unk10);
             ((FldEventWork *)h)->state = 3;
@@ -785,7 +778,7 @@ s32 FldEvent_HighlightEntry(u8 *task)
         if (kwlnTaskIsLinked((void *)(((FldEventWork *)h)->scriptTask)) == 1) {
             break;
         }
-        FldFrameObjSetActive((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask, 0);
+        FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 0);
         FldSlotBroadcastState(0);
         ((FldEventWork *)h)->scriptTask = 0;
         ((FldEventWork *)h)->state = 4;
@@ -937,7 +930,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     s32 MT_Scene_CreateModelFldRes(u16, s32);
     u16 MT_Scene_FindFreeResId(s32);
     void SceneDraw_SetResVisible(u16, u32);
-    void fldBoardGetOccupiedCenter(struct P4_0015_Vec3 *);
 
     s32 FldEvent_SpawnMover(s32, s32, s32);
     u8 *smapCreateSymbols(u8 *);
@@ -1529,7 +1521,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
                     if (tt != 0) {
                         u16 id = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(0xA), tt);
                         SceneDraw_SetResVisible(id, 1);
-                        fldBoardGetOccupiedCenter((struct P4_0015_Vec3 *)(&translation));
+                        fldBoardGetOccupiedCenter((struct RwV3d *)&translation);
                         mdlTranslateMatrix((struct RwMatrix *)((work->modelFile)), (const struct RwV3d *)((&translation)), 2);
                         {
                             u8 *r2 = (u8 *)MT_Scene_GetRes(id);
@@ -1595,7 +1587,7 @@ s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags)
         h[0x45] = h[1];
         h[0x44] = h[4];
         h[1] = 3;
-        actor = FldObjFindFree();
+        actor = (s32 *)FldObjFindFree();
         actor[0x12] = datUnitCreateEncounterGroup(encounterId);
         actor[0x13] = D_00724504 + ((encounterId & 0xFFFF) * 24);
         ((FldEventActor *)actor)->partyId = 0;
@@ -1685,10 +1677,10 @@ s32 FldEvent_TriggerUpdate(u8 *task)
         (u8 *)mdlGetMatrix((void *)(D_007EFA00[0]));
         if (D_007EFB64[0] != 0) {
             FldPlayerIconUpdatePos((u8 *)D_007EFB64[0]);
-            FldPlayerIconSetActive(D_007EFB64[0], 1);
+            FldPlayerIconSetActive((u8 *)(D_007EFB64[0]), 1);
         }
     } else if (D_007EFB64[0] != 0) {
-        FldPlayerIconSetActive(D_007EFB64[0], 0);
+        FldPlayerIconSetActive((u8 *)(D_007EFB64[0]), 0);
     }
     return 0;
 }

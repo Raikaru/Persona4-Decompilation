@@ -1,3 +1,4 @@
+#include "btl_uid_internal.h"
 #include "member_access.h"
 #include "btl_action_internal.h"
 #include "btl_effect_internal.h"
@@ -48,7 +49,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void btlTargetClearRecord(u8 *);
-extern s64 btlGetUID(void);
 extern u32 datCalcRandomBelow(u32);
 extern u32 iGpffffa0b8;
 extern u8 D_005FB400[];
@@ -94,7 +94,7 @@ u8 *btlActionCreate(void)
     btlTargetClearRecord(action + 0x38);
     *(s16 *)&((BtlAction *)action)->pendingState = 0;
     *(s16 *)&((BtlAction *)action)->state = 8;
-    *(s64 *)&((BtlAction *)action)->uid = btlGetUID();
+    *(s64 *)&((BtlAction *)action)->uid = (s64)(btlGetUID());
     if (iGpffffa0b8 >= 0x0FFFFFFFU) {
         iGpffffa0b8 = 1;
     }

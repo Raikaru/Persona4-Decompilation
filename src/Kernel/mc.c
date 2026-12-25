@@ -119,7 +119,7 @@ extern s32 H_Memcard_ProbeCardStep(void);
 extern s32 H_Memcard_PrepareSaveFileStep(void);
 extern void H_Memcard_SetSeqMode9(void);
 extern void H_Memcard_SetSeqMode4(void);
-extern void H_Memcard_BeginSave(s32, s32, s32);
+extern void H_Memcard_BeginSave(s32 slot, void *data, s32 buffer);
 extern s32 H_Memcard_SaveStep(void);
 extern void datSaveRestoreImage(s32, u8 *, s32);
 extern s32 datSaveVerifyChecksum(s32, u8 *, s32);
@@ -746,7 +746,7 @@ s32 mcSaveState(s32 address) {
         chkmemAllocSiteTag(&D_007638F8, 0x16D);
         buffer = D_008873F4[0](1, 0x38000 + sizeof(McSaveBuffer), 0x40000);
         ((McSaveBuffer *)buffer)->data = buffer + sizeof(McSaveBuffer);
-        H_Memcard_BeginSave(slot, MEMBER(s32, buffer, McSaveBuffer, data), (s32)buffer);
+        H_Memcard_BeginSave(slot, (void *)MEMBER(s32, buffer, McSaveBuffer, data), (s32)buffer);
         ((McScreenState *)work)->saveBuffer = (s32)(buffer);
         /* fallthrough */
     case 19:

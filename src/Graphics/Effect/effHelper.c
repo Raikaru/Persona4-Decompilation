@@ -1,3 +1,6 @@
+#include "eff_model_create_init_api.h"
+#include "mdl_effect_clone_unique_api.h"
+#include "mdl_user_data_count_api.h"
 #include "mdl_layer_present_api.h"
 #include "mdl_effect_tree_destroy_api.h"
 #include "runtime_debug_site_internal.h"
@@ -11,13 +14,12 @@
 
 void *memcpy(void *dst, const void *src, s32 size);
 void *memset(void *dst, s32 value, s32 size);
-u8 *mdlEffectCreateUniqueModel(u8 *model, s32 size);
 
-u32 mdlCountIntUserData(s32 model);
+
 
 void mdlEffectDestroyModel(u8 *object);
 void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
-void EffModelInit(s32 model);
+
 
 extern u8 D_007144F8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -112,7 +114,7 @@ void *EffHelperCreate(void *source)
             mdlDispatchAnimIfPresent((u8*)work->res, 0, 0, 0, 1);
         }
     }
-    work->count = mdlCountIntUserData(work->res);
+    work->count = mdlCountIntUserData((void *)(work->res));
     if (work->count == 0) {
         return work;
     }
@@ -185,7 +187,7 @@ void EffHelperRebindModel(EffHlpWork *work, EffHlpWork *src)
     if (work->res == 0) {
         kAssertFail(D_007144F8, 0xA9);
     }
-    EffModelInit(work->res);
+    EffModelInit((u8 *)(work->res));
     if (mdlLayerIsPresent((void *)(work->res), 0) != 0) {
         if (work->data.mode != 0) {
             mdlDispatchAnimIfPresent((u8*)work->res, 0, 0, 0, 0);
@@ -193,7 +195,7 @@ void EffHelperRebindModel(EffHlpWork *work, EffHlpWork *src)
             mdlDispatchAnimIfPresent((u8*)work->res, 0, 0, 0, 1);
         }
     }
-    work->count = mdlCountIntUserData(work->res);
+    work->count = mdlCountIntUserData((void *)(work->res));
     if (src->listAlloc != NULL) {
         if (work->listAlloc != NULL) {
             for (entryIndex = 0; entryIndex < work->count; entryIndex++) {

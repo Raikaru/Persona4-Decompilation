@@ -1,3 +1,4 @@
+#include "btl_formation_current_entry_internal.h"
 #include "btl_effect_genus_mask_internal.h"
 #include "kwln_camera_query_internal.h"
 #include "dat_calc_status_internal.h"
@@ -200,7 +201,6 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     extern void func_003e42a0(f32 *dst, f32 *src, u8 *cam);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(f32 *first, f32 *second, f32 *point, f32 *projection);
-    extern u8 *btlFormationCurrentEntry(u8 *formation);
     extern u16 D_008C027A[];
     extern u16 D_008C0276[];
     extern u8 D_00881430[];
@@ -323,7 +323,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
                 }
             } while (swapped != 0);
             {
-                u8 *curPtr = btlFormationCurrentEntry(selection);
+                u8 *curPtr = (u8 *)(btlFormationCurrentEntry((struct BtlTargetSelection *)(selection)));
                 for (i = 0; (i & 0xFFFF) < nn; i = (i + 1) & 0xFFFF) {
                     if (entries[(u16)i].unit == curPtr) {
                         break;
@@ -407,7 +407,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
                 }
             } while (swapped != 0);
             {
-                u8 *curPtr = btlFormationCurrentEntry(selection);
+                u8 *curPtr = (u8 *)(btlFormationCurrentEntry((struct BtlTargetSelection *)(selection)));
                 for (i = 0; (i & 0xFFFF) < nn; i = (i + 1) & 0xFFFF) {
                     if (entries[(u16)i].unit == curPtr) {
                         break;
@@ -488,7 +488,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
             } while (depth != 0);
         }
         {
-            u8 *curPtr = btlFormationCurrentEntry(selection);
+            u8 *curPtr = (u8 *)(btlFormationCurrentEntry((struct BtlTargetSelection *)(selection)));
             s32 nn = n & 0xFFFF;
             for (i = 0; (i & 0xFFFF) < nn; i = (i + 1) & 0xFFFF) {
                 if (entries[(u16)i].unit == curPtr) {

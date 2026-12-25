@@ -13,7 +13,7 @@ void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 de
 
 extern s32 kwlnTaskIsLinked(void *target);
 extern void scrSetReturnInt(s32 retVal);
-extern u32 kwlnTaskGetTimer(KwlnTask* task);
+extern u32 kwlnTaskGetTimer(void *task);
 
 
 extern void func_00440b68(const char* fmt, ...);

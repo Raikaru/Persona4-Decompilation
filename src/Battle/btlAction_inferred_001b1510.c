@@ -1,3 +1,9 @@
+#include "nm_message_current_apply_api.h"
+#include "nm_message_current_state_api.h"
+#include "dat_calc_set_hp_internal.h"
+#include "btl_sound_wait_packet_internal.h"
+#include "btl_camera_set_state_packet_internal.h"
+#include "btl_boss_load_pak_packet_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
@@ -80,7 +86,6 @@ extern BtlPacket *btlMainCreateColorWorkPacket(s32 lightColor, s32 ambientColor,
 extern u8 *btlMainCreateTintPacket(s32, s32);
 extern void btlTargetClearResultBuffer(u8 *);
 extern u8 *btlPacketCreateHpRatio(u8 *);
-extern BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 extern BtlPacket *btlUnitCreateAnimPacket(BtlUnit *unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
 extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
@@ -147,8 +152,6 @@ extern u32 iGpffffa0b8;
 extern void fclMiscSetExternalWord(u32);
 extern void btlMainSetupCameraAndEffects(void);
 extern BtlPacket *btlVoiceCreateIdPacket(u16);
-extern u8 *btlSoundCreateWaitPacket(void);
-extern u8 *btlBossCreateLoadPakPacket(void);
 extern s32 btlBossMapUnitIdToEntryId(void);
 extern BtlPacket *btlBossCreateLoadEndBgmPacket(s32);
 extern void loadingSpinnerRequestShow(void);
@@ -163,9 +166,6 @@ extern s32 btlTaskSlotLinkedSlot1(void);
 extern void btlDamageSetSource(u8 *, s32);
 BtlPacket *btlFormationCreateSlotPacket(u16, u16);
 extern u8 nmMesWindowOpenCurrent(u8 *message);
-void nmMesWindowShowCurrentRecord(u32);
-void nmMesWindowSetCurrentFlag(u32);
-void nmMesWindowSetCurrentParam(u32);
 extern u8 D_005FB400[];
 extern BtlPacket *btlFormationCreatePacket(u32, u32, u32, u16, u32);
 extern u8 *btlPacketCreateImmediate(void);
@@ -183,7 +183,6 @@ extern BtlPacket *btlUnitCreateColorPacket(BtlUnit *, u32, s16, s16, u8, u8);
 extern void btlCameraSuppressEncounterCallback(void);
 extern u8 *datUnitGetRecord(s16);
 extern void btlPanelReset(s32);
-extern void datCalcSetHp(s32, u16);
 extern void datCalcSetSp(s32, u16);
 extern s32 datCalcAddHp(DatUnit *, s32);
 extern s32 datCalcAddSp(DatUnit *, s32);
@@ -503,9 +502,7 @@ s32 btlMainSceneSetUpdate(void)
     extern void btlMainSetupCameraAndEffects(void);
     extern BtlPacket *btlVoiceCreateIdPacket(u16);
     extern s64 btlPacketEnqueue(u8 *, u32);
-    extern u8 *btlSoundCreateWaitPacket(void);
     extern s32 btlEncounterIsBoss(void);
-    extern u8 *btlBossCreateLoadPakPacket(void);
     extern s32 btlBossMapUnitIdToEntryId(void);
     extern s32 btlCurrentUnitId(void);
     extern void loadingSpinnerRequestShow(void);
@@ -534,12 +531,12 @@ set_zero:
 got_var:
     voicePacket = (u8 *)btlVoiceCreateIdPacket((u16)(voiceId & 0xFFFF));
     btlPacketEnqueue(voicePacket, 1);
-    waitPacket = btlSoundCreateWaitPacket();
+    waitPacket = (u8 *)(btlSoundCreateWaitPacket());
     *(s8 *)&((BtlPacket *)waitPacket)->dependencyKind = 4;
     *(s64 *)&((BtlPacket *)waitPacket)->dependencyUID = *(s64 *)&((BtlPacket *)voicePacket)->uid;
     btlPacketEnqueue(waitPacket, 1);
     if (btlEncounterIsBoss() != 0) {
-        btlPacketEnqueue(btlBossCreateLoadPakPacket(), 1);
+        btlPacketEnqueue((u8 *)(btlBossCreateLoadPakPacket()), 1);
         endBgmEntry = btlBossMapUnitIdToEntryId();
         if (endBgmEntry != -1) {
             btlPacketEnqueue((u8 *)btlBossCreateLoadEndBgmPacket(endBgmEntry), 1);
@@ -891,7 +888,7 @@ s32 btlMainUnitCreateUpdate(void)
         value = datCalcIsDead((struct DatUnit *)(*(u32 *)&((BtlUnit *)unit)->datUnit),0);
         if (value != 0) {
           datCalcSetBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)),0x80000);
-          datCalcSetHp(MEMBER(u32, unit, BtlUnit, datUnit),0);
+          datCalcSetHp((struct DatUnit *)(MEMBER(u32, unit, BtlUnit, datUnit)),0);
           ((BtlUnit *)unit)->flags3 |= 1;
           btlUnitUpdateStatusMotion(unit,0);
           btlPacketEnqueue((u8 *)btlSoundCreateUnitFlagSetPacket((BtlUnit *)unit),1);
@@ -1791,7 +1788,6 @@ void btlMainWinInit(u8 *phaseWork) {
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const struct RwV3d *targetPos, f32 speed, u32 flags);
     extern BtlPacket *btlUnitCreateHidePacket(BtlUnit *unit);
     extern BtlPacket *btlUnitCreateAnimPacket(BtlUnit *unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
-    extern BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
     extern f32 fGpffff82cc;
     extern f32 D_0060A110[];
     extern u8 D_0060A0E0[];
@@ -2240,7 +2236,7 @@ loop_16:
         if ((*(s32 *)&((BtlUnit *)unit)->datUnit != 0) &&
             (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) == 0)) {
             if (datCalcHasSkill((struct DatUnit *)((u8 *)MEMBER(s32, unit, BtlUnit, datUnit)), 0x224) != 0) {
-                datCalcSetHp(MEMBER(s32, unit, BtlUnit, datUnit), datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
+                datCalcSetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
                 datCalcSetSp(MEMBER(s32, unit, BtlUnit, datUnit), datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
             } else if (datCalcHasSkill((struct DatUnit *)((u8 *)MEMBER(s32, unit, BtlUnit, datUnit)), 0x223) != 0) {
                 datCalcAddHp((DatUnit *)MEMBER(s32, unit, BtlUnit, datUnit), ((datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF) * 100) / 1250);
@@ -2278,7 +2274,7 @@ loop_30_check:
     battle = D_0076449C;
     if ((*(s32 *)&((BtlBattleState *)battle)->battleFlags & 0x20000000) &&
         datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)battle)->selectedAction)->unit)->datUnit), 0) != 0) {
-        datCalcSetHp(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit, 1);
+        datCalcSetHp((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit), 1);
         datCalcClearBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit), 0x80000);
     }
     uiTask = ((BtlBattleState *)D_0076449C)->uiTask;

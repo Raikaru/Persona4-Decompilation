@@ -1,3 +1,5 @@
+#include "field_scene_query_api.h"
+#include "mdl_effect_clone_unique_api.h"
 #include "mdl_clone_object_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "k_clump_material_query_internal.h"
@@ -137,7 +139,6 @@ extern s8 D_00754D88[];
 extern s32 chkmemGetBytes(void);
 extern s32 func_003c0520(s32);
 
-extern s32 mdlEffectClone(s32 effect);
 extern void mdlEffectSetChildPositionVec(void *object, f32 *position);
 extern RwBool RwEngineGetMatrixTolerances(RwMatrixTolerance *tolerance);
 extern RwMatrix *RwMatrixOptimize(RwMatrix *matrix, const RwMatrixTolerance *tolerance);
@@ -2300,7 +2301,7 @@ FldResource *FldResource_CloneRotated(FldResource *src, void *translation, u32 q
                 ((FldResource *)destinationCursor)->entries[0].flags |= 2;
             }
         } else if (entry->type == 1) {
-            ((FldResource *)destinationCursor)->entries[0].effect = mdlEffectClone(((FldResource *)sourceCursor)->entries[0].effect);
+            ((FldResource *)destinationCursor)->entries[0].effect = (s32)mdlEffectClone((u8 *)(((FldResource *)sourceCursor)->entries[0].effect));
         }
     }
     dst->scale = src->scale;

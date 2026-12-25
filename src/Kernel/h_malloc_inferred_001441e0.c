@@ -112,7 +112,7 @@ extern f32 fGpffff8110;
 
 
 extern void MT_Scene_DestroyRes(u16 resTypeId);
-extern void resrcMngDestroy(ResrcManager *resManager);
+extern void resrcMngDestroy(struct ResrcManager *resManager);
 extern void NpcTable_ReleaseSceneTable(void);
 extern void NpcTable_ReleaseSecondaryTable(void);
 extern void FldHbnFreeEntryTable(void);
@@ -141,10 +141,10 @@ extern s32 FldMap_IsInBandA(s32 fieldId, s32 roomId);
 extern s32 FldMap_IsInBandB(s32 fieldId, s32 roomId);
 extern void func_00440b68();
 extern s32 FldFilterCreate(s32 parent);
-extern ResrcManager *resrcMngCreate(void);
-extern s32 MT_Scene_CreateResLightChar(s32 resId);
+extern struct ResrcManager *resrcMngCreate(void);
+extern u16 MT_Scene_CreateResLightChar(u16 resId);
 extern void SceneDraw_InitResList4(void);
-extern s32 MT_Scene_CreateResLightNpc(s32 resId);
+extern u16 MT_Scene_CreateResLightNpc(u16 resId);
 extern void SceneDraw_InitResList5(void);
 extern u8 D_005EF7D0[];
 extern u8 D_005EF800[];

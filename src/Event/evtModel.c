@@ -1,3 +1,5 @@
+#include "eff_misc_quat_angle_api.h"
+#include "mdl_model_look_api.h"
 #include "comu_data_list_internal.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_query_internal.h"
@@ -109,9 +111,9 @@ extern void mdlSetBlendWeight(s32 model, f32 value);
 extern void mdlSetLookAtDirection(s32 model, void *direction);
 extern void mdlSetTrackScaleRange(s32 model, f32 yawOffset, f32 pitchOffset);
 extern u8 *mdlGetLookAtSubobject(s32 model);
-extern void mdlSetLookAtRequested(s32 model);
+
 extern s32 mdlHasActiveMode(s32 model);
-extern f32 effMiscQuatAngle(void *firstQuaternion, f32 *secondQuaternion);
+
 
 // Single-model motion state machine: state 0 ramps the blend weight from speed, state 1 aims the
 // look-at subobject at dst, then a timed step ends the motion.
@@ -148,7 +150,7 @@ s32 evtModelStepLookAt(s32 unusedContext, u8 *recordBytes) {
         goto common;
     }
     if (state == 1) {
-        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((angleCosine < -1.0f) || !(angleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -179,7 +181,7 @@ state1_counter:
         goto common;
     }
     if (state == 2) {
-        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        angleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((angleCosine < -1.0f) || !(angleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -200,7 +202,7 @@ state2_counter:
             flags = rec->flags;
             if (flags & 1) {
                 rec->flags = flags & ~1;
-                mdlSetLookAtRequested(model);
+                mdlSetLookAtRequested((void *)(model));
             }
             return 1;
         }
@@ -277,7 +279,7 @@ s32 evtModelStepLookAtAlt(s32 unusedContext, u8 *recordBytes) {
         goto common;
     }
     if (state == 1) {
-        initialAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        initialAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((initialAngleCosine < -1.0f) || !(initialAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -320,7 +322,7 @@ block_21:
             firstTrackBlend = 0.0f;
         }
         mdlSetBlendWeight(model, firstTrackBlend);
-        firstAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        firstAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((firstAngleCosine < -1.0f) || !(firstAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -363,7 +365,7 @@ block_42:
             secondTrackBlend = 0.0f;
         }
         mdlSetBlendWeight(model, secondTrackBlend);
-        secondAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        secondAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((secondAngleCosine < -1.0f) || !(secondAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -405,7 +407,7 @@ block_63:
             thirdTrackBlend = 0.0f;
         }
         mdlSetBlendWeight(model, thirdTrackBlend);
-        thirdAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        thirdAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((thirdAngleCosine < -1.0f) || !(thirdAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -448,7 +450,7 @@ block_84:
             fourthTrackBlend = 0.0f;
         }
         mdlSetBlendWeight(model, fourthTrackBlend);
-        fourthAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        fourthAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((fourthAngleCosine < -1.0f) || !(fourthAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -479,7 +481,7 @@ block_105:
         goto common;
     }
     if (state == 6) {
-        finalAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), rec->lookAtSnapshot);
+        finalAngleCosine = effMiscQuatAngle(mdlGetLookAtSubobject(mtMiscResourceValue(rec->id)), (u8 *)(rec->lookAtSnapshot));
         if ((finalAngleCosine < -1.0f) || !(finalAngleCosine <= 1.0f)) {
             kAssertFail(&D_0063C948, 0x176);
         }
@@ -500,7 +502,7 @@ block_120:
             flags = rec->flags;
             if (flags & 1) {
                 rec->flags = flags & ~1;
-                mdlSetLookAtRequested(model);
+                mdlSetLookAtRequested((void *)(model));
             }
             return 1;
         }
@@ -706,7 +708,7 @@ void evtModelTaskDestroy(u8 *unusedTask) {
             handle = mtMiscResourceValue(((EvtModelQueueNode *)node)->entry->id);
             if (handle != 0) {
                 mdlSetBlendWeight(handle, fGpffff8218);
-                mdlSetLookAtRequested(handle);
+                mdlSetLookAtRequested((void *)(handle));
             }
             comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
             node = next;
@@ -750,7 +752,7 @@ void evtModelFlushResource(s32 resourceId) {
                     handle = mtMiscResourceValue(((EvtModelQueueNode *)node)->entry->id);
                     if (handle != 0) {
                         mdlSetBlendWeight(handle, fGpffff8218);
-                        mdlSetLookAtRequested(handle);
+                        mdlSetLookAtRequested((void *)(handle));
                     }
                     comuDataRemoveAndReleaseNode((struct NmlistList *)(head), (struct NmlistList *)(head + 4), (int *)(node));
                 }

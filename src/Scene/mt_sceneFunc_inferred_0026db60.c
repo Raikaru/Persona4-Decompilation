@@ -1,3 +1,4 @@
+#include "mdl_effect_table_flush_api.h"
 #include "rw_v3d_length_api.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
@@ -26,7 +27,7 @@ extern void mtSceneDrawSortedUnits(u8 *resource);
 extern void MT_Scene_UpdateShake(void);
 extern void MT_Scene_UpdateResource(u8 *resourceData);
 extern void MT_Scene_UpdateCameraResource(u8 *resource);
-extern void mdlEffectFlushWithTable(void *table, s32 effect);
+
 extern char D_005DC824[];
 extern char D_0063B5D8[];
 extern char D_005DC7D0[];
@@ -281,8 +282,7 @@ loop_16_test:
         outputIndex = 0;
         goto loop_19_test;
 loop_19_body:
-        mdlEffectFlushWithTable(D_005DC7D0,
-                      *(s32 *)&((ResrcRecord *)result[outputIndex])->slotHandle[1]);
+        mdlEffectFlushWithTable(D_005DC7D0,(void *)(*(s32 *)&((ResrcRecord *)result[outputIndex])->slotHandle[1]));
         outputIndex += 1;
 loop_19_test:
         if (outputIndex < count) {
@@ -313,7 +313,7 @@ loop_body:
             case 0:
                 break;
             case 1:
-                mdlEffectFlushWithTable(D_005DC824, effectHandle);
+                mdlEffectFlushWithTable(D_005DC824, (void *)(effectHandle));
                 break;
             }
         }

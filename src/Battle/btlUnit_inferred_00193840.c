@@ -1,3 +1,5 @@
+#include "btl_packet_find_uid_internal.h"
+#include "btl_uid_internal.h"
 #include "btl_packet_enqueue_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -42,7 +44,6 @@ extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb3b8;
 extern u8 *iGpffffb3c0;
 extern u8 *iGpffffb3cc;
-extern s64 btlGetUID(void);
 
 
 extern u8 *iGpffff9db0;
@@ -327,7 +328,7 @@ void btlUnitRecordResetSaveTable(u8 *context)
 /* Find a flagged packet by its masked packet UID across all four lists. The battle state goes
  * through a separate local alias because typing the list heads at each access changed the code. */
 // FUN_00193B70
-u8 *btlUnitRecordFindByUID(u64 uid, u64 mask)
+struct BtlPacket * btlUnitRecordFindByUID(u64 uid, u64 mask)
 {
     u8 *packet;
     u8 *btl;
@@ -340,7 +341,7 @@ u8 *btlUnitRecordFindByUID(u64 uid, u64 mask)
         while (packet != NULL) {
             if (uid == (((BtlPacket *)packet)->uid & mask) &&
                 (((BtlPacket *)packet)->flags & 0x20) != 0) {
-                return packet;
+                return (BtlPacket *)packet;
             }
             packet = ((BtlPacket *)packet)->previous;
         }
@@ -618,7 +619,7 @@ s64 btlPacketEnqueue(u8 *context, u32 value)
     u8 *next;
     BtlPacketInitFunc callback;
 
-    ((BtlPacket *)context)->uid = btlGetUID();
+    ((BtlPacket *)context)->uid = (s64)(btlGetUID());
     ((BtlPacket *)context)->elapsed = 0;
     ((BtlPacket *)context)->updateFrames = 0;
     ((BtlPacket *)context)->phase = 0;

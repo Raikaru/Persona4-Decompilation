@@ -1,3 +1,4 @@
+#include "nm_message_current_apply_api.h"
 #include "g_data_internal.h"
 
 #include "include_asm.h"
@@ -11,7 +12,6 @@
 #include "ed_staff_internal.h"
 #include "datPersona_internal.h"
 extern void memset(void *dst, s32 value, u32 size);
-extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
 extern void nmMesWindowSetCurrentString(s32 variable, void *text);
 /* Build the selected reward roster and populate its message substitutions and trail. */
 // FUN_00380980
@@ -26,7 +26,6 @@ s32 btlShuffleShowRosterMessage(u8 *rosterWork)
     } Result;
     extern s32 btlShuffleBuildRoster(s32 selector, s32 *result);
     extern u8 *datCalcGetIdRecord(s32 skillId);
-    extern s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
     extern void nmMesWindowSetCurrentString(s32 variable, void *text);
     extern void btlShuffleEffInitTrail(u8 *task, s32 slotIndex);
     extern void sprintf(void *rosterWork, const void *personaId, s32 number);

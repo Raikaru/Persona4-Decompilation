@@ -1,3 +1,6 @@
+#include "field_scene_query_api.h"
+#include "field_event_query_api.h"
+#include "field_actor_task_api.h"
 #include "mdl_clone_object_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "mdl_layer_time_api.h"
@@ -49,8 +52,6 @@ extern u8* D_00762EA0;
 
 
 extern s32 kwlnGetCamera(void);
-extern void* FldEvent_GetNearestEntry(void);
-extern void* FldEvent_GetTriggerEntry(void);
 extern s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon);
 extern s32 datCalcGetLevelById(s32 unitId);
 extern u8* MT_Scene_GetResListHead(s32 resourceType);
@@ -61,7 +62,6 @@ extern void FldFrameRotateTaskCreate(s32 parentTask, s32 duration, s32 absoluteA
 extern void mdlApplyModelMatrix(s32 model, void* matrix, s32 combineOp);
 extern f32 mdlGetLayerWeight(s32 model, s32 layer);
 
-extern s32 FldResource_FindFrameForId(s32 resource, s32 entryId, s32* flagsOut);
 extern s32 func_003e9700(s32);
 extern f32 RwV3dNormalize(f32* a, f32* b);
 /* Layout and return types from the matrix API used by the field command. */
@@ -77,7 +77,6 @@ extern struct RwMatrixTag *RwMatrixOptimize(struct RwMatrixTag *matrix,
 extern struct RwMatrixTag *RwMatrixUpdate(struct RwMatrixTag *matrix);
 extern void FldStepUpdateBandRes(void);
 extern void FldCameraUpdateOrbit(s32 task);
-extern void FldAI_ChaserDisable(s32 task);
 extern void FldShadow_SetRingParticles(s32 task, f32 radius);
 extern s32 *MT_Scene_GetFrameState(void);
 
@@ -476,7 +475,7 @@ s32 Cmd_PlaceFieldResource(void)
                         }
                     }
                     if (fldPlacementEnabled(hasWork) && ((FldPartySlot *)entry)[1].chaser != 0) {
-                        FldAI_ChaserDisable(((FldPartySlot *)entry)[1].chaser);
+                        FldAI_ChaserDisable((u8 *)(((FldPartySlot *)entry)[1].chaser));
                     }
                 }
                 fieldState = ((u8 *)MT_Scene_GetFrameState());
@@ -615,7 +614,7 @@ s32 Cmd_CreateFieldModel(void)
         resourceId = MT_Scene_CreateModelFldRes(resourceIndex & 0xFFFF, model) & 0xFFFF;
         while (((FieldSceneState *)D_00762EA0)->templateCount > 0)
         {
-            placementFrame = (u8*)FldResource_FindFrameForId(((FieldSceneState *)D_00762EA0)->templates[0].signedAddress, resourceIndex, &frameFlag);
+            placementFrame = (u8*)FldResource_FindFrameForId((u8 *)(((FieldSceneState *)D_00762EA0)->templates[0].signedAddress), resourceIndex, &frameFlag);
             break;
         }
         if (placementFrame != 0)
@@ -791,7 +790,7 @@ s32 K_Cmd_FLD_CAMERA_ROTATE_BEHIND(void)
 s32 Cmd_FaceNearestAxis(void)
 {
     s32 frames = scrGetParamInt(0);
-    u8* entry = FldEvent_GetNearestEntry();
+    u8* entry = (u8 *)FldEvent_GetNearestEntry();
     Vec3f diff;
     Vec3f forward;
     f32 coordinate;
@@ -887,7 +886,7 @@ s32 Cmd_SetFloatGlobal(void)
 // FUN_001784A0
 s32 Cmd_LoadFieldWord(void)
 {
-    u16* entry = FldEvent_GetNearestEntry();
+    u16* entry = (u16 *)FldEvent_GetNearestEntry();
     if (entry != 0)
     {
         scrSetReturnInt(*entry);
@@ -904,7 +903,7 @@ s32 Cmd_LoadFieldWord(void)
 // FUN_00178500
 s32 Cmd_LoadFieldWordAlt(void)
 {
-    u16* entry = FldEvent_GetTriggerEntry();
+    u16* entry = (u16 *)FldEvent_GetTriggerEntry();
     if (entry != 0)
     {
         scrSetReturnInt(*entry);

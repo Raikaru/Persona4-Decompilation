@@ -1,3 +1,4 @@
+#include "prim_queue_clear_api.h"
 #include "prim_queue_alloc_api.h"
 #include "mdl_draw_submit_api.h"
 #include "sdk_ot_append_api.h"
@@ -870,7 +871,6 @@ s32 FldShadow_CasterStep(u8 *task)
     extern s32 FldMap_IsCurrentInEitherBand(void);
     extern s32 FldDayEventActive(void);
 
-    extern void PrimClearNodes(void *, s32);
     extern void sdkOtFlushBuckets(void *);
     extern void fldShadowSaveLightFlags(u8 *, u8 *);
     extern void fldShadowRestoreLightFlags(u8 *, u8 *);
@@ -895,7 +895,7 @@ s32 FldShadow_CasterStep(u8 *task)
         ((FldShadowDrawQueue *)state)->state = phase + 1;
         break;
     case 1: {
-        PrimClearNodes(state + 4, 1);
+        PrimClearNodes((s32)(state + 4), 1);
         command = PrimAllocQueueNode();
         ((PrimQueueDrawNode *)command)->begin.callback = (void *)fldShadowSaveLightFlags;
         ((PrimQueueDrawNode *)command)->begin.argument.data = state;

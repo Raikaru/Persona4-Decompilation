@@ -1,3 +1,4 @@
+#include "field_filter_task_api.h"
 #include "h_cdvd_path_internal.h"
 #include "model_clump_color_api.h"
 #include "k_view_fov_api.h"

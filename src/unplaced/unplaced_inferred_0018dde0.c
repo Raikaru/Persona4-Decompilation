@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"

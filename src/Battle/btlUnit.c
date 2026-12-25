@@ -1,3 +1,8 @@
+#include "btl_unit_group_bounds_internal.h"
+#include "btl_unit_flags_internal.h"
+#include "btl_unit_request_look_internal.h"
+#include "btl_unit_model_state_internal.h"
+#include "mdl_item_slots_internal.h"
 #include "btl_unit_attached_sphere_internal.h"
 #include "rw_v2d_length_api.h"
 #include "mdl_clone_object_api.h"
@@ -60,7 +65,6 @@ extern void func_003dc740(void *dst, void *src, f32 angle, s32 mode);
 extern f32 func_0044b950(f32 left, f32 right);
 extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
-extern void btlUnitRequestLookAt(void *unit);
 extern f32 func_003e41e0(f32 *out, f32 *in);
 extern void btlUnitShowModel(u8 *unit);
 extern void btlUnitHideModel(u8 *unit);
@@ -925,7 +929,7 @@ s32 btlUnitRotateTowardUnitPacketUpdate(u8 *packetData)
             }
             ((BtlUnit *)unit)->stateFlags &= ~2;
             ((BtlUnit *)unit)->movementFlags &= 0xFFFD;
-            btlUnitRequestLookAt(unit);
+            btlUnitRequestLookAt((u8 *)(unit));
         }
         else
         {
@@ -1548,7 +1552,6 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
     extern u8* iGpffffb3ac;
     extern void mdlLookAtSetupSetRange(void* model, f32 pitchLimit, f32 yawLimit);
     extern void mdlSetBlendWeight(void* model, f32 value);
-    extern void btlUnitApplyModelState(void* unit, s32 mode);
     f32 firstHigh;
     f32 firstLow;
     f32 secondHigh;
@@ -1600,7 +1603,7 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
                     ((BtlUnit *)firstCurrent)->lookAtMode = 2;
                     ((BtlUnit *)firstCurrent)->lookAtTargetId =
                         ((BtlUnit *)firstTarget)->id;
-                    btlUnitApplyModelState(firstCurrent, 3);
+                    btlUnitApplyModelState((u8 *)(firstCurrent), 3);
             }
                 firstCurrent = (u8 *)((BtlUnit *)firstCurrent)->prevUnit;
                 firstCurrentFields = (BtlUnit *)firstCurrent;
@@ -1642,7 +1645,7 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
                     ((BtlUnit *)secondCurrent)->lookAtMode = 2;
                     ((BtlUnit *)secondCurrent)->lookAtTargetId =
                         ((BtlUnit *)secondTarget)->id;
-                    btlUnitApplyModelState(secondCurrent, 3);
+                    btlUnitApplyModelState((u8 *)(secondCurrent), 3);
                 }
                 secondCurrent = (u8 *)((BtlUnit *)secondCurrent)->prevUnit;
                 secondCurrentFields = (BtlUnit *)secondCurrent;
@@ -1681,7 +1684,7 @@ u32 btlUnitLookAtUnitPacketUpdate(u8* packet)
         ((BtlUnit *)singleCurrent)->lookAtMode = 2;
         ((BtlUnit *)singleCurrent)->lookAtTargetId =
             ((BtlUnit *)singleTarget)->id;
-        btlUnitApplyModelState(singleCurrent, 3);
+        btlUnitApplyModelState((u8 *)(singleCurrent), 3);
     }
     return 1;
 }
@@ -1748,7 +1751,7 @@ void btlUnitFaceTarget(BtlUnit* unit, const RwV3d* target)
         unit->rot = rotation;
         unit->flags2 |= BTLUNIT_FLAG2_DIRTY;
     }
-    btlUnitRequestLookAt(unit);
+    btlUnitRequestLookAt((u8 *)(unit));
 }
 
 /* Transform the animation-table bounds center into world space. */

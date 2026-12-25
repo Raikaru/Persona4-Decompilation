@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "sdk_ot_append_api.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"

@@ -1,3 +1,4 @@
+#include "btl_camera_set_state_packet_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "btl_unit_motion_request_internal.h"
 #include "btl_action_presentation_internal.h"
@@ -34,7 +35,6 @@ s64 btlPacketEnqueue(u8 *context, u32 value);
 
 extern u8 *D_0076449C; /* active battle context */
 extern u8 *iGpffffb3ac; /* active battle context */
-BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 
 extern u8 *iGpffffb3b8; /* skill table, DatSkillEntry rows */
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);

@@ -1,3 +1,6 @@
+#include "sdk_ot_node.h"
+#include "prim_world_sphere_api.h"
+#include "prim_queue_clear_api.h"
 #include "prim_world_line_api.h"
 #include "prim_queue_alloc_api.h"
 #include "rw_game_device_slot_internal.h"
@@ -418,8 +421,8 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
 // FUN_00460910
 void PrimCreatePools(s32 queueCount, s32 batchCount)
 {
-    iGpffffba98 = func_003e1220(0x30, queueCount, 4, 1, D_008E43C0, 0x41002);
-    iGpffffba9c = func_003e1220(0x30, batchCount, 4, 1, D_008E43E4, 0x41003);
+    iGpffffba98 = func_003e1220(sizeof(OtPrimitiveNode), queueCount, 4, 1, D_008E43C0, 0x41002);
+    iGpffffba9c = func_003e1220(sizeof(OtPrimitiveNode), batchCount, 4, 1, D_008E43E4, 0x41003);
 }
 
 // Takes one zeroed 0x30-byte node from the queue pool (D_00724B88, tag 0x41002).
@@ -428,7 +431,7 @@ u8 *PrimAllocQueueNode(void)
 {
     u8 *block = D_008873F8[0](D_00724B88, 0x41002);
 
-    memset(block, 0, 0x30);
+    memset(block, 0, sizeof(OtPrimitiveNode));
     return block;
 }
 
@@ -438,7 +441,7 @@ u8 *PrimAllocBatchNode(void)
 {
     u8 *block = D_008873F8[0](D_00724B8C, 0x41003);
 
-    memset(block, 0, 0x30);
+    memset(block, 0, sizeof(OtPrimitiveNode));
     return block;
 }
 
@@ -453,7 +456,7 @@ void PrimFreeBatchNode(s32 node)
 // FUN_00460A80
 void PrimClearNodes(s32 nodes, s32 count)
 {
-    memset((void *)nodes, 0, count * 0x30);
+    memset((void *)nodes, 0, count * (s32)sizeof(OtPrimitiveNode));
     kwlnTaskRegisterCallback(D_00724B88);
 }
 

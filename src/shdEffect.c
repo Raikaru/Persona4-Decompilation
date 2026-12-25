@@ -1,3 +1,4 @@
+#include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "runtime_debug_site_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
@@ -58,7 +59,7 @@ typedef struct ShdEffectParams {
 
 
 extern u32 kwlnTaskGetWork(void *task);
-extern void mdlEffectAdvanceAndFlushWithTable(void *table, void *effect);
+
 extern u32 mdlEffectGetWord84(s32 instance);
 
 extern u8 *mdlEffectCreateFromResource(s32 resource);

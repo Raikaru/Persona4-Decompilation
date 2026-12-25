@@ -1,3 +1,4 @@
+#include "btl_effect_nearest_target_internal.h"
 #include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"

@@ -1,3 +1,7 @@
+#include "mdl_item_slots_internal.h"
+#include "eff_misc_quat_angle_api.h"
+#include "mdl_model_look_api.h"
+#include "mdl_user_data_count_api.h"
 #include "mdl_clone_object_api.h"
 #include "mdl_layer_present_api.h"
 #include "mdl_alpha_clear_api.h"
@@ -874,7 +878,7 @@ s32 mdlUpdateHierarchyPose(u8 *hierarchyData, u8 *layerState, u8 *controllerStat
     extern float func_0044b950(float, float);
     extern int func_003d5e40(unsigned char *, float);
     extern int func_003d5e90(unsigned char *, unsigned char *, unsigned char *, float);
-    extern float effMiscQuatAngle(unsigned char *, unsigned char *);
+
     extern void func_003954b0(void *matrix, void *keyFrame);
     extern s32 func_00397c40(void* hierarchy);
     extern void func_003d5840(RtAnimInterpolator *, RtAnimAnimation *);

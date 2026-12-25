@@ -119,8 +119,8 @@ extern void Vpad_BuildRotatedQuad(u8 *vertices, const u8 *translation, f32 width
 extern u8 *func_003e0f80(void);
 extern void memcpy(void *dest, const void *src, s32 size);
 extern void resrcMngDestroyRes();
-extern void MT_Scene_SpawnIconTask(void *effectHandle);
-extern void func_003bbb60(s32);
+extern void MT_Scene_SpawnIconTask(u32 effectHandle);
+extern s32 func_003bbb60(u8 *);
 extern void func_003e0f40(s32);
 extern u8 D_005EF890[];
 extern u8 D_005EF8B0[];
@@ -788,14 +788,14 @@ void MT_Scene_DestroyRes(u16 resTypeId) {
             }
             value360 = resourceRecord->handle360;
             if (value360 != 0) {
-                func_003bbb60(value360);
+                func_003bbb60((u8 *)value360);
             }
             func_00440b68(&D_005EF890, (u8 *)slotValue);
             break;
         case RESRC_TYPE_06:
             handle144Case6 = resourceRecord->slotHandle[1];
             if (handle144Case6 != NULL) {
-                MT_Scene_SpawnIconTask(handle144Case6);
+                MT_Scene_SpawnIconTask((u32)handle144Case6);
                 resourceRecord->slotHandle[1] = NULL;
                 func_00440b68(&D_005EF8B0, resourceRecord);
             }

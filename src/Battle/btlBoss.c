@@ -1,3 +1,4 @@
+#include "btl_boss_load_pak_packet_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"

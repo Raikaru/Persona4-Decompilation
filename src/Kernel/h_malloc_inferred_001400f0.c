@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 #include "nline_draw_set_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
@@ -188,7 +189,6 @@ extern s32 nLineSelectSetImmediate(s32 setIndex);
 extern void resrcMngUnsuppressRender(void);
 extern void resrcMngSuppressRender(void);
 extern s32 datCommunityRequestExit(void);
-extern void datScreenWipeSetTextureId(u8 *task, s32 textureId);
 extern void sflDataResetPersonaState(void *state);
 extern void sflDataLoadPersonaState(void *work, s16 pcId);
 extern void radarDrawEdge(u8 *work, s32 value, s32 context, s32 option);

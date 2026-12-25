@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 
 #include "include_asm.h"
 #include "member_access.h"
@@ -59,7 +60,6 @@ typedef struct CmpConfigWork {
 
 extern void (*D_008873EC[])(void *);
 extern void sdkSpriteFreeNode(void *node);
-extern void datScreenWipeSetTextureId(u8 *task, u16 textureId);
 extern s32 nLineIsIdle(void);
 extern void datPortraitSetValue(u8 *task, s8 portraitId, s32 flags);
 extern void datPortraitSetLabel(s32 taskAddress, u16 labelId, s32 flags);

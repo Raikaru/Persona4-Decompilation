@@ -1,3 +1,4 @@
+#include "btl_uid_internal.h"
 #include "sdk_ot_append_api.h"
 #include "mdl_effect_success_internal.h"
 #include "mt_scene_internal.h"

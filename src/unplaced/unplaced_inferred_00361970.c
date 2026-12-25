@@ -1,3 +1,5 @@
+#include "nm_message_slot_update_api.h"
+#include "nm_message_slot_lifecycle_api.h"
 #include "nm_message_slot_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "sequence_request_internal.h"
@@ -28,7 +30,6 @@ extern s32 nLineIsIdle(void);
 extern u32 datGetFlag(s32 bit);
 extern s32 cmpSystemSetSelection(u8 *work, s32 mode, s16 selection);
 extern void sdkSpriteFreeNode(void *node);
-extern s32 nmMesWindowDestroySlot(s64 slotIndex);
 extern f32 iGpffff84a4;
 extern void kAssertFail(const void *file, s32 line);
 extern char D_0064E280[];
@@ -46,8 +47,6 @@ extern s32 cmpConfigCreate(void *parentTask, s32 mode);
 extern s32 cmpConfigIsStepDone(u8 *task);
 extern s32 cmpConfigIsStepCancelled(u8 *task);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
-extern s32 nmMesWindowSetSlotParam(s64 slotIndex, s32 recordIndex);
-extern void nmMesWindowSetSlotFlag(s64 slotIndex, s32 cursor);
 extern void nmMesWindowRequestRefresh(void);
 extern s32 nmMesWindowSlotResult(s64 slotIndex);
 extern s32 nmMesWindowCloseSlot(s64 slotIndex, s32 release);

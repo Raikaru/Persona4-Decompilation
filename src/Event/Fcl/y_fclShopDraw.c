@@ -1,3 +1,6 @@
+#include "y_list_create_api.h"
+#include "nm_message_slot_record_api.h"
+#include "nm_message_slot_lifecycle_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_sprite_tween_api.h"
 #include "fcl_clamp_api.h"
@@ -162,7 +165,6 @@ void fclObjStartPosition(u8 *, Vec2f, Vec2f, u32, u32, s16);
    Vec2f by value. Used as a call argument it yields a compiler temporary,
    which is what fclShopDrawItemDetail's frame layout and saved-register colouring
    require; `sp = fclMakeVec2(x, y)` into a whole local writes it directly. */
-void *yListCreateChild(void *, s32, s32, s32, s32);
 char *strcpy(char *, const char *);
 u8 *sdkSpriteNewNode(u32, u32);
 
@@ -283,11 +285,8 @@ s32 fclShopStateUpdate(u8 *task)
     extern void datAssignEquippedItem(s16, s16, s16);
     extern s64 calGetDayEntryForMonthDay(s32, s32);
     extern s32 fclSelectBoundedFallback(s32, s32, s32, s32);
-    extern s32 nmMesWindowShowSlotRecordStyle1(s64, s32);
     extern s32 nmMesWindowGetSlotState(s8);
-    extern s32 nmMesWindowDestroySlot(s64 slotIndex);
     extern void nmMesWindowStepSlotRelease(s32);
-    extern void yListCreate(s32, s32, s32, s32);
     extern s32 yListAuxValueAtFor(void *, s32);
     extern u8 fclCalendarMonth(void);
     extern s32 fclCalendarDay(void);
@@ -2408,9 +2407,9 @@ s32 fclShopDrawCreate(s32 parent) {
     workBlock->valuePanels[3] = (void *)fclSpriteSpawnChild(childTask, position4);
     workBlock->spriteResource.word = 0;
     workBlock->ready = 0;
-    workBlock->lists[0] = yListCreateChild((void *)childTask, 0x40000, 0, 4, 0);
-    workBlock->lists[1] = yListCreateChild((void *)childTask, 0xFFFF, 0x1FE0, 1, 0);
-    workBlock->lists[2] = yListCreateChild((void *)childTask, 0x10000, 0, 1, 0);
+    workBlock->lists[0] = yListCreateChild((s32)((void *)childTask), 0x40000, 0, 4, 0);
+    workBlock->lists[1] = yListCreateChild((s32)((void *)childTask), 0xFFFF, 0x1FE0, 1, 0);
+    workBlock->lists[2] = yListCreateChild((s32)((void *)childTask), 0x10000, 0, 1, 0);
     return childTask;
 }
 

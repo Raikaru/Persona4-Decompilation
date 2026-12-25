@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "mdl_effect_track_alloc_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit effPolygonTrack.c (from __FILE__ assert strings). */
@@ -47,7 +48,6 @@ extern void *ParticleCreateBlock(s32 recordCount);
 extern u8 *GeometryCloneBlock(u8 *source);
 extern void ParticleCopyModeFromSource(void *particle, void *source);
 
-extern void mdlEffectInterpolateRibbonColors(void *track, void *colors);
 extern u8 *TrackAllocRibbons(u16 count, u16 segments);
 extern void TrackUpdateSlots(u8 *instance);
 extern void TrackCopyState(u8 *destination, u8 *source);
@@ -62,7 +62,7 @@ extern void mdlEffectApplyGeometryMatrix(void *geometry, void *position, void *r
 extern void ParticleProjectVertices(void *particle, f32 scale);
 extern void mdlEffectSetGeometryPairResource(void *instance, u32 value);
 extern void mdlEffectAdvanceEmitter(void *object);
-extern void mdlEffectAdvanceRibbon(void *track, u16 trackIndex, void *point, f32 width);
+
 extern void mdlEffectSetRibbonMaterialColor(void *ribbons, u16 materialIndex, void *color);
 extern void mdlEffectCopyOriginAndLockGeometry(void *instance);
 extern void mdlEffectUnlockGeometryPair(void *instance);
@@ -425,7 +425,7 @@ void TrackLoadRecord(u8 *instance, u16 kind, u8 *record)
         }
         ribbons = TrackAllocRibbons(track->count.low, *(u16 *)record);
         track->ribbons.bytes = ribbons;
-        mdlEffectInterpolateRibbonColors(ribbons, record + 8);
+        mdlEffectInterpolateRibbonColors(ribbons, (u32 *)(record + 8));
     }
 }
 
@@ -515,7 +515,7 @@ void TrackUpdateSlots(u8 *instance)
         }
         mode = ((EffTrackSample *)sample)->mode;
         if (mode == -2) {
-            mdlEffectAdvanceRibbon(ribbons, sampleIndex, D_00922D80, 0.0f);
+            mdlEffectAdvanceRibbon(ribbons, sampleIndex, (u8 *)(D_00922D80), 0.0f);
             mdlEffectSetRibbonMaterialColor(ribbons, sampleIndex, &iGpffffbb64);
             mdlEffectSlotRelease(ribbons, sampleIndex);
             continue;
@@ -527,7 +527,7 @@ void TrackUpdateSlots(u8 *instance)
             goto draw_entry;
         }
 clear_entry:
-        mdlEffectAdvanceRibbon(ribbons, sampleIndex, D_00922D80, 0.0f);
+        mdlEffectAdvanceRibbon(ribbons, sampleIndex, (u8 *)(D_00922D80), 0.0f);
         mdlEffectSetRibbonMaterialColor(ribbons, sampleIndex, &iGpffffbb64);
         mdlEffectSlotSetZero(ribbons, sampleIndex);
         continue;
@@ -535,7 +535,7 @@ draw_entry:
         position[0] = ((EffTrackSample *)sample)->position[0];
         position[1] = ((EffTrackSample *)sample)->position[1];
         position[2] = ((EffTrackSample *)sample)->position[2];
-        mdlEffectAdvanceRibbon(ribbons, sampleIndex, position, ((EffTrackSample *)sample)->width);
+        mdlEffectAdvanceRibbon(ribbons, sampleIndex, (u8 *)(position), ((EffTrackSample *)sample)->width);
         sampleColor = ((EffTrackSample *)sample)->packedColor;
         colorWord = &sampleColor;
         __asm__ volatile(

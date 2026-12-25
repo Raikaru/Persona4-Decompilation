@@ -1,3 +1,6 @@
+#include "btl_unit_group_bounds_internal.h"
+#include "btl_unit_side_find_internal.h"
+#include "btl_camera_set_state_packet_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_action_active_front_internal.h"
@@ -133,13 +136,11 @@ extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
 extern u8 *iGpffffb3e0; /* child visual records, stride 0x58 */
 extern s32 btlActionHasNoTargetClass(u32 action);
 
-extern u8 *btlCameraCreateSetStatePacket(u8 *action, s32 state);
 extern s64 btlPacketEnqueue(u8 *context, u32 value);
 extern u8 *btlPacketCreateEffectCounter(s32 effect, s32 limit);
 extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 D_00632240[];
-extern u8 *btlUnitFindInSideById(s32 genus, s32 characterId);
 extern void btlUnitHideModel(u8 *unit);
 extern u8 D_0062D920[];
 extern s32 btlFormationAllocWork(u32 mode);
@@ -249,7 +250,6 @@ void btlCameraFrameActionCutscene(u8 *camera)
     BtlUnit *unitOwner;
     BtlCamera *cameraWork = (BtlCamera *)camera;
     /* measured: retail reloads repeated camera, action and unit fields instead of caching them. */
-    extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, void *outCenter, f32 *outTop, void *outBottom, u32 options);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 tanf(f32 x);
     extern void btlCameraFrameStatusRoll(u8 *camera, f32 firstFactor, f32 secondFactor);
@@ -303,7 +303,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
     *(s32 *)&((BtlBattleState *)iGpffffb3ac)->boss.cameraGeometryActive = 0;
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
     if (((BtlUnit *)unit)->genus == 0) {
-        btlUnitGetGroupBounds(2, 1, &groupCenter, NULL, NULL, 1);
+        btlUnitGetGroupBounds(2, 1, (struct RwV3d *)(&groupCenter), NULL, NULL, 1);
         btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&unitCenter));
         unitCenter.y = 0.0f;
         groupCenter.y = 0.0f;
@@ -365,7 +365,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
             }
             return;
         }
-        btlUnitGetGroupBounds(2, 1, &unitCenter, &top, NULL, 1);
+        btlUnitGetGroupBounds(2, 1, (struct RwV3d *)(&unitCenter), &top, NULL, 1);
         btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&groupCenter));
         poses.second = poses.first;
         if (poses.second.y < 1.25f * top) {
@@ -1802,7 +1802,7 @@ void btlEncounterStartSequence(u8 *action)
     }
     {
         u8 *entry;
-        entry = btlCameraCreateSetStatePacket(sequenceAction, 0x2D);
+        entry = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(sequenceAction), (u16)(0x2D)));
         *(s64 *)&((BtlPacket *)entry)->actionUID = *(s64 *)&((BtlAction *)sequenceAction)->uid;
         btlPacketEnqueue(entry, 0);
     }
@@ -1818,7 +1818,7 @@ void btlEncounterStartSequence(u8 *action)
         s32 entry;
         u8 *pairedPacket;
 
-        entry = (s32)btlUnitFindInSideById(1, 0x106);
+        entry = (s32)(u8 *)(btlUnitFindInSideById(1, 0x106));
         if (entry != 0) {
             pairedAction = (u8 *)btlActionFindByUnit(entry);
             btlTargetClearResultBuffer((u8 *)payload);
@@ -1874,7 +1874,7 @@ s32 btlEncounterFinishStep(u8 *action)
 
     if (btlUnitRecordFindByActionUID(((BtlAction *)action)->uid,
                       ((u64)0x3FFFFFFF << 32) | 0xFFFFFFFF) == NULL) {
-        pairedUnit = (u8 *)btlUnitFindInSideById(1, 0x106);
+        pairedUnit = (u8 *)(u8 *)(btlUnitFindInSideById(1, 0x106));
         if (pairedUnit != NULL) {
             pairedAction = (u8 *)btlActionFindByUnit((s32)pairedUnit);
             ((BtlAction *)pairedAction)->unk_1a =
@@ -1945,7 +1945,7 @@ void btlActionRunPresentation(u8 *action)
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 3);
 
-    packet = btlCameraCreateSetStatePacket(action, 0x1A);
+    packet = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(action), (u16)(0x1A)));
     ((BtlPacket *)packet)->actionUID = ((BtlAction *)action)->uid;
     btlPacketEnqueue(packet, 0);
 
@@ -2106,7 +2106,7 @@ void btlActionRunPresentation(u8 *action)
 
     ((BtlBattleState *)iGpffffb3ac)->actionEndFlags = 0;
     ((BtlBattleState *)iGpffffb3ac)->flags &= 0xFFBFFFFF;
-    finishPacket = btlCameraCreateSetStatePacket(action, 0x2C);
+    finishPacket = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(action), (u16)(0x2C)));
     finishPacketOwner = (BtlPacket *)finishPacket;
     ((BtlPacket *)finishPacket)->dependencyKind = 4;
     ((BtlPacket *)finishPacket)->dependencyUID = ((BtlPacket *)initialAnimation)->uid;
@@ -2194,7 +2194,6 @@ void btlActionRunMotionSequence(u8 *action)
     BtlAction *otherOwner;
     BtlUnit *unitOwner;
     /* measured: retail reloads the later action and unit fields instead of caching them. */
-    extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
     extern BtlPacket *btlUnitCreateLookAtDeactivatePacket(BtlUnit *unit, u16 flags);
     extern u8 D_00635530[];
     union {
@@ -2248,7 +2247,7 @@ void btlActionRunMotionSequence(u8 *action)
     params.words[3] = 0x100;
     btlUnitGetGroupBounds(2, 1, &center, NULL, NULL, 1);
     if (count != 1) {
-        packet = btlCameraCreateSetStatePacket(action, 0x2C);
+        packet = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(action), (u16)(0x2C)));
         *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
         btlPacketEnqueue(packet, 0);
     }
@@ -2271,7 +2270,7 @@ void btlActionRunMotionSequence(u8 *action)
         **(u16 **)&((BtlUnit *)((u8 *)((BtlAction *)other)->unit))->datUnit &= 0xFFEF;
         btlTargetPositionToCell((s16 *)(target + 0x94), (s16 *)(target + 0x96), (f32 *)(D_00635530 + btlUnitRosterIndex(target) * 12));
         if (count == 1) {
-            packet = btlCameraCreateSetStatePacket(other, 10);
+            packet = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(other), (u16)(10)));
             *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
             btlPacketEnqueue(packet, 0);
         }
@@ -2288,7 +2287,7 @@ void btlActionRunMotionSequence(u8 *action)
         btlPacketEnqueue(packet, 1);
         if (count == 1) {
             moveDelay = delay + 0x22;
-            packet = btlCameraCreateSetStatePacket(other, 0x2C);
+            packet = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(other), (u16)(0x2C)));
             *(s16 *)&((BtlPacket *)packet)->delay = moveDelay;
             *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
             btlPacketEnqueue(packet, 0);
@@ -2337,7 +2336,7 @@ void btlEncounterStartCameraState(u8 *action)
     u8 *messagePacket;
 
     *(s32 *)&((BtlBattleState *)DAT_0076449c)->flags |= 0x80000;
-    cameraPacket = btlCameraCreateSetStatePacket(action, 0x2C);
+    cameraPacket = (u8 *)(btlCameraCreateSetStatePacket((struct BtlAction *)(action), (u16)(0x2C)));
     *(s64 *)&((BtlPacket *)cameraPacket)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
     btlPacketEnqueue(cameraPacket, 0);
     messagePacket = btlPacketCreateEffectCounter(*(s32 *)&((BtlAction *)action)->unit, 0xAF);

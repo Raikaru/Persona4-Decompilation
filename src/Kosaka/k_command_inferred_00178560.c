@@ -1,3 +1,5 @@
+#include "field_scene_query_api.h"
+#include "field_event_query_api.h"
 #include "scr_context_proc_internal.h"
 #include "scr_ai_state_api.h"
 #include "model_matrix_color_api.h"
@@ -79,16 +81,14 @@ extern u8 D_00794E70[];
 
 
 extern s32 FldEvent_BeginEncounter(s32 task, s32 encounterId, s32 battleFlags);
-extern s32 FldRc_CreateTransitionTask(s32 parent, s32 mode);
 
 
-extern void fclMiscOrStateFlags(s32 flags);
-extern void fclMiscSetStatusCode(s32 value);
+extern void fclMiscOrStateFlags(u32 flags);
+extern void fclMiscSetStatusCode(u32 value);
 extern void fclMiscAddRecord(s32 slotIndex, s32 record, s32 value, s32 entryFlags);
 
 extern s32 FldShadow_DrawProjection(u8 *camera, s32 raster, s32 collisionKind, void *intersection,
                          f32 opacity, f32 depth, s32 fadeWithDepth, u8 *workData);
-extern S_00178590 *FldEvent_GetNearestEntry(void);
 extern f32 RwV3dNormalize(void *, void *);
 extern u8 D_007EFA00[];
 extern u8 D_005F1970[];
@@ -141,7 +141,7 @@ s32 Cmd_GetNearestEntryFacing(void) {
     u8 *matrix;
 
     facing = 1;
-    entry = FldEvent_GetNearestEntry();
+    entry = (S_00178590 *)FldEvent_GetNearestEntry();
     if (entry != NULL) {
         matrix = mdlGetMatrix(entry->field_144);
         forward = ((struct RwMatrixTag *)(matrix))->at;

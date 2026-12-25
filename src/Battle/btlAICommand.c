@@ -1,3 +1,5 @@
+#include "btl_formation_current_entry_internal.h"
+#include "btl_effect_nearest_target_internal.h"
 #include "scr_context_proc_internal.h"
 #include "dat_calc_buff_status_internal.h"
 #include "btl_ai_action_code_internal.h"
@@ -68,11 +70,10 @@ extern void scrSetReturnInt();
 extern s32 btlSideSelectUnits();
 extern s32 datCalcSkillAmount(s32 skill, u8 *source, u8 *target, s32 count, s32 hit, s32 relation, s32 options, s32 channel);
 extern void datCalcClearField18(u32 object);
-extern s32 btlEffectSelectNearestEntry(u32 action, u8 *targets);
-extern u32 btlFormationCurrentEntry(u8 *formation);
 extern s32 datCalcElementBit(s16 element);
 extern u32 datCalcUnderlyingSkillId(s64 personaSkillId);
-extern u32 *btlEffectFindUnitByIdAndStatus();
+/* Keep the existing unprototyped selector transport; returned address is an action. */
+extern BtlAction *btlEffectFindUnitByIdAndStatus();
 extern u32 datTestBitmapBit(u32 entryIndex, u32 bitIndex);
 extern void btlFormationEntryCopySelected(u8 *destination, u8 *source);
 extern u8 *D_0072449C;
@@ -1036,7 +1037,7 @@ s32 btlCond_APPOINT(u8 *action, u32 value)
     if (btlEffectSelectNearestEntry(0, (u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates))) == 0) {
         return btlAICommandPickAiTarget(action, value);
     }
-    ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = btlFormationCurrentEntry((u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates)));
+    ((BtlAiCommandWork *)((BtlAction *)action)->unk_38)->targets[0] = btlFormationCurrentEntry((struct BtlTargetSelection *)((u8 *)(action + MEMBER_OFFSET(BtlAction, parameters.candidates))));
     ((BtlAction *)action)->unk_6a = 1;
     return 1;
 }
@@ -3079,7 +3080,7 @@ u32 btlAICommandSideIdQueryMyBad(void)
 // FUN_001E1940
 s32 btlAICommandSideIdQueryHasBuff(void) {
     u8 *action = scrGetAiState();
-    u32 *targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
+    u32 *targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = datCalcHasBuffMask((((BtlAction *)(targetAction)))->unit->datUnit, scrGetParamInt(1));
@@ -3304,7 +3305,7 @@ u32 btlAICommandSideIdQueryMyUseSkil(void)
 // FUN_001E1F90
 s32 btlAICommandSideIdQueryMyGroup(void) {
     u8 *action = scrGetAiState();
-    u32 *targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
+    u32 *targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = ((s32 (*)(u8 *, s32))D_00609A30[0])((u8 *)targetAction, 0);
@@ -3319,7 +3320,7 @@ s32 btlAICommandSideIdQueryMyGroup(void) {
 // FUN_001E2030
 s32 btlAICommandSideIdQueryMyHrec(void) {
     u8 *action = scrGetAiState();
-    u32 *targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
+    u32 *targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
     s32 queryResult;
     if (targetAction != 0)
         queryResult = ((s32 (*)(u8 *, s32))D_00609A6C[0])((u8 *)targetAction, 0);
@@ -3623,7 +3624,7 @@ s32 btlAICommandOppSideIdQueryHasBuff(void) {
     done:
         ;
     }
-    targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
+    targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
     if (targetAction != 0)
         queryResult = datCalcHasBuffMask((((BtlAction *)(targetAction)))->unit->datUnit, scrGetParamInt(1));
     else
@@ -4006,7 +4007,7 @@ s32 btlAICommandOppSideIdQueryMyGroup(void) {
     done:
         ;
     }
-    targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
+    targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
     if (targetAction != 0)
         queryResult = ((s32 (*)(u8 *, s32))D_00609A30[0])((u8 *)targetAction, 0);
     else
@@ -4034,7 +4035,7 @@ s32 btlAICommandOppSideIdQueryMyHrec(void) {
     done:
         ;
     }
-    targetAction = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
+    targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
     if (targetAction != 0)
         queryResult = ((s32 (*)(u8 *, s32))D_00609A6C[0])((u8 *)targetAction, 0);
     else
@@ -4343,10 +4344,10 @@ s32 btlScriptIsSideUnitHitFlagged(void) {
     s32 queryResult;
     switch (side & 0xFFFF) {
     case 0:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
         break;
     case 1:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
         break;
     default:
         break;
@@ -4369,10 +4370,10 @@ s32 btlScriptIsSideUnitCriticalFlagged(void) {
     s32 queryResult;
     switch (side & 0xFFFF) {
     case 0:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
         break;
     case 1:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
         break;
     default:
         break;
@@ -4395,10 +4396,10 @@ s32 btlScriptIsSideUnitWeakFlagged(void) {
     s32 queryResult;
     switch (side & 0xFFFF) {
     case 0:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
         break;
     case 1:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
         break;
     default:
         break;
@@ -4421,10 +4422,10 @@ s32 btlScriptIsSideUnitDownFlagged(void) {
     s32 queryResult;
     switch (side & 0xFFFF) {
     case 0:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
         break;
     case 1:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
         break;
     default:
         break;
@@ -4447,10 +4448,10 @@ s32 btlAICommandSideSwitchQueryAnalyze(void) {
     s32 queryResult;
     switch (side & 0xFFFF) {
     case 0:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 1, 0x80000);
         break;
     case 1:
-        targetAction = btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
+        targetAction = (u32 *)btlEffectFindUnitByIdAndStatus(unitId, 2, 0x80000);
         break;
     default:
         break;
@@ -5074,7 +5075,7 @@ s32 btlAICommandScriptGetSelfId2(void) {
 // FUN_001E5FD0
 s32 btlScriptGetSameSideUnitValue(void) {
     u8 *action = scrGetAiState();
-    u32 *r = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
+    u32 *r = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << ((((BtlAction *)action))->unit->genus)) & 0xFFFF, 0x80000);
     scrSetReturnInt(r != 0 ? ((BtlAction *)r)->unk_20 : 0);
     return 1;
 }
@@ -5095,7 +5096,7 @@ s32 btlScriptGetOppositeSideUnitValue(void) {
     done:
         ;
     }
-    r = btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
+    r = (u32 *)btlEffectFindUnitByIdAndStatus(scrGetParamInt(0) & 0xFFFF, (1 << shift) & 0xffff, 0x80000);
     scrSetReturnInt(r != 0 ? ((BtlAction *)r)->unk_20 : 0);
     return 1;
 }

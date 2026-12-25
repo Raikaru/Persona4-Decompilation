@@ -1,3 +1,4 @@
+#include "eff_misc_progress_api.h"
 #include "rw_v3d_length_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -19,7 +20,7 @@ typedef struct EffAfterDurationOperand { u32 duration; } EffAfterDurationOperand
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_007146E0[];
 extern void effMiscProgressStart(u8 *progress, f32 duration);
-extern void effMiscProgressReset(void* progress);
+
 
 extern f32 RwV3dNormalize(f32 *a, f32 *b);
 extern f32 Vpad_GetSegmentLength(void *work, s32 index);
@@ -1513,7 +1514,7 @@ void effAfterResetCommand(EffAfterCommandWork* work)
 {
     work->cursor = work->start;
     work->flags = 0;
-    effMiscProgressReset(work->target);
+    effMiscProgressReset((u8 *)work->target);
 }
 // Runs the command stream at work->cursor until opcode 0; opcode 1 reads a 32-bit duration from two halfwords.
 // FUN_004BAED0

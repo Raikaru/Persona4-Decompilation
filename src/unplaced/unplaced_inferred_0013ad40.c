@@ -1,3 +1,5 @@
+#include "nm_message_current_apply_api.h"
+#include "nm_message_current_state_api.h"
 #include "runtime_debug_site_internal.h"
 #include "dat_panel_internal.h"
 

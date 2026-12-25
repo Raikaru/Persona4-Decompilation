@@ -1,3 +1,5 @@
+#include "btl_unit_request_look_internal.h"
+#include "mdl_model_look_api.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
@@ -72,7 +74,6 @@ extern f32 fGpffff80f0;
 extern f32 fGpffff82dc;
 extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
-extern void btlUnitRequestLookAt(u8 *unit);
 extern P4_95730_Vec3 D_0060A100;
 extern u8 *(*D_008873E8[])(s32 arg0, s32 arg1);
 
@@ -80,7 +81,7 @@ extern u8 *(*D_008873E8[])(s32 arg0, s32 arg1);
 extern u8 iGpffffa4d8;
 extern int mdlHasActiveMode(void *model);
 extern void mdlSetLookAtActive(void *model);
-extern void mdlSetLookAtRequested(void *model);
+
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
 extern f32 DAT_0076112c;

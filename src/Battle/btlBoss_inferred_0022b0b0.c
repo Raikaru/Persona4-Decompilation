@@ -1,3 +1,4 @@
+#include "btl_unit_side_find_internal.h"
 #include "btl_action_queue_front_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "scr_context_proc_internal.h"
@@ -178,7 +179,6 @@ extern s32 btlBossSkillResultBlocked(u8 *action);
 
 extern s64 btlPacketEnqueue(u8 *context, u32 value);
 extern u8 D_00632240[];
-extern u8 *btlUnitFindInSideById(s32 genus, s32 characterId);
 extern u8 D_0062D920[];
 extern s32 btlFormationAllocWork(u32 mode);
 extern void btlFormationSetSlot(s32 formation, u32 resource);
@@ -1340,7 +1340,7 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
         if (((BtlBattleState *)iGpffffb3ac)->bossPhase == 0 || *hpDelta >= 0)
             break;
-        packet = btlUnitFindInSideById(1, 0x10F);
+        packet = (u8 *)(btlUnitFindInSideById(1, 0x10F));
         if (packet == NULL)
             break;
         datCalcAddHp(((BtlUnit *)packet)->datUnit, *hpDelta);
@@ -1888,7 +1888,7 @@ s32 btlUnitApplyPacketEffects(u8 *packet)
     case 0x106:
         if (((BtlAction *)packet)->unk_6c != 2)
             break;
-        other = btlUnitFindInSideById(1, 0x10F);
+        other = (u8 *)(btlUnitFindInSideById(1, 0x10F));
         if (other == 0 || ((BtlUnit *)other)->layerHandle == 0)
             break;
         switch (((BtlAction *)packet)->unk_6e) {
@@ -2070,7 +2070,7 @@ s32 btlUnitReactToDeath(void)
     case 0x202: {
         u8 *firstAction;
         u8 *firstUnit;
-        firstBoss = btlUnitFindInSideById(1, 0x102);
+        firstBoss = (u8 *)(btlUnitFindInSideById(1, 0x102));
         if ((firstBoss == NULL) ||
             (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)firstBoss)->datUnit), 0) != 0)) {
             btlTargetClearResultBuffer((u8 *)&result);
@@ -2104,7 +2104,7 @@ firstActionCheck:
     case 0x203: {
         u8 *secondUnit;
         u8 *secondAction;
-        secondBoss = btlUnitFindInSideById(1, 0x103);
+        secondBoss = (u8 *)(btlUnitFindInSideById(1, 0x103));
         if ((secondBoss == NULL) ||
             (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)secondBoss)->datUnit), 0) != 0)) {
             btlTargetClearResultBuffer((u8 *)&result);

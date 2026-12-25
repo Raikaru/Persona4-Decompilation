@@ -23,7 +23,7 @@ extern void cmmCommunityClearReversed(s32 communityId);
 extern s32 cmmCommunityTestBroken(s32 communityId);
 extern void cmmCommunitySetBroken(s32 communityId);
 extern void cmmCommunityClearBroken(s32 communityId);
-extern s32 cmmCommunityAddScaledPoints(s32 communityId, s32 points);
+extern s32 cmmCommunityAddScaledPoints(s32 communityId, u32 points);
 extern u16 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
 extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day);

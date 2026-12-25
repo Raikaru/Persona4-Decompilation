@@ -2,6 +2,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "calendar_date_math_internal.h"
 #include "fr_font_internal.h"
 
 /* Unit settings: loop invariants off and propagation on. */
@@ -9,7 +10,6 @@
 #pragma opt_propagation on
 extern s32 D_005E45E0[];
 extern u8 D_0079B6D8[];
-extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s16 D_00797B7A[];
 // Return the day count of a 1-based month from the twelve-entry, April-based month-length table.
 // FUN_001104A0

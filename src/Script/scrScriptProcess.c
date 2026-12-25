@@ -133,7 +133,7 @@ extern void poolFree(u32 address);
 u32 kwlnTaskGetWork(void* task);
 s32 scrProcessGetHandleNoop(void);
 void func_00440b68(char* fmt, ...);
-void H_Dbprt_FmtLog(char* fmt, ...);
+void H_Dbprt_FmtLog(const char *fmt, ...);
 void itfMesWindowReleaseIfActive(s32 handle);
 s32 itfMesWindowInstall(u8* record);
 void itfMesWindowApplyStyle(s32 handle, s32 kind, s32 unusedValue);

@@ -1,3 +1,4 @@
+#include "btl_formation_current_entry_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "btl_unit_attached_sphere_internal.h"
 #include "rw_v2d_length_api.h"
@@ -66,7 +67,6 @@ extern u8 *iGpffffb3ac; /* battle-state allocation */
 extern u8 *iGpffffb3e0;
 extern f32 fGpffff811c;
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
-extern u32 btlFormationCurrentEntry(void *formation);
 extern void btlCameraFrameStatus(u8 *camera, s32 unused);
 extern void btlCameraFrameSideView(u8 *camera, s32 immediate);
 extern void btlCameraUpdateOcclusion(u8 *camera);
@@ -216,7 +216,7 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
         btlCameraSetDuration(savedCamera, 0.75f);
     } else {
         ((BtlCamera *)savedCamera)->forceTransition = 1;
-        targetAction = (u8 *)btlFormationCurrentEntry((u8 *)((BtlCamera *)savedCamera)->action + 0x98);
+        targetAction = (u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)((u8 *)((BtlCamera *)savedCamera)->action + 0x98));
         unit = (u8 *)((BtlAction *)targetAction)->unit;
         distance = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)(unit))->scale;
         halfHeight = 0.5f * (((BtlUnit *)unit)->unk_8c * ((BtlUnit *)(unit))->scale);
@@ -318,7 +318,7 @@ void btlCameraFrameSideView(u8 *camera, s32 immediate)
     extern f32 fGpffff8104, fGpffff8054, fGpffff8058, fGpffff805c, fGpffff8060, fGpffff8108;
 
     unit = (u8 *)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, action)))->unit;
-    next = (u8 *)btlFormationCurrentEntry(MEMBER(u8 *, camera, BtlCamera, action) + 0x98);
+    next = (u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)(MEMBER(u8 *, camera, BtlCamera, action) + 0x98));
     btlCameraCopyPose((f32 *)&frames[0], (f32 *)(camera + 0x9C));
     btlUnitGetSphereWorldCenter((BtlUnit *)unit, &actorPosition);
     doubledRadius = ((BtlUnit *)unit)->sphereRadius * MEMBER(f32, unit, BtlUnit, scale);
@@ -547,7 +547,7 @@ void btlCameraUpdateOcclusion(u8 *camera)
 
     if (((BtlCameraStatusWork *)(camera + 0x100))->groupMode == 0) {
         cameraMatrix = (u8 *)((RwObject *)(kwlnGetCamera()))->parent + 0x10;
-        targetUnit = (u8 *)((BtlAction *)((u8 *)btlFormationCurrentEntry(MEMBER(u8 *, camera, BtlCamera, action) + 0x98)))->unit;
+        targetUnit = (u8 *)((BtlAction *)((u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)(MEMBER(u8 *, camera, BtlCamera, action) + 0x98))))->unit;
         actorUnit = (u8 *)((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unit;
         if (btlCameraFindOccluder(targetUnit, &frame.value60, &frame.value88, cameraMatrix) != 0) {
             btlCameraClearUnitFramed(targetUnit);
@@ -628,7 +628,7 @@ void btlCameraUpdateFrame(u8 *camera)
     u8 *next;
     u8 *current;
 
-    next = (u8 *)btlFormationCurrentEntry((u8 *)((BtlCamera *)camera)->action + 0x98);
+    next = (u8 *)btlFormationCurrentEntry((struct BtlTargetSelection *)((u8 *)((BtlCamera *)camera)->action + 0x98));
     if (((BtlCamera *)(camera))->status.genusMask == 2) {
         btlCameraUpdateOcclusion(camera);
     }

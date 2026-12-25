@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "cmm_table_head_internal.h"
 #include "g_data_date_internal.h"
 #include "datScript_internal.h"
 
@@ -13,7 +14,6 @@ extern u8 D_006359C0[];
 extern s32 cmmNextUnlistedDate(s32 startDate);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calHasDayEntry(s32 day);
-extern s32 cmmCommunityGetTableHead(void);
 extern s32 cmmDateNotListed(s32 value);
 
 extern f32 D_00761260;

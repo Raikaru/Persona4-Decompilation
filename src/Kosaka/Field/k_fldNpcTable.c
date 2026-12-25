@@ -8,6 +8,7 @@
 #include "include_asm.h"
 /* Original translation unit k_fldNpcTable.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "calendar_date_math_internal.h"
 #include "calendar_date_range_internal.h"
 #include "g_data_time_internal.h"
 #include "h_cdvd_request_internal.h"
@@ -71,7 +72,6 @@ extern s32 D_00764384; /* owned fixed-record table */
 extern s32 D_00764388; /* fixed-table marker count */
 extern s32 D_0076438C; /* fixed-record count */
 extern s16 datGetDateIndex(void);
-extern void calSplitDayOfYear(s16 dateIndex, s32 *monthOut, s32 *dayOut);
 
 /* Request the scene NPC table unless resources are already supplied by the field loader. */
 // FUN_0015C750

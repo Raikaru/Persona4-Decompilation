@@ -1,3 +1,5 @@
+#include "btl_unit_model_state_internal.h"
+#include "mdl_model_look_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "dat_calc_status_internal.h"
 #include "member_access.h"
@@ -86,9 +88,8 @@ extern void btlCameraSetUnitSlotValue(u8 *unit, s32 slotIndex, s32 slotValue);
 extern void btlTargetRemoveRadiusNode(u8 *unit);
 extern int mdlHasActiveMode(void *model);
 extern void mdlSetLookAtActive(void *model);
-extern void mdlSetLookAtRequested(void *model);
+
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
-extern void btlUnitApplyModelState(u8 *unit, s32 mode);
 extern void mdlSetBattleStateFlag(void *model);
 extern void mdlSetAlphaBlend(void *model);
 extern void mdlSetLookStateWord(void *model, u16 value);
@@ -103,7 +104,6 @@ extern f32 DAT_0076112c;
 
 
 extern void btlUnitClearModelState(u8 *unit, s32 mode);
-extern void btlUnitApplyModelState(u8 *unit, s32 mode);
 extern u8 *btlSoundGetCharacterBank(u8 *unit);
 
 
@@ -314,7 +314,7 @@ void btlUnitClearModelState(u8 *unit, s32 mode)
 void btlUnitUpdateLookAtTarget(u8 *unit)
 {
     BtlUnit *typedUnit = (BtlUnit *)unit;
-    extern void mdlSetLookAtTargetPoint(void *model, void *target);
+
     extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
     extern f32 DAT_007613f8;
     extern u8 *btlUnitFindById(s32 unitId);
@@ -360,7 +360,7 @@ void btlUnitUpdateLookAtTarget(u8 *unit)
             if (((BtlUnit *)unit)->lookAtMode != 0 && !(((Model *)(((BtlUnit *)unit)->layerHandle))->layerBlend < 1.0f) && !(mdlGetLookStateWord(((BtlUnit *)unit)->layerHandle) & 0x200)) {
                 switch (typedUnit->lookAtMode) {
                 case 1:
-                    mdlSetLookAtTargetPoint(typedUnit->layerHandle, &((BtlUnit *)unit)->lookAtTargetPos);
+                    mdlSetLookAtTargetPoint(typedUnit->layerHandle, (struct RwV3d *)(&((BtlUnit *)unit)->lookAtTargetPos));
                     return;
                 case 2:
                     if (*(s32 *)&((BtlUnit *)unit)->lookAtTargetId != 0) {
@@ -384,7 +384,7 @@ void btlUnitUpdateLookAtTarget(u8 *unit)
                                 lookPoint.z = modelRotatedCenter.z + ((BtlUnit *)target)->pos.z;
                             }
                             lookPoint.y += ((BtlUnit *)target)->unk_8c * ((BtlUnit *)target)->scale * DAT_007613f8;
-                            mdlSetLookAtTargetPoint(typedUnit->layerHandle, &lookPoint);
+                            mdlSetLookAtTargetPoint(typedUnit->layerHandle, (struct RwV3d *)(&lookPoint));
                             return;
                         }
                         mdlSetLookAtRequested(typedUnit->layerHandle);

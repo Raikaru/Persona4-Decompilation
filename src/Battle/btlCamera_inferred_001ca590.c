@@ -1,3 +1,4 @@
+#include "btl_action_target_class_internal.h"
 #include "rw_v2d_length_api.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
@@ -64,7 +65,6 @@ extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
 extern u8 D_005F7CA0[];
 extern u8 D_005F91A0[];
 extern u8 D_005FA2D0[];
-extern s32 btlActionHasNoTargetClass(u8 *action);
 extern void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses);
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
@@ -508,7 +508,7 @@ void btlCameraFrameRandomCut(u8 *camera)
     u8 *target;
 
     value = ((BtlUnit *)((u8 *)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, action)))->unit))->charId;
-    if (btlActionHasNoTargetClass(MEMBER(u8 *, camera, BtlCamera, action)) != 0) {
+    if (btlActionHasNoTargetClass((u32)(MEMBER(u8 *, camera, BtlCamera, action))) != 0) {
         flag_offset = (effMiscRand(0) & 1) * 0xF4;
         index_offset = ((value & 0xFFFF) - 2) * 0x1E8;
         target = (u8 *)&D_005FA2D0 + index_offset;
@@ -526,7 +526,7 @@ void btlCameraFrameAnimWait(u8 *camera)
 
     u8 *action;
 
-    if (btlActionHasNoTargetClass(MEMBER(u8 *, camera, BtlCamera, action)) != 0) {
+    if (btlActionHasNoTargetClass((u32)(MEMBER(u8 *, camera, BtlCamera, action))) != 0) {
         btlCameraUpdateEffectList(camera);
         goto done;
     }

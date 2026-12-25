@@ -1,3 +1,6 @@
+#include "btl_formation_current_entry_internal.h"
+#include "btl_effect_nearest_target_internal.h"
+#include "btl_camera_set_state_packet_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_action_queue_front_internal.h"
@@ -116,7 +119,6 @@ void btlSoundBumpStatusCounters(u8 *action);
 void btlTargetResolveSelectedSkill(u8 *context);
 void btlTargetResetCommandRecord(u8 *record);
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
-void btlEffectSelectNearestEntry(void *action, void *targets);
 
 
 void btlAICommandPickAiTarget(void *action, s32 value);
@@ -153,11 +155,9 @@ extern s32 btlActionBuffCondition(u8 *action, s32 skillId, s32 targetMode);
 extern void btlSelectionClearTargetMark(s32 task);
 extern void btlPanelOnTargetAction(s32 unusedTask, s32 unusedAction);
 extern BtlPacket *btlUnitCreateModelReleasePacket(BtlUnit *unit);
-BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 u32 btlEffectHasAiProcedure(void *object);
 void btlAICommandSetUnitAction();
 u32 btlAICommandTryReleaseProc();
-u32 btlFormationCurrentEntry(void *formation);
 void btlFormationEntrySetSelected(s32 selection, u64 *key);
 
 extern u8 *iGpffffb3b8;
@@ -580,7 +580,7 @@ void btlActionTargetInit(u8 *action)
         break;
     }
 init_1c80:
-    btlEffectSelectNearestEntry(action, action + 0x98);
+    btlEffectSelectNearestEntry((u8 *)(action), (u8 *)(action + 0x98));
     entryType = ((DatSkillEntry *)operandOrderAdd(
         ((BtlAction *)action)->unk_6e * 0x28, (u32)iGpffffb3b8))->unknown04[4];
     switch (entryType) {
@@ -1019,7 +1019,7 @@ void btlActionAiUpdate(u8 *action)
 void btlActionAutoInit(s64 *action) {
     btlTargetResetCommandRecord((u8 *)action + 0x38);
     btlSkillClassifyTargets((u8 *)action, (u8 *)action + 0x98, 0, 0);
-    btlEffectSelectNearestEntry(NULL, action + 0x13);
+    btlEffectSelectNearestEntry(NULL, (u8 *)(action + 0x13));
 }
 
 /* Select the unit default skill and current target, then advance to action readiness. */
@@ -1031,7 +1031,7 @@ void btlActionAutoUpdate(u8 *action)
     ((BtlAction *)action)->unk_6c = 1;
     ((BtlAction *)action)->unk_6e =
         datCalcDefaultSkillId((struct DatUnit *)((u8 *)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit));
-    MEMBER(s32, action, BtlAction, targets[0]) = btlFormationCurrentEntry(action + 0x98);
+    MEMBER(s32, action, BtlAction, targets[0]) = btlFormationCurrentEntry((struct BtlTargetSelection *)(action + 0x98));
     ((BtlAction *)action)->unk_6a = 1;
     btlFormationEntrySetSelected((s32)(action + 0x98), (u64*)((BtlAction *)action)->targets[0]);
     battleUnit = (u8*)((BtlAction *)action)->unit;

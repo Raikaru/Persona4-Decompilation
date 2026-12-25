@@ -1,3 +1,4 @@
+#include "btl_packet_find_uid_internal.h"
 #include "btl_action_active_front_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "btl_packet_enqueue_internal.h"
@@ -36,10 +37,8 @@ extern s32 D_00724504;
 extern void btlTargetEndDamagePhase(void);
 extern s32 btlTargetCanControlDamagePhase(void);
 extern BtlPacket *btlFormationCreateSlotPacket(u16, u16);
-extern u8 *btlEffectFindUnitByIdAndStatus();
 
 
-extern s32 btlUnitRecordFindByUID(s64, s64);
 extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
 extern u8 D_0060A0F0[];
@@ -220,9 +219,9 @@ s32 btlEffectScriptNoHitRecorded(void) {
     s32 hit;
 
     mask = 0x3FFFFFFFFFFFFFFFLL;
-    if (btlUnitRecordFindByUID(((BtlTargetFormationPackets *)(iGpffffb3ac + 0xBD0))->firstUID, mask) != 0)
+    if ((s32)(btlUnitRecordFindByUID(((BtlTargetFormationPackets *)(iGpffffb3ac + 0xBD0))->firstUID, mask)) != 0)
         return 0;
-    hit = btlUnitRecordFindByUID(((BtlTargetFormationPackets *)(iGpffffb3ac + 0xBD0))->secondUID, mask) != 0;
+    hit = (s32)(btlUnitRecordFindByUID(((BtlTargetFormationPackets *)(iGpffffb3ac + 0xBD0))->secondUID, mask)) != 0;
     return hit ^ 1;
 }
 
@@ -231,7 +230,8 @@ s32 btlEffectScriptNoHitRecorded(void) {
 // FUN_001EAEC0
 s32 btlEffectScriptApplyToSideUnit(void)
 {
-    extern u8 *btlEffectFindUnitByIdAndStatus(s64, s32, s32);
+    /* measured: the script supplies a signed 64-bit selector; narrowing it here changes retail. */
+    extern BtlAction *btlEffectFindUnitByIdAndStatus(s64, s32, s32);
     s64 side;
     s64 unitId;
     s64 motion;
@@ -250,7 +250,7 @@ s32 btlEffectScriptApplyToSideUnit(void)
     } else {
         sideMask = 2;
     }
-    action = btlEffectFindUnitByIdAndStatus(unitId & 0xFFFF, sideMask & 0xFFFF, 0x80000);
+    action = (u8 *)btlEffectFindUnitByIdAndStatus(unitId & 0xFFFF, sideMask & 0xFFFF, 0x80000);
     if (action != NULL) {
         btlUnitSetMotion((u8 *)(((BtlAction *)action)->unit), (s16)motion, (u16)motionOption, 1.0f, (u16)option);
     }

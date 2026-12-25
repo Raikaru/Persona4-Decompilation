@@ -1,3 +1,6 @@
+#include "nm_message_slot_record_api.h"
+#include "nm_message_slot_update_api.h"
+#include "nm_message_current_state_api.h"
 #include "nm_message_current_api.h"
 #include "nm_message_record.h"
 #include "nm_message_window_api_internal.h"
@@ -32,7 +35,6 @@ extern s8 iGpffffb578;
 extern s32 iGpffffb55c;
 extern s8 nmMesWindowFindFreeSlot(void);
 extern s32 iGpffffb57c;
-extern s32 nmMesWindowCurrentAnim(void);
 extern char D_0063F340[];
 extern char D_0063F360[];
 extern char D_0063F380[];
@@ -213,7 +215,7 @@ s32 nmMesWindowSetCurrentParam(s32 recordIndex) {
         return 0;
     }
     ((NmMesWindowRecord *)recordWords)->pendingRecord = recordIndex;
-    ((NmMesWindowRecord *)recordWords)->result = nmMesWindowCurrentAnim();
+    ((NmMesWindowRecord *)recordWords)->result = (s32)nmMesWindowCurrentAnim();
     iGpffffb578 = 0;
     return 1;
 }
@@ -234,7 +236,7 @@ s32 nmMesWindowSetSlotParam(s64 slotIndex, s32 recordIndex)
         return 0;
     }
     ((NmMesWindowRecord *)record)->pendingRecord = recordIndex;
-    ((NmMesWindowRecord *)*slot)->result = nmMesWindowCurrentAnim();
+    ((NmMesWindowRecord *)*slot)->result = (s32)nmMesWindowCurrentAnim();
     iGpffffb578 = 0;
     return 1;
 }

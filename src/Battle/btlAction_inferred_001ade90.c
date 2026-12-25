@@ -1,3 +1,5 @@
+#include "dat_calc_set_hp_internal.h"
+#include "btl_camera_set_state_packet_internal.h"
 #include "dat_calc_character_kind_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_action_queue_front_internal.h"
@@ -53,7 +55,6 @@ extern u8 *D_0076449C;
 extern u8 *iGpffffb3ac;
 extern u8 *btlUnitCreateColorPacket(u8 *, u32, s16, s16, u8, u8);
 extern BtlPacket *btlUnitCreateModelReleasePacket(BtlUnit *unit);
-BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
 
 extern u8 *iGpffffb3b8;
 extern BtlPacket *btlUnitCreateLookAtUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u16 flags);
@@ -1041,7 +1042,6 @@ void btlActionEndUpdate(u8 *action)
     void btlActionCheckStepTrigger(s32 context);
     void datCalcAdvanceSecondaryBuffs(u8 *unit);
     void btlTargetRecordDefeatReward(u8 *action);
-    void datCalcSetHp(s32 unit, u16 hp);
 
     u16 entryFlags;
     s32 specialOrder;
@@ -1159,7 +1159,7 @@ void btlActionEndUpdate(u8 *action)
             btlOrderRemoveActionAll(action);
             if (((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->genus == 1) {
                 datCalcSetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit), 0x80000);
-                datCalcSetHp(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit, 0);
+                datCalcSetHp((struct DatUnit *)(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit), 0);
             }
             if (btlCheckBattleEnd() != 0) {
                 *(s32 *)&((BtlBattleState *)iGpffffb3ac)->flags = *(s32 *)&((BtlBattleState *)iGpffffb3ac)->flags | 0x80;
@@ -1171,7 +1171,7 @@ void btlActionEndUpdate(u8 *action)
             btlOrderRemoveActionAll(action);
             if (((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->genus == 1) {
                 datCalcSetBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)action)->unit)->datUnit), 0x80000);
-                datCalcSetHp(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit, 0);
+                datCalcSetHp((struct DatUnit *)(*(s32 *)&((BtlUnit *)MEMBER(u8 *, action, BtlAction, unit))->datUnit), 0);
             }
             btlActionSetState((BtlAction *)action, 0x24);
             return;

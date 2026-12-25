@@ -36,7 +36,7 @@ extern char D_00710870[];
 void kAssertFailAt(const void* msg, const void* file, u32 line);
 void chkmemAllocSiteTag(const void* file, s32 line);
 s32 strcmp(void* a0, void* a1);
-void H_Dbprt_FmtLog(void* a0, void* a1);
+void H_Dbprt_FmtLog(const char *fmt, ...);
 void func_00440b68();
 u16 chkmemGetClasses(void);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -316,8 +316,8 @@ extern char D_00711658[];
 s32 func_003dd290(void* a0, s32 a1, s32 a2, s32 a3);
 void func_003dd760(s32 a0);
 void* func_003dea20(s32 a0, void* a1, s32 a2, void* a3, void* a4);
-s32 func_003dd830(void* a0);
-void func_003ddde0(void* a0);
+s32 func_003dd830(u8 *a0);
+void func_003ddde0(s32 a0);
 extern void (*D_008873AC[])(void*, void*);
 extern char D_00711670[];
 extern char D_00711690[];
@@ -405,7 +405,7 @@ void H_Cdvd_InitDevices(void) {
     if (func_003dd830(streamDevice) == 0) {
         func_00440b68(D_00711690);
     } else {
-        func_003ddde0(streamDevice);
+        func_003ddde0((s32)streamDevice);
     }
     base = D_008873AC;
     base[0](&iGpffffba40, &iGpffffad78);

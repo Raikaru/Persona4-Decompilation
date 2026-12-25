@@ -1,3 +1,5 @@
+#include "mdl_effect_table_flush_api.h"
+#include "mdl_effect_clone_unique_api.h"
 #include "fcl_clamp_api.h"
 #include "mdl_effect_destroy_api.h"
 #include "h_cdvd_directory_internal.h"
@@ -65,9 +67,7 @@ void datSetFlag(s32, s32);
 s32 kwlnTaskIsLinked(void *target);
 extern u8 D_0064A5B0[];
 u8 *mdlEffectCreateFromResource(s32);
-u8 *mdlEffectClone(u8 *);
 
-void mdlEffectFlushWithTable(void *, void *);
 void mdlEffectSetChildPositionVec(void *, u8 *);
 void mdlEffectSetEulerRotation(u8 *, f32, f32, f32);
 void mdlEffectSetUniformScale(u8 *, f32);

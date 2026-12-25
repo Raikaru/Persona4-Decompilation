@@ -1,3 +1,4 @@
+#include "itf_message_procedure_api.h"
 #include "fr_font_run_api.h"
 #include "fr_font_list_api.h"
 #include "fr_font_node_measure_api.h"
@@ -65,8 +66,6 @@ extern void frFontSetGlyphAux(void *list, s32 palette);
 extern void frFontReplaceGlyphAux(void *list, s32 oldPalette, s32 newPalette);
 extern void frFontSetListFlag(void *list, s32 intensity);
 extern void frFontSetNodeId(void *list, s32 code);
-extern s32 itfMesWindowGetProcedureParam(void *handle, s32 index);
-extern void itfMesWindowSetProcedureParam(void *handle, s32 index, s32 value);
 extern void msgCalendarDraw(u8 *unusedTask, u8 *parameters);
 extern u32 D_00882080[];
 extern s16 D_00882084[];
@@ -748,10 +747,10 @@ s32 msgWinChoicePhase(s32 window, u32 operation)
         break;
     case 9: {
         s32 rowCount;
-        rowCount = itfMesWindowGetProcedureParam((void *)window, 0);
-        itfMesWindowSetProcedureParam((void *)window, 0, 0x2D0);
-        itfMesWindowSetProcedureParam((void *)window, 1, ((5 - rowCount) * 0x1E + 0x89) * 8);
-        itfMesWindowSetProcedureParam((void *)window, 2, 0xF0);
+        rowCount = itfMesWindowGetProcedureParam((s32)((void *)window), 0);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 0, 0x2D0);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 1, ((5 - rowCount) * 0x1E + 0x89) * 8);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 2, 0xF0);
         completed = 1;
         break;
     }
@@ -1202,7 +1201,7 @@ s32 msgWinDrawSelection(s32 window, u32 operation)
         memset(D_00882020, 0, 0x18);
         break;
     case 2:
-        D_0088202A[0] = (s16)itfMesWindowGetProcedureParam((void *)window, 0);
+        D_0088202A[0] = (s16)itfMesWindowGetProcedureParam((s32)((void *)window), 0);
         break;
     case 4:
         if (D_0088202A[0] != 0) {
@@ -1671,7 +1670,7 @@ s32 msgWinDrawSelection(s32 window, u32 operation)
         }
         break;
     case 9:
-        value = itfMesWindowGetProcedureParam((void *)window, 0);
+        value = itfMesWindowGetProcedureParam((s32)((void *)window), 0);
         if (value == 5) {
             handle = 0x550;
             extent = 0xF0;
@@ -1681,9 +1680,9 @@ s32 msgWinDrawSelection(s32 window, u32 operation)
             handle = (extent >> 1) * 8 + 0x550;
             extent = extent * 8;
         }
-        itfMesWindowSetProcedureParam((void *)window, 0, 0x460);
-        itfMesWindowSetProcedureParam((void *)window, 1, handle);
-        itfMesWindowSetProcedureParam((void *)window, 2, extent);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 0, 0x460);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 1, handle);
+        itfMesWindowSetProcedureParam((s32)((void *)window), 2, extent);
         completed = 1;
         break;
     case 11:
@@ -2069,10 +2068,10 @@ s32 msgWinRunPhaseAlt(u8 *window, s32 operation)
         break;
     case 9: {
         s32 value;
-        value = itfMesWindowGetProcedureParam(window, 0);
-        itfMesWindowSetProcedureParam(window, 0, 0x3A0);
-        itfMesWindowSetProcedureParam(window, 1, ((4 - value) * 0x1E + 0xD5) * 8);
-        itfMesWindowSetProcedureParam(window, 2, 0xF0);
+        value = itfMesWindowGetProcedureParam((s32)(window), 0);
+        itfMesWindowSetProcedureParam((s32)(window), 0, 0x3A0);
+        itfMesWindowSetProcedureParam((s32)(window), 1, ((4 - value) * 0x1E + 0xD5) * 8);
+        itfMesWindowSetProcedureParam((s32)(window), 2, 0xF0);
         completed = 1;
         break;
     }
@@ -2812,7 +2811,7 @@ s32 msgWinRunPhaseAux(void *window, s32 operation)
         }
         break;
     case 9:
-        rowCount = itfMesWindowGetProcedureParam(window, 0);
+        rowCount = itfMesWindowGetProcedureParam((s32)(window), 0);
         if (rowCount == 5) {
             baseline = 0x550;
             rowStride = 0xF0;
@@ -2821,9 +2820,9 @@ s32 msgWinRunPhaseAux(void *window, s32 operation)
             baseline = (rowStep >> 1) * 8 + 0x550;
             rowStride = rowStep << 3;
         }
-        itfMesWindowSetProcedureParam(window, 0, 0x460);
-        itfMesWindowSetProcedureParam(window, 1, baseline);
-        itfMesWindowSetProcedureParam(window, 2, rowStride);
+        itfMesWindowSetProcedureParam((s32)(window), 0, 0x460);
+        itfMesWindowSetProcedureParam((s32)(window), 1, baseline);
+        itfMesWindowSetProcedureParam((s32)(window), 2, rowStride);
         completed = 1;
         break;
     case 11:

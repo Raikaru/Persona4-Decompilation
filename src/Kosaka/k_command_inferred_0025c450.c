@@ -2,6 +2,8 @@
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_calendar_pending_set_internal.h"
+#include "calendar_date_math_internal.h"
 #include "g_data_time_internal.h"
 #include "effect_instance_internal.h"
 
@@ -14,13 +16,7 @@ extern char D_00635C60[];
 extern s32 iGpffffb480;
 
 s16 datGetDateIndex(void);
-void calSplitDayOfYear(s64 dateIndex, s32 *monthOut, s32 *dayOut);
 
-s16 calDayOfYearFromMonthDay(s32 month, s32 day);
-void datSetPendingDateIndex(s64 date);
-void datSetPendingTimeSlot(s32 timeSlot);
-void datSetPendingFlag(s32 flags);
-s32 calIsDayInRange(s64 dateIndex, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
 
 s8 calGetDayEntryByPhase(s16 day, s32 phase);
 extern u8 D_00635BF0[];
@@ -69,8 +65,8 @@ s32 K_Cmd_DATE_SCHEDULE(void) {
     month = scrGetParamInt(0);
     day = scrGetParamInt(1);
     timeSlot = scrGetParamInt(2);
-    datSetPendingDateIndex(calDayOfYearFromMonthDay(month, day));
-    datSetPendingTimeSlot(timeSlot & 0xFF);
+    datSetPendingDateIndex((s16)calDayOfYearFromMonthDay(month, day));
+    datSetPendingTimeSlot((u8)timeSlot);
     datSetPendingFlag(1);
     return 1;
 }

@@ -1,3 +1,4 @@
+#include "nm_message_current_state_api.h"
 #include "sdktask.h"
 #include "fcl_object_internal.h"
 #include "btl_action_internal.h"
@@ -31,7 +32,6 @@ typedef struct NmMesDigitSlot {
 typedef char NmMesDigitSlotSize[sizeof(NmMesDigitSlot) == 0x220 ? 1 : -1];
 
 extern void nmMesWindowClearSlotTable(void);
-extern void nmMesWindowInitRecord(s32 *recordAddress);
 
 
 extern u8 *D_0072466C;
@@ -399,7 +399,7 @@ void nmMesWindowSetNumberColor(u8 *task, s16 row, FclDrawColor color)
 // FUN_002BAA20
 void nmMesWindowResetRecords(void)
 {
-    nmMesWindowInitRecord(D_00882F60);
+    nmMesWindowInitRecord((s32)(D_00882F60));
     nmMesWindowClearSlotTable();
 }
 

@@ -1,3 +1,4 @@
+#include "btl_unit_flags_internal.h"
 #include "rw_v3d_length_api.h"
 #include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
@@ -70,7 +71,6 @@ extern u8 D_005FA2D0[];
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
 extern u32 datCalcRandomBelow(u32 limit);
-extern void btlUnitSetFlags(u8 *first, s32 second);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
 extern RwV3d *func_003e4320(RwV3d *first, const RwV3d *second, const RwMatrix *third);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -353,7 +353,7 @@ loop_test:
                         }
 search_done:
                         if (check == count) {
-                            btlUnitSetFlags(MEMBER(u8 *, current, BtlAction, unit), 2);
+                            btlUnitSetFlags((struct BtlUnit *)(MEMBER(u8 *, current, BtlAction, unit)), (u16)(2));
                             ((BtlUnit *)((u8 *)((BtlAction *)current)->unit))->cols[1].alpha = 0;
                         }
                     }

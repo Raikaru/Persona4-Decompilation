@@ -1,3 +1,4 @@
+#include "eff_misc_quat_angle_api.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
 #include "include_asm.h"

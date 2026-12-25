@@ -29,7 +29,7 @@ static inline u8 *evtLoadRecordPayload(u8 *source, s32 recordIndex, s32 recordOf
 }
 
 
-extern s32 MT_Scene_GetResManager(void);
+extern u32 MT_Scene_GetResManager(void);
 extern u16 MT_Scene_CreateRes07(u16);
 extern void MT_Scene_OffsetPointByRotation(f32 *, f32, f32, f32, f32, f32 *);
 extern u8 *evtNodeAllocWithRes(s32, u8 *, u16, u8 *);

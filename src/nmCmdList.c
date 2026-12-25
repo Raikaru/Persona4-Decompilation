@@ -1,3 +1,5 @@
+#include "nm_message_slot_update_api.h"
+#include "nm_message_current_state_api.h"
 #include "nm_message_current_api.h"
 #include "nm_message_record.h"
 #include "include_asm.h"

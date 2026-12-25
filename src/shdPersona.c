@@ -1,3 +1,5 @@
+#include "nm_message_current_apply_api.h"
+#include "nm_message_current_state_api.h"
 #include "sdk_sprite_width_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "kwln_task_query_internal.h"
@@ -191,8 +193,7 @@ s32 datPersonaAddSkill(u8 *, u16);
 void ShdSkill_AddActiveSkill(u16, u8 *);
 void shdPersonaFillStatusBlock();
 u32 datPersonaGetExpForLevel(void *persona, u16 level);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-s32 datPersonaGetExp();
+u32 datPersonaGetExp(s32 persona);
 s32 datPersonaReplaceSkill(u8 *, s16, u16);
 void ShdSkill_ReplaceActiveSkill(u16, u16, u8 *);
 s32 shdPersonaDispCtlCreate(s32, s32, char *);
@@ -226,9 +227,6 @@ extern u8 D_005E4C90[];
 void strcpy(void *dst, s32 value);
 void nmMesWindowSetCurrentString(s32 variable, void *text);
 void sprintf(void *dst, void *fmt, s32 value);
-s32 nmMesWindowShowCurrentRecord(s32 recordIndex);
-s32 nmMesWindowSetCurrentParam(s32 recordIndex);
-void nmMesWindowSetCurrentFlag(u8 cursor);
 void nmMesWindowRequestRefresh(void);
 u8 *func_00243840(s32 skillId);
 s32 shdPersonaPickRandomSkillPair(u8 *);
@@ -268,7 +266,7 @@ s32 shdPersonaCalcExpRemaining(DatPersonaRecord *persona, s32 extraLevels)
         kAssertFail(D_005E4868, 0x65);
     }
     s17 = datPersonaGetExpForLevel(persona, (u16)(s17 + 1));
-    r = s17 - datPersonaGetExp(persona);
+    r = s17 - (s32)datPersonaGetExp((s32)(u32)persona);
     if (r < 0) {
         return 0;
     }
@@ -306,7 +304,7 @@ void shdPersonaFillStatusBlock(DatPersonaRecord *persona, u8 *status, s32 statMo
         if ((s32)b4 > 0x63) {
             kAssertFail(D_005E4868, 0x65);
         }
-        v2 = datPersonaGetExpForLevel(persona, (b4 + 1) & 0xFFFF) - datPersonaGetExp(persona);
+        v2 = datPersonaGetExpForLevel(persona, (b4 + 1) & 0xFFFF) - (s32)datPersonaGetExp((s32)(u32)persona);
         if (v2 < 0) {
             v2 = 0;
         }

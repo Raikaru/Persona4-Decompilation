@@ -1,3 +1,4 @@
+#include "field_actor_task_api.h"
 #include "k_clump_look_at_api.h"
 #include "model_matrix_color_api.h"
 #include "kwln_task_destroy_internal.h"
@@ -437,7 +438,6 @@ s32 FldRcAtomicFrustumTest(s32 atomic, s32 *visible)
 #pragma pop
 
 extern unsigned int D_007EFA00[];
-extern void FldNpcSetPositionLock(unsigned char *, s32);
 extern s32 fldNpcControlIsBusy(unsigned char *);
 extern s32 kwlnGetCamera(void);
 extern s16 mdlGetLayerAnimation(s32, s32);

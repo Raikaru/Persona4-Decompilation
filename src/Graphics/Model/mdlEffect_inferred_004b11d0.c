@@ -1,3 +1,4 @@
+#include "mdl_effect_table_flush_api.h"
 #include "tn_texture_internal.h"
 #include "mdl_effect_tree_flush_api.h"
 #include "effect_geometry_internal.h"

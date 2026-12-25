@@ -1,3 +1,5 @@
+#include "nm_message_slot_update_api.h"
+#include "nm_message_slot_lifecycle_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "fcl_clamp_api.h"
 #include "nm_message_slot_api.h"
@@ -193,7 +195,6 @@ extern void fclCombineRefreshGridCells(u8 *, s16);
 extern void fclCombineStepSidePanel(u8 *, s16, s8);
 extern u32 RpRandom(void);
 extern void fclSpriteSetFlag(s16, s16, s8);
-extern s32 nmMesWindowDestroySlot(s64);
 extern void nmMesWindowStepSlotRelease(s32);
 extern s32 yListSlotContainsId(s8, s16);
 extern void fclCombineLayoutTransition(u8 *, s32);
@@ -240,8 +241,6 @@ extern u16 datPersonaCountValidMembers(void);
 extern u8 *datStagedRecord(void);
 extern void nmMesWindowSetNumberColor(u8 *, s16, FclDrawColor);
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
-extern s32 nmMesWindowSetSlotParam(s64, s32);
-extern void nmMesWindowSetSlotFlag(s64, s8);
 extern int sprintf(char *, const char *, ...);
 extern void nmMesWindowSetNumber(u8 *, s16, s32, FclVec2, FclDrawColor, f32, s64);
 extern u32 fclGetMoney(void);

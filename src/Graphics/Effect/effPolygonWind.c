@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
 #include "operand_order_internal.h"
@@ -11,7 +12,7 @@
 
 /* Unit settings: loop-invariant motion enabled. */
 #pragma opt_loop_invariants on
-extern void mdlEffectDestroyMultipartGeometry(void *source);
+
 extern void (*D_008873ec[])(void *);
 
 typedef unsigned int u_long128 __attribute__((mode(TI)));
@@ -134,9 +135,7 @@ extern PolygonWindColor iGpffffbb64; /* 0x00724C54: colour for inactive wind ent
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 *GeometryCreateStripGridMultiPart(s32, s32, s32, s32, s32);
 extern s32 TnSlotObject(u16 slotIndex);
-extern void mdlEffectSetGeometryTexture(void *, s32);
-extern void mdlEffectUploadGeometryTexture(void *, s32);
-extern void mdlEffectBuildWindFadeRows(void *, void *);
+
 extern void FallingFunnelWindInitEntries(u8 *, u8 *);
 extern void SpiralWindInitEntries(u8 *, u8 *);
 extern u8 *mdlEffectCloneMultipartGeometry(u8 *);

@@ -1,3 +1,5 @@
+#include "field_actor_task_api.h"
+#include "mdl_model_look_api.h"
 #include "model_matrix_color_api.h"
 #include "model_lifetime_layer_api.h"
 
@@ -46,7 +48,6 @@ extern s32 calGetDayWindowFlags(s32);
 extern s32 calIsCurrentMonthDay(s32, s32, s32);
 extern s32 D_005F1350[];
 
-extern void mdlSetLookAtRequested(void *);
 extern void mdlAttachSlotModelFromResource(void *, u16, u32, u16,
                            void *, u32);
 extern void mdlSetAttachedSlotValue(u8 *, u16, s32);

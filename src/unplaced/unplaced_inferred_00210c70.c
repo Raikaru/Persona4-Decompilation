@@ -1,3 +1,4 @@
+#include "btl_entry_list_flush_internal.h"
 #include "fr_font_run_api.h"
 #include "fr_font_flags_api.h"
 #include "btl_action_queue_front_internal.h"

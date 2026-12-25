@@ -17,6 +17,8 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "dat_calendar_pending_set_internal.h"
+#include "calendar_date_math_internal.h"
 #include "dat_saved_party_money_internal.h"
 #include "dat_calendar_pending_internal.h"
 #include "dat_persona_name_internal.h"
@@ -152,7 +154,7 @@ extern void* (*jtbl_008873E8[])(u32 size, u32 align);
 
 extern u32 D_00764298;
 
-extern u16 cmmCommunityValueForArcana(u8 arcana);
+extern s32 cmmCommunityValueForArcana(s32 arcana);
 
 extern void memcpy(void*, void*, u32);
 
@@ -219,7 +221,6 @@ extern void sprintf(void* dst, void* fmt, void* value, void* extra);
 
 extern void datSetFlag(s32 flagId, s32 enabled);
 
-extern u32 calGetWeekdayOfDay(s32 dateIndex);
 
 extern s32 calHasDayEntry(s32 day);
 
@@ -1004,7 +1005,7 @@ s8 datGetPersonaArcanaCommunityValue(u16 personaId)
     u8* table = DAT_007644c4;
     u16 id = personaId;
 
-    return (s8)cmmCommunityValueForArcana(table[id * 0xE + 2]);
+    return (s8)cmmCommunityValueForArcana((u8)table[id * 0xE + 2]);
 }
 
 /* Store money after asserting it does not exceed the 9,999,999 cap. */
@@ -1100,7 +1101,7 @@ void datSetDateIndex(s16 date)
     datSetFlag(0xADA, 0);
     datSetFlag(0xADB, 0);
     D_00797B7A[0] = date;
-    weekday = calGetWeekdayOfDay(date);
+    weekday = (u32)calGetWeekdayOfDay(date);
     switch (weekday)
     {
     case 0:

@@ -19,7 +19,7 @@ extern void chkmemAllocSiteTag(const void *file, s32 line);
 
 extern s32 nmMesWindowShowSlotRecord(s8, s32);
 extern void nmMesWindowSetSlotString(s8, s32, void *);
-extern void *datGetItemNameId(s16);
+extern u32 datGetItemNameId(s16 itemId);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8);
@@ -171,12 +171,12 @@ void wshopMaterialTalkShowRequirement(u8 *task, s32 itemId, s32 materialInfo) {
     materialId = (s16)((materialInfo & 0xFFF00) >> 8);
     if (materialInfo == 0) {
         *(work + 1) = nmMesWindowAcquire(D_00645240);
-        nmMesWindowSetSlotString(*(work + 1), 0, datGetItemNameId(materialId));
+        nmMesWindowSetSlotString(*(work + 1), 0, (void *)datGetItemNameId(materialId));
         nmMesWindowShowSlotRecord(*(work + 1), 0x1E);
         return;
     }
     *(work + 1) = nmMesWindowAcquire(D_00645240);
-    nmMesWindowSetSlotString(*(work + 1), 0, datGetItemNameId(materialId));
+    nmMesWindowSetSlotString(*(work + 1), 0, (void *)datGetItemNameId(materialId));
     category = datEntryEvaluateFlags((s16)itemId);
     if (category == 0xE) {
         frFontExCopyString((char *)D_0064A07C[0], (char *)categoryName, 0x20);

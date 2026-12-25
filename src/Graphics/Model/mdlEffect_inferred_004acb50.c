@@ -1,3 +1,4 @@
+#include "mdl_item_slots_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "mdl_effect_scalar_sample_api.h"
 #include "mdl_layer_time_api.h"
@@ -172,7 +173,6 @@ void EffModelDrawCallback(u8 *drawable)
     extern void RwMatrixScale(void *drawable, void *state, s32 count);
     extern void func_003e4320(void *drawable, void *state, void *count);
 
-    extern void mdlPrepareItemSlots(s32 model);
     s32 frame_count;
     u32 frame_index;
     u8 *node;
@@ -242,7 +242,7 @@ void EffModelDrawCallback(u8 *drawable)
         object = (u8 *)mdlGetMatrix((void *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
         ((RwMatrixTag *)object)->pos.z = scale;
         mdlUpdateModelMatrix((struct Model *)(MEMBER(s32, drawable, MdlEffectModelDrawable, model)));
-        mdlPrepareItemSlots((s32)((MdlEffectModelDrawable *)drawable)->model);
+        mdlPrepareItemSlots((void *)((s32)((MdlEffectModelDrawable *)drawable)->model));
     }
 }
 

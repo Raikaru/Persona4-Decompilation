@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
 #include "btl_action_internal.h"

@@ -1,3 +1,4 @@
+#include "mdl_effect_geometry_api.h"
 #include "tn_texture_internal.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"

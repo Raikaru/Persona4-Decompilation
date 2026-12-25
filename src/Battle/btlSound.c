@@ -1,3 +1,4 @@
+#include "btl_sound_wait_packet_internal.h"
 #include "calendar_task_record_api.h"
 #include "mdl_effect_tree_commit_api.h"
 #include "tn_texture_internal.h"

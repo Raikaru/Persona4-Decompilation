@@ -1,3 +1,4 @@
+#include "prim_queue_clear_api.h"
 #include "kwln_color_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -33,7 +34,7 @@ extern s32 func_003e8120(s32 camera);
 extern void RwCameraClear(s32, s32, s32);
 extern s32 kwlnGetCamera(void);
 extern void H_Dbprt_Flush(void);
-extern void PrimClearNodes(void *nodes, s32 count);
+
 
 extern void sdkOtFlushBuckets(s32 firstBucket);
 
@@ -371,7 +372,7 @@ s32 mainDrawClearOtUpdate(u8 *task) {
     H_Dbprt_Flush();
     camera = kwlnGetCamera();
     RwCameraClear(camera, (s32)kwlnGetColorRgb(), 3);
-    PrimClearNodes(&D_00793E80, 0xD8);
+    PrimClearNodes((s32)(&D_00793E80), 0xD8);
     ((MainDrawClearWork *)work)->nodes[0].next = 0;
     ((MainDrawClearWork *)work)->nodes[0].previous = 0;
     ((MainDrawClearWork *)work)->nodes[1].next = 0;

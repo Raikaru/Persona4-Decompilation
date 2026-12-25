@@ -1,3 +1,5 @@
+#include "dat_calc_set_hp_internal.h"
+#include "dat_calc_clear_block_internal.h"
 #include "dat_calc_guarding_internal.h"
 #include "rw_v2d_length_api.h"
 #include "btl_target_projection_internal.h"
@@ -150,14 +152,12 @@ extern void btlSoundClearStatusCounters(void* action, s32 previousStatuses);
 extern void btlActionRunTargetCallback(void* action, s32 effect, s32, s32, s32);
 extern void btlPanelStartRingEffect(void* unit);
 extern void btlPanelStartPulseEffect(void* unit);
-extern void datCalcSetHp(void* unit, s32 hp);
 extern void datCalcAddHp(void* unit, s32 hpDelta);
 extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
 extern void datCalcApplyBuffMask(void* unit, s32 mask, s32 delta);
 extern void datCalcSetStatusBlocked(void* unitFlags);
-extern void datCalcClearStatusBlocked(void* unitFlags);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);
 
 
@@ -773,7 +773,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
     }
     if (packetWork->result.flags & 0x80) {
         if (datCalcIsGuarding((u16 *)((u8 *)targetUnit->datUnit)) != 0) {
-            datCalcClearStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));
+            datCalcClearStatusBlocked((u16 *)((u8*)(((BtlUnit *)unit)->datUnit)));
         } else {
             datCalcSetStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));
         }
@@ -787,7 +787,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
     if ((hpDelta < 0) || (spDelta = ((BtlTargetPacketWork *)work)->result.spDelta, spDelta < 0)) {
         btlPanelStartRingEffect(unit);
         if ((packetWork->result.flags & 0x300) == 0) {
-            datCalcClearStatusBlocked((u8*)(((BtlUnit *)unit)->datUnit));
+            datCalcClearStatusBlocked((u16 *)((u8*)(((BtlUnit *)unit)->datUnit)));
         }
     } else if ((hpDelta > 0) || (spDelta > 0)) {
         btlPanelStartPulseEffect(unit);
@@ -820,15 +820,15 @@ s32 btlTargetApplyHpSpChange(u8* work)
         preserveHp = (packetWork->result.flags & 0x10) != 0;
         deadUnit = (u8 *)targetAction->unit;
         defeatedUnit = (BtlUnit *)deadUnit;
-        datCalcClearStatusBlocked((u8 *)defeatedUnit->datUnit);
+        datCalcClearStatusBlocked((u16 *)((u8 *)defeatedUnit->datUnit));
         if (preserveHp == 1) {
             if (((BtlAction *)action)->targetBlock.recovery.enduranceSkill != 0x154) {
-                datCalcSetHp((u8*)(((BtlUnit *)deadUnit)->datUnit), 1);
+                datCalcSetHp((struct DatUnit *)((u8*)(((BtlUnit *)deadUnit)->datUnit)), (u16)(1));
             }
             datCalcClearBadStatus((u8*)(((BtlUnit *)deadUnit)->datUnit), 0x80000);
             ((BtlUnit *)deadUnit)->flags3 = (s32)(((BtlUnit *)deadUnit)->flags3) | 0x10;
         } else {
-            datCalcSetHp((u8*)(((BtlUnit *)deadUnit)->datUnit), 0);
+            datCalcSetHp((struct DatUnit *)((u8*)(((BtlUnit *)deadUnit)->datUnit)), (u16)(0));
             datCalcClearBadStatus((u8 *)defeatedUnit->datUnit, 0xffffff);
             datCalcSetBadStatus((u8 *)defeatedUnit->datUnit, 0x80000);
             unitFlags = (s32)(((BtlUnit *)deadUnit)->flags3) | 1;

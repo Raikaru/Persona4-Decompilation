@@ -1,3 +1,5 @@
+#include "btl_formation_current_entry_internal.h"
+#include "btl_effect_node_reset_internal.h"
 #include "btl_effect_genus_mask_internal.h"
 #include "btl_ai_action_code_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -76,7 +78,7 @@ extern char D_006095C0[];
 
 /* Release all three optional node resources and restore the default white, twenty-step fade state without unlinking the node. */
 // FUN_001D6880
-void btlEffectResetEntry(u16 *node)
+void btlEffectResetEntry(struct BtlEffectNode * node)
 
 {
     BtlEffectNode *nodeState = (BtlEffectNode *)(node);
@@ -95,7 +97,7 @@ void btlEffectResetEntry(u16 *node)
   ((BtlEffectNode *)(node))->color = 0xffffffff;
   ((BtlEffectNode *)(node))->fadeStep = 0x14;
   ((BtlEffectNode *)(node))->counter = 0;
-  *node = 0x200;
+  node->flags = 0x200;
   return;
 }
 
@@ -183,7 +185,6 @@ u32 btlEffectFreeEntry(int pool, u16 *entry)
 void btlUnitResourceClearFlag(void** units);
 void btlPacketSetValue(u8* packet, s16 value);
 void btlPacketSetTag(void* packet, u32 value);
-u32 btlFormationCurrentEntry(void* formation);
 s16 btlPacketGetValue(s32 placement);
 void btlFormationEntrySetSelected(s32 selection, u64* key);
 void btlFormationEntryCopySelected(s32 destination, s32 source);
@@ -357,7 +358,7 @@ u8 *btlFormationDispatchPacketNew(u32 firstValue, u32 secondValue, u32 thirdValu
 
 
 // FUN_001D8BC0
-u32 btlFormationCurrentEntry(void* formation)
+u32 btlFormationCurrentEntry(struct BtlTargetSelection * formation)
 {
     return (u32)((BtlTargetSelection *)formation)->entries[((BtlTargetSelection *)formation)->selected];
 }

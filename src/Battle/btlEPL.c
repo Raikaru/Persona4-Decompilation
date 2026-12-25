@@ -1,3 +1,7 @@
+#include "btl_unit_model_state_internal.h"
+#include "eff_model_create_init_api.h"
+#include "mdl_effect_clone_unique_api.h"
+#include "mdl_user_data_count_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "rw_matrix_multiply_api.h"
 #include "model_advance_internal.h"
@@ -27,9 +31,6 @@ typedef struct RwV3d RwV3d;
 extern void mdlEffectDestroyModel(u8 *object);
 extern void (*jtbl_008873EC[])(void *);
 
-
-extern s32 mdlEffectCreateUniqueModel(s32 model, s32 size);
-extern s32 EffModelFindOrCreate(s32 effect);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_00625230[];
 
@@ -44,10 +45,9 @@ extern void RwMatrixScale(void *input, f32 *value, s32 options);
 
 extern void RtQuatConvertFromMatrix(void *input, void *value);
 extern f32 btlTargetNormalizeVector(void *source, void *destination);
-extern u32 mdlCountIntUserData(u32 model);
+
 extern void btlUnitClearModelState(void *unit, s32 mode);
 extern void btlUnitSetModelAnimFrame(void *unit, s32 frame);
-extern void btlUnitApplyModelState(void *unit, s32 mode);
 extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
 extern u8 *btlMainGetSceneColorBlock(void);
 extern u8 *btlMainGetSceneList4Block(void);
@@ -258,7 +258,7 @@ s32 *btlEplNewIdHandle(s32 context, s32 kind, s32 source, s32 options) {
     chkmemAllocSiteTag(D_00625230, 0xB1);
     result = (s32 *)(*jtbl_008873E8)(4, 0x40000);
     if ((source != 0) && ((kind & 0xFFFF) == 3)) {
-        *result = mdlEffectCreateUniqueModel(source, options);
+        *result = (s32)mdlEffectCreateUniqueModel((u8 *)(source), options);
     } else {
         *result = 0;
     }
@@ -277,7 +277,7 @@ s32 *btlEplNewIdHandleFromUnit(u8 *effect) {
     result = (s32 *)(*jtbl_008873E8)(4, 0x40000);
     value = *field;
     if (value != 0) {
-        *result = EffModelFindOrCreate(value);
+        *result = (s32)EffModelFindOrCreate((void *)(value));
     } else {
         *result = 0;
     }
@@ -1029,7 +1029,7 @@ s32 *btlEplNewWideIdHandle(s32 context, s32 kind, s32 source, s32 options) {
     chkmemAllocSiteTag(D_00625230, 0x429);
     result = (s32 *)(*jtbl_008873E8)(0x24, 0x40000);
     if ((source != 0) && ((kind & 0xFFFF) == 3)) {
-        *result = mdlEffectCreateUniqueModel(source, options);
+        *result = (s32)mdlEffectCreateUniqueModel((u8 *)(source), options);
     } else {
         *result = 0;
     }
@@ -1048,7 +1048,7 @@ s32 *btlEplNewWideIdHandleFromUnit(u8 *effect) {
     result = (s32 *)(*jtbl_008873E8)(0x24, 0x40000);
     value = *field;
     if (value != 0) {
-        *result = EffModelFindOrCreate(value);
+        *result = (s32)EffModelFindOrCreate((void *)(value));
     } else {
         *result = 0;
     }
@@ -1294,7 +1294,7 @@ void btlEplUnitApplyMotion(u8 *effect)
                     if (value != 0) {
                         btlUnitSetModelAnimFrame(node, (s16)value);
                     }
-                    btlUnitApplyModelState(node, 4);
+                    btlUnitApplyModelState((u8 *)(node), 4);
                 }
             }
             node = node->next;
@@ -1310,7 +1310,7 @@ s32 *btlEplNewZeroedIdHandle(s32 context, s32 kind, s32 source, s32 options) {
     result = (s32 *)(*jtbl_008873E8)(4, 0x40000);
     *result = 0;
     if ((source != 0) && ((kind & 0xFFFF) == 3)) {
-        *result = mdlEffectCreateUniqueModel(source, options);
+        *result = (s32)mdlEffectCreateUniqueModel((u8 *)(source), options);
     } else {
         *result = 0;
     }
@@ -1330,7 +1330,7 @@ s32 *btlEplNewZeroedIdHandleFromUnit(u8 *effect) {
     *result = 0;
     value = *field;
     if (value != 0) {
-        *result = EffModelFindOrCreate(value);
+        *result = (s32)EffModelFindOrCreate((void *)(value));
     } else {
         *result = 0;
     }
@@ -1446,9 +1446,9 @@ s32 *btlEplNewPatternWork(s32 context, s32 kind, s32 source, s32 options) {
     result->target = 0;
     result->pattern = 0;
     if ((source != 0) && ((kind & 0xFFFF) == 3)) {
-        value = mdlEffectCreateUniqueModel(source, options);
+        value = (s32)mdlEffectCreateUniqueModel((u8 *)(source), options);
         result->target = value;
-        rnd = mdlCountIntUserData(value);
+        rnd = mdlCountIntUserData((void *)(value));
         if ((rnd >> 1) != 0) {
             result->pattern = (s16)((effMiscRand(0) % (rnd / 2)) * 2);
         }
@@ -1473,9 +1473,9 @@ s32 *btlEplNewPatternWorkFromUnit(u8 *effect) {
     result->pattern = 0;
     value = *field;
     if (value != 0) {
-        value = EffModelFindOrCreate(value);
+        value = (s32)EffModelFindOrCreate((void *)(value));
         result->target = value;
-        rnd = mdlCountIntUserData(value);
+        rnd = mdlCountIntUserData((void *)(value));
         if ((rnd >> 1) != 0) {
             result->pattern = (s16)((effMiscRand(0) % (rnd / 2)) * 2);
         }

@@ -1,3 +1,5 @@
+#include "dat_wipe_texture_api.h"
+#include "nm_message_slot_lifecycle_api.h"
 #include "sdk_sprite_measure_api.h"
 #include "nm_message_slot_api.h"
 #include "eff_screen_color_api.h"
@@ -41,7 +43,6 @@
  * reapplied after the reset. */
 
 extern void datCommunityEntryStep(u8 *);
-extern s32 nmMesWindowDestroySlot(s64);
 extern void (*D_008873EC[])(void *);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 datMemberIsUnlocked(s64 );
@@ -155,7 +156,6 @@ typedef char DatPortraitLabelTextSlotWorkSizeCheck[(sizeof(DatPortraitLabel) == 
 
 extern void datScreenWipeInit(u8 *, Float2 *, Float2 *);
 extern void datScreenWipeSetScale(u8 *, u8 *);
-extern void datScreenWipeSetTextureId(u8 *, u16 );
 
 
 extern s32 nLineIsIdle(void);

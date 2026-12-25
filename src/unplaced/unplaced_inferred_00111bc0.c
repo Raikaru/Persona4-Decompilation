@@ -88,7 +88,7 @@ extern void H_Pad_StopRumble(void);
 extern void memset(u8 *, s32 , s32 );
 extern u16 datCalcThresholdKindById(s16 , s32 );
 extern u32 datCalcSkillCostById(s16 , s32 );
-extern void *datCalcGetIdRecord(u16 );
+extern u8 *datCalcGetIdRecord(s32 skillId);
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 , s32 , f32 x, f32 y,
                           u8 , u8 , u8 , u8 ,
                           f32 z, s32 );
@@ -872,7 +872,7 @@ void datEntryDrawIdName(Vec2f position, f32 depth, u8 opacity, void *entry, s32 
 
     scale = depth;
 
-    temp = datCalcGetIdRecord(((DatNamedEntry *)entry)->id);
+    temp = datCalcGetIdRecord((s32)(u16)((DatNamedEntry *)entry)->id);
     color = -0x100 | (((opacity & 0xFF) * 0xFF) / 255U);
     index = ((char *)D_005E47F0)[((DatNamedEntry *)entry)->fontIndex * 2];
     frFontExDrawText((f32)(s32)position.x, (f32)(s32)position.y, scale, color, index, 1, temp, 0, 0);

@@ -1,3 +1,5 @@
+#include "btl_effect_node_pool_free_internal.h"
+#include "btl_effect_placement_destroy_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -64,8 +66,6 @@ extern u8 *(*D_008873E8[])(s32 data, s32 value);
 
 
 extern u8 iGpffffa4d8;
-extern void btlEffectDestroyPlacementEntry(s32 placement);
-extern void btlEffectFreeNodePool(s32 pool);
 extern void btlUnitUnlinkAndFree(u8 *incomingUnit);
 extern f32 fGpffff80fc;
 extern u8 D_007940F0[];
@@ -113,12 +113,12 @@ void btlUnitReleaseAllResources(u8 *unit)
     }
     h = ((s32 *)unit)[641];
     if (h != 0) {
-        btlEffectDestroyPlacementEntry(h);
+        btlEffectDestroyPlacementEntry((struct BtlEffectPlacement *)(h));
         ((BtlUnitResources *)(unit + 0xA04))->placement = 0;
     }
     h = ((s32 *)unit)[642];
     if (h != 0) {
-        btlEffectFreeNodePool(h);
+        btlEffectFreeNodePool((struct BtlEffectNodePool *)(h));
         ((BtlUnitResources *)(unit + 0xA04))->nodePool = 0;
     }
 }

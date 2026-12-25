@@ -1,3 +1,4 @@
+#include "field_event_query_api.h"
 #include "mdl_matrix_translate_api.h"
 #include "field_resource_destroy_internal.h"
 #include "snd_area_internal.h"
@@ -118,7 +119,6 @@ extern u8 *FldFrame_RotateTaskCreate(u8 *parentTask, s32 duration, s32 relativeA
 extern u16 MT_Scene_FindFreeResId(s32);
 extern s32 MT_Scene_CreateModelFldRes(u16, s32);
 extern void SceneDraw_SetResVisible(u16 resTypeId, u32 visible);
-extern void fldBoardGetOccupiedCenter(f32 *);
 
 extern s32 scrStartProcedureIndex(s32, u8 *, s32);
 extern s32 FldMap_IsCurrentInBandA(void);
@@ -143,7 +143,6 @@ extern void MT_Scene_SetFadeForState(u16, u16);
 extern s32 FldSupporterTaskCreate(s32 parent);
 extern s32 FldEvent_SpawnTrigger(s32 parent);
 extern void FldSlotBroadcastState(s32);
-extern s32 evtMainIsFlagSet(void);
 extern void sequenceRequest(s32, void *, s32, s32);
 
 #pragma opt_propagation off
@@ -249,7 +248,7 @@ s32 FldRootUpdate(u8 *task)
             if (model != 0) {
                 modelId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10), model);
                 SceneDraw_SetResVisible(modelId, 1);
-                fldBoardGetOccupiedCenter(position);
+                fldBoardGetOccupiedCenter((struct RwV3d *)position);
                 mdlTranslateMatrix((struct RwMatrix *)(work->model), (const struct RwV3d *)(position), 2);
                 object = MT_Scene_GetRes(modelId);
                 ((ResrcRecord *)(object))->unk28 |= 0x02000000;

@@ -158,10 +158,10 @@ void sdkWrapWorkerThread(SdkWrapWorker *worker)
     extern s32 func_003d5330(u8 *worker);
     extern s32 func_003e2910(s32 worker, s32 value, s32 options);
     extern s32 func_00395290(s32 worker);
-    extern s32 func_003bba90(u8 *worker);
+    extern u8 *func_003bba90(u8 *worker);
     extern s32 func_003d6350(s32 worker, s32 value);
     extern u8 *func_003e6a90(s32 worker);
-    extern s32 tmxUploadStream(s32 stream, s32 useDma);
+    extern s32 tmxUploadStream(u8 *stream, s32 useDma);
     extern s32 func_003eaf60(u8 *worker);
     extern s32 func_003bb210(s32 worker);
     extern s32 func_0042ba20(void);
@@ -233,7 +233,7 @@ process:
             break;
         case 6:
             ((SdkWrapRequest *)typedWorker->request)->unk1C =
-                func_003bba90(((SdkWrapRequest *)request)->path);
+                (s32)func_003bba90(((SdkWrapRequest *)request)->path);
             break;
         case 7:
             ((SdkWrapRequest *)typedWorker->request)->unk1C8 =
@@ -245,7 +245,7 @@ process:
             break;
         case 9:
             ((SdkWrapRequest *)typedWorker->request)->unk1B8 =
-                tmxUploadStream(((SdkWrapRequest *)request)->unk1C4, 0);
+                tmxUploadStream((u8 *)((SdkWrapRequest *)request)->unk1C4, 0);
             break;
         case 10:
             ((SdkWrapRequest *)typedWorker->request)->unk1C4 =

@@ -1,3 +1,4 @@
+#include "btl_camera_set_state_packet_internal.h"
 #include "btl_unit_rotate_toward_packet_internal.h"
 #include "btl_packet_enqueue_internal.h"
 #include "btl_unit_anchor_pose_internal.h"
@@ -51,7 +52,6 @@ void btlActionChangeFormationInit(BtlAction* action)
     extern BtlPacket* btlUnitCreateMovePacket(void* unit, const RwV3d* targetPos,
                                                f32 speed, u32 flags);
     extern BtlPacket* btlUnitCreateResourceFreePacket(void* packetWork);
-    extern BtlPacket* btlCameraCreateSetStatePacket(BtlAction* action, u16 state);
 
     BtlPacket* rootPacket;
     BtlUnit* unit;

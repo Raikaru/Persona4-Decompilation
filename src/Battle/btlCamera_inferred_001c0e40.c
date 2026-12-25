@@ -1,3 +1,4 @@
+#include "btl_action_target_class_internal.h"
 #include "btl_camera_unit_animation_internal.h"
 #include "btl_target_quat_internal.h"
 #include "rw_v3d_length_api.h"
@@ -67,7 +68,6 @@ extern void btlCameraSetDuration(u8 *work, f32 value);
 extern u8 D_005F7CA0[];
 extern u8 D_005F91A0[];
 extern u8 D_005FA2D0[];
-extern s32 btlActionHasNoTargetClass(u8 *action);
 extern void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses);
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
@@ -127,7 +127,7 @@ s32 btlCameraSelectMode(u8 *camera) {
 
     work = MEMBER(u8 *, camera, BtlCamera, action);
     mode = (s16)((BtlAction *)work)->unk_6e;
-    if (btlActionHasNoTargetClass(work) != 0) {
+    if (btlActionHasNoTargetClass((u32)(work)) != 0) {
         data = (u8*)((BtlCamera *)camera)->action;
         if ((s32)((BtlAction *)(data))->targets[0] == (s32)data) {
             return 1;

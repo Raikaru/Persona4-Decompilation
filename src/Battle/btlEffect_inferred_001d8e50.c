@@ -1,3 +1,4 @@
+#include "btl_effect_find_action_internal.h"
 #include "dat_calc_buff_status_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
@@ -259,7 +260,7 @@ mode_done:
 
 /* Find an active action with the requested character ID, genus mask and excluded-status mask. */
 // FUN_001D9280
-u8 *btlEffectFindUnitByIdAndStatus(s32 unitId, s32 sideMask, s32 statusMask) {
+struct BtlAction * btlEffectFindUnitByIdAndStatus(s32 unitId, s32 sideMask, s32 statusMask) {
     s32 work_flags;
     u8 *unit;
     u8 *work;
@@ -289,7 +290,7 @@ loop:
                     goto next;
                 }
                 if (((BtlUnit *)work)->charId == id) {
-                    return unit;
+                    return (BtlAction *)unit;
                 }
             }
         }

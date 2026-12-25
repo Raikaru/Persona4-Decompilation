@@ -1,3 +1,4 @@
+#include "btl_unit_side_find_internal.h"
 #include "sdk_sprite_create_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "h_maestro_internal.h"
@@ -20,7 +21,6 @@ struct BtlPanel
     s16 index;      // 0x3E
 };
 
-s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 extern u32 kwlnTaskGetWork(void* task);
 extern char iGpffffa578;
 extern s32 iGpffffa570;
@@ -72,7 +72,7 @@ s32 btlPanelIsEnabled(void* panelData)
             index = panel->index;
             if (resources->resources[panel->index] == 0) {
                 if (index < 8) {
-                    if (btlUnitFindInSideById(0, (index + 1) & 0xFFFF) != 0) {
+                    if ((s32)(btlUnitFindInSideById(0, (index + 1) & 0xFFFF)) != 0) {
                         if (datGetFlag(0x1438) == 0 || index != 0) {
                             resources->resources[index] = (s32)sdkSpriteCreateFromName((const char *)(D_00626720[index]));
                         } else {

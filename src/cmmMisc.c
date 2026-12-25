@@ -57,7 +57,7 @@ extern s32 cmmCommunityTestReversed(s32 communityId);
 extern void cmmCommunitySetReversed(s32 communityId);
 extern s32 cmmCommunityTestBroken(s32 communityId);
 extern s32 cmmCommunityCanRankUp(s32 communityId);
-extern s32 cmmCommunityFindRecord(s32 value);
+extern CmmCommunityRecord *cmmCommunityFindRecord(s32 value);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calIsCurrentMonthDay(s32 unused, s32 month, s32 day);
 extern s32 calIsDayInRange(s32 dateIndex, s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);
@@ -917,7 +917,7 @@ void cmmTickReverseProgress(void) {
     communityId = 1;
     while (communityId < 0x1F) {
         if ((cmmCommunityHasRecord(communityId & 0xFFFF) != 0) && (cmmCommunityTestRecordFlags(communityId & 0xFFFF, 3) == 0)) {
-            record = (CmmCommunityRecord *)cmmCommunityFindRecord(communityId & 0xFFFF);
+            record = cmmCommunityFindRecord(communityId & 0xFFFF);
             if (record == NULL) {
                 thresholdReached = 0;
                 goto block_13;
@@ -1015,7 +1015,7 @@ void cmmAdvanceReverseProgress(u16 excludedCommunity) {
             increment = 0;
 block_14:
             callId = (u16)communityId;
-            record = (CmmCommunityRecord *)cmmCommunityFindRecord(callId);
+            record = cmmCommunityFindRecord(callId);
             if (record == NULL) {
                 thresholdReached = 0;
                 goto block_13;

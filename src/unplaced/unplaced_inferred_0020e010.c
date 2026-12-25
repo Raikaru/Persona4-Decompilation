@@ -1,3 +1,4 @@
+#include "btl_entry_list_flush_internal.h"
 #include "btl_unit_attached_sphere_internal.h"
 #include "btl_ui_scale_api.h"
 #include "btl_target_projection_internal.h"
@@ -25,7 +26,6 @@ extern void btlSelectionFlushEntries(u8 *object);
 extern u32 kwlnTaskGetWork(void* task);
 extern f32 fGpffff815c;
 extern f32 fGpffff83b0;
-extern void btlEntryListFlush(u8 *head);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_00626C30[];
 extern void chkmemAllocSiteTag(const void *file, s32 line);
@@ -248,7 +248,7 @@ void btlSelectionPushEntry(u8 *task, s32 unitHandle, s32 *entryData, f32 *positi
 // Flush the selection entry list.
 // FUN_0020E3F0
 void btlSelectionFlushEntries(u8 *object) {
-    btlEntryListFlush((u8 *)kwlnTaskGetWork((void*)(object)) + 0x75C);
+    btlEntryListFlush((u8 **)((u8 *)kwlnTaskGetWork((void*)(object)) + 0x75C));
 }
 
 // Draw an integer value as sprite glyphs, optionally right-aligned.
