@@ -6,6 +6,7 @@
 #include "fcl_bounds_packet.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "member_access.h"
 #include "fcl_assist_internal.h"
 #include "message_handle.h"
@@ -37,7 +38,6 @@ extern s32 itfMesWindowQueueEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIn
 extern u32 datEntryGetFlags(s16 itemId);
 extern u8 *nmListAppendNode(u8 *manager, s32 owner, s32 payloadSize);
 extern void sprintf();
-extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sdkSpriteRequestLoad(void *name);
 extern s32 hMaestroDecodeIsReady(s32 state);
@@ -374,7 +374,7 @@ s32 fclMiscUpdateSlots(u8 *manager)
         if (sprite == 0) {
             if (((FclAssistSlot *)pendingSlot)->index == 0) {
                 sprintf(path, &D_0063F340);
-            } else if ((calGetDayWindowFlags((s16)datGetDateIndex()) & 1) != 0) {
+            } else if ((calGetDayWindowFlags((s16)(s64)datGetDateIndex()) & 1) != 0) {
                 sprintf(path, &D_0063F360, pendingSlotFields->index);
             } else {
                 sprintf(path, &D_0063F380, MEMBER(s32, pendingSlot, FclAssistSlot, index));

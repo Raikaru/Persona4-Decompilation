@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "include_asm.h"
@@ -31,7 +32,6 @@ extern void memcpy(void *, void *, u32);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern s32 kwlnTaskIsLinked(void *target);
 extern u32 kwlnTaskGetWork(void *task);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern char D_006372C0[];
 extern char D_00637310[];
 extern char D_00637320[];

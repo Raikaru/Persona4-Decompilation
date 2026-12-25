@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "btl_target_internal.h"
@@ -29,9 +31,7 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern u32 datCalcChkBadStatus(s32, u32);
 extern u8 *iGpffffb3c4;
-extern u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
 
@@ -304,11 +304,11 @@ s32 btlSoundGetSlotVoiceIndex(u8 *action, s32 slot)
     {
         return -1;
     }
-    if (datCalcIsDead((s32)((u8 *)(s32)(((BtlUnit *)unit)->datUnit)), 0) != 0)
+    if (datCalcIsDead((struct DatUnit *)((s32)((u8 *)(s32)(((BtlUnit *)unit)->datUnit))), 0) != 0)
     {
         return -1;
     }
-    if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(u8 *)(actionState->unit))->datUnit, 0x1001D7) != 0)
+    if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(u8 *)(actionState->unit))->datUnit), 0x1001D7) != 0)
     {
         return -1;
     }
@@ -637,15 +637,15 @@ s32 btlSoundPickRandomPartnerVoice(u8 *action)
     if (((BtlUnit *)unit)->genus != 0) {
         return -1;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)unit)->datUnit), 0x110) != 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)unit)->datUnit)), 0x110) != 0) {
         return -1;
     }
     candidateCount = 0;
     candidate = ((BtlBattleState *)iGpffffb3ac)->unitLists[0];
     while (candidate != NULL) {
         unitState = (BtlUnit *)candidate;
-        if ((datCalcIsDead((s32)((u8 *)(((BtlUnit *)candidate)->datUnit)), 0) == 0) &&
-            (datCalcChkBadStatus(*(s32 *)&unitState->datUnit, 0x1001D7) == 0) &&
+        if ((datCalcIsDead((struct DatUnit *)((s32)((u8 *)(((BtlUnit *)candidate)->datUnit))), 0) == 0) &&
+            (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&unitState->datUnit), 0x1001D7) == 0) &&
             (((BtlUnit *)candidate)->charId != 1) &&
             (candidate != (u8 *)(actionState->unit))) {
             candidates[(u16)candidateCount] = candidate;
@@ -694,7 +694,7 @@ s32 btlSoundPickStatusCueVoice(u8 *action)
     if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
         return -1;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit),
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)),
                       0x1001D7) != 0) {
         return -1;
     }
@@ -719,7 +719,7 @@ s32 btlSoundPickHpTierVoice(u8 *action)
     if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
         return -1;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit),
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)),
                       0x1001D7) != 0) {
         return -1;
     }
@@ -757,7 +757,7 @@ s32 btlSoundPickGroupVoice(u8 *action)
     if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
         return -1;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit),
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)),
                       0x1001D7) != 0) {
         return -1;
     }
@@ -778,7 +778,7 @@ s32 btlSoundPickKnockVoice(u8 *action)
     if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
         return -1;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit),
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)),
                       0x1001D7) != 0) {
         return -1;
     }

@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkWrap.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -63,7 +64,6 @@ extern void sdkWrapWorkerThread(u8 *);
 extern u8 D_008E4B50[];
 extern s32 func_0042ba20(void);
 extern s32 func_0042ba70(void);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern void WakeupThread(s32 threadId);
 extern u8 D_00712990[];
 extern s32 D_00724BC8;

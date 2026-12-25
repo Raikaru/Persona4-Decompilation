@@ -9,6 +9,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "member_access.h"
 #include "model_callbacks_internal.h"
 #include "model_matrix_internal.h"
@@ -37,7 +38,6 @@ extern s32 FldStepIndex();
 extern s32 FldDayEventActive();
 extern s32 FldRoomIsListed(u16, u16);
 extern s16 datGetPartyId(s32);
-extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 calIsCurrentMonthDay(s32, s32, s32);
 extern s32 datGetTimeSlot(void);

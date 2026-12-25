@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "include_asm.h"
 #include "rw_geometry_internal.h"
 #include "type.h"
@@ -37,7 +38,7 @@ extern void func_003c4220(s32 source);
 extern void func_003e9390(s32 source);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 s32 TnGetOffset1C(s32 slotIndex);
-extern void PrimAppendNode(s32 list, void *node);
+
 extern void func_003c42b0(void *source, s32 texture);
 extern s32 func_003c2150(u8 *source, u8 *texture, s32 output);
 extern u8 *func_003c22f0(u8 *source);
@@ -170,7 +171,7 @@ void mdlEffectAppendGeometryPrimitive(u8 *source, s32 texture)
     list = TnGetOffset1C(texture);
     ((MdlEffectMultipartGeometry *)source)->link[0] = 0;
     ((MdlEffectMultipartGeometry *)source)->link[1] = 0;
-    PrimAppendNode(list, source + 0x18);
+    PrimAppendNode((void *)list, source + 0x18);
 }
 
 /* Assign the same texture handle to all multipart materials. */

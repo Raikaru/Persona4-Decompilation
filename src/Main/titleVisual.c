@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "rw_matrix_optimize_internal.h"
 #include "include_asm.h"
 /* Original translation unit titleVisual.c (from __FILE__ assert strings). */
@@ -9,7 +10,7 @@
 
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern u8 *PrimAllocQueueNode();
-extern void PrimAppendNode(void *list, void *node);
+
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern u8 D_0063EE50[];

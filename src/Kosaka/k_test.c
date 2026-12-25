@@ -43,10 +43,10 @@ typedef struct TestWork
 
 /* Create the launcher with its zero-initialized work allocation. */
 // FUN_0018E520
-void K_Test_CreateLauncher(s32 parentTask)
+s32 K_Test_CreateLauncher(u8 *parentTask)
 {
     chkmemAllocSiteTag(D_005F5718, 0x7A);
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(&D_00763098), 0xF, 0, 0, K_Test_LauncherUpdate, K_Test_LauncherDestroy, (u8 *)(D_008873F4[0](1, 0x1C, 0x40000)));
+    return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(&D_00763098), 0xF, 0, 0, K_Test_LauncherUpdate, K_Test_LauncherDestroy, (u8 *)(D_008873F4[0](1, 0x1C, 0x40000)));
 }
 
 /* Alternate two scene requests after each asynchronous field load completes. */

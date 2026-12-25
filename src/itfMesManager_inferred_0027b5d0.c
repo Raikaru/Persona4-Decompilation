@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -22,7 +23,7 @@ extern void itfMesWindowQueueCallback(s32 taskAddress);
 extern u8 iGpffffa738;
 extern s8 D_0063BAB0[];
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 
 /* Queues the window task's deferred callback with the task address as its argument. */
 // FUN_0027B5D0

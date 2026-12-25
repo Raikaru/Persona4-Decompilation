@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "member_access.h"
 #include "mdl_effect_drawable_internal.h"
 #include "effect_geometry_internal.h"
@@ -86,7 +87,7 @@ void mdlEffectUpdateScreenSprite(u8 *instance)
     extern void func_003c22f0(void *instance);
     extern void func_003c42b0(void *instance, s32 value);
     extern void func_003e9cb0(void *frame, void *transform, s32 combine);
-    extern void PrimAppendNode(void *list, void *node);
+
     extern s32 TnGetOffset38(u16 slotIndex);
     extern f32 cosf(f32 instance);
     extern f32 sinf(f32 instance);

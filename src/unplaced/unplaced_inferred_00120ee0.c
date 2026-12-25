@@ -3,6 +3,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "sdktask.h"
 #include "primitive_point_buffer.h"
 #include "sdk_snd_internal.h"
@@ -10,13 +11,12 @@
 #include "rw/plcore/barenderstate.h"
 extern s32 D_007242B0;
 extern void (*jtbl_008873EC[])(void *);
-extern s64 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern s32 iGpffffb1c8;
 extern s32 datGetPendingDateIndex(void);
 extern s32 datGetPendingTimeSlot(void);
 extern s32 datGetPendingFlag(void);
-extern void datSetPendingDateIndex();
+extern void datSetPendingDateIndex(s16 date);
 extern void datSetPendingTimeSlot();
 extern void datSetPendingFlag();
 extern s32 calHasDayEntry();
@@ -84,10 +84,10 @@ s32 calendarStepTimeSlot(u8 *task) {
             datSetPendingFlag(0);
         }
         if ((datGetTimeSlot() & 0xFF) == 5) {
-            datSetPendingDateIndex((s64)(s16)((s16)datGetDateIndex() + 1));
+            datSetPendingDateIndex((s16)(datGetDateIndex() + 1));
             datSetPendingTimeSlot(0);
         } else if (calHasDayEntry(
-                       (s64)(s16)datGetDateIndex()) == 0) {
+                       (s64)(s16)(s64)datGetDateIndex()) == 0) {
             datSetPendingDateIndex(datGetDateIndex());
             datSetPendingTimeSlot(((datGetTimeSlot() & 0xFF) + 1) & 0xFF);
         } else {

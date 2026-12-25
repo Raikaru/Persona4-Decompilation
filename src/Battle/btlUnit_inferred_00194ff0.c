@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "byte_address_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_unit_record_internal.h"
@@ -65,11 +67,9 @@ extern u8 D_007F17B0[];
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
 extern void btlUnitGetGridSphereCenter(void *unit, void *dst);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern s32 btlUnitGetEntryPosition(u8 *, f32 *);
 extern u8 *btlActionGetActiveOrQueueFront(void);
 extern void btlTargetBlendVectors(void *rotation, void *first, void *second);
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void btlUnitGetSphereCenterTowardTarget(void *unit, void *target, void *outPosition);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
@@ -138,7 +138,7 @@ void btlUnitGetAnchorPose(u8 *unit, u8 *outPosition, f32 *outRotation, f32 *outT
         genus = ((BtlUnit *)unit)->genus;
         switch (genus) {
         case 0:
-            if (datCalcChkBadStatus((s32)((BtlUnit *)unit)->datUnit, 0x100) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit), 0x100) == 0) {
                 btlUnitGetGroupBounds(2, 1, (RwV3d *)frame.vec, NULL, NULL, 1);
             } else {
                 btlUnitGetGridSphereCenter(
@@ -212,7 +212,7 @@ void btlUnitGetSlotPose(u8 *unit, u8 *anchorUnit, u8 *targetUnit, s32 motion, f3
             *(P4_95730_Vec4 *)outRotation = *(P4_95730_Vec4 *)&((BtlUnit *)anchorUnit)->rot;
         }
         if (outPosition != NULL) {
-            btlUnitGetSphereWorldCenter(anchorUnit, origin);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(anchorUnit), (struct RwV3d *)(origin));
             origin[1] = 0.0f;
             slotIndex = slot;
             slotOffset = slotIndex * 6;

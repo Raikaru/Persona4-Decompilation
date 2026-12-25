@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "fade_transition_internal.h"
@@ -8,6 +9,7 @@
 #include "sdk_task_registration.h"
 /* Original translation unit ed_sr.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "scr_internal.h"
@@ -39,8 +41,7 @@ extern void edScrollWorkInit(u8 *work);
 
 /* Window / effect / scripting helpers. */
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
-extern s32 datGetFlag(s32 bit);
+
 extern s32 fadeStatus(void);
 extern s32 fadeState(void);
 extern void kwlnTaskAddChild(void *parent, void *child);

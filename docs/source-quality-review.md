@@ -6,7 +6,7 @@ compiler assumptions or project-wide completion numbers.
 
 ## Verified source checkpoint
 
-The review stack changes **380 C files and 80 headers** relative to unchanged
+The review stack changes **473 C files and 90 headers** relative to unchanged
 `main` at [`124a0ce1`](https://github.com/Raikaru/Persona4-Decompilation/commit/124a0ce167084e106588bdfce8c41844fd7b8916).
 The December 21 checkpoint was [`0a681b17`](https://github.com/Raikaru/Persona4-Decompilation/commit/0a681b17da9080d964d9e7bb962e30d9cc1ff13c).
 Its [protected build](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/50721803169)
@@ -284,6 +284,49 @@ comparison with P3FES's curated 148-owner/190-site baseline, whose
 reviewed allowances and source population differ. Actual transport and
 compiler constraints still need individual review. This candidate's full
 protected retail build is required before acceptance.
+
+### Further canonical owner completion pass
+
+The [380-C-file, 80-header debug-site checkpoint](https://github.com/Raikaru/Persona4-Decompilation/commit/c12563cd4c683c7607a6f2edbed3a7aa22c51879) passed [protected retail CI](https://github.com/Raikaru/Persona4-Decompilation/actions/runs/51727696880) with both hashes, prior matching functions and C placements intact.
+
+This pass aligns actual owner declarations and real callers across
+scheduler lookup/destruction, camera access, CDVD request lookup and
+lifecycle operations, battle health/status/death queries, primitive
+queue operations, calendar/data and message APIs, and the actual
+time-track argument widths. It also recovers task and raster results
+from measured retail return paths, including window, calendar, field,
+event and model task constructors and font advance results.
+The mixed promoted forwarding wrappers retain their existing ASM
+fallback ownership and all prior match statuses; no missing body was
+invented. A vendor EE-GCC case with unavailable local compiler proof
+is not promoted.
+
+The renderer now has no straightforward raw device direct-call or
+raw depth access in the bounded P4 census. It uses 151 named member
+calls, 49 explicitly typed independent slot calls, 75 named depth
+references and one named far-depth address capture. The 196 remaining
+other raw references are callback/base-table transports; they are
+not 196 additional direct untyped calls. Known heterogeneous or
+scheduling-sensitive transports remain when an exact replacement
+has not been proven.
+
+This combined candidate locally matched all 4,669 first-party functions
+in 286 affected default-compiler translation units, with 228 vendor
+matches and 501 unchanged ASM windows. Source-quality recorded zero
+errors; the local test suite passed. Protected whole-program
+verification is still required.
+
+For the same 707 clean preprocessed comparison units, disagreeing
+declarations are down from 2,626 to 1,865 (761 fewer, 29.0%),
+and conflicting owner names from 1,083 to 953. No new owner acquired
+disagreements. The direct return-reader subset decreased from 24 hard
+leads to two; one is allocator caller-retained state, not an actual
+result contract, and the other remains a vendor compiler-proof case.
+Three conservative leads remain. Raw-pattern counts are mixed because
+canonical typed interfaces need explicit guest-word transport in some
+routines; a lexical cast hit is not automatically a design defect.
+This is substantial measured source progress, not a claim that the
+full P3FES curated quality baseline has been reached.
 
 ## What runs automatically
 

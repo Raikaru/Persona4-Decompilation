@@ -87,7 +87,7 @@ extern u32 func_003ca7a0(u32 object);
 u8 *func_003cbc10(u8 *arg0, u8 *arg1);
 void func_003f32d0();
 extern void (*jtbl_008873FC[])(u8 *arg0, u8 *arg1);
-extern void (*jtbl_008873E8[])(u8 *arg0, s32 arg1);
+extern void *(*jtbl_008873E8[])(u32 size, u32 flags);
 /* gp - 0x4930 = 0x007647c0 */
 extern s32 iGpffffb6d0;
 /* gp - 0x492C = 0x007647c4 */
@@ -911,8 +911,8 @@ INCLUDE_ASM("asm/nonmatchings/code1_003c", func_003c4fa0);
 /* measured: tailcall preserves the callback jump and constant 0x30502 setup. */
 #pragma tailcall on
 // FUN_003C54A0
-void func_003c54a0(u8 *arg0) {
-    jtbl_008873E8[0](arg0, 0x30502);
+void *func_003c54a0(u32 size) {
+    return jtbl_008873E8[0](size, 0x30502);
 }
 #pragma tailcall off
 

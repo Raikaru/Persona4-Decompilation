@@ -1,6 +1,7 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "shdPersona_internal.h"
 #include "datPersona_internal.h"
 /* The table indexed by community id has a 14-byte stride. Only its prefix is known here. */
@@ -10,7 +11,6 @@ typedef struct CmmFlagGate { s32 flag; s16 community; s16 mode; } CmmFlagGate;
 extern s32 cmmNameRecord();
 extern u8 *iGpffffb3d4;
 extern s16 D_006420A0[];
-extern s32 datGetFlag(s32 );
 extern u16 cmmCommunityRecordValue(u16 );
 // FUN_00311900
 s32 cmmCommunityName(s64 community)

@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -71,9 +74,6 @@ void *K_Clump_GetLightC(void);
 void func_003c38b0(void *light, void *color);
 void func_003e9cb0(void *frame, void *transform, s32 combine);
 void func_00440b68(const void *message, const void *file, s32 line);
-u8 *H_Cdvd_AcquireDirectory(const void *path, s32 flags);
-void H_Cdvd_Destroy(void *cdvd);
-void H_Cdvd_ReadSync(void *cdvd);
 void sprintf(void *buffer, const void *format, s32 value);
 u8 *func_003ef740(void *path, s32 mode);
 void mdlEffectCacheDisplayRaster(void);
@@ -132,9 +132,9 @@ s32 TnSlotObject(u16 slotIndex) {
 
 // Uploads the supplied texture stream with flag 1.
 // FUN_00481360
-void TnUploadStream(u8 *stream)
+s32 TnUploadStream(u8 *stream)
 {
-    tmxUploadStream(stream, 1);
+    return tmxUploadStream(stream, 1);
 }
 
 
@@ -348,8 +348,8 @@ void TnInitModule(s32 taskPriority)
     lightColor = D_007132D0;
     lightRotation = D_007132E0;
     func_00440b68(tnLogFormat, D_00713270, 0x35);
-    handle = H_Cdvd_AcquireDirectory(D_00713280, 1);
-    H_Cdvd_ReadSync(handle);
+    handle = H_Cdvd_AcquireDirectory((u8 *)(D_00713280), 1);
+    H_Cdvd_ReadSync((struct HCdvd *)(handle));
     index = 0;
     while (index < 0x16)
     {
@@ -362,7 +362,7 @@ void TnInitModule(s32 taskPriority)
         ((TnTexture *)slotObj)->flags = (((TnTexture *)slotObj)->flags & 0xFFFF00FF) | 0x1100;
         index++;
     }
-    H_Cdvd_Destroy(handle);
+    H_Cdvd_Destroy((struct HCdvd *)(handle));
     effMiscRandInit(0, 0x12345678);
     D_00922CC0[0] = 1;
     component = ((f32 *)&lightColor)[0];

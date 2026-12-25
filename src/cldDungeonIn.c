@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 /* Original translation unit cldDungeonIn.c (from __FILE__ assert strings). */
@@ -10,7 +11,7 @@
 
 extern u32 kwlnTaskGetWork(void *task);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern void cldDungeonInDrawFrame(void *unused, void *task);
 extern u8 D_007964F0[];
 extern void nmListDestroyManager(void *manager);

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_render_state_internal.h"
 /* Original translation unit mainDraw.c (from __FILE__ assert strings). */
@@ -33,7 +34,7 @@ extern s32 kwlnGetCamera(void);
 extern s32 kwlnGetColorRgb(void);
 extern void H_Dbprt_Flush(void);
 extern void PrimClearNodes(void *nodes, s32 count);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void sdkOtFlushBuckets(s32 firstBucket);
 
 

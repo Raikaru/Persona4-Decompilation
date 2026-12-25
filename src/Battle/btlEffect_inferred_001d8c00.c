@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"
 #include "rw_types_internal.h"
@@ -11,7 +12,6 @@
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 
@@ -63,7 +63,7 @@ u8 *btlEffectFindUnitByKey(u8 *selection)
         flags = ((BtlAction *)unit)->unk_1a;
         if ((flags & 1) != 0 && (flags & 8) != 0) {
             data = *(u8 * *)&((BtlUnit *)((u8 *)((BtlAction *)unit)->unit))->datUnit;
-            if ((data == NULL || datCalcIsDead(data, 0) == 0) &&
+            if ((data == NULL || datCalcIsDead((struct DatUnit *)(data), 0) == 0) &&
                 *(s64 *)unit == (s64)((BtlTargetSelection *)selection)->key) {
                 return unit;
             }

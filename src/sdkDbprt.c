@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "h_cdvd.h"
 /* Original translation unit sdkDbprt.c (from __FILE__ assert strings). */
 #include "operand_order_internal.h"
@@ -56,8 +58,6 @@ extern u8 D_008BF720[HDBPRT_GRID_HEIGHT][HDBPRT_GRID_WIDTH];
 
 /* library / file helpers */
 extern void func_00440b68(const char *fmt, ...);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern void H_Cdvd_ReadSync(void *cdvd);
 extern u8 *func_003eaf60(u8 *);
 extern s32 *func_003ec590(s32 width, s32 height, s32 depth, s32 flags);
 extern u8 *func_003ec180(u8 *, s32 *);
@@ -86,10 +86,10 @@ void sdkDbprtInit(s32 cameraAddress) {
 
     func_00440b68(iGpffffac38, D_00710500, 0x4F);
     fontRequest = H_Cdvd_AcquireDirectory((u8 *)D_00710510, 0);
-    H_Cdvd_ReadSync(fontRequest);
+    H_Cdvd_ReadSync((struct HCdvd *)(fontRequest));
     func_00440b68(iGpffffac38, D_00710500, 0x52);
     paletteRequest = H_Cdvd_AcquireDirectory((u8 *)D_00710530, 0);
-    H_Cdvd_ReadSync(paletteRequest);
+    H_Cdvd_ReadSync((struct HCdvd *)(paletteRequest));
     H_Cdvd_Destroy((struct HCdvd *)(paletteRequest));
     iGpffffb9e4 = func_003eaf60((u8 *)D_00710510);
     iGpffffb9e0 = (void *)cameraAddress;

@@ -1,3 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_lookup_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "snd_area_internal.h"
 #include "member_access.h"
@@ -95,10 +99,6 @@ extern void (*D_00887300[])(s32, s32);
 
 extern void func_00440b68();
 extern void sprintf(u8 *dst, u8 *src);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern void H_Cdvd_Destroy(u8 *cdvd);
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
-extern s32 H_Cdvd_LookupRequest(u8 *pathAddress, s32 *slot);
 extern s32 hMaestroDecodeIsReady(s32 state);
 extern void sdkSpriteRelease(void *node);
 
@@ -106,7 +106,7 @@ extern void func_003e0f40(u8 *param);
 extern void fieldSceneUnload();
 extern void RpSkyRenderStateSet(s32 param, s32 value);
 extern u8 *PrimAllocQueueNode();
-extern void PrimAppendNode(void *list, u8 *node);
+
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern f32 RwV3dNormalize(f32 *param, f32 *out);
 extern u8 *mdlGetMatrix(s32 model);
@@ -253,12 +253,12 @@ s32 FldLmapLoadUpdate(u8 *task)
         ((FldLmapLoadWork *)work)->state = ((FldLmapLoadWork *)work)->state + 1;
         /* fallthrough */
     case 1:
-        if (H_Cdvd_IsFileLoaded(((FldLmapLoadWork *)work)->directory) != 0) {
-            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[5].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F1F10, &fileSize));
-            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[6].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F1F30, &fileSize));
-            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[7].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F1F50, &fileSize));
-            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[8].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F1F70, &fileSize));
-            ((FldLmapWork *)((u8 *)((FldLmapLoadWork *)work)->map))->sprites[9].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F1F90, &fileSize));
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((FldLmapLoadWork *)work)->directory)) != 0) {
+            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[5].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F1F10, &fileSize));
+            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[6].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F1F30, &fileSize));
+            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[7].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F1F50, &fileSize));
+            ((FldLmapWork *)((u8 *)(loadWork->map)))->sprites[8].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F1F70, &fileSize));
+            ((FldLmapWork *)((u8 *)((FldLmapLoadWork *)work)->map))->sprites[9].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F1F90, &fileSize));
             ((FldLmapLoadWork *)work)->state = ((FldLmapLoadWork *)work)->state + 1;
         }
         break;
@@ -283,7 +283,7 @@ void FldLmapLoadDestroy(u8 *task)
 
     work = ((SdkTask *)task)->work;
     ((FldLmapWork *)((u8 *)((FldLmapLoadWork *)work)->map))->assetsLoaded = 1;
-    H_Cdvd_Destroy(((FldLmapLoadWork *)work)->directory);
+    H_Cdvd_Destroy((struct HCdvd *)(((FldLmapLoadWork *)work)->directory));
     jtbl_008873EC[0](MEMBER(void *, task, SdkTask, work));
 }
 
@@ -520,10 +520,10 @@ s32 FldLmapUpdate(u8 *task)
         if (fieldSceneLoadStep() == 0) {
             break;
         }
-        if (H_Cdvd_IsFileLoaded(((FldLmapWork *)work)->spriteDirectory) == 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((FldLmapWork *)work)->spriteDirectory)) == 0) {
             break;
         }
-        if (H_Cdvd_IsFileLoaded(((FldLmapWork *)work)->scriptDirectory) == 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((FldLmapWork *)work)->scriptDirectory)) == 0) {
             break;
         }
         *(FldLmapMatrix *)mapWork->camera = *(FldLmapMatrix *)MT_Scene_GetCameraResFirst();
@@ -535,11 +535,11 @@ s32 FldLmapUpdate(u8 *task)
             u8 *camera = (u8 *)kwlnGetCamera();
             func_003e9cb0((s32)((RwObject *)camera)->parent, ((FldLmapWork *)work)->camera, 0);
         }
-        ((FldLmapWork *)work)->sprites[0].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2010, &fileSize));
-        ((FldLmapWork *)work)->sprites[2].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2030, &fileSize));
-        ((FldLmapWork *)work)->sprites[3].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2050, &fileSize));
-        ((FldLmapWork *)work)->sprites[1].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2070, &fileSize));
-        ((FldLmapWork *)work)->sprites[4].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest(D_005F2090, &fileSize));
+        ((FldLmapWork *)work)->sprites[0].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F2010, &fileSize));
+        ((FldLmapWork *)work)->sprites[2].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F2030, &fileSize));
+        ((FldLmapWork *)work)->sprites[3].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F2050, &fileSize));
+        ((FldLmapWork *)work)->sprites[1].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F2070, &fileSize));
+        ((FldLmapWork *)work)->sprites[4].value = (s32)sdkSpriteAdoptBlob((u32)H_Cdvd_LookupRequest((s32)D_005F2090, &fileSize));
         ((FldLmapWork *)work)->scriptTask.data = (u8 *)scrStartProcedureChecked(15, MEMBER(s32, ((FldLmapWork *)work)->scriptDirectory, HCdvdRequest, data), ((HCdvdRequest *)((FldLmapWork *)work)->scriptDirectory)->signedSize, 0);
         ((FldLmapWork *)work)->state = ((FldLmapWork *)work)->state + 1;
     }
@@ -563,7 +563,7 @@ s32 FldLmapUpdate(u8 *task)
         if (kwlnTaskIsLinked(((FldLmapWork *)work)->scriptTask.data) == 1) {
             break;
         }
-        H_Cdvd_Destroy(mapWork->spriteDirectory);
+        H_Cdvd_Destroy((struct HCdvd *)(mapWork->spriteDirectory));
         ((FldLmapWork *)work)->spriteDirectory = NULL;
         ((FldLmapWork *)work)->assetsLoaded = 0;
         chkmemAllocSiteTag(D_005F1EF8, 0x104);
@@ -770,7 +770,7 @@ void FldLmapDestroy(u8 *task)
     sdkSpriteRelease(((FldLmapWork *)work)->sprites[9].data);
     fieldSceneUnload();
     func_003e0f40(((FldLmapWork *)work)->camera);
-    H_Cdvd_Destroy(((FldLmapWork *)work)->scriptDirectory);
+    H_Cdvd_Destroy((struct HCdvd *)(((FldLmapWork *)work)->scriptDirectory));
     jtbl_008873EC[0](MEMBER(void *, task, SdkTask, work));
 }
 

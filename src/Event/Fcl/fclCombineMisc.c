@@ -3,6 +3,7 @@
 
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "fcl_index_table_internal.h"
 #include "member_access.h"
 #include "datUnit_internal.h"
@@ -39,7 +40,7 @@ extern char D_00642F30[];
 extern s32 fclFuseRecipeLookup(u16 *output, s32 recipeKind, u16 *ingredients, s32 ingredientCount);
 extern u8 fclFuseTripleArcana(u8 *firstPersona, u8 *secondPersona, u8 *thirdPersona);
 extern s32 fclFuseLowestCandidateAtLeast(u32 arcana, s32 minimumLevel, u16 *excluded);
-extern s32 datGetFlag(s32 bit);
+
 extern u8 D_006420A0[];
 /* Recipe pointer/count columns begin at separately linked interior aliases. */
 typedef struct FclFusionRecipeTable { u16 *entries; s32 count; } FclFusionRecipeTable;

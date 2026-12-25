@@ -9,6 +9,7 @@
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "fcl_debug_model_internal.h"
 #include "kwln_task_internal.h"
 #include "sdk_snd_internal.h"
 #include "fr_font_internal.h"
@@ -43,7 +44,6 @@ extern s32 fclShopCreate(s32 , s8 );
 extern void fclClearMoonFlagEntries(void);
 extern s32 shopSystemCreate(s32 );
 extern void fclCombineApplyPackedResult(void);
-extern s32 fclDebugModelCreate(u8 *);
 extern s32 kwlnTaskIsLinked(s32 );
 #pragma push
 #pragma no_branch_likely off

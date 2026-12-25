@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "mdl_effect_drawable_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
@@ -81,7 +82,7 @@ void DistortParticleAppendNode(u8 *instance)
         ((DistortParticleInstance *)instance)->drawNode.previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
         ((DistortParticleInstance *)instance)->drawNode.next = 0;
-        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
+        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
     }
 }
 
@@ -100,7 +101,7 @@ void DistortParticleUpdateAndAppendNode(u8 *instance)
         ((DistortParticleInstance *)instance)->drawNode.previous = 0;
         /* The embedded draw-list link is cleared before this instance is appended. */
         ((DistortParticleInstance *)instance)->drawNode.next = 0;
-        PrimAppendNode(TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
+        PrimAppendNode((void *)TnGetOffset1C(((EffTrackPathParameters *)inner)->unk54), instance + MEMBER_OFFSET(DistortParticleInstance, drawNode));
     }
 }
 

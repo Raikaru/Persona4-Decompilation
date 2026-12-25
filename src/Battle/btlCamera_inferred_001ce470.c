@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "dat_calc_status_internal.h"
 #include "member_access.h"
@@ -69,7 +70,6 @@ extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
 extern u32 datCalcRandomBelow(u32 limit);
 extern void btlUnitSetFlags(u8 *first, s32 second);
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
 extern RwV3d *func_003e4320(RwV3d *first, const RwV3d *second, const RwMatrix *third);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -536,8 +536,8 @@ void btlCameraFrameMatrixOffset(u8 *camera)
         f32 vec90[4];
     } frame;
 
-    btlUnitGetSphereWorldCenter((u8 *)((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit,
-                  &frame.vec90[0]);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)((u8 *)((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit),
+                  (struct RwV3d *)(&frame.vec90[0]));
     frame.vec90[1] = 0.0f;
     RwMatrixRotate((RwMatrix *)(u8 *)&frame, (const RwV3d *)D_0060A0D0, -30.0f, 0);
     RwMatrixRotate((RwMatrix *)(u8 *)&frame, (const RwV3d *)D_0060A0E0,
@@ -942,7 +942,7 @@ void btlAct_TARGET_ONLY(u8 *camera)
 
     btlCameraCopyPose(fr.first, camera + 0x9C);
     work = (u8 *)((BtlAction *)((u8 *)((BtlCamera *)camera)->action))->unit;
-    btlUnitGetSphereWorldCenter(work, (f32 *)&target);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(work), (struct RwV3d *)((f32 *)&target));
     target.y = ((BtlUnit *)work)->sphereCenter.y * ((BtlUnit *)work)->scale;
     speed = ((BtlUnit *)work)->sphereRadius * ((BtlUnit *)work)->scale;
     half_speed = (((BtlUnit *)work)->unk_8c * ((BtlUnit *)work)->scale) * 0.5f;

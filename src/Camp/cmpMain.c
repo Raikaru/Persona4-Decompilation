@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 /* Original translation unit cmpMain.c (from __FILE__ assert strings). */
@@ -9,9 +11,6 @@
 #include "radar_menu_internal.h"
 #include "sdk_list_state.h"
 
-
-
-void PrimAppendNode(void *list, void *node);
 s32 nLineSelectSet(s32);
 void nLineSetActive(s32);
 void resrcMngUnsuppressRender(void);
@@ -24,7 +23,6 @@ void memset(void *dst, s32 value, u32 size);
 
 void func_00440b68();
 void cmpMainSetDefaultTableIndex(void);
-u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 s32 sdkSpriteCreateFromName(u32 name);
 s32 hMaestroDecodeIsReady(s32 state);
 

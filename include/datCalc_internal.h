@@ -4,6 +4,8 @@
 #include "type.h"
 #include "datUnit_internal.h"
 #include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
+#include "dat_calc_hp_internal.h"
 #include "dat_skill_entry_internal.h"
 
 
@@ -33,7 +35,6 @@ enum DatResolveOutcome
 
 /* Battle unit HP, SP, bad-status, and death accessors defined in datCalc.c.
  * The unit argument is the battle unit's DatUnit record; retail reads its fields. */
-u16 datCalcGetHp(DatUnit *unit);
 u16 datCalcGetSp(DatUnit *unit);
 void datCalcSetHp(DatUnit *unit, u16 hp);
 void datCalcSetSp(DatUnit *unit, u16 sp);
@@ -50,7 +51,6 @@ void datCalcSetLevel(DatUnit *unit, u8 level);
 /* Clears the word at byte offset 0x18 of an object block. */
 void datCalcClearField18(int object);
 u32 datCalcIsSpecialItem(u16 itemId);
-u32 datCalcIsDead(DatUnit *unit, s32 hpDelta);
 u32 datCalcIsLowHp(DatUnit *unit);
 void datCalcInitializeCharacters(void);
 // Intent: seeds the per-character tables for character id arg0; see datCalcInitializeCharacters.

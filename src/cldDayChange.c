@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_snd_internal.h"
@@ -27,7 +29,7 @@ extern u8 D_006376C0[];
 extern u8 D_006376D0[];
 extern u8 D_00638EF0[];
 extern u8 *PrimAllocQueueNode();
-extern void PrimAppendNode(void *, void *);
+
 extern void sdkSpriteRelease(void *);
 void kAssertFail(const void *file, s32 line);
 void chkmemAllocSiteTag(const void *file, s32 line);
@@ -54,7 +56,6 @@ void cldDayChangeDrawMarker(s32 x, s32 y, f32 depth, s32 opacity, u32 month,
 void cldDayChangeDrawPolygon(s32 x, s32 y, f32 depth, u32 rgb, s32 opacity,
                    u8 *points, s32 pointCount, f32 scaleX, f32 scaleY);
 s32 sprintf(char *buf, const char *fmt, ...);
-u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
 u8 *sdkSpriteRequestLoad(const char *name);
 s32 hMaestroDecodeIsReady(s32 state);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
@@ -64,7 +65,7 @@ void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 pre
 
 /* Creates the day-change display task with its update and destroy callbacks. */
 // FUN_00264D90
-void cldDayChangeStartTask(s32 parentTask, s32 value, s32 month, s32 sprites) {
+s32 cldDayChangeStartTask(s32 parentTask, s32 value, s32 month, void *sprites) {
     u8 *work;
 
     if (sprites == 0) {
@@ -73,11 +74,11 @@ void cldDayChangeStartTask(s32 parentTask, s32 value, s32 month, s32 sprites) {
     chkmemAllocSiteTag(&D_006376B0, 0x452);
     work = D_008873F4[0](1, 0x24, 0x40000);
     ((CldDayChangeWork *)work)->state = 0;
-    ((CldDayChangeWork *)work)->sprites = sprites;
+    ((CldDayChangeWork *)work)->sprites = (s32)sprites;
     ((CldDayChangeWork *)work)->renderList = value;
     ((CldDayChangeWork *)work)->month = month;
     ((CldDayChangeWork *)work)->frame = value;
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_006376C0), 0x10, 0, 0, cldDayChangeTaskUpdate, cldDayChangeStopTask, (u8 *)(work));
+    return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_006376C0), 0x10, 0, 0, cldDayChangeTaskUpdate, cldDayChangeStopTask, (u8 *)(work));
 }
 
 /* Reads the day-change data file into memory synchronously. */
@@ -117,7 +118,7 @@ s32 cldDayChangeUpdateState(u8 *task) {
             work->flags &= ~4;
         }
         sprintf((char *)path, (const char *)D_006376F0, work->month);
-        blob = H_Cdvd_LookupRequest(path, &fileSize);
+        blob = (u8 *)H_Cdvd_LookupRequest((s32)path, (s32 *)&fileSize);
         if (blob == 0) {
             work->sprites = (s32)sdkSpriteRequestLoad((const char *)path);
             work->state = 3;

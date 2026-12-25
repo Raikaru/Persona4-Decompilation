@@ -1,3 +1,4 @@
+#include "h_cdvd_lookup_internal.h"
 /* Original translation unit shdSprite.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
@@ -41,7 +42,6 @@ s32 strlen(const char *text);
 void chkmemAllocSiteTag(const void *file, s32 line);
 void memcpy(void *dst, const void *src, u32 size);
 void memset(void *dst, s32 value, u32 size);
-s32 H_Cdvd_LookupRequest(s32 pathAddress, s32 *slot);
 u8 *sdkSpriteRequestLoad(const char *name);
 u32 hMaestroDecodeIsReady(s16 *state);
 f32 sdkSpriteEntryWidth(void *blob, s32 index);
@@ -137,7 +137,6 @@ s32 shdSpriteEnsureLoaded(u8 *pack)
 {
     u8 **runtimeEntry;
     ShdSpritePack *packFields = (ShdSpritePack *)pack;
-    s32 H_Cdvd_LookupRequest(s32, s32 *);
     u8 *sdkSpriteRequestLoad(const char *);
     u32 hMaestroDecodeIsReady(s16 *);
     s32 requestState;

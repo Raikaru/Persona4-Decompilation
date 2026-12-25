@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit effParticle.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -898,7 +899,7 @@ void ParticleProjectVertices(u8* particle, f32 scale)
     extern void mdlEffectApplyPackedColor(u8 * effect, s32 value);
     extern void mdlEffectFlushTreeFrame(s32 effect);
     extern s32 TnGetOffset1C(u16 slotIndex);
-    extern void PrimAppendNode(u8 * list, u8 * node);
+
     extern f32 fGpffff8044;
     extern f32 fGpffff8080;
     extern f32 fGpffff8084;

@@ -1,3 +1,4 @@
+#include "h_cdvd_readsync_internal.h"
 #include "member_access.h"
 #include "h_cdvd_internal.h"
 #include "mdl_file_internal.h"
@@ -26,7 +27,6 @@ struct MdlFlags78ec0;
 extern s32 func_003e2e40(s32 model, s32 *typeCallback);
 extern s32 func_003e2f60(s32 model, s32 typeCallback, s32 *pathCallback);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-extern void H_Cdvd_ReadSync(u8 *cdvd);
 extern void K_Clump_FreeTextureNameList(void *listHead);
 extern s32 mdlReadAuxChunks(u8 *model);
 extern s32 mdlPollAuxResources(u8 *model);
@@ -56,7 +56,7 @@ s32 mdlAdvanceAuxLoad(u8 *model)
     case 0:
         if (auxiliary->file != NULL) {
             if ((((MdlFileModel *)model)->flags & 0x4000) != 0) {
-                H_Cdvd_ReadSync(((MdlFileAuxiliary *)obj)->file);
+                H_Cdvd_ReadSync((struct HCdvd *)(((MdlFileAuxiliary *)obj)->file));
             }
             if (H_Cdvd_IsFileLoaded((HCdvd *)auxiliary->file) == 0) {
                 goto ret_label;

@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 
 #include "sequence_request_internal.h"
 #include "field_transition_internal.h"
@@ -26,7 +27,6 @@ extern s16 iGpffffb398;
 extern s16 iGpffffb39c;
 extern s16 iGpffffb3a0;
 extern s32 iGpffffb3a4;
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 extern const KWindowEntryDescriptor D_005F5830[];
 extern const KWindowEntryDescriptor D_005F5730[];
 extern u8 D_007E3720[];
@@ -159,7 +159,7 @@ s32 FldMapTestUpdate(u8 *task)
                 ((FldMapTestWork *)work)->mode = 2;
                 menuValue = *sdkLboxGetValuePtr(mapWork->menuTask, 0);
                 FldBoardGenerate(mapWork->mode, menuValue, 0);
-                kwlnTaskDestroyWithHierarchy(mapWork->menuTask);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(mapWork->menuTask));
                 ((FldMapTestWork *)work)->state += 1;
                 break;
             case 1:
@@ -172,7 +172,7 @@ s32 FldMapTestUpdate(u8 *task)
                 ((FldMapTestWork *)work)->mode = 0;
                 menuValue = *sdkLboxGetValuePtr(mapWork->menuTask, 1);
                 FldBoardGenerate(mapWork->mode, menuValue, 0);
-                kwlnTaskDestroyWithHierarchy(mapWork->menuTask);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(mapWork->menuTask));
                 ((FldMapTestWork *)work)->state += 1;
                 break;
             case 2:
@@ -185,7 +185,7 @@ s32 FldMapTestUpdate(u8 *task)
                 ((FldMapTestWork *)work)->mode = 1;
                 menuValue = *sdkLboxGetValuePtr(mapWork->menuTask, 2);
                 FldBoardGenerate(mapWork->mode, menuValue, 0);
-                kwlnTaskDestroyWithHierarchy(mapWork->menuTask);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(mapWork->menuTask));
                 ((FldMapTestWork *)work)->state += 1;
                 break;
             }
@@ -270,10 +270,10 @@ void FldMapTestDestroy(u8 *task)
 #pragma vu0_mmi_reg_binding off
 /* Attach a map-test task with storage for all per-cell render packets. */
 // FUN_0018EF50
-void FldMapTestTaskCreate(s32 parent)
+s32 FldMapTestTaskCreate(u8 *parent)
 {
     chkmemAllocSiteTag(&D_005F57B0, 0x101);
-    (s32)kwlnTaskCreateChild((void *)((u8 *)parent), (const void *)(&D_005F57C0), 0xF, 0, 0, FldMapTestUpdate, FldMapTestDestroy, (u8 *)(D_008873F4[0](1, 0x1B440, 0x40000)));
+    return (s32)kwlnTaskCreateChild((void *)((u8 *)parent), (const void *)(&D_005F57C0), 0xF, 0, 0, FldMapTestUpdate, FldMapTestDestroy, (u8 *)(D_008873F4[0](1, 0x1B440, 0x40000)));
 }
 #pragma pop
 

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
@@ -65,7 +66,7 @@ extern u8 D_00637420[];
 
 
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern void cldTimeChangeDraw(s32 unusedQueue, s32 task);
 
 extern void sdkSpritePackDestroy(void *pack);
@@ -346,7 +347,7 @@ void mtSceneSpriteTableTaskDestroy(u8 *unusedTask) {
 
 // Creates the cldTimeChange child task with its work block (cldTimeChange.c alloc site).
 // FUN_00267570
-s32 cldTimeChangeCreate(s32 parentTask, s32 firstPeriod, s32 secondPeriod, s32 drawQueue)
+s32 cldTimeChangeCreate(s32 parentTask, s32 firstPeriod, s32 secondPeriod, void *drawQueue)
 {
     u8 *work;
     s32 result;
@@ -357,7 +358,7 @@ s32 cldTimeChangeCreate(s32 parentTask, s32 firstPeriod, s32 secondPeriod, s32 d
     chkmemAllocSiteTag(D_00638FA0, 0xF3);
     work = D_008873F4[0](1, 0x18, 0x40000);
     ((CldTimeChangeWork *)work)->state = 0;
-    ((CldTimeChangeWork *)work)->drawQueue = drawQueue;
+    ((CldTimeChangeWork *)work)->drawQueue = (s32)drawQueue;
     ((CldTimeChangeWork *)work)->firstPeriod = firstPeriod;
     ((CldTimeChangeWork *)work)->secondPeriod = secondPeriod;
     result = (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_00638FB0), 0xF, 0, 0, cldTimeChangeUpdate, mtSceneSpriteTableTaskDestroy, (u8 *)((s32)work));

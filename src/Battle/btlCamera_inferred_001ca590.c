@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
@@ -65,7 +66,6 @@ extern s32 btlActionHasNoTargetClass(u8 *action);
 extern void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses);
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
 extern RwV3d *func_003e4320(RwV3d *first, const RwV3d *second, const RwMatrix *third);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -135,7 +135,6 @@ void btlCameraFrameSweep(u8 *camera, f32 angle, f32 duration)
     f32 horizontalLength;
     f32 baseZ;
     f32 zero;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 fGpffff8118;
     extern f32 func_003e41e0(f32 *out, f32 *in);
@@ -312,7 +311,7 @@ void btlCameraFrameFourPoseCurve(u8 *camera, f32 sweepAngle, f32 duration)
     targetUnit = (u8 *)((BtlAction *)(((BtlAction *)(action))->targets[0]))->unit;
     btlCameraCopyPose((f32 *)&work.frames[0], (f32 *)(camera + 0x9C));
     prod = ((BtlUnit *)actorUnit)->sphereCenter.y * MEMBER(f32, actorUnit, BtlUnit, scale);
-    btlUnitGetSphereWorldCenter(targetUnit, (f32 *)&work.unit);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(targetUnit), (struct RwV3d *)((f32 *)&work.unit));
     height = (0.0f + prod + operandOrderMultiply(((BtlUnit *)actorUnit)->unk_8c, ((BtlUnit *)actorUnit)->scale) * fGpffff8118);
     height += (0.0f + work.unit.y + (((BtlUnit *)targetUnit)->unk_8c * ((BtlUnit *)targetUnit)->scale) * fGpffff8118);
     work.unit.y = 0.0f;

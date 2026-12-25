@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_lookup_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "sdk_snd_transition_internal.h"
@@ -8,6 +11,7 @@
 #include "mt_scene_internal.h"
 /* Original translation unit cmmRankUp.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_internal.h"
 #include "model_battle_internal.h"
 #include "rw_object_internal.h"
 #include "primitive_point_buffer.h"
@@ -25,7 +29,7 @@
 extern u8 *PrimAllocQueueNode();
 extern void cmmRankUpRunQueue();
 extern u8 D_007963D0[];
-extern void PrimAppendNode();
+
 extern void cmmRankUpStepSparklePools();
 
 /* Absolute-addressed data; these must be array-typed so retail's lui/addiu addressing is reproduced
@@ -239,7 +243,7 @@ void cmmRankUpDestroy(u8 *unusedTask)
 
 // Allocates the rank-up work block, records the caller's argument in it, and creates the child task that runs cmmRankUpEnqueueTask and cmmRankUpDestroy.
 // FUN_00251F00
-void cmmRankUpCreate(s32 parentTask, u32 *context) {
+s32 cmmRankUpCreate(s32 parentTask, void *context) {
     u8 *work;
 
     chkmemAllocSiteTag(D_00635CF8, 0x277);
@@ -248,7 +252,7 @@ void cmmRankUpCreate(s32 parentTask, u32 *context) {
     if (work == NULL) {
         kAssertFail(D_00635CF8, 0x2D5);
     }
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_00635D18), 0xF, 0, 0, cmmRankUpEnqueueTask, cmmRankUpDestroy, (u8 *)(work));
+    return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_00635D18), 0xF, 0, 0, cmmRankUpEnqueueTask, cmmRankUpDestroy, (u8 *)(work));
 }
 
 
@@ -291,7 +295,6 @@ extern u8 *cmmRankUpFindFreeEntry(u8 *entries);
 extern void *memset(void *dst, s32 value, u32 size);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern u8 *cmmKindRecord(s32 kindId);
-extern s32 datGetFlag(s32 bit);
 extern s64 cmmResolveCounterpart(s16 value);
 extern void itfMesWindowApplySlots(s32 handle);
 extern u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color,
@@ -2232,7 +2235,6 @@ s32 cmmRankUpAttachResMatrix(s32 resourceIndex, void *matrix) {
 
 extern u8 *func_003ec3d0(void *raster, s32 lockMode);
 extern void *func_003ec2e0(void *raster);
-extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32 *slot);
 
 #pragma push
 #pragma always_inline on
@@ -3116,7 +3118,6 @@ extern char cGpffffa680;
 extern char cGpffffa688;
 extern u8 *datPortraitTaskCreate(s32 parentAddress, s64 portraitId, s32 flags);
 extern void func_00440b68();
-extern u8 *H_Cdvd_AcquireDirectory();
 
 extern u8 *filerEnqueueRequest(s32 kind, const char *name, const char *path, s32 flags, s32 source, s32 buffer, s32 byteCount, const char *cacheName, s32 resultKind, s32 memoryKind);
 extern void *memcpy(void *destination, const void *source, u32 size);
@@ -3153,7 +3154,6 @@ extern u8 *cmmPersonaRecord();
 extern char *strcpy(char *destination, const char *source);
 extern void frFontExCopyString(char *src, char *dst, s32 maxlen);
 extern void nmMesWindowSetSlotString(s8 slotIndex, s32 variable, void *text);
-extern s32 datGetFlag();
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern void sdkSndSetMainChannelData();
 
@@ -3161,7 +3161,7 @@ extern void sdkSndSetMainChannelData();
 
 extern s32 cmmRankUpCardTaskUpdate(u8 *sdkTaskBytes);
 extern void cmmRankUpCardTaskDestroy(u8 *task);
-extern void PrimAppendNode();
+
 extern u8 *PrimAllocQueueNode();
 typedef struct { s32 values[5]; } RankUpUnlockFlags;
 
@@ -3211,7 +3211,7 @@ s32 cmmRankUpSequenceUpdate(u8 *task) {
         context->portraitIdFirst = (s32)datPortraitTaskCreate((s32)taskBytes, cmmCommunityArcana(context->slot18.communityId), 0);
         context->portraitIdSecond = (s32)datPortraitTaskCreate((s32)taskBytes, -1, 0);
         func_00440b68(&cGpffffa680, D_00635CF8, 0xADB);
-        context->directory = H_Cdvd_AcquireDirectory(D_00636760, 1);
+        context->directory = H_Cdvd_AcquireDirectory((u8 *)(D_00636760), 1);
         goto tail;
     case 1:
         context->relation = 2;

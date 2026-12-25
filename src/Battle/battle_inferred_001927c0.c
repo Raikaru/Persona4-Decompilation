@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "btl_runtime_hooks_internal.h"
@@ -76,7 +77,6 @@ extern void btlMainSetPhase(s32 phase);
 extern s32 btlUpdateTask(u8 *unusedTask);
 extern s32 btlUpdateDraw3DTask(u8 *unusedTask);
 extern s32 btlUpdateDraw2DTask(u8 *task);
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern s32 btlUnitReactToDeath(void);
 extern s32 iGpffffb3b0;
 extern s32 iGpffffb284;
@@ -454,7 +454,7 @@ loop_18_body:
         !(((BtlAction *)action)->flags & 0x20)) {
         unit = (u8 *)((BtlAction *)action)->unit;
         battleUnit = (BtlUnit *)unit;
-        if ((datCalcIsDead((u8 *)((BtlUnit *)unit)->datUnit, 0) != 0) &&
+        if ((datCalcIsDead((struct DatUnit *)((u8 *)((BtlUnit *)unit)->datUnit), 0) != 0) &&
             (data = (u8 *)battleUnit->datUnit,
              (((DatUnit *)data)->flags & 0x20) == 0)) {
             if (((BtlUnit *)unit)->genus == 0 &&
@@ -585,7 +585,7 @@ s32 btlScriptResolvePartyDeath(void)
             return 0;
         }
         if (iGpffffb3b0 == 0) {
-            if (datCalcIsDead(datUnitGetRecord(1), 0) != 0) {
+            if (datCalcIsDead((struct DatUnit *)(datUnitGetRecord(1)), 0) != 0) {
                 dep = iGpffffb280;
                 scrStartProcedureChecked(0xF, iGpffffb284, dep, 0);
                 /* Shut down the task held by the active interpreter context. */

@@ -1,14 +1,18 @@
+#include "sdk_ot_append_api.h"
+#include "kwln_task_query_internal.h"
+#include "kwln_task_destroy_internal.h"
 
 #include "include_asm.h"
 #include "member_access.h"
 #include "list_item_internal.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "primitive_queue_internal.h"
 #include "rw/plcore/barenderstate.h"
 #include "primitive_point_buffer.h"
 #include "scene_event_internal.h"
-extern s32 datGetFlag(s32 );
+
 extern void qsort(u32 *, s32 , s32 ,
                            s32 (*)(u8 **, u8 **));
 extern f32 fGpffff84a4;
@@ -43,19 +47,17 @@ typedef struct { s32 a, b, c, d; } Quad4;
 
 typedef void (*CalendarGlyphCallback)(f32, f32, f32, s32, u8, s8 *, s32, s32, u8 *);
 
-extern u8 *kwlnTaskGetWork(void* task);
+
 extern s32 kwlnTaskIsLinked();
 extern s32 sdkSpritePackCreate(u8 *);
 extern u8 D_00637420[];
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *, u8 *);
+
 extern void sdkSpritePackDestroy(void *);
 extern void (*jtbl_008873EC[])(void *);
 extern void calSplitDayOfYear(s32 , s32 *, s32 *);
 extern s32 shdSpriteEnsureLoaded(u8 *);
 extern char D_00637348[];
-extern s32 kwlnTaskGetTaskByName(void *);
-extern void kwlnTaskDestroyWithHierarchy(s32 );
 extern void calDrawDayStripCallback(s32 , u8 *);
 extern s32 cldDayChangeStartStateTask(s32 , s32 , s32 );
 extern s32 cldDayChangeRequest(u32 , s32 );
@@ -87,9 +89,9 @@ void sdlSchedulerEnable(void)
     s32 task;
     u8 *work;
 
-    task = kwlnTaskGetTaskByName(D_00637348);
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_00637348));
     if (task != 0) {
-        work = kwlnTaskGetWork((void*)(task));
+        work = (u8 *)kwlnTaskGetWork((void*)(task));
         ((SdlSchedulerWork *)work)->flags |= 1;
     }
 }
@@ -100,9 +102,9 @@ void sdlSchedulerDestroy(void)
 {
     s32 task;
 
-    task = kwlnTaskGetTaskByName(D_00637348);
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_00637348));
     if (task != 0) {
-        kwlnTaskDestroyWithHierarchy(task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(task));
     }
 }
 
@@ -1035,7 +1037,7 @@ s32 cldDayChangeTaskUpdate(u8 *sdkTaskBytes)
     s32 holdFrame;
     u8 *work;
 
-    work = kwlnTaskGetWork((void*)(sdkTaskBytes));
+    work = (u8 *)kwlnTaskGetWork((void*)(sdkTaskBytes));
     calSplitDayOfYear(((CalendarDayChange *)work)->fromDay, &month, &day);
     switch (((CalendarDayChange *)work)->state) {
     case 0:
@@ -1259,7 +1261,7 @@ void calDrawDayStripCallback(s32 queue, u8 *task)
     s32 cellDay;
     s64 unusedWideDay;
 
-    work = kwlnTaskGetWork((void*)(task));
+    work = (u8 *)kwlnTaskGetWork((void*)(task));
     state = ((CalendarDayChange *)(work))->state;
     switch (state) {
     case 3:
@@ -1517,9 +1519,9 @@ void cldDayChangeStopTask(u8 *unusedTask)
     s32 spritePack;
     u8 *work;
 
-    work = kwlnTaskGetWork((void*)(unusedTask));
+    work = (u8 *)kwlnTaskGetWork((void*)(unusedTask));
     if (kwlnTaskIsLinked((u8 *)((CalendarDayChange *)work)->childTask) != 0) {
-        kwlnTaskDestroyWithHierarchy(MEMBER(s32, work, CalendarDayChange, childTask));
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(MEMBER(s32, work, CalendarDayChange, childTask)));
     }
     spritePack = ((CalendarDayChange *)work)->spritePack.word;
     if (spritePack != 0) {

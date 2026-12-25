@@ -1,3 +1,4 @@
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_cdvd_lookup_internal.h"
@@ -42,7 +43,6 @@ s32 fclCalendarMonthOrder(s32);
 
 
 void func_00440b68();
-void H_Cdvd_ReadSync();
 void nmMesWindowInstallHandle();
 void datLoadEntryTable();
 s32 fclShopMainUpdate(u8 *task);
@@ -139,7 +139,7 @@ void fclShopLoadMessageResources(void)
         destination++;
     } while (count > 0);
     func_00440b68(&iGpffffa870, D_0063F3C8, 0x179);
-    H_Cdvd_ReadSync((s32)H_Cdvd_AcquireDirectory((u8 *)(D_0063F550), 1));
+    H_Cdvd_ReadSync((struct HCdvd *)((s32)H_Cdvd_AcquireDirectory((u8 *)(D_0063F550), 1)));
     for (slot = 0; slot < 9; slot++) {
         nmMesWindowInstallHandle(slot, H_Cdvd_LookupRequest(resourceIds[slot], &requestSize));
     }

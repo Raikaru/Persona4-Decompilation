@@ -1,4 +1,4 @@
-#include "rw_game_device_internal.h"
+#include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
 #include "sdk_dbprt.h"
 #include "sdk_task_registration.h"
@@ -26,10 +26,6 @@ struct RwSList;
 typedef struct RwRaster RwRaster;
 typedef s32 RwBool;
 
-typedef s32 (*WindowRenderStateSet)(RwRenderState state, void *value);
-/* Compatible with s32 (RwRenderState, void *) under C89 default promotions; explicit argument casts
- * at the calls keep retail's address-before-load order. */
-typedef s32 (*WindowRenderStateCall)();
 
 extern s32 iGpffffb034;
 extern s32 iGpffffbaf8;
@@ -89,8 +85,6 @@ extern s32 D_00724BF8;
 extern u32 D_00724BFC;
 extern u8 *D_00724C00;
 extern u8 *D_00724C04;
-extern WindowRenderStateSet D_00887300[];
-extern s32 (*D_00887304[])(RwRenderState state, void *value);
 extern u8 D_008872E0[];
 extern s32 iGpffffaf60;
 extern s32 RwCameraFrustumTestSphere(s32, u8 *);
@@ -115,7 +109,6 @@ extern s32 D_00764BB8;
 extern s32 D_00764BC0;
 extern s32 D_008E4B20[];
 extern s32 D_008E4B28[];
-extern s32 D_00712490[];
 extern s64 D_007615DC;
 extern f32 fGpffff82fc;
 extern f32 fGpffff84f0;
@@ -237,7 +230,7 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
     struct Data_00712508 rotationAxis __attribute__((aligned(16)));
     Code46RingPoint ringCenter;
     f32 matrix[4][4];
-    s32 savedStates[6];
+    P4PrimitiveRenderStateValue savedStates[6];
     f32 sphere[4];
     f32 ringRadius;
     f32 crossRadius;
@@ -247,7 +240,7 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
     u32 arcIndexB;
     u32 restoreIndex;
     u32 saveIndex;
-    s32 *stateEntry;
+    P4PrimitiveRenderState *stateEntry;
     RwV3d *sphereCenter = (RwV3d *)center;
     rotationAxis = D_00712508[0];
     sphere[3] = radius;
@@ -257,9 +250,9 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
     if (RwCameraFrustumTestSphere(*(s32 *)D_008872E0, (u8 *)&sphere[0]) != 0) {
         if (preserveState != 0) {
             for (saveIndex = 0; saveIndex < 6U; saveIndex++) {
-                stateEntry = &D_00712490[saveIndex * 2];
-                ((WindowRenderStateCall)D_00887304[0])((RwRenderState)(stateEntry[0]), (void *)(&savedStates[saveIndex]));
-                rwGlobals.device.setRenderState((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
+                stateEntry = &D_00712490[saveIndex];
+                rwGameDeviceGetState(stateEntry->state, (void *)(&savedStates[saveIndex]));
+                rwGlobals.device.setRenderState(stateEntry->state, stateEntry->value.pointer);
             }
             rwGlobals.device.setRenderState((RwRenderState)(1), (void *)(0));
             RpSkyRenderStateSet(2, (void *)(0x48));
@@ -302,7 +295,7 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
         }
         if (preserveState != 0) {
             for (restoreIndex = 0; restoreIndex < 6U; restoreIndex++) {
-                ((WindowRenderStateCall)D_00887300[0])((RwRenderState)(D_00712490[restoreIndex * 2]), (void *)(savedStates[restoreIndex]));
+                rwGameDeviceSetState(D_00712490[restoreIndex].state, savedStates[restoreIndex].pointer);
             }
         }
     }
@@ -314,7 +307,7 @@ void primSphereLine3D(u8 *center, f32 radius, u8 *color, s32 preserveState) {
 void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 setStates) {
     Code46RingPoint circlePosition;
     f32 endpoints[2][3];
-    s32 savedStates[6];
+    P4PrimitiveRenderStateValue savedStates[6];
     f32 sphere[4];
     f32 sideAngle;
     f32 verticalOffset;
@@ -330,7 +323,7 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
     u32 restoreIndex;
     u32 segmentIndex;
     u32 stateIndex;
-    s32 *stateEntry;
+    P4PrimitiveRenderState *stateEntry;
 
     if (radius > height) {
         scratch = radius;
@@ -345,9 +338,9 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
         if (setStates != 0) {
             stateIndex = 0;
             for (stateIndex = 0; stateIndex < 6U; stateIndex++) {
-                stateEntry = &D_00712490[stateIndex * 2];
-                ((WindowRenderStateCall)D_00887304[0])((RwRenderState)(stateEntry[0]), (void *)(&savedStates[stateIndex]));
-                rwGlobals.device.setRenderState((RwRenderState)(stateEntry[0]), (void *)(stateEntry[1]));
+                stateEntry = &D_00712490[stateIndex];
+                rwGameDeviceGetState(stateEntry->state, (void *)(&savedStates[stateIndex]));
+                rwGlobals.device.setRenderState(stateEntry->state, stateEntry->value.pointer);
             }
             rwGlobals.device.setRenderState((RwRenderState)(1), (void *)(0));
             RpSkyRenderStateSet(2, (void *)(0x48));
@@ -413,7 +406,7 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
         if (setStates != 0) {
             restoreIndex = 0;
             for (restoreIndex = 0; restoreIndex < 6U; restoreIndex++) {
-                ((WindowRenderStateCall)D_00887300[0])((RwRenderState)(D_00712490[restoreIndex * 2]), (void *)(savedStates[restoreIndex]));
+                rwGameDeviceSetState(D_00712490[restoreIndex].state, savedStates[restoreIndex].pointer);
             }
         }
     }

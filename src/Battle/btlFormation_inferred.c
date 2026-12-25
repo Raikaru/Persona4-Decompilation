@@ -1,3 +1,5 @@
+#include "sdk_ot_append_api.h"
+#include "btl_unit_sphere_internal.h"
 #include "model_battle_internal.h"
 #include "primitive_queue_internal.h"
 #include "rw_frame_internal.h"
@@ -19,7 +21,6 @@ extern u8 *D_0076449C;
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern s32 mdlComputeIndexedAttachMatrix();
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
 extern void mdlEffectFlushTreeFrame(s32 effect);
@@ -31,7 +32,7 @@ extern void btlFormationUpdateAttachments(s32 work);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(char *list, u8 *node);
+
 extern char D_005DC824[];
 extern char D_00794AE0[];
 extern char D_00794C00[];
@@ -138,7 +139,7 @@ void btlFormationAttachPosition(u8 *work, u8 *unit, u8 *attachment, f32 *output)
     }
 
     if ((((BtlUnit *)unit)->flags2 & 2) == 0) {
-        btlUnitGetSphereWorldCenter(unit, &frame.value90);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&frame.value90));
     } else if (mdlComputeIndexedAttachMatrix(((BtlUnit *)unit)->layerHandle,
                              ((BtlAttachMode *)attachmentMode)->matrixIndex,
                              &frame.value90) == 0) {
@@ -360,8 +361,8 @@ void btlFormationUpdateAttachments(s32 work)
         } else if (unit[0xA2] == w->target[0xA2] && unit[0xA2] == 1) {
             w->center = *(BtlAttachV4 *)&((BtlUnit *)unit)->rot;
         } else {
-            btlUnitGetSphereWorldCenter(unit, unitCenter);
-            btlUnitGetSphereWorldCenter(w->target, targetCenter);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(unitCenter));
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(w->target), (struct RwV3d *)(targetCenter));
             btlTargetBlendVectors(&w->center, unitCenter, targetCenter);
         }
         w->size = ((BtlUnit *)unit)->scale;

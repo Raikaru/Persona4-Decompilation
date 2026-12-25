@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "type.h"
 
 typedef struct PanelVec3 {
@@ -61,7 +62,6 @@ extern void* func_003e9700(void* model);
 extern const RwV3d D_0064E4D0;
 extern RwMatrix* RwMatrixRotate(RwMatrix* matrix, const RwV3d* axis, f32 angle, u32 combine);
 extern void func_00410420(void* vertices, u32 count, void* matrix, u32 stride);
-extern void (*D_00887300[])(u32 state, u32 value);
 extern u16 D_00884690[];
 extern void func_00410520(u32 primitive, void* indices, u32 count);
 extern void func_004104d0(void);
@@ -228,7 +228,7 @@ void pscPanelDrawGrid(u32* work, const f32* vertices)
         matrix = (RwMatrix*)vertices;
     }
     func_00410420(work + 1, 0x44, matrix, 3);
-    (*D_00887300)(1, 0);
+    rwGlobals.device.setRenderState(rwRENDERSTATETEXTURERASTER, NULL);
     func_00410520(3, D_00884690, 0x138);
     func_004104d0();
     if ((*work & 1) != 0) {

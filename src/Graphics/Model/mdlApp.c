@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "g_data_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
@@ -29,8 +31,6 @@ extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void func_00440b68(char *fmt, ...);
-extern s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
-extern void H_Cdvd_ReadSync(s32 cdvd);
 extern s32 btlBossResolveModelName(u32 modelKind, u16 modelId, char *path);
 extern s32 mdlFileIsTypePac(u32 type, u16 id);
 extern s32 mdlResolvePacPath(u32 type, u16 id, char *path);
@@ -73,7 +73,7 @@ s32 mdlAppBindObjectRecord(MdlAppObj *obj)
         else
             sprintf(buf, D_00635860, &D_007636e0, subId & 0xFFFF);
         func_00440b68(&D_007636e8, D_00635878, 0x10F);
-        ((MdlAppBc *)*bcp)->primaryRead = H_Cdvd_AcquireDirectory(buf, 0);
+        ((MdlAppBc *)*bcp)->primaryRead = (s32)H_Cdvd_AcquireDirectory((u8 *)(buf), 0);
         ((MdlAppBc *)*bcp)->flags |= 2;
         break;
     case 2:
@@ -83,7 +83,7 @@ s32 mdlAppBindObjectRecord(MdlAppObj *obj)
         ((MdlAppBc *)*bcp)->slot = mdlSeAcquireSlot(id, subId);
         sprintf(buf, D_00635890, D_00635678, subId & 0xFFFF);
         func_00440b68(&D_007636e8, D_00635878, 0x12F);
-        ((MdlAppBc *)*bcp)->primaryRead = H_Cdvd_AcquireDirectory(buf, 1);
+        ((MdlAppBc *)*bcp)->primaryRead = (s32)H_Cdvd_AcquireDirectory((u8 *)(buf), 1);
         ((MdlAppBc *)*bcp)->flags |= 2;
         break;
     default:
@@ -132,7 +132,7 @@ void mdlAppBindSecondaryText(MdlAppObj *obj)
         case 0x112:
             sprintf(buf, D_006358B0, D_00635678, subId & 0xFFFF);
             func_00440b68(&D_007636e8, D_00635878, 0x16E);
-            ((MdlAppBc *)*bcp)->secondaryRead = H_Cdvd_AcquireDirectory(buf, 0);
+            ((MdlAppBc *)*bcp)->secondaryRead = (s32)H_Cdvd_AcquireDirectory((u8 *)(buf), 0);
             break;
         default:
             ((MdlAppBc *)*bcp)->secondaryRead = 0;
@@ -157,5 +157,5 @@ void mdlAppRegisterModelCallbacks(void)
 void mdlAppPreloadResource(void)
 {
     func_00440b68(&D_007636e8, D_00635878, 0x1A2);
-    H_Cdvd_ReadSync(H_Cdvd_AcquireDirectory(D_006358D0, 0));
+    H_Cdvd_ReadSync((struct HCdvd *)(s32)H_Cdvd_AcquireDirectory((u8 *)D_006358D0, 0));
 }

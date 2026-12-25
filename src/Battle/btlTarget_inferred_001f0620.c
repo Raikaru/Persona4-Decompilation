@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "btl_sound_internal.h"
 #include "btl_target_internal.h"
 #include "datCalc_unit_internal.h"
@@ -25,7 +26,6 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern u32 datCalcChkBadStatus(s32, u32);
 extern u8 *iGpffffb3c4;
 extern s32 datTestBitmapBit(s32, s32);
 extern u8 *iGpffffb3d0;
@@ -90,7 +90,7 @@ s32 btlTargetCheckCommandAvailability(u8 *action, s64 kind)
     case 1:
         return 1;
     case 2:
-        return !datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit), 8);
+        return !datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)), 8);
     case 3:
         return !datGetFlag(0x1438);
     case 4:
@@ -104,7 +104,7 @@ s32 btlTargetCheckCommandAvailability(u8 *action, s64 kind)
         if (actor[0xA2] != 0) return 0;
         if (((BtlUnit *)actor)->charId != 1) return 0;
         if ((((BtlAction *)action)->flags & 0x400) == 0) return 0;
-        if (datCalcChkBadStatus((s32)(((BtlUnit *)actor)->datUnit), 8) != 0) return 0;
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)actor)->datUnit)), 8) != 0) return 0;
         return !datGetFlag(0x1438);
     case 6:
         encounterFlags = (((BtlSoundTrackRule *)(iGpffffb414))[(encounterId & 0xFFFF)].flags);

@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "btl_camera_internal.h"
 #include "member_access.h"
@@ -72,9 +74,7 @@ extern s32 btlTargetGetUnitIndex(u8 *target);
 extern s32 btlTargetGroupStateMatches(u8 *context);
 extern s32 btlTargetIsEntryActive(s16 context);
 extern s32 btlTargetCanSelectEntry(u8 *context, s16 value, s32 option);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern s32 btlUnitSkillBlocked(u8 *action, u8 *subordinate);
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
 extern RwV3d *func_003e4320(RwV3d *first, const RwV3d *second, const RwMatrix *third);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -147,7 +147,7 @@ s32 btlCameraSelectMode(u8 *camera) {
     if (((state & 3) == 3) ||
         (((check = (s32)((BtlUnit *)((u8*)((BtlAction *)MEMBER(u8 *, camera, BtlCamera, action))->unit))->datUnit,
            check != 0) &&
-          (datCalcChkBadStatus(check, 0x100) != 0)))) {
+          (datCalcChkBadStatus((struct DatUnit *)(check), 0x100) != 0)))) {
         return 6;
     }
     work = MEMBER(u8 *, camera, BtlCamera, action);
@@ -180,7 +180,6 @@ void btlCameraFrameRandomOrbit(u8 *camera, s32 unused)
     extern s32 btlCameraIsTargetPrioritized(s32 cameraOrSkill);
     extern s32 btlCameraIsTargetEligible(u8 *camera);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 fGpffff8128;
     extern f32 fGpffff807c;
@@ -376,7 +375,6 @@ void btlCameraFrameRandomEntry(u8 *camera, s32 notify, s32 unused)
         BtlCameraFrame frames[2];
     } transition;
     RwMatrix matrix;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern s32 btlCameraIsOrbitAction(u8 *camera);
     extern f32 func_003e41e0(f32 *camera, f32 *notify);
     extern f32 tanf(f32 camera);
@@ -609,7 +607,6 @@ void btlCameraFrameDistinctPair(u8 *camera, s32 notify, s32 distinctPoses)
 
     extern s32 btlCameraIsOrbitAction(u8 *camera);
     extern s32 btlCameraIsTargetPrioritized(s32 cameraOrSkill);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern s32 btlCameraIsTargetEligible(u8 *camera);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
@@ -918,7 +915,6 @@ void btlCameraFrameWithFlags(u8 *camera, s32 notify, s32 distinctPoses)
     extern f32 fGpffff8148;
     extern f32 fGpffff814c;
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter, f32 *outTop, f32 *outBottom, u32 options);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern RwV3d *RtQuatTransformVectors(RwV3d *camera, const RwV3d *notify, s32 distinctPoses, const RtQuat *third);
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
@@ -1289,7 +1285,6 @@ void btlCameraFrameSplit(u8 *camera, s32 notify, s32 distinctPoses)
 
     extern s32 btlCameraIsTargetPrioritized(s32 cameraOrSkill);
     extern s32 btlCameraIsTargetEligible(u8 *camera);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
@@ -1853,7 +1848,6 @@ void btlCameraFrameTargetPose(u8 *camera, s32 first)
     extern f32 fGpffff8118;
     extern f32 fGpffff8158;
     extern f32 fGpffff814c;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 func_003e41e0(f32 *camera, f32 *first);

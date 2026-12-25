@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
+#include "dat_calc_death_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "btl_runtime_hooks_internal.h"
@@ -83,7 +86,6 @@ extern f32 cosf(f32 fparg0);
 extern f32 sinf(f32 fparg0);
 extern f32 fGpffff837c;
 extern f32 fGpffff8378;
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u8 D_006290C0[];
 extern u8 D_006290D0[];
@@ -91,7 +93,7 @@ extern u8 D_006290D0[];
 extern void memcpy(void *dst, void *src, u32 size);
 extern s32 btlShuffleTaskCreate(s32 parent, void *selection);
 extern s32 btlResultSimpleCreateTask(s32 parentTask);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void fadeBeginTransition(s32 mode, s32 duration);
 extern s32 fadeStatus(void);
 extern u8 D_00796340[];
@@ -105,7 +107,6 @@ extern void btlShuffleDrawSweep(s32 unusedTask, s32 *frameState);
 extern void btlUiSetScale(void *work, f32 x, f32 y);
 extern void btlGaugeDrawSegment(s32 task, u8 *gauge, f32 x, f32 y, f32 fill);
 extern s32 datCalcMaxHp(s32 unit);
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern f32 fGpffff8498;
 extern s32 btlShuffleTickFrame(u8 *sdkTaskBytes);
 extern void btlXpPrepareAwards(u8 *awards, u8 *reward);
@@ -329,7 +330,7 @@ void btlGaugeDrawUnit(s32 task, u8 *unit, f32 x, f32 y, s32 visible, f32 hpRatio
     if (visible != 0) {
         unitData = (u16 *)((BtlUnit *)(unit))->datUnit;
         if ((unitData != NULL) &&
-            (datCalcIsDead((u8 *)unitData, 0) == 0)) {
+            (datCalcIsDead((struct DatUnit *)((u8 *)unitData), 0) == 0)) {
             checkedData = (u16 *)battleUnit->datUnit;
             if ((*checkedData & 0x20) != 0) {
                 if ((datCalcGetHp((s32)checkedData) & 0xFFFF) <= 1) {
@@ -1174,7 +1175,7 @@ void btlShuffleDestroyTask(u8 *sdkTaskBytes)
     p = (u8 *)kwlnTaskGetWork((void *)task);
     value = ((BtlResultWork *)p)->file;
     if (value != 0) {
-        H_Cdvd_Destroy((u8 *)value);
+        H_Cdvd_Destroy((struct HCdvd *)((u8 *)value));
     }
     jtbl_008873EC[0](p);
 }

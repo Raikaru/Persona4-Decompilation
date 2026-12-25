@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
@@ -18,7 +19,6 @@ extern char D_0064F260[];
 extern void edResFreeText(void);
 extern void *(*jtbl_008873E8[])(u32 size, u32 hint);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void frFontSlotLoadData(s32 slot, u8 *fontData);
 extern void frFontSlotFree(s32 slot);

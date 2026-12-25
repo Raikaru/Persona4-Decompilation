@@ -1701,8 +1701,9 @@ INCLUDE_ASM("asm/nonmatchings/code1_003d", func_003de020);
 // FUN_003DE100
 /* measured: tailcall on reproduces retail's frameless indirect jump. */
 #pragma tailcall on
-void RwFeof(u8 *arg0) {
-    ((void (*)(u8 *))(*(void **)(*(u8 **)(arg0 + 0x50) + 0x44)))(arg0);
+s32 RwFeof(void *file) {
+    u8 *fileBytes = (u8 *)file;
+    return ((s32 (*)(void *))(*(void **)(*(u8 **)(fileBytes + 0x50) + 0x44)))(file);
 }
 /* measured: closes the single-function tailcall bracket. */
 #pragma tailcall off

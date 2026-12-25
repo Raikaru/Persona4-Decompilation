@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -45,8 +47,6 @@ extern u8 D_0063C970[];
 extern u8 D_0063C990[];
 extern char iGpffffa7c0;
 extern void evtPolygonMovieFormatNames(s32 frame, s32 variant, u8 *primaryName, u8 *secondaryName, u8 *overlayName, u8 *extraName);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern s32 H_Cdvd_LookupRequest(u8 *pathAddress, s32 *slot);
 extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern void evtMemAccount(s32 slot, s32 byteCount);
 extern void memset(void *dest, s32 value, s32 size);
@@ -101,19 +101,19 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             break;
         case 1:
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryA)) == 1) {
-                requestA = H_Cdvd_LookupRequest(tableNameA, &fileSize);
+                requestA = H_Cdvd_LookupRequest((s32)tableNameA, &fileSize);
                 reader->primaryTable = requestA;
                 if (requestA == 0) {
                     reader->ownedPrimaryTable = (s32)evtPolygonMovieAllocDefaultPrimary((s32 **)&reader->primaryTable);
                 }
                 evtMemAccount(4, fileSize);
-                requestB = H_Cdvd_LookupRequest(tableNameB, &fileSize);
+                requestB = H_Cdvd_LookupRequest((s32)tableNameB, &fileSize);
                 reader->secondaryTable = requestB;
                 if (requestB == 0) {
                     reader->ownedSecondaryTable = (s32)evtPolygonMovieAllocDefaultSecondary((s32 **)&reader->secondaryTable);
                 }
                 evtMemAccount(5, fileSize);
-                requestC = H_Cdvd_LookupRequest(tableNameC, &fileSize);
+                requestC = H_Cdvd_LookupRequest((s32)tableNameC, &fileSize);
                 reader->overlayTable = requestC;
                 if (requestC == 0) {
                     reader->ownedOverlayTable = (s32)evtPolygonMovieAllocDefaultOverlay((s32 **)&reader->overlayTable);
@@ -136,7 +136,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
         case 1:
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryA)) == 1) {
                 reader->ownedPrimaryTable = 0;
-                reader->primaryTable = H_Cdvd_LookupRequest(tableNameA, &fileSize);
+                reader->primaryTable = H_Cdvd_LookupRequest((s32)tableNameA, &fileSize);
                 evtMemAccount(4, fileSize);
                 reader->state = 2;
             }
@@ -159,7 +159,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryB)) == 1) {
                 reader->state = 4;
                 reader->ownedSecondaryTable = 0;
-                reader->secondaryTable = H_Cdvd_LookupRequest(tableNameB, &fileSize);
+                reader->secondaryTable = H_Cdvd_LookupRequest((s32)tableNameB, &fileSize);
                 evtMemAccount(5, fileSize);
             }
             break;
@@ -181,7 +181,7 @@ s32 evtPMFileReaderTaskUpdate(u8 *task) {
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)reader->directoryC)) == 1) {
                 reader->state = 6;
                 reader->ownedOverlayTable = 0;
-                reader->overlayTable = H_Cdvd_LookupRequest(tableNameC, &fileSize);
+                reader->overlayTable = H_Cdvd_LookupRequest((s32)tableNameC, &fileSize);
                 evtMemAccount(6, fileSize);
             }
             break;

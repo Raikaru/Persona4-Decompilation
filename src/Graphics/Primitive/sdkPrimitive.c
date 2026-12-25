@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkPrimitive.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -27,7 +28,7 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s64 iGpffffabe8;
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void PrimBuildRotatedRectangle(void *output, void *colorData, void *rectangle, f32 depth, s32 offsetX, s32 offsetY, f32 angle, f32 scaleX, f32 scaleY);
 extern void PrimBuildTransformedVertices(PrimVertex *out, const u8 *colors, const void *positions,
                           f32 depth, u32 count, s32 offsetX, s32 offsetY,

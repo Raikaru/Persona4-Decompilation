@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "btl_camera_internal.h"
 #include "btl_unit_internal.h"
@@ -80,7 +81,6 @@ void btlCameraSetupActionGeometry(u8* action, u8* first, f32* second, f32 radius
 extern f32 btlUnitGetGroupBounds(u32, u32, void*, f32*, void*, u32);
 extern void btlUnitGetGridSphereCenter(BtlUnit*, RwV3d*);
 extern f32 tanf(f32 x);
-extern void btlUnitGetSphereWorldCenter(void *unit, void *dst);
 extern void btlUnitSetChildValue(BtlUnitStateWork *work, u16 value);
 extern void btlUnitGetAnimBoundsWorldCenter(BtlUnit *unit, RwV3d *outPosition);
 extern RwV3d* RtQuatTransformVectors(RwV3d *out, const RwV3d *in, s32 count,
@@ -465,7 +465,6 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     typedef BtlFrameQuaternion Quat;
     typedef struct { Vec3 pos; Quat rot; } Pose;
     typedef struct { Quat first, second; f32 scalar; s32 flag; } Blend;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, Vec3 *);
     extern f32 RwV3dNormalize(Vec3 *, const Vec3 *);
     extern f32 RwV3dLength(const Vec3 *);
     extern f32 func_003e41e0(f32 *, f32 *);
@@ -506,7 +505,7 @@ void btlCameraFrameActionDegrees(u8 *camera, f32 nearDegrees, f32 farDegrees)
     unitData = (BtlUnit *)unit;
     radius = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale;
     btlCameraCopyPose((f32 *)&frames[0], (f32 *)&((BtlCamera *)camera)->pose);
-    btlUnitGetSphereWorldCenter((BtlUnit *)unit, &center);
+    btlUnitGetSphereWorldCenter((BtlUnit *)unit, (struct RwV3d *)(&center));
     
     x = unitData->scale;
     height = ((BtlUnit *)unit)->unk_8c * x;
@@ -834,7 +833,7 @@ void btlCameraUpdateFrameForState(u8 *camera)
         action = (u8*)((BtlCamera *)camera)->action;
         if ((action != NULL) && ((((BtlAction *)action)->unk_1a & 1) != 0)) {
             unit = (u8*)((BtlAction *)action)->unit;
-            btlUnitGetSphereWorldCenter(unit, &center.value);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&center.value));
             scale = 0.5f * (((BtlUnit *)unit)->sphereRadius *
                             ((BtlUnit *)unit)->scale);
             
@@ -895,7 +894,7 @@ void btlCameraFrameOrbit(void *camera, float angle, float distanceScale, float h
   cameraAddress = (int)camera;
   unitBytes = (u8 *)(uintptr_t)(int)((BtlAction *)(int)((BtlCamera *)cameraAddress)->action)->unit;
     unitData = (BtlUnit *)unitBytes;
-  btlUnitGetSphereWorldCenter((BtlUnit *)unitBytes, &scratch.sphereCenter.value);
+  btlUnitGetSphereWorldCenter((BtlUnit *)unitBytes, (struct RwV3d *)(&scratch.sphereCenter.value));
   
   radius = (float)((BtlUnit *)unitBytes)->sphereRadius * unitData->scale;
   
@@ -1095,7 +1094,6 @@ u32 btlCameraBuildFramePair(u8 *camera, s32 resultCode, s32 useAlternate,
                  BtlCameraFrame *firstOut, BtlCameraFrame *secondOut)
 {
     extern RwV3d D_0060A0D0;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     f32 distance;
     RwV3d direction;
     RwV3d diff;
@@ -1250,7 +1248,7 @@ void btlCameraFrameActionUnitPose(BtlCamera* camera)
   f32 centerZ;
 
   unit = camera->action->unit;
-  btlUnitGetSphereWorldCenter(unit, (RwV3d *)(posesAndVectors + 24));
+  btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (RwV3d *)(posesAndVectors + 24));
   distance = unit->sphereRadius * unit->scale;
   heightOrOffsetZ = unit->unk_8c * unit->scale * 0.5f;
   posesAndVectors[25] = heightOrOffsetZ * 0.25f + posesAndVectors[25];
@@ -1308,7 +1306,7 @@ void btlCameraFrameActionUnitPoseMirror(BtlCamera* camera)
   f32 centerZ;
 
   unit = camera->action->unit;
-  btlUnitGetSphereWorldCenter(unit, (RwV3d *)(posesAndVectors + 24));
+  btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (RwV3d *)(posesAndVectors + 24));
   distance = unit->sphereRadius * unit->scale;
   heightOrOffsetZ = unit->unk_8c * unit->scale * 0.5f;
   posesAndVectors[25] = heightOrOffsetZ * 0.25f + posesAndVectors[25];
@@ -1424,8 +1422,8 @@ void btlCameraFrameFreshPose(u8 *camera)
 
     scale2 = ((BtlUnit *)actor2)->sphereRadius * ((BtlUnit *)actor2)->scale;
 
-    btlUnitGetSphereWorldCenter(actor2, (f32 *)&pos2);
-    btlUnitGetSphereWorldCenter(actor1, (f32 *)&pos1);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(actor2), (struct RwV3d *)((f32 *)&pos2));
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(actor1), (struct RwV3d *)((f32 *)&pos1));
 
     if (pos2.y > pos1.y) {
         
@@ -1802,7 +1800,6 @@ void btlCameraClampedDistanceUpdateNoop(void)
 void btlAct_NOP(u8 *camera)
 {
     BtlCamera *cameraData = (BtlCamera *)camera;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, RwV3d *);
     extern f32 btlUnitGetGroupBounds(u32, u32, RwV3d *, f32 *, f32 *, u32);
     extern void mdlBlendTranslationRotation(f32 *result, f32 *from, f32 *to, f32 blend);
     extern void btlMainCurveSetThreePoses(u16 *curve, f32 *firstPose, f32 *middlePose, f32 *lastPose, u16 mode);
@@ -2028,7 +2025,7 @@ void btlAct_WIN_P(BtlCamera* camera)
   s32 i;
 
   unit = camera->action->unit;
-  btlUnitGetSphereWorldCenter(unit, &center);
+  btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&center));
   radius = unit->sphereRadius * unit->scale;
   halfHeight = 0.5f * (unit->unk_8c * unit->scale);
   center.y = 0.0f + center.y + DAT_0076112c * halfHeight;
@@ -2112,7 +2109,7 @@ void btlAct_CONDITION(u8 *camera)
 
     btlCameraCopyPose((f32 *)&work.currentPosition, (f32 *)&((BtlCamera *)camera)->pose);
     unit = (u8*)((BtlAction *)btlActionGetQueueSecond())->unit;
-    btlUnitGetSphereWorldCenter(unit, work.unitPosition);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(work.unitPosition));
     work.unitPosition[1] = work.unitPosition[1] + 0.0f +
                            0.25f * (((BtlUnit *)unit)->unk_8c *
                                     ((BtlUnit *)unit)->scale);
@@ -2376,7 +2373,7 @@ void btlCameraFrameTrackUnitScaled(u8 *camera)
     action = (u8*)((BtlCamera *)camera)->action;
     if ((action != NULL) && ((((BtlAction *)action)->unk_1a & 1) != 0)) {
         unit = (u8*)((BtlAction *)action)->unit;
-        btlUnitGetSphereWorldCenter(unit, &center.value);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&center.value));
         scale = 0.5f * (((BtlUnit *)unit)->sphereRadius *
                         ((BtlUnit *)unit)->scale);
         
@@ -2413,7 +2410,7 @@ void btlCameraFrameTrackUnit(u8 *camera)
     if (action != NULL) {
         if ((((BtlAction *)action)->unk_1a & 1) != 0) {
             unit = (u8*)((BtlAction *)action)->unit;
-            btlUnitGetSphereWorldCenter(unit, center);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(center));
             
             btlCameraSetupActionGeometry((u8 *)cameraData->action, (u8 *)&((BtlCamera *)camera)->pose, center, 0.5f * (((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale),
                           0xC1);
@@ -2439,7 +2436,7 @@ void btlCameraFrameTrackUnitAlt(u8 *camera)
     if (action != NULL) {
         if ((((BtlAction *)action)->unk_1a & 1) != 0) {
             unit = (u8*)((BtlAction *)action)->unit;
-            btlUnitGetSphereWorldCenter(unit, center);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(center));
             
             btlCameraSetupActionGeometry((u8 *)cameraData->action, (u8 *)&((BtlCamera *)camera)->pose, center, 0.5f * (((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale),
                           0xC1);
@@ -2469,7 +2466,6 @@ s32 btlCameraFrameActionStart(u8 *camera, u8 *work)
     extern void btlTargetBlendVectors(u8 *rotation, u8 *first, u8 *second);
     extern RwV3d *RtQuatTransformVectors(RwV3d *out, const RwV3d *in, s32 count, const RtQuat *rotation);
     extern void btlUnitGetAnimBoundsWorldCenter(BtlUnit *unit, RwV3d *outPosition);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
     extern RwMatrix *RwMatrixRotate(RwMatrix *matrix, const RwV3d *axis, f32 angle, s32 mode);
     extern RwV3d *func_003e4320(RwV3d *out, const RwV3d *in, const RwMatrix *matrix);

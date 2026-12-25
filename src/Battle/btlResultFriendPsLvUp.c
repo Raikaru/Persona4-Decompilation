@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "include_asm.h"
@@ -17,7 +18,7 @@ typedef struct BtlResultPersonaPreview {
 
 
 extern u32 kwlnTaskGetWork(void *task);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern u8 *shdPersonaTaskCreate(s32 parentTask, s32 priority, s32 state, s32 openDuration, s32 closeDuration);
 extern void shdPersonaSetOrigin(u8 *task, f32 *position);

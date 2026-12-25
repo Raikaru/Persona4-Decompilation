@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "mdl_effect_internal.h"
@@ -21,8 +22,6 @@ typedef union {
 } PairBits;
 typedef struct PersonaWork PersonaWork;
 
-
-extern u8 *kwlnGetCamera(void);
 extern f32 iGpffff84a4;
 extern void sdkSpriteDrawOnceTinted(s32 parent, s32 packAddress, s32 recordIndex, f32 x, f32 y,
                           u8 alphaSubtract, u8 red, u8 green, u8 blue,
@@ -127,7 +126,7 @@ void pscModelBuildTileVertices(u8 *mesh, u8 *model) {
     f32 scaled;
 
     lightAxis = D_0064E490;
-    view = kwlnGetCamera();
+    view = (u8 *)kwlnGetCamera();
     mtx = func_003e9700(((MdlEffectCamera *)view)->frame) + 0x30;
     cameraPosition = (RwV3d *)mtx;
     modelNormal = D_0064E4A0;

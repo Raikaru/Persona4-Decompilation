@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "member_access.h"
 #include "btl_target_message_internal.h"
 #include "btl_sound_internal.h"
@@ -42,9 +44,7 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern u8 *iGpffffb3c4;
-extern u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
 
@@ -619,7 +619,7 @@ s64 btlActionPickRandomStatusMsg(u8 *context) {
     battle = iGpffffb3ac;
     unit = ((BtlBattleState *)battle)->unitLists[0];
     while (unit != NULL) {
-        if (datCalcIsDead((s32)((u8 *)((BtlUnit *)unit)->datUnit), 0) == 0) {
+        if (datCalcIsDead((struct DatUnit *)((s32)((u8 *)((BtlUnit *)unit)->datUnit)), 0) == 0) {
             u8 *unitWork = (u8 *)btlActionFindByUnit((s32)unit);
             if ((unitWork == NULL) || !(((BtlAction *)unitWork)->flags & 0x20)) {
                 if (datCalcIsLowHp((s32)((void *)MEMBER(u8 *, unit, BtlUnit, datUnit))) != 0) {
@@ -630,42 +630,42 @@ s64 btlActionPickRandomStatusMsg(u8 *context) {
                     code8ACount = (code8ACount + 1) & 0xFFFF;
                 }
                 if (((BtlUnit *)unit)->charId != 1) {
-                    if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x10) != 0) {
+                    if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x10) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0x99;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x20) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x20) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0x9f;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x4) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x4) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xa5;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x2) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x2) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xab;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x1) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x1) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xb1;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x40) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x40) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xb7;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x80) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x80) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xbd;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
                         choiceCount = (choiceCount + 1) & 0xFFFF;
-                    } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x8) != 0) {
+                    } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x8) != 0) {
                         struct ActionMessageChoice *choice = &choices[choiceCount & 0xFFFF];
                         choice->code = 0xc3;
                         choice->actor = MEMBER(u16, unit, BtlUnit, charId);
@@ -697,27 +697,27 @@ s64 btlActionPickRandomStatusMsg(u8 *context) {
     {
         u8 *sourceUnit = MEMBER(u8 *, context, BtlAction, unit);
         if (((BtlUnit *)sourceUnit)->charId == 1) {
-            if (datCalcChkBadStatus((s32)((BtlUnit *)sourceUnit)->datUnit, 0x20) != 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)sourceUnit)->datUnit), 0x20) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x92;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
-            } else if (datCalcChkBadStatus(MEMBER(s32, sourceUnit, BtlUnit, datUnit), 0x2) != 0) {
+            } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, sourceUnit, BtlUnit, datUnit)), 0x2) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x94;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
-            } else if (datCalcChkBadStatus(MEMBER(s32, sourceUnit, BtlUnit, datUnit), 0x1) != 0) {
+            } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, sourceUnit, BtlUnit, datUnit)), 0x1) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x95;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
-            } else if (datCalcChkBadStatus(MEMBER(s32, sourceUnit, BtlUnit, datUnit), 0x40) != 0) {
+            } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, sourceUnit, BtlUnit, datUnit)), 0x40) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x96;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
-            } else if (datCalcChkBadStatus(MEMBER(s32, sourceUnit, BtlUnit, datUnit), 0x80) != 0) {
+            } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, sourceUnit, BtlUnit, datUnit)), 0x80) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x97;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
-            } else if (datCalcChkBadStatus(MEMBER(s32, sourceUnit, BtlUnit, datUnit), 0x8) != 0) {
+            } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, sourceUnit, BtlUnit, datUnit)), 0x8) != 0) {
                 choices[choiceCount & 0xFFFF].code = 0x98;
                 choices[choiceCount & 0xFFFF].actor = -1;
                 choiceCount = (choiceCount + 1) & 0xFFFF;
@@ -802,13 +802,13 @@ s32 btlActionGetPendingMsgCode(u8 *context)
     work = (u8 *)((BtlAction *)context)->unit;
     switch (((BtlAction *)context)->unk_6c) {
     case 0xB:
-        if (datCalcChkBadStatus((s32)((BtlUnit *)work)->datUnit, 0x10) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)work)->datUnit), 0x10) != 0) {
             return 0x91;
         }
-        if (datCalcChkBadStatus(MEMBER(s32, work, BtlUnit, datUnit), 4) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, work, BtlUnit, datUnit)), 4) != 0) {
             return 0x93;
         }
-        if (datCalcChkBadStatus(MEMBER(s32, work, BtlUnit, datUnit), 2) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, work, BtlUnit, datUnit)), 2) != 0) {
             return 0x94;
         }
         break;
@@ -1016,7 +1016,7 @@ void btlActionCheckStepTrigger(s32 context)
                              ((BtlActionStepCounter *)(global +
                                       ((i & 0xFFFF) * 4) + 0xA44))->interval) &&
                             (datCalcChkBadStatus(
-                                 ((s32)(((BtlUnit *)(((u8 *)(((BtlAction *)(((BtlBattleState *)global)->selectedAction))->unit))))->datUnit)),
+                                 (struct DatUnit *)(((s32)(((BtlUnit *)(((u8 *)(((BtlAction *)(((BtlBattleState *)global)->selectedAction))->unit))))->datUnit))),
                                  0x180010) == 0) &&
                             (btlActionGetActive() == 0)) {
                             (((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unk_16) =

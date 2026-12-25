@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
@@ -7,6 +10,8 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
+#include "g_data_internal.h"
 #include "scr_internal.h"
 #include "sdk_snd_internal.h"
 #include "sdk_snd_channel_internal.h"
@@ -22,10 +27,8 @@
 extern void datCommunityEntryStep(u8 *);
 extern void nmMesWindowDestroySlot(s64);
 extern void (*D_008873EC[])(void *);
-extern s32 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32);
 extern s32 datMemberIsUnlocked(s64 );
-extern s32 datGetFlag(s32 );
 extern u8 *kwlnTaskGetTaskByName(const void *);
 extern u8 D_0064B320[];
 extern void datMemberNoticeSetup(u8 *, s32 , s32 );
@@ -145,7 +148,6 @@ extern void datScreenWipeSetTextureId(u8 *, u16 );
 extern s32 nLineIsIdle(void);
 extern u32 D_0064B1E0[];
 extern void sdkWrapStreamCloseCreate(s32 , s32 );
-extern void H_Cdvd_Destroy(u8 *);
 extern void func_003ef3a0(void *);
 extern void memset(void *dst, s32 value, s32 size);
 extern void datGridEffectSetLayout(u8 *, s64 );
@@ -161,8 +163,6 @@ extern u8 D_0064CCB0[];
 extern u8 D_0064CCD0[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void func_00440b68();
-extern s32 H_Cdvd_AcquireDirectory(u8 *, s32 );
-extern s32 H_Cdvd_IsFileLoaded(s32 );
 extern s32 filerEnqueueRequest();
 extern s32 filerTakeCompletedRequest(s32 , void *, s32 );
 extern u8 iGpffffa960;
@@ -173,7 +173,7 @@ extern u8 D_0064B410[];
 extern s32 datGridEffectUpdate(u8 *);
 extern void datGridEffectDestroy(u8 *);
 extern void datGridEffectInit(u8 *, s64 , s32 );
-extern void PrimAppendNode(u8 *, u8 *);
+
 extern u8 D_00793E80[];
 extern f32 iGpffff83d4;
 extern f32 iGpffff8544;
@@ -781,7 +781,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
             func_00440b68(&D_0064B380);
         } else {
             func_00440b68(&iGpffffa960, &D_0064B310, 0x433);
-            handle = H_Cdvd_AcquireDirectory(slot + MEMBER_OFFSET(DatTextSlot, path), 0);
+            handle = (s32)H_Cdvd_AcquireDirectory(slot + MEMBER_OFFSET(DatTextSlot, path), 0);
             ((DatTextSlot *)slot)->request.handle = handle;
             if (handle == 0) {
                 kAssertFail(&D_0064B310, 0x434);
@@ -790,7 +790,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
         }
         goto block_15;
     case 1:
-        if (H_Cdvd_IsFileLoaded(((DatTextSlot *)slot)->request.handle) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((DatTextSlot *)slot)->request.handle)) != 0) {
             ((DatTextSlot *)slot)->resource =
                 filerEnqueueRequest(0, slot + MEMBER_OFFSET(DatTextSlot, path), 0, 0, 0, 0, 0, 0, 0, 0);
             ((DatTextSlot *)slot)->state = 2;
@@ -801,7 +801,7 @@ s32 datTextSlotLoadStep(u8 *slot) {
             filerTakeCompletedRequest(((DatTextSlot *)slot)->resource, &completed, 0);
         if (completed != 0) {
             typedSlot->resource = 0;
-            H_Cdvd_Destroy(((DatTextSlot *)slot)->request.node);
+            H_Cdvd_Destroy((struct HCdvd *)(((DatTextSlot *)slot)->request.node));
             typedSlot->request.handle = 0;
             ((DatTextSlot *)slot)->state = 3;
         }
@@ -831,7 +831,7 @@ void datTextSlotRelease(u8 *slot)
         return;
     }
     if (((DatTextSlot *)slot)->request.handle != 0) {
-        H_Cdvd_Destroy(((DatTextSlot *)slot)->request.node);
+        H_Cdvd_Destroy((struct HCdvd *)(((DatTextSlot *)slot)->request.node));
         typedSlot->request.handle = 0;
     }
     if (((DatTextSlot *)slot)->result.handle != 0) {
@@ -1211,7 +1211,7 @@ void datScreenWipeDestroy(u8 *task)
     } else {
         cdvdHandle = ((DatScreenWipe *)wipe)->textSlot.request.handle;
         if (cdvdHandle != 0) {
-            H_Cdvd_Destroy((u8 *)cdvdHandle);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)cdvdHandle));
             typedWipe->textSlot.request.handle = 0;
         }
         loadResult = ((DatScreenWipe *)wipe)->textSlot.result.handle;

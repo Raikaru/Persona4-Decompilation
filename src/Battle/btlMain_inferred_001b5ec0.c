@@ -1,3 +1,5 @@
+#include "rw_game_device_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "member_access.h"
 #include "rw_atomic_layout_internal.h"
 #include "rw_geometry_layout_internal.h"
@@ -78,7 +80,6 @@ extern u8 D_005F6FE8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern u32 iGpffffa0b8;
 extern void btlMainSetupCameraAndEffects(void);
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 extern u8 D_005FB400[];
 extern void *SceneDraw_GetList4Matrix(void);
@@ -597,7 +598,7 @@ void btlMainDrawSkyOverlay(void) {
     buf.b3.f[1] = (f32)c1;
     buf.b3.f[2] = (f32)c2;
     buf.b3.f[3] = (f32)c3;
-    ((void (*)(u32, u8 *, u32))D_00887300[4])(4, (u8 *)&buf, 4);
+    rwGlobals.device.fpIm2DRenderPrimitive(rwPRIMTYPETRISTRIP, (RwIm2DVertex *)&buf, 4);
 }
 
 /* Scene blocks of the battle state, 0x30 bytes each, written by
@@ -728,7 +729,7 @@ void btlUnitUpdateModelLight(u8 *unit)
             position.x = red;
             position.y = green;
             position.z = blue;
-            btlUnitGetSphereWorldCenter(unit, (f32 *)&center);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&center));
             output_y = center.y;
             adjusted = output_y + 5.0f;
             if (!(adjusted < position.y)) {

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "mdl_effect_dispatch_internal.h"
 #include "rw_types_internal.h"
@@ -2558,7 +2559,7 @@ void mdlEffectRenderFlares(u8 *instance)
     extern RpMaterial *RpMaterialSetTexture(RpMaterial *material, RwTexture *texture);
     extern s32 TnSlotObject(u16 slotIndex);
     extern s32 TnGetOffset38(u16 slotIndex);
-    extern void PrimAppendNode(u8 *list, u8 *node);
+
     extern RwFrame *func_003e9cb0(RwFrame *frame, const RwMatrix *transform, RwOpCombineType combine);
     extern s32 kwlnGetCamera(void);
     extern RwMatrix *RwFrameGetLTM(RwFrame *frame);

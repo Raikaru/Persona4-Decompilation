@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -56,7 +57,7 @@ extern void func_003efd20(void *a, void *b);
 extern s32 func_003ec590(s32 a, s32 b, s32 c, s32 d);
 extern void RpSkyTexCacheRasterLock(s32 a, s32 b);
 extern void RwCameraSetProjectionType(void *a, s32 b);
-extern void PrimAppendNode(void *list, void *node);
+
 
 // Crossfade state machine: state 1 sets up the camera and projection and falls through to state 2, state 2 runs func_004b2780 and advances to state 3, state 3 runs the update through the registered pack, and state 4 runs func_004b2e00 and returns to idle.
 // FUN_004B2ED0

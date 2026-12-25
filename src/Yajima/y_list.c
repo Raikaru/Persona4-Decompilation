@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "list_item_internal.h"
 #include "y_list_item_work_internal.h"
@@ -29,7 +30,6 @@ extern void (*jtbl_008873EC[])(void *);
 
 extern s32 fclSubClamped(s32 , s32 , s32 , s32 , s8 );
 
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 
 extern s32 comuDataApplyListRebuild(u8 *);
@@ -259,7 +259,7 @@ void yListDestroy(void) {
     u8 *task = iGpffffb58c;
 
     if (task != NULL) {
-        kwlnTaskDestroyWithHierarchy((s32)task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((s32)task));
         iGpffffb58c = NULL;
     }
 }
@@ -800,7 +800,7 @@ void yListSlotRelease(s8 list) {
     u8 **p = &D_00882F70[list];
 
     if (*p != NULL) {
-        kwlnTaskDestroyWithHierarchy((s32)*p);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((s32)*p));
         *p = NULL;
     }
 }

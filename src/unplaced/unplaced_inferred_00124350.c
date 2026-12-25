@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
 #include "sdk_snd_transition_internal.h"
 #include "rw_game_device_internal.h"
 
@@ -7,6 +9,7 @@ typedef signed __int128 s128;
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "byte_address_internal.h"
 #include "operand_order_internal.h"
 #include "primitive_point_buffer.h"
@@ -26,7 +29,6 @@ extern void titleVisualSubmitRect(f32 x, f32 y, f32 depth, u8 *color, f32 width,
 extern void mdlAdvanceModelFromFlags(void *);
 extern void (*jtbl_008873EC[])(void *);
 extern s32 iGpffffb1e8;
-extern s64 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern void sdkListStateConfigure(void *, s32 , s32 , s32 , s32 );
 extern void sdkListStateSetSecondaryMasks(void *, s32 , s32 , s32 , s32 );
@@ -34,7 +36,6 @@ extern s32 sdkListStateHandleInput(void *);
 extern s32 sdkListStateGetCursor(void *);
 extern u16 D_008C024E[];
 extern void sprintf(void *, const char *, ...);
-extern s32 H_Cdvd_LookupRequest(void *, s32 *);
 extern void *mdlCreateModelObjectFromMemory(u32 , u16 , void *, u32 , u32 );
 extern s32 mdlPrepareModel(void *);
 extern u8 D_005E5560[];
@@ -77,7 +78,6 @@ extern u8 D_005E5720[];
 extern s32 titleTaskUpdate(u8 *);
 extern void titleLoaderTeardown(u8 *unusedTask);
 extern void sdkSpritePackDestroy(s32 );
-extern void H_Cdvd_Destroy(s32 );
 
 extern void mdlDestroyModelObject(s32 );
 #pragma optimization_level 2
@@ -178,7 +178,7 @@ loop_18:
         } else {
             sprintf(filename, (const char *)D_005E5570, modelIndex - 7);
         }
-        ready = H_Cdvd_LookupRequest(filename, (s32 *)&fileSize);
+        ready = H_Cdvd_LookupRequest((s32)filename, (s32 *)&fileSize);
         if (ready == 0) {
             kAssertFail(D_005E5548, 0xFE);
         }
@@ -892,7 +892,7 @@ void titleLoaderTeardown(u8 *unusedTask)
     case 2:
         break;
     case 3:
-        if ((s64)(s16)datGetDateIndex() == 9 &&
+        if ((s64)(s16)(s64)datGetDateIndex() == 9 &&
             (datGetTimeSlot() & 0xFF) == 5) {
             break;
         }
@@ -915,7 +915,7 @@ loop_10_test:
         goto loop_10_body;
     }
     sdkSpritePackDestroy(((TitleScene *)context)->sprites);
-    H_Cdvd_Destroy(((TitleScene *)context)->file);
+    H_Cdvd_Destroy((struct HCdvd *)(((TitleScene *)context)->file));
     jtbl_008873EC[0](context);
 }
 

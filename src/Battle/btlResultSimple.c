@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
 #include "shd_script_category_internal.h"
 #include "kwln_task_query_internal.h"
 #include "operand_order_internal.h"
@@ -23,7 +26,6 @@ extern s32 D_006291A0[];
 extern s8 D_00629170[];
 extern s32 D_00629560[];
 extern s32 D_006295F0[];
-void H_Cdvd_Destroy(u8 *cdvd);
 void sdkSpriteRelease(void *node);
 void sdkSpriteFreeNode(void *node);
 extern void (*jtbl_008873EC[])(void *ptr);
@@ -37,17 +39,15 @@ extern char D_00629610[];
 extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s32 day);
 void func_00440b68(void *msg, const void *file, s32 line);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 void kAssertFail(const void *file, s32 line);
 s32 resourceFindByName(u32 name);
-s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 s32 hMaestroDecodeIsReady(s32 state);
 void btlResultSimpleDraw(u8 *unusedTask, u8 *work);
 void btlResultSimpleTaskDestroy(u8 *unusedTask);
 void sdkSpriteDrawAt(void *sprite, f32 x, f32 y, u8 red, u8 green, u8 blue, u8 alpha);
 extern s32 sprintf(void *dst, const void *fmt, ...);
-void PrimAppendNode(void *list, void *node);
+
 extern u32 D_00795F20[];
 s32 btlResultSimpleStepPhase(u8 *task);
 s32 btlShuffleOverlayIdle(void);
@@ -348,7 +348,7 @@ s32 btlResultSimpleLoadAssets(BtlResultSimpleWork *work)
     workBytes = (u8 *)work;
     if (!(((BtlResultSimpleWork *)workBytes)->flags & 0x100)) {
         if (*(s32 *)&((BtlResultSimpleWork *)workBytes)->archive != 0 &&
-            H_Cdvd_IsFileLoaded((u8 *)*(s32 *)&((BtlResultSimpleWork *)workBytes)->archive) != 0) {
+            (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)*(s32 *)&((BtlResultSimpleWork *)workBytes)->archive)) != 0) {
             archiveIndex = 0;
             while (archiveIndex < 3) {
                 dest = (s32 *)(workBytes + archiveIndex * 4 + MEMBER_OFFSET(BtlResultSimpleWork, adoptedBanks));
@@ -377,14 +377,14 @@ s32 btlResultSimpleLoadAssets(BtlResultSimpleWork *work)
             ((BtlResultSimpleWork *)workBytes)->flags |= 0x20;
             archive = *(s32 *)&((BtlResultSimpleWork *)workBytes)->archive;
             if (archive != 0) {
-                H_Cdvd_Destroy((u8 *)archive);
+                H_Cdvd_Destroy((struct HCdvd *)((u8 *)archive));
                 MEMBER(s32, workBytes, BtlResultSimpleWork, archiveAddress) = 0;
             }
         }
     }
     if (!(((BtlResultSimpleWork *)workBytes)->flags & 0x40)) {
         messageArchive = ((BtlResultWork *)((BtlResultSimpleWork *)workBytes)->parentResultWork)->file;
-        if (messageArchive != 0 && H_Cdvd_IsFileLoaded((u8 *)messageArchive) != 0) {
+        if (messageArchive != 0 && (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8 *)messageArchive)) != 0) {
             ((BtlResultSimpleWork *)workBytes)->flags |= 0x40;
         }
     }
@@ -1097,7 +1097,7 @@ void btlResultSimpleTaskDestroy(u8 *unusedTask) {
 
     p = (BtlResultSimpleWork *)kwlnTaskGetWork((void*)(unusedTask));
     if (p->archiveAddress != 0) {
-        H_Cdvd_Destroy((void *)p->archiveAddress);
+        H_Cdvd_Destroy((struct HCdvd *)((void *)p->archiveAddress));
         p->archiveAddress = 0;
     }
     for (i = 0; i < 3; i++) {

@@ -1,10 +1,10 @@
+#include "kwln_task_query_internal.h"
 #include "btl_action_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "effect_instance_internal.h"
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern s32 D_006367C0[];
 extern s16 D_00636A40[];
 extern char D_00635C00[];
@@ -30,7 +30,7 @@ extern void PrimDrawRadialTriangle(s32 centerX, s32 centerY, void *color, s32 ra
 
 // FUN_0025C310
 s32 K_Cmd_TASK_LOOKUP(void) {
-    return (s32)kwlnTaskGetTaskByName(D_006367C0);
+    return (s32)kwlnTaskGetTaskByName((const char *)(D_006367C0));
 }
 
 /* Split the current calendar date and return its month component. */

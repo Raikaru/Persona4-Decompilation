@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "btl_unit_internal.h"
 #include "rw_types_internal.h"
 #include "member_access.h"
@@ -23,7 +26,6 @@ typedef struct Model Model;
 typedef struct RwMatrix RwMatrix;
 extern u8 *iGpffff9db0;
 extern u8 D_006355C0[], D_006355E0[], D_00635600[];
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 /* Retail forwards the matrix result as well as all three inputs. */
 typedef struct BtlAction BtlAction;
 extern void btlActionRunPresentation(u8 *action);
@@ -52,7 +54,6 @@ extern u8 D_00629738[];
 extern s32 datCalcEnemyHasTableFlag(u8 *unit);
 extern void btlCameraFrameTarget(u8 *camera, f32 distanceOffset, f32 duration);
 extern u16 btlTargetGetUnitIndex(BtlTarget *target);
-extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
 extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
 extern f32 func_003e41e0(f32 *out, f32 *in);
 extern RwV3d *RtQuatTransformVectors(RwV3d *out, const RwV3d *in, s32 count, const RtQuat *rotation);
@@ -118,7 +119,6 @@ extern u8 D_0062B490[];
 extern u8 D_0062BBE0[];
 extern u8 D_0062C330[];
 extern s32 btlActionGetActiveOrQueueFront(void);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern f32 fGpffff834c;
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
@@ -161,7 +161,6 @@ extern BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 varia
 extern BtlPacket *btlUnitCreateRotateTowardUnitPacket(BtlUnit *unit, BtlUnit *targetUnit, u32 flags);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
-extern u32 datCalcIsDead(void *unit, s32 hpDelta);
 extern s32 datCalcIsGuarding(u16 *unitFlags);
 extern s32 btlUnitSlotValueOrOne(s32 unitId);
 extern u8 D_006354C0[], D_006354D0[], D_00635500[];
@@ -250,7 +249,6 @@ void btlCameraFrameActionCutscene(u8 *camera)
     BtlUnit *unitOwner;
     BtlCamera *cameraWork = (BtlCamera *)camera;
     /* measured: retail reloads repeated camera, action and unit fields instead of caching them. */
-    extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
     extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, void *outCenter, f32 *outTop, void *outBottom, u32 options);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern f32 tanf(f32 x);
@@ -294,7 +292,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
     switch (*(u16 *)&((BtlBattleState *)iGpffffb3ac)->camera.stateHistory[0]) {
     case 10:
         if (*(s32 *)&((BtlBattleState *)iGpffffb3ac)->boss.cameraActionId == *(s32 *)&((BtlAction *)action)->id) {
-            if (*(s32 *)&((BtlBattleState *)iGpffffb3ac)->boss.cameraGeometryActive != 0 && datCalcChkBadStatus(*(s32 *)&((BtlUnit *)unit)->datUnit, 0x100) == 0) {
+            if (*(s32 *)&((BtlBattleState *)iGpffffb3ac)->boss.cameraGeometryActive != 0 && datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x100) == 0) {
                 btlCameraSetupActionGeometry((u8 *)cameraWork->action, NULL, NULL, 0.0f, 8);
             }
             return;
@@ -306,7 +304,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
     btlCameraCopyPose((f32 *)&poses.first, (f32 *)(camera + 0x9C));
     if (((BtlUnit *)unit)->genus == 0) {
         btlUnitGetGroupBounds(2, 1, &groupCenter, NULL, NULL, 1);
-        btlUnitGetSphereWorldCenter(unit, (f32 *)&unitCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&unitCenter));
         unitCenter.y = 0.0f;
         groupCenter.y = 0.0f;
         delta.x = unitCenter.x - groupCenter.x;
@@ -342,7 +340,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
         }
     } else {
         if (datCalcEnemyHasTableFlag((u8 *)((BtlUnit *)unit)->datUnit) != 0) {
-            if (datCalcChkBadStatus(*(s32 *)&unitOwner->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&unitOwner->datUnit), 0x100000) == 0) {
                 record = ((BtlBattleState *)iGpffffb3ac)->boss.recordTable + 0x718;
                 btlCameraLookAtQuat(&selectedPresetPose.firstRotation, record + 4, record + 0x10, D_0060A0E0);
                 selectedPresetPose.first = ((BtlCameraPresetRecord *)record)->firstPosition;
@@ -368,7 +366,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
             return;
         }
         btlUnitGetGroupBounds(2, 1, &unitCenter, &top, NULL, 1);
-        btlUnitGetSphereWorldCenter(unit, (f32 *)&groupCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&groupCenter));
         poses.second = poses.first;
         if (poses.second.y < 1.25f * top) {
             poses.second.y = 1.25f * top;
@@ -383,7 +381,7 @@ void btlCameraFrameActionCutscene(u8 *camera)
         } else {
             btlAct_ENEMY_ALL(camera);
         }
-        if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)unit)->datUnit, 0x100) == 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x100) == 0) {
             btlCameraSetupActionGeometry((u8 *)cameraWork->action, NULL, NULL, 0.0f, 1);
             btlCameraSetupActionGeometry((u8 *)cameraWork->action, NULL, NULL, 0.0f, 8);
         } else {
@@ -1996,7 +1994,7 @@ void btlActionRunPresentation(u8 *action)
             continue;
         if ((((BtlAction *)target)->unk_1a & 1) == 0)
             continue;
-        if (datCalcIsDead(*(u8 **)&((BtlUnit *)unit)->datUnit, 0) != 0)
+        if (datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit), 0) != 0)
             continue;
 
         unit = (u8 *)targetOwner->unit;
@@ -2034,7 +2032,7 @@ void btlActionRunPresentation(u8 *action)
         **(u16 **)&((BtlUnit *)((u8 *)((BtlAction *)target)->unit))->datUnit |= 8;
         **(u16 **)&((BtlUnit *)((u8 *)((BtlAction *)target)->unit))->datUnit |= 0x10;
 
-        if (datCalcChkBadStatus((s32)*(u8 **)&((BtlUnit *)((u8 *)((BtlAction *)target)->unit))->datUnit,
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)*(u8 **)&((BtlUnit *)((u8 *)((BtlAction *)target)->unit))->datUnit),
                           0x100000) != 0) {
             statusAnimation = btlUnitCreateAnimPacket((u8 *)targetOwner->unit, 
                                             0xB,  0,  1.0f,  0);
@@ -2143,7 +2141,7 @@ void btlActionRunPresentation(u8 *action)
             continue;
         if ((((BtlAction *)returnTarget)->unk_1a & 1) == 0)
             continue;
-        if (datCalcIsDead(*(u8 **)&((BtlUnit *)returnUnit)->datUnit, 0) != 0)
+        if (datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)returnUnit)->datUnit), 0) != 0)
             continue;
 
         returnUnit = (u8 *)returnTargetOwner->unit;
@@ -2227,12 +2225,12 @@ void btlActionRunMotionSequence(u8 *action)
         if ((((BtlUnit *)unit)->flags3 & 8) == 0) {
             continue;
         }
-        if (datCalcIsDead(*(u8 **)&((BtlUnit *)unit)->datUnit, 0) == 0) {
+        if (datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit), 0) == 0) {
             packet = btlUnitCreateMotionRequestPacket(unit, 0);
             *(s64 *)&((BtlPacket *)packet)->actionUID = *(s64 *)&((BtlAction *)action)->uid;
             btlPacketEnqueue(packet, 0);
         }
-        if (datCalcChkBadStatus(*(s32 *)&unitOwner->datUnit, 0x100) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&unitOwner->datUnit), 0x100) != 0) {
             last = entry;
             count++;
         }
@@ -2265,7 +2263,7 @@ void btlActionRunMotionSequence(u8 *action)
         if ((((BtlUnit *)target)->flags3 & 8) == 0) {
             continue;
         }
-        if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)target)->datUnit, 0x100) == 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)target)->datUnit), 0x100) == 0) {
             continue;
         }
         otherOwner->unk_1a |= 8;

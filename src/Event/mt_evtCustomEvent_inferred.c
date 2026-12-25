@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -24,12 +25,8 @@ extern char D_0063D050[];
 
 extern s32 D_0063CB50[];
 extern u8 D_0063CFA0[];
-extern s32 kwlnTaskGetTaskByName(void *name);
 // lint: allow H011 -- measured: func_00291a60 passes wide id args; a u16 prototype changes its
 // code.
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                          s32, f32, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32, f32, f32, f32,
                           f32, s32, s32);
@@ -62,8 +59,6 @@ void evtModelQueueMotionAt(u16 resourceId, s32 motion, f32 positionX, f32 positi
 extern s32 evtModelUpdateTask(u8 *unusedTask);
 extern void evtModelTaskDestroy(u8 *unusedTask);
 
-    extern s32 kwlnTaskGetTaskByName(void *name);
-    extern u8 **kwlnTaskGetWork(s32 task);
     extern void memcpy(void *resourceId, void *motion, s32 flags);
     extern void memset(void *resourceId, s32 motion, s32 flags);
     extern s32 D_0063C930[]; /* motion-indexed step callback addresses */
@@ -101,14 +96,14 @@ extern void evtModelTaskDestroy(u8 *unusedTask);
     u8 *list;
     u8 *record;
 
-    result = kwlnTaskGetTaskByName(D_0063C958);
+    result = (s32)kwlnTaskGetTaskByName((const char *)(D_0063C958));
     if (result == 0) {
         work = nmListAllocManager(4, 0, 0, 0);
         workLink = (u8 **)((NmlistManager *)work)->data;
         *workLink = work;
         result = (s32)kwlnTaskCreate((const void *)(D_0063C958), 15, 0, 0, evtModelUpdateTask, evtModelTaskDestroy, (u8 *)(workLink));
     }
-    manager = (u8 *)kwlnTaskGetWork(result);
+    manager = (u8 *)kwlnTaskGetWork((void *)result);
     memset(&data, 0, 0x2C);
     data.resourceId = resourceId;
     data.motion = motion;

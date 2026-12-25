@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "sdk_snd_transition_internal.h"
 #include "rw_game_device_internal.h"
 
@@ -5,6 +6,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "kwln_task_internal.h"
 #include "primitive_queue_internal.h"
 #include "primitive_point_buffer.h"
@@ -21,10 +23,9 @@ extern u8 *resourceFindByName(char *name);
 extern void calendarSetMode(s32 mode);
 extern s32 iGpffffb1e0;
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(char *list, u8 *node);
+
 extern void calendarDrawBackdrop(void *unusedNode, void *work);
 extern char D_00795F50[];
-extern s64 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern s32 calGetDayTableValue(s16 day, s16 phase);
 extern s32 FldStepIndex(void);

@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
@@ -51,7 +52,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *first);
 extern u32 datCalcRandomBelow(u32 limit);
 extern u32 iGpffffa0b8;
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern void btlMainApplyUnitBaseColors(u8 *unit);
 extern void btlCameraStartEffect(u8 *camera, u8 *script, s32 options);
@@ -124,7 +124,7 @@ void btlCameraFrameUnitWide(u8 *camera)
     action = MEMBER(u8 *, camera, BtlCamera, action);
     if ((action != NULL) && ((((BtlAction *)action)->unk_1a & 1) != 0)) {
         unit = (u8*)((BtlAction *)action)->unit;
-        btlUnitGetSphereWorldCenter(unit, (f32 *)&sphereCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&sphereCenter));
         btlCameraSetupActionGeometry((u8*)((BtlCamera *)camera)->action, camera + 0x9C, (f32 *)&sphereCenter, 0.5f * (((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale),
                       0xC1);
     }
@@ -149,7 +149,6 @@ s32 btlCameraFrameActionGeneral(u8 *camera, s32 closeView, s32 nearScale, s32 fa
     extern void btlTargetBlendVectors(u8 *,u8 *,u8 *);
     extern f32 btlUnitGetGroupBounds(u32,u32,RwV3d *,f32 *,f32 *,u32);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, RwV3d *);
     extern RwMatrix *RwMatrixRotate(RwMatrix *,const RwV3d *,f32,RwOpCombineType);
     extern RwV3d *func_003e4320(RwV3d *,const RwV3d *,const RwMatrix *);
     extern f32 tanf(f32);
@@ -475,7 +474,7 @@ process:
     action = MEMBER(u8 *, camera, BtlCamera, action);
     if ((action != NULL) && ((((BtlAction *)action)->unk_1a & 1) != 0)) {
         unit = (u8*)((BtlAction *)action)->unit;
-        btlUnitGetSphereWorldCenter(unit, (f32 *)&sphereCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&sphereCenter));
         btlCameraSetupActionGeometry((u8*)((BtlCamera *)camera)->action, camera + 0x9C, (f32 *)&sphereCenter, 0.25f * (((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale),
                       0xC1);
     }
@@ -498,7 +497,6 @@ void btlCameraFrameActionPair(u8 *camera)
     extern f32 RwV3dLength(f32 *);
     extern f32 func_003e41e0(f32 *, f32 *);
     extern f32 RwV3dNormalize(PairVec3 *, const PairVec3 *);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, PairVec3 *);
     extern void btlCameraSetDuration(u8 *, f32);
     extern f32 fGpffff803c, fGpffff80fc, fGpffff8158;
     extern u8 D_0060A100[];
@@ -528,8 +526,8 @@ void btlCameraFrameActionPair(u8 *camera)
     unit = (u8*)((BtlAction *)action)->unit;
     unit2 = (u8*)((BtlAction *)(s32)((BtlAction *)((u8*)action))->targets[0])->unit;
     btlCameraCopyPose((f32*)&frames[0], (f32*)((u8*)camera + 0x9c));
-    btlUnitGetSphereWorldCenter((BtlUnit *)unit, &center1);
-    btlUnitGetSphereWorldCenter((BtlUnit *)unit2, &center2);
+    btlUnitGetSphereWorldCenter((BtlUnit *)unit, (struct RwV3d *)(&center1));
+    btlUnitGetSphereWorldCenter((BtlUnit *)unit2, (struct RwV3d *)(&center2));
     center1.y = 0.0f + center1.y + fGpffff803c * (((BtlUnit *)unit)->unk_8c * ((BtlUnit *)unit)->scale);
     if (center1.y < 100.0f)
     {
@@ -656,7 +654,7 @@ void btlCameraFrameUnitTight(u8 *camera)
     action = MEMBER(u8 *, camera, BtlCamera, action);
     if ((action != NULL) && ((((BtlAction *)action)->unk_1a & 1) != 0)) {
         unit = (u8*)((BtlAction *)action)->unit;
-        btlUnitGetSphereWorldCenter(unit, (f32 *)&sphereCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)((f32 *)&sphereCenter));
         btlCameraSetupActionGeometry((u8*)((BtlCamera *)camera)->action, camera + 0x9C, (f32 *)&sphereCenter, 0.25f * (((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale),
                       0xC3);
     }
@@ -678,7 +676,6 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
     extern f32 RwV2dLength(f32 *);
     extern f32 func_003e41e0(f32 *, f32 *);
     extern f32 RwV3dNormalize(DuelVec3 *, const DuelVec3 *);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, DuelVec3 *);
     extern void *func_003dc740(void *, const void *, f32, s32);
     extern u32 btlCameraClampOffsetToLimit(f32 *, f32 *);
     extern void btlCameraSetDuration(u8 *, f32);
@@ -722,7 +719,7 @@ void btlAct_SKILL_RECITE_E(u8 *camera)
     unitPoint.x = MEMBER(f32, unit, BtlUnit, moveDestination.x);
     unitPoint.y = ((BtlUnit *)unit)->sphereCenter.y * MEMBER(f32, unit, BtlUnit, scale);
     unitPoint.z = MEMBER(f32, unit, BtlUnit, moveDestination.z);
-    btlUnitGetSphereWorldCenter((BtlUnit *)target, &targetCenter);
+    btlUnitGetSphereWorldCenter((BtlUnit *)target, (struct RwV3d *)(&targetCenter));
     {
         f32 targetHeight;
     height = ((BtlUnit *)unit)->unk_8c * MEMBER(f32, unit, BtlUnit, scale);

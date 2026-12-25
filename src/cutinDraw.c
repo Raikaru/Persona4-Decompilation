@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -13,9 +15,7 @@ extern u32 D_005DC974[];
 
 void func_00440b68();
 void sprintf();
-s32 H_Cdvd_AcquireDirectory();
 
-s32 H_Cdvd_LookupRequest();
 u8 *mdlEffectCreateFromResource();
 
 void mdlEffectFlushWithTable();
@@ -81,14 +81,14 @@ s32 cutinDrawTaskUpdate(u8 *task)
         sprintf(directoryPath, D_005E4FA0, ((CutinDrawWork *)work)->firstId,
                       ((CutinDrawWork *)work)->secondId);
         func_00440b68(&iGpffff9c28, D_005E4FB8, 0x28);
-        ((CutinDrawWork *)work)->directory = H_Cdvd_AcquireDirectory(directoryPath, 0);
+        ((CutinDrawWork *)work)->directory = (s32)H_Cdvd_AcquireDirectory((u8 *)(directoryPath), 0);
         *(s32 *)work = 1;
         break;
     case 1:
         if (H_Cdvd_IsFileLoaded((struct HCdvd *)(((CutinDrawWork *)work)->directory)) != 0) {
             sprintf(resourcePath, D_005E4FA0, ((CutinDrawWork *)work)->firstId,
                           ((CutinDrawWork *)work)->secondId);
-            ((CutinDrawWork *)work)[0].effect.pointer = mdlEffectCreateFromResource(H_Cdvd_LookupRequest(resourcePath, 0));
+            ((CutinDrawWork *)work)[0].effect.pointer = mdlEffectCreateFromResource(H_Cdvd_LookupRequest((s32)resourcePath, 0));
             *(s32 *)work = 2;
         }
         break;

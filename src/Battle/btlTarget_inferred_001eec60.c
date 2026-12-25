@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_runtime_hooks_internal.h"
 #include "member_access.h"
 #include "btl_sound_internal.h"
@@ -61,9 +63,7 @@ extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
-extern u32 datCalcChkBadStatus(s32, u32);
 extern s32 datCalcGetBattleStat(s32, s32);
-extern s32 datCalcIsDead(s32, s32);
 extern u8 *iGpffffb428;
 extern u16 cmmCommunityRecordValue(s32);
 extern void datSetScriptValue(s32, s32);
@@ -453,7 +453,7 @@ s32 btlSideAverageLevel(s32 sideMask, s32 excludedStatus)
             entry = (u8 *)(((BtlAction *)current)->unit);
             if ((mask & (1 << ((BtlUnit *)entry)->genus)) != 0) {
                 if ((excludedStatus == 0) ||
-                    (datCalcChkBadStatus((s32)(((BtlUnit *)entry)->datUnit), excludedStatus) == 0)) {
+                    (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)entry)->datUnit)), excludedStatus) == 0)) {
                     total = (total +
                              (datCalcGetLevel((s32)(((BtlUnit *)entry)->datUnit)) & 0xFF)) &
                             0xFFFF;
@@ -495,7 +495,7 @@ s32 btlSideAverageBattleStat(s32 sideMask, s32 stat, s32 excludedStatus)
             entry = (u8 *)(((BtlAction *)current)->unit);
             if ((mask & (1 << ((BtlUnit *)entry)->genus)) != 0) {
                 if ((excludedStatus == 0) ||
-                    (datCalcChkBadStatus((s32)(((BtlUnit *)entry)->datUnit), excludedStatus) == 0)) {
+                    (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)entry)->datUnit)), excludedStatus) == 0)) {
                     total = (total +
                              (datCalcGetBattleStat((s32)(((BtlUnit *)entry)->datUnit), stat) & 0xFF)) &
                             0xFFFF;
@@ -532,7 +532,7 @@ s32 btlSideCountNotBad(s32 sideMask, s32 excludedStatus)
         if ((((BtlAction *)current)->unk_1a & 1) && (((BtlAction *)current)->unk_1a & 8))
         {
             entry = (u8 *)(((BtlAction *)current)->unit);
-            if ((mask & (1 << ((BtlUnit *)entry)->genus)) && (datCalcChkBadStatus((s32)(((BtlUnit *)entry)->datUnit), excludedStatus) == 0))
+            if ((mask & (1 << ((BtlUnit *)entry)->genus)) && (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)entry)->datUnit)), excludedStatus) == 0))
             {
                 count = (count + 1) & 0xFFFF;
             }
@@ -642,7 +642,7 @@ s32 btlActionPickStatusTarget(u8 *action)
     if (((BtlUnit *)actor)->charId == 1) {
         return 0;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)actor)->datUnit), 0x1001FF) != 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)actor)->datUnit)), 0x1001FF) != 0) {
         return 0;
     }
     if ((((BtlBattleState *)iGpffffb3ac)->flags & 0x1000) ||
@@ -670,13 +670,13 @@ loop:
     actor = (u8 *)(((BtlAction *)node)->unit);
     if (((BtlUnit *)actor)->genus != 0) goto next;
     if (rank >= 5) {
-        if (datCalcChkBadStatus((s32)(((BtlUnit *)actor)->datUnit), 1) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)actor)->datUnit)), 1) != 0) {
             if (((BtlBattleState *)iGpffffb3ac)->selectedAction == node) {
                 preferred1 = node;
             }
             status1Targets[count1] = node;
             count1++;
-        } else if (datCalcChkBadStatus(MEMBER(s32, actor, BtlUnit, datUnit), 0x100000) != 0) {
+        } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, actor, BtlUnit, datUnit)), 0x100000) != 0) {
             if (((BtlBattleState *)iGpffffb3ac)->selectedAction == node) {
                 preferred100000 = node;
             }
@@ -685,7 +685,7 @@ loop:
         }
     }
     if (rank >= 7) {
-        if (datCalcChkBadStatus((s32)(((BtlUnit *)actor)->datUnit), 0x1E) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)actor)->datUnit)), 0x1E) != 0) {
             if (((BtlBattleState *)iGpffffb3ac)->selectedAction == node) {
                 preferred1e = node;
             }
@@ -764,8 +764,8 @@ u8 *btlActionPickRandomCandidate(u8 *action)
             if ((((BtlUnit *)unit)->genus == 0) &&
                 (((BtlUnit *)unit)->charId != 1) &&
                 ((overrideConditions != 0) ||
-                 (datCalcChkBadStatus((s32)(((BtlUnit *)unit)->datUnit), 0x1001FF) == 0)) &&
-                (datCalcIsDead((s32)(((BtlUnit *)unit)->datUnit), 0) == 0) &&
+                 (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)unit)->datUnit)), 0x1001FF) == 0)) &&
+                (datCalcIsDead((struct DatUnit *)((s32)(((BtlUnit *)unit)->datUnit)), 0) == 0) &&
                 ((overrideConditions != 0) ||
                  ((cmmCommunityRecordValue((cmmCommunityForArcana(MEMBER(s16, unit, BtlUnit, charId)) &
                                    0xFFFF)) &
@@ -801,7 +801,7 @@ s32 btlActionPickCounterTarget(u8 *action)
         (((BtlAction *)action)->state == 9)) {
         return 0;
     }
-    if (datCalcChkBadStatus((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit),
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)((u8 *)(((BtlAction *)action)->unit)))->datUnit)),
                       0x100117) != 0) {
         return 0;
     }
@@ -823,9 +823,9 @@ s32 btlActionPickCounterTarget(u8 *action)
             unit = (u8 *)(((BtlAction *)candidate)->unit);
             if ((((BtlUnit *)unit)->genus == 0) &&
                 (((BtlUnit *)unit)->charId != 1) &&
-                (datCalcChkBadStatus((s32)(((BtlUnit *)unit)->datUnit),
+                (datCalcChkBadStatus((struct DatUnit *)((s32)(((BtlUnit *)unit)->datUnit)),
                                 0x1001FF) == 0) &&
-                (datCalcIsDead(MEMBER(s32, unit, BtlUnit, datUnit), 0) == 0) &&
+                (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) == 0) &&
                 (datCalcIsGuarding(MEMBER(u16 *, unit, BtlUnit, datUnit)) == 0) &&
                 ((cmmCommunityRecordValue((cmmCommunityForArcana(
                                     MEMBER(s16, unit, BtlUnit, charId)) &

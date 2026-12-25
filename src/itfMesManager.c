@@ -1,3 +1,6 @@
+#include "h_cdvd_readsync_internal.h"
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "type.h"
@@ -109,11 +112,10 @@ void itfMesWindowSetLabel(u8 *window, u8 *text);
 extern s32 iGpffffb4b0;
 void itfMesApplySlotTable();
 void frFontSetListSlot();
-void frFontDrawListMode();
 u8 *itfMesWindowBuildEntry(f32 x, f32 y, f32 scale, s32 color, s32 slotIndex, s32 effect, s32 flags, s32 handle, s32 recordIndex);
 void itfMesWindowDrawCallback(u8 *unusedCommand, s32 listHandle, void *unusedCallback);
 void *PrimAllocQueueNode();
-void PrimAppendNode();
+
 u8 *itfMesObjectSetRecord(u8 *window, u8 *record);
 s32 itfMesWindowBindRecord(s32 handle, s32 recordIndex, s32 rowIndex);
 s32 itfMesWindowSetStyle(s32 handle, s32 kind);
@@ -142,8 +144,6 @@ void itfMesObjectSetNumber(u8 *window, s32 slotIndex, s32 value);
 void itfMesRecordFixup(u8 *record);
 void itfMesWindowSetProcedure(void *record, s32 kind);
 extern char D_0063BED0[];
-s32 H_Cdvd_AcquireDirectory(char *path, s32 flags);
-void H_Cdvd_ReadSync(s32 cdvd);
 void msgWinStart(s32 parent);
 extern char D_0063BF00[];
 extern char DAT_00723858;
@@ -1232,7 +1232,7 @@ s32 itfMesWindowMeasureText(s32 handle, s32 recordIndex, s32 textIndex, s32 styl
 void itfMesLoadData(void)
 {
     func_00440b68(&DAT_00723858, D_0063BE10, 0xA00);
-    H_Cdvd_ReadSync(H_Cdvd_AcquireDirectory(D_0063BF00, 1));
+    H_Cdvd_ReadSync((struct HCdvd *)(s32)H_Cdvd_AcquireDirectory((u8 *)D_0063BF00, 1));
     msgWinStart(0);
 }
 

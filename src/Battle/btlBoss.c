@@ -1,3 +1,5 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "btl_boss_internal.h"
 #include "member_access.h"
 #include "btl_action_internal.h"
@@ -29,8 +31,6 @@ extern u8 *iGpffffb414;
 void btlFormationAllocEncounterSlots(void);
 void func_00440b68();
 void sprintf();
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
-s32 H_Cdvd_IsFileLoaded(u8* cdvd);
 extern char iGpffffa5e8;
 extern char D_00635620[];
 extern char D_00635638[];
@@ -438,7 +438,7 @@ u32 btlBossLoadPakUpdate(void* work)
     {
         return 1;
     }
-    if (H_Cdvd_IsFileLoaded((u8*)handle) != 0)
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8*)handle)) != 0)
     {
         btlFormationAllocEncounterSlots();
         return 1;
@@ -480,7 +480,7 @@ u32 btlBossLoadEndBgmStep(BtlBossEndBgmWork* work)
         work->loaded = 1;
         goto done;
     }
-    if (H_Cdvd_IsFileLoaded((u8*)((BtlBattleState *)DAT_0076449c)->bossEndBgmHandle) != 0)
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8*)((BtlBattleState *)DAT_0076449c)->bossEndBgmHandle)) != 0)
     {
         return 1;
     }

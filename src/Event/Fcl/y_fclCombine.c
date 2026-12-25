@@ -1,3 +1,8 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_destroy_internal.h"
+#include "kwln_task_query_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "fcl_scale_transition.h"
@@ -301,9 +306,7 @@ extern void fclSpriteSetOrder(u8 *task, u32 order);
 extern void fclSpriteSetHidden(u8 *task, u8 hidden);
 extern void fclSpriteSetMode(u8 *task, u8 mode);
 extern void fieldSceneUnload(void);
-extern s32 kwlnTaskGetTaskByName(void *);
 extern void fclCombineRequestRefresh(void);
-extern void H_Cdvd_Destroy(void *);
 extern void (*jtbl_008873EC[])(void *);
 extern u8 D_00641BC8[];
 extern s8 D_007490F8[];
@@ -331,7 +334,6 @@ extern u8 D_00641BE0[];
 extern u8 D_00641C00[];
 extern char iGpffffa8c8;
 extern void func_00440b68(const void *, const void *, s32 );
-extern s32 H_Cdvd_AcquireDirectory(void *, s32 );
 
 extern u32 datGetClearedWord(void);
 extern void datSetHeroLevel(s16 unit, u8 level);
@@ -379,14 +381,12 @@ extern void fclCombineMoveChoiceCursor(u8 *, s64, u8 *);
 extern s32 fclCombineMenuCreate(u8 *);
 extern s32 kwlnTaskIsLinked(s32 );
 extern void fadeBeginReturnTransition(s32, s32);
-extern s32 H_Cdvd_IsFileLoaded(void *);
 extern void fieldSceneLoad(s32, s32);
 extern void fieldSceneRequestRoom(s64);
 extern s16 datCategoryRank(s16);
 extern void cmmCommunityAllocRecord(s32);
 extern s32 fieldSceneLoadStep(void);
 extern u8 *MT_Scene_GetResListHead(s32);
-extern u8 *kwlnGetCamera(void);
 extern f32 MT_Scene_GetCameraFov(void);
 extern void K_View_SetFov(u8 *, f32 );
 extern s32 MT_Scene_GetCameraResFirst(void);
@@ -401,7 +401,6 @@ extern u8 D_00641B10[];
 extern s32 fclDrawIsActive(s32);
 extern s32 evtGetEventFrame(void);
 extern s32 kwlnTaskIsLinked(s32);
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *);
 extern s32 hsndGetCurrentCue(void);
 extern void fclCombineConsumeMaterials(u8 *, s16 *);
 extern s32 fclDrawTaskCreate(u8 *);
@@ -9747,7 +9746,7 @@ void fclCombineMenuFinish(u8 *task) {
         if (kwlnTaskIsLinked(((FclCombineWork *)p)->eventTask) == 1) {
             break;
         }
-        if (kwlnTaskGetTaskByName(D_00641BB0) != 0) {
+        if (kwlnTaskGetTaskByName((const char *)(D_00641BB0)) != 0) {
             kwlnTaskDestroyWithHierarchy((KwlnTask *)(u32)((FclCombineWork *)p)->cardEffectTask);
             menuState->cardEffectTask = 0;
         }
@@ -10109,7 +10108,7 @@ s32 fclCombineTaskUpdate(u8 *task) {
         }
         break;
     case 8:
-        if (H_Cdvd_IsFileLoaded(((FclCombineTaskState *)p)->directory.pointer) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((FclCombineTaskState *)p)->directory.pointer)) != 0) {
             if ((fclCalendarMonth() & 0xFF) == 3 && (fclCalendarDay() & 0xFF) >= 0x14 && (fclCalendarDay() & 0xFF) < 0x20) {
                 if (datGetFlag(0x1459) == 0) {
                     fieldSceneLoad(8, 3);
@@ -10148,8 +10147,8 @@ s32 fclCombineTaskUpdate(u8 *task) {
                 q = (u8 *)((ResrcHeader *)q)->next;
             }
             if (datGetFlag(0x1459) == 0) {
-                K_View_SetFov(kwlnGetCamera(), MT_Scene_GetCameraFov());
-                t2 = kwlnGetCamera();
+                K_View_SetFov((u8 *)kwlnGetCamera(), MT_Scene_GetCameraFov());
+                t2 = (u8 *)kwlnGetCamera();
                 r2 = MT_Scene_GetCameraResFirst();
                 func_003e9cb0(((FclCombineCamera *)t2)->unk4, r2, 0);
             }
@@ -10218,10 +10217,10 @@ void fclCombineTaskDestroy(u8 *task)
     if (datGetFlag(0x1459) == 0) {
         fieldSceneUnload();
     }
-    if (kwlnTaskGetTaskByName(D_00641BC8) != 0) {
+    if (kwlnTaskGetTaskByName((const char *)(D_00641BC8)) != 0) {
         fclCombineRequestRefresh();
     }
-    H_Cdvd_Destroy(((FclCombineTaskState *)p)->directory.pointer);
+    H_Cdvd_Destroy((struct HCdvd *)(((FclCombineTaskState *)p)->directory.pointer));
     jtbl_008873EC[0]((u8*)ownerTask->work);
 }
 
@@ -10245,7 +10244,7 @@ s32 fclCombineTaskCreate(u8 *parentTask)
     result = (s32)kwlnTaskCreateChild((void *)((void *)(result)), (const void *)(D_00641BE0), 0xF, 0, 0, fclCombineTaskUpdate, fclCombineTaskDestroy, (u8 *)(p));
     p[0] = 8;
     func_00440b68(&iGpffffa8c8, D_00641B00, 0x2C96);
-    ((FclCombineTaskState *)p)->directory.handle = H_Cdvd_AcquireDirectory(D_00641C00, 0);
+    ((FclCombineTaskState *)p)->directory.handle = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_00641C00), 0);
     sdkSndFadeOutChannelFrames(3, 0, 0x1E);
     ((FclCombineTaskState *)p)->unk4 = 0x41000000;
     ((FclCombineTaskState *)p)->unk8 = 0x41200000;

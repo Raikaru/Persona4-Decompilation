@@ -1,3 +1,6 @@
+#include "sdk_ot_append_api.h"
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
 #include "rw_game_device_internal.h"
 #include "btl_runtime_hooks_internal.h"
 
@@ -44,7 +47,7 @@ extern u32 datGetFlag(s32);
 extern s32 datCalcEnemyHasTableFlag(u8 *);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void chkmemAllocSiteTag(const void *, s32);
-extern void PrimAppendNode(void *, void *);
+
 extern u8 D_00796340[];
 extern s32 hMaestroDecodeIsReady(s32);
 extern u8 *iGpffffb3c4; /* enemy table: 0x3C-byte records */
@@ -492,7 +495,6 @@ void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
     extern void btlUnitGetStatusMarkerPoint(u8 *unit, f32 *outPosition);
     extern s32 btlTargetFindInRange(f32 *position, f32 *output);
     extern void btlUiSetOrigin(u8 *drawContext, f32, f32);
-    extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
     extern f32 btlSelectionEaseCurve(s32 drawContext, s32 state, s32, s32);
     extern void btlPanelDrawGauge(u8 *work, u8 *state);
     extern f32 fGpffff81e0;
@@ -522,7 +524,7 @@ void btlDamageDrawBadStatus(u8 *drawContext, u8 *state)
                     if (!(((BtlUnit *)unit)->flags3 & 8)) {
                         continue;
                     }
-                    if (!datCalcChkBadStatus((s32)((BtlUnit *)unit)->datUnit, 0x100000)) {
+                    if (!datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit), 0x100000)) {
                         continue;
                     }
                     btlUnitGetStatusMarkerPoint(unit, world);
@@ -1621,7 +1623,6 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     extern void btlUiAdjustTileOffset(s32 hud, s32 unit, s32 rowIndex, s32);
     extern void btlUiSetRenderMode(s32 mode);
     extern void btlUiSetFactorXY(u8 *work, f32 x, f32 y);
-    extern u16 datCalcGetHp(s32 unit);
     extern u16 datCalcGetSp(s32 unit);
     extern u16 datCalcMaxHp(DatUnit *unit);
     extern u16 datCalcMaxSp(DatUnit *unit);
@@ -1662,7 +1663,7 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     row = rowIndex;
     context = (u8 *)hud + 0x80C;
     btlEncounterBuildStatusIcon(unit, (u8 *)&colors);
-    hp = datCalcGetHp((s32)((BtlUnit *)unit)->datUnit) & 0xFFFF;
+    hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit)) & 0xFFFF;
     sp = datCalcGetSp(MEMBER(s32, unit, BtlUnit, datUnit)) & 0xFFFF;
     maxHp = datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;
     maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;

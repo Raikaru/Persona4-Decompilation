@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "model_motion_internal.h"
 /* Original translation unit y_fclModel.c (from __FILE__ assert strings). */
@@ -6,6 +7,8 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_internal.h"
+#include "fcl_debug_model_internal.h"
 #include "model_matrix_internal.h"
 #include "sdktask.h"
 #include "scene_render_internal.h"
@@ -41,13 +44,12 @@ extern void RwMatrixRotate(void *task, void *context, f32, s32);
 extern void RwMatrixTranslate(void *task, void *context, s32);
 extern s32 cmbEffModelUpdate(u8 *task);
 extern void *mdlFindOrCreateModelObject(u32, u16, u32);
-extern s32 datGetFlag(s32);
 extern s32 cmbCardEffSpriteFileLoaded(u8 *);
 extern u32 cmbCardEffSpriteIsActive(u8 *);
 extern u8 *datScreenPointToWorldPosition(u8 *, s32, s32, f32);
 extern s32 evtGetEventFrame(void);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern s16 fclAddClamped(s32, s32, s32, s32, s32);
 extern void mdlQueueModelForDraw(void *, u8 *);
 extern void mdlSetAttachedOwner(u8 *, void *);
@@ -58,13 +60,13 @@ extern u8 D_005DCA1C[];
 
 /* Register the debug model draw task with its 0x1A0-byte work allocation. */
 // FUN_003493B0
-void fclDebugModelCreate(s32 parentTask)
+s32 fclDebugModelCreate(u8 *parentTask)
 {
     u8 *work;
 
     chkmemAllocSiteTag(D_0064A618, 0x555);
     work = D_008873F4[0](1, 0x1A0, 0x40000);
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_0064A630), 0xF, 0, 0, debugModelDrawClearScratch, debugModelDrawDestroy, (u8 *)(work));
+    return (s32)kwlnTaskCreateChild(parentTask, (const void *)(D_0064A630), 0xF, 0, 0, debugModelDrawClearScratch, debugModelDrawDestroy, (u8 *)(work));
 }
 
 /* Model table entry addressed by (task+0x10)[model id]; 0x20 bytes. Field roles follow the

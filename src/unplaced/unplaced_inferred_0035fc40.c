@@ -4,11 +4,11 @@
 #include "member_access.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "scr_internal.h"
 #include "sdk_snd_internal.h"
 #include "shd_misc_internal.h"
 #include "radar_menu_internal.h"
-extern s32 datGetFlag(s32 bit);
 extern void radarAnimateValue(void *work, s32 frame, s32 mode);
 extern void radarStepBarWave(u8 *work);
 extern void radarStepValueAnimation(u8 *work);

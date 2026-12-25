@@ -1,3 +1,5 @@
+#include "kwln_task_destroy_internal.h"
+#include "kwln_camera_query_internal.h"
 #include "fcl_combine_event_internal.h"
 #include "evt_internal.h"
 
@@ -42,9 +44,7 @@ extern void fieldSceneLoad(s32 , s32 );
 extern void fieldSceneRequestRoom(s64);
 extern void fieldSceneRequestSecondaryRoom(s64);
 extern s32 fieldSceneLoadStep(void);
-extern void kwlnTaskDestroyWithHierarchy(s32 );
 extern s32 kwlnTaskIsLinked(s32 );
-extern u8 *kwlnGetCamera(void);
 extern void K_View_SetFov(u8 *, f32 );
 extern f32 MT_Scene_GetCameraFov(void);
 extern s32 MT_Scene_GetCameraResFirst(void);
@@ -287,7 +287,7 @@ f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 al
          if (kwlnTaskIsLinked(((FclCombineEventWork *)work)->eventTask) != 1) {
              taskHandle = ((FclCombineEventWork *)work)->reader;
              if (taskHandle != 0) {
-                 kwlnTaskDestroyWithHierarchy(taskHandle);
+                 kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(taskHandle));
              }
              ((FclCombineEventWork *)work)->state = ((FclCombineEventWork *)work)->state + 1;
          }
@@ -308,9 +308,9 @@ f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 al
          if (mtSceneResListPrepareAll() == 0) {
              goto out;
          }
-         view = kwlnGetCamera();
+         view = (u8 *)kwlnGetCamera();
          K_View_SetFov(view, MT_Scene_GetCameraFov());
-         viewRec = kwlnGetCamera();
+         viewRec = (u8 *)kwlnGetCamera();
          func_003e9cb0(((KwlnView *)viewRec)->camera, MT_Scene_GetCameraResFirst(), 0);
          fadeBeginReturnTransition(1, 0xA);
          ((FclCombineEventWork *)work)->state = ((FclCombineEventWork *)work)->state + 1;

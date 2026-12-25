@@ -1,3 +1,5 @@
+#include "sdk_ot_append_api.h"
+#include "rw_game_device_internal.h"
 #include "fcl_scale_transition.h"
 /* Original translation unit y_draw.c (from __FILE__ assert strings). */
 #include "fcl_animation_internal.h"
@@ -267,7 +269,7 @@ extern void mdlEffectEmitMaskedTagPair(void);
 #include "kwln_camera_query_internal.h"
 extern void memcpy(void *, s32, s32);
 extern void *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern u8 *PrimQueueDrawPrimitive(void *list, s32 , void *, s32 );
 extern f32 fGpffff8504;
 extern f32 iGpffff84f4;
@@ -1236,7 +1238,7 @@ s32 fclSpriteStartPanelLayout(u8 *task) {
         j = i;
         q = p;
         q = (u8 *)((s32)q + (off = (s32)j << 6));
-        d = *(f32 *)D_008872F8;
+        d = rwGlobals.device.zBufferFar;
         ((FclSpritePanel *)(q))->vertices[0].depth = d - ((FclSpritePanel *)p)->depth;
         ((FclSpritePanel *)(q))->vertices[0].reciprocalScale = scale;
         ((FclSpritePanel *)(q))->vertices[0].red.bits = 0;
@@ -1693,7 +1695,7 @@ void fclSpriteBuildCornerQuads(u8 *task, u8 *entry) {
         j = i;
         p = entry;
         q = (u8 *)((s32)p + (off = (s32)j << 6));
-        d = *(f32 *)D_008872F8;
+        d = rwGlobals.device.zBufferFar;
         h = ((FclSpriteListEntry *)(entry))->animation.depth;
         ((FclSpriteListEntry *)(q))->vertices[0].depth = d - h;
         ((FclSpriteListEntry *)(q))->vertices[0].reciprocalScale = scale;

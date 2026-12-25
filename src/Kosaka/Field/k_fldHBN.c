@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_path_internal.h"
@@ -80,11 +82,8 @@ extern char D_005F11B0[];
 extern char D_005F11D0[];
 extern u8 *iGpffff9db0;
 extern char iGpffff9ef0;
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
-extern u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
 
 extern void memcpy(void *, void *, s32);
-extern void H_Cdvd_Destroy(void *cdvd);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 /* Open field/room HBN data for the selected load source; packed loading uses sentinel handle 1. */
@@ -121,7 +120,7 @@ s32 FldHbnReadData(u8 *request, u16 **destination, s32 fieldId, s32 roomId)
     {
         return 1;
     }
-    if ((FldRc_GetLoadSource() == 0) && (H_Cdvd_IsFileLoaded(request) == 0))
+    if ((FldRc_GetLoadSource() == 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) == 0))
     {
         return 0;
     }
@@ -133,7 +132,7 @@ s32 FldHbnReadData(u8 *request, u16 **destination, s32 fieldId, s32 roomId)
     else
     {
         sprintf(&path, D_005F1150, fieldId & 0xFFFF, roomId & 0xFFFF);
-        data = H_Cdvd_LookupRequest(&path, &dataSize);
+        data = (u8 *)H_Cdvd_LookupRequest((s32)&path, (s32 *)&dataSize);
     }
     if (data != NULL)
     {
@@ -144,7 +143,7 @@ s32 FldHbnReadData(u8 *request, u16 **destination, s32 fieldId, s32 roomId)
     }
     if (FldRc_GetLoadSource() == 0)
     {
-        H_Cdvd_Destroy(request);
+        H_Cdvd_Destroy((struct HCdvd *)(request));
     }
     return 1;
 }
@@ -288,7 +287,7 @@ s32 FldHbnLoadEntryTable(u8 *request)
     {
         return 1;
     }
-    if ((FldRc_GetLoadSource() == 0) && (H_Cdvd_IsFileLoaded(request) == 0))
+    if ((FldRc_GetLoadSource() == 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) == 0))
     {
         return 0;
     }
@@ -301,7 +300,7 @@ s32 FldHbnLoadEntryTable(u8 *request)
     {
         sceneOrBuffer = (u8 *)iGpffff9db0;
         sprintf(&path, D_005F1190, ((FieldSceneState *)sceneOrBuffer)->field.value, ((FieldSceneState *)sceneOrBuffer)->room.value);
-        data = H_Cdvd_LookupRequest(&path, &dataSize);
+        data = (u8 *)H_Cdvd_LookupRequest((s32)&path, (s32 *)&dataSize);
     }
     if (data != NULL)
     {
@@ -314,7 +313,7 @@ s32 FldHbnLoadEntryTable(u8 *request)
     }
     if (FldRc_GetLoadSource() == 0)
     {
-        H_Cdvd_Destroy(request);
+        H_Cdvd_Destroy((struct HCdvd *)(request));
     }
     return 1;
 }
@@ -367,21 +366,21 @@ s32 FldHbnLoadScriptBuffer(u8 *request, s32 fieldId)
     }
     if (FldRc_GetLoadSource() == 0)
     {
-        if (H_Cdvd_IsFileLoaded(request) != 0)
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) != 0)
         {
             chkmemAllocSiteTag(D_005F1108, 0x2F9);
             copy = D_008873F4[0](1, (s32)(((FldHbnRequest *)(request))->size), 0x40000);
             ((FldFrame *)MT_Scene_GetFrameState())->auxBuffer = copy;
             ((FldFrame *)MT_Scene_GetFrameState())->auxSize = MEMBER(u32, request, FldHbnRequest, size);
             memcpy(((FldFrame *)MT_Scene_GetFrameState())->auxBuffer, ((FldHbnRequest *)(request))->data, MEMBER(u32, request, FldHbnRequest, size));
-            H_Cdvd_Destroy(request);
+            H_Cdvd_Destroy((struct HCdvd *)(request));
             return 1;
         }
     }
     else
     {
         sprintf(&path, D_005F11D0, fieldId & 0xFFFF);
-        data = H_Cdvd_LookupRequest(&path, &dataSize);
+        data = (u8 *)H_Cdvd_LookupRequest((s32)&path, (s32 *)&dataSize);
         if (data != NULL)
         {
             chkmemAllocSiteTag(D_005F1108, 0x30C);

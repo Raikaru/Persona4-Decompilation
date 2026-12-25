@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 
@@ -40,7 +41,7 @@ extern u8 D_00794E40[];
 extern u8 D_00795E30[];
 extern u8 D_00795EF0[];
 extern u8 D_0064EEB0[];
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 
 extern void sdkRenderStateSetDefault(void);
 extern void btlShuffleDrawRevealBands(u8 *drawWork);

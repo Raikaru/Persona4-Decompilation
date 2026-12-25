@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit evtModel.c (from __FILE__ assert strings). */
 
@@ -6,8 +8,6 @@
 #include "type.h"
 #include "scene_event_internal.h"
 
-extern s32 kwlnTaskGetTaskByName();
-extern void kwlnTaskDestroyWithHierarchy();
 extern u8 D_0063C958[];
 
 /* Model event update state machines share the 0x4C-byte queue record below;
@@ -106,7 +106,7 @@ extern f32 func_0044b920(f32 value);
 extern s32 fptodp(f32 a);
 extern f32 dptofp(s32 a);
 
-extern u8 **kwlnTaskGetWork(void* task);
+
 
 extern void *mdlGetMatrix(s32 model);
 extern void mdlSetBlendWeight(s32 model, f32 value);
@@ -722,10 +722,10 @@ void evtModelTaskDestroy(u8 *unusedTask) {
 // Destroys the event-model manager task by name, with its child tasks.
 // FUN_00293270
 void evtModelDestroy(void) {
-    s32 handle = kwlnTaskGetTaskByName(D_0063C958);
+    s32 handle = (s32)kwlnTaskGetTaskByName((const char *)(D_0063C958));
 
     if (handle != 0) {
-        kwlnTaskDestroyWithHierarchy(handle);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(handle));
     }
 }
 
@@ -741,7 +741,7 @@ void evtModelFlushResource(s32 resourceId) {
     u32 outer;
     u32 masked;
 
-    outer = kwlnTaskGetTaskByName(D_0063C958);
+    outer = (s32)kwlnTaskGetTaskByName((const char *)(D_0063C958));
     if (outer != 0) {
         list = (u8 **)kwlnTaskGetWork((void*)(outer));
         head = (u8 *)*list;
@@ -781,7 +781,7 @@ void evtModelQueueMotion(u16 resourceId, s32 motion, f32 speed) {
     u8 *node;
     u32 masked;
 
-    task = kwlnTaskGetTaskByName(D_0063C958);
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_0063C958));
     if (task == 0) {
         newQueue = (u8 *)nmListAllocManager(4, 0, 0, 0);
         newWork = ((EvtModelQueue *)newQueue)->work;
@@ -833,7 +833,7 @@ void evtModelQueueTimedMotion(u16 resourceId, u16 duration, s32 motion, f32 spee
     u8 *node;
     u32 masked;
 
-    task = kwlnTaskGetTaskByName(D_0063C958);
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_0063C958));
     if (task == 0) {
         newQueue = (u8 *)nmListAllocManager(4, 0, 0, 0);
         newWork = ((EvtModelQueue *)newQueue)->work;

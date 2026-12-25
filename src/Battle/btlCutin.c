@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "btl_cutin_request_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_request_internal.h"
@@ -29,7 +30,6 @@ extern u32 datGetFlag(s32 bit);
 extern s32 cutinDrawTaskCreate();
 extern s32 sprintf(char *dst, const char *format, ...);
 extern s32 func_00440b68(const char *format, ...);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern const char *iGpffffa520[2];
 extern const char *D_00625050[3];
 extern char D_00625060[];

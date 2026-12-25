@@ -1,3 +1,4 @@
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_clump_material_query_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -50,7 +51,6 @@ extern s32 func_00428550(const char *);
 extern s32 func_00428780(s32, void *);
 extern s32 atoi(const char *);
 extern void strcat(void *, const char *);
-extern void H_Cdvd_ReadSync(void *cdvd);
 extern void func_003c0700(void *);
 
 extern s32 func_00428618(s32);
@@ -206,7 +206,7 @@ s32 K_Clump_LoadDirUpdate(u8 *task)
     case 2:
         func_00440b68(&iGpffffa080, D_005F6500, 0xEB);
         work->field_450 = H_Cdvd_AcquireDirectory((u8 *)(work->path), 0);
-        H_Cdvd_ReadSync(work->field_450);
+        H_Cdvd_ReadSync((struct HCdvd *)(work->field_450));
         strcpy(local.buffer, D_005F6570);
         fileName = work->path;
         while (*fileName != '\0')

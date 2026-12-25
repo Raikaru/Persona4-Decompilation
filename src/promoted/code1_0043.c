@@ -320,8 +320,8 @@ INCLUDE_ASM("asm/nonmatchings/code1_0043", func_00438700);
    the jr $ra delay slot with addiu $sp, $sp, 0x10; baseline -O2 leaves it nop. */
 #pragma schedule on
 // FUN_00438740
-void func_00438740(s32 arg0, s32 arg1) {
-    func_00439598(arg0, arg1);
+s32 func_00438740(s32 arg0, s32 arg1) {
+    return func_00439598(arg0, arg1);
 }
 /* measured: closes the schedule-on scope at the file baseline. */
 #pragma schedule off
@@ -332,8 +332,8 @@ void func_00438740(s32 arg0, s32 arg1) {
 #pragma schedule on
 
 // FUN_00438760
-void func_00438760(s32 arg0) {
-    func_00439770(arg0);
+s32 func_00438760(s32 arg0) {
+    return func_00439770(arg0);
 }
 /* measured: closes the schedule-on scope at the file baseline. */
 #pragma schedule off
@@ -344,8 +344,8 @@ void func_00438760(s32 arg0) {
 #pragma schedule on
 
 // FUN_00438780
-void func_00438780(s32 arg0) {
-    func_00439970(arg0);
+s32 func_00438780(s32 arg0) {
+    return func_00439970(arg0);
 }
 /* measured: closes the schedule-on scope at the file baseline. */
 #pragma schedule off
@@ -371,8 +371,8 @@ INCLUDE_ASM("asm/nonmatchings/code1_0043", func_00438e60);
    the jr $ra delay slot with addiu $sp, $sp, 0x10; baseline -O2 leaves it nop. */
 #pragma schedule on
 // FUN_00438FA0
-void func_00438fa0(s32 arg0, s32 arg1, s32 arg2) {
-    func_00438e60(arg0, arg1, arg2);
+s32 func_00438fa0(s32 arg0, s32 arg1, s32 arg2) {
+    return func_00438e60(arg0, arg1, arg2);
 }
 /* measured: closes the schedule-on scope at the file baseline. */
 #pragma schedule off

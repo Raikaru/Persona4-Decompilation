@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "member_access.h"
 #include "rw_object_internal.h"
 #include "list_item_internal.h"
@@ -29,7 +30,6 @@ extern void memset(void *dst, s32 value, s32 size);
 extern s32 func_003bbb60(u8 *value);
 extern s32 iGpffffb3ac;
 extern u8 *iGpffffb3e0;
-extern u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern void (*jtbl_008873EC[])(void *);
 extern f32 D_00922CA0[];
 extern f32 D_00922CA4[];
@@ -474,7 +474,7 @@ void btlCameraUpdateEffectList(u8 *camera)
             }
             visibilityMode = mode & 0xFFFF;
             if (((BtlCamera *)(camera))->effectInterrupted == 0) {
-                if (datCalcIsDead((s32)((BtlUnit *)((u8 *)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, effectTarget)))->unit))->datUnit,
+                if (datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)((u8 *)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, effectTarget)))->unit))->datUnit),
                                   0) == 0) {
                     btlCameraSetupActionGeometry(MEMBER(u8 *, camera, BtlCamera, action), camera + 0x9C,
                                   (f32 *)((u8 *)((BtlAction *)(MEMBER(u8 *, camera, BtlCamera, effectTarget)))->unit + 4),

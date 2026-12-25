@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "rw_game_device_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
@@ -79,7 +80,6 @@ extern void (*jtbl_008873EC[])(void *);
 extern u8 D_00793E80[];
 extern void (*D_00887300[])(s32 , s32 );
 extern void RpSkyRenderStateSet(s32 , s32 );
-extern u8 *kwlnGetCamera(void);
 extern f32 fclEaseInterpolate(s64 , f32 , f32 , f32 , f32 );
 extern s32 fclAddClamped(s32 , s32 , s32 , s32 , s8 );
 extern s32 fclSubClamped(s32 , s32 , s32 , s32 , s8 );

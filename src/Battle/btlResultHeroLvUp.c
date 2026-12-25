@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
@@ -46,7 +47,7 @@ void radarDrawEdge(s32 work, s32 value, s32 context, s32 option);
 void datScreenWipeSetColor(s32 task, s32 color);
 s32 btlShuffleOverlayIdle(void);
 extern u8* kwlnTaskGetWork(u32 task);
-void PrimAppendNode(void* list, void* node);
+
 s32 resourceFindByName(u32 name);
 extern u32 D_00795F20[];
 extern u32 iGpffffa5C0[2];

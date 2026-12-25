@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "mt_scene_internal.h"
 #include "field_event_internal.h"
@@ -513,7 +514,6 @@ s32 FldCameraTaskUpdate(u8 *task)
 
 {
     /* Whole-aggregate casts below copy matrix/vector snapshots, not unnamed scalar fields. */
-  extern s32 kwlnTaskDestroyWithHierarchy(void *);
   typedef struct { f32 x, y, z; } FldTriVec;
   extern f32 fabsf(f32);
   typedef struct { f32 x, y, z; } FldCopyVec;
@@ -1505,7 +1505,7 @@ s32 FldCameraTaskUpdate(u8 *task)
           if (fadeTask != (u8 *)0x0 &&
               (orbitHandleOrResult = KDraw_IsEffectDone(fadeTask), orbitHandleOrResult == 1)) {
             mdlClearAlphaBlend((u8 *)((ResrcRecord *)(((FldCameraData *)cameraData)->targetResource))->modelHandle164);
-            kwlnTaskDestroyWithHierarchy((void *)((FldCameraData *)cameraData)->fadeTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((void *)((FldCameraData *)cameraData)->fadeTask));
             ((FldCameraData *)cameraData)->fadeTask = 0;
           }
         }
@@ -1513,7 +1513,7 @@ s32 FldCameraTaskUpdate(u8 *task)
         if (orbitMoveAmount <= 55.0f + ((FldCameraData *)cameraData)->minimumDistance) {
           if (((FldCameraData *)cameraData)->fadeTask != 0) {
             mdlClearAlphaBlend((u8 *)((ResrcRecord *)(((FldCameraData *)cameraData)->targetResource))->modelHandle164);
-            kwlnTaskDestroyWithHierarchy((void *)((FldCameraData *)cameraData)->fadeTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((void *)((FldCameraData *)cameraData)->fadeTask));
             ((FldCameraData *)cameraData)->fadeTask = 0;
           }
           mdlSetColor((void *)(u32)((ResrcRecord *)(((FldCameraData *)cameraData)->targetResource))->modelHandle164,((s32 *)&fadeColour));
@@ -1779,7 +1779,7 @@ s32 FldCameraTaskCreate(s32 parentTask)
     targetFrame = (u8 *)func_003e9320();
     ((FldCameraHandleSlot *)(slot))->pointer = targetFrame;
     if (targetFrame == NULL) {
-        kwlnTaskDestroyWithHierarchy(taskHandle);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(taskHandle));
         return 0;
     }
     func_003e9df0(targetFrame);

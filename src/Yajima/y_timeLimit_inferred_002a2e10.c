@@ -23,8 +23,6 @@ extern s32 shdSpriteDrawNow(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 en
 extern u8 D_00795E60[];
 extern u8 D_007966A0[];
 extern f32 fGpffff8204;
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                         s32, f32 farg0, s32, s32, s32);
 extern u8 D_007485D0[];
 extern s32 iGpffffb530;
 

@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "message_window_internal.h"
@@ -19,7 +21,6 @@ extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern s32 shdSpriteEnsureLoaded(void *pack);
 extern void sdkSpritePackDestroy(u32 pack);
 extern void hMaestroDecodeIsReady(void *state);
-extern s32 H_Cdvd_LookupRequest(char *pathAddress, void *slot);
 
 extern s32 sdkSpritePackCreate(char *descriptor);
 extern s32 mtSceneBuildSpriteTable(void);
@@ -44,7 +45,7 @@ extern void msgWinDrawShape(s32 x, s32 y, s32 rgb, s32 opacity, s16 pivotX, s16 
 extern void msgWinDrawRing(s32 centerX, s32 centerY, f32 depth, s32 radius, s32 rgb, s32 alpha, s32 mode, s16 pivotX, s16 pivotY, f32 rotation, f32 scaleX, f32 scaleY, void *queue);
 extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void calDrawScreen(u8 *unusedTask, MsgProcWindowEntry *entry);
 extern void msgWinDrawSprite(u32 x, u32 y, u32 width, u32 height, u32 rgb, u32 alpha, u32 pivotX, s16 pivotY, void *queue, float depth, float rotation, float scaleX, float scaleY);
 extern void msgWinSelectionPoll(void);
@@ -279,13 +280,13 @@ void msgWinStart(void *parent)
     s32 requestInfo;
     s32 resource;
 
-    resource = H_Cdvd_LookupRequest(D_0063BFE0, &requestInfo);
+    resource = H_Cdvd_LookupRequest((s32)D_0063BFE0, &requestInfo);
     if (resource != 0) {
         D_007245C8 = (s32)sdkSpriteAdoptBlob((u32)resource);
     } else {
         D_007245C8 = 0;
     }
-    resource = H_Cdvd_LookupRequest(D_0063C000, &requestInfo);
+    resource = H_Cdvd_LookupRequest((s32)D_0063C000, &requestInfo);
     if (resource != 0) {
         D_007245CC = (s32)sdkSpriteAdoptBlob((u32)resource);
     } else {

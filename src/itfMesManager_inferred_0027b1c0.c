@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "type.h"
+#include "fr_font_internal.h"
 #include "itf_mes_objects.h"
 #include "member_access.h"
 #include "message_frame_internal.h"
@@ -105,8 +106,6 @@ node_done:
 // FUN_0027B310
 void itfMesWindowUpdateLists(u8 *window)
 {
-    extern s32 frFontDrawListDefault(s32 list);
-    extern s32 frFontDrawListMode(s32 list, s32 mode);
     extern void itfMesWindowMarkRedraw(s32 *window);
     extern s32 itfMesWindowSendDrawLists(s32 handle);
     s32 flags;
@@ -169,7 +168,7 @@ node_done:
         if ((flags & 0x40000) == 0) {
             mask = flags & 0x38;
             if (mask >= 0x18U &&
-                frFontDrawListMode(third, 1) > 0 &&
+                frFontDrawListMode((void *)third, 1) > 0 &&
                 mask == 0x18U) {
                 u8 *state;
                 s32 current;

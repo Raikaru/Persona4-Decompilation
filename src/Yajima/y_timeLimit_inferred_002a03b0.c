@@ -1,3 +1,4 @@
+#include "y_time_track_key_api.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -25,8 +26,6 @@ extern u8 D_00795E60[];
 extern u8 D_007966A0[];
 extern f32 fGpffff8204;
 extern u8 yTimeTrackClear(s32 track);
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                         s32, f32 farg0, s32, s32, s32);
 extern void yTimeTrackAdvance(u8 *track);
 extern s32 yTimeTrackIsNotDone(u8 *track);
 extern f32 yTimeTrackProgress(u8 *track);

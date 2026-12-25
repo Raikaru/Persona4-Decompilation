@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "dat_calc_status_internal.h"
 #include "btl_unit_record_internal.h"
 #include "list_item_internal.h"
@@ -47,7 +48,6 @@ extern void btlTargetClearResultBuffer(u8 *result);
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
 extern u8 *btlPacketCreateHpRatio(u8 *unit);
 extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
-u32 datCalcIsDead(s32 unit, s32 hpDelta);
 s32 btlTargetCanControlDamagePhase(void);
 s32 btlEffectFindUnitMatchingCallback(u8 *action, s32 conditionValue, s32 sideMask, s32 statusMask, s32 filterFlags,
                   s32 (*predicate)(u8 *arg0, s64 arg1));
@@ -102,7 +102,7 @@ void btlActionStartInit(BtlAction *action) {
     otherAction = (BtlAction *)((BtlBattleState *)D_0076449C)->actions;
     while (otherAction != NULL) {
         if ((action != otherAction) && (otherAction->unk_1a & 1) &&
-            (datCalcIsDead((s32)otherAction->unit->datUnit, 0) == 0) &&
+            (datCalcIsDead((struct DatUnit *)((s32)otherAction->unit->datUnit), 0) == 0) &&
             (otherAction->unit->flags3 & 0x10)) {
             canAct = 0;
             break;

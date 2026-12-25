@@ -1,3 +1,4 @@
+#include "h_cdvd_lookup_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "model_callbacks_internal.h"
@@ -28,7 +29,6 @@ extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern s32 sprintf(char *buf, char *fmt, ...);
 extern void btlBossResolveNpcModelName(s32 destination, u16 modelId);
-extern u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
 extern char D_007636e0;
 extern char D_006358D0[];
 extern char D_006358F0[];
@@ -72,7 +72,7 @@ void btlBuildNpcModelName(s32 *destination, s32 modelId)
 
     variant = 0;
     variantFlags = 0;
-    table = H_Cdvd_LookupRequest(&D_006358D0, &fileSize);
+    table = (u8 *)H_Cdvd_LookupRequest((s32)&D_006358D0, (s32 *)&fileSize);
     entryCount = ((BtlNpcVariantTable *)table)->count;
     entries = table + 8;
     maskedId = modelId & 0xFFFF;

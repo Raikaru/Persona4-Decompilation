@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "rw_object_internal.h"
@@ -69,8 +72,6 @@ extern u8 D_005F91A0[];
 extern u8 D_005FA2D0[];
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern RwMatrix *RwMatrixRotate(RwMatrix *first, const RwV3d *second, f32 third, s32 fourth);
 extern RwV3d *func_003e4320(RwV3d *first, const RwV3d *second, const RwMatrix *third);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
@@ -148,7 +149,6 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
     extern f32 fGpffff813c;
     extern f32 fGpffff8030;
     extern void btlUnitGetAttachedSphereCenter(u8 *context, f32 *value);
-    extern s32 datCalcIsDead(s32 unit, s32 hpDelta);
     extern s32 datCalcIsGuarding(s32 unitFlags);
     extern s32 datCalcIsLowHp(s32 unit);
     extern f32 tanf(f32 camera);
@@ -217,32 +217,32 @@ void btlCameraFrameStatus(u8 *camera, s32 unused)
         unit = (u8 *)((BtlAction *)targetAction)->unit;
         distance = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)(unit))->scale;
         halfHeight = 0.5f * (((BtlUnit *)unit)->unk_8c * ((BtlUnit *)(unit))->scale);
-        if (datCalcIsDead(MEMBER(s32, unit, BtlUnit, datUnit), 0) != 0) {
+        if (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) != 0) {
             btlUnitGetAttachedSphereCenter(unit, frame.pos138);
             distanceFactor = 1.5f;
             heightFactor = 3.5f;
             angleOrOffset = 25.0f;
             frame.pos138[1] = frame.pos138[1] - fGpffff8118 * halfHeight;
-        } else if (datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x100000) != 0) {
-            btlUnitGetSphereWorldCenter(unit, frame.pos138);
+        } else if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x100000) != 0) {
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = fGpffff8130;
             heightFactor = fGpffff8134;
             angleOrOffset = 25.0f;
             frame.pos138[1] = frame.pos138[1] - fGpffff8118 * halfHeight;
         } else if (datCalcIsGuarding(MEMBER(s32, unit, BtlUnit, datUnit)) != 0) {
-            btlUnitGetSphereWorldCenter(unit, frame.pos138);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = fGpffff8138;
             heightFactor = 0.75f;
             angleOrOffset = 15.0f;
             frame.pos138[1] = frame.pos138[1] + fGpffff8118 * halfHeight;
         } else if (datCalcIsLowHp((s32)((BtlUnit *)unit)->datUnit) != 0) {
-            btlUnitGetSphereWorldCenter(unit, frame.pos138);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = fGpffff8138;
             heightFactor = 1.0f;
             angleOrOffset = 25.0f;
             frame.pos138[1] = frame.pos138[1] - fGpffff8030 * halfHeight;
         } else {
-            btlUnitGetSphereWorldCenter(unit, frame.pos138);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(frame.pos138));
             distanceFactor = 1.25f;
             heightFactor = 1.0f;
             angleOrOffset = 25.0f;
@@ -306,7 +306,6 @@ void btlCameraFrameSideView(u8 *camera, s32 immediate)
     u8 *unit;
     u8 *next;
     u8 *target;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern f32 RwV3dNormalize(RwV3d *out, const RwV3d *in);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern void btlCameraCopyPoseTarget(f32 *destination, f32 *source);
@@ -490,7 +489,7 @@ s32 btlCameraFindOccluder(u8 *unit, s32 *rectangle, f32 *depth, u8 *cameraMatrix
     distance1 = fGpffff809c * product;
     product = ((BtlUnit *)unit)->unk_8c * ((BtlUnit *)unit)->scale;
     distance2 = 0.5f * (fGpffff809c * product);
-    btlUnitGetSphereWorldCenter(unit, &frame.valueA0);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&frame.valueA0));
     frame.value90 = frame.valueA0;
     frame.value94 = frame.valueA4 + distance2;
     frame.value98 = frame.valueA8;
@@ -939,7 +938,6 @@ void btlCameraSetLimitFrame(u8 *camera, f32 suppliedLimit, s32 reverse, s32 pres
     f32 angleScale;
     extern f32 fGpffff8098, fGpffff80cc, fGpffff810c, fGpffff8110;
     extern f32 fGpffff8128, fGpffff816c, fGpffff8168, fGpffff8170;
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, RwV3d *dst);
     extern void btlCameraCopyPose(f32 *destination, f32 *source);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);

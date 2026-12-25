@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 /* Original translation unit shdWindow.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "member_access.h"
@@ -51,7 +52,7 @@ extern u16 D_008C0276[];
 extern s32 shdWindowTaskUpdate(u8 *sdkTaskBytes);
 extern void shdWindowDrawQueued(s32, s32);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern u8 *frFontBuildTextSimple(u32, u32, u32, u32, u32, u32, u32, u32);
 extern s32 frFontCountRuns(u8 *);
 extern u8 *frFontSplitRun(u8 **, s32);
@@ -339,7 +340,7 @@ void shdWindowTaskDestroy(u8 *unusedTask)
 }
 // Create the window task with its update and destroy callbacks.
 // FUN_0025E800
-void shdWindowTaskCreate(s32 parentTask, s32 value, s32 entryIndex)
+s32 shdWindowTaskCreate(u8 *parentTask, s32 value, s32 entryIndex)
 {
     u8 *work;
 
@@ -347,7 +348,7 @@ void shdWindowTaskCreate(s32 parentTask, s32 value, s32 entryIndex)
     work = D_008873F4[0](1, 0x2C, 0x40000);
     ((ShdWindowWork *)work)->value = value;
     ((ShdWindowWork *)work)->entryIndex = entryIndex;
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_00637270), 0xF, 0, 0, shdWindowTaskUpdate, shdWindowTaskDestroy, (u8 *)(work));
+    return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(D_00637270), 0xF, 0, 0, shdWindowTaskUpdate, shdWindowTaskDestroy, (u8 *)(work));
 }
 
 // Marks the window as finished by setting flag 4 in its flags.

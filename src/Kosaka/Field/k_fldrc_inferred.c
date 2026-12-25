@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
 #include "model_callbacks_internal.h"
@@ -517,7 +519,6 @@ void FldRc_QueueScreenQuad(u8 *queue, u8 *quad,
 // FUN_0014E2A0
 s32 FldRc_FileLoadStep(u8 *task) {
     FldRcEffectWork *effectWork;
-    extern s32 H_Cdvd_LookupRequest(u8 *pathAddress, s32 *slot);
 
     extern void mdlEffectFlushWithTable();
     extern void mdlEffectDestroy();
@@ -552,7 +553,7 @@ s32 FldRc_FileLoadStep(u8 *task) {
             }
         } else {
             ((FldRcEffectWork *)work)->templateEffect =
-                mdlEffectCreateFromResource(H_Cdvd_LookupRequest(work + 0xBC, &resourceSize));
+                mdlEffectCreateFromResource(H_Cdvd_LookupRequest((s32)(work + 0xBC), &resourceSize));
 block_10:
             ((FldRcEffectWork *)work)->state = ((FldRcEffectWork *)work)->state + 1;
         }
@@ -659,7 +660,7 @@ s32 FldRc_CreateFileLoadTask(u8 *parent, u8 *path, s32 duration, s32 loadSource)
     task = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(&D_005EFC18), 0xF, 0, 0, FldRc_FileLoadStep, FldRc_FileLoadDestroy, (u8 *)(work));
     if (loadSource == 0) {
         func_00440b68((const char *)&iGpffff9de8, &iGpffff9de0, 0xD0);
-        ((FldRcEffectWork *)work)->file = (s32)H_Cdvd_AcquireDirectory(path, 0);
+        ((FldRcEffectWork *)work)->file = (s32)(s32)H_Cdvd_AcquireDirectory((u8 *)(path), 0);
     } else {
         ((FldRcEffectWork *)work)->file = loadSource;
         ((FldRcEffectWork *)work)->archiveSource = 1;
@@ -898,7 +899,6 @@ void FldRc_TransitionDestroy(u8 *task)
 // FUN_0014EC50
 s32 FldRc_CreateTransitionTask(u8 *parent, s32 mode) {
     extern s32 FldRc_TransitionStep(u8 *task);
-    extern s32 H_Cdvd_AcquireDirectory(const void *path, s32 flags);
     extern u8 D_005EFC40[];
     u8 **allocatorTable;
     u8 *effectWork;
@@ -922,7 +922,7 @@ s32 FldRc_CreateTransitionTask(u8 *parent, s32 mode) {
         } else {
             mode = (s32)kwlnTaskCreateChild((void *)((u8 *)result), (const void *)(&D_005EFC18), 0xF, 0, 0, FldRc_FileLoadStep, FldRc_FileLoadDestroy, (u8 *)(effectWork));
             func_00440b68((const char *)&iGpffff9de8, &iGpffff9de0, 0xD0);
-            ((FldRcEffectWork *)effectWork)->file = H_Cdvd_AcquireDirectory(&D_005EFC40, 0);
+            ((FldRcEffectWork *)effectWork)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(&D_005EFC40), 0);
             *(s32 *)&((FldRcEffectWork *)effectWork)->duration = 0x53;
             strcpy((u8 *)((FldRcEffectWork *)effectWork)->path, (const char *)&D_005EFC40);
         }
@@ -935,7 +935,7 @@ s32 FldRc_CreateTransitionTask(u8 *parent, s32 mode) {
         } else {
             mode = (s32)kwlnTaskCreateChild((void *)((u8 *)result), (const void *)(&D_005EFC18), 0xF, 0, 0, FldRc_FileLoadStep, FldRc_FileLoadDestroy, (u8 *)(effectWork));
             func_00440b68((const char *)&iGpffff9de8, &iGpffff9de0, 0xD0);
-            ((FldRcEffectWork *)effectWork)->file = H_Cdvd_AcquireDirectory(&D_005EFC40, 0);
+            ((FldRcEffectWork *)effectWork)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(&D_005EFC40), 0);
             *(s32 *)&((FldRcEffectWork *)effectWork)->duration = 0x32;
             strcpy((u8 *)((FldRcEffectWork *)effectWork)->path, (const char *)&D_005EFC40);
         }

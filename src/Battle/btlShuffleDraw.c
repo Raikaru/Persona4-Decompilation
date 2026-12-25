@@ -1,3 +1,5 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "dat_text_slot_internal.h"
@@ -125,7 +127,6 @@ extern s64 datGetDateIndex(void);
 extern s32 calGetDayWindowFlags(s16 day);
 extern char iGpffffa9d0;
 extern u8 *iGpffffa9c8[2];
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern void func_00440b68();
 extern void btlShuffleCalcRotateVector(u8 *state, f32 frameOffset, u8 *output);
 extern void btlShuffleDrawReset(u8 *context);
@@ -164,12 +165,10 @@ extern void btlShuffleCalcGetFrameRange(u8 *state);
 extern void btlShuffleCalcLoadTable(u8 *state);
 extern void btlShuffleDrawSetLayout(u8 *context, s32 cardIndex);
 struct HCdvd;
-extern u32 H_Cdvd_IsFileLoaded(struct HCdvd *cdvd);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 extern void memcpy(s32, s32, s32);
 extern void pscResBuildMiscCardW00(u8 *container);
 extern u32 hMaestroDecodeIsReady(s16 *state);
-extern u32 H_Cdvd_Destroy(struct HCdvd *cdvd);
 extern void btlShuffleDrawTrail(u8 *work, s32 cardIndex, s32 mode, f32 length, u8 *rgba);
 extern f32 btlShuffleDrawWaveScale(u8 *context, s32 cardIndex);
 extern f32 iGpffff8170;

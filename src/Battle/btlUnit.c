@@ -1,3 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "btl_unit_sphere_internal.h"
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_unit_packet_hooks_internal.h"
 #include "btl_unit_motion_query_internal.h"
@@ -32,7 +36,6 @@ extern void *mdlCreateModelObjectFromResource(u32 type, u16 id, void *resourceOr
 extern u32 *mdlCloneModelObject(u8 *source);
 extern s32 mdlBuildModelPath(u32 type, u16 id, char *output);
 extern void func_00440b68(void *, u8 *, s32);
-extern s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern s32 mdlComputeIndexedAttachMatrix(void *model, s32 index, void *destination);
 extern f32 fGpffff82d4;
 extern u8 D_005F6D00[];
@@ -155,8 +158,6 @@ u8* btlUnitGetRecordPtr(u8* unit, s32 motion);
 RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
                      s32 numPoints, const void* quat);
 void btlTargetBlendVectors(RwV3d* rotation, const RwV3d* first, const RwV3d* second);
-extern s32 datCalcIsDead(void *unit, s32 hpDelta);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern f32 RwV3dLength(RwV3d *value);
 extern u8 *iGpffffb3ac;
 extern RwV3d D_00881430;
@@ -289,8 +290,8 @@ f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                     !(flags & excludedFlags) &&
                     (!MEMBER(s32, filters, BtlUnitBoundsFilters, excludeDead) ||
                      group != 0 ||
-                     (datCalcIsDead((void *)((BtlUnit *)firstUnit)->datUnit, 0) == 0 &&
-                      datCalcChkBadStatus((s32)firstUnitFields->datUnit, 0x100117) == 0)))
+                     (datCalcIsDead((struct DatUnit *)((void *)((BtlUnit *)firstUnit)->datUnit), 0) == 0 &&
+                      datCalcChkBadStatus((struct DatUnit *)((s32)firstUnitFields->datUnit), 0x100117) == 0)))
                 {
                     f32 x;
                     f32 y;
@@ -386,8 +387,8 @@ f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                         !(flags & excludedFlags) &&
                         (!MEMBER(s32, filters, BtlUnitBoundsFilters, excludeDead) ||
                          secondGroup != 0 ||
-                         (datCalcIsDead((void *)((BtlUnit *)unit)->datUnit, 0) == 0 &&
-                          datCalcChkBadStatus(MEMBER(s32, unit, BtlUnit, datUnit), 0x100117) == 0)))
+                         (datCalcIsDead((struct DatUnit *)((void *)((BtlUnit *)unit)->datUnit), 0) == 0 &&
+                          datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0x100117) == 0)))
                     {
                         f32 x;
                         f32 z;
@@ -1035,7 +1036,7 @@ void btlUnitModelLoadPacketInit(u8 *packetData)
     if (!(packetDataFields->flags & 0x10)) {
         mdlBuildModelPath((u16)((BtlUnitModelLoadPacket *)packetData)->genus, (u16)((BtlUnitModelLoadPacket *)packetData)->modelId, (char *)&modelPath[0]);
         func_00440b68(&iGpffffa0b0, D_005F6D00, 0xD98);
-        ((BtlUnitModelLoadPacket *)packetData)->resource = H_Cdvd_AcquireDirectory(&modelPath[0], 0);
+        ((BtlUnitModelLoadPacket *)packetData)->resource = (s32)H_Cdvd_AcquireDirectory((u8 *)(&modelPath[0]), 0);
         ((BtlUnit *)p)->flags2 = ((BtlUnit *)p)->flags2 | 1;
     }
     if (!(packetDataFields->flags & 0x200)) {
@@ -1081,7 +1082,7 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
         } else {
             mdlBuildModelPath((u16)packetDataFields->genus, (u16)packetDataFields->modelId, (char *)modelPath);
             func_00440b68(&iGpffffa0b0, D_005F6D00, 0xDC9);
-            ((BtlUnitModelLoadPacket *)packetData)->resource = H_Cdvd_AcquireDirectory(modelPath, 0);
+            ((BtlUnitModelLoadPacket *)packetData)->resource = (s32)H_Cdvd_AcquireDirectory((u8 *)(modelPath), 0);
             unit->flags2 |= 1;
         }
     }

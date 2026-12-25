@@ -176,7 +176,7 @@ s32 effCrossfadeCaptureDisplay(u8 *object) {
     renderState[0](rwRENDERSTATETEXTURERASTER, (void *)(u32)textureRaster);
     renderState[0](rwRENDERSTATETEXTUREADDRESSU, (void *)3);
     renderState[0](rwRENDERSTATETEXTUREADDRESSV, (void *)3);
-    screenDepth = *(f32 *)D_008872FC_abs;
+    screenDepth = rwGlobals.device.zBufferNear;
     reciprocalFarPlane = 1.0f / ((RwCamera *)(work->camera))->farPlane;
     vertices[0].u.els.scrVertex.x = 0.0f;
     vertices[0].u.els.scrVertex.y = 0.0f;

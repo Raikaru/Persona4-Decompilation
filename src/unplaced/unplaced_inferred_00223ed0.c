@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 
 #include "rw_types_internal.h"
 #include "member_access.h"
@@ -36,7 +37,6 @@ typedef struct BtlUnit BtlUnit;
 
 typedef struct KwlnTask KwlnTask;
 
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 u8 *kwlnTaskGetTaskByName(s8 *name);
 u32 kwlnTaskGetWork(void *task);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
@@ -97,7 +97,6 @@ extern void btlMainCurveSetPoses(u16 *, f32 *, f32 *, u16);
 extern void btlCameraSetDuration(u8 *, f32);
 extern u8 D_0060A0E0[];
 extern s32 btlCurrentUnitId(void);
-extern u32 datCalcChkBadStatus(s32, u32);
 extern void btlCameraSetupActionGeometry(u8 *, u8 *, f32 *, f32, u16);
 extern u8 *iGpffffb3ac;
 extern s32 datCalcIsGuarding(u16 *unitFlags);
@@ -256,7 +255,7 @@ void btlCameraSelectEncounterPreset(u8 *camera)
         if ((((BtlUnit *)enemy)->flags3 & 8) != 0 &&
             (u8 *)((BtlUnit *)enemy)->datUnit != NULL &&
             datCalcEnemyHasExtendedFlag((u8 *)((BtlUnit *)enemy)->datUnit) != 0) {
-            if (datCalcChkBadStatus(MEMBER(s32, enemy, BtlUnit, datUnit), 0x100000) != 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, enemy, BtlUnit, datUnit)), 0x100000) != 0) {
                 hasStatus = 1;
             }
             if (datCalcIsGuarding(MEMBER(u16 *, enemy, BtlUnit, datUnit)) != 0) {
@@ -271,7 +270,7 @@ void btlCameraSelectEncounterPreset(u8 *camera)
         while (ally != NULL) {
             if ((((BtlUnit *)ally)->flags3 & 8) != 0 &&
                 (u8 *)((BtlUnit *)ally)->datUnit != NULL &&
-                datCalcChkBadStatus((s32)((BtlUnit *)ally)->datUnit, 0x100) != 0) {
+                datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)ally)->datUnit), 0x100) != 0) {
                 variant = 2;
                 break;
             }
@@ -374,7 +373,7 @@ void btlCameraSelectSkillPreset(u8 *camera)
         if ((((BtlUnit *)enemy)->flags3 & 8) != 0) {
             unitData = (s32)((BtlUnit *)enemy)->datUnit;
             if (unitData != 0 && datCalcEnemyHasExtendedFlag((u8 *)unitData) != 0) {
-                if (datCalcChkBadStatus(MEMBER(s32, enemy, BtlUnit, datUnit), 0x100000) != 0) {
+                if (datCalcChkBadStatus((struct DatUnit *)(MEMBER(s32, enemy, BtlUnit, datUnit)), 0x100000) != 0) {
                     hasStatus = 1;
                 }
                 if (datCalcIsGuarding(MEMBER(u16 *, enemy, BtlUnit, datUnit)) != 0) {
@@ -395,7 +394,7 @@ void btlCameraSelectSkillPreset(u8 *camera)
         while (ally != NULL) {
             if ((((BtlUnit *)ally)->flags3 & 8) != 0) {
                 unitData = (s32)((BtlUnit *)ally)->datUnit;
-                if (unitData != 0 && datCalcChkBadStatus(unitData, 0x100) != 0) {
+                if (unitData != 0 && datCalcChkBadStatus((struct DatUnit *)(unitData), 0x100) != 0) {
                     preset = 2;
                     break;
                 }
@@ -906,7 +905,7 @@ void btlCameraFrameWrapTargetWalk(u8 *camera, f32 distanceOffset, f32 duration)
             break;
         case 0x102:
             scale = 3.75f;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)target)->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)target)->datUnit), 0x100000) == 0) {
                 heightScale = fGpffff8174;
             } else {
                 heightScale = fGpffff8178;
@@ -918,7 +917,7 @@ void btlCameraFrameWrapTargetWalk(u8 *camera, f32 distanceOffset, f32 duration)
             break;
         case 0x104:
             scale = 4.5f;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)target)->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)target)->datUnit), 0x100000) == 0) {
                 heightScale = fGpffff8030;
             } else {
                 heightScale = fGpffff8178;
@@ -934,7 +933,7 @@ void btlCameraFrameWrapTargetWalk(u8 *camera, f32 distanceOffset, f32 duration)
             break;
         case 0x10F:
             scale = 3.5f;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)target)->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)target)->datUnit), 0x100000) == 0) {
                 heightScale = fGpffff8118;
             } else {
                 heightScale = 0.0f;
@@ -946,7 +945,7 @@ void btlCameraFrameWrapTargetWalk(u8 *camera, f32 distanceOffset, f32 duration)
             break;
         case 0x108:
             scale = 3.5f;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)target)->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)target)->datUnit), 0x100000) == 0) {
                 heightScale = 0.0f;
             } else {
                 heightScale = fGpffff817c;
@@ -954,7 +953,7 @@ void btlCameraFrameWrapTargetWalk(u8 *camera, f32 distanceOffset, f32 duration)
             break;
         case 0x10A:
             scale = 3.5f;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)target)->datUnit, 0x100000) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)target)->datUnit), 0x100000) == 0) {
                 heightScale = fGpffff8118;
             } else {
                 heightScale = 0.0f;

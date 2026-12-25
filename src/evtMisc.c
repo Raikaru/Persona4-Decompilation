@@ -1,3 +1,6 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "type.h"
 #include "rw_camera_internal.h"
 #include "sdk_task_registration.h"
@@ -15,14 +18,10 @@ extern void (*jtbl_008873EC[])(void *);
 void chkmemAllocSiteTag(const void *file, s32 line);
 void kAssertFail(const void *file, s32 line);
 s32 kwlnTaskIsLinked(s32 target);
-s32 H_Cdvd_IsFileLoaded(s32 cdvd);
-void H_Cdvd_Destroy(s32 cdvd);
 s32 strcmp(s32 *input, s32 secondInput);
 s32 strcpy(s32 *input, s32 secondInput);
 s32 evtMemAccount(s32 slot, s32 byteCount);
 void func_00440b68(const void *input, const void *secondInput, s32 thirdInput);
-s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
-u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
 s32 scrStartProcedureIndex(s32 priority, u8 *header, s32 procedureIndex);
 u8 *kwlnGetColorRgb(void);
 void *kwlnGetCamera(void);
@@ -1078,19 +1077,19 @@ s32 evtScriptLoadStep(u8 *unusedTask) {
     switch (work[0]) {
     case 0:
         if (work[0x43] != 0) {
-            H_Cdvd_Destroy(work[0x43]);
+            H_Cdvd_Destroy((struct HCdvd *)(work[0x43]));
             work[0x43] = 0;
         }
         func_00440b68(&D_007638A0, D_0063C638, 0x1344);
-        work[0x43] = H_Cdvd_AcquireDirectory(&work[3], 0);
+        work[0x43] = (s32)H_Cdvd_AcquireDirectory((u8 *)(&work[3]), 0);
         work[0] = 1;
     case 1:
-        if (H_Cdvd_IsFileLoaded(work[0x43]) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work[0x43])) != 0) {
             work[0] = 2;
         }
         break;
     case 2:
-        scriptData = H_Cdvd_LookupRequest(&work[3], &resourceSize);
+        scriptData = (u8 *)H_Cdvd_LookupRequest((s32)&work[3], (s32 *)&resourceSize);
         if (work[0x44] != 0) {
             kAssertFail(D_0063C638, 0x134E);
         }
@@ -1122,23 +1121,23 @@ void evtScriptLoadDestroy(u8 *unusedTask) {
         kwlnTaskDestroyWithHierarchy(work[0x44]);
     }
     if (work[0x43] != 0) {
-        if (H_Cdvd_IsFileLoaded(work[0x43]) == 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(work[0x43])) == 0) {
             kAssertFail(D_0063C638, 0x1364);
         }
-        H_Cdvd_Destroy(work[0x43]);
+        H_Cdvd_Destroy((struct HCdvd *)(work[0x43]));
     }
     jtbl_008873EC[0](work);
 }
 
 // Creates a script load task with its work block in the ready state (state 4).
 // FUN_0028F770
-void evtStartScriptLoad(s32 parentTask) {
+s32 evtStartScriptLoad(s32 parentTask) {
     s32 *work;
 
     chkmemAllocSiteTag(D_0063C638, 0x1370);
     work = (s32 *)D_008873F4[0](1, 0x114, 0x40000);
     work[0] = 4;
-    (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(&D_0063C690), 0xF, 0, 0, evtScriptLoadStep, evtScriptLoadDestroy, (u8 *)(work));
+    return (s32)kwlnTaskCreateChild((void *)(parentTask), (const void *)(&D_0063C690), 0xF, 0, 0, evtScriptLoadStep, evtScriptLoadDestroy, (u8 *)(work));
 }
 
 // Script load request: when the task is ready, records the procedure index and file name for the

@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "operand_order_internal.h"
 #include "byte_address_internal.h"
@@ -65,7 +67,6 @@ extern u8 D_005F65D0[];
 extern u8 D_005F65B0[];
 extern u8 D_005F65C0[];
 
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern s32 iGpffffb3b0;
 extern s32 iGpffffb284;
 extern s32 iGpffffb280;
@@ -74,7 +75,6 @@ extern u8 D_005F6BE0[];
 extern u8 D_007F17B0[];
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
 extern P4_95730_Vec3 D_0060A0D0;
@@ -262,7 +262,7 @@ u8 *btlUnitGetRecordPtr(u8 *unit, s32 motion)
         break;
     case 2:
         unitData = *(s32 *)&((BtlUnit *)unit)->datUnit;
-        if ((unitData != 0) && (datCalcChkBadStatus(unitData, 0x100000) != 0)) {
+        if ((unitData != 0) && (datCalcChkBadStatus((struct DatUnit *)(unitData), 0x100000) != 0)) {
             alternateBounds = 1;
             break;
         }
@@ -610,7 +610,7 @@ u8 *btlActionCreateWork(s32 genus, u16 characterId, u16 *unitData)
             (*(s32 *)&((BtlBattleState *)iGpffffb3ac)->flags & 0x200000) == 0) {
             btlUnitApplyBodySizeScale(unit);
         }
-        if (datCalcIsDead((u8 *)unitData, 0) != 0) {
+        if (datCalcIsDead((struct DatUnit *)((u8 *)unitData), 0) != 0) {
             *(s32 *)&((BtlUnit *)unit)->flags3 |= 1;
         }
     }
@@ -664,11 +664,11 @@ s32 btlUnitIdleAnimTick(u8 *action)
         if (btlUnitIsAtRestMotion(*(u8 **)&((BtlAction *)action)->unit) == 0) {
             return 0;
         }
-        if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit,
+        if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit),
                           0x100000) != 0) {
             return 0;
         }
-        if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit,
+        if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit),
                           0xFFFFF) != 0) {
             return 0;
         }
@@ -677,7 +677,7 @@ s32 btlUnitIdleAnimTick(u8 *action)
             return 0;
         }
         if (datCalcIsLowHp((u8 *)unitData) != 0 ||
-            datCalcIsDead(*(u8 * *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit, 0) != 0) {
+            datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(*(u8 * *)&typedAction->unit))->datUnit), 0) != 0) {
             return 0;
         }
         if ((s16)btlUnitModelAnimFrame(*(u8 * *)&typedAction->unit) < 4) {
@@ -741,10 +741,10 @@ void btlUnitRequestLookAtOthers(u8 *excludedAction)
             if ((*(s32 *)&((BtlUnit *)unit)->flags3 & 8) != 0 &&
                 btlUnitIsAtRestMotion(unit) != 0 &&
                 btlUnitIsMoving(unit) == 0 &&
-                datCalcChkBadStatus(*(s32 *)&((BtlUnit *)unit)->datUnit, 0x100000) == 0 &&
-                datCalcChkBadStatus(*(s32 *)&typedUnit->datUnit, 0xFFFFF) == 0 &&
+                datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0x100000) == 0 &&
+                datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&typedUnit->datUnit), 0xFFFFF) == 0 &&
                 datCalcIsLowHp(*(u8 * *)&typedUnit->datUnit) == 0 &&
-                datCalcIsDead(*(u8 * *)&typedUnit->datUnit, 0) == 0) {
+                datCalcIsDead((struct DatUnit *)(*(u8 * *)&typedUnit->datUnit), 0) == 0) {
                 state = ((BtlAction *)action)->currState;
                 switch (state) {
                 case 1:
@@ -904,13 +904,13 @@ s32 btlActionCanFollowUpAfterEnemiesDown(u8 *action)
 
     selectedAction = ((BtlBattleState *)iGpffffb3ac)->selectedAction;
     typedSelectedAction = (BtlAction *)selectedAction;
-    if (datCalcIsDead(*(u8 **)&((BtlUnit *)(*(u8 **)&((BtlAction *)selectedAction)->unit))->datUnit, 0) != 0 ||
-        datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedSelectedAction->unit))->datUnit,
+    if (datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)(*(u8 **)&((BtlAction *)selectedAction)->unit))->datUnit), 0) != 0 ||
+        datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(*(u8 * *)&typedSelectedAction->unit))->datUnit),
                        0x100117) != 0) {
         return 0;
     }
     if (((BtlUnit *)(*(u8 **)&((BtlAction *)action)->unit))->genus == 1 &&
-        datCalcIsDead(*(u8 **)&((BtlUnit *)(*(u8 * *)&((BtlAction *)action)->unit))->datUnit, 0) != 0) {
+        datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)(*(u8 * *)&((BtlAction *)action)->unit))->datUnit), 0) != 0) {
         return 0;
     }
     ((BtlBattleState *)iGpffffb3ac)->partyActionCount = 0;
@@ -921,11 +921,11 @@ s32 btlActionCanFollowUpAfterEnemiesDown(u8 *action)
         unit = *(u8 **)&((BtlAction *)entry)->unit;
         typedUnit = (BtlUnit *)unit;
         if ((*(s32 *)&((BtlUnit *)unit)->flags3 & 8) == 0 ||
-            datCalcIsDead(*(u8 **)&((BtlUnit *)unit)->datUnit, 0) != 0) continue;
+            datCalcIsDead((struct DatUnit *)(*(u8 **)&((BtlUnit *)unit)->datUnit), 0) != 0) continue;
         if (((BtlUnit *)unit)->genus == 1) {
-            if (datCalcChkBadStatus(*(s32 *)&typedUnit->datUnit, 0x100000) == 0) return 0;
+            if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&typedUnit->datUnit), 0x100000) == 0) return 0;
             enemyCount++;
-        } else if (datCalcChkBadStatus(*(s32 *)&typedUnit->datUnit, 0x100117) == 0 &&
+        } else if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&typedUnit->datUnit), 0x100117) == 0 &&
                    selectedAction != entry) {
             ((BtlBattleState *)iGpffffb3ac)->partyActions[((BtlBattleState *)iGpffffb3ac)->partyActionCount] = entry;
             (((BtlBattleState *)iGpffffb3ac)->partyActionCount)++;

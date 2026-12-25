@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_membership_internal.h"
@@ -10,7 +11,6 @@
 #include "include_asm.h"
 extern s32 evtFindTask();
 
-void kwlnTaskDestroyWithHierarchy(s32 task);
 extern u32 kwlnTaskGetWork(void *task);
 extern void (*jtbl_008873EC[])(void *);
 void evtMemAccount(s32 slot, s32 byteCount);
@@ -203,7 +203,7 @@ void evtNodeTaskDestroy(u8 *task) {
     EvtEventTask *taskWork;
 
     taskWork = (EvtEventTask *)kwlnTaskGetWork(task);
-    kwlnTaskDestroyWithHierarchy(taskWork->eventTask);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(taskWork->eventTask));
     jtbl_008873EC[0](taskWork);
     evtMemAccount(0, -(s32)sizeof(EvtEventTask));
 }

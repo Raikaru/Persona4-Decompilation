@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 
 #include "fcl_object_internal.h"
 #include "list_item_internal.h"
@@ -18,7 +19,6 @@ typedef struct FclMessageWindow {
 
 extern void kwlnSetColorRgba(u8 , u8 , u8 , u8 );
 extern s8 iGpffffb59c;
-extern u8 *kwlnTaskGetTaskByName(s8 *);
 extern s32 mtSceneResListPrepareAll(void);
 extern void sequenceRequest(s32 , void *, s32 , s32 );
 extern void calendarSetMode(s32 );
@@ -100,7 +100,7 @@ s32 fclCombineRunSystemScreen(void)
         iGpffffb59c += 1;
         break;
     case 6:
-        if (kwlnTaskGetTaskByName((s8 *)D_00644E80) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)((s8 *)D_00644E80)) == 0) {
             calendarSetMode(1);
             iGpffffb59c = 0;
             return 1;
@@ -133,7 +133,7 @@ s32 fclShopRunSystemScreen(void)
         iGpffffb59c += 1;
         break;
     case 6:
-        if (kwlnTaskGetTaskByName((s8 *)D_00644E98) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)((s8 *)D_00644E98)) == 0) {
             calendarSetMode(1);
             iGpffffb59c = 0;
             return 1;
@@ -166,7 +166,7 @@ s32 fclCombineRunTitleScreen(void)
         iGpffffb59c += 1;
         break;
     case 6:
-        if (kwlnTaskGetTaskByName((s8 *)D_00644EB0) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)((s8 *)D_00644EB0)) == 0) {
             calendarSetMode(1);
             iGpffffb59c = 0;
             return 1;

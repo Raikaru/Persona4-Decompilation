@@ -8,9 +8,9 @@
 #include "sdk_snd_internal.h"
 #include "shd_misc_internal.h"
 #include "rw/plcore/barenderstate.h"
-extern void cldDayChangeStartTask();
+extern s32 cldDayChangeStartTask(s32 parentTask, s32 value, s32 month, void *sprites);
 extern s32 D_00796670[];
-extern void cldTimeChangeCreate();
+extern s32 cldTimeChangeCreate(s32 parentTask, s32 firstPeriod, s32 secondPeriod, void *drawQueue);
 extern s32 iGpffffb1cc;
 #pragma push
 #pragma opt_propagation on
@@ -87,9 +87,9 @@ s32 fadeIsIdle(void)
 #pragma opt_propagation on
 /* Start the day-change task with the previous and current day. */
 // FUN_00122820
-void calendarStartDayChange(s32 previousDay, s32 currentDay)
+s32 calendarStartDayChange(s32 previousDay, s32 currentDay)
 {
-    cldDayChangeStartTask(0, previousDay, currentDay, D_00796670);
+    return cldDayChangeStartTask(0, previousDay, currentDay, D_00796670);
 }
 #pragma pop
 
@@ -97,9 +97,9 @@ void calendarStartDayChange(s32 previousDay, s32 currentDay)
 #pragma opt_propagation on
 /* Start the time-change task with the previous and current period. */
 // FUN_00122860
-void calendarStartTimeChange(s32 previousPeriod, s32 currentPeriod)
+s32 calendarStartTimeChange(s32 previousPeriod, s32 currentPeriod)
 {
-    cldTimeChangeCreate(0, previousPeriod, currentPeriod, D_00796670);
+    return cldTimeChangeCreate(0, previousPeriod, currentPeriod, D_00796670);
 }
 #pragma pop
 

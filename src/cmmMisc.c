@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "cmm_date_table_internal.h"
 /* Original translation unit cmmMisc.c (from __FILE__ assert strings). */
@@ -6,6 +8,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "cmm_internal.h"
 #include "datPersona_internal.h"
 
@@ -39,12 +42,9 @@ extern u32 RpRandom(void);
 
 
 extern void func_00440b68(const char *fmt, const char *file, s32 line);
-extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
-extern void H_Cdvd_ReadSync(void *cdvd);
 extern u8 *H_Cdvd_GetArchiveEntry(u8 *request, s32 entryIndex, s32 *size);
 
 extern void kAssertFailMsg(const char *file, s32 line, char *fmt, s32 value);
-extern s32 datGetDateIndex(void);
 extern u32 datGetFlag(s32 bit);
 extern void datSetFlag(s32 flagId, s32 enabled);
 extern u32 datGetScriptValue(s32 index);
@@ -121,7 +121,7 @@ void cmmLoadTables(void) {
     void *handle;
 
     func_00440b68(&D_007636F0, D_006359D0, 0x3F);
-    H_Cdvd_ReadSync(handle = H_Cdvd_AcquireDirectory(D_006359E0, 1));
+    H_Cdvd_ReadSync((struct HCdvd *)(handle = H_Cdvd_AcquireDirectory((u8 *)D_006359E0, 1)));
     for (i = 0; i < 0x1C; i++) {
         D_00881480[i] = H_Cdvd_GetArchiveEntry(handle, i, &entrySize);
     }
@@ -362,12 +362,12 @@ s32 cmmConditionMet(s32 requestedId) {
             conditionKind = ((CmmConditionRecord *)entry)->kind;
             switch (conditionKind) {
             case 0:
-                if (calIsCurrentMonthDay((s16)datGetDateIndex(), ((CmmConditionRecord *)entry)->value.date.month, ((CmmConditionRecord *)entry)->value.date.day) != 0) {
+                if (calIsCurrentMonthDay((s16)(s32)datGetDateIndex(), ((CmmConditionRecord *)entry)->value.date.month, ((CmmConditionRecord *)entry)->value.date.day) != 0) {
                     return 1;
                 }
                 break;
             case 1:
-                if (((CmmConditionRecord *)entry)->value.weekday == calGetWeekdayOfDay((s16)datGetDateIndex())) {
+                if (((CmmConditionRecord *)entry)->value.weekday == calGetWeekdayOfDay((s16)(s32)datGetDateIndex())) {
                     return 1;
                 }
                 break;
@@ -381,25 +381,25 @@ s32 cmmConditionMet(s32 requestedId) {
 // Has pending unlock: returns 1 when unlock flag 0x11 is still unset and the event check calIsDayInRange passes for the current community; else 0.
 // FUN_00247020
 s32 cmmHasPendingUnlock(void) {
-    if ((datGetFlag(0x11) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 4, 0x12, 4, 0x1D) != 0)) {
+    if ((datGetFlag(0x11) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 4, 0x12, 4, 0x1D) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x12) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 5, 0x12, 6, 4) != 0)) {
+    if ((datGetFlag(0x12) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 5, 0x12, 6, 4) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x13) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 6, 0x18, 7, 9) != 0)) {
+    if ((datGetFlag(0x13) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 6, 0x18, 7, 9) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x14) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 7, 0x1B, 8, 0xC) != 0)) {
+    if ((datGetFlag(0x14) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 7, 0x1B, 8, 0xC) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x15) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 9, 0x10, 0xA, 5) != 0)) {
+    if ((datGetFlag(0x15) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 9, 0x10, 0xA, 5) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x16) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 0xB, 6, 0xB, 0x14) != 0)) {
+    if ((datGetFlag(0x16) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 0xB, 6, 0xB, 0x14) != 0)) {
         return 1;
     }
-    if ((datGetFlag(0x17) == 0) && (calIsDayInRange((s16)datGetDateIndex(), 0xC, 8, 0xC, 0x18) != 0)) {
+    if ((datGetFlag(0x17) == 0) && (calIsDayInRange((s16)(s32)datGetDateIndex(), 0xC, 8, 0xC, 0x18) != 0)) {
         return 1;
     }
     return 0;

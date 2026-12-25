@@ -1,3 +1,8 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
+#include "dat_calc_death_internal.h"
 #include "operand_order_internal.h"
 #include "datCalc_unit_internal.h"
 #include "list_item_internal.h"
@@ -26,15 +31,12 @@ extern u16 D_0076455A;
 extern f32 D_007613E0;
 extern f32 D_007613E4;
 extern f32 D_008872FC_abs[];
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern s32 datCalcGetBadStatus(s32 unit);
 extern u8 *iGpffffb3c4;
-extern s32 datCalcGetHp(u8 *unit);
 extern s32 datCalcGetSp(u8 *unit);
 extern s32 datCalcMaxHp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetBadStatusNoDown(u8 *unit);
-extern u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb3e0;
 
@@ -63,12 +65,10 @@ extern s32 btlSoundLoadPlaybackFile(u8 *work);
 extern u8 D_00624B20[];
 extern u8 D_00624B22[];
 
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void fclMiscSetDoneFlag(void);
 
 extern void fclMiscPruneGlobal(void);
 extern void fclMiscStopAndClose(void);
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
 
 extern u8 iGpffffb468;
 extern u8 iGpffffb469;
@@ -133,7 +133,7 @@ void btlSoundStopAndReleaseHandle(void)
 
     handle = *(u8 **)&((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->handle;
     if (handle != NULL) {
-        H_Cdvd_Destroy(handle);
+        H_Cdvd_Destroy((struct HCdvd *)(handle));
         *(u8 **)&((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->handle = NULL;
         battle = iGpffffb3ac;
         *(s32 *)&((BtlBattleState *)battle)->flags = *(s32 *)&((BtlBattleState *)battle)->flags & 0xFEFFFFFF;
@@ -267,7 +267,6 @@ s32 btlSoundLoadPlaybackFile(u8 *work)
 {
     extern void fclMiscOrStateFlags(u32 flags);
     extern void func_00440b68();
-    extern s32 H_Cdvd_AcquireDirectory();
     extern u8 iGpffffa4e8;
     extern u8 iGpffffa4e0;
     extern u8 D_0060ABE8[];
@@ -287,13 +286,11 @@ s32 btlSoundLoadPlaybackFile(u8 *work)
     case 1:
         func_00440b68(&iGpffffa4e8, D_0060ABE8, 0x713);
         ((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->handle =
-            H_Cdvd_AcquireDirectory(
-                ((u8 **)&iGpffffa4e0)[((BtlSoundLoadWork *)work)->bank],
-                0);
+            (s32)H_Cdvd_AcquireDirectory((u8 *)(((u8 **)&iGpffffa4e0)[((BtlSoundLoadWork *)work)->bank]), 0);
         ((BtlSoundLoadWork *)work)->phase = 2;
         goto block_14;
     case 2:
-        if (H_Cdvd_IsFileLoaded(*(u8 **)&((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->handle) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(*(u8 **)&((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->handle)) != 0) {
     case 3:
             fclMiscOrStateFlags(
                 (1 << ((BtlSoundPlayback *)(iGpffffb3ac + 0xA44))->channel) | 1);
@@ -342,10 +339,10 @@ s32 btlSoundRollStatusCure(u8 *action)
     u32 i;
 
     status = *(u8 **)&((BtlUnit *)*(u8 **)&((BtlAction *)action)->unit)->datUnit;
-    if (datCalcChkBadStatus((s32)status, 0x100000) != 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)status), 0x100000) != 0) {
         return 1;
     }
-    if (datCalcChkBadStatus((s32)status, 0x1001DF) == 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)status), 0x1001DF) == 0) {
         return 0;
     }
     chance = 100;
@@ -392,7 +389,7 @@ s32 btlSoundCanReceiveStatus(u8 *action)
     if ((((BtlAction *)action)->flags & 4) != 0) {
         return 0;
     }
-    return (datCalcChkBadStatus(status, 0x60) != 0);
+    return (datCalcChkBadStatus((struct DatUnit *)(status), 0x60) != 0);
 }
 
 #pragma push
@@ -618,8 +615,8 @@ s16 btlSoundCalcStatusHpSpDelta(u8 *action)
                 delta = 0x3E7;
             }
             }
-        if (datCalcIsDead((s32)(data), delta) != 0) {
-            delta = -((datCalcGetHp(data) & 0xFFFF) - 1);
+        if (datCalcIsDead((struct DatUnit *)((s32)(data)), delta) != 0) {
+            delta = -((datCalcGetHp((struct DatUnit *)(data)) & 0xFFFF) - 1);
         }
         break;
     case 0x40:

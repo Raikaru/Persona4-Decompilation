@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
@@ -180,7 +181,7 @@ extern s32 D_007642F0;
 
 
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, u8 *node);
+
 
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);

@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "rw_game_device_internal.h"
@@ -187,7 +190,6 @@ s32 datPersonaGetExp();
 s32 datPersonaReplaceSkill(u8 *, s16, u16);
 void ShdSkill_ReplaceActiveSkill(u16, u16, u8 *);
 s32 shdPersonaDispCtlCreate(s32, s32, char *);
-void H_Cdvd_Destroy();
 void func_003ef3a0();
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -3596,8 +3598,6 @@ s32 shdPersonaGetChildTask(u8 *task)
 
 
 s32 kwlnTaskGetTaskByName(void *name);
-s32 H_Cdvd_IsFileLoaded(s32 cdvd);
-s32 H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern char D_005E4E60[];
 extern char D_005E4E90[];
@@ -3621,7 +3621,7 @@ s32 shdPersonaLoadModelStep(u8 *task)
             } else {
                 sprintf(work + 0x54, D_005E4E90, MEMBER(s32, work, ShdPersonaModelWork, resourceId));
                 func_00440b68(&iGpffff9c18, D_005E4868, 0x1046);
-                directory = H_Cdvd_AcquireDirectory(work + 0x54, 0);
+                directory = (s32)H_Cdvd_AcquireDirectory(work + 0x54, 0);
                 ((ShdPersonaModelWork *)work)->directory = directory;
                 if (directory == 0) {
                     kAssertFail(D_005E4868, 0x1047);
@@ -3634,7 +3634,7 @@ s32 shdPersonaLoadModelStep(u8 *task)
         }
         break;
     case 1:
-        if (H_Cdvd_IsFileLoaded(((ShdPersonaModelWork *)work)->directory) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((ShdPersonaModelWork *)work)->directory)) != 0) {
             ((ShdPersonaModelWork *)work)->stream = filerEnqueueRequest(0, (const char *)(work + 0x54), 0, 0, 0, 0, 0, 0, 0, 0);
             ((ShdPersonaModelWork *)work)->state = 2;
         }
@@ -3643,7 +3643,7 @@ s32 shdPersonaLoadModelStep(u8 *task)
         ((ShdPersonaModelWork *)work)->loaded = filerTakeCompletedRequest(((ShdPersonaModelWork *)work)->stream, &completed, 0);
         if (completed != 0) {
             MEMBER(s32, work, ShdPersonaModelWork, stream) = 0;
-            H_Cdvd_Destroy(((ShdPersonaModelWork *)work)->directory);
+            H_Cdvd_Destroy((struct HCdvd *)(((ShdPersonaModelWork *)work)->directory));
             MEMBER(s32, work, ShdPersonaModelWork, directory) = 0;
             ((ShdPersonaModelWork *)work)->state = 3;
         }
@@ -3667,7 +3667,7 @@ void shdPersonaModelDestroy(u8 *task)
         ((ShdPersonaModelWork *)b)->loaded = 0;
     } else {
         if (((ShdPersonaModelWork *)b)->directory != 0) {
-            H_Cdvd_Destroy(((ShdPersonaModelWork *)b)->directory);
+            H_Cdvd_Destroy((struct HCdvd *)(((ShdPersonaModelWork *)b)->directory));
             MEMBER(s32, b, ShdPersonaModelWork, directory) = 0;
         }
         if (((ShdPersonaModelWork *)b)->loaded != 0) {
@@ -3776,7 +3776,7 @@ void shdPersonaDrawQuadStrips(f32 depth, s32 color, s32 edgeAlpha, f32 x, f32 y,
     positions[12] = middleX;
     positions[13] = bottomY;
     vertexIndex = 0;
-    nearPlane = D_008872F8;
+    nearPlane = &rwGlobals.device.zBufferFar;
     screenZ = *nearPlane - depth;
     while (vertexIndex < 4) {
         vertices.scalar[0][vertexIndex * 16 + 2] = screenZ;
@@ -3952,7 +3952,7 @@ s32 shdPersonaDispCtlUpdate(u8 *task)
             func_003ef3a0(r);
         }
         if (MEMBER(s32, w, ShdPersonaStreamWork, directory) != 0) {
-            H_Cdvd_Destroy(MEMBER(s32, w, ShdPersonaStreamWork, directory));
+            H_Cdvd_Destroy((struct HCdvd *)(MEMBER(s32, w, ShdPersonaStreamWork, directory)));
         }
         return -1;
     }
@@ -4021,7 +4021,7 @@ void shdPersonaDispCtlReconfigure(u8 *task, s32 inputResourceId, s32 inputHandle
         } else {
             p4c = ((ShdPersonaModelWork *)w)->directory;
             if (p4c != 0) {
-                H_Cdvd_Destroy(p4c);
+                H_Cdvd_Destroy((struct HCdvd *)(p4c));
                 MEMBER(s32, w, ShdPersonaModelWork, directory) = 0;
             }
             p4c = ((ShdPersonaModelWork *)w)->loaded;

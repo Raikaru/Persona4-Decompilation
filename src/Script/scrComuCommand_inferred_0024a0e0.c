@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "datScript_internal.h"
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -9,7 +10,6 @@ extern u8 D_00635990[];
 extern u8 D_006359A0[];
 extern u8 D_006359B0[];
 extern u8 D_006359C0[];
-extern s64 datGetDateIndex(void);
 extern s32 cmmNextUnlistedDate(s32 startDate);
 extern s32 calGetWeekdayOfDay(s32 dateIndex);
 extern s32 calHasDayEntry(s32 day);

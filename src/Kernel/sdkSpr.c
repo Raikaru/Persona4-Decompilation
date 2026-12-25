@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 /* Original translation unit sdkSpr.c (from __FILE__ assert strings). */
@@ -14,8 +16,6 @@
 void strcpy(void *, const char *);
 void func_00440b68(char *, const char *, s32);
 void memcpy(void *, void *, s32);
-u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
-u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 void func_003ec330(void *ptr);
 s32 filerEnqueueRequest(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
@@ -291,7 +291,7 @@ void sdkSpriteLoadStep(u8 *pack)
     switch (state) {
     case 0:
         func_00440b68(&iGpffffb038, D_007130C8, 0xB3);
-        ((SdkSpritePack *)pack)->directoryAddress = (u32)H_Cdvd_AcquireDirectory(((SdkSpritePack *)pack)->name, 0);
+        ((SdkSpritePack *)pack)->directoryAddress = (u32)H_Cdvd_AcquireDirectory((u8 *)(((SdkSpritePack *)pack)->name), 0);
         ((SdkSpritePack *)pack)->state = 1;
         break;
     case 1:
@@ -439,7 +439,7 @@ u8 *sdkSpriteCreateFromName(const char *name)
     node = D_008873F4[0](1, 0x240, 0x40000);
     ((SdkSpritePack *)node)->state = 1;
     strcpy(((SdkSpritePack *)node)->name, name);
-    ((SdkSpritePack *)node)->blobAddress = (u32)H_Cdvd_LookupRequest((void *)name, &out);
+    ((SdkSpritePack *)node)->blobAddress = (u32)H_Cdvd_LookupRequest((s32)name, (s32 *)&out);
     if (iGpffffbb18 == NULL) {
         iGpffffbb18 = node;
     } else {

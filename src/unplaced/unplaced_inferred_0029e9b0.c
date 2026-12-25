@@ -1,3 +1,4 @@
+#include "y_time_track_key_api.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_propagation on
@@ -42,9 +43,6 @@ extern u8 D_00882EF0[];
 extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
 extern u8 yTimeTrackClear(s32 );
-extern u32 yTimeTrackAppendKey(s32 , s32 , s32 , s32 ,
-                          s32 , f32 , s32 , s32 ,
-                          s32 );
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 , f32 , f32 , f32 ,
                           f32 , s32 , s32 );

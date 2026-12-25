@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 
 #include "model_motion_internal.h"
@@ -32,7 +33,7 @@ typedef struct FadeQueueNode {
     s32 userData;
 } FadeQueueNode;
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(char *list, u8 *node);
+
 extern void fadeUpdateCallback(void *, u8 *);
 extern char D_00796340[];
 extern s16 clndGetPeriod(void);

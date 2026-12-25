@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 /* Unit setting: propagate ordinary local values. */
 #pragma opt_propagation on
 
@@ -31,7 +32,7 @@ extern s32 btlResultOverlayTick(u8 *sdkTaskBytes);
 extern u8 D_00795F20[];
 extern u8 D_006296D0[];
 extern u8 D_008C0240[0x94];
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern u8 *shdPersonaTaskCreate(s32 parentTask, s32 priority, s32 state, s32 openDuration, s32 closeDuration);
 extern void shdPersonaSetPersonaId(u8 *task, s32 personaId);
 extern void shdPersonaSetOrigin(u8 *task, f32 *position);

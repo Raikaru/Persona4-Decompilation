@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "member_access.h"
 #include "field_transition_internal.h"
 #include "sdk_lbox_internal.h"
@@ -704,14 +705,15 @@ void FldRainDestroy(u8 *task)
 
 /* Create a rain child task with the requested texture, depth, motion, trail length and spawn interval. */
 // FUN_001838D0
-void FldRainTaskCreate(u8 *parent, s32 textureIndex, f32 distance, f32 acceleration,
+s32 FldRainTaskCreate(u8 *parent, s32 textureIndex, f32 distance, f32 acceleration,
                    f32 speed, f32 spacing, s32 alpha, s32 trailLength, s32 spawnInterval)
 {
     u8 *work;
+    s32 task;
 
     chkmemAllocSiteTag(&D_005F1D80, 0x17B);
     work = D_008873F4[0](1, 0x78, 0x40000);
-    (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(&iGpffff9f60), 0xF, 0, 0, FldRainUpdate, FldRainDestroy, (u8 *)(work));
+    task = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(&iGpffff9f60), 0xF, 0, 0, FldRainUpdate, FldRainDestroy, (u8 *)(work));
     ((FldRainWork *)work)->textureIndex = textureIndex;
     ((FldRainWork *)work)->distance = distance;
     ((FldRainWork *)work)->acceleration = acceleration;
@@ -720,6 +722,7 @@ void FldRainTaskCreate(u8 *parent, s32 textureIndex, f32 distance, f32 accelerat
     ((FldRainWork *)work)->alpha = alpha;
     ((FldRainWork *)work)->trailLength = trailLength;
     ((FldRainWork *)work)->spawnInterval = spawnInterval;
+    return task;
 }
 
 // FUN_001839E0
@@ -782,7 +785,7 @@ s32 FldFogUpdate(u8 *task)
     extern RwTexDictionary *func_003ef6d0(void);
     extern RwTexture *func_003ef650(RwTexDictionary *, const char *);
     extern u8 *PrimAllocQueueNode(void);
-    extern void PrimAppendNode(u8 *, u8 *);
+
     extern u8 *PrimQueueDrawPrimitive(void *inputList, s32 primitive, void *vertices, s32 count);
     extern void FldRainRenderStateReset(u8 *unused, u8 *work);
     extern u8 D_005F1D10[];

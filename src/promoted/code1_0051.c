@@ -6,7 +6,7 @@
 
 extern u8 *D_00745888[];
 extern u8 *D_007458B8[];
-void func_00514d80(u8 *, u8 *, u8 *);
+s32 func_00514d80(u8 *, u8 *, u8 *);
 extern void func_004d3cd8();
 /* measured: without #pragma schedule on, MWCC leaves the jr $ra delay slot
    unfilled (nop) and retail fills it with the final addiu (nd 6 -> 0). */
@@ -125,9 +125,9 @@ INCLUDE_ASM("asm/nonmatchings/code1_0051", func_00512fc8);
 INCLUDE_ASM("asm/nonmatchings/code1_0051", func_00513168);
 
 // FUN_005131B0
-void sfadxt_RingAddRead(u8 *arg0, u8 *arg1)
+s32 sfadxt_RingAddRead(u8 *arg0, u8 *arg1)
 {
-    func_00514d80(arg0, *(u8 **)(arg0 + 0x200C), arg1);
+    return func_00514d80(arg0, *(u8 **)(arg0 + 0x200C), arg1);
 }
 
 // FUN_005131D0

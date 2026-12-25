@@ -1,3 +1,4 @@
+#include "dat_calc_status_internal.h"
 #include "byte_address_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -47,7 +48,6 @@ extern u8 D_005F6BE0[];
 extern u8 D_007F17B0[];
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
                           const void *quat);
 extern RwV3d D_0060A0D0;
@@ -152,7 +152,7 @@ void btlUnitSetMotion(u8 *unit, s16 motion, u16 frame, f32 rate, u16 option)
                 break;
             }
         }
-        if (((((BtlUnit *)unit)->unk_9d8 & 0x10) != 0) || ((s32)((BtlUnit *)unit)->datUnit != 0 && datCalcChkBadStatus((s32)((BtlUnit *)unit)->datUnit, 256) != 0)) {
+        if (((((BtlUnit *)unit)->unk_9d8 & 0x10) != 0) || ((s32)((BtlUnit *)unit)->datUnit != 0 && datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit), 256) != 0)) {
             modeFlags = (u16)(modeFlags | 0x100);
         }
         if (motion == 19) {

@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sequence_request_internal.h"
 #include "kwln_task_query_internal.h"
@@ -25,7 +26,6 @@ typedef struct InitBootChainWork
 } InitBootChainWork;
 
 extern void memcpy(void *dest, const void *src, u32 size);
-extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 
 
 extern void datEntryTableUseBuiltin(void);
@@ -61,7 +61,7 @@ s32 initDataReadStep(u8 *task)
     switch (state) {
     case 0:
         func_00440b68(&D_00762CB8, &D_00762CC0, 0x1FA);
-        ((InitDataReadWork *)work)->file = H_Cdvd_AcquireDirectory(D_005E46A0, 0);
+        ((InitDataReadWork *)work)->file = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005E46A0), 0);
         ((InitDataReadWork *)work)->state += 1;
         break;
     case 1:

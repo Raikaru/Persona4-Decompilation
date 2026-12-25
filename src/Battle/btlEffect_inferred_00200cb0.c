@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "btl_runtime_hooks_internal.h"
 #include "btl_ui_task_internal.h"
 #include "datCalc_internal.h"
@@ -95,7 +96,7 @@ extern f32 fGpffff8478;
 extern f32 fGpffffb478;
 extern void btlSelectionUpdateTransition(u8 *transition);
 extern void btlPanelLoadModels(void *panel);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern u8 D_00794810[];
 extern u8 D_00794870[];
 extern u8 D_00794FF0[];

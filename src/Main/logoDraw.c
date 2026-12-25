@@ -1,3 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -10,15 +14,11 @@
 extern void func_00440b68(...);
 
 
-extern void *H_Cdvd_AcquireDirectory(const char *path, s32 flags);
-extern void H_Cdvd_Destroy(void *cdvd);
-extern s32 H_Cdvd_IsFileLoaded(void *cdvd);
 
 extern s32 kwlnTaskIsLinked(s32);
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern s32 filerEnqueueRequest(s32, const char *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern s32 fadeStatus(void);
 extern s32 titleFileLoadStep(u8 *unusedTask);
 extern void titleLoaderDestroy(u8 *unusedTask);
@@ -78,9 +78,9 @@ s32 logoTaskUpdate(u8 *sdkTaskBytes)
     case 1:
         work->state = 2;
         func_00440b68(&D_00762D88, &D_005E5730, 0xB5);
-        work->handle = (s32)H_Cdvd_AcquireDirectory(D_005E5760, 1);
+        work->handle = (s32)(void*)H_Cdvd_AcquireDirectory((u8 *)(D_005E5760), 1);
     case 2:
-        if (H_Cdvd_IsFileLoaded((void *)work->handle) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((void *)work->handle)) != 0) {
             work->state = 3;
             chkmemAllocSiteTag(&D_005E5730, 0x4D);
             allocator = (u32)D_008873F4;
@@ -213,9 +213,9 @@ void logoTaskDestroy(u8 *unusedTask)
     if (secondChildReady == 0) {
         kAssertFail(&D_005E5730, 0xF9);
     }
-    kwlnTaskDestroyWithHierarchy(work->task10);
-    kwlnTaskDestroyWithHierarchy(work->task14);
-    H_Cdvd_Destroy(work->handle);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(work->task10));
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(work->task14));
+    H_Cdvd_Destroy((struct HCdvd *)(work->handle));
     jtbl_008873EC[0](work);
 }
 

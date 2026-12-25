@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "list_item_internal.h"
 #include "btl_skill_target_internal.h"
 #include "btl_packet_create_internal.h"
@@ -41,7 +42,6 @@ extern f32 fGpffff811c;
 BtlPacket *btlMainCreateColorSetPacket(s32 arg);
 BtlPacket *btlEffectCreateReleasePacket(u16 mode);
 u8 *btlPacketCreateFinishEffect(void);
-u32 datCalcIsDead(s32 unit, s32 hpDelta);
 s32 btlEffectFindUnitMatchingCallback(u8 *action, s32 conditionValue, s32 sideMask, s32 statusMask, s32 filterFlags,
                   s32 (*predicate)(u8 *arg0, s64 arg1));
 
@@ -205,7 +205,7 @@ void btlActionFinishPresentation(BtlAction *action)
             typedListUnit = (BtlAction *)listUnit;
             while (listUnit != NULL) {
                 if ((((BtlAction *)listUnit)->unk_1a & 1) &&
-                    datCalcIsDead(*(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)listUnit)->unit))->datUnit, 0) == 0) {
+                    datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)(*(u8 **)&((BtlAction *)listUnit)->unit))->datUnit), 0) == 0) {
                     unitPacket = btlUnitCreateMotionRequestPacket(*(u8 * *)&typedListUnit->unit, 0);
                     *(s64 *)&((BtlPacket *)unitPacket)->actionUID = *(s64 *)action;
                     btlPacketEnqueue(unitPacket, 0);

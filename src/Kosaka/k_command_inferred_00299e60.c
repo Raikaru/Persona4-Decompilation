@@ -27,9 +27,6 @@ extern s32 D_0063CB50[];
 extern u8 D_0063CFA0[];
 extern void calendarSetMode(s32 mode);
 // lint: allow H011 -- a u16 prototype breaks func_00291a60, which passes wide id args.
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                          s32, f32 farg0, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 image, f32 x, f32 y, f32 scaleX,
                           f32 scaleY, s32 alphaSubtract, s32 centered);

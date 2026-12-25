@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "operand_order_internal.h"
@@ -18,7 +20,7 @@
 /* The SDK getter requires the callback task and returns a packed address. */
 extern u32 kwlnTaskGetWork(void *task);
 extern void *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern void PrimDrawFlatRectangle(void *, void *, f32, s32);
 extern void sdkSpritePackDestroy(u32 pack);
 extern s32 shdSpriteDrawNow(f32, f32, f32, s32, u8, s32, s32, u8 *, s32);
@@ -32,10 +34,9 @@ extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
 extern s32 sdkSpritePackCreate(const void *);
 extern s32 shdSpriteEnsureLoaded(s32);
-extern s32 H_Cdvd_AcquireDirectory(const char *path, s32 flags);
 extern void func_00440b68(const void *, ...);
 extern void shdWindowMarkDone(u8 *object);
-extern s32 shdWindowTaskCreate(s32, s32, s32);
+extern s32 shdWindowTaskCreate(u8 *, s32, s32);
 extern u8 *datSaveBuildImage(s32, s32 *, s32);
 extern void memcpy(void *, void *, s32);
 extern void H_Memcard_BeginLoad(s32, void *, s32);
@@ -1163,7 +1164,7 @@ s32 mcIconTaskUpdate(u8 *sdkTaskBytes) {
         ((McScreenState *)work)->phase = 4;
         ((McScreenState *)work)->spritePack = sdkSpritePackCreate(D_0063EB20);
         func_00440b68(&D_00763900, &D_007638F8, 0x47E);
-        ((McScreenState *)work)->directory = H_Cdvd_AcquireDirectory(D_0063ED38, 1);
+        ((McScreenState *)work)->directory = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_0063ED38), 1);
         ((McScreenState *)work)->frame = 0;
         ((McScreenState *)work)->flags |= 0x400;
         /* fallthrough */

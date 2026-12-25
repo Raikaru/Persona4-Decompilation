@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "btl_unit_packet_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
@@ -38,7 +39,6 @@ extern u8 D_005F65D0[];
 extern u8 D_005F65B0[];
 extern u8 D_005F65C0[];
 
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern s32 iGpffffb3b0;
 extern s32 iGpffffb284;
 extern s32 iGpffffb280;
@@ -136,7 +136,7 @@ void btlUnitUpdateStatusMotion(u8 *unit, u16 frame)
     if (datCalcChkBadStatus((s32)unitFields->datUnit, 0x100) != 0) {
         restMotion = 0;
     }
-    if ((datCalcIsDead((u8 *)unitFields->datUnit, 0) != 0) && ((((BtlUnit *)unit)->flags3 & 0x20) != 0)) {
+    if ((datCalcIsDead((struct DatUnit *)((u8 *)unitFields->datUnit), 0) != 0) && ((((BtlUnit *)unit)->flags3 & 0x20) != 0)) {
         if ((((BtlUnit *)unit)->flags2 & 2) != 0) {
             motionId = (s16)(btlUnitGetMotionId(unit, 0x13) & 0xFFFF);
             if (mdlLayerHasAnimation(((BtlUnit *)unit)->layerHandle, 0, motionId) == 0) {

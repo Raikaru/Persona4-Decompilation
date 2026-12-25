@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_packet_callback_internal.h"
 #include "btl_unit_internal.h"
 #include "sdk_snd_internal.h"
@@ -50,7 +53,6 @@ extern u8 *iGpffff9db0;
 extern u8 D_006355C0[], D_006355E0[], D_00635600[];
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
 extern u16 datCalcMaxHp(DatUnit *unit);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern u32 datGetScriptValue(s32 index);
 extern void datSetScriptValue(s32 index, u32 value);
 extern void btlEncounterSetSequence(s32 start, s32 update, s32 argument);
@@ -155,7 +157,6 @@ extern u8 D_0062B490[];
 extern u8 D_0062BBE0[];
 extern u8 D_0062C330[];
 extern s32 btlActionGetActiveOrQueueFront(void);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern f32 fGpffff834c;
 extern void btlUnitGetGridSphereCenter(BtlUnit *unit, RwV3d *dst);
 extern void btlUnitSetPos(u8 *unit, s32 *pos);
@@ -203,7 +204,6 @@ extern void datCalcClearBadStatusById(s16 unitId, u32 mask);
 extern s32 btlActionQueuePush(u8 *action);
 
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
-extern u32 datCalcIsDead(void *unit, s32 hpDelta);
 extern u8 D_006354C0[], D_006354D0[], D_00635500[];
 extern f32 fGpffff80e4;
 
@@ -980,7 +980,6 @@ s32 btlFormationLookupSlot(u8 *unit, u16 slotIndex)
 // FUN_0022CC90
 void btlFormationClearSlots(void)
 {
-    extern void H_Cdvd_Destroy(s32 cdvd);
     s16 i;
     s32 value;
     s32 signedSlot;
@@ -1014,12 +1013,12 @@ void btlFormationClearSlots(void)
     }
     value = ((BtlBattleState *)DAT_0076449c)->bossEndBgmHandle;
     if (value != 0) {
-        H_Cdvd_Destroy(value);
+        H_Cdvd_Destroy((struct HCdvd *)(value));
         ((BtlBattleState *)DAT_0076449c)->bossEndBgmHandle = 0;
     }
     value = ((BtlBattleState *)DAT_0076449c)->bossPakHandle;
     if (value != 0) {
-        H_Cdvd_Destroy(value);
+        H_Cdvd_Destroy((struct HCdvd *)(value));
         ((BtlBattleState *)DAT_0076449c)->bossPakHandle = 0;
     }
 }
@@ -1273,7 +1272,7 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
         return;
     switch (((BtlUnit *)unit)->charId) {
     case 0x102:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
@@ -1310,14 +1309,14 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
         }
         break;
     case 0x104:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
         break;
     case 0x105:
         if (!datGetFlag(0x15C0)) {
-            if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
                 ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
             else
                 ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
@@ -1332,7 +1331,7 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
         }
         break;
     case 0x106:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000) &&
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000) &&
             ((BtlBattleState *)iGpffffb3ac)->bossPhase == 0)
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
@@ -1359,19 +1358,19 @@ void btlUnitUpdateHpGauge(void *source, u8 *packet, s32 *hpDelta)
             btlEncounterSetSequence((s32)btlEncounterStartSequence, (s32)btlEncounterFinishStep, (s32)packet);
         break;
     case 0x107:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
         break;
     case 0x10B:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
         break;
     case 0x112:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100000))
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100000))
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = 3;
         else
             ((BtlBattleState *)iGpffffb3ac)->pendingBossCue = -1;
@@ -1574,7 +1573,7 @@ void btlUnitApplyPacketFlags(u8 *packet)
                     if ((((BtlAction *)node)->unk_1a & 1) != 0) {
                         unit = (u8*)((BtlAction *)node)->unit;
                         if ((((BtlUnit *)unit)->flags3 & 8) != 0 &&
-                            datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)unit)->datUnit, 0x100) == 0)
+                            datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)unit)->datUnit), 0x100) == 0)
                             break;
                     }
                     node = (u8*)((BtlAction *)node)->next;
@@ -2071,7 +2070,7 @@ s32 btlUnitReactToDeath(void)
         u8 *firstUnit;
         firstBoss = btlUnitFindInSideById(1, 0x102);
         if ((firstBoss == NULL) ||
-            (datCalcIsDead((s32 *)((BtlUnit *)firstBoss)->datUnit, 0) != 0)) {
+            (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)firstBoss)->datUnit), 0) != 0)) {
             btlTargetClearResultBuffer((u8 *)&result);
             *(s32 *)&result = 0xFFF00001;
             firstAction = ((BtlBattleState *)DAT_0076449c)->actions;
@@ -2081,7 +2080,7 @@ firstActionBody:
                 firstUnit = (u8 *)((BtlAction *)firstAction)->unit;
                 if ((((BtlUnit *)firstUnit)->genus == 1) &&
                     (((BtlUnit *)firstUnit)->charId != 0x102) &&
-                    (datCalcIsDead((s32 *)((BtlUnit *)firstUnit)->datUnit, 0) == 0)) {
+                    (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)firstUnit)->datUnit), 0) == 0)) {
                     btlPacketEnqueue(
                         (u8 *)btlTargetCreateDataPacket((s32)(u32)firstAction, (s32)(u32)firstAction,
                                             (void *)&result, 1, 1),
@@ -2105,7 +2104,7 @@ firstActionCheck:
         u8 *secondAction;
         secondBoss = btlUnitFindInSideById(1, 0x103);
         if ((secondBoss == NULL) ||
-            (datCalcIsDead((s32 *)((BtlUnit *)secondBoss)->datUnit, 0) != 0)) {
+            (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)secondBoss)->datUnit), 0) != 0)) {
             btlTargetClearResultBuffer((u8 *)&result);
             *(s32 *)&result = 0xFFF00001;
             secondAction = ((BtlBattleState *)DAT_0076449c)->actions;
@@ -2115,7 +2114,7 @@ secondActionBody:
                 secondUnit = (u8 *)((BtlAction *)secondAction)->unit;
                 if ((((BtlUnit *)secondUnit)->genus == 1) &&
                     (((BtlUnit *)secondUnit)->charId != 0x103) &&
-                    (datCalcIsDead((s32 *)((BtlUnit *)secondUnit)->datUnit, 0) == 0)) {
+                    (datCalcIsDead((struct DatUnit *)((s32 *)((BtlUnit *)secondUnit)->datUnit), 0) == 0)) {
                     btlPacketEnqueue(
                         (u8 *)btlTargetCreateDataPacket((s32)(u32)secondAction, (s32)(u32)secondAction,
                                             (void *)&result, 1, 1),
@@ -2154,7 +2153,7 @@ s32 btlUnitGetEntryPosition(u8 *unit, u8 *position) {
         activeAction = (u8 *)btlActionGetActiveOrQueueFront();
         if (activeAction != NULL) {
             unitData = (u8 *)((BtlUnit *)(u8 *)((BtlAction *)activeAction)->unit)->datUnit;
-            if ((unitData != NULL) && (datCalcChkBadStatus((s32)unitData, 0x100) == 0)) {
+            if ((unitData != NULL) && (datCalcChkBadStatus((struct DatUnit *)((s32)unitData), 0x100) == 0)) {
                 return 0;
             }
         }

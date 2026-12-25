@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
 #include "member_access.h"
@@ -66,10 +69,6 @@ extern u8 iGpffffa0a0;
 extern u8 D_005F6BE0[];
 extern u8 D_007F17B0[];
 extern void func_00440b68(void *msg, const void *file, s32 line);
-extern s32 H_Cdvd_AcquireDirectory(s32 path, s32 flags);
-extern void H_Cdvd_ReadSync(s32 cdvd);
-extern s32 H_Cdvd_IsFileLoaded(s32 cdvd);
-extern void H_Cdvd_Destroy(s32 cdvd);
 extern f32 btlUnitGetGroupBounds(u32 groupFlags, u32 excludedFlags, RwV3d *outCenter,
                          f32 *outTop, f32 *outBottom, u32 options);
 extern void RtQuatTransformVectors(void *out, const void *in, s32 count,
@@ -218,13 +217,13 @@ s32 btlUnitLoadBlocksFromFile(u8 *loadTable, s32 synchronous)
 
     if (iGpffffb434 == 0) {
         func_00440b68(&iGpffffa0a0, D_005F6BE0, 0x4B1);
-        iGpffffb434 = H_Cdvd_AcquireDirectory(*(s32 *)loadTable, 0);
+        iGpffffb434 = (s32)H_Cdvd_AcquireDirectory((u8 *)(*(s32 *)loadTable), 0);
     }
     if (synchronous != 0) {
-        H_Cdvd_ReadSync(iGpffffb434);
+        H_Cdvd_ReadSync((struct HCdvd *)(iGpffffb434));
         goto block_6;
     }
-    if (H_Cdvd_IsFileLoaded(iGpffffb434) == 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(iGpffffb434)) == 0) {
         return 0;
     }
 block_6:
@@ -247,7 +246,7 @@ loop_8_check:
     if (destination != NULL) {
         goto loop_8_body;
     }
-    H_Cdvd_Destroy(iGpffffb434);
+    H_Cdvd_Destroy((struct HCdvd *)(iGpffffb434));
     iGpffffb434 = 0;
     return 1;
 }

@@ -101,7 +101,7 @@ void mdlEffectDrawCameraFade(u8 *fade) {
     addressMode = 3;
     (*(BtlShuffleRenderStateSet *)stateInterface)((RwRenderState)addressMode, (void *)addressMode);
     (*(BtlShuffleRenderStateSet *)stateInterface)((RwRenderState)4, (void *)3);
-    screenDepth = *(f32 *)D_008872FC_abs;
+    screenDepth = rwGlobals.device.zBufferNear;
     reciprocalFar = 1.0f / ((MdlEffectCamera *)((u8 *)(u32)kwlnGetCamera()))->farPlane;
     vertices[0].u.els.scrVertex.x = 0.0f;
     vertices[0].u.els.scrVertex.y = 0.0f;

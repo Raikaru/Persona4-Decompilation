@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit pscRes.c (from __FILE__ assert strings). */
 #include "type.h"
@@ -81,7 +82,6 @@ extern void pscResRetainPersonaCard(s32 personaId);
 extern s32 pscResFindFreePersonaSlot(void);
 extern u32 *pscResFindFreeRequest(void);
 extern s32 sprintf(char *buf, char *fmt, ...);
-extern s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern char D_00723A78;
 extern char D_0064E4F0[];
 extern char D_0064E510[];
@@ -548,7 +548,7 @@ void pscResAcquireMiscCardW00(void) {
         ((PscCardRequest *)q)->kind = 2;
         ((PscCardRequest *)q)->slotIndex = 1;
         func_00440b68(&D_00723A78, D_0064E4E0, 0x21E);
-        ((PscCardRequest *)q)->file = H_Cdvd_AcquireDirectory(D_0064E4F0, 0);
+        ((PscCardRequest *)q)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_0064E4F0), 0);
         ((PscCardRequest *)q)->state = 1;
         ((PscCardRequest *)q)->flags |= 1;
     }
@@ -620,7 +620,7 @@ void pscResAcquireArcanaCard(s32 group, s32 cardIndex) {
         sprintf(buf2, D_0064E530, buf1, v);
     }
     func_00440b68(&D_00723A78, D_0064E4E0, 0x260);
-    ((PscCardRequest *)q)->file = H_Cdvd_AcquireDirectory(buf2, 0);
+    ((PscCardRequest *)q)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(buf2), 0);
     ((PscCardRequest *)q)->state = 1;
     ((PscCardRequest *)q)->flags |= 1;
 }
@@ -651,7 +651,7 @@ void pscResAcquirePersonaCard(s32 personaId) {
     ((PscCardRequest *)q)->slotIndex = i;
     sprintf(buf, D_0064E550, personaId & 0xFFFF);
     func_00440b68(&D_00723A78, D_0064E4E0, 0x285);
-    ((PscCardRequest *)q)->file = H_Cdvd_AcquireDirectory(buf, 0);
+    ((PscCardRequest *)q)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(buf), 0);
     ((PscCardRequest *)q)->state = 1;
     ((PscCardRequest *)q)->flags |= 1;
 }
@@ -683,7 +683,7 @@ void pscResAcquireMiscCardW01(void) {
         ((PscCardRequest *)q)->kind = 2;
         ((PscCardRequest *)q)->slotIndex = 2;
         func_00440b68(&D_00723A78, D_0064E4E0, 0x2A7);
-        ((PscCardRequest *)q)->file = H_Cdvd_AcquireDirectory(D_0064E570, 0);
+        ((PscCardRequest *)q)->file = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_0064E570), 0);
         ((PscCardRequest *)q)->state = 1;
         ((PscCardRequest *)q)->flags |= 1;
     }

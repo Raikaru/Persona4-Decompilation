@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "member_access.h"
@@ -48,8 +50,6 @@ extern s32 FldRc_GetLoadSource(void);
 extern void strcpy(void *destination, const char *source);
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern s32 H_Cdvd_FileExists(void *path);
-extern s32 H_Cdvd_IsFileLoaded(u8 *cdvd);
-extern void H_Cdvd_Destroy(void *cdvd);
 extern void func_00440b68(char *context, const char *file, s32 line, ...);
 extern u8 *gMtScene;
 extern char D_00762F20;
@@ -67,7 +67,6 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 D_00764384; /* owned fixed-record table */
 extern s32 D_00764388; /* fixed-table marker count */
 extern s32 D_0076438C; /* fixed-record count */
-extern u8 *H_Cdvd_LookupRequest(void *pathAddress, u32 *slot);
 extern s16 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern void calSplitDayOfYear(s16 dateIndex, s32 *monthOut, s32 *dayOut);
@@ -113,7 +112,7 @@ s32 NpcTable_InstallSceneTable(u8 *request)
         return 1;
     }
     if (FldRc_GetLoadSource() == 0) {
-        if (H_Cdvd_IsFileLoaded(request) == 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) == 0) {
             goto ret0;
         }
         chkmemAllocSiteTag(&D_005F07C0, 0x81);
@@ -132,11 +131,11 @@ s32 NpcTable_InstallSceneTable(u8 *request)
         ((FldFrame *)MT_Scene_GetFrameState())->sceneEntries = work;
         ((FldFrame *)MT_Scene_GetFrameState())->sceneEntriesEnd =
             ((FldFrame *)MT_Scene_GetFrameState())->sceneEntries + ((FldNpcSceneTable *)table)->count * 0x20;
-        H_Cdvd_Destroy(request);
+        H_Cdvd_Destroy((struct HCdvd *)(request));
         return 1;
     }
     sprintf(filePath, D_005F07D0, ((FieldSceneState *)gMtScene)->field.value, ((FieldSceneState *)gMtScene)->room.value);
-    table = H_Cdvd_LookupRequest(filePath, &fileSize);
+    table = (u8 *)H_Cdvd_LookupRequest((s32)filePath, (s32 *)&fileSize);
     if (table != 0) {
         chkmemAllocSiteTag(&D_005F07C0, 0xA2);
         allocation = (s32)(*D_008873F4)(1, (s32)(fileSize), 0x40000);
@@ -292,7 +291,7 @@ s32 NpcTable_InstallSecondaryTable(u8 *request)
         return 1;
     }
     if (FldRc_GetLoadSource() == 0) {
-        if (H_Cdvd_IsFileLoaded(source) != 0) {
+        if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(source)) != 0) {
             chkmemAllocSiteTag(&D_005F07C0, 0x158);
             allocation = (s32)(*D_008873F4)(1, (s32)(archiveSource->size), 0x40000);
             ((FldFrame *)MT_Scene_GetFrameState())->secondaryTable = (u16 *)allocation;
@@ -304,13 +303,13 @@ s32 NpcTable_InstallSecondaryTable(u8 *request)
                 void *src = ((HCdvdRequest *)source)->data;
                 memcpy(dst, src, size);
             }
-            H_Cdvd_Destroy(source);
+            H_Cdvd_Destroy((struct HCdvd *)(source));
             return 1;
         }
         goto ret0;
     }
     sprintf(filePath, D_005F0810, ((FieldSceneState *)gMtScene)->field.value, ((FieldSceneState *)gMtScene)->room.value);
-    source = H_Cdvd_LookupRequest(filePath, &fileSize);
+    source = (u8 *)H_Cdvd_LookupRequest((s32)filePath, (s32 *)&fileSize);
     archiveSource = (HCdvdRequest *)source;
     if (source != 0) {
         chkmemAllocSiteTag(&D_005F07C0, 0x172);
@@ -371,7 +370,7 @@ s32 NpcTable_InstallFixedTable(u8 *request)
     if (request == 0) {
         return 1;
     }
-    if (H_Cdvd_IsFileLoaded(request) == 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(request)) == 0) {
         return 0;
     }
     chkmemAllocSiteTag(D_005F07C0, 0x1B3);
@@ -389,7 +388,7 @@ s32 NpcTable_InstallFixedTable(u8 *request)
         i++;
         work += 1;
     }
-    H_Cdvd_Destroy(request);
+    H_Cdvd_Destroy((struct HCdvd *)(request));
     return 1;
 }
 
@@ -418,7 +417,7 @@ s32 NpcTable_InstallBlockTable(u8 *block, s32 blockIndex)
     if ((s32)(blockTable->request) == 0) {
         return 1;
     }
-    if (H_Cdvd_IsFileLoaded(MEMBER(u8 *, block, FldNpcBlockTable, request)) == 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(MEMBER(u8 *, block, FldNpcBlockTable, request))) == 0) {
         goto ret0;
     }
     chkmemAllocSiteTag(D_005F07C0, 0x1F6);
@@ -426,7 +425,7 @@ s32 NpcTable_InstallBlockTable(u8 *block, s32 blockIndex)
     blockTable->data = (void *)(s32)D_008873F4[0](1, (s32)(size), 0x40000);
     ((FldNpcBlockTable *)block)->size = ((HCdvdRequest *)MEMBER(u8 *, block, FldNpcBlockTable, request))->signedSize;
     memcpy(((FldNpcBlockTable *)block)->data, ((HCdvdRequest *)MEMBER(u8 *, block, FldNpcBlockTable, request))->data, ((HCdvdRequest *)MEMBER(u8 *, block, FldNpcBlockTable, request))->signedSize);
-    H_Cdvd_Destroy((u8 *)(((FldNpcBlockTable *)block)->request));
+    H_Cdvd_Destroy((struct HCdvd *)((u8 *)(((FldNpcBlockTable *)block)->request)));
     blockTable->request = 0;
     return 1;
 ret0:

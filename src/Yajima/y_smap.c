@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "smap_reveal_internal.h"
@@ -70,11 +72,7 @@ extern u8 D_00794D50[];
 extern void smapDrawPanel(s32, u8 *);
 extern void smapSetRenderStates(void);
 
-
-
-extern void PrimAppendNode(void *list, void *node);
 extern void func_00440b68();
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern s32 hMaestroDecodeIsReady(s32 state);
 extern s32 sdkSpriteRequestLoad(const u8 *name);
 extern void sdkSpriteFreeNode(void *node);
@@ -2360,7 +2358,7 @@ s32 smapUpdateOverlay(u8 *task) {
     }
     for (vertexIndex = 0; vertexIndex < 4; vertexIndex++) {
         vertex = work + (vertexIndex << 6);
-        nearDepth = *(f32 *)D_008872F8;
+        nearDepth = rwGlobals.device.zBufferFar;
         depth = ((SMapRectangle *)work)->depth;
         ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->z = nearDepth - depth;
         ((FldFilterVertex *)(vertex + MEMBER_OFFSET(SMapRectangle, vertices)))->reciprocalDepth = reciprocalDepth;

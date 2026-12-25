@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"
 #include "datCalc_unit_internal.h"
@@ -87,7 +88,6 @@ extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
 extern s32 datCalcGetHp(s32 unit);
-extern s32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern u8 *iGpffffb428;
 extern u8 *iGpffffb42c;
 
@@ -200,7 +200,6 @@ s32 btlEffectScriptPickRandomHighestOpposingUnit(void)
     extern u8 *scrGetAiState(void);
     extern u32 datCalcRandomBelow(u32);
     extern s32 datCalcGetLevel(u8 *);
-    extern s32 datCalcIsDead(s32, s32);
     extern void scrSetReturnInt(s32);
     struct {
         s32 entries[14];
@@ -230,7 +229,7 @@ s32 btlEffectScriptPickRandomHighestOpposingUnit(void)
         if (((((BtlAction *)(candidate))->unk_1a & 1) != 0) &&
             ((((BtlAction *)(candidate))->unk_1a & 8) != 0) &&
             (((BtlUnit *)((s32)((BtlAction *)(candidate))->unit))->genus == desiredValue) &&
-            (datCalcIsDead((s32)((BtlUnit *)((s32)((BtlAction *)(candidate))->unit))->datUnit, 0) == 0)) {
+            (datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)((s32)((BtlAction *)(candidate))->unit))->datUnit), 0) == 0)) {
             value = (u32)(datCalcGetLevel((u8 *)(s32)((BtlUnit *)((s32)candidateFields->unit))->datUnit) & 0xFF);
             if (value == highest) {
                 selected[selectedCount] = candidate;

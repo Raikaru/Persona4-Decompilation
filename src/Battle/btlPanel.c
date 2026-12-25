@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
 /* Original translation unit btlPanel.c (from __FILE__ assert strings). */
@@ -15,7 +17,6 @@ struct BtlPanel
     s16 index;      // 0x3E
 };
 
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 s32 btlUnitFindInSideById(s32 genus, s32 characterId);
 s32 sdkSpriteCreateFromName(u32 name);
 s32 hMaestroDecodeIsReady(s32 state);
@@ -29,8 +30,7 @@ extern u8 D_006267B0[];
 extern u32 D_00626720[];
 extern u8* btlPacketAlloc(s32 packetType, s32 workSize);
 void memset(void* dst, s32 value, u32 size);
-void H_Cdvd_ReadSync(u8* cdvd);
-s32 TnUploadStream(s32 stream);
+s32 TnUploadStream(u8 *stream);
 extern s32 iGpffffb470;
 extern u8 D_006267D0[];
 
@@ -136,7 +136,7 @@ void btlPanelLoadSync(void)
 
     func_00440b68(&iGpffffa578, D_00626780, 0x5FB);
     t = H_Cdvd_AcquireDirectory(D_006267D0, 0);
-    H_Cdvd_ReadSync(t);
-    iGpffffb470 = TnUploadStream((s32)((HCdvd *)t)->fileMemory);
+    H_Cdvd_ReadSync((struct HCdvd *)t);
+    iGpffffb470 = TnUploadStream((u8 *)((HCdvd *)t)->fileMemory);
     H_Cdvd_Destroy((HCdvd *)t);
 }

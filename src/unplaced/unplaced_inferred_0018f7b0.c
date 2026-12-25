@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 
 #include "field_transition_internal.h"
 #include "member_access.h"
@@ -42,7 +43,6 @@ static inline s32 fldMapCellColumnOffset(s32 value)
     return value << 4;
 }
 
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 extern u8 D_007966D0[];
 extern void FldSmapTileQueueByType(u8 *queue, u8 *context, s32 tileType, s32 variant,
                            f32 x, f32 y, f32 depth, s32 flags);
@@ -163,7 +163,7 @@ s32 K_MapEditTask(u8 *task)
         if (D_008C0240[0].trigger & 0x40) {
             ((FldMapEditorWork *)(work))->field.signedId = *sdkLboxGetValuePtr(((FldMapEditorWork *)(work))->list.task, 0);
             ((FldMapEditorWork *)(work))->room.signedId = *sdkLboxGetValuePtr(MEMBER(KwlnTask *, work, FldMapEditorWork, list.task), 1);
-            kwlnTaskDestroyWithHierarchy(MEMBER(KwlnTask *, work, FldMapEditorWork, list.task));
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(MEMBER(KwlnTask *, work, FldMapEditorWork, list.task)));
             ((FldMapEditorWork *)(work))->loadHandle = FldStepLoadFilePair(MEMBER(u16, work, FldMapEditorWork, field.id), MEMBER(u16, work, FldMapEditorWork, room.id));
             MEMBER(s32, work, FldMapEditorWork, list.handle) = sdkLboxCreateEx(task, 0x22E, 0x28, 2);
             sprintf(text, "%d-%d", MEMBER(u16, work, FldMapEditorWork, field.id), MEMBER(u16, work, FldMapEditorWork, room.id));

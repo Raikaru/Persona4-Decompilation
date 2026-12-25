@@ -5,21 +5,13 @@
 #include "include_asm.h"
 #include "member_access.h"
 #include "type.h"
+#include "fcl_persona_draw_work_internal.h"
+#include "g_data_internal.h"
 #include "operand_order_internal.h"
 #include "kwln_task_internal.h"
 #include "shdPersona_internal.h"
 #include "datPersona_internal.h"
 #include "fcl_combine_row_internal.h"
-typedef struct FclPersonaDrawWork {
-    s8 state;
-    u8 pad01[3];
-    union { u8 *task; s32 handle; } display;
-    u32 mode;
-    s8 kind;
-    u8 pad0D[3];
-    s32 extraValue;
-} FclPersonaDrawWork;
-
 typedef struct CmmDateOption { s8 enabled, priority; u8 pad02[2]; } CmmDateOption;
 typedef struct CmmDateRecord {
     s8 month, day;
@@ -54,7 +46,6 @@ extern u32 D_00642F00[];
 extern u8 *yListSlotWork(s8 );
 extern void yListSlotAppend(s8 , s32 , s8 );
 extern u8 *yListSlotEntry();
-extern s32 datGetFlag(s32 );
 extern s32 datItemCount(s16 itemId);
 extern u16 cmmCommunityRecordValue(u16 );
 extern u8 D_006432B0[];
@@ -348,73 +339,73 @@ s32 fclDrawTaskStep(u8 *ownerTask) {
         kind = ((FclPersonaDrawWork *)work)->kind;
         mode = ((FclPersonaDrawWork *)work)->mode;
         displayState = 0;
-        task = ((FclPersonaDrawWork *)work)->display.task;
+        task = ((FclPersonaDrawWork *)work)->personaTask;
         shdPersonaSetDisplayState(task, displayState, mode, kind);
-        shdPersonaSetExtraValue((int)MEMBER(u8 *, work, FclPersonaDrawWork, display.task), 0);
+        shdPersonaSetExtraValue((int)MEMBER(u8 *, work, FclPersonaDrawWork, personaTask), 0);
         ((FclPersonaDrawWork *)work)->state = 1;
         /* fallthrough */
     case 1:
-        if ((shdPersonaGetAlpha(((FclPersonaDrawWork *)work)->display.task) & 0xFF) == 0xFF) {
+        if ((shdPersonaGetAlpha(((FclPersonaDrawWork *)work)->personaTask) & 0xFF) == 0xFF) {
             ((FclPersonaDrawWork *)work)->state = 5;
-        } else if (shdPersonaIsTransitioning(MEMBER(u8 *, work, FclPersonaDrawWork, display.task)) != 1) {
-            shdPersonaStartSlideIn(MEMBER(u8 *, work, FclPersonaDrawWork, display.task));
+        } else if (shdPersonaIsTransitioning(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask)) != 1) {
+            shdPersonaStartSlideIn(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
         } else {
             ((FclPersonaDrawWork *)work)->state = 2;
         }
         goto block_33;
     case 2:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
             ((FclPersonaDrawWork *)work)->state = 5;
         }
         goto block_33;
     case 3:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
-            shdPersonaBeginClose(MEMBER(u8 *, work, FclPersonaDrawWork, display.task));
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
+            shdPersonaBeginClose(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
         } else {
             ((FclPersonaDrawWork *)work)->state = 4;
         }
         goto block_33;
     case 4:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
             ((FclPersonaDrawWork *)work)->state = 6;
         }
         goto block_33;
     case 8:
-        shdPersonaSetDisplayState(((FclPersonaDrawWork *)work)->display.task, 0, ((FclPersonaDrawWork *)work)->mode, ((FclPersonaDrawWork *)work)->kind);
+        shdPersonaSetDisplayState(((FclPersonaDrawWork *)work)->personaTask, 0, ((FclPersonaDrawWork *)work)->mode, ((FclPersonaDrawWork *)work)->kind);
         value = ((FclPersonaDrawWork *)work)->extraValue;
         if (value != 0) {
-            shdPersonaSetExtraValue((int)MEMBER(u8 *, work, FclPersonaDrawWork, display.task), value);
+            shdPersonaSetExtraValue((int)MEMBER(u8 *, work, FclPersonaDrawWork, personaTask), value);
         }
         ((FclPersonaDrawWork *)work)->state = 9;
         /* fallthrough */
     case 9:
-        if ((shdPersonaGetAlpha(((FclPersonaDrawWork *)work)->display.task) & 0xFF) == 0xFF) {
+        if ((shdPersonaGetAlpha(((FclPersonaDrawWork *)work)->personaTask) & 0xFF) == 0xFF) {
             ((FclPersonaDrawWork *)work)->state = 0xD;
-        } else if (shdPersonaIsTransitioning(MEMBER(u8 *, work, FclPersonaDrawWork, display.task)) != 1) {
-            shdPersonaStartSlideIn(MEMBER(u8 *, work, FclPersonaDrawWork, display.task));
+        } else if (shdPersonaIsTransitioning(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask)) != 1) {
+            shdPersonaStartSlideIn(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
         } else {
             ((FclPersonaDrawWork *)work)->state = 0xA;
         }
         goto block_33;
     case 10:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
             ((FclPersonaDrawWork *)work)->state = 0xD;
         }
         goto block_33;
     case 11:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
-            shdPersonaBeginClose(MEMBER(u8 *, work, FclPersonaDrawWork, display.task));
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
+            shdPersonaBeginClose(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
         } else {
             ((FclPersonaDrawWork *)work)->state = 0xC;
         }
         goto block_33;
     case 12:
-        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->display.task) != 1) {
+        if (shdPersonaIsTransitioning(((FclPersonaDrawWork *)work)->personaTask) != 1) {
             ((FclPersonaDrawWork *)work)->state = 0xE;
         }
         goto block_33;
     case 15:
-        if (shdPersonaIsTransitioning((u8 *)((FclPersonaDrawWork *)work)->display.handle) != 1) {
+        if (shdPersonaIsTransitioning((u8 *)((FclPersonaDrawWork *)work)->personaTask) != 1) {
             return -1;
         }
         goto block_33;

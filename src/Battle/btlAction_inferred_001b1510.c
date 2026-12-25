@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
+#include "dat_calc_death_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "sdk_snd_internal.h"
@@ -62,7 +65,6 @@ extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect,
 extern u8 *btlCreateTimingPacket(s32);
 extern u8 *btlMainCreateFadePacket(s32, s32);
 extern u8 *btlMainCreateColorFadePacket(s32);
-extern u16 datCalcGetHp(s32 unit);
 extern u16 datCalcGetSp(s32 unit);
 extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
 extern s32 btlMainSkillColorDefault(s32);
@@ -72,7 +74,6 @@ extern void btlFormationSetPlacement(s32);
 extern u32 kwlnTaskGetWork(s32);
 extern s32 hsndGetCurrentCue(s32);
 extern void btlEncounterSetFinish(s32 task);
-extern u32 datCalcIsDead(s32, s32);
 extern u8 *btlUnitRecordFindByActionUID(u64, u64);
 extern s32 btlSoundIsPlaybackActive(void);
 extern void (*jtbl_008873EC[])(void *);
@@ -121,7 +122,6 @@ extern u8 D_005F6FE8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *);
 extern u32 datCalcRandomBelow(u32);
-extern u32 datCalcChkBadStatus(s32, u32);
 extern void btlBossCollectTargets(u8 *);
 extern s32 datCalcUnitClass(u8 *);
 extern void btlActionQueueSortByRank(s32);
@@ -720,7 +720,7 @@ void btlMainUnitCreateInit(void) {
     list = *(u8* *)&((DatUnitEc *)*(u8* *)&((BtlBattleState *)D_0076449C)->encounterRecord)->base.unit;
     unitIndex = 0;
     while (unitIndex < 6) {
-        if (((DatUnit *)list)->id != 0 && datCalcIsDead((s32)list, 0) == 0) {
+        if (((DatUnit *)list)->id != 0 && datCalcIsDead((struct DatUnit *)((s32)list), 0) == 0) {
             btlActionCreateWork(1, MEMBER(s16, list, DatUnit, id), (u16 *)list);
         }
         unitIndex++;
@@ -860,8 +860,8 @@ s32 btlMainUnitCreateUpdate(void)
       formation = (BattleOpeningEncounter *)((u32)iGpffffb414 + (u32)((DatUnitEc *)((BtlBattleState *)D_0076449C)->encounterRecord)->encountId * 0x18);
       action = (u8 *)btlActionGetQueueFront();
       if ((((action == 0) || (((BtlUnit *)*(s32 *)&((BtlAction *)action)->unit)->genus == 1)) ||
-          (value = datCalcIsDead(*(u32 *)&((BtlUnit *)*(s32 *)&((BtlAction *)action)->unit)->datUnit,0), value == 1)) ||
-         (value = datCalcChkBadStatus(*(u32 *)&((BtlUnit *)MEMBER(s32, action, BtlAction, unit))->datUnit,0x100000), value == 1
+          (value = datCalcIsDead((struct DatUnit *)(*(u32 *)&((BtlUnit *)*(s32 *)&((BtlAction *)action)->unit)->datUnit),0), value == 1)) ||
+         (value = datCalcChkBadStatus((struct DatUnit *)(*(u32 *)&((BtlUnit *)MEMBER(s32, action, BtlAction, unit))->datUnit),0x100000), value == 1
          )) {
         action = ((BtlBattleState *)D_0076449C)->selectedAction;
       }
@@ -889,7 +889,7 @@ s32 btlMainUnitCreateUpdate(void)
       for (unit = ((BtlBattleState *)D_0076449C)->unitLists[0]; unit != NULL;
           unit = *(u8* *)&((BtlUnit *)unit)->nextUnit) {
         btlUnitShowModel(unit);
-        value = datCalcIsDead(*(u32 *)&((BtlUnit *)unit)->datUnit,0);
+        value = datCalcIsDead((struct DatUnit *)(*(u32 *)&((BtlUnit *)unit)->datUnit),0);
         if (value != 0) {
           datCalcSetBadStatus(MEMBER(s32, unit, BtlUnit, datUnit),0x80000);
           datCalcSetHp(MEMBER(u32, unit, BtlUnit, datUnit),0);
@@ -1038,7 +1038,7 @@ normal_opening:
                 *rotatePacket = 4;
                 ((BtlPacket *)rotatePacket)->dependencyUID = ((BtlPacket *)nodeOrPacket)->uid;
                 btlPacketEnqueue(rotatePacket,1);
-                value = datCalcChkBadStatus(MEMBER(u32, unit, BtlUnit, datUnit),0xfffff);
+                value = datCalcChkBadStatus((struct DatUnit *)(MEMBER(u32, unit, BtlUnit, datUnit)),0xfffff);
                 if (((value == 0) &&
                     (value = datCalcIsLowHp(MEMBER(s32, unit, BtlUnit, datUnit)), value == 0)) &&
                    ((MEMBER(u8 *, action, BtlAction, unit) != unit ||
@@ -1053,7 +1053,7 @@ normal_opening:
             }
           }
           else {
-            value = datCalcChkBadStatus(MEMBER(u32, unit, BtlUnit, datUnit),0x180001);
+            value = datCalcChkBadStatus((struct DatUnit *)(MEMBER(u32, unit, BtlUnit, datUnit)),0x180001);
             if (value != 0) {
               btlTargetBlendVectors((u8 *)&rotation,(u8 *)&position,(u8 *)&groupCenter);
               btlPacketEnqueue(btlUnitCreateOverridePacket(unit,(u8 *)&position,(u8 *)&rotation,0),0);
@@ -1078,7 +1078,7 @@ normal_opening:
               *rotatePacket = 4;
               ((BtlPacket *)rotatePacket)->dependencyUID = ((BtlPacket *)nodeOrPacket)->uid;
               btlPacketEnqueue(rotatePacket,1);
-              value = datCalcChkBadStatus(MEMBER(u32, unit, BtlUnit, datUnit),0xfffff);
+              value = datCalcChkBadStatus((struct DatUnit *)(MEMBER(u32, unit, BtlUnit, datUnit)),0xfffff);
               if (((value == 0) &&
                   (value = datCalcIsLowHp(MEMBER(s32, unit, BtlUnit, datUnit)), value == 0)) &&
                  ((MEMBER(u8 *, action, BtlAction, unit) != unit ||
@@ -1463,7 +1463,7 @@ s32 btlMainActionUpdate(void)
             total = 0;
             alive = 0;
             for (unit = ((BtlBattleState *)(u8 *)iGpffffb3ac)->unitLists[1]; unit != NULL; unit = *(u8* *)&((BtlUnit *)unit)->prevUnit) {
-                if (datCalcIsDead(*(s32 *)&((BtlUnit *)unit)->datUnit, 0) != 0) {
+                if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) != 0) {
                     total++;
                 } else {
                     ((BtlBattleState *)(u8 *)iGpffffb3ac)->survivingPartyIds[alive] = ((DatUnit *)MEMBER(u8 *, unit, BtlUnit, datUnit))->id;
@@ -1631,9 +1631,9 @@ void btlMainRevivalInit(void)
         btlTargetClearResultBuffer(result.bytes);
         maxHp = datCalcMaxHp(((BtlUnit *)unit)->datUnit);
         maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit));
-        result.words[0] = maxHp - datCalcGetHp(MEMBER(s32, unit, BtlUnit, datUnit));
+        result.words[0] = maxHp - datCalcGetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)));
         result.words[1] = maxSp - datCalcGetSp(MEMBER(s32, unit, BtlUnit, datUnit));
-        if (datCalcIsDead(MEMBER(s32, unit, BtlUnit, datUnit), 0) != 0) {
+        if (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) != 0) {
             result.words[3] = 0x80000;
         }
         next = btlPacketCreateHpRatio(unit);
@@ -1793,7 +1793,6 @@ void btlMainWinInit(u8 *phaseWork) {
     extern BtlPacket *btlUnitCreateHidePacket(BtlUnit *unit);
     extern BtlPacket *btlUnitCreateAnimPacket(BtlUnit *unit, s16 id, u16 blendFrameCount, f32 speed, u16 mode);
     extern BtlPacket *btlCameraCreateSetStatePacket(BtlAction *action, u16 state);
-    extern u32 datCalcIsDead(s32 phaseWork, s32);
     extern f32 fGpffff82cc;
     extern f32 D_0060A110[];
     extern u8 D_0060A0E0[];
@@ -1823,7 +1822,7 @@ void btlMainWinInit(u8 *phaseWork) {
     livingCount = 0;
     livingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
     while (livingUnit != 0) {
-        if (((((BtlUnit *)livingUnit)->flags3 & 8) != 0) && (datCalcIsDead(*(s32 *)&((BtlUnit *)livingUnit)->datUnit, 0) == 0)) {
+        if (((((BtlUnit *)livingUnit)->flags3 & 8) != 0) && (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)livingUnit)->datUnit), 0) == 0)) {
             livingCount = (livingCount + 1) & 0xFFFF;
         }
         livingUnit = *(u8* *)&((BtlUnit *)livingUnit)->prevUnit;
@@ -1870,7 +1869,7 @@ void btlMainWinInit(u8 *phaseWork) {
         while (actionNode != 0) {
             if ((((BtlAction *)actionNode)->unk_1a & 1) != 0) {
                 unit = *(u8* *)&((BtlAction *)actionNode)->unit;
-                if ((((BtlUnit *)unit)->genus == 1) && (datCalcIsDead(*(s32 *)&((BtlUnit *)unit)->datUnit, 0) != 0)) {
+                if ((((BtlUnit *)unit)->genus == 1) && (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) != 0)) {
                     pkt = btlUnitCreateResourceFreePacket(MEMBER(u8 *, actionNode, BtlAction, unit));
                     *(s64 *)&((BtlPacket *)pkt)->actionUID = *(s64 *)base;
                     ((BtlPacket *)pkt)->delay = work->delay;
@@ -1945,7 +1944,7 @@ void btlMainWinInit(u8 *phaseWork) {
         node = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
         while (node != 0) {
             if ((((BtlUnit *)node)->flags3 & 8) != 0) {
-                if (datCalcIsDead(*(s32 *)&((BtlUnit *)node)->datUnit, 0) != 0) {
+                if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)node)->datUnit), 0) != 0) {
                     u8 *deadPacket = (u8 *)btlUnitCreateHidePacket((BtlUnit *)node);
                     ((BtlPacket *)deadPacket)->dependencyKind = 4;
                     *(s64 *)&((BtlPacket *)deadPacket)->dependencyUID = *(s64 *)&((BtlPacket *)dependencyPacket)->uid;
@@ -2069,7 +2068,7 @@ void btlMainLoseInit(void)
     u8 *work;
 
     p = *(u8 * *)&((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit;
-    if ((datCalcIsDead(*(s32 *)&((BtlUnit *)p)->datUnit, 0) != 0) &&
+    if ((datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)p)->datUnit), 0) != 0) &&
         ((*(s32 *)&((BtlBattleState *)iGpffffb3ac)->battleFlags & 0x20000000) == 0)) {
         work = (u8 *)btlFormationCreatePacket((u32)*(s32 *)&((BtlBattleState *)iGpffffb3ac)->formations[46], (u32)p, (u32)p, 1, 0);
         *(s64 *)&((BtlPacket *)work)->actionUID = *(s64 *)&((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->uid;
@@ -2097,7 +2096,7 @@ void btlMainLoseInit(void)
 s32 btlMainLoseUpdate(u8 *phaseWork)
 {
     if ((((BtlCameraSequenceWork *)phaseWork)->frame == 0x6E) &&
-        (datCalcIsDead(*(s32 *)&((BtlUnit *)*(u8 * *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit, 0) != 0) &&
+        (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8 * *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit), 0) != 0) &&
         ((*(s32 *)&((BtlBattleState *)D_0076449C)->battleFlags & 0x20000000) == 0)) {
         fadeBeginTransition(1, 1);
         H_Fade_SetCustomColor(0xFF, 0xFF, 0xFF);
@@ -2240,7 +2239,7 @@ void btlMainEndInit(void)
         goto loop_16_check;
 loop_16:
         if ((*(s32 *)&((BtlUnit *)unit)->datUnit != 0) &&
-            (datCalcIsDead(*(s32 *)&((BtlUnit *)unit)->datUnit, 0) == 0)) {
+            (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) == 0)) {
             if (datCalcHasSkill((u8 *)MEMBER(s32, unit, BtlUnit, datUnit), 0x224) != 0) {
                 datCalcSetHp(MEMBER(s32, unit, BtlUnit, datUnit), datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
                 datCalcSetSp(MEMBER(s32, unit, BtlUnit, datUnit), datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)));
@@ -2279,7 +2278,7 @@ loop_30_check:
     btlUnitRecordCommitPending();
     battle = D_0076449C;
     if ((*(s32 *)&((BtlBattleState *)battle)->battleFlags & 0x20000000) &&
-        datCalcIsDead(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)battle)->selectedAction)->unit)->datUnit, 0) != 0) {
+        datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)battle)->selectedAction)->unit)->datUnit), 0) != 0) {
         datCalcSetHp(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit, 1);
         datCalcClearBadStatus(*(s32 *)&((BtlUnit *)*(u8* *)&((BtlAction *)((BtlBattleState *)D_0076449C)->selectedAction)->unit)->datUnit, 0x80000);
     }

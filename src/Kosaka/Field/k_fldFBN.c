@@ -1,3 +1,4 @@
+#include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
@@ -146,7 +147,6 @@ extern char *strcpy(char *destination, const char *source);
 extern s32 func_00440b68(const char *format, ...);
 
 typedef struct HCdvd HCdvd;
-extern u8 *H_Cdvd_LookupRequest(void *, u32 *);
 extern void kAssertFailMsg(const char *file, s32 line, const char *message, ...);
 extern void *mdlCreateModelObjectFromData(u32 , u16 , void *, u32 );
 extern s32 mdlPrepareModel(u8 *);
@@ -236,7 +236,7 @@ s32 FldFbnReadTable(u8 *file, u8 **cachedDataOut, s32 field, s32 room, s32 varia
         fbn = ((HCdvdRequest *)(file))->data;
     } else {
         sprintf(path, D_005F10B0, field & 0xFFFF, room & 0xFFFF, (s16)variant);
-        fbn = H_Cdvd_LookupRequest(path, &size);
+        fbn = (u8 *)H_Cdvd_LookupRequest((s32)path, (s32 *)&size);
         if (fbn == NULL) {
             return 1;
         }

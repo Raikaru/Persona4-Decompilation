@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_misc_work_internal.h"
 #include "include_asm.h"
@@ -35,7 +36,6 @@ typedef struct ScrShutdownWork
 extern void *(*D_008873F4[])(size_t, size_t, u32);  /* RwCalloc slot */
 extern void (*jtbl_008873EC[])(void*);      /* RwFree slot */
 
-extern u8 kwlnTaskDestroyWithHierarchy(void* task);        /* kwlnTaskDestroyWithHierarchy */
 extern u8* mdlGetColor(void* model);        /* mdlGetColor */
 extern void mdlSetColor(void* model, void* color); /* mdlSetColor */
 extern char D_005EFB28[];                   /* "k_misc.c" */
@@ -71,7 +71,7 @@ s32 KMisc_ScrShutdownUpdate(u8 *task)
 {
     KwlnTask* scrShutdownTask = (KwlnTask*)task;
 
-    kwlnTaskDestroyWithHierarchy(((ScrShutdownWork*)scrShutdownTask->workData)->scrTask);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((ScrShutdownWork*)scrShutdownTask->workData)->scrTask));
 
     return -1;
 }

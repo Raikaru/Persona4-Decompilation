@@ -1,3 +1,5 @@
+#include "sdk_ot_append_api.h"
+#include "kwln_camera_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "member_access.h"
@@ -27,12 +29,11 @@ u32 datCalcGetHpById(s16);
 u16 datCalcMaxHpById(s16);
 u32 datCalcGetSpById(s16);
 u16 datCalcMaxSpById(s16);
-u8* kwlnGetCamera(void);
 s16 datBuildPartyIdList(s16* ids);
 u8 *sdkSpriteRequestLoad(const char *name);
 s32 sprintf(char *dst, const char *format, ...);
 u32 hMaestroDecodeIsReady(s16 *state);
-void PrimAppendNode(u8 *list, u8 *node);
+
 extern u8 D_0064E2A0[];
 extern u8 D_0064E2C0[];
 extern u8 D_00794960[];

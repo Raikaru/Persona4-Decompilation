@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "type.h"
 #include "include_asm.h"
@@ -18,7 +19,7 @@ extern u32 frFontFadeNodes(int list);
 extern u32 frFontListRelease(int list);
 extern int frFontNodeWidth(int node);
 extern void *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void memset(void *dst, s32 value, s32 size);
 
 /* Font-height table (P3FES frFontGetHeight port). */

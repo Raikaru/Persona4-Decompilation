@@ -1,3 +1,5 @@
+#include "kwln_camera_query_internal.h"
+#include "kwln_task_query_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_loop_invariants off
@@ -13,7 +15,6 @@
 #include "scene_light_override_internal.h"
 #include "evt_internal.h"
 #include "scene_resource_internal.h"
-s32 kwlnTaskGetTaskByName(void *);
 extern s32 D_0063C368[];
 extern u32 kwlnTaskGetWork(void *task);
 void memset(void *, s32 , s32 );
@@ -42,7 +43,6 @@ extern u8 *evtCreateEventState(void);
 extern s32 evtStepEventTask(u8 *sdkTaskBytes);
 extern void evtDestroyEventScene(u8 *, s32 );
 extern void evtApplyEventBlock(EvtLoaderBlock *);
-extern u8 *kwlnGetCamera(void);
 extern f32 K_View_GetFov(u8 *);
 extern s32 evtPMFileReaderCreate(s32 , s32 , s32 , s32 );
 extern s32 evtPMFileReaderIsDone(s32 );
@@ -151,7 +151,7 @@ s32 evtStepEventTask(u8 *sdkTaskBytes) {
             evtDestroyEventScene(data, (*(u32 *)data & 0x80000000) != 0);
             evtApplyEventBlock((EvtLoaderBlock *)data);
             *(u32 *)data |= 1;
-            ((EvtEventWork *)data)->fov = K_View_GetFov(kwlnGetCamera());
+            ((EvtEventWork *)data)->fov = K_View_GetFov((u8 *)kwlnGetCamera());
             MEMBER(s32, data, EvtEventWork, readerHandle) =
                 evtPMFileReaderCreate(((EvtEventWork *)data)->eventId[0],
                               ((EvtEventWork *)data)->eventId[1],
@@ -305,7 +305,7 @@ s32 evtStart(s32 owner, s32 loadField) {
 // Event task lookup: returns the id of the event player task named "evtEditLoad" (D_0063C368).
 // FUN_00286350
 s32 evtFindTask(void) {
-    return kwlnTaskGetTaskByName(D_0063C368);
+    return (s32)kwlnTaskGetTaskByName((const char *)(D_0063C368));
 }
 
 // Sets the load-request bit (loadFlags 0x1); evtStepEventTask state 14 clears it.

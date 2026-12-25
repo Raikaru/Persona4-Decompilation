@@ -2,6 +2,7 @@
 #include "h_cdvd_device_internal.h"
 #include "h_cdvd_cache_internal.h"
 #include "h_cdvd_path_internal.h"
+#include "h_cdvd_lookup_internal.h"
 /* Original translation unit sdkCdvd.c (from __FILE__ assert strings). */
 #include "include_asm.h"
 #include "type.h"

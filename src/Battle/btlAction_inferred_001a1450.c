@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "sdk_snd_internal.h"
 #include "btl_packet_callback_internal.h"
 #include "btl_cutin_request_internal.h"
@@ -179,7 +181,6 @@ extern BtlPacket *btlFormationCreateReturnPacket(u16 flags);
 BtlPacket *btlMainCreateColorSetPacket(s32 arg);
 BtlPacket *btlEffectCreateReleasePacket(u16 mode);
 u8 *btlPacketCreateFinishEffect(void);
-u32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 s32 btlTargetCanControlDamagePhase(void);
 extern void btlMessageInstallWindow(s32 task, u8 *window);
@@ -209,7 +210,6 @@ u8 *btlFormationCreateDefaultPacket(void);
 extern void btlMessageResetAlt(s32 task);
 s16 btlCameraSelectFormationIndex(void);
 s32 btlSideCountNotBad(s32 sideMask, s32 excludedStatus);
-u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 s64 datCalcFindStrongBuff(u8 *unit);
 s32 btlSoundRollStatusCure(u8 *action);
 s32 btlActionGetCounter420(BtlAction *action);
@@ -344,7 +344,7 @@ void btlActionCommandInit(s64 *action)
         listUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
         goto loop_14_test;
 loop_14_body:
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)listUnit)->datUnit, 0x100) != 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)listUnit)->datUnit), 0x100) != 0) {
             btlUnitGetGridSphereCenter(
                 (BtlUnit *)((BtlAction *)((BtlBattleState *)iGpffffb3ac)->selectedAction)->unit,
                 &destination);
@@ -1253,10 +1253,10 @@ void btlActionBadUpdate(BtlAction *actionState)
     if (btlCountUnitRecordsById(0x506) == 0 && btlCountUnitRecordsById(0x105) == 0) {
         btlActionFinishPresentation((BtlAction *)action);
         badStatus = datCalcGetBadStatus((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit);
-        if (datCalcChkBadStatus((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit, 0x100000) != 0 &&
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit), 0x100000) != 0 &&
             actionRecord->unk_420 == 0) {
             allowRecovery = 1;
-            if (datCalcChkBadStatus((s32)((BtlUnit *)((u8 *)(actionRecord->unit)))->datUnit, 1) != 0 &&
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)((u8 *)(actionRecord->unit)))->datUnit), 1) != 0 &&
                 btlSoundIsStatusCounterHigh(action) == 0) {
                 allowRecovery = 0;
             }
@@ -1805,7 +1805,7 @@ void btlActionPursuitUpdate(u8 *action)
         }
         workspace = (u8*)((BtlAction *)candidate)->unit;
         workspaceRecord = (BtlUnit *)(workspace);
-        if (datCalcIsDead((s32)(workspaceRecord->datUnit), 0) != 0) {
+        if (datCalcIsDead((struct DatUnit *)((s32)(workspaceRecord->datUnit)), 0) != 0) {
             continue;
         }
         if (datCalcGetBuffStatus(MEMBER(u8 *, workspace, BtlUnit, datUnit), 0x10) > 0) {
@@ -1819,7 +1819,7 @@ void btlActionPursuitUpdate(u8 *action)
                 continue;
             }
         }
-        if (datCalcChkBadStatus((s32)((BtlUnit *)workspace)->datUnit, 0x100000) == 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)workspace)->datUnit), 0x100000) == 0) {
             targets.preferred[preferredCount++] = candidate;
         }
         if (referenceAction != candidate) {
@@ -1941,7 +1941,7 @@ void btlActionReadyUpdate(u8 *actionBytes)
             if (!((((BtlAction *)otherAction)->unk_1a) & 1)) {
                 goto incr;
             }
-            if (((s32)(datCalcIsDead(((s32)((BtlUnit *)((u8 *)(((s32)((BtlAction *)otherAction)->unit))))->datUnit), 0)) != (s32)(0))) {
+            if (((s32)(datCalcIsDead((struct DatUnit *)(((s32)((BtlUnit *)((u8 *)(((s32)((BtlAction *)otherAction)->unit))))->datUnit)), 0)) != (s32)(0))) {
                 goto incr;
             }
             if ((((BtlAction *)otherAction)->currState) != 1) {
@@ -4902,7 +4902,7 @@ void btlActionSkillUpdate(u8 *actionBytes) {
                     btlPacketEnqueue((u8 *)hitMotionSettlePacket, 0);
                 }
                 targetActionRecord = (BtlAction *)(targetAction);
-                if ((restoreBeforeHits == 0) && ((*hitMotion != -1) || ((s32)((((BtlUnit *)((u8 *)((u8*)((BtlAction *)targetAction)->unit)))->genus)) != (s32)((((BtlUnit *)((u8 *)(act->unit)))->genus)))) && ((s32)(datCalcChkBadStatus((s32)((u8 *)((BtlUnit *)((u8 *)((u8 *)(targetActionRecord->unit))))->datUnit), 0x180001)) == (s32)(0))) {
+                if ((restoreBeforeHits == 0) && ((*hitMotion != -1) || ((s32)((((BtlUnit *)((u8 *)((u8*)((BtlAction *)targetAction)->unit)))->genus)) != (s32)((((BtlUnit *)((u8 *)(act->unit)))->genus)))) && ((s32)(datCalcChkBadStatus((struct DatUnit *)((s32)((u8 *)((BtlUnit *)((u8 *)((u8 *)(targetActionRecord->unit))))->datUnit)), 0x180001)) == (s32)(0))) {
                     hitTargetRotationPacket = (BtlPacketTiming *)(btlUnitCreateRotateTowardUnitPacket((BtlUnit *)((BtlAction *)targetAction)->unit, (BtlUnit *)act->unit, 2));
                     if ((((BtlAction *)targetAction)->targetBlock.specialHitFlag != 0) && ((s32)((u8 *)reactionFormationPacket) != (s32)(0))) {
                         hitTargetRotationPacket->dependencyKind = 5;
@@ -6349,8 +6349,8 @@ void btlActionEscapeUpdate(s64 *actionBytes)
             for (actionCursor = (BtlAction*)((BtlBattleState *)iGpffffb3ac)->actions; actionCursor != NULL; actionCursor = actionCursor->next) {
                 if ((actionCursor->unk_1a & 1) != 0) {
                     if (actionCursor->unit->genus == 0) {
-                        if (datCalcIsDead((s32)actionCursor->unit->datUnit, 0) == 0) {
-                            if (datCalcChkBadStatus((s32)actionCursor->unit->datUnit, 0x100001) == 0) {
+                        if (datCalcIsDead((struct DatUnit *)((s32)actionCursor->unit->datUnit), 0) == 0) {
+                            if (datCalcChkBadStatus((struct DatUnit *)((s32)actionCursor->unit->datUnit), 0x100001) == 0) {
                                 collected[count] = actionCursor;
                                 count++;
                             }

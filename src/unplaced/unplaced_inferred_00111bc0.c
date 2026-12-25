@@ -3,6 +3,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "byte_address_internal.h"
 #include "fr_font_internal.h"
 #include "datUnit_internal.h"
@@ -81,7 +82,7 @@ void datSetFlag(s32, s32);
 void datInitDefaultGameState(void);
 void sdkPadStartSequence(s32 , s32 , s32 , s32 );
 extern s32 iGpffffb19c;
-extern s32 datGetFlag(s32 );
+
 extern void H_Pad_StopRumble(void);
 extern void memset(u8 *, s32 , s32 );
 extern u16 datCalcThresholdKindById(s16 , s32 );
@@ -119,7 +120,7 @@ void datCarryOverPersistentState(void)
     s32 datGetScriptValue(s32);
     void datSetScriptValue(s32, u32);
     s32 datItemCount(s16);
-    s32 datGetFlag(s32);
+
     void datSetFlag(s32, s32);
     s16 datGetCategoryValueById(s16, s16);
     u32 datGetMoney(void);
@@ -230,7 +231,7 @@ void datCarryOverPersistentState(void)
     i = 0;
     goto loop1_check;
 loop1:
-    savedValues[332 + i] = datGetFlag(i + 0x39);
+    savedValues[332 + i] = (s32)datGetFlag(i + 0x39);
     i++;
 loop1_check:
     if (i < 7) {
@@ -245,7 +246,7 @@ loop2:
         if (v == 0) {
             goto loop2_done;
         }
-        savedValues[132 + result] = datGetFlag(v);
+        savedValues[132 + result] = (s32)datGetFlag(v);
         result++;
     }
 loop2_check:

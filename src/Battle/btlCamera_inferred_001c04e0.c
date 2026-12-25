@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "btl_camera_frame_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
@@ -48,7 +49,6 @@ extern u8 D_005F91A0[];
 extern u8 D_005FA2D0[];
 extern u8 D_005F78C0[];
 extern u8 D_005F7AB0[];
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void btlCameraLookAtQuat(void *out, const void *first, const void *second, const void *config);
 extern u8 D_0060A0D0[];
 extern u8 D_0060A0E0[];
@@ -82,7 +82,6 @@ void btlCameraFrameActionSide(u8 *camera)
 {
     /* Target storage is reused by AI commands; retain each access's word or pointer interpretation. */
 
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *, RwV3d *);
     extern f32 RwV3dNormalize(RwV3d *, const RwV3d *);
     extern f32 func_003e41e0(f32 *, f32 *);
     extern f32 btlTargetAngleBetween(u8 *, u8 *, u8 *, u8 *);

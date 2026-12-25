@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "mdl_effect_success_internal.h"
 #include "mt_scene_internal.h"
 #include "include_asm.h"
@@ -29,7 +30,7 @@ extern void btlUnitUpdateAllLookAtTargets(void);
 extern void btlUnitQueueAllModelsForDraw(void);
 extern void btlEffectUpdateFadeNodes(void);
 extern void btlCameraDrawDebug(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern void func_003e8110(s32 camera);
 extern u8 D_007940C0[];
 extern u8 D_00794120[];

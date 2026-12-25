@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "effect_geometry_internal.h"
 #include "rw_geometry_internal.h"
@@ -12,7 +13,7 @@ typedef struct RpAtomic RpAtomic;
 typedef struct RpGeometry RpGeometry;
 typedef struct RpMaterial RpMaterial;
 extern s32 TnGetOffset1C();
-extern void PrimAppendNode();
+
 extern s32 TnUploadStreamTagged();
 extern u8 *func_003c42b0(void *object, s32 value);
 extern void func_003ef3a0();
@@ -416,7 +417,7 @@ void GeometryBlockBindResource(u8 *block, s32 resourceId) {
 
     ((EffGeometryBlock *)block)->nodeNext = 0;
     ((EffGeometryBlock *)block)->nodePrevious = 0;
-    PrimAppendNode(nodeList, block + MEMBER_OFFSET(EffGeometryBlock, nodeNext));
+    PrimAppendNode((void *)nodeList, block + MEMBER_OFFSET(EffGeometryBlock, nodeNext));
 }
 
 // Selects the atomic's paired material settings for states zero through six; other states assert.

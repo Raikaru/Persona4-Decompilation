@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "sdk_pak_internal.h"
@@ -62,7 +63,7 @@ extern s32 D_00724BF0;
 struct MovieNativeWork;
 
 extern void movieNativeTaskUpdate(void *context, struct MovieNativeWork *work);
-extern void PrimAppendNode(char *list, u8 *node);
+
 extern s32 D_00724BF4;
 extern s32 func_0042ba70();
 extern s32 func_0042ba20();

@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"
@@ -160,10 +161,10 @@ f32 sdkDbprtProjectDepth(f32 cameraDepth)
     f32 depthDelta;
     f32 perspectiveScale;
 
-    farDepth = *(f32 *)D_008872FC_abs;
+    farDepth = rwGlobals.device.zBufferNear;
     depthDelta = ((RwCamera *)iGpffffb9e0)->farPlane;
     perspectiveScale = ((RwCamera *)iGpffffb9e0)->nearPlane;
-    projectedDepth = *(f32 *)D_008872F8_abs - farDepth;
+    projectedDepth = rwGlobals.device.zBufferFar - farDepth;
     projectedDepth = projectedDepth / (perspectiveScale - depthDelta);
     depthDelta = cameraDepth - depthDelta;
     depthDelta = depthDelta * projectedDepth;

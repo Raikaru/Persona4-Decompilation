@@ -1,3 +1,5 @@
+#include "sdk_ot_append_api.h"
+#include "kwln_task_query_internal.h"
 
 /* Unit optimizer settings shared by the neighboring functions. */
 #pragma opt_common_subs on
@@ -18,7 +20,6 @@ typedef struct TitleVisualPacket {
 } TitleVisualPacket;
 
 extern void (*jtbl_008873EC[])(void *);
-s32 kwlnTaskGetTaskByName(void *);
 extern s32 D_00882F20[];
 extern s32 D_00763918;
 extern s32 D_00764634;
@@ -35,7 +36,7 @@ extern void PrimDrawFlatRectangle(u8 *, f32 *, f32 , s32 );
 extern void mdlEffectEmitMaskedTagPair(void);
 extern void mdlEffectEmitTagPair(void);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, void *);
+
 extern u8 D_007966A0[];
 typedef struct TitleVisualDrawState {
     f32 values[4];
@@ -87,7 +88,7 @@ extern u8 D_00882F2C[];
 s32 mcIconTaskPoll(void) {
     s32 r;
 
-    if (kwlnTaskGetTaskByName(&D_00763918) == 0) {
+    if (kwlnTaskGetTaskByName((const char *)(&D_00763918)) == 0) {
         r = (D_00764634 != 0) ? 1 : 2;
     } else {
         r = 0;

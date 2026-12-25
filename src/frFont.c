@@ -1,3 +1,6 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_source_internal.h"
 #include "member_access.h"
@@ -35,7 +38,6 @@ extern u8 DAT_00881760_abs[];
 
 extern s16 D_00763810;
 
-extern void frFontDrawListMode(void *list, u32 mode);
 
 extern u32 D_00764598;
 
@@ -110,9 +112,6 @@ extern u32 DAT_008816D0_abs[];
 extern u32 DAT_008817B0_abs[];
 extern char D_0063BB00[];
 extern char D_0063BC10[];
-extern s32 H_Cdvd_AcquireDirectory(const void *path, s32 flags);
-extern void H_Cdvd_ReadSync(s32 cdvd);
-extern u8 *H_Cdvd_LookupRequest(void *pathAddress, void *slot);
 extern void fmGslContFreeNode(int payloadAddress);
 extern void frFontRasterDestroyCache(void);
 extern void frFontReleaseSlots(void);
@@ -504,10 +503,10 @@ void frFontLoadTables(void)
     }
     if (DAT_008817B0_abs[0] == 0) {
         func_00440b68(&D_00763830, D_0063BAE8, 0x265);
-        request = H_Cdvd_AcquireDirectory(D_0063BC10, 0);
+        request = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_0063BC10), 0);
         DAT_008817B0_abs[0] = request;
-        H_Cdvd_ReadSync(request);
-        frFontSlotLoad(0, NULL, H_Cdvd_LookupRequest(D_0063BC10, &requestSize));
+        H_Cdvd_ReadSync((struct HCdvd *)(request));
+        frFontSlotLoad(0, NULL, (u8 *)H_Cdvd_LookupRequest((s32)D_0063BC10, &requestSize));
     }
     source = (u8 *)gFrFontManagerData_abs;
     destination = (u8 *)DAT_00881650_abs;
@@ -1469,17 +1468,17 @@ s32 frFontStepNodeIntensity(u8 *list, u8 *glyph, u8 threshold, u8 speed)
 }
 /* Draws a list with the default mode. */
 // FUN_00273110
-void frFontDrawListDefault(s32 list)
+s32 frFontDrawListDefault(s32 list)
 {
-    frFontDrawListMode((void *)list, 0);
+    return frFontDrawListMode((void *)list, 0);
 }
 
 
 /* Draws a list with the given mode and the default third argument. */
 // FUN_00273140
-void frFontDrawListMode(void *list, u32 mode)
+s32 frFontDrawListMode(void *list, u32 mode)
 {
-    frFontDrawList(list, mode, D_00764598);
+    return frFontDrawList(list, mode, D_00764598);
 }
 
 

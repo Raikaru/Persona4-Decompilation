@@ -2,6 +2,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "datScript_internal.h"
 
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -23,7 +24,6 @@ extern s32 cmmCommunitySetBroken(s32 communityId);
 extern s32 cmmCommunityClearBroken(s32 communityId);
 extern s32 cmmCommunityAddScaledPoints(s32 communityId, s32 points);
 extern s32 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
-extern s64 datGetDateIndex(void);
 extern s32 calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
 extern s32 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day);
 extern s32 cmmCommunitySetTableHead(s32 value);

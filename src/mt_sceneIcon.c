@@ -1,10 +1,12 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "resrc_manager_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 /* Original translation unit mt_sceneIcon.c (from __FILE__ assert strings). */
 #include "type.h"
 
-extern s32 H_Cdvd_LookupRequest(s32 pathAddress, void *slot);
 extern u8 *mdlEffectCreateFromResource(s32 resource);
 extern void MT_Scene_SpawnIconTask(s32 effectHandle);
 extern s32 D_0063B4F0[];
@@ -38,8 +40,6 @@ extern s32 mtSceneIconTaskUpdate(u8 *unusedTask);
 extern u8 D_0063B558[];
 extern u8 D_0063B568[];
 extern void func_00440b68(u8 *fmt, u8 *file, s32 line);
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern void H_Cdvd_ReadSync(u8 *cdvd);
 
 
 // Matches P3FES comuTimerSequence. kwlnTaskGetWork stays undeclared because a typed prototype adds
@@ -50,7 +50,7 @@ extern void H_Cdvd_ReadSync(u8 *cdvd);
 void mtSceneIconLoadDirectory(void)
 {
     func_00440b68(&iGpffffa6f8, D_0063B558, 0x38);
-    H_Cdvd_ReadSync(H_Cdvd_AcquireDirectory(D_0063B568, 1));
+    H_Cdvd_ReadSync((struct HCdvd *)(H_Cdvd_AcquireDirectory(D_0063B568, 1)));
 }
 
 // Scene icon task update: state 0 starts the icon lookup request; state 1 attaches the loaded
@@ -58,7 +58,7 @@ void mtSceneIconLoadDirectory(void)
 // FUN_0026D890
 s32 mtSceneIconTaskUpdate(u8 *unusedTask)
 {
-    u8 requestInfo[4];
+    s32 requestInfo;
     u8 *handle;
     u8 *work;
     ResrcRecord *icon;
@@ -77,7 +77,7 @@ s32 mtSceneIconTaskUpdate(u8 *unusedTask)
         } else if (D_0063B4F0[iconIndex] == 0) {
             request = 0;
         } else {
-            request = H_Cdvd_LookupRequest(D_0063B4F0[iconIndex], &requestInfo[0]);
+            request = H_Cdvd_LookupRequest(D_0063B4F0[iconIndex], &requestInfo);
         }
         ((MtSceneIconLoadWork *)work)->request = request;
         ((MtSceneIconLoadWork *)work)->state = 1;

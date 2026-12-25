@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "Kosaka/k_viewer_create_internal.h"
 #include "kwln_task_query_internal.h"
@@ -16,7 +17,6 @@ extern s32 FldRootCreate(s32 parent, u16 field, u16 room, u16 entry, s16 spawn,
                          s16 direction, s32 sceneFlags, u8 loadMode, s64 secondaryMode, s64 transitionValue,
                          s64 eventId, s64 eventMajor, s64 eventMinor, s64 eventFlags);
 
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 extern void FldLmapCreate(s32 parent, s32 selectedSlot, s32 enableToggle);
 extern void K_MapEdit_Create(s32 parent);
 extern void K_FldFoodCourt_Create(s32 parent);
@@ -62,7 +62,7 @@ void K_SeqFieldRecordStart(u8 *parameters)
 void K_SeqFieldRecordStop(void)
 {
     if (((FldSceneTasks *)MT_Scene_GetFrameState())->root != 0) {
-        kwlnTaskDestroyWithHierarchy(((FldSceneTasks *)MT_Scene_GetFrameState())->root);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FldSceneTasks *)MT_Scene_GetFrameState())->root));
         ((FldSceneTasks *)MT_Scene_GetFrameState())->root = 0;
     }
 }
@@ -92,7 +92,7 @@ void K_SeqFieldPosStart(u8 *parameters)
 void K_SeqFieldPosStop(void)
 {
     if (((FldSceneTasks *)MT_Scene_GetFrameState())->root != 0) {
-        kwlnTaskDestroyWithHierarchy(((FldSceneTasks *)MT_Scene_GetFrameState())->root);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FldSceneTasks *)MT_Scene_GetFrameState())->root));
         ((FldSceneTasks *)MT_Scene_GetFrameState())->root = 0;
     }
 }
@@ -119,7 +119,7 @@ void K_SeqFldStepStart(u8 *parameters)
 void K_SeqStepTaskStop(void)
 {
     if (D_00764434 != 0) {
-        kwlnTaskDestroyWithHierarchy(D_00764434);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(D_00764434));
         D_00764434 = 0;
         ((FldSceneTasks *)MT_Scene_GetFrameState())->root = 0;
     }
@@ -158,7 +158,7 @@ void K_SeqFieldViewerStop(void)
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0xCB);
     }
-    kwlnTaskDestroyWithHierarchy(temp);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(temp));
 }
 
 // FUN_00170630
@@ -183,7 +183,7 @@ void K_SeqDungeonViewerStop(void)
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0xE8);
     }
-    kwlnTaskDestroyWithHierarchy(temp);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(temp));
 }
 
 // FUN_001706F0
@@ -208,7 +208,7 @@ void K_SeqMapEditStop(void)
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x105);
     }
-    kwlnTaskDestroyWithHierarchy(temp);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(temp));
 }
 
 // FUN_001707B0
@@ -239,7 +239,7 @@ void K_SeqLmapStop(void)
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x12B);
     }
-    kwlnTaskDestroyWithHierarchy(temp);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(temp));
 }
 
 // FUN_001708A0
@@ -264,6 +264,6 @@ void K_SeqFoodCourtStop(void)
     if (temp == 0) {
         kAssertFail(D_005F16F8, 0x14A);
     }
-    kwlnTaskDestroyWithHierarchy(temp);
+    kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(temp));
 }
 

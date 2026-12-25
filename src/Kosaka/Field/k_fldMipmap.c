@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -35,7 +36,6 @@ extern void *func_003ef6d0(void);
 extern void *func_003ef650(void *dictionary, const void *name);
 extern void func_003ef3a0(void *texture);
 extern void func_00440b68(void *context, const void *file, s32 line);
-extern void *H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern s32 filerEnqueueRequest(s32, const void *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void *func_003ec590(s32 width, s32 height, s32 depth, s32 flags);
 extern s32 filerTakeCompletedRequest(s32 request, s32 *completed, s32 resultValue);
@@ -67,15 +67,15 @@ s32 FldMipmapLoadUpdate(u8 *task)
             func_003ef3a0(oldTexture);
         }
         func_00440b68(&iGpffff9f88, D_005F5370, 0x54);
-        work->directories[0] = H_Cdvd_AcquireDirectory(D_005F5380, 0);
+        work->directories[0] = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005F5380), 0);
         func_00440b68(&iGpffff9f88, D_005F5370, 0x55);
-        work->directories[1] = H_Cdvd_AcquireDirectory(D_005F53A0, 0);
+        work->directories[1] = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005F53A0), 0);
         func_00440b68(&iGpffff9f88, D_005F5370, 0x56);
-        work->directories[2] = H_Cdvd_AcquireDirectory(D_005F53C0, 0);
+        work->directories[2] = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005F53C0), 0);
         func_00440b68(&iGpffff9f88, D_005F5370, 0x57);
-        work->directories[3] = H_Cdvd_AcquireDirectory(D_005F53E0, 0);
+        work->directories[3] = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005F53E0), 0);
         func_00440b68(&iGpffff9f88, D_005F5370, 0x58);
-        work->directories[4] = H_Cdvd_AcquireDirectory(D_005F5400, 0);
+        work->directories[4] = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_005F5400), 0);
         work->state += 1;
         break;
     case 1:

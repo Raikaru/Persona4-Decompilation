@@ -10,6 +10,7 @@
 #include "sdk_task_registration.h"
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_date_internal.h"
 #include "message_frame_internal.h"
 #include "g_data_internal.h"
 #include "field_frame_internal.h"
@@ -27,7 +28,6 @@ extern RwTexture *func_003ef650(RwTexDictionary *, const char *);
 extern void RpSkyTextureSetMipmapK(s32 a, f32 fp);
 extern u8 D_005F5360[];
 extern void func_003f68a0(s32, s32);
-extern s64 datGetDateIndex(void);
 extern s32 datGetTimeSlot(void);
 extern s64 calGetDayEntryByPhase(s32 day, u32 phase);
 extern s32 clndIsDateInRange(s32 startMonth, s32 startDay, s32 endMonth, s32 endDay);

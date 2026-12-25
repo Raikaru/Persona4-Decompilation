@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "model_callbacks_internal.h"
 #include "model_motion_internal.h"
 #include "include_asm.h"
@@ -172,7 +173,7 @@ extern s32 D_007642F0;
 
 
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *, u8 *);
+
 extern void FldEventDrawMarker(u8 *, u8 *);
 
 

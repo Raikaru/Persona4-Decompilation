@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "list_item_internal.h"
 #include "rw_geometry_internal.h"
 #include "btl_equipment_count_internal.h"
@@ -50,7 +51,6 @@ extern u8 D_005F6FE8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *value);
 extern u32 iGpffffa0b8;
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 D_005FB400[];
 extern u16 D_008C024C[];
@@ -228,7 +228,6 @@ void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius
 {
     extern void btlUnitSetFlags(BtlUnit *unit, u16 flags);
     extern void btlUnitClearFlags(BtlUnit *unit, u16 flags);
-    extern void btlUnitGetSphereWorldCenter(BtlUnit *unit, struct RwV3d *dst);
     extern f32 btlTargetAngleBetween(u8 *first, u8 *second, u8 *point, u8 *projection);
     struct {
         f32 first[2];
@@ -419,7 +418,7 @@ inner_body:
     ability = (s32)((BtlUnit *)current)->datUnit;
     if ((ability != 0 && datCalcEnemyHasExtendedFlag((u8 *)ability) != 0) ||
         (((BtlUnit *)current)->flags3 & 8) != 0) {
-        btlUnitGetSphereWorldCenter(current, values);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(current), (struct RwV3d *)(values));
         delta[0] = ((RwMatrixTag *)base)->pos.x - values[0];
         delta[1] = ((RwMatrixTag *)base)->pos.y - values[1];
         delta[2] = ((RwMatrixTag *)base)->pos.z - values[2];

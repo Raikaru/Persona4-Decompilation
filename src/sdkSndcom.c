@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
 #include "h_cdvd_directory_internal.h"
 /* Original translation unit sdkSndcom.c (from __FILE__ assert strings). */
@@ -109,10 +111,7 @@ extern s32 func_0043c180(s32 command, ...);
 extern s32 func_0043c230(s32 command, ...);
 extern s32 func_0043c3b0(s32 command, ...);
 extern void memcpy(void *destination, const void *source, u32 size);
-extern u32 H_Cdvd_Destroy(HCdvd *cdvd);
-extern u32 H_Cdvd_IsFileLoaded(const HCdvd *cdvd);
 /* The existing file-cache API encodes both paths/sentinels and returned EE addresses as s32. */
-extern s32 H_Cdvd_LookupRequest(s32 pathAddress, s32 *slot);
 
 s32 sdkSndTransferToIop(s32 handle, void *data, s32 size);
 void sdkSndReleaseDecodeSlot(s16 index);
@@ -195,7 +194,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot->state = 3;
             break;
         case 3:
-            if (H_Cdvd_IsFileLoaded(slot->request)) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(slot->request))) {
                 u8 *source;
                 s32 address;
                 HCdvd **request;
@@ -227,7 +226,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot->state = 5;
             break;
         case 5:
-            if (H_Cdvd_IsFileLoaded(slot->request)) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(slot->request))) {
                 s32 destination;
                 s32 remaining;
                 s32 address;
@@ -277,7 +276,7 @@ void sdkSndUpdateDecodeSlots(void)
             slot->state = 7;
             break;
         case 7:
-            if (H_Cdvd_IsFileLoaded(slot->request)) {
+            if (H_Cdvd_IsFileLoaded((struct HCdvd *)(slot->request))) {
                 u8 *source;
                 s32 address;
                 HCdvd **request;

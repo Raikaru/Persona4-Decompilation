@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -162,7 +163,6 @@ s32 shopSystemUpdate(u8 *task)
     s32 mtSceneResListPrepareAll(void);
     s32 fclItemShopCreate(u8 *shopTask);
     u8 *func_003e9cb0(u8 *task, ...);
-    u8 *kwlnGetCamera(void);
     void K_View_SetFov(void *camera, f32 fov);
     extern s8 D_0063FC68[];
     s8 state;
@@ -180,9 +180,9 @@ s32 shopSystemUpdate(u8 *task)
         /* fallthrough */
     case 2:
         if ((fieldSceneLoadStep() != 0) && (mtSceneResListPrepareAll() != 0)) {
-            view = kwlnGetCamera();
+            view = (u8 *)kwlnGetCamera();
             K_View_SetFov(view, MT_Scene_GetCameraFov());
-            view = kwlnGetCamera();
+            view = (u8 *)kwlnGetCamera();
             func_003e9cb0(((MdlEffectCamera *)view)->frame, MT_Scene_GetCameraResFirst(), 0);
             ((ShopSystemWork *)work)->state = 3;
             sdkSndPlayCue((s16)0x15, 1);

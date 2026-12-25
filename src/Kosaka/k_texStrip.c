@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_texture_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -41,8 +43,6 @@ extern void func_003e2e40(s32 a, s32 b);
 extern s32 func_003e6a90(s32 a);
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern s32 func_004288d8(void *a, void *b);
-extern u8 *H_Cdvd_AcquireDirectory(void *path, s32 flags);
-extern void H_Cdvd_ReadSync(void *cdvd);
 extern char *strcat(char *dst, const char *src);
 extern void func_003ef1b0(s32 value);
 extern void func_003ef260(s32 value, s32 (*other)(s32, s32), s32 flags);
@@ -444,9 +444,9 @@ s32 K_TexStripBuildUpdate(u8 *task)
             if (work->textureIds[work->textureIndex] != 0) {
                 sprintf(modelPath, D_005F6350, ((FldResource *)work->resource)->fieldId, work->textureIds[work->textureIndex]);
                 func_00440b68(&D_00763150, D_005F6168, 0x263);
-                p = (char *)H_Cdvd_AcquireDirectory(modelPath, 0);
+                p = (char *)H_Cdvd_AcquireDirectory((u8 *)(modelPath), 0);
                 work->textureArchive = (s32)p;
-                H_Cdvd_ReadSync(p);
+                H_Cdvd_ReadSync((struct HCdvd *)(p));
                 work->state = 6;
             } else {
                 work->textureIndex++;
@@ -481,9 +481,9 @@ s32 K_TexStripBuildUpdate(u8 *task)
         u8 *resource;
         u32 cleanupIndex;
         func_00440b68(&D_00763150, D_005F6168, 0x2A0);
-        resource = H_Cdvd_AcquireDirectory((void *)&work->resourcePath, 0);
+        resource = H_Cdvd_AcquireDirectory((u8 *)((void *)&work->resourcePath), 0);
         work->archive = (s32)resource;
-        H_Cdvd_ReadSync(resource);
+        H_Cdvd_ReadSync((struct HCdvd *)(resource));
         strcpy(resourcePath, D_005F63B0);
         for (p = (char *)&work->resourcePath; *p != 0; p++) {
         }
@@ -620,9 +620,9 @@ s32 K_TexStripLoadUpdate(u8 *task)
         {
             sprintf((char *)&work->resourcePath, D_005F6430, work->fieldId, work->textureId);
             func_00440b68(&D_00763150, D_005F6168, 0x36E);
-            textureArchive = (u8 *)H_Cdvd_AcquireDirectory(&work->resourcePath, 0);
+            textureArchive = (u8 *)H_Cdvd_AcquireDirectory((u8 *)(&work->resourcePath), 0);
             work->archive = (s32)textureArchive;
-            H_Cdvd_ReadSync(textureArchive);
+            H_Cdvd_ReadSync((struct HCdvd *)(textureArchive));
             work->state = 2;
             work->textureId = work->textureId + 1;
             func_00440b68(&D_00763128, &work->resourcePath);
@@ -649,9 +649,9 @@ s32 K_TexStripLoadUpdate(u8 *task)
     case 3:
         sprintf((char *)&work->resourcePath, D_005F6470, work->fieldId);
         func_00440b68(&D_00763150, D_005F6168, 0x39B);
-        resourceArchive = (u8 *)H_Cdvd_AcquireDirectory(&work->resourcePath, 0);
+        resourceArchive = (u8 *)H_Cdvd_AcquireDirectory((u8 *)(&work->resourcePath), 0);
         work->archive = (s32)resourceArchive;
-        H_Cdvd_ReadSync(resourceArchive);
+        H_Cdvd_ReadSync((struct HCdvd *)(resourceArchive));
         sprintf(resourcePath, D_005F6450);
         strcat(resourcePath, (char *)&work->resourcePath);
         strcat(resourcePath, &D_00763158);

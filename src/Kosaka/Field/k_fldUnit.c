@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "member_access.h"
@@ -50,8 +53,6 @@ extern s32 KMisc_CreateDelayMdlFree(s32 mdl, s32 countdown);
 extern void datUnitFree(s32 allocation);
 extern s32 mdlPrepareSlotModel(u8 *model, u16 slotIndex);
 extern void mdlDetachSlotModel(u8 *model, u16 slotIndex);
-extern u32 H_Cdvd_IsFileLoaded(HCdvd *cdvd);
-extern u32 H_Cdvd_Destroy(HCdvd *cdvd);
 extern void *memcpy(void *, const void *, u32);
 extern s32 Encount_GetEntryRateOrOverride(u16 field, u16 room, u16 entryIndex);
 extern s32 Encount_GetEntryFlags(u16 field, u16 room, u16 entryIndex);
@@ -156,7 +157,6 @@ void FldUnit_UpdateSlot(s32 slotIndex);
 void FldUnit_SetSlotModel(u8 *unit, s32 destroyModel);
 s32 mdlPrepareModel(u8 *model);
 s32 func_00440b68(const char *fmt, ...);
-u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 s32 FldMap_IsCurrentInBandA(void);
 s32 FldMap_IsCurrentInBandB(void);
 s32 FldUnit_SetupEncounter(u8 *task);
@@ -170,7 +170,6 @@ void *mdlGetMatrix(void *model);
 void MT_Scene_DestroyRes(u16 resTypeId);
 void mdlClearAlphaBlend(s32 model);
 void mdlDestroyModelObject(u8 *model);
-void kwlnTaskDestroyWithHierarchy(s32 task);
 s32 FldRoomIsListed(u16 field, u16 room);
 s32 FldStepIndex(void);
 s32 FldUnit_UpdatePartyState(u8 *task);
@@ -1058,16 +1057,16 @@ void FldUnit_ReleaseSlot(u8 *unit)
             KMisc_CreateDelayMdlFree(MEMBER(s32, unit, FieldUnitRecord, model), 0);
         }
         if (((FieldUnitRecord *)unit)->followerTask != 0) {
-            kwlnTaskDestroyWithHierarchy(((FieldUnitRecord *)unit)->followerTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FieldUnitRecord *)unit)->followerTask));
         }
         if (*(s32 *)&((FieldUnitRecord *)unit)->fileData != 0) {
             DAT_008873EC[0](((FieldUnitRecord *)unit)->fileData);
         }
         if (((FieldUnitRecord *)unit)->iconTask != 0) {
-            kwlnTaskDestroyWithHierarchy(((FieldUnitRecord *)unit)->iconTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FieldUnitRecord *)unit)->iconTask));
         }
         if (((FieldUnitRecord *)unit)->tintTask != 0) {
-            kwlnTaskDestroyWithHierarchy(((FieldUnitRecord *)unit)->tintTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(((FieldUnitRecord *)unit)->tintTask));
         }
         unitRecord->unitData = 0;
         MEMBER(s32, unit, FieldUnitRecord, model) = 0;
@@ -1735,15 +1734,15 @@ void FldUnit_SetSlotModel(u8 *unit, s32 destroyModel)
             MEMBER(u32, slot, FieldUnitRecord, model) = 0;
         }
         if (*(u32 *)&((FieldUnitRecord *)slot)->followerTask != 0) {
-            kwlnTaskDestroyWithHierarchy(*(u32 *)&((FieldUnitRecord *)slot)->followerTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(*(u32 *)&((FieldUnitRecord *)slot)->followerTask));
             MEMBER(u32, slot, FieldUnitRecord, followerTask) = 0;
         }
         if (*(u32 *)&((FieldUnitRecord *)slot)->tintTask != 0) {
-            kwlnTaskDestroyWithHierarchy(*(u32 *)&((FieldUnitRecord *)slot)->tintTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(*(u32 *)&((FieldUnitRecord *)slot)->tintTask));
             MEMBER(u32, slot, FieldUnitRecord, tintTask) = 0;
         }
         if (*(u32 *)&((FieldUnitRecord *)slot)->iconTask != 0) {
-            kwlnTaskDestroyWithHierarchy(*(u32 *)&((FieldUnitRecord *)slot)->iconTask);
+            kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(*(u32 *)&((FieldUnitRecord *)slot)->iconTask));
             MEMBER(u32, slot, FieldUnitRecord, iconTask) = 0;
         }
     }

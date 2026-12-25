@@ -28,9 +28,6 @@ extern s32 D_0063CB50[];
 extern u8 D_0063CFA0[];
 // lint: allow H011 -- callers such as func_00291a60 pass wide id arguments, so a u16 prototype
 // changes the output.
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                          s32, f32, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32, f32, f32, f32,
                           f32, s32, s32);

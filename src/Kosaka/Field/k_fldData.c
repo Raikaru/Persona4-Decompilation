@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 /* Original translation unit k_fldData.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "sdk_task_registration.h"
@@ -59,8 +62,6 @@ extern char D_005F1010[];
 extern char D_005F1030[];
 extern u8 D_005F1050[];
 
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
-extern void H_Cdvd_ReadSync(HCdvd *cdvd);
 extern void *mdlCreateModelObjectFromMemory(u32 type, u16 id, void *memory, u32 size, u32 flags);
 extern s32 sprintf(char *buf, const char *fmt, ...);
 extern s32 NpcTable_RequestFixedTable(void);
@@ -68,7 +69,6 @@ extern s32 FldEnemyOpenTable(void);
 extern s32 mdlPrepareModel(u8 *model);
 
 extern void *memcpy(void *destination, const void *source, u32 size);
-extern u32 H_Cdvd_Destroy(HCdvd *cdvd);
 extern s32 NpcTable_InstallFixedTable(u8 *);
 extern s32 FldEnemyLoadTable(u8 *file);
 extern s32 sdkSndCreateStreamTask(void *parent, s32 stream, s32 callbackAddress, void *path);

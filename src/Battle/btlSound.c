@@ -1,3 +1,5 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "btl_cutin_request_internal.h"
 #include "btl_skill_target_internal.h"
@@ -50,9 +52,6 @@ extern char D_00624F30[];
 extern u8 *D_0076449C;
 
 extern void func_00440b68(const char* fmt, const char* file, s32 line);
-extern void* H_Cdvd_AcquireDirectory(const char* path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(void* cdvd);
-extern void H_Cdvd_Destroy(void* cdvd);
 extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
 extern s32 sdkSndQueueSlotRequest(s32 slotIndex, void* input, u32 inputSize, void* intermediate, u32 intermediateSize, void* output, u32 outputSize);
 extern s32 hsndSlotIsStarting(s32 slotIndex);
@@ -162,7 +161,7 @@ void btlSoundSkillSEInit(void* work)
     {
         sprintf(buffer, D_00624F30, sGpffffa4F8, packet->skillId);
         func_00440b68(sGpffffa4F0, D_00624F20, 0x274);
-        packet->cdvd = H_Cdvd_AcquireDirectory(buffer, 0);
+        packet->cdvd = (void*)H_Cdvd_AcquireDirectory((u8 *)(buffer), 0);
     }
     else
     {
@@ -191,13 +190,13 @@ u32 btlSoundSkillSEUpdate(void* work)
     {
         sprintf(buffer, D_00624F30, sGpffffa4F8, packet->skillId);
         func_00440b68(sGpffffa4F0, D_00624F20, 0x2AA);
-        packet->cdvd = H_Cdvd_AcquireDirectory(buffer, 0);
+        packet->cdvd = (void*)H_Cdvd_AcquireDirectory((u8 *)(buffer), 0);
     }
 
     switch (packet->state)
     {
     case 1:
-        if (!H_Cdvd_IsFileLoaded(packet->cdvd))
+        if (!(s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(packet->cdvd)))
         {
             return 0;
         }
@@ -220,7 +219,7 @@ u32 btlSoundSkillSEUpdate(void* work)
             return 0;
         }
 
-        H_Cdvd_Destroy(packet->cdvd);
+        H_Cdvd_Destroy((struct HCdvd *)(packet->cdvd));
         return 1;
     }
 
@@ -424,7 +423,7 @@ u32 btlCdvdLoadPoll(void *unusedWork)
     if (((BtlBattleState *)base)->cutinNameKind == 5) {
         return taskRecordIsDone(((BtlBattleState *)base)->cutinNameTask);
     }
-    if (H_Cdvd_IsFileLoaded(((BtlBattleState *)base)->cutinNameHandle) != 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((BtlBattleState *)base)->cutinNameHandle)) != 0) {
         base = (u8 *)iGpffffb3ac;
         flag_ptr = base + 0xB4C;
         flags = *(s32 *)flag_ptr;
@@ -435,7 +434,7 @@ u32 btlCdvdLoadPoll(void *unusedWork)
         } else {
             *(s32 *)flag_ptr = flags & ~2;
         }
-        H_Cdvd_Destroy(((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinNameHandle);
+        H_Cdvd_Destroy((struct HCdvd *)(((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinNameHandle));
         ((BtlBattleState *)(u8 *)iGpffffb3ac)->cutinNameHandle = NULL;
         return 1;
     }

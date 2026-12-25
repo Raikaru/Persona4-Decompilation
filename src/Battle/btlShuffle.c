@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 /* Original translation unit btlShuffle.c (from __FILE__ assert strings). */
 #include "type.h"
 #include "nm_message_window_api_internal.h"
@@ -145,7 +146,6 @@ extern u8 D_00793E80[];
 
 extern s32 iGpffffa9c0[2]; /* two draw-queue indices, accessed through the original GP-relative base */
 
-extern void PrimAppendNode(u8 *list, u8 *node);
 
 extern void btlShuffleDrawLoadSprites(u8 *context);
 

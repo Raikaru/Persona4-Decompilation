@@ -1,3 +1,4 @@
+#include "h_cdvd_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "Kosaka/k_clump_material_query_internal.h"
@@ -506,7 +507,6 @@ u32 K_Clump_StateFlagIsSet(const u32* state)
 // FUN_00462EB0
 void K_Clump_LogCodeCounts(s8* path)
 {
-    extern u8* H_Cdvd_LookupRequest(void*, u32*);
     extern void strcat();
     extern s32 func_003e2f60(s32, s32, void*);
     extern s32 func_003df3c0(s32, s32*);
@@ -546,7 +546,7 @@ void K_Clump_LogCodeCounts(s8* path)
     teamDictionaryCount = 0;
     lightCount = 0;
     pathCursor = path;
-    H_Cdvd_LookupRequest(path, &work.output);
+    H_Cdvd_LookupRequest((s32)path, (s32 *)&work.output);
     strcpy(work.buffer, (const char*)&iGpffffaf80);
     characterIndex = 0;
     delimiter = 0x3A;

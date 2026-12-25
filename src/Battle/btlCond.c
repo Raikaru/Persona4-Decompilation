@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
+#include "dat_calc_death_internal.h"
 #include "member_access.h"
 #include "btl_sound_internal.h"
 #include "btl_effect_internal.h"
@@ -25,10 +28,7 @@ typedef u8 bool;
 typedef int (*code)();
 
 
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern s32 datCalcGetLevel(u8 *unit);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
-extern u16 datCalcGetHp(u8 *unit);
 extern u16 datCalcMaxHp(u8 *unit);
 extern u16 datCalcMaxSp(u8 *unit);
 extern s32 datCalcGetAffinity(u8 *unit, s32 elementIndex);
@@ -194,7 +194,7 @@ done:
 /* Test the acting unit against the supplied bad-status mask. */
 // FUN_001D9B60
 s32 btlCond_MYBAD(u8 *task, s32 mask) {
-    return datCalcChkBadStatus((s32)((BtlUnit *)(u8 *)((BtlAction *)task)->unit)->datUnit, (u32)mask);
+    return datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)(u8 *)((BtlAction *)task)->unit)->datUnit), (u32)mask);
 }
 /* Search the allied side for the supplied status mask; a KO bit in the mask disables the separate KO exclusion. */
 // FUN_001D9B90
@@ -265,8 +265,8 @@ done:
             temp = *(u8 * *)&((BtlAction *)(unit))->unit;
             candidateUnit = (BtlUnit *)(temp);
             if ((mask & (1 << ((BtlUnit *)(temp))->genus)) != 0 &&
-                datCalcIsDead(*(u8 * *)&((BtlUnit *)(temp))->datUnit, 0) == 0 &&
-                datCalcChkBadStatus(*(s32 *)&candidateUnit->datUnit, conditionValue) == 0) {
+                datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(temp))->datUnit), 0) == 0 &&
+                datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&candidateUnit->datUnit), conditionValue) == 0) {
                 break;
             }
         }
@@ -293,7 +293,7 @@ s32 btlCond_FRID(u8 *action, s32 conditionValue)
             if ((flags & 1) != 0 && (flags & 8) != 0) {
                 temp = (u8 *)((BtlAction *)unit)->unit;
                 if ((u8)((BtlAction *)action)->unit->genus == (u8)((BtlUnit *)temp)->genus &&
-                    datCalcChkBadStatus((s32)((BtlUnit *)temp)->datUnit, 0x80000) == 0 &&
+                    datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)temp)->datUnit), 0x80000) == 0 &&
                     (u16)((BtlUnit *)temp)->charId == conditionValue) {
                     return 1;
                 }
@@ -330,7 +330,7 @@ done:
         if ((flags & 1) != 0 && (flags & 8) != 0) {
             temp = (u8 *)((BtlAction *)unit)->unit;
             if ((u8)((BtlUnit *)temp)->genus == mode &&
-                datCalcChkBadStatus((s32)((BtlUnit *)temp)->datUnit, 0x80000) == 0 &&
+                datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)temp)->datUnit), 0x80000) == 0 &&
                 (u16)((BtlUnit *)temp)->charId == conditionValue) {
                 return 1;
             }
@@ -356,7 +356,7 @@ s32 btlCond_FRHOJO(u8 *action, s32 conditionValue)
                 temp = *(u8 * *)&((BtlAction *)(unit))->unit;
                 candidateUnit = (BtlUnit *)(temp);
                 if (((BtlUnit *)(*(u8 * *)&((BtlAction *)(action))->unit))->genus == ((BtlUnit *)(temp))->genus &&
-                    datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(temp))->datUnit, 0x80000) == 0 &&
+                    datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(temp))->datUnit), 0x80000) == 0 &&
                     datCalcHasBuffMask(candidateUnit->datUnit, conditionValue) != 0) {
                     return 1;
                 }
@@ -393,7 +393,7 @@ done:
             temp = *(u8 * *)&((BtlAction *)(unit))->unit;
             candidateUnit = (BtlUnit *)(temp);
             if (((BtlUnit *)(temp))->genus == mode &&
-                datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(temp))->datUnit, 0x80000) == 0 &&
+                datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(temp))->datUnit), 0x80000) == 0 &&
                 datCalcHasBuffMask(candidateUnit->datUnit, conditionValue) != 0) {
                 return 1;
             }
@@ -407,7 +407,7 @@ done:
 s32 btlCond_ESCAPE(u8 *action, s32 conditionValue) {
     s32 r;
 
-    if (datCalcChkBadStatus((s32)((BtlAction *)action)->unit->datUnit, 0x180010) != 0) {
+    if (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlAction *)action)->unit->datUnit), 0x180010) != 0) {
         r = 0;
     } else {
         r = (((BtlEncounterRule *)iGpffffb414)[((BtlSoundEncounterRecord *)(*(u8 * *)&((BtlBattleState *)(D_0076449C))->encounterRecord))->trackRule].flags & 1) != 0;
@@ -812,7 +812,6 @@ bool btlCond_MYID(int action, int conditionValue)
 s32 btlCond_FRALLHP(u8 *action, s32 conditionValue)
 {
     BtlUnit *sideUnit;
-    extern u16 datCalcGetHp(u8 *unit);
     u8 *currentAction;
     u8 *unitWork;
     u16 actionFlags;
@@ -833,8 +832,8 @@ loop_body:
         unitWork = *(u8 * *)&((BtlAction *)(currentAction))->unit;
         sideUnit = (BtlUnit *)(unitWork);
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
-            datCalcIsDead(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit, 0) == 0) {
-            totalHp += datCalcGetHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
+            datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
+            totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
             totalMaxHp += datCalcMaxHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
         }
     }
@@ -850,7 +849,6 @@ loop_test:
 s32 btlCond_ENALLHP(u8 *action, s32 conditionValue)
 {
     BtlUnit *sideUnit;
-    extern u16 datCalcGetHp(u8 *unit);
     u8 *currentAction;
     u8 *unitWork;
     u16 actionFlags;
@@ -881,8 +879,8 @@ loop_body:
         unitWork = *(u8 * *)&((BtlAction *)(currentAction))->unit;
         sideUnit = (BtlUnit *)(unitWork);
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
-            datCalcIsDead(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit, 0) == 0) {
-            totalHp += datCalcGetHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
+            datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
+            totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
             totalMaxHp += datCalcMaxHp(*(u8 * *)&sideUnit->datUnit) & 0xFFFF;
         }
     }

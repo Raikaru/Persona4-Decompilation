@@ -160,7 +160,7 @@ void mdlEffectDrawScreenTexture(f32 scale, u8 *color, s32 blendMode, s32 testMod
     base[0](rwRENDERSTATETEXTURERASTER, disp);
     RpSkyRenderStateSet(2, (void *)blendMode);
     RpSkyRenderStateSet(3, (void *)testMode);
-    z = *(f32 *)D_008872FC_abs;
+    z = rwGlobals.device.zBufferNear;
     inv = 1.0f / ((MdlEffectCamera *)cam)->farPlane;
     ((MdlEffectScreenVertex *)work.packet)[0].x = x0;
     ((MdlEffectScreenVertex *)work.packet)[0].y = y0;

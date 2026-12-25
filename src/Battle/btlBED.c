@@ -1,3 +1,6 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
 
@@ -22,10 +25,6 @@ struct BtlBed
 void btlFormationCopyRecord(BtlBedWork* destination, u32 source);
 void btlFormationSetState(BtlBedWork* state);
 void func_00440b68();
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
-void H_Cdvd_Destroy(u8* cdvd);
-s32 H_Cdvd_LookupRequest(u8* pathAddress, s32* slot);
-s32 H_Cdvd_IsFileLoaded(u8* cdvd);
 extern void (*jtbl_008873EC[])(void* ptr);
 extern char iGpffffa288;
 extern char D_00609538[];
@@ -62,9 +61,9 @@ s32 btlBedLoad(BtlBed* bed)
         func_00440b68(&iGpffffa288, D_00609538, 0x4B1);
         bed->directoryHandle = (s32)H_Cdvd_AcquireDirectory(bed->directoryName, 0);
     }
-    if (H_Cdvd_IsFileLoaded((u8*)bed->directoryHandle) != 0) {
-        btlFormationCopyRecord(work, H_Cdvd_LookupRequest(bed->directoryName, &requestSize));
-        H_Cdvd_Destroy((u8*)bed->directoryHandle);
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((u8*)bed->directoryHandle)) != 0) {
+        btlFormationCopyRecord(work, H_Cdvd_LookupRequest((s32)bed->directoryName, &requestSize));
+        H_Cdvd_Destroy((struct HCdvd *)((u8*)bed->directoryHandle));
         work->flags &= 0xFFFE;
         work->flags |= 2;
         work->count--;

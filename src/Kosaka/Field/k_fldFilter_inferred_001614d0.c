@@ -1,3 +1,4 @@
+#include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"
 
 #include "mt_scene_internal.h"
@@ -24,8 +25,6 @@ extern char D_005F1248[];
 extern u8 *iGpffffb2b0;
 extern s32 iGpffffb2b8;
 extern void memcpy(void *dst, void *src, u32 size);
-extern void H_Cdvd_Destroy(void *);
-extern s32 H_Cdvd_IsFileLoaded(u8 *);
 extern u8 *iGpffffb2c8;
 extern u8 *iGpffffb2cc;
 extern u8 D_007E7B20[];
@@ -74,7 +73,7 @@ s32 FldEnemyLoadTable(u8 *file)
     if (file == NULL) {
         return 1;
     }
-    if (H_Cdvd_IsFileLoaded(file) == 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(file)) == 0) {
         return 0;
     }
     iGpffffb2c8 = D_007E7B20;
@@ -82,7 +81,7 @@ s32 FldEnemyLoadTable(u8 *file)
     src = ((HCdvdRequest *)(((u8 *)file + size) - size))->data;
     memcpy(iGpffffb2c8, src, size);
     iGpffffb2cc = iGpffffb2c8 + 0x300;
-    H_Cdvd_Destroy(file);
+    H_Cdvd_Destroy((struct HCdvd *)(file));
     return 1;
 }
 #pragma pop

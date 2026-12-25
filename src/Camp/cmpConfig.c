@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_internal.h"
 #include "include_asm.h"
@@ -12,7 +13,7 @@ typedef struct { f32 x, y; } Vec2f;
 
 
 void sdkSpriteFreeNode(void *node);
-void PrimAppendNode(void* list, void* node);
+
 void datSetFlag(s32 flagId, s32 enabled);
 s32 cmpConfigStepInput(u32*, s32*, u8*);
 s32 nLineIsIdle(void);

@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "g_data_internal.h"
 #include "member_access.h"
@@ -912,7 +913,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     void FldUnit_SetFieldSlotModel(s32);
     void FldStepSetPresentFlag(s32);
     void calendarSetMode(s32);
-    s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask *);
     void FldPanel2dSetState(u8 *, s32);
     void fclMiscStopAndClose(void);
     void fclMiscSetDoneFlag(void);

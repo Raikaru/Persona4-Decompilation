@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
+#include "dat_calc_death_internal.h"
 #include "member_access.h"
 #include "dat_skill_entry_internal.h"
 #include "btl_effect_internal.h"
@@ -14,10 +17,6 @@ extern u16 datCalcMaxSp(u8 *unit);
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
-extern u32 datCalcChkBadStatus(int unit, u32 badStatus);
-extern u16 datCalcGetHp(u8 *unit);
 extern u16 datCalcGetSp(u8 *unit);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
@@ -120,7 +119,7 @@ mode_valid:
                     if ((u8 *)((BtlAction *)(action))->unit ==
                         (u8 *)((BtlAction *)(selectionFields->entries[(u32)(u16)index]))->unit &&
                         datCalcChkBadStatus(
-                            (s32)(u8 *)((BtlUnit *)((u8 *)((BtlAction *)(selectionFields->entries[(u32)(u16)index]))->unit))->datUnit,
+                            (struct DatUnit *)((s32)(u8 *)((BtlUnit *)((u8 *)((BtlAction *)(selectionFields->entries[(u32)(u16)index]))->unit))->datUnit),
                             target) != 0) {
                         ((BtlTargetSelection *)(selection))->selected = (u16)index;
                         return;
@@ -131,7 +130,7 @@ mode_valid:
                 index = 0;
                 while ((u16)index < selectionFields->count) {
                     if (datCalcChkBadStatus(
-                            (s32)(u8 *)((BtlUnit *)((u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit))->datUnit,
+                            (struct DatUnit *)((s32)(u8 *)((BtlUnit *)((u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit))->datUnit),
                             target) != 0) {
                         ((BtlTargetSelection *)(selection))->selected = (u16)index;
                         return;
@@ -191,7 +190,7 @@ mode1_select:
             while ((u16)index < selectionFields->count) {
                 work = (u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit;
                 workFields = (BtlUnit *)work;
-                value = datCalcGetHp((u8 *)((BtlUnit *)(work))->datUnit);
+                value = datCalcGetHp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit));
                 alternate = datCalcMaxHp((u8 *)workFields->datUnit);
                 if (value < best_value1 && value < alternate) {
                     best_value1 = value;
@@ -281,11 +280,11 @@ loop:
             work = (u8 *)((BtlAction *)unit)->unit;
             if ((mask & (1 << ((BtlUnit *)work)->genus)) != 0) {
                 if (filter != 0) {
-                    if (datCalcIsDead((u8 *)((BtlUnit *)work)->datUnit, 0) != 0) {
+                    if (datCalcIsDead((struct DatUnit *)((u8 *)((BtlUnit *)work)->datUnit), 0) != 0) {
                         goto next;
                     }
                 }
-                if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)work)->datUnit, work_flags) != 0) {
+                if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)work)->datUnit), work_flags) != 0) {
                     goto next;
                 }
                 if (((BtlUnit *)work)->charId == id) {
@@ -328,7 +327,7 @@ loop:
     if ((flags & 1) != 0) {
         if ((flags & 8) != 0) {
             work = (u8 *)((BtlAction *)unit)->unit;
-            if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)work)->datUnit, statusMask) == 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)work)->datUnit), statusMask) == 0) {
                 if (predicate(unit, conditionValue) != rejectedResult) {
                     if (output != NULL) {
                         output[(u16)matches] = unit;
@@ -388,7 +387,7 @@ loop:
             if (options == 0)
                 goto check_general;
             if (option_one != 0 &&
-                datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)(work))->datUnit, 0x100000) == 0)
+                datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)(work))->datUnit), 0x100000) == 0)
                 goto next;
             if (option_two != 0) {
                 status = datCalcElementBit((s16)conditionValue);
@@ -414,8 +413,8 @@ loop:
             }
 check_general:
             if ((ignore_dead_value == 0 ||
-                 datCalcIsDead((u8 *)((BtlUnit *)(work))->datUnit, 0) == 0) &&
-                datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)(work))->datUnit, statusMask) == 0 &&
+                 datCalcIsDead((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit), 0) == 0) &&
+                datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)(work))->datUnit), statusMask) == 0 &&
                 predicate(unit, conditionValue) != 0)
                 return 1;
         }

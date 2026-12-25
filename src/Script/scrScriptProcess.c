@@ -1,3 +1,6 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "scr_context_internal.h"
 #include "type.h"
@@ -132,18 +135,14 @@ void itfMesWindowReleaseIfActive(s32 handle);
 s32 itfMesWindowInstall(u8* record);
 void itfMesWindowApplyStyle(s32 handle, s32 kind, s32 unusedValue);
 s32 kwlnTaskDestroyWithHierarchy(KwlnTask* task);
-void H_Cdvd_Destroy(s32 cdvd);
 u8* sdkFilerTaskCreate(void* parent, const char* path);
 s32 sprintf(char* dst, const char* format, ...);
 u32 strlen(void*);
 
 
 extern s32 scrLoadScriptStep(u8* sdkTask);
-s32 H_Cdvd_IsFileLoaded(s32 cdvd);
-s32 H_Cdvd_AcquireDirectory(void* path, s32 flags);
 s32 sdkFilerPollResult(u8* task, s8* resultPath);
 void strcpy(void*, void*);
-s32 H_Cdvd_LookupRequest(s32 pathAddress, s32 *slot);
 void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
 
 
@@ -773,11 +772,11 @@ s32 scrLoadScriptStep(u8 *sdkTask)
             }
             strcpy(task->text + 0x100, (u8 *)selectionText + strlen(prefix));
             func_00440b68(&iGpffffa7d0, D_0063E3D0, 0x417);
-            task->directoryHandle = H_Cdvd_AcquireDirectory(task->text + 0x100, 0);
+            task->directoryHandle = (s32)H_Cdvd_AcquireDirectory((u8 *)(task->text + 0x100), 0);
             task->loadPhase = 1;
             break;
         case 1:
-            if (H_Cdvd_IsFileLoaded(task->directoryHandle) != 0) {
+            if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(task->directoryHandle)) != 0) {
                 task->scriptDataAddress = H_Cdvd_LookupRequest((s32)(task->text + 0x100), &loadedSize);
                 task->loadPhase = 2;
                 task->procedureIndex = 0;
@@ -959,7 +958,7 @@ s32 scrStartScriptTask(u8 *sdkTask)
             }
             handle = task->directoryHandle;
             if (handle != 0) {
-                H_Cdvd_Destroy(handle);
+                H_Cdvd_Destroy((struct HCdvd *)(handle));
                 task->directoryHandle = 0;
             }
             kwlnTaskDestroyWithHierarchy((KwlnTask*)task->filerTask);
@@ -1012,7 +1011,7 @@ void scrTaskDestroyWork(u8* sdkTask)
     handle = task->directoryHandle;
     if (handle != 0)
     {
-        H_Cdvd_Destroy(handle);
+        H_Cdvd_Destroy((struct HCdvd *)(handle));
         task->directoryHandle = 0;
     }
     jtbl_008873EC[0](task);

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkOt.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -16,7 +17,7 @@ extern void movieNativeSkyStateEnter(void);
 // Appends a node to the tail of an ordering-table list. Stores go through a typed list alias but
 // keep the byte-pointer form for the tail.
 // FUN_00460AC0
-void PrimAppendNode(u8 *list, u8 *node)
+void PrimAppendNode(void *list, void *node)
 {
     OtPrimitiveNode *typedList = (OtPrimitiveNode *)list;
     u8 *tail;

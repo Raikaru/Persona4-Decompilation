@@ -1,3 +1,6 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "byte_address_internal.h"
@@ -41,8 +44,6 @@ typedef RwRGBAReal Vec4;
 
 extern s32 sprintf(char *dst, const char *format, ...);
 extern s32 func_00440b68(const char *format, ...);
-extern s32 H_Cdvd_AcquireDirectory(char *path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(s32 cdvd);
 extern u8 *sdkOtQueueClumpPrimaryPass(u8 *list, s32 stateId);
 extern u8 *sdkOtQueueClumpSecondaryPass(u8 *list, s32 stateId);
 extern u8 *PrimQueueSkyStateEnter(u8 *list, s32 stateId);
@@ -80,7 +81,6 @@ extern RwMatrix *func_003e9700(RwFrame *frame);
 extern void K_Clump_FreeTextureNameList(void *listHead);
 extern s32 mdlEffectCreateFromResource(s32 resource);
 extern void *memset(void *dst, s32 value, u32 size);
-extern s32 H_Cdvd_LookupRequest(void *pathAddress, s32 *slot);
 extern s32 func_003e2f60(s32, s32, s32 *);
 extern s32 func_003df3c0(s32, s32 *);
 extern void func_003e2ce0(s32, u32);
@@ -143,7 +143,6 @@ extern RwMatrix *mdlTranslateMatrix(RwMatrix *matrix, const Vec3 *translation, s
 extern s64 D_005EFE28[];
 extern f32 D_005EFE30[];
 extern u8 *iGpffff9db0;
-extern void H_Cdvd_Destroy(void *cdvd);
 extern u8 D_005EFD20[];
 extern u8 D_005EFD40[];
 extern u8 D_005EFD60[];
@@ -209,7 +208,7 @@ void FldResource_OpenPrimaryFile(s32 majorId, s32 minorId)
     if (iGpffffb200 == 0) {
         sprintf(path, D_005EFC60, (u16)majorId, (u16)minorId);
         func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0x9E);
-        iGpffffb200 = H_Cdvd_AcquireDirectory(path, 1);
+        iGpffffb200 = (s32)H_Cdvd_AcquireDirectory((u8 *)(path), 1);
     }
 }
 
@@ -220,7 +219,7 @@ s32 FldResource_IsPrimaryFileLoaded(void)
     if (iGpffffb200 == 0) {
         return 1;
     }
-    return H_Cdvd_IsFileLoaded(iGpffffb200) != 0;
+    return (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(iGpffffb200)) != 0;
 }
 
 /* Return ready when no secondary directory is pending or its load has completed. */
@@ -230,7 +229,7 @@ s32 FldResource_IsSecondaryFileLoaded(void)
     if (iGpffffb204 == 0) {
         return 1;
     }
-    return H_Cdvd_IsFileLoaded(iGpffffb204) != 0;
+    return (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(iGpffffb204)) != 0;
 }
 
 
@@ -282,7 +281,7 @@ void FldResource_QueueFieldResources(s32 majorId, s32 minorId)
             if (iGpffffb204 == 0) {
                 sprintf(specialPath, D_005EFC90, (s16)majorId, (s16)minorId);
                 func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0xC9);
-                iGpffffb204 = H_Cdvd_AcquireDirectory(specialPath, 1);
+                iGpffffb204 = (s32)H_Cdvd_AcquireDirectory((u8 *)(specialPath), 1);
             }
             {
                 s32 i;
@@ -315,7 +314,7 @@ void FldResource_QueueFieldResources(s32 majorId, s32 minorId)
         if (iGpffffb204 == 0) {
             sprintf(fieldPath, D_005EFC90, (s16)majorId, (s16)minorId);
             func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0xC9);
-            iGpffffb204 = H_Cdvd_AcquireDirectory(fieldPath, 1);
+            iGpffffb204 = (s32)H_Cdvd_AcquireDirectory((u8 *)(fieldPath), 1);
         }
         work = iGpffff9db0;
         /* byteAddressAdd keeps retail's operand order when forming the queued-ID address. */
@@ -336,7 +335,7 @@ static inline s32 fldResourceIsReady(u8 *file)
     if (file == NULL) {
         return 1;
     }
-    if (H_Cdvd_IsFileLoaded((s32)file) != 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((s32)file)) != 0) {
         return 1;
     }
     return 0;
@@ -348,7 +347,7 @@ static inline s32 fldResourceIsReadyWithDefault(u8 *file, s32 one)
     if (file == NULL) {
         return one;
     }
-    if (H_Cdvd_IsFileLoaded((s32)file) != 0) {
+    if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((s32)file)) != 0) {
         return 1;
     }
     return 0;
@@ -679,7 +678,7 @@ waitResourceInitialization:
             }
             completedSecondaryFile = (u8 *)(iGpffffb204);
             if (completedSecondaryFile != NULL) {
-                H_Cdvd_Destroy(completedSecondaryFile);
+                H_Cdvd_Destroy((struct HCdvd *)(completedSecondaryFile));
                 iGpffffb204 = 0;
             }
             textureNames = (s32)(((FldResourceWork *)iGpffff9db0)->textureNames);
@@ -1115,7 +1114,7 @@ waitReloadedEnvironment:
 completed:
         primaryFile = (u8 *)(iGpffffb200);
         if (primaryFile != NULL) {
-            H_Cdvd_Destroy(primaryFile);
+            H_Cdvd_Destroy((struct HCdvd *)(primaryFile));
             iGpffffb200 = 0;
         }
         return 1;
@@ -1205,7 +1204,7 @@ u8 *FldResource_Create(char *path)
     if (iGpffffb204 == 0) {
         func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0x4A5);
         ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->directory =
-            H_Cdvd_AcquireDirectory((char *)(fieldResource->loadWork), 0);
+            (s32)H_Cdvd_AcquireDirectory((u8 *)((char *)(fieldResource->loadWork)), 0);
     } else {
         ((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->directory = 1;
     }
@@ -1225,7 +1224,7 @@ s32 FldResource_IsFileLoaded(u8 *resource)
         return 1;
     }
     if (iGpffffb204 == 0) {
-        return H_Cdvd_IsFileLoaded((s32)file) != 0;
+        return (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((s32)file)) != 0;
     }
     return 1;
 }
@@ -1247,7 +1246,7 @@ void FldResource_ParseChunks(u8 *resource)
     s32 child;
     u8 *destination;
 
-    data = H_Cdvd_LookupRequest(fieldResource->loadWork, &size);
+    data = H_Cdvd_LookupRequest((s32)fieldResource->loadWork, &size);
     memory[0] = data;
     memory[1] = size;
     if (data != 0) {
@@ -1310,7 +1309,7 @@ void FldResource_ParseChunks(u8 *resource)
             }
         } else {
             if (fieldResource->loadWork != NULL) {
-                H_Cdvd_Destroy((u8 *)((FldResourceLoadWork *)fieldResource->loadWork)->directory);
+                H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FldResourceLoadWork *)fieldResource->loadWork)->directory));
                 jtbl_008873EC[0](((FldResource *)resource)->loadWork);
             }
             if (resource != NULL) {
@@ -1432,7 +1431,7 @@ s32 FldResource_PollLoads(u8 *resource)
             ((FldResource *)resource)->flags = ((FldResource *)resource)->flags | 0x10000000;
         }
         if (iGpffffb204 == 0) {
-            H_Cdvd_Destroy((u8 *)((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->directory);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FldResourceLoadWork *)((FldResource *)resource)->loadWork)->directory));
         }
         ((FldResource *)resource)->scaleXBits = 0x3F800000;
         ((FldResource *)resource)->scaleYBits = 0x3F800000;
@@ -1541,7 +1540,7 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         strcat(modelPath, modelSuffix);
                         sprintf(modelSuffix, D_005EFDA8, assetProperty.value);
                         strcat(modelPath, modelSuffix);
-                        modelData = H_Cdvd_LookupRequest(modelPath, (s32 *)&modelSize);
+                        modelData = H_Cdvd_LookupRequest((s32)modelPath, (s32 *)&modelSize);
                         ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].model = (s32)mdlCreateModelObjectFromMemory(4, (u16)assetProperty.value, (void *)modelData, modelSize, 0);
                     }
                 } else if (kindProperty.value == 1) {
@@ -1552,7 +1551,7 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         sprintf(effectSuffix, D_005EFDD8, assetProperty.value);
                         strcat(effectPath, effectSuffix);
                         func_00440b68((const char *)&iGpffff9df0, (const char *)D_005EFC80, 0x6A1);
-                        ((FldResource *)(resource + fieldResource->entryCount * 0x18))->entries[0].file = H_Cdvd_AcquireDirectory(effectPath, 0);
+                        ((FldResource *)(resource + fieldResource->entryCount * 0x18))->entries[0].file = (s32)H_Cdvd_AcquireDirectory((u8 *)(effectPath), 0);
                         if (((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].file == 0) {
                             kAssertFail((const char *)D_005EFC80, 0x6A2);
                         }
@@ -1562,7 +1561,7 @@ void FldResource_RequestEntryLoads(u8 *resource)
                         strcat(effectPath, effectSuffix);
                         sprintf(effectSuffix, D_005EFDD8, assetProperty.value);
                         strcat(effectPath, effectSuffix);
-                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].file = H_Cdvd_LookupRequest(effectPath, &effectSize);
+                        ((FldResource *)(resource + ((FldResource *)resource)->entryCount * 0x18))->entries[0].file = H_Cdvd_LookupRequest((s32)effectPath, &effectSize);
                     }
                 } else if (kindProperty.value == 2) {
                     strcpy(sharedModelPath, D_005EFE00);
@@ -1598,7 +1597,7 @@ s32 FldResource_TryInstallEntries(u8 *resource)
                 return 0;
             }
         } else if (((FldResource *)resource)->entries[checkIndex].type == 1) {
-            if (iGpffffb204 == 0 && (u8 *)((FldResource *)resource)->entries[checkIndex].file != NULL && H_Cdvd_IsFileLoaded((s32)(u8 *)((FldResource *)resource)->entries[checkIndex].file) == 0) {
+            if (iGpffffb204 == 0 && (u8 *)((FldResource *)resource)->entries[checkIndex].file != NULL && (s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((s32)(u8 *)((FldResource *)resource)->entries[checkIndex].file)) == 0) {
                 return 0;
             }
         }
@@ -1616,7 +1615,7 @@ s32 FldResource_TryInstallEntries(u8 *resource)
                 if (((FldResource *)resource)->entries[installIndex].filePtr != NULL) {
                     MEMBER(s32, resource + installIndex * 0x18, FldResource, entries[0].effect) = mdlEffectCreateFromResource((u32)((HCdvdRequest *)(((FldResource *)resource)->entries[installIndex].filePtr))->data);
                     mdlEffectSetChildPositionVec(MEMBER(void *, resource + installIndex * 0x18, FldResource, entries[0].effect), (f32 *)((u8 *)func_003e9700((RwFrame *)((FldResource *)resource)->entries[installIndex].frame) + 0x30));
-                    H_Cdvd_Destroy(((FldResource *)resource)->entries[installIndex].filePtr);
+                    H_Cdvd_Destroy((struct HCdvd *)(((FldResource *)resource)->entries[installIndex].filePtr));
                     ((FldResource *)resource)->entries[installIndex].filePtr = NULL;
                 }
             } else if (((FldResource *)resource)->entries[installIndex].filePtr != NULL) {

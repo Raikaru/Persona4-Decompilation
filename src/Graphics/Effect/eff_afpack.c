@@ -1,3 +1,6 @@
+#include "h_cdvd_readsync_internal.h"
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "h_cdvd.h"
 /* Whole-file translation unit (functions contiguous in retail). */
 #include "type.h"
@@ -73,12 +76,10 @@ typedef struct AfPackRenderEntry {
 extern void* D_00764C98; /* render-list owner */
 extern s32 D_00922DB0[];
 extern s32 D_00922DB4[];
-extern void PrimAppendNode(void* list, s32* node);
+
 extern void* D_00764C9C; /* instance-list tail */
 extern RuntimeListNode* D_00764CA0; /* instance-list head */
 extern void func_00440b68(const void* msg, const void* file, s32 line);
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
-extern void H_Cdvd_ReadSync(void* cdvd);
 extern s32 func_003ef740(u8* param, s32 mode);
 
 extern void memset(void* dst, s32 value, u32 size);
@@ -503,7 +504,7 @@ void AfPackInit(s32 drawList, s32 taskPriority)
 
     func_00440b68(&D_00764210, D_007146B0, 0x2DA);
     directoryHandle = (s32)H_Cdvd_AcquireDirectory(D_007146C0, 0);
-    H_Cdvd_ReadSync((void*)directoryHandle);
+    H_Cdvd_ReadSync((struct HCdvd *)((void*)directoryHandle));
     D_00764CA8 = (s32)func_003ef740(D_007146C0, 0);
     H_Cdvd_Destroy((struct HCdvd *)((u8*)directoryHandle));
     D_00764CA0 = NULL;

@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_unit_motion_query_internal.h"
 #include "member_access.h"
 #include "btl_character_camera_internal.h"
@@ -31,7 +33,6 @@ extern s32 iGpffffb3ac;
 extern u8 *iGpffffb3e0;
 extern s32 btlActionQueuePush(u8 *);
 extern s32 btlOrderRemoveActionAll(u8 *);
-extern u32 datCalcIsDead(s32, s32);
 extern void (*jtbl_008873EC[])(void *);
 extern f32 D_00922CA0[];
 extern f32 D_00922CA4[];
@@ -55,7 +56,6 @@ extern u8 D_005F7000[];
 extern u8 D_005F6FE8[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void (*D_005F6E20[])(u8 *);
-extern u32 datCalcChkBadStatus(s32, u32);
 extern void btlBossCollectTargets(u8 *);
 extern u32 iGpffffa0b8;
 s64 btlPacketEnqueue(u8 *, u32);
@@ -110,7 +110,6 @@ typedef struct BtlEncounterEntry {
 void btlActionEndHomeInit(u8 *action)
 {
     extern s32 btlActionGetActiveOrQueueFront(void);
-    extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
         extern f32 btlTargetVectorDistance(const RwV3d *first, const RwV3d *second);
     extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
     extern u8 *iGpffffb3b8;
@@ -130,7 +129,7 @@ void btlActionEndHomeInit(u8 *action)
 
     unit = *(u8 * *)&((BtlAction *)(action))->unit;
     *(s32 *)&((BtlAction *)(action))->unk_41c = 0;
-    if (datCalcIsDead(*(s32 *)&((BtlUnit *)(unit))->datUnit, 0) != 0) {
+    if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)(unit))->datUnit), 0) != 0) {
         if ((*(u32 *)&((BtlUnit *)(unit))->flags3 & 0x40) != 0) {
             *(u32 *)&((BtlBattleState *)(iGpffffb3ac))->flags |= 0x400000;
             *(u16 *)&((BtlBattleState *)(iGpffffb3ac))->actionEndFlags |= 6;
@@ -144,7 +143,7 @@ void btlActionEndHomeInit(u8 *action)
     }
     if ((*(u32 *)&((BtlBattleState *)(iGpffffb3ac))->flags & 0x400000) != 0 &&
         (*(u16 *)&((BtlBattleState *)(iGpffffb3ac))->actionEndFlags & 2) != 0) return;
-    if (datCalcChkBadStatus(*(s32 *)&((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit, 0x180001) != 0) return;
+    if (datCalcChkBadStatus((struct DatUnit *)(*(s32 *)&((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit), 0x180001) != 0) return;
     btlUnitGetAnchorPose(unit, (u8 *)&position, NULL, NULL);
     if (*(u8 *)&((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->genus == 0) {
         MEMBER(s32, action, BtlAction, unk_41c) = 1;
@@ -241,7 +240,7 @@ void btlActionDeadUpdate(u8 *action)
     genus = *(u8 *)&((BtlUnit *)(unit))->genus;
     switch (genus) {
     case 0:
-        if (datCalcIsDead(*(s32 *)&((BtlUnit *)(unit))->datUnit, 0) == 0) {
+        if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)(unit))->datUnit), 0) == 0) {
             *(s32 *)&((BtlUnit *)(unit))->flags3 &= ~1;
             btlActionQueuePush(action);
             if ((*(s32 *)&((BtlBattleState *)(iGpffffb3ac))->flags & 0x200000) != 0) {
@@ -255,7 +254,7 @@ void btlActionDeadUpdate(u8 *action)
             btlActionSetState((BtlAction *)action, 0x24);
             return;
         }
-        if (datCalcIsDead(*(s32 *)&((BtlUnit *)(unit))->datUnit, 0) == 0) {
+        if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)(unit))->datUnit), 0) == 0) {
             MEMBER(s32, unit, BtlUnit, flags3) &= ~1;
             btlActionQueuePush(action);
             btlActionSetState((BtlAction *)action, 1);
@@ -348,7 +347,7 @@ void btlActionExitUpdate(u8 *action)
             }
             break;
         case 1:
-            if (datCalcIsDead(*(s32 *)&((BtlUnit *)unit)->datUnit, 0) != 0) {
+            if (datCalcIsDead((struct DatUnit *)(*(s32 *)&((BtlUnit *)unit)->datUnit), 0) != 0) {
                 datUnitRemoveEncounterUnit(*(DatUnitEc * *)&((BtlBattleState *)(u8 *)iGpffffb3ac)->encounterRecord,
                               ((BtlUnit *)*(u8 * *)&((BtlAction *)action)->unit)->datUnit);
             }

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 
 #include "include_asm.h"
 #include "member_access.h"
@@ -9,7 +10,7 @@ extern void sdkSpriteDraw(u8 *, s32);
 extern void sdkSpriteFreeNode(void *);
 extern u8 *sdkSpriteNewNode(u32, u32);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *, u8 *);
+
 
 #include "primitive_queue_internal.h"
 /* Layout shared with Kernel/sdkSpr.c; sdkSpriteNewNode allocates 0x2C bytes. */

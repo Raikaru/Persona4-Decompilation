@@ -1,3 +1,5 @@
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
 #include "rw_game_device_internal.h"
 #include "mdl_effect_dispatch_internal.h"
 #include "byte_address_internal.h"
@@ -180,7 +182,6 @@ extern f32 DAT_00761130;
 extern u8 D_00713138[];
 extern u8 D_007241d0;
 extern void func_00440b68(void* a, void* b, int c);
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 extern void chkmemAllocSiteTag(const void* file, s32 line);
 extern void* memset(void* destination, int value, size_t count);
 extern void* DAT_008873e8[];
@@ -5130,7 +5131,7 @@ void mdlResetDrawState(void* drawObject, void* modelData)
  * OtPrimitiveNode layout from sdk_ot_node.h. */
 
 extern u8* PrimAllocQueueNode(void);
-extern void PrimAppendNode(void*, void*);
+
 extern void mdlAdvanceModel(u8*, s32);
 extern void mdlApplySkyDrawState(u8*, u8*);
 extern void mdlEffectListSetColor(u8**, s32*);

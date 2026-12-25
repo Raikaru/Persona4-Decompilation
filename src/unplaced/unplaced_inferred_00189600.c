@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "rw_game_device_internal.h"
 
 #include "field_transition_internal.h"
@@ -42,7 +43,6 @@ typedef struct FldLmapCameraWork {
 extern void (*D_00887300[])(s32 arg0, s32 arg1);
 extern void RpSkyRenderStateSet(s32, s32);
 extern void (*jtbl_008873EC[])(void *);
-extern s32 kwlnTaskDestroyWithHierarchy(KwlnTask *task);
 extern void func_003e0f40(s32);
 extern s32 *MT_Scene_GetFrameState(void);
 extern void FldRc_SetPositionSlotLock(s32 task, s32 slotIndex, s32 locked);

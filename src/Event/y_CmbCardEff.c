@@ -1,4 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
 #include "runtime_debug_site_internal.h"
+#include "rw_game_device_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "byte_address_internal.h"
 /* Original translation unit y_CmbCardEff.c (from __FILE__ assert strings). */
@@ -24,12 +27,9 @@ typedef FclDrawColor CmbRGBA;
 
 struct HCdvd;
 s32 func_00440b68(const char *format, ...);
-u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 s32 cmbCardEffSpriteTaskUpdate(u8 *task);
 s32 cmbFiveSpriteTask(u8 *task);
-u32 H_Cdvd_IsFileLoaded(struct HCdvd *cdvd);
 void mdlEffectDestroy(u8 *model);
-u32 H_Cdvd_Destroy(struct HCdvd *cdvd);
 void pscResTeardown(void *unusedTask);
 void pscResInitScene(u8 *work, s32 resetCamera);
 void pscResBuildMiscCardW00(u8 *container);
@@ -1647,7 +1647,7 @@ s32 cmbCardEffRenderTask(u8 *task)
             wideIndex = index;
             vertex = work;
             vertex = (u8 *)((u32)vertex + ((u32)wideIndex << 6));
-            depth = *(f32 *)D_008872F8;
+            depth = rwGlobals.device.zBufferFar;
             ((CmbCardVertex *)(vertex + 0x10))->z = depth - 1.0f;
             ((CmbCardVertex *)(vertex + 0x10))->reciprocalDepth = reciprocalDepth;
             ((CmbCardVertex *)(vertex + 0x10))->red = (f32)((CmbCardEffect *)work)->colors[2].c0;

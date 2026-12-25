@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "effect_vu0_internal.h"
@@ -15,7 +16,7 @@ void GeometryBlockDestroy(void *block);
 
 void *TnGetOffset1C(u16 slotIndex);
 void *TnGetIndexedWord(u16 slotIndex);
-void PrimAppendNode(void *list, void *node);
+
 void memcpy(void *dst, const void *src, u32 size);
 void LineNovaUpdateVertices(u8 *unused, u8 *effect);
 

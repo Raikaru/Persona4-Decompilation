@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "member_access.h"
 #include "dat_skill_entry_internal.h"
 #include "btl_effect_internal.h"
@@ -13,14 +16,10 @@
 extern u8 *iGpffffb3ac;
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
-extern u32 datCalcChkBadStatus(int unit, u32 badStatus);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
 
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
 extern char D_005DC824[];
@@ -129,15 +128,15 @@ void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 f
                         goto store;
                     }
                     if (needExcl == 0 || action != unit) {
-                        if (skipDead != 0 || datCalcIsDead(*(u8 * *)&((BtlUnit *)(work))->datUnit, 0) == 0) {
+                        if (skipDead != 0 || datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(work))->datUnit), 0) == 0) {
                             if (needAlive != 0) {
-                                if (datCalcChkBadStatus((s32)*(u8 * *)&((BtlUnit *)(work))->datUnit, 0x100000) == 0) {
+                                if (datCalcChkBadStatus((struct DatUnit *)((s32)*(u8 * *)&((BtlUnit *)(work))->datUnit), 0x100000) == 0) {
                                     goto next;
                                 }
                                 goto store;
                             } else if (statusMask == 0 ||
                                 ((*(s32 *)&((DatUnit *)(*(u8 * *)&((BtlUnit *)(work))->datUnit))->bad & 0xFFEFFFFF) != 0 &&
-                                 datCalcChkBadStatus((s32)*(u8 * *)&((BtlUnit *)(work))->datUnit, statusMask) == 0)) {
+                                 datCalcChkBadStatus((struct DatUnit *)((s32)*(u8 * *)&((BtlUnit *)(work))->datUnit), statusMask) == 0)) {
                                 goto store;
                             }
                         }
@@ -197,7 +196,6 @@ u16 btlSkillClassifyTargets(u8 *action, u8 *selection, u16 skillId, u32 reverseS
 // FUN_001D8010
 void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     BtlTargetSelection *targetSelection = (BtlTargetSelection *)(selection);
-    extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
     extern void func_003e42a0(f32 *dst, f32 *src, u8 *cam);
     extern f32 func_003e41e0(f32 *out, f32 *in);
     extern f32 btlTargetAngleBetween(f32 *first, f32 *second, f32 *point, f32 *projection);
@@ -279,7 +277,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
             u8 *unit = ((BtlTargetSelection *)selection)->entries[(u16)i];
             u8 *ud = *(u8 * *)&((BtlAction *)(unit))->unit;
             f32 len;
-            btlUnitGetSphereWorldCenter(ud, POS);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(ud), (struct RwV3d *)(POS));
             func_003e42a0(PROJ, POS, cam);
             if (PROJ[2] != 0.0f) {
                 stk[22] = 640.0f * (PROJ[0] / PROJ[2]);
@@ -350,7 +348,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
     }
     case 0:
     case 1: {
-        btlUnitGetSphereWorldCenter(*(u8 * *)&((BtlAction *)(action))->unit, POS);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(*(u8 * *)&((BtlAction *)(action))->unit), (struct RwV3d *)(POS));
         btlUnitGetGroupBounds(btlEffectCollectGenusMask(selection) & 0xFFFF, 0, (RwV3d *)CENTER, 0, 0, 1);
         BASEXZ[0] = POS[0];
         BASEXZ[1] = POS[2];
@@ -368,7 +366,7 @@ void btlEffectSelectNeighbourTarget(u8 *action, u8 *selection) {
             u8 *ud = *(u8 * *)&((BtlAction *)(unit))->unit;
             f32 dist;
             f32 dot;
-            btlUnitGetSphereWorldCenter(ud, POS);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(ud), (struct RwV3d *)(POS));
             CURXZ[0] = POS[0];
             CURXZ[1] = POS[2];
             dist = btlTargetAngleBetween(BASEXZ, CENTERXZ, CURXZ, OUTXZ);

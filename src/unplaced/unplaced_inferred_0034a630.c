@@ -1,3 +1,4 @@
+#include "rw_game_device_internal.h"
 
 #include "nline_vertex_internal.h"
 #include "member_access.h"
@@ -264,7 +265,7 @@ void fclCombineDrawPacket(u8 *packet, s32 data, void *callback)
         f32 farZ;
         f32 depth;
         v = (u8 *)data + ((s32)(s64)(s16)(s64)i << 6);
-        farZ = *(f32 *)D_008872F8;
+        farZ = rwGlobals.device.zBufferFar;
         depth = ((FclBallSlot *)data)->depth;
         ((FclBallVertex *)v)->z = farZ - depth;
         ((FclBallVertex *)v)->reciprocal = reciprocal;

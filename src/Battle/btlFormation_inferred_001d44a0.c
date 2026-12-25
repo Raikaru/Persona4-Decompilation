@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "model_battle_internal.h"
 #include "btl_target_state_packet_internal.h"
 #include "btl_skill_target_internal.h"
@@ -15,7 +16,6 @@ extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern u32 iGpffffb3b8;
 
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern s32 mdlComputeIndexedAttachMatrix();
 extern void mdlUpdateModelMatrix(u8 *model);
 extern void mdlPrepareItemSlots(u8 *model);
@@ -242,7 +242,7 @@ void btlFormationOrientToUnit(u8 *work, u8 *unit, u8 *attachment, f32 *position)
 
     attachmentMode = attachment + 8;
     if ((((BtlUnit *)unit)->flags2 & 2) == 0) {
-        btlUnitGetSphereWorldCenter(unit, &frame.value50);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&frame.value50));
     } else {
         matrixIndex = ((BtlAttachMode *)attachmentMode)->matrixIndex;
         if (mdlComputeIndexedAttachMatrix(((BtlUnit *)unit)->layerHandle, matrixIndex, &frame.value50) == 0) {
@@ -283,7 +283,7 @@ void btlFormationApplyModelMatrix(u8 *work, u8 *unit, u8 *attachment, f32 *posit
 
     attachmentMode = attachment + 8;
     if ((((BtlUnit *)unit)->flags2 & 2) == 0) {
-        btlUnitGetSphereWorldCenter(unit, &frame.value70);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&frame.value70));
     } else {
         model = ((BtlUnit *)unit)->layerHandle;
         attachedModel = ((Model *)model)->attachedWpns[1].wpnMdl;
@@ -329,7 +329,7 @@ void btlFormationApplyModelMatrixAlt(u8 *work, u8 *unit, u8 *attachment, f32 *po
 
     attachmentMode = attachment + 8;
     if ((((BtlUnit *)unit)->flags2 & 2) == 0) {
-        btlUnitGetSphereWorldCenter(unit, &frame.value70);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(&frame.value70));
     } else {
         model = ((BtlUnit *)unit)->layerHandle;
         attachedModel = ((Model *)model)->attachedWpns[0].wpnMdl;

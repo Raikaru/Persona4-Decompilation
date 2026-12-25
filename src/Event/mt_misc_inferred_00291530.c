@@ -40,9 +40,6 @@ extern u8 D_0063CFA0[];
 // lint: allow H011 -- measured: a u16 prototype changes func_00291a60, which passes ids as full-
 // width args.
 extern void mdlDetachSlotModel(u8 *eventWork, u16 model);
-extern u32 yTimeTrackAppendKey(s32 eventWork, s32 model, s32 slotIndex, s32 entryIndex,
-                          s32 matrixIndex, f32, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 eventWork, f32, f32, f32,
                           f32, s32 model, s32 slotIndex);

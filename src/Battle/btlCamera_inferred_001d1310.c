@@ -1,3 +1,5 @@
+#include "dat_calc_death_internal.h"
+#include "btl_unit_sphere_internal.h"
 #include "member_access.h"
 #include "btl_unit_record_internal.h"
 #include "btl_camera_framing_internal.h"
@@ -17,11 +19,9 @@ extern void btlTargetPositionToCell(s16 *outX, s16 *outZ, f32 *position);
 extern u8 *iGpffffb3ac; /* battle-state allocation */
 extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
-extern s32 datCalcIsDead(u8 *unit, s32 hpDelta);
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
 
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
 extern char D_005DC824[];
@@ -73,7 +73,7 @@ void btlCameraCountUnitsByBand(u16 *counts) {
     memset((u8 *)counts, 0, 8);
     unit = ((BtlBattleState *)iGpffffb3ac)->unitLists[3];
     while (unit != NULL) {
-        if (datCalcIsDead((u8*)((BtlUnit *)unit)->datUnit, 0) == 0) {
+        if (datCalcIsDead((struct DatUnit *)((u8*)((BtlUnit *)unit)->datUnit), 0) == 0) {
             scale = ((BtlUnit *)unit)->scale;
             radius = (f32)(s32)(((BtlUnit *)unit)->sphereRadius * scale);
             height = (f32)(s32)(((BtlUnit *)unit)->unk_8c * scale);
@@ -271,7 +271,7 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
         enemy = ((BtlBattleState *)iGpffffb3ac)->unitLists[2];
         memset((u8 *)occupied, 0, 5 * sizeof(occupied[0]));
         while (enemy != NULL) {
-            if (datCalcIsDead((u8*)((BtlUnit *)enemy)->datUnit, 0) == 0) {
+            if (datCalcIsDead((struct DatUnit *)((u8*)((BtlUnit *)enemy)->datUnit), 0) == 0) {
                 f32 radius;
                 f32 height;
                 f32 radiusSlack;
@@ -353,17 +353,17 @@ void btlCameraAssignFormationSlots(s32 applyPositions, s32 unused)
         }
 
         btlUnitGetGroupBounds(2, 1, &enemyCenter, NULL, NULL, 1);
-        btlUnitGetSphereWorldCenter((u8 *)((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit, (f32 *)&actorCenter);
+        btlUnitGetSphereWorldCenter((struct BtlUnit *)((u8 *)((BtlAction *)(((BtlBattleState *)iGpffffb3ac)->selectedAction))->unit), (struct RwV3d *)((f32 *)&actorCenter));
         facingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[1];
         while (facingUnit != NULL) {
-            btlUnitGetSphereWorldCenter(facingUnit, (f32 *)&position);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
             btlTargetBlendVectors(&rotation, &position, &enemyCenter);
             btlUnitSetRot(facingUnit, &rotation);
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;
         }
         facingUnit = ((BtlBattleState *)iGpffffb3ac)->unitLists[3];
         while (facingUnit != NULL) {
-            btlUnitGetSphereWorldCenter(facingUnit, (f32 *)&position);
+            btlUnitGetSphereWorldCenter((struct BtlUnit *)(facingUnit), (struct RwV3d *)((f32 *)&position));
             btlTargetBlendVectors(&rotation, &position, &actorCenter);
             btlUnitSetRot(facingUnit, &rotation);
             facingUnit = (u8 *)((BtlUnit *)facingUnit)->prevUnit;

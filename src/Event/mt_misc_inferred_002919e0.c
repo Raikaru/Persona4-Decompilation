@@ -27,9 +27,6 @@ extern u8 D_0063CFA0[];
 // lint: allow H011 -- measured: a u16 prototype changes the wide id arguments in func_00291a60.
 extern u8 *MT_Scene_GetRes(s32);
 extern void MT_Scene_DestroyRes(u16);
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                          s32, f32, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32, f32, f32, f32,
                           f32, s32, s32);

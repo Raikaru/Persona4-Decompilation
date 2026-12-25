@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -18,13 +19,12 @@ extern s32 iGpffffb480;
 
 
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 sdkSpritePackCreate(u8 *descriptor);
 extern s32 shdSpriteEnsureLoaded(s32 pack);
 extern s32 datPortraitTaskCreate(s32 parentAddress, s64 portraitId, s32 flags);
 extern s32 datPortraitIsLoaded(s32 task);
-extern s32 cmmRankUpCreate(s32 parentTask, s32 *context); /* lint: allow H011 -- caller stores the return value in work[7] as retail does; the definition is void. */
 extern void cmmRankUpSetEntryHold(s32 taskHandle, s32 hold);
 extern void cmmRankUpCopyState(s32 taskHandle, s32 kind, s32 stateIndex);
 extern u8 D_00635BF0[];

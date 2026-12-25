@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "cmm_date_table_internal.h"
 #include "g_data_internal.h"
@@ -65,7 +66,6 @@ extern s32 D_00635A00[];
 extern s16 D_00635BB8[];
 extern s32 D_00635B38[];
 extern void sdkSpriteRelease(u8* node);
-extern u8* H_Cdvd_AcquireDirectory(void* path, s32 flags);
 extern u32 hMaestroDecodeIsReady(s16* state);
 extern void func_00440b68(void* input, void* secondInput, u32 thirdInput);
 extern u8* cmmItemInfoRecord(s32 itemId);
@@ -966,7 +966,7 @@ s32 cmmScriptLoadStep(u8 *task)
     case 1:
         t->state = 2;
         func_00440b68(&iGpffffa658, D_006359F0, 0x35D);
-        t->cdvdHandle = (s32)H_Cdvd_AcquireDirectory(D_00635A40, 1);
+        t->cdvdHandle = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_00635A40), 1);
     case 2:
         if (H_Cdvd_IsFileLoaded((struct HCdvd*)(uintptr_t)t->cdvdHandle) != 0) {
             t->state = 3;

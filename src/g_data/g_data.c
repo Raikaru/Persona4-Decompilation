@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
+#include "dat_calc_death_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_query_internal.h"
 #include "kwln_task_destroy_internal.h"
@@ -148,7 +151,6 @@ extern u32 datCalcGetBadStatusNoDown(void* unit);
 extern void datCalcInitUnit(void* unit, s16 id);
 extern void datCalcSetBadStatus(DatUnit *unit, u32 badStatus);
 extern u32 datCalcClearBadStatus(int unit, u32 badStatus);
-extern u32 datCalcIsDead(int unit, s32 hpDelta);
 
 extern u8 D_007973C4[];
 extern u8 D_00796E50[];
@@ -206,9 +208,7 @@ extern u8 iGpffff9bb0; /* gp -0x6450 */
 
 extern void sprintf(void* dst, void* fmt, void* value, void* extra);
 
-extern void H_Cdvd_ReadSync(u8* cdvd);
 
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
 
 extern void datSetFlag(s32 flagId, s32 enabled);
 
@@ -332,7 +332,7 @@ void datLoadEntryTable(void)
 
     func_00440b68(&iGpffff9b10, D_005E4298, 0xCD);
     obj = H_Cdvd_AcquireDirectory(D_005E42B0, 0);
-    H_Cdvd_ReadSync(obj);
+    H_Cdvd_ReadSync((struct HCdvd *)(obj));
     src = ((HCdvdRequest*)obj)->data;
     sourceBlocks = (DatEntryBlock*)src;
     size = (sourceBlocks[0].largeCount + sourceBlocks[1].largeCount) * 32 + 0x20 + (sourceBlocks[0].smallCount + sourceBlocks[1].smallCount) * 16;
@@ -679,11 +679,11 @@ u32 datCalcIsDeadById(s16 unitId)
 {
     if (unitId == 1)
     {
-        return datCalcIsDead((int)(DatUnit *)D_007973C4, 0);
+        return datCalcIsDead((struct DatUnit *)((int)(DatUnit *)D_007973C4), 0);
     }
     else
     {
-        return datCalcIsDead((int)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit), 0);
+        return datCalcIsDead((struct DatUnit *)((int)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit)), 0);
     }
 }
 

@@ -1,3 +1,6 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_hp_internal.h"
+#include "dat_calc_death_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "scr_context_internal.h"
@@ -68,7 +71,6 @@ extern u32 D_00609600[];
 extern u32 btlActionGetQueueEntry(u16 index);
 extern u32 datCalcClearBuffLevel(u32 unit, u32 buffIndex);
 extern u32 datCalcRandomBelow(u32 limit);
-extern u16 datCalcGetHp(s32 unit);
 extern s32 datCalcGetElementAffinity(u8 *unit, s32 elementIndex);
 extern void btlAICommandSetActionCode(u8 *action, u8 *work, u16 actionCode);
 
@@ -99,7 +101,6 @@ extern s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPr
 extern s32 btlAICommandPickAiTarget(u8 *action, u32 value);
 extern char D_006095E0[];
 
-extern u32 datCalcChkBadStatus(s32 unit, u32 badStatus);
 extern s32 datCalcHasSkill(u8 *unit, s32 skillId);
 extern s32 datCalcThresholdTrigger(u8 *unit, s32 skillId);
 extern u8 *iGpffffb3ac;
@@ -108,7 +109,6 @@ extern void btlAiChooseUsableAttackSkill(u8 *action, u8 *command);
 extern s32 datCalcDefaultSkillId(u8 *unit);
 extern s32 datCalcPickSpecialItem(u8 *unit);
 extern u32 datCalcGetLevel(u32 unit);
-extern s32 datCalcIsDead(u32 unit, u32 hpDelta);
 extern u8 *iGpffffb3d0;
 extern u8 *iGpffffb42c;
 extern u8 *iGpffffb3cc;
@@ -140,7 +140,7 @@ static inline s32 btlCommandUsable(u8 *subject, u32 command) {
     subject = (u8 *)((BtlAction *)subject)->unit;
     unit = (BtlUnit *)subject;
     if (commandId < 0x1B8) {
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)subject)->datUnit, 0x80008) != 0)
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)subject)->datUnit), 0x80008) != 0)
             return 0;
         if (datCalcHasSkill((u8 *)unit->datUnit, commandId) == 0)
             return 0;
@@ -620,7 +620,7 @@ code predicate;
         if (requireDown == 0) {
             goto testm2;
         }
-        if (datCalcChkBadStatus((u32)((BtlUnit *)candidateUnit)->datUnit, 0x100000) == 0) {
+        if (datCalcChkBadStatus((struct DatUnit *)((u32)((BtlUnit *)candidateUnit)->datUnit), 0x100000) == 0) {
             continue;
         }
     testm2:
@@ -645,7 +645,7 @@ code predicate;
         }
     testm4:
         if (excludeBuffs == 0) {
-            if (datCalcChkBadStatus((u32)((BtlUnit *)candidateUnit)->datUnit, excludedStatus) != 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((u32)((BtlUnit *)candidateUnit)->datUnit), excludedStatus) != 0) {
                 continue;
             } else {
                 goto docallback;
@@ -771,7 +771,7 @@ s32 btlAICommandPickAiTarget(u8 *action, u32 value) {
                 candidateEntry = action + (candidateIndex & 0xFFFF) * 4 + MEMBER_OFFSET(BtlAction, parameters.candidates);
                 candidateAction = *(u32 *)candidateEntry;
                 maxHp = datCalcMaxHp((DatUnit *)(u32)((BtlUnit *)((u32)((BtlAction *)candidateAction)->unit))->datUnit) & 0xFFFF;
-                currentHp = datCalcGetHp((u32)((BtlUnit *)(MEMBER(u32, candidateAction, BtlAction, unit)))->datUnit) & 0xFFFF;
+                currentHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u32, candidateAction, BtlAction, unit)))->datUnit)) & 0xFFFF;
                 rankedTargets[candidateIndex & 0xFFFF].unit = *(u32 *)candidateEntry;
                 rankedTargets[candidateIndex & 0xFFFF].ratio = (f32)currentHp / (f32)maxHp;
                 candidateIndex++;
@@ -935,7 +935,7 @@ u32 btlCond_MYAI(s32 action)
         if ((((action != candidateAction) && ((((BtlAction *)candidateAction)->unk_1a & 1) != 0)) &&
             ((((BtlAction *)candidateAction)->unk_1a & 8) != 0)) &&
            (((((BtlAction *)action))->unit->genus == (((BtlAction *)candidateAction))->unit->genus &&
-            (datCalcChkBadStatus((u32)((BtlUnit *)(((BtlAction *)candidateAction)->unit))->datUnit, 0x80000) == 0))
+            (datCalcChkBadStatus((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)candidateAction)->unit))->datUnit), 0x80000) == 0))
            )) {
             candidates[candidateCount] = candidateAction;
             candidateCount++;
@@ -1222,7 +1222,7 @@ s32 btlAICommandPickSkillTargetByHp(u8 *action, u8 *target, u16 *commands, u16 c
     s32 remainingHp;
     BtlAction *targetRecord = (BtlAction *)target;
 
-    targetHp = datCalcGetHp((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit) & 0xFFFF;
+    targetHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit)) & 0xFFFF;
     bestCommand = -1;
     bestRemainingHp = 0xFFFFFF;
     commandIndex = 0;
@@ -1275,7 +1275,7 @@ s32 btlAICommandPickSkillTargetNearMaxHp(u8 *action, u8 *target, u16 *commands, 
     s32 distance;
     BtlAction *targetRecord = (BtlAction *)target;
 
-    targetHp = datCalcGetHp((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit) & 0xFFFF;
+    targetHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit)) & 0xFFFF;
     maxHp = datCalcMaxHp(targetRecord->unit->datUnit) & 0xFFFF;
     bestCommand = -1;
     bestDistance = 0xFFFFFF;
@@ -1357,7 +1357,7 @@ s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreferenc
             usabilityUnit = (u8 *)actionRecord->unit;
             commandUnit = (BtlUnit *)usabilityUnit;
             if (command < 0x1B8) {
-                if (datCalcChkBadStatus((u32)((BtlUnit *)usabilityUnit)->datUnit, 0x80008) != 0) {
+                if (datCalcChkBadStatus((struct DatUnit *)((u32)((BtlUnit *)usabilityUnit)->datUnit), 0x80008) != 0) {
                     usable = 0;
                     goto have_ok;
                 }
@@ -1429,7 +1429,7 @@ s32 btlAICommandCollectRecoveryCommands(u8 *action, u8 *target, s16 unusedElemen
     unit = MEMBER(u8 *, action, BtlAction, unit);
     commandCount = datCalcGetTableLength(((BtlUnit *)unit)->datUnit);
     commands = (u16 *)datCalcSkillList(MEMBER(DatUnit *, unit, BtlUnit, datUnit));
-    if (datCalcIsDead((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit, 0) != 0) {
+    if (datCalcIsDead((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit), 0) != 0) {
         recoveryKind = 0;
     } else {
         targetHp = ((DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit))->hp;
@@ -1437,10 +1437,10 @@ s32 btlAICommandCollectRecoveryCommands(u8 *action, u8 *target, s16 unusedElemen
         if (targetHp * 100 <= maxHp * 60) {
             recoveryKind = 1;
         } else {
-            if (datCalcChkBadStatus((u32)targetRecord->unit->datUnit, 0xC) != 0) {
+            if (datCalcChkBadStatus((struct DatUnit *)((u32)targetRecord->unit->datUnit), 0xC) != 0) {
                 recoveryKind = 2;
             } else {
-                currentHp = datCalcGetHp((u32)targetRecord->unit->datUnit) & 0xFFFF;
+                currentHp = datCalcGetHp((struct DatUnit *)((u32)targetRecord->unit->datUnit)) & 0xFFFF;
                 if (currentHp < (s32)(datCalcMaxHp(targetRecord->unit->datUnit) & 0xFFFF))
                     recoveryKind = 1;
             }
@@ -1658,7 +1658,7 @@ u32 btlAICommandPickUnitByHpWeight(u8 *action)
         score = scores + candidateIndex;
         *score = 0;
         maxHp = datCalcMaxHp((DatUnit *)(u32)((BtlUnit *)((u32)((BtlAction *)unit)->unit))->datUnit) & 0xFFFF;
-        currentHp = datCalcGetHp((u32)candidateRecord->unit->datUnit) & 0xFFFF;
+        currentHp = datCalcGetHp((struct DatUnit *)((u32)candidateRecord->unit->datUnit)) & 0xFFFF;
         *score += (s16)(100.0f - 100.0f * ((f32)currentHp / (f32)maxHp));
         switch (datCalcGetBadStatusNoDown((u32)candidateRecord->unit->datUnit)) {
         case 0x40:
@@ -3542,9 +3542,9 @@ s32 btlAICommandSideIdQueryAllBadStatus(void) {
             matchingUnit = (BtlUnit *)unit;
             if ((sideMask & (1 << (((BtlUnit *)unit)->genus))) != 0) {
                 if (((BtlUnit *)unit)->charId == unitId) {
-                    if (datCalcIsDead((u32)((BtlUnit *)unit)->datUnit, 0) == 0) {
+                    if (datCalcIsDead((struct DatUnit *)((u32)((BtlUnit *)unit)->datUnit), 0) == 0) {
                         livingCount = (livingCount + 1) & 0xFFFF;
-                        if (datCalcChkBadStatus((u32)matchingUnit->datUnit, statusMask) != 0) {
+                        if (datCalcChkBadStatus((struct DatUnit *)((u32)matchingUnit->datUnit), statusMask) != 0) {
                             matchingCount = (matchingCount + 1) & 0xFFFF;
                         }
                     }
@@ -3597,9 +3597,9 @@ done:
             matchingUnit = (BtlUnit *)unitValue;
             if ((sideMask & (1 << (((BtlUnit *)unitValue)->genus))) != 0) {
                 if (((BtlUnit *)unitValue)->charId == selector) {
-                    if (datCalcIsDead((u32)((BtlUnit *)unitValue)->datUnit, 0) == 0) {
+                    if (datCalcIsDead((struct DatUnit *)((u32)((BtlUnit *)unitValue)->datUnit), 0) == 0) {
                         livingCount = (livingCount + 1) & 0xffff;
-                        if (datCalcChkBadStatus((u32)matchingUnit->datUnit, statusMask) != 0)
+                        if (datCalcChkBadStatus((struct DatUnit *)((u32)matchingUnit->datUnit), statusMask) != 0)
                             matchingCount = (matchingCount + 1) & 0xffff;
                     }
                 }
@@ -3669,7 +3669,7 @@ s32 btlAICommandSideIdQueryAllHasBuff(void) {
             matchingUnit = (BtlUnit *)unit;
             if ((sideMask & (1 << (((BtlUnit *)unit)->genus))) != 0) {
                 if (((BtlUnit *)unit)->charId == unitId) {
-                    if (datCalcIsDead((u32)((BtlUnit *)unit)->datUnit, 0) == 0) {
+                    if (datCalcIsDead((struct DatUnit *)((u32)((BtlUnit *)unit)->datUnit), 0) == 0) {
                         livingCount = (livingCount + 1) & 0xFFFF;
                         if (datCalcHasBuffMask(matchingUnit->datUnit, statusMask) != 0) {
                             matchingCount = (matchingCount + 1) & 0xFFFF;
@@ -3724,7 +3724,7 @@ done:
             matchingUnit = (BtlUnit *)unitValue;
             if ((sideMask & (1 << (((BtlUnit *)unitValue)->genus))) != 0) {
                 if (((BtlUnit *)unitValue)->charId == selector) {
-                    if (datCalcIsDead((u32)((BtlUnit *)unitValue)->datUnit, 0) == 0) {
+                    if (datCalcIsDead((struct DatUnit *)((u32)((BtlUnit *)unitValue)->datUnit), 0) == 0) {
                         livingCount = (livingCount + 1) & 0xffff;
                         if (datCalcHasBuffMask(matchingUnit->datUnit, statusMask) != 0)
                             matchingCount = (matchingCount + 1) & 0xffff;
@@ -5224,7 +5224,7 @@ s32 btlAICommandScriptCountOppAlive(void) {
 
 // FUN_001E65B0
 s32 btlAICommandScriptGetSelfHp(void) {
-    scrSetReturnInt(datCalcGetHp((u32)((BtlUnit *)(((BtlAction *)(scrGetAiState()))->unit))->datUnit) & 0xFFFF);
+    scrSetReturnInt(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)(scrGetAiState()))->unit))->datUnit)) & 0xFFFF);
     return -1;
 }
 
@@ -5268,7 +5268,7 @@ s32 btlAICommandScriptWouldBeKilled(void) {
     s32 remainingHp;
     datCalcClearField18((u32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit);
     datCalcClearField18((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit);
-    currentHp = (s32)(datCalcGetHp((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit) & 0xFFFF);
+    currentHp = (s32)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit)) & 0xFFFF);
     remainingHp = currentHp + hpDelta;
     scrSetReturnInt(remainingHp <= 0);
     return 1;
@@ -5342,7 +5342,7 @@ s32 btlAICommandIdScriptQueryCanUseCommand(void) {
     subject = (u8 *)((BtlAction *)subject)->unit;
     subjectUnit = (BtlUnit *)subject;
     if (command < 0x1B8) {
-        if (datCalcChkBadStatus((s32)(u8 *)((BtlUnit *)subject)->datUnit, 0x80008) != 0)
+        if (datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)((BtlUnit *)subject)->datUnit), 0x80008) != 0)
             usable = 0;
         else if (datCalcHasSkill((u8 *)subjectUnit->datUnit, command) == 0)
             usable = 0;

@@ -33,9 +33,6 @@ extern u8 D_0063CFA0[];
 
 
 // lint: allow H011 -- measured: a u16 prototype changes the wide id arguments in func_00291a60.
-extern u32 yTimeTrackAppendKey(s32 source, s32 eventWork, s32 nodeData, s32 recordCount,
-                          s32, f32, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 source, f32, f32, f32,
                           f32, s32 eventWork, s32 nodeData);

@@ -1,3 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "h_cdvd_lookup_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "member_access.h"
 #include "resrc_manager_internal.h"
 #include "field_scene_internal.h"
@@ -43,7 +47,6 @@ extern void strcpy(void *, const char *);
 extern void sprintf();
 extern s32 H_Cdvd_FileExists(void *);
 extern void func_00440b68(char *, const char *, s32 );
-extern u8 *H_Cdvd_AcquireDirectory(void *, s32 );
 extern char D_005EFE78[];
 extern char D_005EFED0[];
 extern char D_005EFE90[];
@@ -51,8 +54,6 @@ extern s32 FldMap_IsInBandB();
 extern u8 *iGpffff9db0;
 extern char iGpffff9e18;
 extern char iGpffff9e20;
-extern s32 H_Cdvd_IsFileLoaded(u8 *);
-extern u8 *H_Cdvd_LookupRequest(void *, void *);
 extern void memcpy(void *, void *, u32 );
 extern void memset(void *, s32 , u32 );
 #include "kwln_camera_query_internal.h"
@@ -61,7 +62,6 @@ extern void func_003e9cb0(void *, void *, s32 );
 extern s32 *MT_Scene_GetFrameState(void);
 #include "field_camera_api_internal.h"
 extern void kAssertFailMsg(const char *, s32 , void *, void *);
-extern void H_Cdvd_Destroy(u8 *);
 extern char D_005EFEF0[];
 
 typedef struct CmrVec3 {
@@ -234,7 +234,7 @@ s32 FldEnvOpenFile(s32 room) {
             return 0;
         }
         func_00440b68(&iGpffff9e18, D_005EFE50, 0x1A1);
-        return (s32)H_Cdvd_AcquireDirectory(&path, 0);
+        return (s32)H_Cdvd_AcquireDirectory((u8 *)(&path), 0);
     }
     return 1;
 }
@@ -262,7 +262,6 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern void FldMipmapSetFixedParam(f32 value);
     extern u8 *func_003e8180(u8 *file, f32 room);
     extern u8 *func_003e81c0(u8 *file, f32 room);
-    extern void kwlnTaskDestroyWithHierarchy(void *task);
     extern void kwlnSetColorRgba(u8 file, u8 room, u8 , u8 );
     extern void kwlnSetColorBytes(u8 file, u8 room, u8 , u8 );
     extern void FldRc_SetClumpVector(void *object, void *scale);
@@ -279,7 +278,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern u8 iGpffffba68;
     extern f32 iGpffffba6c;
     typedef FldEnvironmentVector F4;
-    char lookupSize[4];
+    s32 lookupSize;
     char path[0x4C];
     u8 *data;
     u8 *primaryLight;
@@ -289,7 +288,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     if (file == NULL) {
         return 1;
     }
-    if ((FldRc_GetLoadSource() == 0) && (H_Cdvd_IsFileLoaded(file) == 0)) {
+    if ((FldRc_GetLoadSource() == 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(file)) == 0)) {
         return 0;
     }
     if (FldRc_GetLoadSource() == 0) {
@@ -305,7 +304,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
                 sprintf(&path, D_005EFEB0, g - 0x1E, 0);
             }
         }
-        data = H_Cdvd_LookupRequest(&path, &lookupSize);
+        data = (u8 *)H_Cdvd_LookupRequest((s32)&path, &lookupSize);
         if (data == NULL) {
             return 1;
         }
@@ -489,7 +488,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         s32 i;
         for (i = 0; i < 4; i++) {
             if (((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)] != 0) {
-                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)]);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)]));
                 ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, primaryTasks) / (s32)sizeof(s32)] = 0;
             }
             {
@@ -504,7 +503,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         s32 i;
         for (i = 0; i < 4; i++) {
             if (((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)] != 0) {
-                kwlnTaskDestroyWithHierarchy((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)]);
+                kwlnTaskDestroyWithHierarchy((struct KwlnTask *)((void *)((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)]));
                 ((s32 *)iGpffff9db0)[i + MEMBER_OFFSET(FieldSceneState, secondaryTasks) / (s32)sizeof(s32)] = 0;
             }
             {
@@ -520,7 +519,7 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
         FldMipmapSetFixedParam(((FldEnvironmentFile *)(data))->mipmapFixed);
     }
     if (FldRc_GetLoadSource() == 0) {
-        H_Cdvd_Destroy(file);
+        H_Cdvd_Destroy((struct HCdvd *)(file));
     }
     return 1;
 }
@@ -688,7 +687,7 @@ s32 FldCamOpenFile(void) {
             return 0;
         }
         func_00440b68(&iGpffff9e18, D_005EFE50, 0x571);
-        return (s32)H_Cdvd_AcquireDirectory(&path, 0);
+        return (s32)H_Cdvd_AcquireDirectory((u8 *)(&path), 0);
     }
     return 1;
 }
@@ -700,14 +699,14 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
                   u8 *viewOffsetOut, f32 *viewDistanceOut, f32 *cameraValueOut, s32 *slotIdsOut, s32 *slotVectorsOut)
 {
     FldCameraFile *slotRecord;
-    char lookupSize[4];
+    s32 lookupSize;
     char path[0x4C];
     u8 *data;
 
     if (file == 0) {
         return 1;
     }
-    if ((FldRc_GetLoadSource() == 0) && (H_Cdvd_IsFileLoaded(file) == 0)) {
+    if ((FldRc_GetLoadSource() == 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(file)) == 0)) {
         return 0;
     }
     if (FldRc_GetLoadSource() == 0) {
@@ -715,7 +714,7 @@ s32 FldCamReadRecord(u8 *file, u8 *cameraMatrixOut, u8 *slotMatrixOut, f32 *fovO
     } else {
         sprintf(&path, D_005EFEF0,
                       MEMBER(s32, iGpffff9db0, FieldSceneState, field.value), ((FieldSceneState *)(iGpffff9db0))->room.value);
-        data = H_Cdvd_LookupRequest(&path, &lookupSize);
+        data = (u8 *)H_Cdvd_LookupRequest((s32)&path, &lookupSize);
         if (data == 0) {
             return 1;
         }
@@ -835,7 +834,7 @@ CMR_loop_skip:
         FldCameraUpdateLookAt((u8 *)MT_Scene_GetFrameState()[1]);
     }
     if (FldRc_GetLoadSource() == 0) {
-        H_Cdvd_Destroy(file);
+        H_Cdvd_Destroy((struct HCdvd *)(file));
     }
     return 1;
 }

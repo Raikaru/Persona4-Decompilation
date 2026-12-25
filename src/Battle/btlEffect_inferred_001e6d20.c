@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "btl_effect_internal.h"
 #include "btl_action_internal.h"
 #include "datCalc_unit_internal.h"
@@ -83,7 +84,6 @@ extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
 extern s32 datCalcGetHp(s32 unit);
-extern s32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern u8 *iGpffffb428;
 extern u8 *iGpffffb42c;
 
@@ -133,7 +133,7 @@ s32 btlEffectScriptPickLowestHpLivingSide1Unit(void) {
         if ((flags & 1) && (flags & 8)) {
             entry = (u8 *)currentFields->unit;
             if (((BtlUnit *)(entry))->genus == 1 &&
-                datCalcIsDead((s32)((BtlUnit *)(entry))->datUnit, 0) == 0) {
+                datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)(entry))->datUnit), 0) == 0) {
                 value = datCalcGetHp((s32)((BtlAction *)current)->unit->datUnit) & 0xFFFF;
                 if (value < min) {
                     best = current;

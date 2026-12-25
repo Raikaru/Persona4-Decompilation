@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
@@ -7,7 +8,6 @@
 extern void (*jtbl_008873EC[])(void *);
 extern u16 *D_00764658;
 
-s32 kwlnTaskGetTaskByName(void *name);
 extern u8 D_0063E918[];
 
 extern s32 D_00882F20[];
@@ -23,8 +23,6 @@ extern void (*D_00887300[])(s32 arg0, s32 arg1);
 extern u8 D_00795E60[];
 extern u8 D_007966A0[];
 extern f32 fGpffff8204;
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                         s32, f32 farg0, s32, s32, s32);
 extern u8 D_007485D0[];
 extern s32 iGpffffb530;
 
@@ -77,6 +75,6 @@ extern s32 yTimeLimitDraw(u8 *task);
 /* Report whether the time limit task exists. */
 // FUN_002A2710
 s32 timeLimitTaskExists(void) {
-    return (s32)(kwlnTaskGetTaskByName(D_0063E918) != 0);
+    return (s32)(kwlnTaskGetTaskByName((const char *)(D_0063E918)) != 0);
 }
 

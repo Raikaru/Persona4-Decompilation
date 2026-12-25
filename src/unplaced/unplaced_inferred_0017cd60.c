@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 
 /* Unit optimizer settings shared by player-icon and map-tile functions. */
 #pragma opt_loop_invariants off
@@ -43,7 +44,6 @@ extern u8 *resourceFindByName(char *);
 extern char D_005E5850[];
 extern f32 iGpffff82fc;
 extern u8 D_00794E70[];
-extern u8 *kwlnGetCamera(void);
 extern void *mdlGetMatrix(void *);
 extern void func_003e42a0(void *dst, void *src, u8 *);
 extern u8 D_007EFA00[];
@@ -180,7 +180,7 @@ void FldPlayerIconUpdatePos(u8 *task)
     u8 *work;
 
     work = ((SdkTask *)task)->work;
-    cameraMatrix = (s32)(kwlnGetCamera() + 0x20);
+    cameraMatrix = (s32)((s32)kwlnGetCamera() + 0x20);
     func_003e42a0(&projectedPosition, (u8 *)mdlGetMatrix(*(u8 **)D_007EFA00) + 0x30, (u8 *)cameraMatrix);
     screenX = 640.0f * (projectedPosition.first / projectedPosition.second);
     if (screenX <= 100.0f) {

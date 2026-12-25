@@ -1,3 +1,4 @@
+#include "kwln_camera_query_internal.h"
 
 #include "include_asm.h"
 #include "type.h"
@@ -11,7 +12,6 @@ extern void pscBuildGridIndexTable(void);
 extern void pscCameraReset(void);
 extern void pscResUpdate(void);
 extern s32 pscResAnySlotInUse(void);
-extern u8 *kwlnGetCamera(void);
 extern void func_003e8180(void *object, f32 value);
 extern void K_View_SetFov(void *camera, f32 fov);
 extern void K_ClumpLookAtBasis(void *object, void *position, void *target, s32 referenceUp);

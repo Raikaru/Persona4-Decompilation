@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "byte_address_internal.h"
 #include "btl_target_internal.h"
 
@@ -481,7 +482,7 @@ void btlTargetAddRadiusNode(u8 *unit, u8 *position)
     s32 roundedZ;
     u8 *work;
 
-    btlUnitGetSphereWorldCenter(unit, coords);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(coords));
     scale = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale;
     x = (s32)((f32)0x6D6 + coords[0]);
     y = (s32)((f32)0x6D6 + coords[2]);
@@ -550,7 +551,6 @@ void btlTargetRemoveRadiusNode(u8 *unit) {
 /* Recompute obstacle bounds only when the sphere changes cell or scaled radius. */
 s32 btlTargetRefreshRadiusNode(u8 *unit) {
     extern void btlTargetSetRadiusArea(u8 *unit, s16, s16, f32);
-    extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *);
     f32 coords[3];
     s16 cellX;
     s16 cellZ;
@@ -564,7 +564,7 @@ s32 btlTargetRefreshRadiusNode(u8 *unit) {
     if (((s32)(((BtlUnit *)unit)->flags3) & 4) == 0) {
         return 0;
     }
-    btlUnitGetSphereWorldCenter(unit, coords);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unit), (struct RwV3d *)(coords));
     scale = ((BtlUnit *)unit)->sphereRadius * ((BtlUnit *)unit)->scale;
     base = (f32)1750;
     x = (s32)(base + coords[0]);

@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_game_device_slot_internal.h"
 #include "include_asm.h"
@@ -29,7 +30,7 @@ extern s32 mdlEffectProjectBillboardQuad(u8 *parameters, void *vertices);
 extern void mdlEffectBuildRectQuad(u8 *parameters, void *vertices);
 extern void mdlEffectBuildOffsetQuad(u8 *parameters, void *vertices);
 extern void mdlEffectBuildDirectRectQuad(u8 *parameters, void *vertices);
-extern void PrimAppendNode(s32 list, void *node);
+
 extern s32 TnGetOffset38(u16 slotIndex);
 extern void *memset(void *dest, s32 value, s32 size);
 extern void memcpy(void *dst, const void *src, u32 size);
@@ -1688,7 +1689,7 @@ void effBlurFilterCopiedSync(u8 *object) {
         p = ((BlurFilterNode *)object)->configuration.bytes;
         ((BlurFilterNode *)object)->nodeNext = 0;
         ((BlurFilterNode *)object)->nodePrevious = 0;
-        PrimAppendNode(TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
+        PrimAppendNode((void *)TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
     }
 }
 /* Runs the update handler, increments the step counter, and syncs once it is positive. */
@@ -1703,7 +1704,7 @@ void effBlurFilterCopiedAdvanceAndSync(u8 *object) {
         p = ((BlurFilterNode *)object)->configuration.bytes;
         ((BlurFilterNode *)object)->nodeNext = 0;
         ((BlurFilterNode *)object)->nodePrevious = 0;
-        PrimAppendNode(TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
+        PrimAppendNode((void *)TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
     }
 }
 typedef signed __int128 s128;
@@ -1819,7 +1820,7 @@ void effBlurFilterDirectSync(u8 *object) {
         p = ((BlurFilterNode *)object)->configuration.bytes;
         ((BlurFilterNode *)object)->nodeNext = 0;
         ((BlurFilterNode *)object)->nodePrevious = 0;
-        PrimAppendNode(TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
+        PrimAppendNode((void *)TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
     }
 }
 /* Runs the update handler, increments the step counter, and syncs once it is positive. */
@@ -1834,7 +1835,7 @@ void effBlurFilterDirectAdvanceAndSync(u8 *object) {
         p = ((BlurFilterNode *)object)->configuration.bytes;
         ((BlurFilterNode *)object)->nodeNext = 0;
         ((BlurFilterNode *)object)->nodePrevious = 0;
-        PrimAppendNode(TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
+        PrimAppendNode((void *)TnGetOffset38(((BlurFilterConfiguration *)p)->resourceId.half[0]), object + 0x2C);
     }
 }
 /* Copies a 128-bit value into the node's first field and returns it. */

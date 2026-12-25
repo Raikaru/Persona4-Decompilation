@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "kwln_draw_callbacks_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -25,12 +26,10 @@ extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern void (*D_00887300[])(s32 arg0, s32 arg1);
 extern void PrimDrawFlatRectangle(u8 *colorData, f32 *rectangleData, f32 depth, s32 preserveState);
 extern u8 *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern u8 D_00795E60[];
 extern u8 D_007966A0[];
 extern f32 fGpffff8204;
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                         s32, f32 farg0, s32, s32, s32);
 extern u8 D_007485D0[];
 extern s32 iGpffffb530;
 

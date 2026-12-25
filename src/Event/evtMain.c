@@ -1,3 +1,4 @@
+#include "kwln_task_destroy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "h_snd_internal.h"
@@ -50,7 +51,6 @@ void memset(void *dst, s32 c, s32 n);
 extern s32 D_008821E0[];
 void MT_Scene_ClearExclusiveRes(void);
 struct KwlnTask;
-s32 kwlnTaskDestroyWithHierarchy(struct KwlnTask *task);
 s32 kwlnTaskIsLinked(void *target);
 extern u8 D_0063C3C0[];
 extern u8 D_0063C3E0[];
@@ -100,7 +100,7 @@ extern void (*jtbl_008873EC[])(void *ptr);
 extern void kwlnSetColorRgba(u8 red, u8 green, u8 blue, u8 alpha);
 extern u8 D_0063C5C0[];
 void sprintf();
-s32 evtStartScriptLoad(s32 parentTask); /* lint: allow H011 -- caller stores the return value as retail does; the definition is void */
+s32 evtStartScriptLoad(s32 parentTask);
 void evtScriptLoadRequest(); /* lint: allow H011 -- unprototyped: arg2 is a char array (label) at the call, and the definition declares it s32; the return value is discarded */
 void MT_Scene_StopShake(void);
 void MT_Scene_StartShake(s32 first, s32 second);

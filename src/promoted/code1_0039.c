@@ -1980,9 +1980,9 @@ u8 *_rpMatFXPipelineAtomicSetup(u8 *arg0) {
    reach the INCLUDE_ASM functions below, which it silently did before. */
 #pragma optimization_level 3
 // FUN_0039AB10
-void func_0039ab10(u32 *object, u32 *output)
+s32 func_0039ab10(u32 *object, u32 *output)
 {
-    func_00399530(object, output);
+    return func_00399530(object, output);
 }
 /* measured: closes the bracket above at the -O2 baseline. */
 #pragma optimization_level 2

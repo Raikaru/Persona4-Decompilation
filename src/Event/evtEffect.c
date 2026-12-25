@@ -1,3 +1,5 @@
+#include "h_cdvd_lookup_internal.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "member_access.h"
 #include "h_cdvd.h"
@@ -20,8 +22,6 @@ extern u8 D_0063C840[];
 extern u8 D_0063C870[];
 extern u8 iGpffffa7b8;
 extern void func_00440b68();
-extern u8 *H_Cdvd_LookupRequest(u8 *pathAddress, u32 *slot);
-extern s32 H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 
 
 // Allocates a 0x190-byte effect table with its count cleared and accounts the memory.
@@ -107,7 +107,7 @@ s32 evtEffectLoadStep(s32 *sequence)
             if (H_Cdvd_IsFileLoaded((struct HCdvd *)(handle)) == 1) {
                 offset = index * (s32)(sizeof(EvtEffectEntry) / sizeof(s32));
                 record = (u8 *)(sequence + offset + MEMBER_OFFSET(EvtEffectTable, entries[0].filename) / (s32)sizeof(s32));
-                sequence[offset + MEMBER_OFFSET(EvtEffectTable, entries[0].lookupResult) / (s32)sizeof(s32)] = (s32)H_Cdvd_LookupRequest(record, &requestSize);
+                sequence[offset + MEMBER_OFFSET(EvtEffectTable, entries[0].lookupResult) / (s32)sizeof(s32)] = H_Cdvd_LookupRequest((s32)record, (s32 *)&requestSize);
                 func_00440b68(D_0063C870, index, record);
                 sequence[3] = 0;
                 sequence[2] += 1;
@@ -116,7 +116,7 @@ s32 evtEffectLoadStep(s32 *sequence)
             func_00440b68(&iGpffffa7b8, D_0063C830, 0xB0);
             offset = index * (s32)(sizeof(EvtEffectEntry) / sizeof(s32));
             record = (u8 *)(sequence + offset + MEMBER_OFFSET(EvtEffectTable, entries[0].filename) / (s32)sizeof(s32));
-            request = (s32)H_Cdvd_AcquireDirectory(record, 0);
+            request = (s32)(s32)H_Cdvd_AcquireDirectory(record, 0);
             sequence[offset + MEMBER_OFFSET(EvtEffectTable, entries[0].request) / (s32)sizeof(s32)] = request;
             sequence[3] = request;
         }

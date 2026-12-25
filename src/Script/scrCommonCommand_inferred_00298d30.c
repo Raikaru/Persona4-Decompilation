@@ -1,3 +1,5 @@
+#include "kwln_task_query_internal.h"
+#include "kwln_task_destroy_internal.h"
 #include "Kosaka/k_command_internal.h"
 #include "g_data_internal.h"
 #include "include_asm.h"
@@ -21,16 +23,11 @@ extern u8 D_00882EDE[];
 extern u8 D_00882EFE[];
 extern char D_0063CB30[];
 extern char D_0063D050[];
-extern void kwlnTaskDestroyWithHierarchy(s32 task);
 
 
 extern s32 D_0063CB50[];
 extern u8 D_0063CFA0[];
-extern s32 kwlnTaskGetTaskByName(void *name);
 // lint: allow H011 -- a u16 prototype changes code for func_00291a60's wide id arguments.
-extern u32 yTimeTrackAppendKey(s32, s32, s32, s32,
-                          s32, f32 farg0, s32, s32,
-                          s32);
 extern f32 fGpffff8204;
 extern void mtMiscDrawSpriteAt(s32 image, f32 x, f32 y, f32 scaleX,
                           f32 scaleY, s32 alphaSubtract, s32 centered);
@@ -55,9 +52,9 @@ extern void mtMiscCollectType2Records(u8 *eventWork);
 s32 scrDestroyTaskByName(void) {
     s32 task;
 
-    task = kwlnTaskGetTaskByName(D_0063CFA0);
+    task = (s32)kwlnTaskGetTaskByName((const char *)(D_0063CFA0));
     if (task != 0) {
-        kwlnTaskDestroyWithHierarchy(task);
+        kwlnTaskDestroyWithHierarchy((struct KwlnTask *)(task));
     }
     return 1;
 }

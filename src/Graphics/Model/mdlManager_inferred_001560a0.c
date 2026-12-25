@@ -1,3 +1,4 @@
+#include "h_cdvd_directory_internal.h"
 #include "field_step_board_internal.h"
 #include "h_cdvd_path_internal.h"
 #include "h_cdvd.h"
@@ -38,6 +39,7 @@ typedef struct FldTileTemplate {
     u8 unk31;
     FldTileAttributePair attributes[9];
 } FldTileTemplate;
+typedef char FldTileTemplateSizeCheck[sizeof(FldTileTemplate) == 0x56 ? 1 : -1];
 
 /* Selection rows have a 12-byte stride: two counts and ten signed template IDs. */
 typedef struct FldTileTemplateSet {
@@ -45,6 +47,7 @@ typedef struct FldTileTemplateSet {
     u8 bandBCount;
     s8 templates[10];
 } FldTileTemplateSet;
+typedef char FldTileTemplateSetSizeCheck[sizeof(FldTileTemplateSet) == 0xC ? 1 : -1];
 
 /* Allocated as 0x48 bytes by FldStepTaskCreate. */
 typedef struct FldStepWork {
@@ -66,6 +69,7 @@ typedef struct FldStepWork {
     u8 unk3C[4];
     s32 preloadTasks[2];
 } FldStepWork;
+typedef char FldStepWorkSizeCheck[sizeof(FldStepWork) == 0x48 ? 1 : -1];
 
 /* The root-task getters and value-step writer establish these offsets. */
 typedef struct FldRootWork {
@@ -195,7 +199,6 @@ extern void memcpy();
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern s32 FldRc_CreateFileLoadTask();
-extern s32 H_Cdvd_AcquireDirectory(void *path, s32 flags);
 extern u8 D_005EFF60[];
 extern s32 D_007D2510[];
 extern u8 D_007D24F0[];
@@ -338,6 +341,7 @@ typedef struct FldLoadWork {
     u8 *file;
     s32 scriptTask;
 } FldLoadWork;
+typedef char FldLoadWorkSizeCheck[sizeof(FldLoadWork) == 0x20 ? 1 : -1];
 
 void MT_Scene_ApplyCameraParams(void);
 
@@ -523,7 +527,7 @@ s32 FldLoadTaskCreate(u8 *parent, s32 fieldId, s32 roomId, s16 mapState, s16 env
     FldLoadWork *base;
     s32 loadTask;
 
-    memset(D_007D24F0, 0, 0x20);
+    memset(D_007D24F0, 0, sizeof(FldLoadWork));
     base = (FldLoadWork *)D_007D24F0;
     loadTask = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_005EFFE0), 0xF, 0, 0, FldLoadTaskUpdate, fldLoadTaskOnDestroy, (u8 *)(base));
     base->fieldId = fieldId;
@@ -702,34 +706,34 @@ void FldTileRotateAttributes(void *templateData, u32 directionMask)
     }
     /* A quarter turn advances the outer ring four cells and the inner ring two. */
     for (outerStep = 0; outerStep < turnCount * 4; outerStep = outerStep + 1) {
-        outerCorner = *(tile + 24);
-        *(tile + 24) = *(tile + 25);
-        *(tile + 25) = *(tile + 26);
-        *(tile + 26) = *(tile + 27);
-        *(tile + 27) = *(tile + 28);
-        *(tile + 28) = *(tile + 33);
-        *(tile + 33) = *(tile + 38);
-        *(tile + 38) = *(tile + 43);
-        *(tile + 43) = *(tile + 48);
-        *(tile + 48) = *(tile + 47);
-        *(tile + 47) = *(tile + 46);
-        *(tile + 46) = *(tile + 45);
-        *(tile + 45) = *(tile + 44);
-        *(tile + 44) = *(tile + 39);
-        *(tile + 39) = *(tile + 34);
-        *(tile + 34) = *(tile + 29);
-        *(tile + 29) = outerCorner;
+        outerCorner = ((FldTileTemplate *)tile)->placementMask[0];
+        ((FldTileTemplate *)tile)->placementMask[0] = ((FldTileTemplate *)tile)->placementMask[1];
+        ((FldTileTemplate *)tile)->placementMask[1] = ((FldTileTemplate *)tile)->placementMask[2];
+        ((FldTileTemplate *)tile)->placementMask[2] = ((FldTileTemplate *)tile)->placementMask[3];
+        ((FldTileTemplate *)tile)->placementMask[3] = ((FldTileTemplate *)tile)->placementMask[4];
+        ((FldTileTemplate *)tile)->placementMask[4] = ((FldTileTemplate *)tile)->placementMask[9];
+        ((FldTileTemplate *)tile)->placementMask[9] = ((FldTileTemplate *)tile)->placementMask[14];
+        ((FldTileTemplate *)tile)->placementMask[14] = ((FldTileTemplate *)tile)->placementMask[19];
+        ((FldTileTemplate *)tile)->placementMask[19] = ((FldTileTemplate *)tile)->placementMask[24];
+        ((FldTileTemplate *)tile)->placementMask[24] = ((FldTileTemplate *)tile)->placementMask[23];
+        ((FldTileTemplate *)tile)->placementMask[23] = ((FldTileTemplate *)tile)->placementMask[22];
+        ((FldTileTemplate *)tile)->placementMask[22] = ((FldTileTemplate *)tile)->placementMask[21];
+        ((FldTileTemplate *)tile)->placementMask[21] = ((FldTileTemplate *)tile)->placementMask[20];
+        ((FldTileTemplate *)tile)->placementMask[20] = ((FldTileTemplate *)tile)->placementMask[15];
+        ((FldTileTemplate *)tile)->placementMask[15] = ((FldTileTemplate *)tile)->placementMask[10];
+        ((FldTileTemplate *)tile)->placementMask[10] = ((FldTileTemplate *)tile)->placementMask[5];
+        ((FldTileTemplate *)tile)->placementMask[5] = outerCorner;
     }
     for (innerStep = 0; innerStep < turnCount * 2; innerStep = innerStep + 1) {
-        innerCorner = *(tile + 30);
-        *(tile + 30) = *(tile + 31);
-        *(tile + 31) = *(tile + 32);
-        *(tile + 32) = *(tile + 37);
-        *(tile + 37) = *(tile + 42);
-        *(tile + 42) = *(tile + 41);
-        *(tile + 41) = *(tile + 40);
-        *(tile + 40) = *(tile + 35);
-        *(tile + 35) = innerCorner;
+        innerCorner = ((FldTileTemplate *)tile)->placementMask[6];
+        ((FldTileTemplate *)tile)->placementMask[6] = ((FldTileTemplate *)tile)->placementMask[7];
+        ((FldTileTemplate *)tile)->placementMask[7] = ((FldTileTemplate *)tile)->placementMask[8];
+        ((FldTileTemplate *)tile)->placementMask[8] = ((FldTileTemplate *)tile)->placementMask[13];
+        ((FldTileTemplate *)tile)->placementMask[13] = ((FldTileTemplate *)tile)->placementMask[18];
+        ((FldTileTemplate *)tile)->placementMask[18] = ((FldTileTemplate *)tile)->placementMask[17];
+        ((FldTileTemplate *)tile)->placementMask[17] = ((FldTileTemplate *)tile)->placementMask[16];
+        ((FldTileTemplate *)tile)->placementMask[16] = ((FldTileTemplate *)tile)->placementMask[11];
+        ((FldTileTemplate *)tile)->placementMask[11] = innerCorner;
     }
 }
 
@@ -1008,7 +1012,7 @@ void FldCellFloodFill(s32 x, s32 y, s32 incoming, s32 depth,
 // FUN_001579B0
 void FldCellSpreadToNeighbour(s32 column, s32 row, s32 sourceColumn, s32 sourceRow)
 {
-    u8 tile[0x56];
+    u8 tile[sizeof(FldTileTemplate)];
     u8 *work;
     u8 *choices;
     s16 *src;
@@ -1054,10 +1058,10 @@ void FldCellSpreadToNeighbour(s32 column, s32 row, s32 sourceColumn, s32 sourceR
         work = (u8 *)MT_Scene_GetFrameState();
         if (row == ((FldFrame *)work)->cellPick[1]) {
             mode = D_0076432C;
-            templateId = ((s8 *)(D_005F0591 + mode * 0xC))[D_005F0590[mode * 0xC]];
-            src = (s16 *)(D_005F0080 + templateId * 0x56);
+            templateId = ((s8 *)(D_005F0591 + mode * 0xC))[((FldTileTemplateSet *)D_005F0590)[mode].count];
+            src = (s16 *)(D_005F0080 + templateId * (s32)sizeof(FldTileTemplate));
             dst = (s16 *)tile;
-            remainingHalfwords = 0x2B;
+            remainingHalfwords = sizeof(FldTileTemplate) / sizeof(s16);
 copy_special:
             copiedHalfword = *src;
             src++;
@@ -1142,12 +1146,12 @@ main_loop:
     mode = D_0076432C;
 
     randomValue = RpRandom();
-    choice = randomValue % (u32)(D_005F0590[mode * 0xC] - 2);
+    choice = randomValue % (u32)(((FldTileTemplateSet *)D_005F0590)[mode].count - 2);
     if (mode == 0) {
         choice = 0;
     }
     direction = RpRandom() & 3;
-    if (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xC + choice))->templates[0] == 6) {
+    if (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * (s32)sizeof(FldTileTemplateSet) + choice))->templates[0] == 6) {
         goto main_loop;
     }
     goto try_choice;
@@ -1155,7 +1159,7 @@ main_loop:
 choose_limited:
     mode = D_0076432C;
     randomValue = RpRandom();
-    choice = randomValue % (u32)(D_005F0590[mode * 0xC] - 2);
+    choice = randomValue % (u32)(((FldTileTemplateSet *)D_005F0590)[mode].count - 2);
     if (mode == 0) {
         randomValue = D_00764314;
         work = (u8 *)MT_Scene_GetFrameState();
@@ -1168,10 +1172,10 @@ choose_limited:
 
     randomValue = RpRandom();
     if (((randomValue % 100) < 0x32) && (foundHighType == 0)) {
-        choice = D_005F0590[D_0076432C * 0xC] - 2;
+        choice = ((FldTileTemplateSet *)D_005F0590)[D_0076432C].count - 2;
     }
     direction = RpRandom() & 3;
-    if (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xC + choice))->templates[0] == 6) {
+    if (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * (s32)sizeof(FldTileTemplateSet) + choice))->templates[0] == 6) {
         goto main_loop;
     }
     if ((choice == 1) && (foundTypeTwo == 1)) {
@@ -1180,17 +1184,17 @@ choose_limited:
 
     work = (u8 *)MT_Scene_GetFrameState();
     if ((((FldFrameCell *)((u8 *)(((u32)sourceCellOffset) + ((u32)work)) + 0x54))->type == 3) &&
-        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xC + choice))->templates[0] == 3)) {
+        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * (s32)sizeof(FldTileTemplateSet) + choice))->templates[0] == 3)) {
         goto main_loop;
     }
     work = (u8 *)MT_Scene_GetFrameState();
     if ((((FldFrameCell *)((u8 *)(((u32)sourceCellOffset) + ((u32)work)) + 0x54))->type == 7) &&
-        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xC + choice))->templates[0] == 7)) {
+        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * (s32)sizeof(FldTileTemplateSet) + choice))->templates[0] == 7)) {
         goto main_loop;
     }
     work = (u8 *)MT_Scene_GetFrameState();
     if ((((FldFrameCell *)((u8 *)(((u32)sourceCellOffset) + ((u32)work)) + 0x54))->type == 8) &&
-        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xC + choice))->templates[0] == 8)) {
+        (((FldTileTemplateSet *)(D_005F0590 + D_0076432C * (s32)sizeof(FldTileTemplateSet) + choice))->templates[0] == 8)) {
         goto main_loop;
     }
 
@@ -1202,9 +1206,9 @@ try_choice:
 attempt_body:
     mode = D_0076432C;
     templateId = ((FldTileTemplateSet *)(choices + mode * 0xC))->templates[0];
-    src = (s16 *)(D_005F0080 + templateId * 0x56);
+    src = (s16 *)(D_005F0080 + templateId * (s32)sizeof(FldTileTemplate));
     dst = (s16 *)tile;
-    remainingHalfwords = 0x2B;
+    remainingHalfwords = sizeof(FldTileTemplate) / sizeof(s16);
 copy_candidate:
     copiedHalfword = *src;
     src++;
@@ -1240,7 +1244,7 @@ attempt_done:
     if (choice == 1) {
         foundTypeTwo = 1;
     }
-    if (choice < (u32)(D_005F0590[D_0076432C * 0xC] - 2)) {
+    if (choice < (u32)(((FldTileTemplateSet *)D_005F0590)[D_0076432C].count - 2)) {
         goto main_loop;
     }
     foundHighType = 1;
@@ -1323,7 +1327,7 @@ void FldBoardGenerate(s32 mode, s32 seed, s32 unused)
     extern s32 iGpffffb228;
     extern s32 iGpffffb224;
     extern s32 iGpffffb23c;
-    s16 tileHalfwords[43];
+    s16 tileHalfwords[sizeof(FldTileTemplate) / sizeof(s16)];
     u32 originColumn;
     u32 originRow;
     u8 *t;
@@ -1413,7 +1417,7 @@ border_rows_test:
             t = (u8 *)MT_Scene_GetFrameState();
             ((FldFrame *)t)->unk48[1] = selectedByte;
             roomSet = D_005F0590 + iGpffffb23c * 12;
-            templateWords = (s16 *)(D_005F0080 + ((s8 *)roomSet)[roomSet[0] + 1] * 0x56);
+            templateWords = (s16 *)(D_005F0080 + ((s8 *)roomSet)[roomSet[0] + 1] * (s32)sizeof(FldTileTemplate));
             dst = tileHalfwords;
             n = 43;
             do {
@@ -1508,6 +1512,8 @@ typedef struct FieldSerializedPointRecord {
     SVec3 position;
     f32 angle;
 } FieldSerializedPointRecord;
+typedef char FieldSerializedLightRecordSizeCheck[sizeof(FieldSerializedLightRecord) == 0x20 ? 1 : -1];
+typedef char FieldSerializedPointRecordSizeCheck[sizeof(FieldSerializedPointRecord) == 0x14 ? 1 : -1];
 
 /* Complete clone and child layouts from the field resource provider. */
 typedef struct {
@@ -1538,6 +1544,8 @@ typedef struct {
     u8 unkA30[0x10];
     union { u8 *pointData; s32 pointDataAddress; };
 } k_fldResource;
+typedef char FldSubEntrySizeCheck[sizeof(k_fldSubEntry) == 0x18 ? 1 : -1];
+typedef char FldSubEntryOffsetCheck[MEMBER_OFFSET(k_fldResource, entries) == 0x120 ? 1 : -1];
 
 typedef struct RuntimeVec3 { f32 x; f32 y; f32 z; } RuntimeVec3;
 
@@ -1572,7 +1580,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
     extern void Vpad_BuildRotatedQuad(RuntimeVec3 *vertices, const RuntimeVec3 *translation, f32 width, f32 depth, f32 angle);
     extern void *RwMatrixRotate(void *matrix, const void *axis, f32 angle, s32 combine);
     extern void *func_003e42a0(void *out, const void *in, const void *matrix);
-    extern void *func_003e0f80(void);
+    extern RwMatrixTag *func_003e0f80(void);
     extern s32 func_003e0f40(void *matrix);
     extern void kAssertFail(const void *file, s32 line);
   s32 templateKind;
@@ -1657,14 +1665,15 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
     worldCoordinate = (f32)(u32)placementY;
     grid = (u8 *)MT_Scene_GetFrameState();
     worldPosition.z = worldScale * worldCoordinate + (f32)(s32)(((FldFrameCell *)(grid + templateScan + worldColumnOffset + 0x54))->shapeZ - 1) * 600.0f;
-    templateCount = D_005F0590[D_0076432C * 0xc];
+    templateCount = ((FldTileTemplateSet *)D_005F0590)[D_0076432C].count;
     if (FldMap_IsCurrentInBandB() != 0) {
-      templateCount = D_005F0591[D_0076432C * 0xc];
+      /* Independent band-B symbol preserves its measured relocation. */
+      templateCount = D_005F0591[D_0076432C * (s32)sizeof(FldTileTemplateSet)];
     }
     templateScan = 0;
     gridOffset = (((u32)rowOffset) + ((u32)gridOffset));
     while (templateScan < templateCount) {
-      templateKind = ((FldTileTemplateSet *)(D_005F0590 + D_0076432C * 0xc + templateScan))->templates[0];
+      templateKind = ((FldTileTemplateSet *)(D_005F0590 + D_0076432C * sizeof(FldTileTemplateSet) + templateScan))->templates[0];
       grid = (u8 *)MT_Scene_GetFrameState();
       if (templateKind == ((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->type) {
         templateIndex = templateScan;
@@ -1698,25 +1707,25 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
         grid = (u8 *)MT_Scene_GetFrameState();
         {
           u8 *cell = (u8 *)(((u32)occupiedRowOffset) + ((u32)grid)) + occupiedColumnOffset;
-          cell[0x5c] = 1;
+          ((FldFrameCell *)(cell + 0x54))->unk08[0] = 1;
         }
       }
     }
     /* For unrecognized child kinds, retail retains the preceding resource ID. */
     for (childIndex = 0; childIndex < clonedModel->count2; childIndex = childIndex + 1) {
-      u8 *child = (u8 *)clonedModel + childIndex * 0x18;
-      childType = ((k_fldSubEntry *)(child + 0x120))->type;
+      u8 *child = (u8 *)clonedModel + childIndex * sizeof(k_fldSubEntry);
+      childType = ((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->type;
       if (childType == 0) {
         u8 *unit;
-        resourceId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10),((k_fldSubEntry *)(child + 0x120))->field_c);
+        resourceId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10),((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->field_c);
         unit = (u8 *)MT_Scene_GetRes(resourceId);
         ((SceneFieldModelResource *)unit)->parentAddress = (u32)parentUnit;
-        if ((((k_fldSubEntry *)(child + 0x120))->flags & 2) != 0) {
+        if ((((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->flags & 2) != 0) {
           ((SceneFieldModelResource *)unit)->unk150Bits = 1;
         }
       }
       else if (childType == 1) {
-        resourceId = MT_Scene_CreateRes11(MT_Scene_FindFreeResId(0xb),((k_fldSubEntry *)(child + 0x120))->field_10);
+        resourceId = MT_Scene_CreateRes11(MT_Scene_FindFreeResId(0xb),((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->field_10);
         child = (u8 *)MT_Scene_GetRes(resourceId);
         ((SceneFieldModelResource *)child)->parentAddress = (u32)parentUnit;
       }
@@ -1724,12 +1733,13 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
     }
     clonedModel->count2 = 0;
     if (((k_fldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->pointDataAddress != 0) {
-      u32 *matrix;
+      /* Keep the identity stores in the matrix word lanes and their original order. */
+      RwMatrixTag *matrix;
       s32 cornerIndex;
       u8 *data;
       u32 format;
       u32 versionBase;
-      matrix = (u32 *)func_003e0f80();
+      matrix = func_003e0f80();
       data = (u8 *)((k_fldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->pointDataAddress;
       format = ((FldPointTableHeader *)data)->version;
       versionBase = 0x10000;
@@ -1746,7 +1756,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
         record = data + 0x48;
       }
       for (volumeIndex = 0; volumeIndex < ((FldPointTableHeader *)data)->volumeCount;
-          volumeIndex = volumeIndex + 1, record = record + 0x20) {
+          volumeIndex = volumeIndex + 1, record = record + sizeof(FieldSerializedLightRecord)) {
         u8 *volumeUnit;
         if ((FldMap_IsCurrentInBandA() == 1) || (FldMap_IsCurrentInBandB() == 1)) {
           grid = (u8 *)MT_Scene_GetFrameState();
@@ -1768,17 +1778,17 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
             u8 *cornerBase;
             grid = (u8 *)MT_Scene_GetFrameState();
             cornerAngle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-            *matrix = matrix[5] = matrix[10] = 0x3f800000;
-            matrix[4] = 0;
-            matrix[2] = 0;
-            matrix[1] = 0;
-            matrix[9] = 0;
-            matrix[8] = 0;
-            matrix[6] = 0;
-            matrix[0xe] = 0;
-            matrix[0xd] = 0;
-            matrix[0xc] = 0;
-            matrix[3] = matrix[3] | 0x20003;
+            matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+            matrix->upXBits = 0;
+            matrix->rightZBits = 0;
+            matrix->rightYBits = 0;
+            matrix->atYBits = 0;
+            matrix->atXBits = 0;
+            matrix->upZBits = 0;
+            matrix->posZBits = 0;
+            matrix->posYBits = 0;
+            matrix->posXBits = 0;
+            matrix->flags = matrix->flags | 0x20003;
             RwMatrixRotate(matrix, D_00756510, cornerAngle, 2);
             cornerBase = volumeUnit + cornerIndex * 0xc;
             {
@@ -1791,22 +1801,22 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
           }
         }
       }
-      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->pointCount; recordIndex = recordIndex + 1, record = record + 0x14) {
+      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->pointCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedPointRecord)) {
         if ((FldMap_IsCurrentInBandA() == 1) || (FldMap_IsCurrentInBandB() == 1)) {
           primaryPoint = ((FieldSerializedPointRecord *)record)->position;
           grid = (u8 *)MT_Scene_GetFrameState();
           angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-          *matrix = matrix[5] = matrix[10] = 0x3f800000;
-          matrix[4] = 0;
-          matrix[2] = 0;
-          matrix[1] = 0;
-          matrix[9] = 0;
-          matrix[8] = 0;
-          matrix[6] = 0;
-          matrix[0xe] = 0;
-          matrix[0xd] = 0;
-          matrix[0xc] = 0;
-          matrix[3] = matrix[3] | 0x20003;
+          matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+          matrix->upXBits = 0;
+          matrix->rightZBits = 0;
+          matrix->rightYBits = 0;
+          matrix->atYBits = 0;
+          matrix->atXBits = 0;
+          matrix->upZBits = 0;
+          matrix->posZBits = 0;
+          matrix->posYBits = 0;
+          matrix->posXBits = 0;
+          matrix->flags = matrix->flags | 0x20003;
           RwMatrixRotate(matrix, D_00756510, angle, 2);
           { SVec3 *position = &primaryPoint; func_003e42a0(position, position, matrix); }
           primaryPoint.x = primaryPoint.x + worldPosition.x;
@@ -1821,22 +1831,22 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
           MT_Scene_CreatePointRes14(0x3ff,(f32 *)&primaryPoint,angle);
         }
       }
-      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->secondaryPointCount; recordIndex = recordIndex + 1, record = record + 0x14) {
+      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->secondaryPointCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedPointRecord)) {
         if (FldMap_IsCurrentInBandA() == 1) {
           secondaryPoint = ((FieldSerializedPointRecord *)record)->position;
           grid = (u8 *)MT_Scene_GetFrameState();
           angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-          *matrix = matrix[5] = matrix[10] = 0x3f800000;
-          matrix[4] = 0;
-          matrix[2] = 0;
-          matrix[1] = 0;
-          matrix[9] = 0;
-          matrix[8] = 0;
-          matrix[6] = 0;
-          matrix[0xe] = 0;
-          matrix[0xd] = 0;
-          matrix[0xc] = 0;
-          matrix[3] = matrix[3] | 0x20003;
+          matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+          matrix->upXBits = 0;
+          matrix->rightZBits = 0;
+          matrix->rightYBits = 0;
+          matrix->atYBits = 0;
+          matrix->atXBits = 0;
+          matrix->upZBits = 0;
+          matrix->posZBits = 0;
+          matrix->posYBits = 0;
+          matrix->posXBits = 0;
+          matrix->flags = matrix->flags | 0x20003;
           RwMatrixRotate(matrix, D_00756510, angle, 2);
           { SVec3 *position = &secondaryPoint; func_003e42a0(position, position, matrix); }
           secondaryPoint.x = secondaryPoint.x + worldPosition.x;
@@ -1851,22 +1861,22 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
           MT_Scene_CreatePointRes15(MT_Scene_FindFreeResId(0xf),(f32 *)&secondaryPoint,angle);
         }
       }
-      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->tertiaryPointCount; recordIndex = recordIndex + 1, record = record + 0x14) {
+      for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->tertiaryPointCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedPointRecord)) {
         if (FldMap_IsCurrentInBandA() == 1) {
           tertiaryPoint = ((FieldSerializedPointRecord *)record)->position;
           grid = (u8 *)MT_Scene_GetFrameState();
           angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-          *matrix = matrix[5] = matrix[10] = 0x3f800000;
-          matrix[4] = 0;
-          matrix[2] = 0;
-          matrix[1] = 0;
-          matrix[9] = 0;
-          matrix[8] = 0;
-          matrix[6] = 0;
-          matrix[0xe] = 0;
-          matrix[0xd] = 0;
-          matrix[0xc] = 0;
-          matrix[3] = matrix[3] | 0x20003;
+          matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+          matrix->upXBits = 0;
+          matrix->rightZBits = 0;
+          matrix->rightYBits = 0;
+          matrix->atYBits = 0;
+          matrix->atXBits = 0;
+          matrix->upZBits = 0;
+          matrix->posZBits = 0;
+          matrix->posYBits = 0;
+          matrix->posXBits = 0;
+          matrix->flags = matrix->flags | 0x20003;
           RwMatrixRotate(matrix, D_00756510, angle, 2);
           { SVec3 *position = &tertiaryPoint; func_003e42a0(position, position, matrix); }
           tertiaryPoint.x = tertiaryPoint.x + worldPosition.x;
@@ -1882,22 +1892,22 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
         }
       }
       if (c10000 < ((FldPointTableHeader *)data)->version) {
-        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->extraPointCount; recordIndex = recordIndex + 1, record = record + 0x14) {
+        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->extraPointCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedPointRecord)) {
           if (FldMap_IsCurrentInBandA() == 1) {
             extraPoint = ((FieldSerializedPointRecord *)record)->position;
             grid = (u8 *)MT_Scene_GetFrameState();
             angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-            *matrix = matrix[5] = matrix[10] = 0x3f800000;
-            matrix[4] = 0;
-            matrix[2] = 0;
-            matrix[1] = 0;
-            matrix[9] = 0;
-            matrix[8] = 0;
-            matrix[6] = 0;
-            matrix[0xe] = 0;
-            matrix[0xd] = 0;
-            matrix[0xc] = 0;
-            matrix[3] = matrix[3] | 0x20003;
+            matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+            matrix->upXBits = 0;
+            matrix->rightZBits = 0;
+            matrix->rightYBits = 0;
+            matrix->atYBits = 0;
+            matrix->atXBits = 0;
+            matrix->upZBits = 0;
+            matrix->posZBits = 0;
+            matrix->posYBits = 0;
+            matrix->posXBits = 0;
+            matrix->flags = matrix->flags | 0x20003;
             RwMatrixRotate(matrix, D_00756510, angle, 2);
             { SVec3 *position = &extraPoint; func_003e42a0(position, position, matrix); }
             extraPoint.x = extraPoint.x + worldPosition.x;
@@ -1914,22 +1924,22 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
         }
       }
       if (c10001 < ((FldPointTableHeader *)data)->version) {
-        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->lightCount; recordIndex = recordIndex + 1, record = record + 0x20) {
+        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->lightCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedLightRecord)) {
           u8 *lightUnit;
           lightPosition = ((FieldSerializedLightRecord *)record)->position;
           grid = (u8 *)MT_Scene_GetFrameState();
           angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-          *matrix = matrix[5] = matrix[10] = 0x3f800000;
-          matrix[4] = 0;
-          matrix[2] = 0;
-          matrix[1] = 0;
-          matrix[9] = 0;
-          matrix[8] = 0;
-          matrix[6] = 0;
-          matrix[0xe] = 0;
-          matrix[0xd] = 0;
-          matrix[0xc] = 0;
-          matrix[3] = matrix[3] | 0x20003;
+          matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+          matrix->upXBits = 0;
+          matrix->rightZBits = 0;
+          matrix->rightYBits = 0;
+          matrix->atYBits = 0;
+          matrix->atXBits = 0;
+          matrix->upZBits = 0;
+          matrix->posZBits = 0;
+          matrix->posYBits = 0;
+          matrix->posXBits = 0;
+          matrix->flags = matrix->flags | 0x20003;
           RwMatrixRotate(matrix, D_00756510, angle, 2);
           { SVec3 *position = &lightPosition; func_003e42a0(position, position, matrix); }
           lightPosition.x = lightPosition.x + worldPosition.x;
@@ -1950,21 +1960,21 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
         if (4 < ((FldPointTableHeader *)data)->finalPointCount) {
           kAssertFail(D_005F05E8,0x541);
         }
-        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->finalPointCount; recordIndex = recordIndex + 1, record = record + 0x14) {
+        for (recordIndex = 0; recordIndex < ((FldPointTableHeader *)data)->finalPointCount; recordIndex = recordIndex + 1, record = record + sizeof(FieldSerializedPointRecord)) {
           finalPoint = ((FieldSerializedPointRecord *)record)->position;
           grid = (u8 *)MT_Scene_GetFrameState();
           angle = (f32)((((FldFrameCell *)((u8 *)(((u32)gridOffset) + ((u32)grid)) + 0x54))->kind + 4) % 4) * 90.0f;
-          *matrix = matrix[5] = matrix[10] = 0x3f800000;
-          matrix[4] = 0;
-          matrix[2] = 0;
-          matrix[1] = 0;
-          matrix[9] = 0;
-          matrix[8] = 0;
-          matrix[6] = 0;
-          matrix[0xe] = 0;
-          matrix[0xd] = 0;
-          matrix[0xc] = 0;
-          matrix[3] = matrix[3] | 0x20003;
+          matrix->rightXBits = matrix->upYBits = matrix->atZBits = 0x3f800000;
+          matrix->upXBits = 0;
+          matrix->rightZBits = 0;
+          matrix->rightYBits = 0;
+          matrix->atYBits = 0;
+          matrix->atXBits = 0;
+          matrix->upZBits = 0;
+          matrix->posZBits = 0;
+          matrix->posYBits = 0;
+          matrix->posXBits = 0;
+          matrix->flags = matrix->flags | 0x20003;
           RwMatrixRotate(matrix, D_00756510, angle, 2);
           { SVec3 *position = &finalPoint; func_003e42a0(position, position, matrix); }
           finalPoint.x = finalPoint.x + worldPosition.x;
@@ -2185,7 +2195,7 @@ s32 FldStepTaskCreate(s32 parent, s32 stepIndex, s32 entryValue) {
     u8 *allocation;
 
     chkmemAllocSiteTag(D_005F05E8, 0x718);
-    allocation = (u8 *)D_008873F4[0](1, 0x48, 0x40000);
+    allocation = (u8 *)D_008873F4[0](1, sizeof(FldStepWork), 0x40000);
     if (allocation == NULL) {
         return 0;
     }
@@ -3191,7 +3201,7 @@ void FldStepPreloadBegin(void) {
         return;
     }
     func_00440b68(&iGpffff9e28, D_005F05E8, 0xB48);
-    iGpffffb218 = H_Cdvd_AcquireDirectory(D_005F06C0, 1);
+    iGpffffb218 = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_005F06C0), 1);
 }
 
 // Once the preload file is loaded, create its two file-load tasks; returns 1 when nothing is left
@@ -3266,7 +3276,7 @@ s32 FldStepOpenDataFile(void)
     }
     if (((FldStepWork *)((SdkTask *)p)->work)->scriptWord == 0) {
         func_00440b68(&iGpffff9e28, D_005F05E8, 0xC19);
-        r = H_Cdvd_AcquireDirectory(D_005F0720, 0);
+        r = (s32)H_Cdvd_AcquireDirectory((u8 *)(D_005F0720), 0);
     }
     return r;
 }
@@ -3314,7 +3324,7 @@ s32 FldStepLoadNumberedFile(s32 id) {
 
     sprintf(path, (const char *)D_005F0740, id);
     func_00440b68(&iGpffff9e28, D_005F05E8, 0xC49);
-    return (s32)H_Cdvd_AcquireDirectory(path, 0);
+    return (s32)(s32)H_Cdvd_AcquireDirectory((u8 *)(path), 0);
 }
 
 // Return 1 when the id is zero or its file is loaded.
@@ -3346,7 +3356,7 @@ u8 *FldStepLoadFilePair(s32 fieldId, s32 roomId) {
         return NULL;
     }
     func_00440b68(&iGpffff9e28, D_005F05E8, 0xC9E);
-    return (u8 *)H_Cdvd_AcquireDirectory(path, 0);
+    return (u8 *)(s32)H_Cdvd_AcquireDirectory((u8 *)(path), 0);
 }
 
 // Return 1 for a null handle or when its file is loaded.

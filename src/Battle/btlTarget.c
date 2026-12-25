@@ -1,3 +1,5 @@
+#include "dat_calc_status_internal.h"
+#include "dat_calc_death_internal.h"
 #include "btl_skill_target_internal.h"
 #include "mdl_effect_internal.h"
 #include "member_access.h"
@@ -146,9 +148,7 @@ extern void datCalcAddHp(void* unit, s32 hpDelta);
 extern void datCalcAddSp(void* unit, s32 spDelta);
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
-extern u32 datCalcChkBadStatus(s32, u32);
 extern void datCalcApplyBuffMask(void* unit, s32 mask, s32 delta);
-extern s32 datCalcIsDead(void* unit, s32 hpDelta);
 extern s32 datCalcIsLowHp(void* unit);
 extern s32 datCalcIsGuarding(void* unitFlags);
 extern void datCalcSetStatusBlocked(void* unitFlags);
@@ -751,10 +751,10 @@ s32 btlTargetApplyHpSpChange(u8* work)
     }
     unit = (u8*)(((BtlAction *)action)->unit);
     targetUnit = (BtlUnit *)unit;
-    wasDead = datCalcIsDead((u8 *)targetUnit->datUnit, 0);
+    wasDead = datCalcIsDead((struct DatUnit *)((u8 *)targetUnit->datUnit), 0);
     wasLowHp = datCalcIsLowHp((u8 *)targetUnit->datUnit);
-    wasStatusOne = datCalcChkBadStatus((s32)(u8 *)targetUnit->datUnit, 1);
-    wasStatusHigh = datCalcChkBadStatus((s32)(u8 *)targetUnit->datUnit, 0x100000);
+    wasStatusOne = datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 1);
+    wasStatusHigh = datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000);
     if (packetWork->targetFlags & BTL_HIT_RESULT_CRITICAL) {
         ((BtlAction *)action)->flags = ((BtlAction *)action)->flags | BTL_ACTION_FLAG_HIT_CRITICAL;
     }
@@ -797,7 +797,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
     if (buffMask != 0) {
         datCalcApplyBuffMask((u8*)(((BtlUnit *)unit)->datUnit), buffMask, 1);
     }
-    if ((datCalcIsDead((u8*)(((BtlUnit *)unit)->datUnit), 0) != 0) && (wasDead == 0)) {
+    if ((datCalcIsDead((struct DatUnit *)((u8*)(((BtlUnit *)unit)->datUnit)), 0) != 0) && (wasDead == 0)) {
         if (((BtlUnit *)unit)->genus == 1) {
             battle = iGpffffb3ac;
             ((BtlBattleState *)battle)->unkC5A = ((BtlBattleState *)battle)->unkC5A + 1;
@@ -831,7 +831,7 @@ s32 btlTargetApplyHpSpChange(u8* work)
             ((BtlUnit *)deadUnit)->flags3 = unitFlags;
             ((BtlUnit *)deadUnit)->flags3 = unitFlags & ~0x10;
         }
-        if (datCalcIsDead((u8 *)targetUnit->datUnit, 0) != 0) {
+        if (datCalcIsDead((struct DatUnit *)((u8 *)targetUnit->datUnit), 0) != 0) {
             if (((BtlBattleState *)iGpffffb3ac)->selectedAction == action) {
                 datEntryDrawGatedByFlag39(0x19, 0x96, 0x19, 0);
                 btlActionRunTargetCallback(action, 0x10, ((s32)packetWork->result.addedStatus & 0x80000) != 0, 0, 2);
@@ -844,14 +844,14 @@ s32 btlTargetApplyHpSpChange(u8* work)
     } else {
         targetGenus = targetAction->unit->genus;
         if ((targetGenus == 0) && (targetGenus != ((BtlTargetPacketWork *)work)->source->unit->genus)) {
-            if ((datCalcChkBadStatus((s32)(u8 *)targetUnit->datUnit, 1) != 0) && (wasStatusOne == 0)) {
+            if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 1) != 0) && (wasStatusOne == 0)) {
                 btlActionRunTargetCallback(action, 0x16, 0, 0, 0);
-            } else if ((datCalcChkBadStatus((s32)(u8 *)targetUnit->datUnit, 0x100000) != 0) && (wasStatusHigh == 0)) {
+            } else if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000) != 0) && (wasStatusHigh == 0)) {
                 btlActionRunTargetCallback(action, 0x17, 0, 0, 0);
             } else if (((BtlTargetPacketWork *)work)->effect & 6) {
                 btlActionRunTargetCallback(action, 0x1a, 0, 0, 0);
             }
-        } else if ((datCalcChkBadStatus((s32)(u8 *)targetUnit->datUnit, 0x100000) == 0) || (wasStatusHigh == 1)) {
+        } else if ((datCalcChkBadStatus((struct DatUnit *)((s32)(u8 *)targetUnit->datUnit), 0x100000) == 0) || (wasStatusHigh == 1)) {
             source = (u8*)(((BtlTargetPacketWork *)work)->source);
             sourceGenus = ((BtlUnit *)((u8*)(((BtlAction *)source)->unit)))->genus;
             if ((sourceGenus == 0) &&

@@ -213,4 +213,7 @@ struct CmmRankUpSequence
 /* Test the date table using the seed word supplied by the script command. */
 s32 cmmDateTableHasEntry(s32 seed);
 
+/* Rank-up card task creation returns its child task address. */
+s32 cmmRankUpCreate(s32 parentTask, void *context);
+
 #endif

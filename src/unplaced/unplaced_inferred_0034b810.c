@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 
 #include "nline_vertex_internal.h"
 #include "include_asm.h"
@@ -31,7 +32,7 @@ typedef struct FclCombineSpriteWork {
 } FclCombineSpriteWork;
 extern void nLineDrawCurrent();
 void nLineUpdate();
-void PrimAppendNode(u8 *list, u8 *node);
+
 extern u8 D_00793E80[];
 extern s32 D_00882FC0[];
 extern s32 D_00882FC4[];

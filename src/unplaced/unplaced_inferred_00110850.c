@@ -4,6 +4,7 @@
 #include "list_item_internal.h"
 #include "include_asm.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "operand_order_internal.h"
 #include "fr_font_internal.h"
 extern void datSaveRestoreImage(s32, u8 *, s32);
@@ -31,7 +32,7 @@ extern u8 D_007BBF00[];
 extern void memcpy(void *dst, void *src, s32 n);
 extern s16 D_00797B7A[];
 extern s32 D_005E4610[];
-extern s32 datGetFlag(s32 );
+
 extern s8 calendarGetValueLowByte(void);
 extern s16 calendarStateDaysSinceApr5(void);
 extern s16 calendarStatePeriod(void);

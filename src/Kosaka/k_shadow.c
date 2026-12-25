@@ -1,3 +1,5 @@
+#include "sdk_ot_append_api.h"
+#include "rw_game_device_internal.h"
 #include "member_access.h"
 #include "mt_scene_internal.h"
 /* Original translation unit k_shadow.c (from __FILE__ strings). This include/extern prologue is a
@@ -27,7 +29,7 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
  * definitions return the frame/model pointer or consume an allocated queue node. */
 extern struct RwFrame *func_003e9320(void);
 extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
-extern void PrimAppendNode(u8 *list, u8 *node);
+
 extern void mdlQueueModelForDraw(void *queue, u8 *model);
 extern void *mdlGetColor(void *model);
 
@@ -690,7 +692,7 @@ void FldShadow_DrawBlobPacket(u8 *packet, s32 stateAddress, void *callbackSelf)
         (*(FieldRenderStateSetFunction *)base)(rwRENDERSTATETEXTURERASTER, (void *)0);
         RpSkyRenderStateSet(2, (void *)0x44);
         RpSkyRenderStateSet(3, (void *)0x717FB);
-        constant = (void *)D_008872F8;
+        constant = (void *)&rwGlobals.device.zBufferFar;
         K_FldShadow_Draw(0.0f, 0.0f, 128.0f, 48.0f,
                          (const RwRGBA *)D_005F18F0, (const RwRGBA *)D_005F18F4,
                          *(f32 *)constant, 1.0f / ((RwCamera *)camera)->nearPlane);
@@ -838,7 +840,7 @@ void FldShadow_DrawBlobModel(u8 *packet, s32 stateAddress, void *callbackSelf)
         (*(FieldRenderStateSetFunction *)base)(rwRENDERSTATETEXTURERASTER, (void *)0);
         RpSkyRenderStateSet(2, (void *)0x44);
         RpSkyRenderStateSet(3, (void *)0x717FB);
-        constant = (void *)D_008872F8;
+        constant = (void *)&rwGlobals.device.zBufferFar;
         K_FldShadow_Draw(0.0f, 0.0f, 128.0f, 48.0f,
                          (const RwRGBA *)D_005F1900, (const RwRGBA *)D_005F1904,
                          *(f32 *)constant, 1.0f / ((RwCamera *)camera)->nearPlane);

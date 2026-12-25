@@ -1,3 +1,7 @@
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd.h"
+#include "sdk_ot_append_api.h"
+#include "kwln_task_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "sdk_snd_channel_internal.h"
 #include "operand_order_internal.h"
@@ -15,6 +19,7 @@
 #include "fcl_draw_task.h"
 /* Original translation unit y_fclShopDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "g_data_internal.h"
 #include "fcl_item_gate_internal.h"
 #include "fr_font_internal.h"
 s32 sdkSndStartStream(s16, s16, s16, s16);
@@ -136,7 +141,7 @@ s32 fclShopItemPanelUpdate(u8 *task);
 void memcpy(void *, s32, s32);
 s32 fclSpriteUpdateTweens(void *);
 void *PrimAllocQueueNode(void);
-void PrimAppendNode(void *, void *);
+
 /* measured: the second parameter is u8 so retail loads the byte argument after the constant, in
  * slot order. */
 s32 fclPackRgba(u8, u8, u8, u8);
@@ -157,7 +162,6 @@ f32 sdkSpriteScaledWidth(u8 *);
 f32 sdkSpriteScaledHeight(u8 *);
 void sdkSpriteFreeNode(void *);
 void sdkSpriteRelease(void *);
-void H_Cdvd_Destroy(void *);
 void yListDestroy(void);
 s64 nmMesWindowAcquire(void *);
 void nmMesWindowSetSlotString(s8, s32, void *);
@@ -275,9 +279,7 @@ s32 fclShopStateUpdate(u8 *task)
     extern void fclDrawMoneyDisplay(void);
     extern s32 sdkSpriteRequestLoad(void *);
     extern void func_00440b68(const void *, const void *, s32);
-    extern void *H_Cdvd_AcquireDirectory(const void *, s32);
-    extern s32 H_Cdvd_IsFileLoaded(void *);
-    extern s32 datGetFlag(s32);
+
     extern void datSetFlag(s32, s32);
     extern void datAssignEquippedItem(s16, s16, s16);
     extern s64 calGetDayEntryForMonthDay(s32, s32);
@@ -294,7 +296,6 @@ s32 fclShopStateUpdate(u8 *task)
     extern void fclAddMoney(s32);
     extern void weaponShopTalkCreate(u8 *);
     extern s32 sprintf(char *, const char *, ...);
-    extern s32 kwlnTaskGetTaskByName(void *);
 
     extern void fclShopShowUnlockMessage(void *task);
     extern s32 fclShopIsSpecialItem(u16 itemId);
@@ -574,11 +575,11 @@ s32 fclShopStateUpdate(u8 *task)
     case 0x9:
         (((FclShopWork *)work)->spriteResource.signedWord) = sdkSpriteRequestLoad(&D_0063FAA0);
         func_00440b68(iGpffffa878, D_0063FAC0, 0x147);
-        (((FclShopWork *)work)->loadedFile) = H_Cdvd_AcquireDirectory(D_0063FAD0, 0);
+        (((FclShopWork *)work)->loadedFile) = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_0063FAD0), 0);
         ((FclShopWork *)work)->state = 0xA;
         /* fallthrough */
     case 0xA:
-        if ((hMaestroDecodeIsReady((shopWork->spriteResource.signedWord)) != 0) && (H_Cdvd_IsFileLoaded((((FclShopWork *)work)->loadedFile)) != 0)) {
+        if ((hMaestroDecodeIsReady((shopWork->spriteResource.signedWord)) != 0) && ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)((((FclShopWork *)work)->loadedFile))) != 0)) {
             ((FclShopWork *)work)->state = 0xB;
             ((FclShopWork *)work)->ready = 1;
             for (index17 = 0; index17 < 0x91; index17++) {
@@ -2280,7 +2281,7 @@ block_368:
         }
         break;
     case 0x35:
-        if (kwlnTaskGetTaskByName(D_0063FB10) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)(D_0063FB10)) == 0) {
             for (index31 = 0; index31 < 7; index31++) {
                 fclObjChangeFlagBit((((FclShopWork *)work)->panels[(index31) + 0x3A].pointer), 0, 0);
             }
@@ -2377,7 +2378,7 @@ void fclShopDrawDestroy(u8 *task) {
         work->spriteResource.pointer = (void *)(0);
     }
     if (work->loadedFile) {
-        H_Cdvd_Destroy(work->loadedFile);
+        H_Cdvd_Destroy((struct HCdvd *)(work->loadedFile));
     }
     yListDestroy();
     /* Reload the task work after releasing its resource and list children. */

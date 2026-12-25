@@ -1,3 +1,4 @@
+#include "h_cdvd_readsync_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
 
@@ -38,7 +39,6 @@ extern void (*D_00887300[])(u32, u32);
 extern void RpSkyRenderStateSet(s32 , s32 );
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern void H_Cdvd_ReadSync(void *);
 extern void memcpy(void *dst, void *src, u32 size);
 #include "kwln_camera_query_internal.h"
 extern void K_FldFilter_InitQuads(u8 *);
@@ -125,7 +125,7 @@ void FldFilterLoadFile(void)
     }
     func_00440b68((char *)&iGpffff9f00, D_005F11E8, 0xF4);
     file = H_Cdvd_AcquireDirectory((u8 *)(D_005F1200), 0);
-    H_Cdvd_ReadSync(file);
+    H_Cdvd_ReadSync((struct HCdvd *)(file));
     memcpy(iGpffffb2b0, ((HCdvdRequest *)(file))->data, 0x12400);
     H_Cdvd_Destroy((struct HCdvd *)file);
     K_FldFilter_InitQuads((u8 *)kwlnGetCamera());

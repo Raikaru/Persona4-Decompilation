@@ -1,3 +1,4 @@
+#include "kwln_task_query_internal.h"
 
 #include "fcl_object_internal.h"
 #include "member_access.h"
@@ -8,6 +9,7 @@
 #include "include_asm.h"
 #include "sdk_task_registration.h"
 #include "type.h"
+#include "g_data_internal.h"
 #include "kwln_task_internal.h"
 #include "scr_internal.h"
 #include "shd_misc_internal.h"
@@ -27,9 +29,7 @@ typedef struct WeaponShopTalk {
 
 extern void (*jtbl_008873EC[])(void *);
 extern u16 D_008C024E[];
-extern s32 datGetFlag(s32 );
 extern void datSetFlag(s32 , s32 );
-extern u8 *kwlnTaskGetTaskByName(s8 *);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 fclCalendarMonthOrder(u8 );
@@ -148,7 +148,7 @@ s32 weaponShopTalkUpdate(u8 *task)
         nmMesWindowDestroySlot(work[1]);
         return -1;
     case 2:
-        if (kwlnTaskGetTaskByName((s8 *)D_0064A000) == 0) {
+        if (kwlnTaskGetTaskByName((const char *)((s8 *)D_0064A000)) == 0) {
             return -1;
         }
         break;

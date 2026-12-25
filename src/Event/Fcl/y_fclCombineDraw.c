@@ -1,3 +1,5 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "operand_order_internal.h"
 #include "fcl_row_mode.h"
@@ -12,6 +14,7 @@
 #include "shdPersona_internal.h"
 /* Original translation unit y_fclCombineDraw.c (from __FILE__ assert strings). */
 #include "type.h"
+#include "fcl_persona_draw_work_internal.h"
 #include "g_data_internal.h"
 #include "sdk_snd_internal.h"
 
@@ -25,18 +28,6 @@
 
 /* Unit settings: independent variable-lifetime optimization enabled. */
 #pragma opt_lifetimes on
-/* fclDrawTaskCreate allocates and clears 0x14 bytes for this work block. */
-typedef struct {
-    s8 state;
-    u8 pad01[3];
-    u32 personaHandle;
-    s32 value;
-    s8 selector;
-    s8 flag;
-    u8 pad0E[2];
-    s32 extraValue;
-} FclPersonaDrawWork;
-
 /* Loader work block allocated as 0x48 bytes, holding sprite requests, resource directories and the
  * message-window slot. */
 typedef struct {
@@ -211,7 +202,6 @@ extern s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s1
 extern void sdkSpriteRelease(u8 *node);
 extern void func_003ef3a0(u8 *resource);
 extern void itfMesWindowReleaseIfActive(s32 handle);
-extern void H_Cdvd_Destroy(u8 *cdvd);
 extern void (*D_008873EC[])(void *);
 extern char D_00644D30[];
 extern char D_00644D50[];
@@ -246,7 +236,6 @@ extern f32 fclEaseInterpolate(s64, f32, f32, f32, f32);
 extern u8 D_00795E60[];
 
 extern void func_00440b68();
-extern u8 *H_Cdvd_AcquireDirectory(u8 *path, s32 flags);
 extern void fclCombineCdvdTaskDestroy(u8 *);
 extern char D_00644D70[];
 extern char D_00644D90[];
@@ -271,11 +260,11 @@ s32 fclDrawTaskCreate(s32 parent) {
     u8 *p;
 
     chkmemAllocSiteTag(D_00644D30, 0x16D);
-    p = (u8 *)D_008873F4[0](1, 0x14, 0x40000);
-    memset(p, 0, 0x14);
+    p = (u8 *)D_008873F4[0](1, sizeof(FclPersonaDrawWork), 0x40000);
+    memset(p, 0, sizeof(FclPersonaDrawWork));
     result = (s32)kwlnTaskCreateChild((void *)(parent), (const void *)(D_00644D50), 0xF, 0, 0, fclDrawTaskStep, fclDrawTaskDestroy, (u8 *)(p));
     ((FclPersonaDrawWork *)p)->state = 7;
-    ((FclPersonaDrawWork *)(p))->personaHandle = (s32)shdPersonaTaskCreate(result, 0xF, 3, 5, 5);
+    ((FclPersonaDrawWork *)(p))->personaTask = shdPersonaTaskCreate(result, 0xF, 3, 5, 5);
     ((FclPersonaDrawWork *)(p))->flag = 0;
     return result;
 }
@@ -289,7 +278,7 @@ void fclDrawSetState(u8 *task, s8 closeObject) {
     ((FclPersonaDrawWork *)(work))->state = 0x10;
     if (closeObject == 1) {
         ((FclPersonaDrawWork *)(work))->state = 0xF;
-        shdPersonaBeginClose((u8 *)((FclPersonaDrawWork *)(work))->personaHandle);
+        shdPersonaBeginClose(((FclPersonaDrawWork *)(work))->personaTask);
     }
 }
 
@@ -302,10 +291,10 @@ void fclDrawSetPlacement(u8 *task, s32 value, u8 selector, s32 row) {
 
     fclClearEightBytes((u8 *)originCoordinates1);
     originCoordinates1[1] = 40.0f * (f32)row;
-    ((FclPersonaDrawWork *)work)->value = value;
-    ((FclPersonaDrawWork *)work)->selector = selector;
+    ((FclPersonaDrawWork *)work)->mode = value;
+    ((FclPersonaDrawWork *)work)->kind = selector;
     ((FclPersonaDrawWork *)(u32)work)->state = 0;
-    shdPersonaSetOrigin((u8 *)((FclPersonaDrawWork *)(u32)work)->personaHandle, originCoordinates1);
+    shdPersonaSetOrigin(((FclPersonaDrawWork *)(u32)work)->personaTask, originCoordinates1);
 }
 
 // Fcl draw placement (ex): as fclDrawSetPlacement with mode 8 and an extra value.
@@ -316,28 +305,31 @@ void fclDrawSetPlacementEx(u8 *task, s32 value, s8 selector, s32 extraValue, s32
 
     fclClearEightBytes((u8 *)originCoordinates1);
     originCoordinates1[1] = 40.0f * (f32)row;
-    ((FclPersonaDrawWork *)(u32)work)->value = value;
-    ((FclPersonaDrawWork *)(u32)work)->selector = selector;
+    ((FclPersonaDrawWork *)(u32)work)->mode = value;
+    ((FclPersonaDrawWork *)(u32)work)->kind = selector;
     ((FclPersonaDrawWork *)(u32)work)->state = 8;
     ((FclPersonaDrawWork *)(u32)work)->extraValue = extraValue;
-    shdPersonaSetOrigin((u8 *)((FclPersonaDrawWork *)(u32)work)->personaHandle, originCoordinates1);
+    shdPersonaSetOrigin(((FclPersonaDrawWork *)(u32)work)->personaTask, originCoordinates1);
 }
 
 // Store value/selector and display the Persona; keepSelection chooses the display variant.
+/* measured: the shared mode word is unsigned in the consumer, but this
+ * setter reads/writes its signed representation before the begin calls.
+ * Direct unsigned member accesses changed 20 retail bytes. */
 // FUN_00314560
 void fclDrawSetSlot(u8 *task, s32 value, s8 selector, s8 keepSelection) {
     u8 *work;
 
     work = ((struct KwlnTask *)task)->work;
     if (keepSelection == 0) {
-        ((FclPersonaDrawWork *)(work))->value = value;
-        ((FclPersonaDrawWork *)(work))->selector = selector;
-        shdPersonaBeginDisplayAndEndSelection((u8 *)((FclPersonaDrawWork *)(work))->personaHandle, 0, ((FclPersonaDrawWork *)(work))->value, selector);
+        MEMBER(s32, work, FclPersonaDrawWork, mode) = value;
+        ((FclPersonaDrawWork *)(work))->kind = selector;
+        shdPersonaBeginDisplayAndEndSelection(((FclPersonaDrawWork *)(work))->personaTask, 0, MEMBER(s32, work, FclPersonaDrawWork, mode), selector);
         return;
     }
-    ((FclPersonaDrawWork *)(work))->value = value;
-    ((FclPersonaDrawWork *)(work))->selector = selector;
-    shdPersonaBeginDisplay((u8 *)((FclPersonaDrawWork *)(work))->personaHandle, 0, ((FclPersonaDrawWork *)(work))->value, selector);
+    MEMBER(s32, work, FclPersonaDrawWork, mode) = value;
+    ((FclPersonaDrawWork *)(work))->kind = selector;
+    shdPersonaBeginDisplay(((FclPersonaDrawWork *)(work))->personaTask, 0, MEMBER(s32, work, FclPersonaDrawWork, mode), selector);
 }
 // Fcl draw active: 1 when the task exists, is live and its state is below 6.
 // FUN_003145E0
@@ -373,13 +365,13 @@ void fclDrawResetScale(u8 *task) {
     u8 *work;
 
     work = ((struct KwlnTask *)task)->work;
-    shdPersonaSetOrigin((u8 *)((FclPersonaDrawWork *)(work))->personaHandle,
+    shdPersonaSetOrigin(((FclPersonaDrawWork *)(work))->personaTask,
                   (p = (f32 *)&originPacket, (originPacket = iGpffffa900, p)));
 }
 // Fcl draw handle value: sets the value on the object handle.
 // FUN_003146C0
 void fclDrawSetHandleValue(u8 *task, u32 value) {
-    shdPersonaSetHandleValue(((FclPersonaDrawWork *)(((struct KwlnTask *)task)->work))->personaHandle, value);
+    shdPersonaSetHandleValue((u32)((FclPersonaDrawWork *)(((struct KwlnTask *)task)->work))->personaTask, value);
 }
 
 /* The stored selector is a signed byte; it is reloaded from the work block at the call. */
@@ -389,9 +381,9 @@ void fclDrawSetSlotMode(u8 *task, s32 value, s8 selector)
     u8 *obj;
 
     obj = ((struct KwlnTask *)task)->work;
-    ((FclPersonaDrawWork *)obj)->value = value;
-    ((FclPersonaDrawWork *)obj)->selector = selector;
-    shdPersonaSetDisplayState((u8 *)((FclPersonaDrawWork *)obj)->personaHandle, 0, MEMBER(u32, obj, FclPersonaDrawWork, value), ((FclPersonaDrawWork *)obj)->selector);
+    ((FclPersonaDrawWork *)obj)->mode = value;
+    ((FclPersonaDrawWork *)obj)->kind = selector;
+    shdPersonaSetDisplayState(((FclPersonaDrawWork *)obj)->personaTask, 0, MEMBER(u32, obj, FclPersonaDrawWork, mode), ((FclPersonaDrawWork *)obj)->kind);
 }
 
 
@@ -408,19 +400,19 @@ void fclDrawSetVisible(u8 *task, s8 visible) {
     f32 *p;
 
     work = ((struct KwlnTask *)task)->work;
-    shdPersonaSetOrigin((u8 *)((FclPersonaDrawWork *)work)->personaHandle,
+    shdPersonaSetOrigin(((FclPersonaDrawWork *)work)->personaTask,
                   (p = (f32 *)&originPacket, (originPacket = iGpffffa908, p)));
     if (visible == 0) {
-        shdPersonaStartSlideOut((u8 *)MEMBER(u32, work, FclPersonaDrawWork, personaHandle));
+        shdPersonaStartSlideOut(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
     } else {
-        shdPersonaEnterCloseState((u8 *)MEMBER(u32, work, FclPersonaDrawWork, personaHandle));
+        shdPersonaEnterCloseState(MEMBER(u8 *, work, FclPersonaDrawWork, personaTask));
     }
 }
 
 // Fcl draw get resource: returns the object handle.
 // FUN_003147D0
 u8 *fclDrawGetResource(u8 *task) {
-    return (u8 *)((FclPersonaDrawWork *)((struct KwlnTask *)task)->work)->personaHandle;
+    return ((FclPersonaDrawWork *)((struct KwlnTask *)task)->work)->personaTask;
 }
 
 /* measured: retail counts the 0x174 row loop in the early resource id's register and carries each
@@ -491,7 +483,7 @@ void fclCombineDrawListRow(u8 *task, s8 row, FclVec2 position, s16 resource, s16
     fclSpriteStartShowHide(id, drawPosition1, 0x131, drawColor3, 153.0f, order + 3, mode, 3, 3, delay, fclCombineGetSpritePool());
     fclSpriteSetFlag(id, 0xE, 0);
     h = sdkSpriteNewNode(fclCombineGetSpritePool(), 0x131);
-    slot = (u8 **)(work + 0x258) + row;
+    slot = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, clipTasks)) + row;
     *(FclVec2 *)fclSpriteWork(*slot) = drawPosition1;
     x = sdkSpriteScaledWidth(h);
     boundsPacket1 = fclMakeBoundsPacket(x, sdkSpriteScaledHeight(h));
@@ -572,7 +564,7 @@ void fclCombineDrawListRowPlain(u8 *task, s8 row, FclVec2 position, s16 resource
     fclSpriteStartShowHide(res, drawPosition1, 0x131, drawColor3, 150.0f, order + 3, mode, 3, 3, delay, fclCombineGetSpritePool());
     fclSpriteSetFlag(res, 0xE, 0);
     h = sdkSpriteNewNode(fclCombineGetSpritePool(), 0x131);
-    slot = (u8 **)(work + 0x258) + row;
+    slot = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, clipTasks)) + row;
     *(FclVec2 *)fclSpriteWork(*slot) = drawPosition1;
     x = sdkSpriteScaledWidth(h);
     boundsPacket1 = fclMakeBoundsPacket(x, sdkSpriteScaledHeight(h));
@@ -1611,10 +1603,10 @@ void fclCombinePartyRow(u8 *task, FclVec2 position, s32 row, s32 persona, s16 le
         return;
     }
     if ((s8)mode == 1) {
-        fclCombineSetTint(((u8 **)(work + 0x21C))[c], 0xFF, 0, 0, 3, delay);
+        fclCombineSetTint(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[c], 0xFF, 0, 0, 3, delay);
     } else {
         c2 = (s8)row;
-        pp = (u8 **)(work + 0x21C) + c2;
+        pp = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)) + c2;
         fclCombineSetSprite(*pp, fclMakeVec2(30.0f + position.x, 7.0f + y), 0x59, fclMakeDrawColor(0, 0, 0x66, 0xFF), 157.0f);
         fclCombineSetTint(*pp, 0, 0xFF, 0, 3, delay);
         ((FclCombineBallWork *)(fclCombineGetWorkAlt(*pp)))->colorMode = 0;
@@ -1983,7 +1975,7 @@ void fclCombineSelectSlotEntry(u8 *task, s8 slot, s8 firstSelectedSlot, s64 seco
     }
     if (((FclCombineRowWork *)work)->cursorRow == v) {
         result = fclCombineApplySlotState(task, slot, 1, 0xFF);
-        ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + 0x21C))[(s32)v])))->colorMode = 1;
+        ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[(s32)v])))->colorMode = 1;
         if ((s8)skipRoster == 0) {
             s16 i = 0;
             s8 row = slot;
@@ -2013,7 +2005,7 @@ void fclCombineSelectSlotEntry(u8 *task, s8 slot, s8 firstSelectedSlot, s64 seco
             ((FclCombineRowSprite *)p)->color = drawColor3;
             q = fclSpriteEntry((s16)(overflowSlot + 0x238));
             ((FclCombineRowSprite *)q)->color = MEMBER(FclDrawColor, p, FclCombineRowSprite, color);
-            ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + 0x21C))[overflowSlot])))->colorMode = 0;
+            ((FclCombineBallWork *)((u8 *)fclCombineGetWorkAlt(((u8 **)(work + MEMBER_OFFSET(FclCombineWork, ballTasks)))[overflowSlot])))->colorMode = 0;
         }
         if ((s8)firstSelectedSlot == v || (s8)secondSelectedSlot == v) {
             s32 highlightedSlot = (s8)slot;
@@ -4848,7 +4840,7 @@ typedef struct {
  * work/handle load at the call site changes the caller's code. */
 static inline u8 *fclDrawPersonaTask(u8 *draw)
 {
-    return (u8 *)((FclPersonaDrawWork *)((struct KwlnTask *)draw)->work)->personaHandle;
+    return ((FclPersonaDrawWork *)((struct KwlnTask *)draw)->work)->personaTask;
 }
 
 /* Draws the selected persona's name and arcana, and loads its model. */
@@ -4879,7 +4871,7 @@ void fclCombineDrawSelectedName(u8 *task)
  * lower row reads it afterward. */
 // FUN_0032C660
 void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVec2 hiddenPosition, s32 mode, s32 useHiddenPosition) {
-    /* measured: retail generates clipTasks addresses from byte-table bases, not member indexing. */
+    /* measured: retail generates clipTasks addresses from byte-table bases; keep named offsets with that base expression. */
     f32 travelDistance = 600.0f;
     FclDrawColor drawColor1;
     FclDrawColor drawColor2;
@@ -5199,7 +5191,7 @@ void fclCombineSlidePanelColumn(u8 *task, s32 slot, FclVec2 shownPosition, FclVe
     }
     if (showing == 1) {
         upperClipResource = sdkSpriteNewNode(fclCombineGetSpritePool(), 0x80U);
-        upperClipSlot = (u8 **)(work + 0x258) + (s8)(u32)slot * 2;
+        upperClipSlot = (u8 **)(work + MEMBER_OFFSET(FclCombineWork, clipTasks)) + (s8)(u32)slot * 2;
         drawPosition28 = fclMakeVec2(shownPosition.x - 120.0f, shownPosition.y - 40.0f);
         upperClipPositionWork = fclSpriteWork(*upperClipSlot);
         *(FclVec2 *)upperClipPositionWork = drawPosition28;
@@ -6019,16 +6011,16 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
     }
     switch (((FclCombineLoaderWork *)work)->state) {
     case 0:
-        if (H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->firstDirectory) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->firstDirectory) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->secondDirectory) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->secondDirectory) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->thirdDirectory) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->thirdDirectory) == 0) {
             return 0;
         }
-        if (H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->fourthDirectory) == 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->fourthDirectory) == 0) {
             return 0;
         }
         ((FclCombineLoaderWork *)work)->firstSpriteRequest = sdkSpriteRequestLoad(D_00644D70);
@@ -6042,7 +6034,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
         if (hMaestroDecodeIsReady(((FclCombineLoaderWork *)work)->firstSpriteRequest) != 0 && hMaestroDecodeIsReady(((FclCombineLoaderWork *)work)->secondSpriteRequest) != 0) {
             ((FclCombineLoaderWork *)work)->firstResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->firstResourceRequest, &firstLoaded, 0);
             if (firstLoaded != 0) {
-                H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)work)->firstDirectory);
+                H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->firstDirectory));
                 MEMBER(u32, work, FclCombineLoaderWork, firstDirectory) = 0;
                 MEMBER(u32, work, FclCombineLoaderWork, firstResourceRequest) = 0;
                 ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
@@ -6052,7 +6044,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
     case 2:
         ((FclCombineLoaderWork *)work)->secondResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->secondResourceRequest, &secondLoaded, 0);
         if (secondLoaded != 0) {
-            H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)work)->secondDirectory);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->secondDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, secondDirectory) = 0;
             MEMBER(u32, work, FclCombineLoaderWork, secondResourceRequest) = 0;
             ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
@@ -6061,7 +6053,7 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
     case 3:
         ((FclCombineLoaderWork *)work)->thirdResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->thirdResourceRequest, &thirdLoaded, 0);
         if (thirdLoaded != 0) {
-            H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)work)->thirdDirectory);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->thirdDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, thirdDirectory) = 0;
             MEMBER(u32, work, FclCombineLoaderWork, thirdResourceRequest) = 0;
             ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
@@ -6070,14 +6062,14 @@ s32 fclCombineCdvdTaskUpdate(u8 *task) {
     case 4:
         ((FclCombineLoaderWork *)work)->fourthResource = filerTakeCompletedRequest(((FclCombineLoaderWork *)work)->fourthResourceRequest, &fourthLoaded, 0);
         if (fourthLoaded != 0) {
-            H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)work)->fourthDirectory);
+            H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)work)->fourthDirectory));
             MEMBER(u32, work, FclCombineLoaderWork, fourthDirectory) = 0;
             MEMBER(u32, work, FclCombineLoaderWork, fourthResourceRequest) = 0;
             ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
         }
         break;
     case 5:
-        if (H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->messageDirectory) != 0 && H_Cdvd_IsFileLoaded(((FclCombineLoaderWork *)work)->extraDirectory) != 0) {
+        if (H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->messageDirectory) != 0 && H_Cdvd_IsFileLoaded((struct HCdvd *)((FclCombineLoaderWork *)work)->extraDirectory) != 0) {
             ((FclCombineLoaderWork *)work)->messageWindow = itfMesWindowInstall(H_Cdvd_LookupRequest(D_00644E30, 0));
             ((FclCombineLoaderWork *)work)->state = (s8)(((FclCombineLoaderWork *)work)->state + 1);
         }
@@ -6102,8 +6094,8 @@ void fclCombineCdvdTaskDestroy(u8 *task) {
     func_003ef3a0((u8 *)((FclCombineLoaderWork *)(work))->thirdResource);
     func_003ef3a0((u8 *)((FclCombineLoaderWork *)(work))->fourthResource);
     itfMesWindowReleaseIfActive(((FclCombineLoaderWork *)(work))->messageWindow);
-    H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)(work))->messageDirectory);
-    H_Cdvd_Destroy((u8 *)((FclCombineLoaderWork *)(work))->extraDirectory);
+    H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)(work))->messageDirectory));
+    H_Cdvd_Destroy((struct HCdvd *)((u8 *)((FclCombineLoaderWork *)(work))->extraDirectory));
     D_008873EC[0](MEMBER(u8 *, task, struct KwlnTask, work));
 }
 

@@ -1,3 +1,4 @@
+#include "dat_calc_death_internal.h"
 #include "operand_order_internal.h"
 #include "btl_skill_target_internal.h"
 #include "list_item_internal.h"
@@ -87,7 +88,6 @@ extern void btlPanelDrawPersonaLevel(u8 *work, s32 slot, f32 x, f32 y,
 extern void btlCameraSetState(s32 state, BtlAction *action, u32 clearUnitFlags);
 extern void btlCameraSetupActionGeometry(u8 *action, u8 *first, f32 *second, f32 radius, u16 mode);
 extern u8 *btlActionFindByUnit(s32 unit);
-extern s32 datCalcIsDead(s32 unit, s32 hpDelta);
 extern void btlUnitGetAnchorPose(void *unit, void *outPosition, void *outRotation, void *outTarget);
 extern void btlUnitSetPos(void *unit, void *pos);
 extern void btlUnitSetRot(void *unit, void *rot);
@@ -259,7 +259,7 @@ void btlUiRefreshUnitPositions(u8 *command)
         unit = ((MdlEffectBattleState *)iGpffffb3ac)->sides[sideIndex].head;
         while (unit != NULL) {
             datUnit = (s32)((BtlUnit *)unit)->datUnit;
-            if ((datUnit != 0) && (datCalcIsDead(datUnit, 0) == 0)) {
+            if ((datUnit != 0) && (datCalcIsDead((struct DatUnit *)(datUnit), 0) == 0)) {
                 btlUnitGetAnchorPose(unit, position, rotation, NULL);
                 btlUnitSetPos(unit, position);
                 btlUnitSetRot(unit, rotation);

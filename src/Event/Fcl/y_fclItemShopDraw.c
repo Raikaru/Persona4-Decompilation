@@ -1,3 +1,6 @@
+#include "h_cdvd_directory_internal.h"
+#include "sdk_ot_append_api.h"
+#include "kwln_task_query_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "nm_message_window_transition_internal.h"
 #include "sdk_snd_internal.h"
@@ -149,7 +152,7 @@ s32 fclSubClamped(s32, s32, s32, s32, s8);
 void memcpy(void *, s32, s32);
 s32 fclSpriteUpdateTweens(void *);
 void *PrimAllocQueueNode(void);
-void PrimAppendNode(void *, void *);
+
 s32 sdkSpriteDrawQueued(f32, f32, f32, s32, u8, s32, void *, s32, s16, s16, f32, f32, f32, void *);
 extern u8 D_00795FE0[];
 extern u8 D_0064A360[];
@@ -158,7 +161,6 @@ extern u8 D_00763A18[];
 extern void fclCombineDrawMoney(u8 *, u8 *);
 extern s32 sdkSpriteRequestLoad(void *);
 extern void func_00440b68(void *, void *, s32);
-extern void *H_Cdvd_AcquireDirectory(void *, s32);
 extern s32 hMaestroDecodeIsReady(s32);
 extern u8 *fclItemShopPanelCreate(void *, s32, s32);
 extern s32 fadeStatus(void);
@@ -168,7 +170,6 @@ extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern u8 fclCalendarMonth(void);
 extern s32 fclCalendarDay(void);
 extern s32 calGetDayEntryForMonthDay(s32 month, s32 day);
-extern s32 kwlnTaskGetTaskByName(void *name);
 extern u8 D_0064A3C0[];
 extern f32 fclBustupDrawRotatingBand(F2_0033 pos, s16 angleStep, f32 angleOffset, u8 alpha, s8 highlight);
 extern f32 iGpffff8424;
@@ -253,7 +254,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
     case 0:
         ((FclItemShopWork *)work)->spriteFile = sdkSpriteRequestLoad(D_0064A360);
         func_00440b68("%s %d", D_0064A380, 0x17B);
-        ((FclItemShopWork *)work)->directory = H_Cdvd_AcquireDirectory(D_0064A3A0, 0);
+        ((FclItemShopWork *)work)->directory = (void*)H_Cdvd_AcquireDirectory((u8 *)(D_0064A3A0), 0);
         ((FclItemShopWork *)work)->state = 1;
         /* fallthrough */
     case 1:
@@ -1615,7 +1616,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         }
         return -1;
     case 16:
-        if (kwlnTaskGetTaskByName(D_0064A3C0) != 0) {
+        if (kwlnTaskGetTaskByName((const char *)(D_0064A3C0)) != 0) {
             break;
         }
         for (panelIndex = 0; panelIndex < 4; panelIndex++) {

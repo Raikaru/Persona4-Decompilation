@@ -1,3 +1,4 @@
+#include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_destroy_internal.h"
 #include "byte_address_internal.h"
@@ -30,7 +31,7 @@ extern u16 D_008C024E[];
 extern u8 D_00795E60[];
 
 extern void *PrimAllocQueueNode(void);
-extern void PrimAppendNode(void *list, void *node);
+
 extern u8 *kwlnTaskGetTaskByName(s8 *name);
 extern s32 kwlnTaskIsLinked(void *target);
 extern void MT_Scene_DestroyRes(u32);

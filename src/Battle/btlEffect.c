@@ -1,3 +1,6 @@
+#include "h_cdvd.h"
+#include "h_cdvd_directory_internal.h"
+#include "h_cdvd_readsync_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_formation_attach_lifetime_internal.h"
@@ -51,13 +54,9 @@ typedef u8 bool;
 extern u32 btlPacketStepSpriteFrame(int work);
 
 extern void func_00440b68();
-extern u8* H_Cdvd_AcquireDirectory(u8* path, s32 flags);
-extern s32 H_Cdvd_IsFileLoaded(u8* cdvd);
 extern u8* H_Cdvd_GetArchiveEntry(u8* request, s32 entryIndex, s32* size);
-extern void H_Cdvd_ReadSync(void* cdvd);
 
 extern void memcpy(void* dst, void* src, u32 size);
-extern void H_Cdvd_Destroy(u8* cdvd);
 extern s32 btlFormationAllocWork(u32 mode);
 extern void btlFormationSetSlot(int formation, u32 resource);
 extern u32 btlEffectFindUnitMatchingCallback(int action, u32 conditionValue, u32 sideMask, u32 statusMask, u16 filterFlags, code *predicate);
@@ -242,7 +241,7 @@ u32 btlEffectLoadTable(void *work)
   if (*(int *)&((BtlBattleState *)(D_0076449C))->formationHandle == 0) {
     func_00440b68(&iGpffffa290, D_00609548, 0x4AB);
     *(u32 *)&((BtlBattleState *)(D_0076449C))->formationHandle = (u32)H_Cdvd_AcquireDirectory((u8 *)D_006095C0, 1);
-  } else if (H_Cdvd_IsFileLoaded(((BtlBattleState *)(D_0076449C))->formationHandle) != 0) {
+  } else if ((s32)H_Cdvd_IsFileLoaded((struct HCdvd *)(((BtlBattleState *)(D_0076449C))->formationHandle)) != 0) {
     for (firstIndex = 0; firstIndex < 0x30; firstIndex++) {
       firstValue = (u32)H_Cdvd_GetArchiveEntry(*(void * *)&((BtlBattleState *)(D_0076449C))->formationHandle, firstIndex, &entrySize);
       firstOffset = firstIndex * 4;
@@ -285,7 +284,7 @@ void btlEffectLoadFilesSync(void) {
         func_00440b68(&iGpffffa290, D_00609548, 0x559);
         offset = i * 4;
         work = H_Cdvd_AcquireDirectory((&iGpffffa2a0)[i].path, 0);
-        H_Cdvd_ReadSync(work);
+        H_Cdvd_ReadSync((struct HCdvd *)(work));
         out = (s32 *)((u8 *)&iGpffffb450 + offset);
         *out = btlFormationAllocWork(2);
         resourceSize = ((HCdvdRequest *)(work))->signedSize;
@@ -293,7 +292,7 @@ void btlEffectLoadFilesSync(void) {
         resourceCopy = jtbl_008873E8[0](resourceSize, 0x40000);
         memcpy(resourceCopy, (void *)*(s32 *)&((HCdvdRequest *)(work))->data, MEMBER(s32, work, HCdvdRequest, signedSize));
         btlFormationSetSlot(*out, (u32)resourceCopy);
-        H_Cdvd_Destroy(work);
+        H_Cdvd_Destroy((struct HCdvd *)(work));
         i += 1;
     }
 }

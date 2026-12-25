@@ -1,3 +1,4 @@
+#include "btl_unit_sphere_internal.h"
 #include "member_access.h"
 #include "btl_camera_framing_internal.h"
 #include "btl_action_internal.h"
@@ -16,7 +17,6 @@ extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern u32 iGpffffb3b8;
 
-extern void btlUnitGetSphereWorldCenter(u8 *unit, f32 *dst);
 extern void RtQuatTransformVectors(f32 *first, f32 *second, s32 third, u8 *fourth);
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];
@@ -89,9 +89,9 @@ void btlAct_PURSUIT(u8 *camera)
     action = MEMBER(u8 *, camera, BtlCamera, action);
     unitA = (u8 *)((BtlAction *)action)->unit;
     unitB = (u8 *)((BtlAction *)queuedAction)->unit;
-    btlUnitGetSphereWorldCenter(unitA, (f32 *)&firstCenter);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unitA), (struct RwV3d *)((f32 *)&firstCenter));
     radius = ((BtlUnit *)unitA)->sphereRadius * MEMBER(f32, unitA, BtlUnit, scale);
-    btlUnitGetSphereWorldCenter(unitB, (f32 *)&secondCenter);
+    btlUnitGetSphereWorldCenter((struct BtlUnit *)(unitB), (struct RwV3d *)((f32 *)&secondCenter));
     direction.x = firstCenter.x - secondCenter.x;
     direction.y = firstCenter.y - secondCenter.y;
     direction.z = firstCenter.z - secondCenter.z;
