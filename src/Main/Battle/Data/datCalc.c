@@ -1,3 +1,5 @@
+#include "dat_calc_enemy_reward_api.h"
+#include "dat_calc_unit_class_api.h"
 #include "dat_calc_get_slot_record_internal.h"
 #include "dat_calc_get_armor_property_internal.h"
 #include "dat_calc_is_standard_unit_internal.h"
@@ -5071,7 +5073,7 @@ u16 datCalcUnderlyingSkillId(s64 personaSkillId)
 // Experience reward of the enemy unit, taken from its monster row and added to the battle reward
 // total.
 // FUN_00243950
-u16 datCalcEnemyExp(u8 *unit)
+s32 datCalcEnemyExp(DatUnit *unit)
 {
     DatUnit *unitRecord = (DatUnit *)unit;
     /* Preserve the measured halfword flag load and established unit/table layout. */
@@ -5252,9 +5254,9 @@ s32 datCalcUnitClass(DatUnit *unit)
 
 // Store the class byte in the unit record's aiTactic field.
 // FUN_00243EC0
-void datCalcSetUnitClass(DatUnit *unit, s8 tactic)
+void datCalcSetUnitClass(DatUnit *unit, s16 tactic)
 {
-    ((u8 *)unit)[0x10] = (u8)tactic;
+    unit->aiTactic = (u8)tactic;
 }
 
 /* Initialize the ten playable-character records using their configured HP/SP maxima. */

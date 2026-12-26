@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "mdl_file_internal.h"
 #include "mdl_effect_scale_api.h"
 #include "mdl_effect_children_api.h"
@@ -3275,7 +3276,6 @@ extern s32 D_00922DA8[];
 extern s32 D_00922DAC[];
 
 extern void mdlEffectUpdateScreenSprite(u8 *instance);
-extern void func_003efd20(u8 *input, s32 data);
 extern void func_003e9390(s32 input);
 extern void func_003ec330(s32 input);
 extern void RpSkyTexCacheRasterLock(s32 input, s32 data);

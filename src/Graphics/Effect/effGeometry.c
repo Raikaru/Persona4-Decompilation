@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "eff_geometry_multipart_internal.h"
 #include "tn_texture_internal.h"
 #include "rw_matrix_multiply_api.h"
@@ -32,7 +33,6 @@ extern void func_003a2950();
 
 extern u8 D_00713448[];
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);
-extern RwFrame *func_003e9320(void);
 extern RpAtomic *func_003c00e0(void);
 extern RpMaterial *func_003c4140(void);
 extern RpGeometry *func_003c2630(s32 object, s32 value, u32 options);

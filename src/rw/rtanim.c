@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 
 /* Grouped RenderWare animation and UV-animation source units. */
 /* The 0x135 registration below is rwID_UVANIMPLUGIN; this block is not Rt2d. */
@@ -14,7 +15,7 @@ extern s32 func_003df8a0(s32 value);
 extern s32 *func_003df890(s32 value);
 extern void func_003df7f0(s32 value);
 extern void func_003e0f40(s32 value);
-extern s32 func_003e1220(s32, s32, s32, s32, s32, s32);
+
 extern s32 func_003e2910(s32, void *, s32);
 extern s32 func_003df360(s32, void *, s32);
 extern void func_003d6010(u8 *value);

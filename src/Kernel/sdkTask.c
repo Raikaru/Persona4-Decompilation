@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "kwln_task_hierarchy_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "kwln_task_internal.h"
@@ -13,7 +14,6 @@
 /* measured: retail hoists loop-invariant values across this unit. */
 #pragma opt_loop_invariants on
 
-extern s32 func_003e1220(u32 a0, u32 a1, u32 a2, u32 a3, void* a4, u32 a5);
 /* GP-relative scalar. */
 extern s32 iGpffffba18;
 extern u32 D_008BFFB0[];
@@ -619,7 +619,7 @@ void kwlnTaskDumpAll(void)
 // FUN_00451CA0
 void kwlnTaskInitPool(s32 capacity)
 {
-    iGpffffba18 = func_003e1220((u32)sizeof(KwlnTask), capacity, 4, 1, D_008BFFB0, 0x41001);
+    iGpffffba18 = (s32)func_003e1220((u32)sizeof(KwlnTask), capacity, 4, 1, (struct RwFreeList *)D_008BFFB0, 0x41001);
 }
 
 

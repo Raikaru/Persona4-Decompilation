@@ -1,3 +1,4 @@
+#include "cmm_eligible_community_api.h"
 #include "cmm_persona_name_record.h"
 #include "cmm_profile_records.h"
 #include "dat_persona_base_record.h"
@@ -852,7 +853,7 @@ body:
 /* Returns the id of the value-th community in the D_00881490 table for (option, selection) whose
  * rank is in bounds, not rank 10, not flagged 3, and not the table head; 0 if none. */
 // FUN_002480E0
-u16 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day) {
+s32 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day) {
     s32 count;
     s32 rank;
     CmmEligibleRecord *entry;

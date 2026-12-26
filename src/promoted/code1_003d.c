@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -62,7 +63,7 @@ extern void func_003d3e60(u8 *arg0);
 extern void func_003d0fa0(u8 *arg0);
 extern void func_003cdfa0(u8 *arg0);
 extern s32 func_003e8930(s32 arg0, s32 arg1, void *arg2, void *arg3);
-extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5);
+
 extern s32 func_003d4f20(s32 arg0);
 extern void (*jtbl_008873EC[])();
 extern RwStream *func_003e2ab0(RwStream *stream, const void *buffer, u32 length);
@@ -662,7 +663,7 @@ s32 func_003d4ea0(void) {
 s32 func_003d4f20(s32 arg0) {
     s32 temp;
 
-    temp = func_003e1220(0x18, iGpffffab1c, 4, iGpffffab20, D_00887150, 0x4001B);
+    temp = (s32)func_003e1220(0x18, iGpffffab1c, 4, iGpffffab20, (struct RwFreeList *)D_00887150, 0x4001B);
     iGpffffb738 = temp;
     if (temp != 0) {
         goto return_arg0_4f20;

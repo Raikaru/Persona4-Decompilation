@@ -1,4 +1,5 @@
 #include "type.h"
+#include "fm_gsl_pool_api.h"
 /* The allocator prefix precedes the returned payload by one word. */
 typedef struct FmGslAllocation { u32 allocation; } FmGslAllocation;
 /* Encoded tree records are three halfwords; branch zero also marks a leaf. */

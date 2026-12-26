@@ -3125,8 +3125,8 @@ extern void func_00440b68();
 
 extern void *memcpy(void *destination, const void *source, u32 size);
 extern void *memset(void *destination, s32 value, u32 size);
-extern s32 hsndGetCurrentCue();
-extern s32 hsndGetCurrentTrack();
+extern s32 hsndGetCurrentCue(void);
+extern s32 hsndGetCurrentTrack(void);
 extern s32 sdkSndFadeMainChannel();
 
 extern void shdEffectSetRenderParams(u8 *effect, s32 parameter, u8 flags);

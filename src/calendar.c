@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "prim_flat_rectangle_api.h"
 #include "fade_transition_internal.h"
 #include "kwln_task_query_internal.h"
@@ -28,7 +29,6 @@ extern u8 D_005E5038[];
 extern u8 D_005E5050[];
 extern void (*jtbl_008873EC[])(void *);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
 
 
 extern s32 calendarStepTimeSlot(u8 *task);

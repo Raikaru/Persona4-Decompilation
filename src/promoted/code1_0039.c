@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
 /*
@@ -74,7 +75,7 @@ extern void func_003e0960(void *arg0, s32 arg1);
 extern u8 *D_007646D0;
 extern void func_0039b830(u8 *arg0);
 extern void func_0039b8d0(s32 arg0, s32 arg1);
-extern s32 func_003e1220(s32, s32, s32, s32, void *, s32);
+
 extern s32 func_0039aa30(void);
 /* gp - 0x55F8 = 0x00763AF8 */
 extern s32 iGpffffaa08;
@@ -628,8 +629,8 @@ block_1:
     D_00884A7C[0] += 1;
     return arg0;
 alloc:
-    temp_2 = func_003e1220(0x90, iGpffffaa08, 0x10, iGpffffaa0c,
-                           D_00884A90, 0x40120U);
+    temp_2 = (s32)func_003e1220(0x90, iGpffffaa08, 0x10, iGpffffaa0c,
+                           (struct RwFreeList *)D_00884A90, 0x40120U);
     D_00884A80[0] = temp_2;
     if (temp_2 == 0)
         goto block_5;

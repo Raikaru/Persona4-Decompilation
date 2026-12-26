@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "runtime_debug_site_internal.h"
 #include "rw_camera_internal.h"
 #include "mdl_effect_drawable_internal.h"
@@ -35,7 +36,6 @@ extern f32 D_00724C78[2];
 extern f32 D_00724C7C;
 extern u8 D_00714350[];
 
-extern s32 func_003e9320(void);
 extern s32 kwlnGetCamera(void);
 extern void func_003e9830(s32 input, s32 value);
 extern f32 D_00922D80[];
@@ -92,7 +92,7 @@ void mdlEffectInitializeShakeFrame(void) {
     D_00724C64 = 0;
     D_00724C78[0] = 0.0f;
     D_00724C7C = 0.0f;
-    D_00724C70 = func_003e9320();
+    D_00724C70 = (s32)func_003e9320();
     func_003e9830(D_00724C70, *(s32 *)&((MdlEffectCamera *)(u32)kwlnGetCamera())->frame);
 }
 

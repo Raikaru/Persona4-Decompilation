@@ -1,3 +1,4 @@
+#include "btl_ai_table_action_api.h"
 #include "btl_target_create_target_packet_internal.h"
 #include "btl_target_angle_between_internal.h"
 #include "btl_sound_clear_status_counters_internal.h"
@@ -58,12 +59,11 @@ typedef struct BtlTargetSimpleWork
     u32 param;
 } BtlTargetSimpleWork;
 struct BtlPacket* btlTargetCreateEmptyPacket(void);
-extern u8 *btlTargetCreateSimplePacket(s32, s64); /* lint: allow H011 -- raw s64 argument is passed unconverted, as in code1_001e */
 
+extern u8 *btlTargetCreateSimplePacket(s32, s64); /* lint: allow H011 -- raw s64 argument is passed unconverted, as in code1_001e */
 extern s64 scrGetParamInt(); /* lint: allow H011 -- raw s64 call result feeds s64 temporaries, as in code1_001e */
 extern s32 scrGetParamIntS32(s32 index);
 extern s64 btlPacketEnqueue(u8 *, u32);
-extern s32 btlAICommandPickTableAction(u8 *); /* lint: allow H011 -- s32 view of the u8 definition, as in code1_001e; the u8 view changes the caller's extension */
 extern u8 *btlAISelectWeightedEntry(u8 *, u32);
 extern void *D_00609CE0[];
 extern f32 sqrtf(f32);

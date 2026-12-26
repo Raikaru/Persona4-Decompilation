@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "sdk_ot_flush_api.h"
 #include "field_scene_task_api.h"
 #include "k_clump_lighting_api.h"
@@ -33,7 +34,6 @@ extern u8 *MT_Scene_GetResListHead(s32 resourceType);
 #include "model_access_internal.h"
 /* These providers are required by more than one shadow callback. Their owner
  * definitions return the frame/model pointer or consume an allocated queue node. */
-extern struct RwFrame *func_003e9320(void);
 extern struct RwFrame *func_003e9df0(struct RwFrame *frame);
 
 
@@ -436,7 +436,7 @@ void *FldShadow_CreateCaster(u8 *parentTask, u16 resourceId, u16 requestedMode)
             f32 positionZ = D_005F18B8;
             *(u64 *)&pos = positionXY;
             pos.z = positionZ;
-            func_003efd20(camera, (u8 *)func_003e9320());
+            func_003efd20(camera, func_003e9320());
             frameSlot = (u8 **)&((RwCamera *)camera)->object.object.parent;
             func_003e9df0((struct RwFrame *)((RwCamera *)(camera))->object.object.parent);
             func_003e9c10(*frameSlot, (const f32 *)&pos, 0);

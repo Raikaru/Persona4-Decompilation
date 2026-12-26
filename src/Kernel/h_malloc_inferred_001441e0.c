@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 typedef struct ResrcManager ResrcManager;
 #include "resrc_list_head_internal.h"
 #include "h_cdvd_path_internal.h"
@@ -142,9 +143,7 @@ extern s32 FldMap_IsInBandB(s32 fieldId, s32 roomId);
 extern void func_00440b68();
 extern s32 FldFilterCreate(s32 parent);
 extern struct ResrcManager *resrcMngCreate(void);
-extern u16 MT_Scene_CreateResLightChar(u16 resId);
 extern void SceneDraw_InitResList4(void);
-extern u16 MT_Scene_CreateResLightNpc(u16 resId);
 extern void SceneDraw_InitResList5(void);
 extern u8 D_005EF7D0[];
 extern u8 D_005EF800[];

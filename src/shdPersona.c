@@ -279,7 +279,6 @@ s32 shdPersonaCalcExpRemaining(DatPersonaRecord *persona, s32 extraLevels)
 u8 datPersonaGetStat(DatPersonaRecord *persona, s32 statIndex);
 u8 datPersonaGetBuffedStat(DatPersonaRecord *persona, s32 statIndex);
 u8 datPersonaGetTotalStat(DatPersonaRecord *persona, s32 statIndex);
-/* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
 s32 datPersonaRunSkillSlot(u8 *persona, u16 slotIndex);
 extern u16 D_007465D0[];
 // Fill a persona status block with level, EXP to next level, five stats (base, buffed or total by

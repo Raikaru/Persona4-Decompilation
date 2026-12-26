@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "field_scene_creation_api.h"
 #include "mdl_effect_scale_api.h"
 #include "field_resource_scene_api.h"
@@ -116,7 +117,6 @@ extern u8 D_005EF6C8[];
 extern f32 fGpffff8110;
 
 extern void MT_Scene_DestroyRes(u16 resTypeId);
-extern u8 *resrcMngCreateRes(s32 resManager, s32 resTypeId);
 extern u8 *resrcMngFindResById(u8 *manager, u16 resourceId);
 extern u8 *func_003e0f80(void);
 extern void memcpy(void *dest, const void *src, s32 size);
@@ -252,7 +252,7 @@ extern f32 D_008872F8[];
 /* Initialize the selected resource kind and return its packed type/id, or zero on allocation
  * failure. */
 // FUN_001459B0
-s32 MT_Scene_CreateObjectRes(u16 resourceId, s32 model, s8 drawMode) {
+s32 MT_Scene_CreateObjectRes(u16 resourceId, s32 model, u64 drawMode) {
     f32 initialPosition[3];
     s32 resourceTypeId;
     s32 manager;
@@ -268,7 +268,7 @@ s32 MT_Scene_CreateObjectRes(u16 resourceId, s32 model, s8 drawMode) {
         func_00440b68(&D_005EF870);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -310,7 +310,7 @@ s32 MT_Scene_CreateModelFldRes(u16 resourceId, s32 model) {
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -347,7 +347,7 @@ s32 MT_Scene_CreateRes11(u16 resourceId, s32 model) {
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -384,7 +384,7 @@ s32 MT_Scene_CreateFldRes(u16 resourceId, s32 model) {
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -408,7 +408,7 @@ s32 MT_Scene_CreateFldHitLight(u16 resourceId, f32 *position, f32 width, f32 hei
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -439,7 +439,7 @@ s32 MT_Scene_CreateRes21Light(u16 resourceId, f32 *position, f32 width, f32 heig
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -469,7 +469,7 @@ s32 MT_Scene_CreatePointRes14(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -494,7 +494,7 @@ s32 MT_Scene_CreatePointRes15(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -519,7 +519,7 @@ s32 MT_Scene_CreatePointRes16(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -544,7 +544,7 @@ s32 MT_Scene_CreatePointRes17(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -569,7 +569,7 @@ s32 MT_Scene_CreatePointRes18(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -594,7 +594,7 @@ s32 MT_Scene_CreatePointRes19(u16 resourceId, f32 *position, f32 radius) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -632,7 +632,7 @@ s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }

@@ -1,3 +1,4 @@
+#include "btl_result_done_api.h"
 #include "btl_result_simple_set_done_flag_internal.h"
 #include "dat_entry_draw_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -1169,7 +1170,7 @@ void btlResultSimpleOnConfirm(u8 *object) {
 }
 
 // FUN_00221740
-u16 btlResultSimpleIsDone(u8 *object) {
+s32 btlResultSimpleIsDone(u8 *object) {
     u16 *work;
 
     work = (u16 *)kwlnTaskGetWork((void*)(object));

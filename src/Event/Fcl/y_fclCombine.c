@@ -277,7 +277,7 @@ extern s16 D_007490E0[];
 extern s8 D_00749100[];
 extern void nmMesWindowRequestRefresh(void);
 /* lint: allow H011 -- kept local: owner-header prototype is not a drop-in for this TU yet; retype its callers first */
-extern s32 datPersonaGetSkillAt(void *, s16);
+extern s32 datPersonaGetSkillAt(DatPersonaRecord *, s16);
 extern u16 *iGpffffb3ec;
 extern u8 *iGpffffb594;
 extern void datPersonaCacheRecord(u8 *);
@@ -7852,7 +7852,7 @@ s32 fclCombineFindRandomSkillIndex(u8 *task)
     scanSkillPairs:
         skillPair = &iGpffffb3ec[(s16)pairIndex * 2];
         originalSkill = skillPair[0];
-        if (originalSkill == datPersonaGetSkillAt(datStagedRecord(), randomSkillIndex)) {
+        if (originalSkill == datPersonaGetSkillAt((DatPersonaRecord *)datStagedRecord(), randomSkillIndex)) {
             return pairIndex;
         }
         pairIndex = (s16)(pairIndex + 1);

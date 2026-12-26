@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -69,7 +70,6 @@ extern u8 *func_003c49a0(u8 *arg0);
 extern s32 func_003ce2e0(u8 *arg0);
 extern s32 func_003c2c90(u8 *arg0);
 extern s32 func_003e3370(u8 *desc, u8 *arg1);
-extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5);
 extern s32 func_003e3c20(u8 *desc, u8 *arg1);
 extern s32 func_003e3070(u8 *desc, s32 arg0, s32 arg1);
 extern s32 func_003e30c0(u8 *desc, s32 arg0, s32 arg1);
@@ -159,15 +159,13 @@ extern s32 func_003cc170(void);
 #pragma schedule on
 s32 func_003c95a0(s32 arg0, s32 arg1) {
     extern s32 func_003cc170(void);
-    extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                             void *arg4, s32 arg5);
     extern u8 D_008865B0[];
     u8 *slot;
     s32 result;
     iGpffffb700 = arg1;
     if (func_003cc170() == 0)
         return 0;
-    result = func_003e1220(0x10, 8, 4, 1, D_008865B0, 0x4000B);
+    result = (s32)func_003e1220(0x10, 8, 4, 1, (struct RwFreeList *)D_008865B0, 0x4000B);
     slot = D_008872E0 + iGpffffb700;
     *(s32 *)slot = result;
     result = *(s32 *)slot;

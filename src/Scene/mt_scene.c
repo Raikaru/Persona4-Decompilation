@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "field_scene_query_api.h"
 #include "resrc_list_head_internal.h"
 #include "type.h"
@@ -32,7 +33,6 @@ extern u32 resrcMngGetTotalResInList(u8 *resLists, u8 resType);
 #define RESRC_MAKE_TYPEID(resId, resType) (((resId) & RESRC_ID_MASK) | ((resType) << 10))
 #define RESRC_TYPE_LIGHTCHAR 4
 extern int func_00440b68(const char* format, ...);
-extern Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId);
 #define RESRC_TYPE_LIGHTNPC 5
 
 /* Matches P3FES func_003b79a0. */
@@ -119,12 +119,12 @@ u32 MT_Scene_GetTotalResInList(u32 resType)
 
 /* Allocate a character-light resource and return its packed type/id, or zero on failure. */
 // FUN_001458B0
-u16 MT_Scene_CreateResLightChar(u16 resId)
+s32 MT_Scene_CreateResLightChar(u16 resId)
 {
     ResrcManager* resManager;
-    u16 resTypeId;
+    s32 resTypeId;
 
-    resTypeId = RESRC_MAKE_TYPEID(resId, RESRC_TYPE_LIGHTCHAR);
+    resTypeId = RESRC_MAKE_TYPEID(resId, RESRC_TYPE_LIGHTCHAR) & 0xFFFF;
 
     resManager = gMtScene->resManager;
     if (resManager == NULL)
@@ -144,12 +144,12 @@ u16 MT_Scene_CreateResLightChar(u16 resId)
 
 /* Allocate an NPC-light resource and return its packed type/id, or zero on failure. */
 // FUN_00145930
-u16 MT_Scene_CreateResLightNpc(u16 resId)
+s32 MT_Scene_CreateResLightNpc(u16 resId)
 {
     ResrcManager* resManager;
-    u16 resTypeId;
+    s32 resTypeId;
 
-    resTypeId = RESRC_MAKE_TYPEID(resId, RESRC_TYPE_LIGHTNPC);
+    resTypeId = RESRC_MAKE_TYPEID(resId, RESRC_TYPE_LIGHTNPC) & 0xFFFF;
 
     resManager = gMtScene->resManager;
     if (resManager == NULL)

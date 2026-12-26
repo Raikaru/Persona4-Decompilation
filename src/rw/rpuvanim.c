@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 /* Retail RenderWare functions attributed to rpuvanim.c; see docs/sky2/rw_unit_attribution.json. */
 
 /* Grouped RenderWare animation and UV-animation source units. */
@@ -16,7 +17,7 @@ extern s32 func_003df8a0(s32 value);
 extern s32 *func_003df890(s32 value);
 extern void func_003df7f0(s32 value);
 extern void func_003e0f40(s32 value);
-extern s32 func_003e1220(s32, s32, s32, s32, s32, s32);
+
 extern s32 func_003e2910(s32, void *, s32);
 extern s32 func_003df360(s32, void *, s32);
 extern void func_003d6010(u8 *value);
@@ -231,8 +232,8 @@ s32 UVAnimOpen(s32 arg0)
     s32 value;
 
     result = arg0;
-    value = func_003e1220(0x44, iGpffffab24, 4, iGpffffab28,
-                          iGpffffb748, 0x40135);
+    value = (s32)func_003e1220(0x44, iGpffffab24, 4, iGpffffab28,
+                          (struct RwFreeList *)iGpffffb748, 0x40135);
     iGpffffb748 = value;
     if (value == 0) {
         goto set_zero;

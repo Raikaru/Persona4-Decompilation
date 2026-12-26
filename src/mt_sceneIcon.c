@@ -1,3 +1,5 @@
+#include "mt_scene_internal.h"
+#include "mt_scene_icon_api.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd_readsync_internal.h"
@@ -31,9 +33,7 @@ extern u8 iGpffffa700;
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
-// lint: allow H011 -- measured: retail declared this old-style; a u16 prototype adds a mask on the
-// icon id.
-extern u8 *MT_Scene_GetRes();
+
 extern void mdlEffectStart(u8 *object);
 /* Returns 0 or -1; the task dispatcher discards it, so the callback site casts. */
 extern s32 mtSceneIconTaskUpdate(u8 *unusedTask);
@@ -118,7 +118,7 @@ void mtSceneIconTaskDestroy(u8 *unusedTask)
 // Starts the icon effect for kind 1 or 3 when iconIndex is 0xA and the handle is set; otherwise
 // spawns mtSceneIconTaskUpdate for the resource.
 // FUN_0026DA30
-s32 mtSceneIconSpawnTask(s32 resourceId, s32 iconIndex)
+s32 mtSceneIconSpawnTask(u16 resourceId, s32 iconIndex)
 {
     u8 *icon;
     u8 *work;

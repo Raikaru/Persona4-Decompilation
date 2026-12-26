@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "sdk_ot_node.h"
 #include "prim_world_sphere_api.h"
 #include "prim_queue_clear_api.h"
@@ -42,7 +43,7 @@ extern s32 D_008E4B38[];
 extern u8 D_008E4800[];
 extern u8 D_008E4B50[];
 extern u8 D_008E4D30[];
-extern s32 func_003e1220(s32 a0, s32 a1, s32 a2, s32 a3, void *a4, s32 a5);
+
 extern s32 iGpffffba98;
 extern s32 iGpffffba9c;
 extern u8 D_008E43C0[];
@@ -421,8 +422,8 @@ void primCylinderLine3D(f32 *position, f32 radius, f32 height, u8 *color, s32 se
 // FUN_00460910
 void PrimCreatePools(s32 queueCount, s32 batchCount)
 {
-    iGpffffba98 = func_003e1220(sizeof(OtPrimitiveNode), queueCount, 4, 1, D_008E43C0, 0x41002);
-    iGpffffba9c = func_003e1220(sizeof(OtPrimitiveNode), batchCount, 4, 1, D_008E43E4, 0x41003);
+    iGpffffba98 = (s32)func_003e1220(sizeof(OtPrimitiveNode), queueCount, 4, 1, (struct RwFreeList *)D_008E43C0, 0x41002);
+    iGpffffba9c = (s32)func_003e1220(sizeof(OtPrimitiveNode), batchCount, 4, 1, (struct RwFreeList *)D_008E43E4, 0x41003);
 }
 
 // Takes one zeroed 0x30-byte node from the queue pool (D_00724B88, tag 0x41002).

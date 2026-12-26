@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "include_asm.h"
 #include "type.h"
 #include "field_shadow_internal.h"
@@ -112,7 +113,6 @@ struct RwCamera
     void* frustumPlanes;       // 0x94
 };
 
-extern void* func_003efd20(RwCamera* camera, RwFrame* frame);
 extern void* func_003e9390(void* frame);
 extern void* func_003ec330(void* raster);
 extern void* func_003e8440(void* camera);

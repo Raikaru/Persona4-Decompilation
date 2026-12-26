@@ -191,7 +191,6 @@ extern u32 datGetScriptValue(s32 index);
 extern s32 D_007E8BF8[];
 void *memset(void *, s32, u32);
 /* Measured: widening these arguments changes the encounter-slot update. */
-s32 Encount_GetEntryRate(u16 field, u16 room, u16 entryIndex);
 s32 fldStepGetModelSlot(void);
 u8 *Encount_FindRecord(s32 field, s32 room, u16 index, u16 mode);
 
@@ -2113,7 +2112,7 @@ void FldUnit_UpdateEnemySlot(void)
     iGpffffb2e4 = 0;
     fieldId = *(u16 *)iGpffff9db0;
     roomId = *(u16 *)&((FieldUnitRoomKey *)iGpffff9db0)->roomId;
-    entryLimit = (u8 *)Encount_GetEntryRate(fieldId, roomId, stepIndex);
+    entryLimit = (u8 *)Encount_GetEntryRate(fieldId, roomId, stepIndex & 0xFFFF);
     if (entryLimit == 0) {
         return;
     }

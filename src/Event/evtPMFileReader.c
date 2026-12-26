@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "kwln_task_membership_internal.h"
 #include "h_cdvd_lookup_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -47,7 +48,6 @@ extern u8 D_0063C970[];
 extern u8 D_0063C990[];
 extern char iGpffffa7c0;
 extern void evtPolygonMovieFormatNames(s32 frame, s32 variant, u8 *primaryName, u8 *secondaryName, u8 *overlayName, u8 *extraName);
-extern void chkmemAllocSiteTag(u8 *file, s32 line);
 extern void evtMemAccount(s32 slot, s32 byteCount);
 extern void memset(void *dest, s32 value, s32 size);
 

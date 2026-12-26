@@ -1,3 +1,6 @@
+#include "rw_frame_owner_api.h"
+#include "rw_atomic_internal.h"
+#include "rw_freelist_create_internal.h"
 #include "rw_plugin_callbacks_internal.h"
 #include "Kosaka/k_clump_internal.h"
 #include "rw_geometry_internal.h"
@@ -20,7 +23,7 @@ extern u8 *func_003c49a0(u8 *arg0);
 extern s32 func_003ce2e0(u8 *arg0);
 extern s32 func_003c2c90(u8 *arg0);
 extern s32 func_003e3370(u8 *desc, u8 *arg1);
-extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5);
+
 extern s32 func_003e3c20(u8 *desc, u8 *arg1);
 extern s32 func_003e3070(u8 *desc, s32 arg0, s32 arg1);
 extern s32 func_003e30c0(u8 *desc, s32 arg0, s32 arg1);
@@ -120,7 +123,6 @@ extern void func_003cbe80(u8 *arg0, u8 *arg1);
 extern u8 D_0070AF90[];
 extern u8 D_0070B060[];
 extern s32 func_003e3870(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-extern void func_003efd20(u8 *arg0, u8 *arg1);
 extern s32 func_003e3020(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 extern void func_003cfa80(u8 *arg0, s32 arg1, f32 arg2, f32 arg3);
 extern s32 D_007647CC;
@@ -328,15 +330,15 @@ s32 func_003c1b80(s32 arg0) {
 // FUN_003C1B90
 /* measured: schedule moves the saved object into the call delay slot. */
 #pragma schedule on
-u8 *RpAtomicSetFrame(u8 *arg0, u8 *arg1, s32 arg2) {
+struct RpAtomic *RpAtomicSetFrame(struct RpAtomic *atomic, struct RwFrame *frame) {
     u8 *p;
     u8 flag;
-    p = arg0;
-    func_003efd20(p, arg1);
+    p = (u8 *)atomic;
+    func_003efd20(p, frame);
     flag = p[3];
     flag |= 1;
     p[3] = flag;
-    return p;
+    return (struct RpAtomic *)p;
 }
 /* measured: schedule off closes this function's bracket. */
 #pragma schedule off
@@ -665,7 +667,7 @@ u8 *func_003c3e10(u8 *arg0) {
 // FUN_003C3E90
 s32 func_003c3e90(s32 arg0, s32 arg1)
 {
-    extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
+
     extern s32 iGpffffaa98;
     extern s32 iGpffffaa9c;
     extern s32 iGpffffb6d0;
@@ -677,7 +679,7 @@ s32 func_003c3e90(s32 arg0, s32 arg1)
     s32 result;
 
     iGpffffb6d0 = arg1;
-    result = func_003e1220(*(s32 *)D_0070AFD0, iGpffffaa98, 0x10, iGpffffaa9c, D_00886550, 0x40012);
+    result = (s32)func_003e1220(*(s32 *)D_0070AFD0, iGpffffaa98, 0x10, iGpffffaa9c, (struct RwFreeList *)D_00886550, 0x40012);
     slot = (s32 *)(D_008872E0 + iGpffffb6d0);
     *slot = result;
     result = *slot;
@@ -731,7 +733,7 @@ extern s32 func_003c4010(u8 *arg0); /* P4: ported verbatim into src/renderware *
 // FUN_003C4040
 s32 func_003c4040(s32 arg0, s32 arg1)
 {
-    extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
+
     extern s32 iGpffffaaa0;
     extern s32 iGpffffaaa4;
     extern u8 D_00886580[];
@@ -743,7 +745,7 @@ s32 func_003c4040(s32 arg0, s32 arg1)
     s32 result;
 
     iGpffffb6e0 = arg1;
-    result = func_003e1220(*(s32 *)D_0070AFF0, iGpffffaaa0, 4, iGpffffaaa4, D_00886580, 0x40007);
+    result = (s32)func_003e1220(*(s32 *)D_0070AFF0, iGpffffaaa0, 4, iGpffffaaa4, (struct RwFreeList *)D_00886580, 0x40007);
     base = (s32 *)(D_008872E0 + iGpffffb6e0);
     *base = result;
     result = *base;

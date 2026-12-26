@@ -832,7 +832,7 @@ u8 *frFontAcquireGlyph(u8 *glyph, u32 glyphIndex)
     return raster;
 }
 extern char D_0063BC50[];
-extern u8 *fmGslContPopNode(s32 listAddress);
+#include "fm_gsl_pool_api.h"
 
 
 /* Creates a text glyph node for character arg0 in slot arg1 with style arg2 and flags arg3, and computes its metrics. */
@@ -1040,7 +1040,7 @@ u8 *frFontCreateTextList(u8 *text, s32 style, s8 palette, s32 effect, u8 *existi
         length = strlen(text);
     }
     if (list == NULL) {
-        list = fmGslContPopNode(*(u32 *)DAT_00881760_abs);
+        list = (u8 *)fmGslContPopNode(*(u32 *)DAT_00881760_abs);
         DAT_00881758_abs[0] += 1;
         if (list == NULL) {
             kAssertFail(&D_0063BAE8, 0x665);

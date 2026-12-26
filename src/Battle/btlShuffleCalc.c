@@ -1,3 +1,4 @@
+#include "btl_shuffle_step_pose_api.h"
 #include "btl_shuffle_calc_update_speed_internal.h"
 #include "btl_shuffle_calc_unit_step_b_internal.h"
 #include "btl_shuffle_calc_unit_step_internal.h"
@@ -112,7 +113,7 @@ void btlShuffleCalcScaleStep(u8 *screen, f32 depth, u8 *output) {
 
 /* Project screen coordinates using the camera-derived scale for the supplied depth. */
 // FUN_003715E0
-void btlShuffleCalcStepPose(u8 *screen, u8 *output, f32 depth) {
+void btlShuffleCalcStepPose(f32 *screen, f32 depth, f32 *output) {
     f32 scale;
     s32 viewport[8];
     u8 *cameraWindow;

@@ -5,6 +5,6 @@
 
 struct BtlUnit;
 /* Return the signed current motion as a word if active; zero otherwise. */
-s32 btlUnitGetMotionState(struct BtlUnit *unit);
+s16 btlUnitGetMotionState(struct BtlUnit *unit);
 
 #endif

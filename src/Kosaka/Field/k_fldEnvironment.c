@@ -1,3 +1,4 @@
+#include "field_clump_vector_api.h"
 #include "field_environment_debug_api.h"
 #include "field_resource_scene_api.h"
 #include "field_filter_task_api.h"
@@ -268,7 +269,6 @@ s32 FldEnvironmentLoad(u8 *file, s32 room)
     extern void kwlnSetColorRgba(u8 file, u8 room, u8 , u8 );
     /* Measured: the signed-byte owner declaration changes the caller transfer. */
     extern void kwlnSetColorBytes(u8 file, u8 room, u8 , u8 );
-    extern void FldRc_SetClumpVector(void *object, void *scale);
 
     extern char D_005EFEB0[];
     extern s32 iGpffffba48;

@@ -1,3 +1,4 @@
+#include "field_panel_api.h"
 #include "field_actor_task_api.h"
 #include "k_clump_look_at_api.h"
 #include "model_matrix_color_api.h"

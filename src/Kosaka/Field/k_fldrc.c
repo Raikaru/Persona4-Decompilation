@@ -1,3 +1,4 @@
+#include "field_clump_vector_api.h"
 #include "field_resource_load_api.h"
 #include "kwln_task_destroy_internal.h"
 #include "type.h"

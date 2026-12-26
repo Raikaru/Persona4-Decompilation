@@ -1,3 +1,5 @@
+#include "rw_frame_owner_api.h"
+#include "rw_atomic_internal.h"
 #include "af_pack_owner_internal.h"
 #include "h_cdvd_readsync_internal.h"
 #include "h_cdvd_directory_internal.h"
@@ -108,8 +110,6 @@ struct RpMaterial;
 extern u8* effAfterCreateRibbon(u8* work, struct RpMaterial* material);
 extern s32 func_003c00e0(void);
 extern void func_003c0210(void* a, void* b, s32 c);
-extern s32 func_003e9320(void);
-extern void RpAtomicSetFrame(void* a, void* b);
 extern void func_003c2a80(void* a);
 extern void effMiscProgressResetWork(void* a, void* b);
 extern void func_003c22f0(void* a);
@@ -455,8 +455,8 @@ u8* AfPackCreateInstance(u8* resource)
                                  ((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->material.rpMaterial);
             ((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.value = func_003c00e0();
             func_003c0210(((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.pointer, temp, 0);
-            RpAtomicSetFrame(((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.pointer,
-                          (void*)func_003e9320());
+            RpAtomicSetFrame((struct RpAtomic *)((AfPackRenderEntry *)(instance->renderObjects + i * (s32)sizeof(AfPackRenderEntry)))->atomic.pointer,
+                          func_003e9320());
             func_003c2a80(temp);
             effMiscProgressResetWork(instance->vertices + i * (s32)sizeof(EffAfterQueue), temp);
             func_003c22f0(temp);

@@ -1,3 +1,4 @@
+#include "field_clump_vector_api.h"
 #include "field_resource_scene_api.h"
 #include "model_clump_color_api.h"
 #include "model_matrix_color_api.h"
@@ -18,8 +19,6 @@
 extern void (*DAT_008873EC[])(void *);
 extern void FldColorCrossfadeStep(void);
 extern u8 *MT_Scene_GetResListHead(s32);
-extern void FldRc_SetClumpVector(s32, s32);
-extern void FldRc_SetObjectVector(s32, s32);
 
 #include "resrc_manager_internal.h"
 /* Scene render resources: an object, a clump count, then the clump handles. */
@@ -41,15 +40,15 @@ void MT_Scene_SetResVector(u8 *resource, s32 vector)
 
     work = MT_Scene_GetResListHead(0xA);
     if ((((SceneRenderResources *)resource)->flags & 1) != 0) {
-        FldRc_SetObjectVector(((SceneRenderResources *)resource)->object, vector);
+        FldRc_SetObjectVector((void *)(s32)((SceneRenderResources *)resource)->object, (void *)vector);
     }
     index = 0;
     while ((u32)index < ((SceneRenderResources *)resource)->clumpCount) {
-        FldRc_SetClumpVector(((SceneRenderResources *)resource)->clumps[index], vector);
+        FldRc_SetClumpVector((void *)(s32)((SceneRenderResources *)resource)->clumps[index], (void *)vector);
         index += 1;
     }
     while (work != NULL) {
-        FldRc_SetClumpVector((s32)mdlGetClump((void *)((s32)((ResrcRecord *)work)->slotHandle[1])), vector);
+        FldRc_SetClumpVector((void *)(s32)mdlGetClump((void *)((s32)((ResrcRecord *)work)->slotHandle[1])), (void *)vector);
         work = (u8 *)((ResrcRecord *)work)->next;
     }
 }

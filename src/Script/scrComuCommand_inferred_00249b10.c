@@ -1,3 +1,4 @@
+#include "cmm_eligible_community_api.h"
 #include "Kosaka/k_command_internal.h"
 #include "include_asm.h"
 #include "sdk_task_registration.h"
@@ -26,7 +27,6 @@ extern void cmmCommunityClearBroken(s32 communityId);
 extern s32 cmmCommunityAddScaledPoints(s32 communityId, u32 points);
 extern u16 cmmCommunityAddPoints(s32 communityId, s32 points, s32 resourceId);
 extern void calSplitDayOfYear(s32 dateIndex, s32 *monthOut, s32 *dayOut);
-extern s32 cmmNthEligibleCommunity(s32 requestedIndex, s32 month, s32 day);
 
 extern f32 D_00761260;
 extern f32 fGpffff811c;

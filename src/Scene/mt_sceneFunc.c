@@ -1,3 +1,4 @@
+#include "mt_scene_icon_api.h"
 #include "field_scene_task_api.h"
 #include "mdl_layer_key_query_api.h"
 #include "mdl_alpha_clear_api.h"
@@ -91,7 +92,6 @@ extern void mdlEffectSeqStop(void);
 
 extern void MT_Scene_WrapObjectAngles(s32 object);
 extern float MT_Scene_GetCurveLength(char *path);
-extern s32 mtSceneIconSpawnTask(u16 resourceId, s32 iconIndex);
 extern void memset(void *dst, s32 value, s32 size);
 extern f32 RwV3dNormalize();
 extern s64 D_0063B110;
@@ -1490,7 +1490,7 @@ s32 MT_Scene_SpawnResIconTask(u32 resourceId, u32 icon)
 
     if (resource == NULL) return 0;
     if (resource == NULL) return 0;
-    if (mtSceneIconSpawnTask(*(u16 *)resource, icon & 0xFF) != 0) goto done;
+    if (mtSceneIconSpawnTask(((ResrcHeader *)resource)->resTypeId, icon & 0xFF) != 0) goto done;
     return 0;
 done:
     return 1;

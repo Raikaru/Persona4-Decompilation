@@ -1,3 +1,4 @@
+#include "field_panel_api.h"
 #include "camp_menu_task_api.h"
 #include "field_actor_task_api.h"
 #include "g_data_internal.h"
@@ -44,7 +45,6 @@ extern s32 FldStepGetScriptData(void);
 extern s32 FldStepGetScriptSize(void);
 extern s32 scrStartProcedureChecked(s32, s32, s32, s32);
 extern u16 D_008C024E[];
-extern void FldPanel2dSetState(s32, s32);
 extern void smapRefreshCells(u8 *, s8);
 extern void smapSetPhase(s32, s32);
 extern void datSetFlag(s32, s32);
@@ -88,7 +88,7 @@ s32 FldSmapViewTriggerRun(u8 *task)
         FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 1);
         sdkSndStartStream(0, 0, 0, 3);
         frame = (u8 *)MT_Scene_GetFrameState();
-        FldPanel2dSetState((s32)((FldFrame *)frame)->panelTask, 1);
+        FldPanel2dSetState((u8 *)(s32)((FldFrame *)frame)->panelTask, 1);
         frame = (u8 *)MT_Scene_GetFrameState();
         smapRefreshCells(((FldFrame *)frame)->smapObject, 1);
         eventWork->state += 1;
@@ -99,7 +99,7 @@ s32 FldSmapViewTriggerRun(u8 *task)
             frame = (u8 *)MT_Scene_GetFrameState();
             FldFrameObjSetActive((u8 *)((s32)((FldFrame *)frame)->supporterTask), 0);
             frame = (u8 *)MT_Scene_GetFrameState();
-            FldPanel2dSetState((s32)((FldFrame *)frame)->panelTask, 0);
+            FldPanel2dSetState((u8 *)(s32)((FldFrame *)frame)->panelTask, 0);
             frame = (u8 *)MT_Scene_GetFrameState();
             smapRefreshCells(((FldFrame *)frame)->smapObject, 0);
             sdkSndStartStream(0, 0, 0, 4);
@@ -147,7 +147,7 @@ s32 FldCampTriggerRun(u8 *task)
     switch (state) {
     case 0:
         if (((FldFrame *)MT_Scene_GetFrameState())->panelTask != 0)
-            FldPanel2dSetState((s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 1);
+            FldPanel2dSetState((u8 *)(s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 1);
         fclMiscStopAndClose();
         fclMiscSetDoneFlag();
         FldFrameObjSetActive((u8 *)((s32)((FldFrame *)MT_Scene_GetFrameState())->supporterTask), 1);
@@ -160,7 +160,7 @@ s32 FldCampTriggerRun(u8 *task)
     case 1:
         if (kwlnTaskIsLinked((void *)((FldEventWork *)work)->scriptTask) != 1) {
             if (((FldFrame *)MT_Scene_GetFrameState())->panelTask != 0)
-                FldPanel2dSetState((s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 0);
+                FldPanel2dSetState((u8 *)(s32)((FldFrame *)MT_Scene_GetFrameState())->panelTask, 0);
             if (datGetFlag(0x1401) != 0) {
                 fldStepSaveBoard(FldStepIndex());
                 datSetFlag(0x1401, 0);

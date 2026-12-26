@@ -1,3 +1,4 @@
+#include "dat_calc_enemy_reward_api.h"
 #include "dat_calc_resolve_skill_internal.h"
 #include "dat_calc_clear_block_internal.h"
 #include "dat_calc_character_kind_internal.h"
@@ -49,7 +50,6 @@ extern s32 (*D_00624FF0[])(u8 *arg0, s32 arg1, s32 arg2);
 
 
 extern u32 datCalcRandomBelow();
-extern s32 datCalcEnemyExp(s32 unit);
 extern s32 datCalcEnemyMoney(s32 unit);
 extern u16 datCalcPickWeightedSkill(u8 *unit, s32 *usedFlaggedSkill);
 
@@ -946,7 +946,7 @@ void btlTargetRecordDefeatReward(u8 *action)
                 MEMBER(u16, action, BtlAction, unk_1a) = (u16)(actionFlags | 0x20);
                 MEMBER(s32, D_0076449C, BtlBattleState, rewardExp) =
                     MEMBER(s32, D_0076449C, BtlBattleState, rewardExp) +
-                    datCalcEnemyExp((s32)((BtlUnit *)unit)->datUnit);
+                    datCalcEnemyExp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit));
                 MEMBER(s32, D_0076449C, BtlBattleState, rewardMoney) =
                     MEMBER(s32, D_0076449C, BtlBattleState, rewardMoney) +
                     datCalcEnemyMoney(MEMBER(s32, unit, BtlUnit, datUnit));

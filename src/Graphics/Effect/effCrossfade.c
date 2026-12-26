@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "kwln_task_query_internal.h"
 #include "sdk_ot_append_api.h"
 #include "runtime_debug_site_internal.h"
@@ -52,8 +53,6 @@ extern void mdlEffectReleaseCameraTexture(u8 *object);
 extern s32 CrossfadeUpdate(u8 *task);
 extern void CrossfadeAdvance(u8 *unusedTask, u8 *work);
 extern u8 *func_003e84a0(void);
-extern s32 func_003e9320(void);
-extern void func_003efd20(void *a, void *b);
 extern s32 func_003ec590(s32 a, s32 b, s32 c, s32 d);
 extern void RpSkyTexCacheRasterLock(s32 a, s32 b);
 extern void RwCameraSetProjectionType(void *a, s32 b);
@@ -80,7 +79,7 @@ s32 CrossfadeUpdate(u8 *task) {
         if (work->camera == NULL) {
             return 0;
         }
-        func_003efd20(work->camera, (void *)func_003e9320());
+        func_003efd20(work->camera, func_003e9320());
         if (work->camera->frame == 0) {
             return 0;
         }

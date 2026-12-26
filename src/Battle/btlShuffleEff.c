@@ -1,3 +1,4 @@
+#include "btl_shuffle_step_pose_api.h"
 #include "btl_shuffle_eff_spawn_internal.h"
 #include "btl_shuffle_eff_release_internal.h"
 #include "btl_shuffle_calc_look_at_internal.h"
@@ -28,9 +29,6 @@ extern void mdlEffectStart(u8 *object);
 extern void mdlEffectSetChildPositionVec(void *object, void *position);
 extern void mdlEffectSetEulerRotation(u8 *object, f32 angleX, f32 angleY, f32 angleZ);
 
-/* The callee's real signature is (f32 *, f32 *, f32); this prototype puts the float second because
- * retail loads the arguments in that order. */
-extern void btlShuffleCalcStepPose(f32 *screen, f32 output, f32 *depth);
 
 /* measured: retail adds the index before the base, which only happens when the operands go through
  * this helper's parameters. */

@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "prim_queue_alloc_api.h"
 #include "model_matrix_color_api.h"
 #include "sdk_ot_append_api.h"
@@ -384,7 +385,6 @@ s32 FldRainUpdate(u8 *task)
     extern RainMatrix *func_003e9700(struct RwFrame *frame);
     extern u32 RpRandom(void);
     extern struct RpAtomic *func_003a2340(s32 count, u32 dataFlags, u32 platformFlags);
-    extern struct RwFrame *func_003e9320(void);
     extern struct RpAtomic *RpAtomicSetFrame(struct RpAtomic *atomic, struct RwFrame *frame);
     extern s32 func_003a2950(struct RpAtomic *atomic, enum RpPTankSkyRenderState state, u32 value);
     extern RwTexDictionary *func_003ef6d0(void);

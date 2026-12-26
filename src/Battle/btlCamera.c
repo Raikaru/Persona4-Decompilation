@@ -1,3 +1,4 @@
+#include "btl_unit_motion_state_internal.h"
 #include "btl_unit_model_anim_frame_internal.h"
 #include "btl_camera_select_mode_internal.h"
 #include "btl_camera_start_effect_internal.h"
@@ -36,7 +37,6 @@ RwV3d* RtQuatTransformVectors(RwV3d* vectorsOut, const RwV3d* vectorsIn,
 
 typedef struct BtlCamera BtlCamera;
 
-s16 btlUnitGetMotionState(BtlUnit* unit);
 
 typedef struct BtlUnitStateWork BtlUnitStateWork;
 

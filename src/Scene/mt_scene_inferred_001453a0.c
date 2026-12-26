@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "mdl_matrix_translate_api.h"
 #include "model_matrix_color_api.h"
 #include "rw_matrix_optimize_internal.h"
@@ -108,7 +109,6 @@ extern u8 D_005EF6C8[];
 extern f32 fGpffff8110;
 
 
-extern u8 *resrcMngCreateRes(s32 resManager, s32 resTypeId);
 extern u8 D_005EF890[];
 extern u8 D_005EF8B0[];
 extern u8 D_005EF8D0[];
@@ -255,7 +255,7 @@ s32 MT_Scene_CreateRes08(u16 resourceId)
         func_00440b68(D_005EF840);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -278,7 +278,7 @@ s32 MT_Scene_CreateRes07(u16 resourceId) {
         func_00440b68(&D_005EF820);
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -323,7 +323,7 @@ s32 MT_Scene_CreateModelCharShadowRes(u16 resourceId, u16 shadowModelId, void *m
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -365,7 +365,7 @@ s32 MT_Scene_CreateModelUnkRes(u16 resourceId, s32 model) {
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }
@@ -405,7 +405,7 @@ s32 MT_Scene_CreateModelNpcShadowRes(u16 resourceId, u16 shadowModelId, s32 mode
     if (model == 0) {
         return 0;
     }
-    resource = resrcMngCreateRes(manager, resourceTypeId);
+    resource = (u8 *)resrcMngCreateRes((struct ResrcManager *)manager, resourceTypeId);
     if (resource == NULL) {
         return 0;
     }

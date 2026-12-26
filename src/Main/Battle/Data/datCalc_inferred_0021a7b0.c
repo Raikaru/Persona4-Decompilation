@@ -1,3 +1,4 @@
+#include "btl_result_done_api.h"
 #include "btl_shuffle_create_internal.h"
 #include "btl_shuffle_task_is_cancel_requested_internal.h"
 #include "btl_shuffle_task_is_busy_internal.h"
@@ -1019,7 +1020,6 @@ s32 btlShuffleUpdateTask(u8 *sdkTaskBytes)
     extern void btlShuffleTaskSetBusy(u8 *object);
     extern void btlXpPrepareAwards(u8 *awards, u8 *reward);
     extern void btlShuffleTaskResetPhase(u8 *object);
-    extern s32 btlResultSimpleIsDone(u8 *object);
     extern void btlResultSimpleOnConfirm(u8 *object);
     extern s32 btlLogoTitleCreate(s32 parent);
     extern s32 btlResultOverlayCreate(s32 parent);

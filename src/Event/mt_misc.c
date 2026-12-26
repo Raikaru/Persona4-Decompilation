@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "sdk_snd_transition_internal.h"
 #include "sdk_snd_internal.h"
 #include "mt_scene_internal.h"
@@ -9,7 +10,6 @@
 
 extern int MT_Scene_GetObject();
 extern int MT_Scene_DestroyRes();
-extern u16 MT_Scene_CreateObjectRes(u32, int, u64);
 extern void func_00440b68(...);
 extern void MT_Scene_SetResActiveById(u16, int);
 extern char DAT_0063c8a0[];
@@ -67,7 +67,7 @@ void mtMiscSetSlotRes(int tableAddress, int slotIndex, int entryIndex, u64 creat
             value = ((EvtEffectEntry *)((u8 *)(uintptr_t)(entryIndex * 0x2c) + (uintptr_t)tableAddress + 0x10))->lookupResult;
         }
         if (value != 0) {
-            resourceId = MT_Scene_CreateObjectRes((int)slotIndex + 200U & 0xffff, value, creationFlags);
+            resourceId = MT_Scene_CreateObjectRes((u16)(slotIndex + 200), value, creationFlags);
             func_00440b68(DAT_0063c8a0, resourceId);
             MT_Scene_SetResActiveById(resourceId, 1);
             *slot = resourceId;

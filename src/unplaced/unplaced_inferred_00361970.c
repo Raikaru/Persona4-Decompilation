@@ -26,7 +26,7 @@ typedef struct CmpPartyRowMotion {
     s16 frame, duration;
 } CmpPartyRowMotion;
 
-extern void radarAnimateValue(u8 *work, s16 frame, s32 mode);
+#include "radar_animation_internal.h"
 extern s32 nLineIsIdle(void);
 extern u32 datGetFlag(s32 bit);
 extern void sdkSpriteFreeNode(void *node);
@@ -48,7 +48,7 @@ extern s32 cmpConfigIsStepDone(u8 *task);
 extern s32 cmpConfigIsStepCancelled(u8 *task);
 extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern void nmMesWindowRequestRefresh(void);
-extern s32 nmMesWindowSlotResult(s64 slotIndex);
+#include "nm_message_slot_result_api.h"
 extern s32 nmMesWindowCloseSlot(s64 slotIndex, s32 release);
 extern void nmMesWindowStepSlot(s32 slotIndex, s32 release);
 
@@ -171,7 +171,7 @@ void radarStepValueAnimation(u8 *work) {
     for (animationIndex = 0; animationIndex <= 0; animationIndex++) {
         record = work + animationIndex * 0x30;
         count = MEMBER(s16, work, RadarMenuWork, slideElapsed);
-        radarAnimateValue(record + 0x5B8, count, 0);
+        radarAnimateValue(record + 0x5B8, (s16)count, 0);
     }
   }
 

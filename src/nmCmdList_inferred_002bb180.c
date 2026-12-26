@@ -1,3 +1,4 @@
+#include "nm_message_slot_result_api.h"
 #include "nm_message_record.h"
 #include "btl_action_internal.h"
 #include "list_item_internal.h"
@@ -75,7 +76,7 @@ extern void fclFadeRectSetRenderStates(s32 unusedQueue, u8 *work);
 #pragma pop
 /* Returns the result byte of slot slotIndex, or -1 when the slot is empty. */
 // FUN_002BB180
-s8 nmMesWindowSlotResult(s64 slotIndex)
+s32 nmMesWindowSlotResult(s64 slotIndex)
 {
     u8 *record;
 

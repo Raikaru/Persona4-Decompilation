@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "resrc_list_head_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "include_asm.h"
@@ -117,7 +118,7 @@ void resrcMngDestroy(ResrcManager* resManager)
 
 /* Allocate the kind-specific record, initialize unit scale and append it; duplicate packed ids assert. */
 // FUN_00147190
-Resrc* resrcMngCreateRes(ResrcManager* resManager, u16 resTypeId)
+Resrc* resrcMngCreateRes(ResrcManager* resManager, s32 resTypeId)
 {
     Resrc* res;
     Resrc* currRes;

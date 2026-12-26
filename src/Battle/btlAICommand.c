@@ -1,3 +1,4 @@
+#include "btl_ai_table_action_api.h"
 #include "dat_calc_clear_field18_internal.h"
 #include "btl_aicommand_pick_ai_target_internal.h"
 #include "dat_calc_pick_special_item_internal.h"
@@ -1773,7 +1774,7 @@ void btlAICommandSetActionCode(struct BtlAction * action, struct BtlAiCommandWor
 #pragma pop
 /* Evaluate two rows of three conditions and return the first eligible action selector. */
 // FUN_001DE800
-u8 btlAICommandPickTableAction(u8 *action) {
+u32 btlAICommandPickTableAction(u8 *action) {
     BtlAiRecord *base;
     BtlAiConditionRow *row;
     s32 rowIndex;
@@ -1939,7 +1940,6 @@ void btlAICommandSetUnitAction(s32 action, s32 work)
         ((BtlAiCommandWork *)work)->procedureActive = 1;
     }
     else {
-        extern u32 btlAICommandPickTableAction(u8 *);
         actionId = btlAICommandPickTableAction((u8 *)action) & 0xFFFF;
         weightedCommand = (s32)btlAISelectWeightedEntry((u8 *)action, actionId);
         btlAICommandSetActionCode((struct BtlAction *)((u8 *)action), (struct BtlAiCommandWork *)((u8 *)work), ((BtlAiWeightedCommand *)weightedCommand)->command);

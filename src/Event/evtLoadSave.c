@@ -1,3 +1,4 @@
+#include "resrc_create_internal.h"
 #include "evt_node_alloc_internal.h"
 #include "mdl_attached_owner_api.h"
 #include "model_clump_color_api.h"
@@ -30,7 +31,6 @@ static inline u8 *evtLoadRecordPayload(u8 *source, s32 recordIndex, s32 recordOf
 
 
 extern u32 MT_Scene_GetResManager(void);
-extern u16 MT_Scene_CreateRes07(u16);
 extern void MT_Scene_OffsetPointByRotation(f32 *, f32, f32, f32, f32, f32 *);
 extern void *evtNodeAllocWithRes(s32 kind, u8 *ownerBytes, u16 resourceId, s32 resourceAddress);
 extern void evtSetKindExclusiveRes(u8 *, s32);

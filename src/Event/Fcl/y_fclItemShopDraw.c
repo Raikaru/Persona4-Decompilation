@@ -136,7 +136,7 @@ extern s32 fclItemShopPanelUpdate(u8 *task);
 void yListDestroy(void);
 
 u32 datItemPrice(s16);
-void *sdkSpriteNewNode(void *, s32, ...);
+#include "sdk_sprite_node_internal.h"
 void sdkSpriteFreeNode(void *);
 void fclBustupObjChangeFlagBit(u8 *task, s32 bit, s8 clear);
 s32 fclPackRgba(u8, u8, u8, u8);
@@ -337,7 +337,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         fclBustupObjChangeFlagBit(((FclItemShopWork *)work)->panels[85], 0, 0);
         fclBustupObjStartAlpha(shopFields->panels[85], 0, 0xFF, 0, 0, 0x2B);
         fclBustupObjStartUniformRevealScale(shopFields->panels[85], 0.1f, 1.0f, 0, 0xF, 0x2B);
-        labelFont = sdkSpriteNewNode((void *)((FclItemShopWork *)work)->spriteFile, 0x55);
+        labelFont = sdkSpriteNewNode((u32)((FclItemShopWork *)work)->spriteFile, 0x55);
         fclBustupObjStartPosition(shopFields->panels[85],
                       fclMakeVec2((sdkSpriteScaledWidth((u8 *)(labelFont)) / 10.0f) * 5.0f + tbl->x + 0.0f,
                                     (sdkSpriteScaledHeight((u8 *)(labelFont)) / 10.0f) * 5.0f + tbl->y + 0.0f),
@@ -403,7 +403,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
             fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[3])[panelIndex], 0, 0xFF, 0, 5, layer0);
             fclBustupObjSetAnchorValue((&((FclItemShopWork *)work)->panels[3])[panelIndex], (f32)(panelIndex + 0x1A));
             fclBustupObjSetAnchorMode((&((FclItemShopWork *)work)->panels[3])[panelIndex], 0x63);
-            rowFont = sdkSpriteNewNode((void *)shopFields->spriteFile, rowIndex);
+            rowFont = sdkSpriteNewNode((u32)shopFields->spriteFile, rowIndex);
             fclBustupObjStartPosition((&((FclItemShopWork *)work)->panels[3])[panelIndex],
                           fclMakeVec2((sdkSpriteScaledWidth((u8 *)(rowFont)) / 10.0f) * 1.5f + coords[0] + 0.0f,
                                         (sdkSpriteScaledHeight((u8 *)(rowFont)) / 10.0f) * 1.5f + coords[1] + 0.0f),
@@ -678,7 +678,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                         slotPos = (f32 *)((u8 *)D_0064A090 + slot * 8);
                         fclBustupObjStartUniformRevealScale((&((FclItemShopWork *)work)->panels[3])[n], 1.0f, 0.5f, 0, 3, n);
                         fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[3])[n], 0xFF, 0, 0, 3, n);
-                        slotFont = sdkSpriteNewNode((void *)((FclItemShopWork *)work)->spriteFile, slot);
+                        slotFont = sdkSpriteNewNode((u32)((FclItemShopWork *)work)->spriteFile, slot);
                         fclBustupObjStartPosition((&((FclItemShopWork *)work)->panels[3])[n], fclMakeVec2(slotPos[0], slotPos[1]),
                                       fclMakeVec2((sdkSpriteScaledWidth((u8 *)(slotFont)) / 10.0f) * 1.5f + slotPos[0] + 0.0f,
                                                     (sdkSpriteScaledHeight((u8 *)(slotFont)) / 10.0f) * 1.5f + slotPos[1] + 0.0f),
@@ -815,7 +815,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         fclBustupObjStartUniformRevealScale(shopFields->panels[82], 0.1f, 1.0f, 0, 8, 0xF);
         fclBustupObjSetAnchorValue(shopFields->panels[82], 45.0f);
         fclBustupObjSetAnchorMode(shopFields->panels[82], 0x5B);
-        labelFont = sdkSpriteNewNode((void *)((FclItemShopWork *)work)->spriteFile, 0x52);
+        labelFont = sdkSpriteNewNode((u32)((FclItemShopWork *)work)->spriteFile, 0x52);
         fclBustupObjStartPosition(shopFields->panels[82],
                       fclMakeVec2((sdkSpriteScaledWidth((u8 *)(labelFont)) / 10.0f) * 5.0f + tbl->x + 0.0f,
                                     (sdkSpriteScaledHeight((u8 *)(labelFont)) / 10.0f) * 5.0f + tbl->y + 0.0f),
@@ -848,7 +848,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
             fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[7])[panelIndex], 0, 0xFF, 0, 5, layer1);
             fclBustupObjSetAnchorValue((&((FclItemShopWork *)work)->panels[7])[panelIndex], (f32)(panelIndex + 0x1A));
             fclBustupObjSetAnchorMode((&((FclItemShopWork *)work)->panels[7])[panelIndex], 0x63);
-            rowFont = sdkSpriteNewNode((void *)shopFields->spriteFile, listIndex);
+            rowFont = sdkSpriteNewNode((u32)shopFields->spriteFile, listIndex);
             fclBustupObjStartPosition((&((FclItemShopWork *)work)->panels[7])[panelIndex],
                           fclMakeVec2((sdkSpriteScaledWidth((u8 *)(rowFont)) / 10.0f) * 1.5f + coords[0] + 0.0f,
                                         (sdkSpriteScaledHeight((u8 *)(rowFont)) / 10.0f) * 1.5f + coords[1] + 0.0f),
@@ -921,7 +921,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
         fclBustupObjSetAnchorValue(shopFields->panels[50], 61.0f);
         fclBustupObjSetAnchorMode(shopFields->panels[50], 0x5B);
         if (((FclItemShopWork *)work)->moonItemsUnlocked == 1) {
-            capFont = sdkSpriteNewNode((void *)shopFields->spriteFile, 0x51);
+            capFont = sdkSpriteNewNode((u32)shopFields->spriteFile, 0x51);
             tbl = (F2_0033 *)D_0064A318;
             fclBustupObjChangeFlagBit(((FclItemShopWork *)work)->panels[81], 0, 0);
             fclBustupObjStartPosition(shopFields->panels[81], fclMakeVec2(tbl->x, tbl->y), fclMakeVec2(tbl->x, tbl->y), 0, 0, 0);
@@ -949,7 +949,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
             ((FclObject *)fclBustupObjGetWork(shopFields->panels[87]))->tweenValue = 0.0f;
             fclBustupObjSetAnchorValue(shopFields->panels[87], 23.0f);
             fclBustupObjSetAnchorMode(shopFields->panels[87], 0x63);
-            labelFont = sdkSpriteNewNode((void *)shopFields->spriteFile, 0x58);
+            labelFont = sdkSpriteNewNode((u32)shopFields->spriteFile, 0x58);
             tbl = (F2_0033 *)D_0064A350;
             fclBustupObjChangeFlagBit(((FclItemShopWork *)work)->panels[88], 0, 0);
             fclBustupObjStartPosition(shopFields->panels[88],
@@ -1150,7 +1150,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                     fclBustupObjStartAlpha(shopFields->panels[82], 0xFF, 0, 0, 5, 0);
                     fclBustupObjStartUniformRevealScale(shopFields->panels[82], 1.0f, 0.6f, 0, 5, 0);
                     fclBustupObjSetAnchorValue(shopFields->panels[82], 45.0f);
-                    cardFont = sdkSpriteNewNode((void *)((FclItemShopWork *)work)->spriteFile, 0x52);
+                    cardFont = sdkSpriteNewNode((u32)((FclItemShopWork *)work)->spriteFile, 0x52);
                     fclBustupObjStartPosition(shopFields->panels[82], fclMakeVec2(tbl->x, tbl->y),
                                   fclMakeVec2((sdkSpriteScaledWidth((u8 *)(cardFont)) / 10.0f) * 2.0f + tbl->x + 0.0f,
                                                 (sdkSpriteScaledHeight((u8 *)(cardFont)) / 10.0f) * 2.0f + tbl->y + 0.0f),
@@ -1178,7 +1178,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                         fclBustupObjStartUniformRevealScale((&((FclItemShopWork *)work)->panels[7])[panelIndex], 1.0f, 0.7f, 0, 4, layer2);
                         fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[7])[panelIndex], 0xFF, 0, 0, 4, layer2);
                         fclBustupObjSetAnchorValue((&((FclItemShopWork *)work)->panels[7])[panelIndex], (f32)(panelIndex + 0x1A));
-                        font = sdkSpriteNewNode((void *)shopFields->spriteFile, cardIndex);
+                        font = sdkSpriteNewNode((u32)shopFields->spriteFile, cardIndex);
                         fclBustupObjStartPosition((&((FclItemShopWork *)work)->panels[7])[panelIndex], fclMakeVec2(coords[0], coords[1]),
                                       fclMakeVec2((sdkSpriteScaledWidth((u8 *)(font)) / 10.0f) * 1.5f + coords[0] + 0.0f,
                                                     (sdkSpriteScaledHeight((u8 *)(font)) / 10.0f) * 1.5f + coords[1] + 0.0f),
@@ -1312,7 +1312,7 @@ s32 fclItemShopUpdate(u8 *shopTask) {
                         fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[3])[fadeBand], 0, 0xFF, 0, 4, layer3);
                         fclBustupObjStartAlpha((&((FclItemShopWork *)work)->panels[3])[fadeBand], 0, 0xFF, 0, 0, layer3);
                         fclBustupObjSetAnchorValue((&((FclItemShopWork *)work)->panels[3])[fadeBand], (f32)(fadeBand + 0x1A));
-                        iconFont = sdkSpriteNewNode((void *)shopFields->spriteFile, index);
+                        iconFont = sdkSpriteNewNode((u32)shopFields->spriteFile, index);
                         fclBustupObjStartPosition((&((FclItemShopWork *)work)->panels[3])[fadeBand],
                                       fclMakeVec2((sdkSpriteScaledWidth((u8 *)(iconFont)) / 10.0f) * 1.5f + coords[0] + 0.0f,
                                                     (sdkSpriteScaledHeight((u8 *)(iconFont)) / 10.0f) * 1.5f + coords[1] + 0.0f),
@@ -1800,7 +1800,7 @@ void fclItemShopStartExit(u8 *shopTask) {
         fclBustupObjStartUniformRevealScale((void *)*(s32 *)item, 1.0f, 0.5f, 0, 10, layer);
         fclBustupObjStartAlpha((void *)*(s32 *)item, 0xFF, 0, 0, 10, layer);
         fclBustupObjSetAnchorMode((void *)*(s32 *)item, 0xAC);
-        font = sdkSpriteNewNode((void *)((FclItemShopWork *)work)->spriteFile, itemIndex);
+        font = sdkSpriteNewNode((u32)((FclItemShopWork *)work)->spriteFile, itemIndex);
         pos0 = fclMakeVec2(coords[0], coords[1]);
         x = (sdkSpriteScaledWidth((u8 *)(font)) / 10.0f) * 1.5f + coords[0] + 0.0f;
         y = (sdkSpriteScaledHeight((u8 *)(font)) / 10.0f) * 1.5f + coords[1] + 0.0f;
@@ -2139,7 +2139,7 @@ u8 *fclItemShopPanelCreate(void *task, s32 panelIndex, s32 spriteFile) {
     ((FclItemShopPanel *)work)->object.anchorValue = 100.0f;
     ((FclItemShopPanel *)work)->object.anchorMode = 0x55;
     ((FclItemShopPanel *)work)->object.spriteFlags = 0;
-    r = sdkSpriteNewNode((void *)(s32)panelFields->spriteResource, 0, itemData, i);
+    r = sdkSpriteNewNode((u32)(s32)panelFields->spriteResource, 0);
     ((FclItemShopPanel *)work)->centerX = (s16)(s32)(sdkSpriteScaledWidth((u8 *)(r)) / 2.0f);
     ((FclItemShopPanel *)work)->centerY = (s16)(s32)(sdkSpriteScaledHeight((u8 *)(r)) / 2.0f);
     sdkSpriteFreeNode(r);

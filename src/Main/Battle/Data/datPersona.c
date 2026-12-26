@@ -135,7 +135,7 @@ u8 datPersonaRosterSlotRank(s32 slotIndex)
 
 // Returns the u16 flags word of a roster slot; asserts when the slot is NULL.
 // FUN_00109470
-u16 datPersonaRosterSlotFlags(s32 slotIndex)
+u16 datPersonaRosterSlotFlags(u16 slotIndex)
 {
     DatPersonaRecord *p = datPersonaRosterSlot(slotIndex);
     if (p == NULL) {
@@ -294,7 +294,7 @@ s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkil
 // persona id or slot.
 // FUN_001097C0
 
-s32 datPersonaRunSkillSlot(u8 *persona, s32 slotIndex)
+s32 datPersonaRunSkillSlot(u8 *persona, u16 slotIndex)
 {
     DatPersonaRecord *personaRecord = (DatPersonaRecord *)(persona);
     u8 *skillTable;
@@ -1789,7 +1789,7 @@ s32 datPersonaCountSkills(DatPersonaRecord *persona)
 
 // Skill id in slot 0..7 of the persona record.
 // FUN_0010CF40
-u16 datPersonaGetSkillAt(DatPersonaRecord *persona, s16 slotIndex)
+s32 datPersonaGetSkillAt(DatPersonaRecord *persona, s16 slotIndex)
 {
     s32 index = slotIndex;
 

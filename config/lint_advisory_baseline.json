@@ -5,9 +5,6 @@
   "include/rfmai_internal.h": {
     "H011": 1
   },
-  "include/rw_atomic_internal.h": {
-    "H011": 1
-  },
   "include/sdk_process_internal.h": {
     "H011": 1
   },
@@ -21,25 +18,19 @@
     "H011": 2
   },
   "src/Battle/battle_inferred_00193630.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlAICommand.c": {
     "H003": 2,
-    "H011": 7
+    "H011": 6
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
     "H011": 2
-  },
-  "src/Battle/btlAction_inferred_001b1510.c": {
-    "H011": 1
   },
   "src/Battle/btlBoss_inferred_0022b0b0.c": {
     "H011": 2
   },
   "src/Battle/btlBoss_inferred_002305c0.c": {
-    "H011": 1
-  },
-  "src/Battle/btlCamera.c": {
     "H011": 1
   },
   "src/Battle/btlCamera_inferred_001c0e40.c": {
@@ -99,9 +90,6 @@
   "src/Battle/btlShuffleDraw.c": {
     "H011": 3
   },
-  "src/Battle/btlShuffleEff.c": {
-    "H011": 1
-  },
   "src/Battle/btlShuffleSeq.c": {
     "H003": 1,
     "H011": 3
@@ -128,13 +116,13 @@
     "H011": 1
   },
   "src/Battle/btlTarget_inferred_001f1030.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlTarget_inferred_001f42a0.c": {
     "H011": 1
   },
   "src/Battle/btlUnit.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlUnit_inferred_0019c0d0.c": {
     "H011": 1
@@ -153,13 +141,13 @@
     "H011": 1
   },
   "src/Event/Fcl/y_fclCombine.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Event/Fcl/y_fclCombineDraw.c": {
     "H011": 1
   },
   "src/Event/Fcl/y_fclItemShopDraw.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Event/Fcl/y_fclShopDraw.c": {
     "H011": 6
@@ -168,7 +156,7 @@
     "H011": 1
   },
   "src/Event/evtLoadSave.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Event/evtMain.c": {
     "H011": 5
@@ -180,7 +168,7 @@
     "H011": 1
   },
   "src/Event/mt_misc.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Graphics/Effect/effBlurFilter.c": {
     "H011": 1
@@ -189,7 +177,7 @@
     "H011": 2
   },
   "src/Graphics/Effect/effGeometry.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Effect/effParticle.c": {
     "H011": 4
@@ -211,7 +199,7 @@
     "H003": 1
   },
   "src/Graphics/Effect/eff_afpack.c": {
-    "H011": 5
+    "H011": 4
   },
   "src/Graphics/Model/mdlEffect.c": {
     "H003": 8,
@@ -285,9 +273,6 @@
   "src/Kernel/sdkChkmem.c": {
     "H011": 1
   },
-  "src/Kernel/sdkTask.c": {
-    "H011": 1
-  },
   "src/Kernel/sdkUttmx.c": {
     "H003": 1,
     "H011": 1
@@ -312,9 +297,6 @@
   },
   "src/Kosaka/Field/k_fldResource.c": {
     "H011": 4
-  },
-  "src/Kosaka/Field/k_fldUnit.c": {
-    "H011": 1
   },
   "src/Kosaka/Field/k_fldrc_inferred.c": {
     "H011": 1
@@ -359,7 +341,7 @@
     "H011": 4
   },
   "src/Main/Battle/Data/datCalc_inferred_0021a7b0.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Main/Battle/Data/datCalc_inferred_00231380.c": {
     "H011": 1
@@ -392,25 +374,22 @@
     "H011": 1
   },
   "src/Scene/mt_sceneFunc.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Scene/mt_sceneFunc_inferred_0026db60.c": {
     "H011": 1
   },
   "src/Scene/mt_scene_inferred_001453a0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Scene/mt_scene_inferred_001459b0.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Scene/mt_scene_inferred_00266a40.c": {
     "H011": 2
   },
   "src/Scene/resrcManager_inferred.c": {
     "H011": 2
-  },
-  "src/Script/scrComuCommand_inferred_00249b10.c": {
-    "H011": 1
   },
   "src/Yajima/y_draw.c": {
     "H003": 3
@@ -422,8 +401,7 @@
     "H011": 2
   },
   "src/Yajima/y_misc_inferred_00182310.c": {
-    "H003": 2,
-    "H011": 1
+    "H003": 2
   },
   "src/Yajima/y_smap.c": {
     "H003": 3
@@ -449,7 +427,7 @@
   },
   "src/cmmRankUp.c": {
     "H003": 2,
-    "H011": 6
+    "H011": 4
   },
   "src/cmmScript.c": {
     "H003": 1
@@ -550,7 +528,7 @@
   },
   "src/promoted/code1_0024.c": {
     "H003": 1,
-    "H011": 15
+    "H011": 14
   },
   "src/promoted/code1_0038.c": {
     "H011": 1
@@ -686,8 +664,7 @@
     "H011": 3
   },
   "src/unplaced/unplaced_inferred_001537c0.c": {
-    "H003": 1,
-    "H011": 2
+    "H003": 1
   },
   "src/unplaced/unplaced_inferred_0015d270.c": {
     "H003": 1
@@ -696,7 +673,7 @@
     "H003": 2
   },
   "src/unplaced/unplaced_inferred_00170960.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/unplaced/unplaced_inferred_0017cd60.c": {
     "H003": 2
@@ -798,9 +775,6 @@
   },
   "src/unplaced/unplaced_inferred_0035fc40.c": {
     "H003": 1
-  },
-  "src/unplaced/unplaced_inferred_00361970.c": {
-    "H011": 2
   },
   "src/unplaced/unplaced_inferred_0036d860.c": {
     "H003": 1

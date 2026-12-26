@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "rw_skin_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -129,7 +130,6 @@ extern u64 func_003b88c0(void);
 // FUN_003B7860
 #pragma schedule on
 s32 func_003b7860(s32 arg0) {
-    extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5);
     extern s32 func_003e8960(s32 arg0);
     extern void memset(void *arg0, s32 arg1, s32 arg2);
     extern s32 iGpffffaa80;
@@ -154,7 +154,7 @@ initialize:
         flags |= 4;
     }
     func_003b8d20(flags);
-    D_008864A8[0] = func_003e1220(0x48, iGpffffaa80, 4, iGpffffaa84, D_00886460, 0x40116);
+    D_008864A8[0] = (s32)func_003e1220(0x48, iGpffffaa80, 4, iGpffffaa84, (struct RwFreeList *)D_00886460, 0x40116);
     D_008864A0[0] = jtbl_008873E8[0](0x400F, 0x40116);
     memset(D_008864A0[0], 0, 0x400F);
     D_0088649C[0] = (s32)(D_008864A0[0] + 0xF) & ~0xF;

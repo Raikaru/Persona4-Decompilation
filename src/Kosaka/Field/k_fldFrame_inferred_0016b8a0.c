@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "k_clump_look_at_api.h"
 #include "model_clump_color_api.h"
@@ -150,7 +151,6 @@ extern u8 D_005F1698[];
 extern u8 D_005F16E0[];
 extern char D_005F16B0[];
 extern u8 D_007948D0[];
-extern void *func_003e9320(void);
 extern void func_003e9df0(void *);
 extern s32 func_003e0f80(void);
 extern s32 FldCameraTaskUpdate(u8 *task);

@@ -1,3 +1,4 @@
+#include "rw_freelist_create_internal.h"
 #include "rw_matrix_multiply_api.h"
 #include "runtime_allocator_internal.h"
 #include "include_asm.h"
@@ -58,7 +59,7 @@ extern u8 D_008872F0[];
 extern s32 func_003e87f0();
 extern void func_003df4d0(void *arg0);
 extern u8 D_0070B730[];
-s32 func_003e1220(s32, s32, s32, s32, void *, s32);
+
 extern s32 func_003ec480();
 s32 func_003e12f0(u8 *);
 s32 func_003e1740(u8 *);
@@ -70,7 +71,7 @@ void func_003e3d00();
 u8 *func_003e3f00(u8 *, u8 *, u8 *);
 void func_003e3e60();
 extern u8 *func_003df9f0(u8 *arg0, u8 *arg1);
-extern s32 func_003e1030(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5);
+
 extern s32 func_003e3830(u8 *arg0, s32 arg1);
 extern u8 D_0070B760[];
 extern u8 D_0070B710[];
@@ -285,7 +286,7 @@ void func_003e1020(s32 arg0) {
 /* measured: probe typed tailcall for the six-argument allocator wrapper. */
 #pragma schedule on
 #pragma tailcall on
-s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
+struct RwFreeList *func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, struct RwFreeList *arg4, u32 arg5) {
     return func_003e1030(arg0, arg1, arg2, arg3, arg4, arg5);
 }
 /* measured: close typed tailcall probe. */
@@ -408,7 +409,7 @@ s32 func_003e2570(s32 arg0, s32 arg1)
     s32 result;
 
     D_00764878 = arg1;
-    result = func_003e1220(0x24, D_00763C54, 4, D_00763C58, D_00887220, 0x40404);
+    result = (s32)func_003e1220(0x24, D_00763C54, 4, D_00763C58, (struct RwFreeList *)D_00887220, 0x40404);
     slot = (s32 *)(D_008872E0 + D_00764878);
     *slot = result;
     result = *slot;
@@ -454,7 +455,7 @@ extern u8 *func_003e2650(u8 *arg0, s32 arg1, u32 arg2); /* P4: ported verbatim i
 #pragma schedule on
 s32 func_003e3630(void) {
     s32 r;
-    r = func_003e1220(0x3C, D_00763C68, 4, D_00763C6C, D_00887250, 0x40000);
+    r = (s32)func_003e1220(0x3C, D_00763C68, 4, D_00763C6C, (struct RwFreeList *)D_00887250, 0x40000);
     D_00764888 = r;
     if (r != 0) {
         D_00764884 = 0;
@@ -1073,7 +1074,7 @@ extern s32 func_003e89c0(void); /* P4: ported verbatim into src/renderware */
 // FUN_003E8DC0
 s32 func_003e8dc0(s32 arg0, s32 arg1)
 {
-    extern s32 func_003e1220(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5);
+
     extern s32 iGpffffab94;
     extern s32 iGpffffab98;
     extern u8 D_0088B2E0[];
@@ -1084,7 +1085,7 @@ s32 func_003e8dc0(s32 arg0, s32 arg1)
     u8 *head;
 
     iGpffffb7c0 = arg1;
-    result = func_003e1220(*(s32 *)D_0070B7A0, iGpffffab94, 0x10, iGpffffab98, D_0088B2E0, 0x4000E);
+    result = (s32)func_003e1220(*(s32 *)D_0070B7A0, iGpffffab94, 0x10, iGpffffab98, (struct RwFreeList *)D_0088B2E0, 0x4000E);
     slot = (s32 *)(D_008872E0 + iGpffffb7c0);
     *slot = result;
     result = *slot;

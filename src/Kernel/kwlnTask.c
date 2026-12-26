@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "type.h"
 
 typedef struct Raster Raster;
@@ -43,8 +44,6 @@ extern void func_003ec330(Raster* raster);
 extern Camera* RwCameraSetViewWindow(Camera* camera, const f32* viewWindow);
 
 extern Camera* func_003e84a0(void);
-extern void* func_003e9320(void);
-extern void func_003efd20(Camera* camera, void* frame);
 extern void func_003e9390(void* frame);
 extern void func_003e8440(Camera* camera);
 

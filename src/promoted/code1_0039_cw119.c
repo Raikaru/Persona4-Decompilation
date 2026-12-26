@@ -47,7 +47,6 @@ extern void func_003e0960(void *arg0, s32 arg1);
 extern u8 *D_007646D0;
 extern void func_0039b830(u8 *arg0);
 extern void func_0039b8d0(s32 arg0, s32 arg1);
-extern s32 func_003e1220(s32, s32, s32, s32, void *, s32);
 extern s32 func_0039aa30(void);
 extern s32 iGpffffaa08;
 extern s32 iGpffffaa0c;

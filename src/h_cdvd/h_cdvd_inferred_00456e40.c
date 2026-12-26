@@ -1,3 +1,4 @@
+#include "rw_frame_owner_api.h"
 #include "include_asm.h"
 #include "type.h"
 #include "primitive_rectangle_packet.h"
@@ -100,9 +101,7 @@ extern u8 *func_003c9eb0(void *);
 extern u8 *func_003c3d20(s8);
 extern void func_003c38b0(void *, void *);
 extern void func_003cbe80(void *, void *);
-extern u8 *func_003e9320(void);
 extern void func_003e9df0(void *);
-extern void func_003efd20(void *, void *);
 extern s32 func_003c3cc0(u8 *);
 extern s32 func_003e89c0(void);
 extern void func_003e8970(void *, s32);
@@ -262,10 +261,10 @@ void kwlnInitSceneRig(void) {
     iGpffffba74 = parent;
     parent = (u8 *)iGpffffba70;
     if ((slot = func_003c3d20(1)) != NULL) {
-        if ((obj = func_003e9320()) != NULL) {
+        if ((obj = (u8 *)func_003e9320()) != NULL) {
             ((RwObject*)slot)->flags = 1;
             func_003e9df0(obj);
-            func_003efd20(slot, obj);
+            func_003efd20(slot, (struct RwFrame *)obj);
             func_003c38b0(slot, D_00711810);
             func_003cbe80(parent, slot);
         } else {
@@ -279,11 +278,11 @@ loop_00456e40_second_done:
     iGpffffba78 = slot;
     parent = (u8 *)iGpffffba70;
     if ((slot = func_003c3d20(1)) != NULL) {
-        if ((obj = func_003e9320()) != NULL) {
+        if ((obj = (u8 *)func_003e9320()) != NULL) {
             ((RwObject*)slot)->flags = 1;
             func_003e9d50(obj, D_00756500, 0, 25.0f);
             func_003e9d50(obj, D_00756510, 2, 170.0f);
-            func_003efd20(slot, obj);
+            func_003efd20(slot, (struct RwFrame *)obj);
             func_003c38b0(slot, D_00711820);
             func_003cbe80(parent, slot);
         } else {

@@ -1,3 +1,4 @@
+#include "dat_calc_unit_class_api.h"
 #include "dat_calc_unit_class_internal.h"
 #include "btl_skill_target_internal.h"
 #include "rw_geometry_internal.h"
@@ -38,7 +39,6 @@ extern u8 *iGpffffb3cc;
 
 extern s64 scrGetParamInt(s32 paramIdx);
 extern u8 *datUnitGetRecord(s16 unitId);
-extern void datCalcSetUnitClass(u8 *unit, s16 tactic);
 extern void scrSetReturnInt(s32 retVal);
 
 extern u8 *iGpffff9db0;
@@ -112,7 +112,7 @@ s32 btlScriptSetUnitClass(void) {
 
     characterId = scrGetParamInt(0);
     unitClass = scrGetParamInt(1);
-    datCalcSetUnitClass(datUnitGetRecord((s16)characterId), (s16)unitClass);
+    datCalcSetUnitClass((struct DatUnit *)datUnitGetRecord((s16)characterId), (s16)unitClass);
     return 1;
 }
 

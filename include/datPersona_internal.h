@@ -20,11 +20,11 @@ u16 datPersonaGetRecordId(u16 partyId);
 // Intent: u8 at +4 of roster slot arg0, a ranking key; the largest value among same-type party members wins.
 u8 datPersonaRosterSlotRank(s32 slotIndex);
 // Intent: u16 flags word of roster slot arg0; fatal when the slot is NULL.
-u16 datPersonaRosterSlotFlags(s32 slotIndex);
+u16 datPersonaRosterSlotFlags(u16 slotIndex);
 // Intent: writes the skill ids (arg1) and levels (arg2, optional) of persona record arg0's level-table entries it has not learned yet; returns the count.
 s32 datPersonaCollectLearnableSkills(DatPersonaRecord *persona, void *outputSkills, void *outputLevels);
 // Intent: passes skill slot arg1 of persona record arg0 to datCalcSkillSlotValue; fatal on bad id or slot.
-s32 datPersonaRunSkillSlot(u8 *persona, s32 slotIndex);
+s32 datPersonaRunSkillSlot(u8 *persona, u16 slotIndex);
 // Intent: skill-slot value of persona id arg0 at slot arg1, read through datCalcSkillSlotValue; fatal when out of range.
 u32 datPersonaGetSkillSlot(u16 partyId, s32 slotIndex);
 // Battle stat index for datPersonaGetStat, in in-game order St/Ma/En/Ag/Lu. Index 3 (AGI) is confirmed by turn-order callers in btlOrder_grouped; 0, 1, 2 and 4 are [inferred].
@@ -126,7 +126,7 @@ s32 datPersonaFindSkillSlot(u8 *persona, u16 skillId);
 // Intent: number of non-empty skill slots in persona record arg0 (8 slots); 8 means full.
 s32 datPersonaCountSkills(DatPersonaRecord *persona);
 // Intent: skill id in slot arg1 (0..7) of persona record arg0.
-u16 datPersonaGetSkillAt(DatPersonaRecord *persona, s16 slotIndex);
+s32 datPersonaGetSkillAt(DatPersonaRecord *persona, s16 slotIndex);
 // Intent: stores source record arg2 (persona id arg1, its skills and stat bonuses) into the 0x30-byte record arg0; returns 1.
 s32 datPersonaLoadRecord(u8 *destination, u16 personaId, u8 *source);
 // Intent: adds the fixed-table skills of a party persona record arg0 (ids 0xC0..0xD7) into its empty skill slots.

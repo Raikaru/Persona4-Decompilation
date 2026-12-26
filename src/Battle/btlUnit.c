@@ -1,3 +1,4 @@
+#include "btl_unit_motion_state_internal.h"
 #include "btl_unit_set_model_anim_frame_internal.h"
 #include "btl_unit_random_frame_internal.h"
 #include "btl_unit_model_visible_internal.h"
@@ -1726,7 +1727,6 @@ struct BtlUnitPacket00284900
     f32 phase;
 };
 
-s16 btlUnitGetMotionState(BtlUnit* unit);
 u16 datCalcRandomBelow(u32 limit);
 extern RwV3d D_0060a0d0;
 extern f32 DAT_007613f8;

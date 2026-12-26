@@ -85,7 +85,7 @@ extern u8 D_00794150[];
 
 /* Return the unit's current motion if its motion flag is set, otherwise 0. */
 // FUN_00198810
-s32 btlUnitGetMotionState(BtlUnit *unit) {
+s16 btlUnitGetMotionState(BtlUnit *unit) {
     if ((unit->flags2 & 2) != 0) {
         return unit->currentMotion;
     }

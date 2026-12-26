@@ -3,6 +3,7 @@
 #include "type.h"
 
 s32 Encount_GetEntryFlags(s32 field, s32 room, s32 entryIndex);
+s32 Encount_GetEntryRate(s32 field, s32 room, s32 entryIndex);
 s32 Encount_GetEntryRateOrOverride(s32 field, s32 room, s32 entryIndex);
 
 #endif

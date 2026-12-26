@@ -104,7 +104,7 @@ extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
 extern s32 btlMainSkillColorDefault(s32);
 extern s32 btlMainSkillTintDefault(s32);
 extern void btlMainSkillColorPairDefaultsAlt(u32, s32 *, s32 *);
-extern s32 hsndGetCurrentCue(s32);
+extern s32 hsndGetCurrentCue(void);
 extern void btlEncounterSetFinish(s32 task);
 extern u8 *btlUnitRecordFindByActionUID(u64, u64);
 extern s32 btlSoundIsPlaybackActive(void);
@@ -2123,7 +2123,7 @@ s32 flags;
         goto fallback;
     }
     if ((flags & 0x40) != 0) {
-        if (hsndGetCurrentCue(flags) != 7) {
+        if (hsndGetCurrentCue() != 7) {
             sdkSndPlayCue(7, 1);
         }
     }

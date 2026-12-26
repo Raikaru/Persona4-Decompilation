@@ -1,3 +1,4 @@
+#include "field_panel_api.h"
 #include "field_event_query_api.h"
 #include "field_actor_task_api.h"
 #include "mdl_matrix_translate_api.h"
@@ -912,7 +913,6 @@ s32 FldEvent_FieldToBattle(u8 *task)
     void FldUnit_SetFieldSlotModel(s32);
     void FldStepSetPresentFlag(s32);
     void calendarSetMode(s32);
-    void FldPanel2dSetState(u8 *, s32);
     void fclMiscStopAndClose(void);
     void fclMiscSetDoneFlag(void);
     void FldEventSnapshotCapture(FldEventSnapshot *, u8 *);
