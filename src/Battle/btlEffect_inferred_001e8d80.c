@@ -112,7 +112,7 @@ s32 btlEffectScriptPickLowestHpLivingSide0Unit(void) {
                 datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)entry)->datUnit), 0) == 0) {
                 /* measured: repeating the typed action->unit load across the call hoists the unit
                  * address out of the loop. */
-                value = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit)) & 0xFFFF;
+                value = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit))) & 0xFFFF;
                 if (value < min) {
                     best = current;
                     min = value;
@@ -152,7 +152,7 @@ s32 btlEffectScriptPickLowestHpNormalUnit(void) {
             while (index < workFields->unk_6a) {
                 /* measured: a typed indexed target reverses the address-add operands. */
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit)) & 0xFFFF;
+                value = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -191,7 +191,7 @@ s32 btlEffectScriptPickLowestHpNormalFilteredUnit(void) {
             while (index < workFields->unk_6a) {
                 /* Preserve the work-first addu operands used for this indexed target. */
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit)) & 0xFFFF;
+                value = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -230,7 +230,7 @@ s32 btlEffectScriptPickLowestHpNormalAltUnit(void) {
             while (index < workFields->unk_6a) {
                 /* Preserve the work-first addu operands used for this indexed target. */
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit)) & 0xFFFF;
+                value = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -398,7 +398,7 @@ s32 btlEffectScriptPickLowestHpSkillEligibleUnit(void) {
             if (((BtlUnit *)entry)->genus == 1 &&
                 datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)entry)->datUnit), 0) == 0) {
                 /* measured: typing both datUnit loads changes saved-register allocation. */
-                value = datCalcGetHp((struct DatUnit *)((s32)entryFields->datUnit)) & 0xFFFF;
+                value = (u16)(datCalcGetHp((struct DatUnit *)((s32)entryFields->datUnit))) & 0xFFFF;
                 if (value < minimumEligibleHp &&
                     btlAICommandCollectSkillCandidates(work, current, 0, 0) >= 0) {
                     bestEligible = current;
@@ -462,7 +462,7 @@ loop_body:
     if ((allowDead == 0) &&
         (datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)(u8 *)((BtlAction *)(current))->unit)->datUnit), 0) != 0))
         goto loop_next;
-    hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit)) & 0xFFFF;
+    hp = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit))) & 0xFFFF;
     if ((u32)minimumHp > hp)
         goto loop_next;
     unitData = (u8 *)((BtlUnit *)(u8 *)currentFields->unit)->datUnit;
@@ -598,7 +598,7 @@ outer_body:
             singleTargetFields = (BtlAction *)singleTarget;
             if (btlAICommandNomalCheck(singleTarget, singleTargetElement, 1) != 0) {
                 amount = datCalcSkillAmount(skill, (u8 *)unitFields->datUnit, (u8 *)((BtlAction *)singleTarget)->unit->datUnit, 1, 1, 1, 0, 1);
-                hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)singleTargetFields->unit)->datUnit)) & 0xFFFF;
+                hp = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)singleTargetFields->unit)->datUnit))) & 0xFFFF;
                 maxHp = datCalcMaxHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)singleTargetFields->unit)->datUnit)) & 0xFFFF;
                 healing = (s32)(0u - (u32)amount);
                 if (hp < healing) {
@@ -627,7 +627,7 @@ outer_body:
                 }
             } else {
                 amount = datCalcSkillAmount(skill, (u8 *)unitFields->datUnit, (u8 *)((BtlUnit *)(u8 *)((BtlAction *)(groupTarget))->unit)->datUnit, 1, 1, 1, 0, 1);
-                hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)groupTargetFields->unit)->datUnit)) & 0xFFFF;
+                hp = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)groupTargetFields->unit)->datUnit))) & 0xFFFF;
                 maxHp = datCalcMaxHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)groupTargetFields->unit)->datUnit)) & 0xFFFF;
                 healing = (s32)(0u - (u32)amount);
                 if (hp < healing) {
@@ -708,7 +708,7 @@ s32 btlEffectScriptPickHighestHpBadStatusUnit(void) {
             if ((((BtlAction *)current)->unit->genus == 1) &&
                 (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)(u8 *)((BtlAction *)(current))->unit)->datUnit), statusMask) != 0) &&
                 (datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit), 0) == 0)) {
-                value = (u32)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit)) & 0xFFFF);
+                value = (u32)((u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit))) & 0xFFFF);
                 if (bestHp < value) {
                     best = current;
                     bestHp = value;
@@ -753,7 +753,7 @@ s32 btlEffectScriptPickLowestHpBadStatusUnit(void) {
             if ((((BtlAction *)current)->unit->genus == 1) &&
                 (datCalcChkBadStatus((struct DatUnit *)((s32)((BtlUnit *)(u8 *)((BtlAction *)(current))->unit)->datUnit), statusMask) != 0) &&
                 (datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit), 0) == 0)) {
-                value = (u32)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit)) & 0xFFFF);
+                value = (u32)((u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(u8 *)currentFields->unit)->datUnit))) & 0xFFFF);
                 if (value < bestHp) {
                     best = current;
                     bestHp = value;

@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "dat_calc_max_sp_internal.h"
 #include "dat_calc_sp_internal.h"
@@ -41,7 +42,6 @@ extern s64 scrGetParamInt();
 /* The surrounding wrappers use the raw s64 ABI; this typed view preserves
    the 32-bit call result at this store site. */
 
-extern s32 datCalcGetHp();
 
 
 extern u8 *iGpffffb3ac;
@@ -88,7 +88,6 @@ extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
-extern s32 datCalcGetHp(s32 unit);
 extern u8 *iGpffffb428;
 extern u8 *iGpffffb42c;
 
@@ -282,7 +281,7 @@ loop_body:
             candidateFields = (BtlAction *)candidate;
             level = datCalcGetLevel((s32)((BtlUnit *)((u8 *)((BtlAction *)(candidate))->unit))->datUnit) & 0xFF;
             if (level >= highestLevel) {
-                hp = datCalcGetHp((s32)((BtlUnit *)((u8 *)candidateFields->unit))->datUnit) & 0xFFFF;
+                hp = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)((u8 *)candidateFields->unit))->datUnit))) & 0xFFFF;
                 if (highestHp < hp) {
                     selected = candidate;
                     highestHp = hp;
@@ -445,7 +444,7 @@ s32 btlEffectScriptGetMaxHp(void) {
 /* Read the requested action or unit property and publish it as the AI script integer return value. */
 // FUN_001E7DD0
 s32 btlEffectScriptGetHp(void) {
-    scrSetReturnInt(datCalcGetHp((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit) & 0xFFFF);
+    scrSetReturnInt((s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit))) & 0xFFFF);
     return 1;
 }
 
@@ -491,7 +490,7 @@ s32 btlEffectScriptGetMaxSp(void) {
 /* Return the SP of the unit behind the given action ID as the AI script integer return value. */
 // FUN_001E7F50
 s32 btlEffectScriptGetSp(void) {
-    scrSetReturnInt(datCalcGetSp((struct DatUnit *)((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit)) & 0xFFFF);
+    scrSetReturnInt((u16)(datCalcGetSp((struct DatUnit *)((s32)((BtlAction *)btlActionFindById((u64) scrGetParamInt(0) & 0xFFFFFFF))->unit->datUnit))) & 0xFFFF);
     return 1;
 }
 
@@ -655,7 +654,7 @@ s32 btlEffectScriptPickLowestHpWeakUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -693,7 +692,7 @@ s32 btlEffectScriptPickLowestHpWeakFilteredUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -731,7 +730,7 @@ s32 btlEffectScriptPickLowestHpWeakWideUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     selected = entry;
                     min = value;
@@ -769,7 +768,7 @@ s32 btlEffectScriptPickHighestHpWeakUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value >= min) {
                     selected = entry;
                     min = value;
@@ -807,7 +806,7 @@ s32 btlEffectScriptPickHighestHpWeakFilteredUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value >= min) {
                     selected = entry;
                     min = value;
@@ -845,7 +844,7 @@ s32 btlEffectScriptPickHighestHpWeakWideUnit(void) {
             index = 0;
             while (index < workFields->unk_6a) {
                 entry = ((BtlAction *)(work))->targets[index];
-                value = datCalcGetHp((s32)((BtlAction *)entry)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)entry)->unit->datUnit))) & 0xFFFF;
                 if (value >= min) {
                     selected = entry;
                     min = value;

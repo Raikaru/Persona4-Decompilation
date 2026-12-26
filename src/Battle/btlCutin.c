@@ -20,7 +20,6 @@ extern u8 *iGpffffb3ac;
 extern s32 btlCutinPoll();
 extern void memcpy();
 
-extern void *TnGetTableBase();
 
 extern u8 D_005DC8CC[];
 extern char D_00625190[];

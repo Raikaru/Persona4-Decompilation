@@ -1,3 +1,4 @@
+#include "btl_sound_request_api.h"
 #include "btl_action_run_target_callback_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "btl_action_queue_front_internal.h"
@@ -97,7 +98,6 @@ extern s32 btlActionAnyTargetClearsDeathStatus(u8 *action);
 extern s32 btlActionTargetsHaveDamageResult(u8 *action, s32 mode);
 extern s32 btlActionHasNoTargetClass(u32 action);
 extern s32 btlTargetGroupStateMatches(u8 *context);
-extern s32 btlSoundRequestPlayback(s16 channel, s32 playbackId);
 extern void btlSoundCancelPlayback(void);
 extern u8 *btlActionFindByUnit(s32 unit);
 #pragma push
@@ -858,7 +858,6 @@ s32 btlActionRunTargetCallback(s32 context, u16 argument, s32 option, s32 extra,
     u8 *table;
 
     extern s32 (*D_0060AB20[])(s32, s32, s32, s32);
-    extern s32 btlSoundRequestPlayback(u16, s32);
 
     flags = ((s32)(((BtlBattleState *)(iGpffffb3ac))->flags));
     if ((flags & 0x1000000) == 0) {

@@ -1,3 +1,5 @@
+#include "btl_target_simple_work_internal.h"
+#include "btl_sound_request_api.h"
 #include "btl_ai_table_action_api.h"
 #include "btl_target_create_target_packet_internal.h"
 #include "btl_target_angle_between_internal.h"
@@ -52,12 +54,6 @@ typedef struct BtlTargetWork
     u32 unk10;
     u32 unk14;
 } BtlTargetWork;
-typedef struct BtlTargetSimpleWork
-{
-    u16 command;
-    u16 pad_02;
-    u32 param;
-} BtlTargetSimpleWork;
 struct BtlPacket* btlTargetCreateEmptyPacket(void);
 
 extern u8 *btlTargetCreateSimplePacket(s32, s64); /* lint: allow H011 -- raw s64 argument is passed unconverted, as in code1_001e */
@@ -73,7 +69,6 @@ extern f32 fGpffff8048;
 extern u8 D_0060A0E0[];
 extern s32 btlTargetClearFlaggedBuffs(u8 **);
 extern s32 btlTargetConsumeActionCost(u8 **);
-extern void btlSoundRequestPlayback(u16 channel, u32 playbackId); /* lint: allow H011 -- argument view used by the target packet callers, as in code1_001f */
 
 extern f32 func_003e41e0(f32* out, f32* in);
 extern f32 fabsf(f32 x);
@@ -1132,7 +1127,7 @@ BtlPacket* btlTargetCreateTargetPacket(u32 action, u16 command, u32 argument,
 // FUN_001F6000
 u32 btlTargetSimpleCommand(BtlTargetSimpleWork* work)
 {
-    btlSoundRequestPlayback(work->command, work->param);
+    btlSoundRequestPlayback(work->command, work->playbackId);
     return 1;
 }
 

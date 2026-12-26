@@ -1,3 +1,4 @@
+#include "fr_font_glyph_mutation_api.h"
 #include "fr_font_raster_layout_internal.h"
 #include "fr_font_slot_api.h"
 #include "fr_font_raster_entry_api.h"

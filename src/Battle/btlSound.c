@@ -467,7 +467,6 @@ u8 *btlSoundLoadPacketNew(const void *request) {
 s32 btlSoundLoadPoll(s32 *progress)
 {
 
-    extern s32 TnGetTableBase(void);
 
 
 
@@ -496,7 +495,7 @@ s32 btlSoundLoadPoll(s32 *progress)
         if (*progress == 0) {
             sdkSndStartStream(1, 0xE, 2, 0x10);
         }
-        savedTable = (void *)TnGetTableBase();
+        savedTable = TnGetTableBase();
         TnSetTableBase(&D_005DC8CC);
         mdlEffectCommitTreeFrame((u8 *)(((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect));
         mdlEffectFlushTreeFrame((u8 *)((BtlSoundNameState *)((u8 *)iGpffffb3ac + 0xB7C))->effect);

@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "dat_calc_get_armor_property_internal.h"
 #include "dat_calc_enemy_table_flag_internal.h"
 #include "dat_calc_level_internal.h"
@@ -30,7 +31,6 @@ extern u8* DAT_007644E8;    /* level-difference float table (0x18 offset) */
 extern u8* DAT_007644F0;    /* parameter table (s16 entries) */
 extern u8* DAT_007644F4;    /* parameter table (s16 entries) */
 
-s32 datCalcGetHp(u16* unit);
 s32 datCalcMaxHp(u16* unit);
 s32 datCalcGetBattleStat(u16* unit, u32 statIndex);
 s32 datCalcGetAffinity(u8* unit, s32 elementIndex);
@@ -83,11 +83,11 @@ f32 datScriptCalcFloat(u32 term, s32 parameter)
         break;
     case 3:
         K_ASSERT(D_00881460[0] != 0, 0xAD);
-        result = (f32)(u32)datCalcGetHp(D_00881460[0]);
+        result = (f32)(u32)(s32)(datCalcGetHp((struct DatUnit *)(D_00881460[0])));
         break;
     case 4:
         K_ASSERT(D_00881464[0] != 0, 0xB1);
-        result = (f32)(u32)datCalcGetHp(D_00881464[0]);
+        result = (f32)(u32)(s32)(datCalcGetHp((struct DatUnit *)(D_00881464[0])));
         break;
     case 5:
         K_ASSERT(D_00881460[0] != 0, 0xB5);

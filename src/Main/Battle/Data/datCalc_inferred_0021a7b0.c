@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "btl_result_done_api.h"
 #include "btl_shuffle_create_internal.h"
 #include "btl_shuffle_task_is_cancel_requested_internal.h"
@@ -339,7 +340,7 @@ void btlGaugeDrawUnit(s32 task, u8 *unit, f32 x, f32 y, s32 visible, f32 hpRatio
             (datCalcIsDead((struct DatUnit *)((u8 *)unitData), 0) == 0)) {
             checkedData = (u16 *)battleUnit->datUnit;
             if ((*checkedData & 0x20) != 0) {
-                if ((datCalcGetHp((s32)checkedData) & 0xFFFF) <= 1) {
+                if (((s32)(datCalcGetHp((struct DatUnit *)((s32)checkedData))) & 0xFFFF) <= 1) {
                     goto callback;
                 }
             }
@@ -378,7 +379,7 @@ loop_body:
         work = p + 0xA28;
         if (((BtlUnit *)(p))->hpGaugeMarker >= 0 &&
             ((BtlUnit *)(p))->hpGaugeMarker < 0xC) {
-            value0 = (s16)datCalcGetHp((s32)((BtlUnit *)(p))->datUnit);
+            value0 = (s16)(s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)(p))->datUnit)));
             value1 = (s16)datCalcMaxHp((s32)gaugeUnit->datUnit);
             ((BtlGaugeTween *)(work))->frame = -1;
             *(f32 *)work = -1.0f;
@@ -404,7 +405,6 @@ f32 btlGaugeHpRatio(u8 *unit)
 {
     BtlUnit *battleUnit = (BtlUnit *)(unit);
     typedef struct DatUnit DatUnit;
-    extern s32 datCalcGetHp(DatUnit *unit);
     extern s32 datCalcMaxHp(DatUnit *unit);
     f32 maxHpFloat;
     f32 hpFloat;
@@ -419,7 +419,7 @@ f32 btlGaugeHpRatio(u8 *unit)
     if (maxHpFloat == 0.0f) {
         return 0.0f;
     }
-    hp = (u32)datCalcGetHp((DatUnit *)(s32)battleUnit->datUnit);
+    hp = (u32)(s32)(datCalcGetHp((DatUnit *)(s32)battleUnit->datUnit));
     hpFloat = (f32)hp;
     return hpFloat / maxHpFloat;
 }

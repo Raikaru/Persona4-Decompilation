@@ -7,7 +7,7 @@
 #include "datPersona_internal.h"
 extern u32 kwlnTaskGetWork(void *task);
 extern void (*jtbl_008873EC[])(void *ptr);
-extern s32 TnGetTableBase(void);
+
 
 
 /* Five words consumed by the task callbacks; the fourth is not used here. */
@@ -21,7 +21,7 @@ typedef struct BlurFilterTaskWork {
 // Task update for a blur filter task: advances the direct or copied blur filter and syncs it.
 // FUN_0025F960
 s32 effBlurFilterTaskUpdate(u8 *task) {
-    s32 savedTableBase;
+    void *savedTableBase;
     BlurFilterTaskWork *work;
     s32 kind;
 
@@ -42,7 +42,7 @@ s32 effBlurFilterTaskUpdate(u8 *task) {
         break;
     }
     if (work->tableBase != 0) {
-        TnSetTableBase((void *)savedTableBase);
+        TnSetTableBase(savedTableBase);
     }
     return 0;
 }

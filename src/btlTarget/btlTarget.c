@@ -1,3 +1,4 @@
+#include "btl_target_simple_work_internal.h"
 #include "include_asm.h"
 #include "type.h"
 #include "btl_target_state_packet_internal.h"
@@ -14,12 +15,6 @@ typedef struct BtlPacket
 
 extern BtlPacket* func_00194470(u32 id, s32 workDataSize);
 
-typedef struct BtlTargetSimpleWork
-{
-    u16 command;
-    u16 pad_02;
-    u32 param;
-} BtlTargetSimpleWork;
 
 /* Both halfword pairs are copied independently; intervening state is unknown. */
 typedef struct BtlTarget {
@@ -52,7 +47,7 @@ BtlPacket* btlTargetCreateSimplePacket(u16 command, u32 param)
     packet->updateFunc = (BtlPacketUpdateFunc)btlTargetSimpleCommand;
     work = (BtlTargetSimpleWork*)packet->workData;
     work->command = command;
-    work->param = param;
+    work->playbackId = (s32)param;
     return packet;
 }
 

@@ -1,3 +1,4 @@
+#include "field_render_task_api.h"
 #include "field_scene_query_api.h"
 #include "mdl_effect_table_flush_api.h"
 #include "mdl_effect_clone_unique_api.h"

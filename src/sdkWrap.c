@@ -1,3 +1,4 @@
+#include "sdk_wrap_stream_close_internal.h"
 #include "sdk_filer_internal.h"
 #include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"

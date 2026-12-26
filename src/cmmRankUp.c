@@ -1,3 +1,4 @@
+#include "scene_resource_enabled_api.h"
 #include "cmm_persona_name_record.h"
 #include "dat_portrait_task_internal.h"
 #include "mdl_render_pass_api.h"
@@ -80,7 +81,6 @@ extern void (*D_00887300[])(u32, u32);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 
 extern void FldPanel2dTaskCreate();
-extern void MT_Scene_SetResEnabled(s32 resource, s32 enabled);
 extern void func_003ef3a0(s32 value);
 
 extern void *memset(void *destination, s32 value, size_t count);
@@ -312,8 +312,6 @@ extern u8 *frFontSplitRun(u8 **listAddress, s32 runIndex);
 
 
 extern u8 *MT_Scene_GetResListHead(s32 resourceType);
-extern s32 MT_Scene_IsResEnabled(u8 *resource);
-extern void MT_Scene_SetResEnabledById(s32 resTypeId, s32 enabled);
 
 /* Claim an entry, select its step callback by kind, and copy three sprite keyframes from the
  * indexed table. */
@@ -1500,7 +1498,7 @@ u8 *cmmRankUpFindResEntry(void) {
     while (node1 != NULL) {
         RankUpResourceState *snapshot = (RankUpResourceState *)(entry + count * 0x10);
         snapshot->model = (u8 *)node1->modelHandle164;
-        snapshot->enabled = MT_Scene_IsResEnabled((u8 *)node1);
+        snapshot->enabled = MT_Scene_IsResEnabled((ResrcHeader *)node1);
         snapshot->weight = ((Model *)(u8 *)node1->modelHandle164)->layerSpeed;
         snapshot->resource = (u8 *)node1;
         count++;
@@ -1512,7 +1510,7 @@ u8 *cmmRankUpFindResEntry(void) {
     while (node2 != NULL) {
         RankUpResourceState *snapshot = (RankUpResourceState *)(entry + count * 0x10);
         snapshot->model = (u8 *)node2->modelHandle158;
-        snapshot->enabled = MT_Scene_IsResEnabled((u8 *)node2);
+        snapshot->enabled = MT_Scene_IsResEnabled((ResrcHeader *)node2);
         snapshot->weight = ((Model *)(u8 *)node2->modelHandle158)->layerSpeed;
         snapshot->resource = (u8 *)node2;
         count++;
@@ -1524,7 +1522,7 @@ u8 *cmmRankUpFindResEntry(void) {
     while (node3 != NULL) {
         RankUpResourceState *snapshot = (RankUpResourceState *)(entry + count * 0x10);
         snapshot->model = (u8 *)node3->modelHandle164;
-        snapshot->enabled = MT_Scene_IsResEnabled((u8 *)node3);
+        snapshot->enabled = MT_Scene_IsResEnabled((ResrcHeader *)node3);
         snapshot->weight = ((Model *)(u8 *)node3->modelHandle164)->layerSpeed;
         snapshot->resource = (u8 *)node3;
         count++;
@@ -1536,7 +1534,7 @@ u8 *cmmRankUpFindResEntry(void) {
     while (node4 != NULL) {
         RankUpResourceState *snapshot = (RankUpResourceState *)(entry + count * 0x10);
         snapshot->model = (u8 *)node4->slotHandle[1];
-        snapshot->enabled = MT_Scene_IsResEnabled((u8 *)node4);
+        snapshot->enabled = MT_Scene_IsResEnabled((ResrcHeader *)node4);
         snapshot->weight = ((Model *)(u8 *)node4->slotHandle[1])->layerSpeed;
         snapshot->resource = (u8 *)node4;
         count++;
@@ -3549,7 +3547,7 @@ void cmmRankUpSequenceDestroy(u8 *unusedTask) {
     i = 0;
     while ((s32)((RankUpResourceState *)list)[i].resource != 0) {
         if (((RankUpResourceState *)list)[i].enabled == 0) {
-            MT_Scene_SetResEnabled((s32)((RankUpResourceState *)list)[i].resource, 0);
+            MT_Scene_SetResEnabled((ResrcHeader *)(s32)((RankUpResourceState *)list)[i].resource, 0);
         }
         mdlSetLayerWeight(((RankUpResourceState *)list)[i].model, 0, ((RankUpResourceState *)list)[i].weight);
         i++;

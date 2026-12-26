@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "mdl_item_slots_internal.h"
 #include "mdl_model_matrix_update_api.h"
 #include "mdl_effect_scalar_sample_api.h"
@@ -255,8 +256,6 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
     extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame, s32 duration);
 
 
-    extern s32 TnGetTableBase(void);
-
 
     extern f32 D_00761134;
     s32 appliedColor;
@@ -321,7 +320,7 @@ void EffModelDrawableUpdate(s32 drawable, u8 *state)
             ((MdlFileModel *)MEMBER(u8 *, state, MdlEffectModelDrawable, model))->flags &= ~0x18;
         }
         mdlSetLayerWeight(MEMBER(u8 *, state, MdlEffectModelDrawable, model), 0, ((MdlEffectModelDrawable *)state)->progress);
-        mdlSetAttachedOwner(MEMBER(u8 *, state, MdlEffectModelDrawable, model), (void *)TnGetTableBase());
+        mdlSetAttachedOwner(MEMBER(u8 *, state, MdlEffectModelDrawable, model), TnGetTableBase());
         mdlQueueModelForDraw((void *)drawable, ((MdlEffectModelDrawable *)state)->model);
         /* The progress float is cleared through its integer zero bit pattern; retain that representation. */
         MEMBER(s32, state, MdlEffectModelDrawable, progress) = 0;

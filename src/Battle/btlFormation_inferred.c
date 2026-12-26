@@ -31,7 +31,6 @@ extern u32 iGpffffb3b8;
 
 extern void RtQuatTransformVectors(f32 *output, f32 *input, s32 count, u8 *rotation);
 
-extern s32 TnGetTableBase(void);
 
 extern void mdlEffectApplyPackedColor(u8 *effect, s32 value);
 
@@ -563,7 +562,7 @@ void btlFormationCameraUpdate(void) {
 // FUN_001D5B20
 void btlFormationCameraTaskStart(u8 *work)
 {
-    s32 oldState;
+    void *oldState;
     u8 **entries;
     s32 count;
     s32 index;
@@ -603,7 +602,7 @@ void btlFormationCameraTaskStart(u8 *work)
         index = (index + 1) & 0xFFFF;
         entries++;
     }
-    TnSetTableBase((void *)oldState);
+    TnSetTableBase(oldState);
     task = PrimAllocQueueNode();
     ((PrimQueueNode *)task)->unk00 = 0;
     ((PrimQueueNode *)task)->unk04 = 0;

@@ -38,8 +38,8 @@ extern s32 calGetDayTableValue(s16 day, s16 phase);
 extern s32 FldStepIndex(void);
 extern s32 evtHasTaskHandle(void);
 extern s32 calHasDayEntry();
-extern s16 clndGetPeriod(void);
-extern s16 clndGetDaysSinceApr5(void);
+extern s32 clndGetPeriod(void);
+extern s32 clndGetDaysSinceApr5(void);
 extern void calendarSyncFromDate(void);
 extern void poolFree(u32 address);
 extern void sequenceRequest(s32 sequenceId, void *parameters, s32 parameterSize, s32 delay);
@@ -427,10 +427,10 @@ s32 calendarStartTasks(s32 parentTask)
 
 /* Return the displayed period, or zero when no calendar controller exists. */
 // FUN_00123810
-s16 clndGetPeriod(void)
+s32 clndGetPeriod(void)
 {
     CalendarState *p;
-    s16 value;
+    s32 value;
 
     value = 0;
     p = (CalendarState *)iGpffffb1dc;
@@ -442,10 +442,10 @@ s16 clndGetPeriod(void)
 
 /* Return the displayed date index, or zero when no calendar controller exists. */
 // FUN_00123830
-s16 clndGetDaysSinceApr5(void)
+s32 clndGetDaysSinceApr5(void)
 {
     CalendarState *p;
-    s16 value;
+    s32 value;
 
     value = 0;
     p = (CalendarState *)iGpffffb1dc;

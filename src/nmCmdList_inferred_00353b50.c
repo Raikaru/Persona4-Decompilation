@@ -1,3 +1,4 @@
+#include "sdk_wrap_stream_close_internal.h"
 #include "shd_colour_quad_api.h"
 #include "sdk_sprite_footer_api.h"
 #include "dat_screen_wipe_api.h"
@@ -158,7 +159,7 @@ extern void datScreenWipeSetScale(u8 *, u8 *);
 
 extern s32 nLineIsIdle(void);
 extern u32 D_0064B1E0[];
-extern void sdkWrapStreamCloseCreate(s32 , s32 );
+
 extern void func_003ef3a0(void *);
 extern void memset(void *dst, s32 value, s32 size);
 extern void datGridEffectSetLayout(u8 *, s64 );
@@ -828,7 +829,7 @@ void datTextSlotRelease(u8 *slot)
 
     handle = ((DatTextSlot *)slot)->resource;
     if (handle != 0) {
-        sdkWrapStreamCloseCreate(handle, ((DatTextSlot *)slot)->request.handle);
+        sdkWrapStreamCloseCreate(handle, (u8 *)((DatTextSlot *)slot)->request.handle);
         typedSlot->resource = 0;
         typedSlot->request.handle = 0;
         ((DatTextSlot *)slot)->result.handle = 0;
@@ -1207,7 +1208,7 @@ void datScreenWipeDestroy(u8 *task)
     typedWipe = (DatScreenWipe *)wipe;
     handle = ((DatScreenWipe *)wipe)->textSlot.resource;
     if (handle != 0) {
-        sdkWrapStreamCloseCreate(handle, ((DatScreenWipe *)wipe)->textSlot.request.handle);
+        sdkWrapStreamCloseCreate(handle, (u8 *)((DatScreenWipe *)wipe)->textSlot.request.handle);
         typedWipe->textSlot.resource = 0;
         typedWipe->textSlot.request.handle = 0;
         ((DatScreenWipe *)wipe)->textSlot.result.handle = 0;

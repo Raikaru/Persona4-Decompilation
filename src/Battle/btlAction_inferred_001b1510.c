@@ -1627,8 +1627,8 @@ void btlMainRevivalInit(void)
         btlTargetClearResultBuffer(result.bytes);
         maxHp = datCalcMaxHp(((BtlUnit *)unit)->datUnit);
         maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit));
-        result.words[0] = maxHp - datCalcGetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)));
-        result.words[1] = maxSp - datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)));
+        result.words[0] = maxHp - (u16)(datCalcGetHp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit))));
+        result.words[1] = maxSp - (u16)(datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit))));
         if (datCalcIsDead((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)), 0) != 0) {
             result.words[3] = 0x80000;
         }

@@ -4,7 +4,7 @@
 #include "type.h"
 
 struct DatUnit;
-/* Return the stored SP halfword. */
-u16 datCalcGetSp(struct DatUnit *unit);
+/* Return the stored SP halfword as a word result. */
+u32 datCalcGetSp(struct DatUnit *unit);
 
 #endif

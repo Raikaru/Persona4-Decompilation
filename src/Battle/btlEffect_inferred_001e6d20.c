@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "btl_effect_find_action_internal.h"
 #include "scr_ai_state_api.h"
 #include "dat_calc_death_internal.h"
@@ -37,7 +38,6 @@ extern s64 scrGetParamInt();
    the 32-bit call result at this store site. */
 extern s32 scrGetParamIntS32(s32 index);
 
-extern s32 datCalcGetHp();
 
 
 extern u8 *iGpffffb3ac;
@@ -83,7 +83,6 @@ extern f32 D_00881414[];
 extern f32 D_00881418[];
 extern f32 fGpffffb454;
 extern u8 D_00609E40[];
-extern s32 datCalcGetHp(s32 unit);
 extern u8 *iGpffffb428;
 extern u8 *iGpffffb42c;
 
@@ -134,7 +133,7 @@ s32 btlEffectScriptPickLowestHpLivingSide1Unit(void) {
             entry = (u8 *)currentFields->unit;
             if (((BtlUnit *)(entry))->genus == 1 &&
                 datCalcIsDead((struct DatUnit *)((s32)((BtlUnit *)(entry))->datUnit), 0) == 0) {
-                value = datCalcGetHp((s32)((BtlAction *)current)->unit->datUnit) & 0xFFFF;
+                value = (s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlAction *)current)->unit->datUnit))) & 0xFFFF;
                 if (value < min) {
                     best = current;
                     min = value;

@@ -1,3 +1,4 @@
+#include "sdk_wrap_stream_close_internal.h"
 #include "sdk_filer_request_api.h"
 #include "h_cdvd_directory_internal.h"
 #include "h_cdvd.h"
@@ -453,7 +454,7 @@ void fclBankSlotLoad(u8 *slot)
     extern u8 D_005DD640[];
     extern u8 D_005DD670[];
     extern const char *H_Cdvd_ArchiveEntryName(struct HCdvd *cdvd, s32 entryIndex);
-    extern s32 sdkWrapStreamCloseCreate(s32 stream, u8 *directory);
+
     extern s32 func_003ef3a0(struct RwTexture *texture);
     extern void fclBankSlotUpdate(u8 *display);
     extern s32 sprintf(u8 *destination, const u8 *format, ...);

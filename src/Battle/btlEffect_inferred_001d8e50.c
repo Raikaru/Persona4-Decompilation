@@ -192,7 +192,7 @@ mode1_select:
             while ((u16)index < selectionFields->count) {
                 work = (u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit;
                 workFields = (BtlUnit *)work;
-                value = datCalcGetHp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit));
+                value = (u16)(datCalcGetHp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit)));
                 alternate = datCalcMaxHp((struct DatUnit *)((u8 *)workFields->datUnit));
                 if (value < best_value1 && value < alternate) {
                     best_value1 = value;
@@ -242,7 +242,7 @@ mode2_select:
             while ((u16)index < selectionFields->count) {
                 work = (u8 *)((BtlAction *)(((BtlTargetSelection *)(selection))->entries[(u32)(u16)index]))->unit;
                 workFields = (BtlUnit *)work;
-                value = datCalcGetSp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit));
+                value = (u16)(datCalcGetSp((struct DatUnit *)((u8 *)((BtlUnit *)(work))->datUnit)));
                 alternate = datCalcMaxSp((struct DatUnit *)((u8 *)workFields->datUnit));
                 if (value < best_value2 && value < alternate) {
                     best_value2 = value;

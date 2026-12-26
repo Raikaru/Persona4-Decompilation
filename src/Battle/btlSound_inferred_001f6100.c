@@ -1,3 +1,4 @@
+#include "btl_sound_request_api.h"
 #include "btl_sound_is_playback_active_internal.h"
 #include "btl_sound_clear_status_counters_internal.h"
 #include "dat_calc_max_sp_internal.h"
@@ -149,7 +150,7 @@ void btlSoundStopAndReleaseHandle(void)
 
 /* Queue a playback ID unless it is already the active or pending request. */
 // FUN_001F6220
-s32 btlSoundRequestPlayback(s16 channel, s32 playbackId)
+s32 btlSoundRequestPlayback(u16 channel, s32 playbackId)
 {
     u8 *battle;
 
@@ -617,12 +618,12 @@ s16 btlSoundCalcStatusHpSpDelta(u8 *action)
             }
             }
         if (datCalcIsDead((struct DatUnit *)((s32)(data)), delta) != 0) {
-            delta = -((datCalcGetHp((struct DatUnit *)(data)) & 0xFFFF) - 1);
+            delta = -(((u16)(datCalcGetHp((struct DatUnit *)(data))) & 0xFFFF) - 1);
         }
         break;
     case 0x40:
         maxSp = datCalcMaxSp((struct DatUnit *)(data)) & 0xFFFF;
-        currentSp = datCalcGetSp((struct DatUnit *)(data)) & 0xFFFF;
+        currentSp = (u16)(datCalcGetSp((struct DatUnit *)(data))) & 0xFFFF;
         delta = -((maxSp & 0xFFFF) * 0x64) / 1000;
         if (currentSp < delta) {
             delta = currentSp;

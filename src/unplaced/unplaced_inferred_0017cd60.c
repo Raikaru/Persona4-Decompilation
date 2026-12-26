@@ -1,3 +1,4 @@
+#include "field_render_task_api.h"
 #include "field_actor_task_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "model_matrix_color_api.h"
@@ -53,11 +54,6 @@ extern u8 D_007EFA00[];
 extern void sprintf(void *dst, const void *src);
 extern s32 func_003ef6d0(void);
 extern s32 func_003ef650(s32, void *);
-extern void FldRc_QueueScreenQuad(u8 *, u8 *,
-                           f32, f32, f32, f32, f32,
-                           void *, s32,
-                           f32, f32, f32,
-                           s32, f32);
 extern u8 D_005F1970[];
 extern u8 D_005F1974[];
 extern u8 D_005F1978[];
@@ -260,7 +256,7 @@ void FldSmapTileQueueQuad(u8 *queue, u8 *context, s32 tileType, s32 variant, s32
     texture = func_003ef650(dictionary, textureName.data);
     FldRc_QueueScreenQuad(drawQueue, drawContext,
                   drawX, drawY, drawDepth, quadWidth, quadHeight,
-                  (void *)&iGpffff9f54, texture,
+                  &iGpffff9f54, texture,
                   ((FldSmapUvColumn *)(D_005F1970 + uvOffset))->coordinate,
                   ((FldSmapUvColumn *)(D_005F1974 + uvOffset))->coordinate,
                   ((FldSmapUvColumn *)(D_005F1978 + uvOffset))->coordinate,

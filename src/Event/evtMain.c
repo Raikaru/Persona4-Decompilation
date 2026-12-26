@@ -100,7 +100,7 @@ extern char D_0063C628[];
 extern void (*DAT_008873EC[])(void *);
 u32 MT_Scene_GetResManager(void);
 u8 *MT_Scene_GetResListHead(s32 resourceType);
-void MT_Scene_SetResEnabledById();
+#include "scene_resource_enabled_api.h"
 void FldFilterSetIndex(u8);
 
 extern char D_00748340[];

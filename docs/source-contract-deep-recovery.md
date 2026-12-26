@@ -25,3 +25,19 @@ The combined default-compiler scope covers 115 complete affected units: 2,614 ex
 On the same established 707 clean default-compiler units, the comparable declaration inventory decreases from 398 to 360 sites and from 313 to 288 owner names (no new or increased owner disagreements). The separate H011 advisory count decreases from 721 to 691 without raising any per-file allowance. This is an additional evidence-backed step toward the P3FES source standard, not a claim of full curated parity.
 
 [First-wave residual inventory](source-contract-residuals-abi1.tsv) contains the remaining comparison leads; these are not automatically actionable defects.
+
+## Second verified-source wave
+
+The second integrated pass resolves further actual owner and caller contracts:
+
+- HP/SP getters load a zero-extended halfword result used as a full register word; their owner result is typed accordingly. Existing genuinely narrow/signed consumers retain explicit value views. The playback owner uses an actual unsigned halfword channel and signed word playback ID in its eight-byte packet record. The random animation result's existing signed halfword use is preserved at the true consuming call.
+- Calendar getters and the Fcl state getter already return sign-extended values in retail. A natural word local assigned directly from their signed stored field reproduces the original instructions; redundant narrowing in earlier trials did not. The staged ID owner consumes the unsigned halfword table value actually supplied.
+- Actual texture-table pointer save/restore and SDK stream-close owner types are shared with their real callers. The complete field clone resource owner replaces an inconsistent partial view; field render task/color/position and scene enabled-word contracts reflect actual pointer/value consumers. Local jump-table label renumberings in unrelated functions were independently checked against identical section and relocation payloads.
+- Four glyph setters use their real byte/halfword fields and preserve the caller's existing signed guest arguments. The fifth combined style/slot variant remains measured target-sensitive.
+- Five unused declarations in two promoted C files are removed rather than adding new lint allowances for stale declarations after changing the actual owners. The marked unit's six functions remain exact.
+
+The combined 67 marked-unit scope has 1,945 exact first-party functions and 11,376 correctly resolved direct relocations. The only non-line report differences in the main scope are 21 compiler-local labels renumbered by the compiler; all other relocation metadata is unchanged. The established 707 clean default-compiler units now show 335 disagreement sites / 269 owner names, from 398 / 313 on the December 25 review branch and 360 / 288 in the first deeper ABI wave. No surviving owner has added disagreements. The source advisory counts continue to be ratcheted downward, not relaxed.
+
+The rejected cases remain evidence, not production source: the wider MaxHP and narrower Collector variants require further proof of true legacy views; the largest scene GetRes broad conversion, packet value width, calendar phase/CMM normalization, and remaining glyph style variants are not forced.
+
+[Second-wave residual inventory](source-contract-residuals-abi2.tsv).

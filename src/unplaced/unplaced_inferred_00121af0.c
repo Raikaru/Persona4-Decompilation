@@ -38,8 +38,8 @@ typedef struct FadeQueueNode {
 
 extern void fadeUpdateCallback(void *, u8 *);
 extern char D_00796340[];
-extern s16 clndGetPeriod(void);
-extern s16 clndGetDaysSinceApr5(void);
+extern s32 clndGetPeriod(void);
+extern s32 clndGetDaysSinceApr5(void);
 extern void calendarSyncFromDate(void);
 extern s32 cldDungeonInStart(s32 );
 extern void fclBankTableInit(void);
@@ -63,8 +63,6 @@ void tickerStartTask(void) {
 s32 fadeTaskStep(u8 *unusedTask) {
     extern s32 calendarStartDayChange(s32 , s32 );
     extern s32 calendarStartTimeChange(s32 , s32 );
-    extern s32 clndGetPeriod(void);
-    extern s32 clndGetDaysSinceApr5(void);
     extern void calendarSyncFromDate(void);
     s32 previousDay;
     s32 previousPeriod;

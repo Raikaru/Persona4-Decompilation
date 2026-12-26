@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "btl_unit_create_show_packet_internal.h"
 #include "btl_unit_create_hide_packet_internal.h"
 #include "btl_panel_init_internal.h"
@@ -3429,7 +3430,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern s32 btlBossSkillRestoresMotionBeforeHits(u8 *action, s32 skillId);
     extern s32 btlUnitSkillBlocked(u8 *action, u8 *subordinate);
     extern s32 btlBossSkillAllowed(u8 *action);
-    extern u16 datCalcGetHp(DatUnit *unit);
     extern s32 datCalcUsesWeaponProperties(s32 skillId);
     /* lint: allow H011 -- the definition is an asm function returning int. */
     extern int func_0043c6a0(int value);
@@ -5147,7 +5147,7 @@ reactionPacket:
         }
         if ((s32)((((BtlUnit *)((u8 *)(act->unit)))->genus)) == (s32)(0)) {
             btlTargetClearResultBuffer((u8 *)&result);
-            result.hpDelta = -((s32)(datCalcGetHp((DatUnit *)((BtlUnit *)((u8 *)(act->unit)))->datUnit) & 0xFFFF) - 1);
+            result.hpDelta = -((s32)((u16)(datCalcGetHp((DatUnit *)((BtlUnit *)((u8 *)(act->unit)))->datUnit)) & 0xFFFF) - 1);
             actorResultPacket = (BtlPacket *)(btlTargetCreateDataPacket((s32)(actionBytes), (s32)(actionBytes), &result, 1U, 1U));
             if (restoreBeforeHits == 1) {
                 (*(s8 *)&actorResultPacket->dependencyKind) = 4;
@@ -6015,7 +6015,6 @@ void btlActionEndureUpdate(u8 *action) {
 
     extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
     u8 *btlPacketCreateHpRatio(u8 *unit);
-    u16 datCalcGetHp(DatUnit *unit);
     u32 datCalcMaxHp(u8 *unit);
 
     battleUnit = MEMBER(u8 *, (u8 *)action, BtlAction, unit);
@@ -6076,7 +6075,7 @@ void btlActionEndureUpdate(u8 *action) {
         if (((BtlAction *)action)->targetBlock.recovery.enduranceSkill == 0x210) {
             btlTargetClearResultBuffer((u8 *)&damageResult);
             value = datCalcMaxHp(MEMBER(u8 *, battleUnit, BtlUnit, datUnit)) & 0xFFFF;
-            damageResult.hpDelta = value - (datCalcGetHp((DatUnit *)((BtlUnit *)battleUnit)->datUnit) & 0xFFFF);
+            damageResult.hpDelta = value - ((u16)(datCalcGetHp((DatUnit *)((BtlUnit *)battleUnit)->datUnit)) & 0xFFFF);
             damagePacket = (u8 *)btlTargetCreateDataPacket((s32)action, (s32)action,
                                      &damageResult, 1, 1);
             (*(s8 *)&((BtlPacket *)damagePacket)->dependencyKind) = 4;

@@ -1,3 +1,5 @@
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_hp_internal.h"
 #include "dat_calc_enemy_reward_api.h"
 #include "dat_calc_unit_class_api.h"
 #include "dat_calc_get_slot_record_internal.h"
@@ -224,13 +226,13 @@ s32 datCalcGetLevel(DatUnit *unit)
 }
 
 // FUN_00231ED0
-u16 datCalcGetHp(DatUnit *unit)
+u32 datCalcGetHp(DatUnit *unit)
 {
     return unit->hp;
 }
 
 // FUN_00231EE0
-u16 datCalcGetSp(DatUnit *unit)
+u32 datCalcGetSp(DatUnit *unit)
 {
     return unit->sp;
 }

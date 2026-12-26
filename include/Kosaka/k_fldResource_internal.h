@@ -65,5 +65,7 @@ typedef struct {
     struct RwRGBAReal savedDirectionalColor;
     u8 savedLightMatrix[0x40];
 } FldResource;
+/* Clone the resource with a quarter-turn rotation and translated placement. */
+FldResource *FldResource_CloneRotated(FldResource *src, void *translation, u32 quarterTurns);
 
 #endif

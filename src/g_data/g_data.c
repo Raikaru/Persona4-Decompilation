@@ -1,3 +1,5 @@
+#include "dat_calc_sp_internal.h"
+#include "dat_calc_hp_internal.h"
 #include "btl_unit_save_reset_api.h"
 #include "dat_unit_get_record_internal.h"
 #include "dat_calc_clear_bad_status_by_id_internal.h"
@@ -169,8 +171,6 @@ extern s32 cmmCommunityValueForArcana(s32 arcana);
 
 extern void memcpy(void*, void*, u32);
 
-extern u32 datCalcGetHp(void* unit);
-extern u32 datCalcGetSp(void* unit);
 struct DatUnit;
 extern void datCalcInitUnit(DatUnit *unit, s16 id);
 
@@ -371,11 +371,11 @@ u32 datCalcGetHpById(s16 unitId)
 {
     if (unitId == 1)
     {
-        return datCalcGetHp((DatUnit *)D_007973C4);
+        return datCalcGetHp((struct DatUnit *)((DatUnit *)D_007973C4));
     }
     else
     {
-        return datCalcGetHp(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit);
+        return datCalcGetHp((struct DatUnit *)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit));
     }
 }
 
@@ -385,11 +385,11 @@ u32 datCalcGetSpById(s16 unitId)
 {
     if (unitId == 1)
     {
-        return datCalcGetSp((DatUnit *)D_007973C4);
+        return datCalcGetSp((struct DatUnit *)((DatUnit *)D_007973C4));
     }
     else
     {
-        return datCalcGetSp(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit);
+        return datCalcGetSp((struct DatUnit *)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit));
     }
 }
 
@@ -727,11 +727,11 @@ void datClampUnitHpSp(s16 unitId)
 
     if (unitId == 1)
     {
-        r = datCalcGetHp((DatUnit *)D_007973C4);
+        r = datCalcGetHp((struct DatUnit *)((DatUnit *)D_007973C4));
     }
     else
     {
-        r = datCalcGetHp(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit);
+        r = datCalcGetHp((struct DatUnit *)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit));
     }
     v1 = (u16)r;
     if (unitId == 1)
@@ -756,11 +756,11 @@ void datClampUnitHpSp(s16 unitId)
     }
     if (unitId == 1)
     {
-        r = datCalcGetSp((DatUnit *)D_007973C4);
+        r = datCalcGetSp((struct DatUnit *)((DatUnit *)D_007973C4));
     }
     else
     {
-        r = datCalcGetSp(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit);
+        r = datCalcGetSp((struct DatUnit *)(&((DatPartySlot *)D_00796E50)[unitId - 2].character.unit));
     }
     v1 = (u16)r;
     if (unitId == 1)
@@ -2881,7 +2881,7 @@ void datStageRecord(u8* src, u16 personaId)
 }
 
 // FUN_001102C0
-void datStageSetId(s16 personaId)
+void datStageSetId(u16 personaId)
 {
     D_0079B6A4[0] = personaId;
 }

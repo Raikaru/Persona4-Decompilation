@@ -4,6 +4,7 @@
 #include "type.h"
 
 void TnSetTableBase(void *table);
+void *TnGetTableBase(void);
 u8 *TnUploadStreamTagged(u8 *stream);
 
 #endif

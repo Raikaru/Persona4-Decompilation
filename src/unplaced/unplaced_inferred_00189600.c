@@ -1,3 +1,4 @@
+#include "field_render_task_api.h"
 #include "field_panel_api.h"
 #include "field_actor_task_api.h"
 #include "k_clump_look_at_api.h"
@@ -49,7 +50,6 @@ extern void RpSkyRenderStateSet(s32, s32);
 extern void (*jtbl_008873EC[])(void *);
 extern void func_003e0f40(s32);
 extern s32 *MT_Scene_GetFrameState(void);
-extern void FldRc_SetPositionSlotLock(s32 task, s32 slotIndex, s32 locked);
 extern void chkmemAllocSiteTag(const void *file, s32 line);
 extern void *(*D_008873F4[])(size_t, size_t, u32);
 extern u8 D_005F5340[];
@@ -640,7 +640,7 @@ void FldNpcSetPositionLock(u8 *task, s32 locked) {
     if ((s32)((FldFrame *)MT_Scene_GetFrameState())->dependentTasks[((FldNpcControlWork *)work)->actorIndex] == 0) {
         return;
     }
-    FldRc_SetPositionSlotLock((s32)((FldFrame *)MT_Scene_GetFrameState())->dependentTasks[controlWork->actorIndex],
+    FldRc_SetPositionSlotLock((u8 *)(s32)((FldFrame *)MT_Scene_GetFrameState())->dependentTasks[controlWork->actorIndex],
                   ((FldNpcControlWork *)work)->positionSlot, locked);
 }
 #pragma pop

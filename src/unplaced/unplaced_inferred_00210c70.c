@@ -1677,8 +1677,8 @@ void btlPortraitDraw(s32 *hud, u8 *unit, f32 originX, f32 originY, s32 rowIndex)
     row = rowIndex;
     context = (u8 *)hud + 0x80C;
     btlEncounterBuildStatusIcon(unit, (u8 *)&colors);
-    hp = datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit)) & 0xFFFF;
-    sp = datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit))) & 0xFFFF;
+    hp = (u16)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit))) & 0xFFFF;
+    sp = (u16)(datCalcGetSp((struct DatUnit *)(MEMBER(s32, unit, BtlUnit, datUnit)))) & 0xFFFF;
     maxHp = datCalcMaxHp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;
     maxSp = datCalcMaxSp(MEMBER(DatUnit *, unit, BtlUnit, datUnit)) & 0xFFFF;
     tile = ((BtlUnit *)unit)->charId;

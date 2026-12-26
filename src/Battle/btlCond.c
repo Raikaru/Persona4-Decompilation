@@ -833,7 +833,7 @@ loop_body:
         sideUnit = (BtlUnit *)(unitWork);
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
             datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
-            totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
+            totalHp += (u16)(datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit))) & 0xFFFF;
             totalMaxHp += datCalcMaxHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
         }
     }
@@ -880,7 +880,7 @@ loop_body:
         sideUnit = (BtlUnit *)(unitWork);
         if ((sideMask & (1 << ((BtlUnit *)(unitWork))->genus)) != 0 &&
             datCalcIsDead((struct DatUnit *)(*(u8 * *)&((BtlUnit *)(unitWork))->datUnit), 0) == 0) {
-            totalHp += datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
+            totalHp += (u16)(datCalcGetHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit))) & 0xFFFF;
             totalMaxHp += datCalcMaxHp((struct DatUnit *)(*(u8 * *)&sideUnit->datUnit)) & 0xFFFF;
         }
     }

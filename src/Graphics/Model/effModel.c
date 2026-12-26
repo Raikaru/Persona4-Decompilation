@@ -1,3 +1,4 @@
+#include "tn_texture_internal.h"
 #include "mdl_render_pass_api.h"
 #include "eff_model_create_init_api.h"
 #include "mdl_layer_present_api.h"
@@ -246,7 +247,6 @@ extern s32 mdlEffectSamplePackedColor(u8 *colorData, u8 *opacityData, s32 frame,
 
 extern void mdlEffectBuildBasisRows(void *output, void *orientation);
 
-extern s32 TnGetTableBase(void);
 
 extern f32 D_00761134;
 
@@ -342,7 +342,7 @@ void EffModelUpdate(s32 drawList, u8 *effect)
             ((MdlEffectModel *)disabledModel)->flags.signedWord = ((MdlEffectModel *)disabledModel)->flags.signedWord & ~0x18;
         }
         mdlSetLayerWeight(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), 0, ((MdlEffectInstance *)effect)->layerWeight.scalar);
-        mdlSetAttachedOwner(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), (void *)TnGetTableBase());
+        mdlSetAttachedOwner(MEMBER(u8 *, effect, MdlEffectInstance, model.bytes), TnGetTableBase());
         mdlQueueModelForDraw((void *)drawList, MEMBER(u8 *, effect, MdlEffectInstance, model.bytes));
         MEMBER(s32, effect, MdlEffectInstance, layerWeight.signedWord) = 0;
     }

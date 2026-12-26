@@ -1,3 +1,4 @@
+#include "scene_resource_enabled_api.h"
 #include "mt_scene_icon_api.h"
 #include "field_scene_task_api.h"
 #include "mdl_layer_key_query_api.h"
@@ -213,7 +214,7 @@ u32 MT_Scene_SetResEnabledById(u32 resTypeId, s32 enabled)
 
 /* Return whether a non-NULL resource has its bit-3 flag set. */
 // FUN_00268CB0
-u8 MT_Scene_IsResEnabled(ResrcHeader* resource)
+s32 MT_Scene_IsResEnabled(ResrcHeader* resource)
 {
     if (resource == NULL)
     {

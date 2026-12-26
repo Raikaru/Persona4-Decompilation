@@ -211,7 +211,7 @@ s32 fclMiscTryReleaseEntry(u8 *manager, u8 *entry) {
     FclAssistEntry *entryFields = (FclAssistEntry *)entry;
     FclAssistManager *managerFields = (FclAssistManager *)manager;
     extern u32 fclMiscCloseHandle(u32 *);
-    extern s32 fclMiscHandleState(int *); /* lint: allow H011 -- retail's compare uses the full s32 return register. */
+    extern s32 fclMiscHandleState(int *);
     s32 slotIndex;
     s32 activeSlotIndex;
     s32 flags;
@@ -417,10 +417,10 @@ s32 fclMiscActivateHandle(u8 *window, s32 slotIndex, s32 record)
 }
 /* Reports the handle's mode; mode 2 reads as idle while the flag at +5 is set. */
 // FUN_002BD610
-/* measured: retail returns a sign-extended byte, so the result is s8 rather than s32. */
-s8 fclMiscHandleState(int *window)
+/* The stored signed mode is promoted to the full return word. */
+s32 fclMiscHandleState(int *window)
 {
-    s8 result;
+    s32 result;
 
     if (((FclAssistHandle *)window)->handle < 0) {
         result = 0;

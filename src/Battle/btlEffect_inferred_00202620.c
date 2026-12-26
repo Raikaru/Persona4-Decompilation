@@ -1,3 +1,4 @@
+#include "dat_calc_hp_internal.h"
 #include "btl_packet_work_callbacks_internal.h"
 #include "member_access.h"
 #include "btl_ui_task_internal.h"
@@ -37,7 +38,6 @@ extern u8 D_00626C30[];
 extern u8 D_00626500[];
 extern u8 D_006265B0[];
 
-extern s32 datCalcGetHp(s32 unit);
 extern s32 datCalcMaxHp(s32 unit);
 extern u8 D_00625240[];
 extern f32 fGpffff8184;
@@ -98,7 +98,7 @@ u32 btlPacketSetHpRatio(void *work)
     u8 *unit;
 
     unit = *(u8 **)work;
-    hp = (f32)(u32)datCalcGetHp((s32)((BtlUnit *)unit)->datUnit);
+    hp = (f32)(u32)(s32)(datCalcGetHp((struct DatUnit *)((s32)((BtlUnit *)unit)->datUnit)));
     maximumHp = (f32)(u32)datCalcMaxHp(MEMBER(s32, unit, BtlUnit, datUnit));
     ((BtlUnit *)unit)->hpRatio = hp / maximumHp;
     ((BtlUnit *)unit)->hpGauge.bits = (s32)0xBF800000;

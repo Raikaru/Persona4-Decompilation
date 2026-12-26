@@ -1,3 +1,4 @@
+#include "dat_calc_random_internal.h"
 #include "btl_unit_motion_state_internal.h"
 #include "btl_unit_set_model_anim_frame_internal.h"
 #include "btl_unit_random_frame_internal.h"
@@ -1077,7 +1078,6 @@ s32 btlUnitModelMotionPacketUpdate(u8 *packetData) {
 
     extern u8 *iGpffffb3cc;
 
-    extern u32 datCalcRandomBelow(u32 limit);
     u8 *unitData;
     BtlUnit *unit;
     u8 *model;
@@ -1727,7 +1727,6 @@ struct BtlUnitPacket00284900
     f32 phase;
 };
 
-u16 datCalcRandomBelow(u32 limit);
 extern RwV3d D_0060a0d0;
 extern f32 DAT_007613f8;
 
@@ -1850,8 +1849,7 @@ void btlUnitSetRandomAnimFrame(BtlUnit* unit)
 
     animation = (s16)btlUnitMotionModelFrames(
         (u8 *)unit, (u16)(s32)btlUnitGetMotionState(unit), 1.0f);
-    animation = (s16)datCalcRandomBelow(animation);
-    btlUnitSetModelAnimFrame((u8 *)(unit), animation);
+    btlUnitSetModelAnimFrame((u8 *)(unit), (s16)datCalcRandomBelow((u32)(s32)animation));
 }
 
 /* Advance the temporary arc displacement and restore/offset the saved position unless movement is locked. */

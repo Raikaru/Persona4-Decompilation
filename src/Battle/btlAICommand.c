@@ -773,7 +773,7 @@ s32 btlAICommandPickAiTarget(u8 *action, u32 value) {
                 candidateEntry = action + (candidateIndex & 0xFFFF) * 4 + MEMBER_OFFSET(BtlAction, parameters.candidates);
                 candidateAction = *(u32 *)candidateEntry;
                 maxHp = datCalcMaxHp((DatUnit *)(u32)((BtlUnit *)((u32)((BtlAction *)candidateAction)->unit))->datUnit) & 0xFFFF;
-                currentHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u32, candidateAction, BtlAction, unit)))->datUnit)) & 0xFFFF;
+                currentHp = (u16)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u32, candidateAction, BtlAction, unit)))->datUnit))) & 0xFFFF;
                 rankedTargets[candidateIndex & 0xFFFF].unit = *(u32 *)candidateEntry;
                 rankedTargets[candidateIndex & 0xFFFF].ratio = (f32)currentHp / (f32)maxHp;
                 candidateIndex++;
@@ -1224,7 +1224,7 @@ s32 btlAICommandPickSkillTargetByHp(u8 *action, u8 *target, u16 *commands, u16 c
     s32 remainingHp;
     BtlAction *targetRecord = (BtlAction *)target;
 
-    targetHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit)) & 0xFFFF;
+    targetHp = (u16)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit))) & 0xFFFF;
     bestCommand = -1;
     bestRemainingHp = 0xFFFFFF;
     commandIndex = 0;
@@ -1277,7 +1277,7 @@ s32 btlAICommandPickSkillTargetNearMaxHp(u8 *action, u8 *target, u16 *commands, 
     s32 distance;
     BtlAction *targetRecord = (BtlAction *)target;
 
-    targetHp = datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit)) & 0xFFFF;
+    targetHp = (u16)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)((u32)((BtlAction *)target)->unit))->datUnit))) & 0xFFFF;
     maxHp = datCalcMaxHp(targetRecord->unit->datUnit) & 0xFFFF;
     bestCommand = -1;
     bestDistance = 0xFFFFFF;
@@ -1442,7 +1442,7 @@ s32 btlAICommandCollectRecoveryCommands(u8 *action, u8 *target, s16 unusedElemen
             if (datCalcChkBadStatus((struct DatUnit *)((u32)targetRecord->unit->datUnit), 0xC) != 0) {
                 recoveryKind = 2;
             } else {
-                currentHp = datCalcGetHp((struct DatUnit *)((u32)targetRecord->unit->datUnit)) & 0xFFFF;
+                currentHp = (u16)(datCalcGetHp((struct DatUnit *)((u32)targetRecord->unit->datUnit))) & 0xFFFF;
                 if (currentHp < (s32)(datCalcMaxHp(targetRecord->unit->datUnit) & 0xFFFF))
                     recoveryKind = 1;
             }
@@ -1660,7 +1660,7 @@ u32 btlAICommandPickUnitByHpWeight(u8 *action)
         score = scores + candidateIndex;
         *score = 0;
         maxHp = datCalcMaxHp((DatUnit *)(u32)((BtlUnit *)((u32)((BtlAction *)unit)->unit))->datUnit) & 0xFFFF;
-        currentHp = datCalcGetHp((struct DatUnit *)((u32)candidateRecord->unit->datUnit)) & 0xFFFF;
+        currentHp = (u16)(datCalcGetHp((struct DatUnit *)((u32)candidateRecord->unit->datUnit))) & 0xFFFF;
         *score += (s16)(100.0f - 100.0f * ((f32)currentHp / (f32)maxHp));
         switch (datCalcGetBadStatusNoDown((u32)candidateRecord->unit->datUnit)) {
         case 0x40:
@@ -5217,7 +5217,7 @@ s32 btlAICommandScriptCountOppAlive(void) {
 
 // FUN_001E65B0
 s32 btlAICommandScriptGetSelfHp(void) {
-    scrSetReturnInt(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)(scrGetAiState()))->unit))->datUnit)) & 0xFFFF);
+    scrSetReturnInt((u16)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(((BtlAction *)(scrGetAiState()))->unit))->datUnit))) & 0xFFFF);
     return -1;
 }
 
@@ -5261,7 +5261,7 @@ s32 btlAICommandScriptWouldBeKilled(void) {
     s32 remainingHp;
     datCalcClearField18((u32)((BtlUnit *)(MEMBER(u8 *, action, BtlAction, unit)))->datUnit);
     datCalcClearField18((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit);
-    currentHp = (s32)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit)) & 0xFFFF);
+    currentHp = (s32)((u16)(datCalcGetHp((struct DatUnit *)((u32)((BtlUnit *)(MEMBER(u8 *, target, BtlAction, unit)))->datUnit))) & 0xFFFF);
     remainingHp = currentHp + hpDelta;
     scrSetReturnInt(remainingHp <= 0);
     return 1;

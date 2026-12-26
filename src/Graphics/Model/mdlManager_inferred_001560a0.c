@@ -1,3 +1,4 @@
+#include "Kosaka/k_fldResource_internal.h"
 #include "field_scene_task_api.h"
 #include "field_event_query_api.h"
 #include "k_clump_material_query_internal.h"
@@ -1520,38 +1521,6 @@ typedef struct FieldSerializedPointRecord {
 typedef char FieldSerializedLightRecordSizeCheck[sizeof(FieldSerializedLightRecord) == 0x20 ? 1 : -1];
 typedef char FieldSerializedPointRecordSizeCheck[sizeof(FieldSerializedPointRecord) == 0x14 ? 1 : -1];
 
-/* Complete clone and child layouts from the field resource provider. */
-typedef struct {
-    u16 type;
-    u16 flags;
-    s32 field_4;
-    s32 field_8;
-    s32 field_c;
-    s32 field_10;
-    s32 field_14;
-} k_fldSubEntry;
-
-typedef struct {
-    u32 flags;
-    s16 field_04;
-    s16 field_06;
-    s32 field_08;
-    s32 field_0c;
-    s32 field_10;
-    s32 field_14;
-    u32 count1;
-    s32 arr1[32];
-    s32 arr2[32];
-    u32 count2;
-    k_fldSubEntry entries[96];
-    s32 field_a20;
-    RwV3d scale;
-    u8 unkA30[0x10];
-    union { u8 *pointData; s32 pointDataAddress; };
-} k_fldResource;
-typedef char FldSubEntrySizeCheck[sizeof(k_fldSubEntry) == 0x18 ? 1 : -1];
-typedef char FldSubEntryOffsetCheck[MEMBER_OFFSET(k_fldResource, entries) == 0x120 ? 1 : -1];
-
 typedef struct RuntimeVec3 { f32 x; f32 y; f32 z; } RuntimeVec3;
 
 #pragma push
@@ -1568,7 +1537,6 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
     extern s32 D_0076432C;
     extern u8 *iGpffff9db0;
     extern s32 *MT_Scene_GetFrameState(void);
-    extern k_fldResource *FldResource_CloneRotated(k_fldResource *src, void *translation, u32 quarterTurns);
     extern s32 MT_Scene_CreateModelFldRes(u16 resourceId, s32 model);
     extern s32 MT_Scene_CreateRes11(u16 resourceId, s32 model);
     extern s32 MT_Scene_CreateFldRes(u16 resourceId, s32 model);
@@ -1603,7 +1571,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
   u16 resourceId;
   u16 *resourceSlot;
   f32 worldScale;
-  k_fldResource *clonedModel;
+  FldResource *clonedModel;
   s32 columnIndex;
   u8 *parentUnit;
   u32 templateIndex;
@@ -1695,7 +1663,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
     templateOffset = templateIndex * 4;
     grid = (u8 *)MT_Scene_GetFrameState();
     rotation = (u16)((((FldFrameCell *)(grid + cloneRow + cloneColumn + 0x54))->kind + 4) % 4);
-    clonedModel = FldResource_CloneRotated((k_fldResource *)(s32)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].address, &worldPosition, rotation);
+    clonedModel = FldResource_CloneRotated((FldResource *)(s32)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].address, &worldPosition, rotation);
     resourceId = (u16)MT_Scene_CreateFldRes(parentId,(s32)clonedModel);
     parentUnit = (u8 *)MT_Scene_GetRes(resourceId);
     SceneDraw_SetResVisible((u16)resourceId,1);
@@ -1717,27 +1685,27 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
       }
     }
     /* For unrecognized child kinds, retail retains the preceding resource ID. */
-    for (childIndex = 0; childIndex < clonedModel->count2; childIndex = childIndex + 1) {
-      u8 *child = (u8 *)clonedModel + childIndex * sizeof(k_fldSubEntry);
-      childType = ((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->type;
+    for (childIndex = 0; childIndex < clonedModel->entryCount; childIndex = childIndex + 1) {
+      u8 *child = (u8 *)clonedModel + childIndex * sizeof(FldResourceEntry);
+      childType = ((FldResourceEntry *)(child + MEMBER_OFFSET(FldResource, entries)))->type;
       if (childType == 0) {
         u8 *unit;
-        resourceId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10),((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->field_c);
+        resourceId = MT_Scene_CreateModelFldRes(MT_Scene_FindFreeResId(10),((FldResourceEntry *)(child + MEMBER_OFFSET(FldResource, entries)))->model);
         unit = (u8 *)MT_Scene_GetRes(resourceId);
         ((SceneFieldModelResource *)unit)->parentAddress = (u32)parentUnit;
-        if ((((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->flags & 2) != 0) {
+        if ((((FldResourceEntry *)(child + MEMBER_OFFSET(FldResource, entries)))->flags & 2) != 0) {
           ((SceneFieldModelResource *)unit)->unk150Bits = 1;
         }
       }
       else if (childType == 1) {
-        resourceId = MT_Scene_CreateRes11(MT_Scene_FindFreeResId(0xb),((k_fldSubEntry *)(child + MEMBER_OFFSET(k_fldResource, entries)))->field_10);
+        resourceId = MT_Scene_CreateRes11(MT_Scene_FindFreeResId(0xb),((FldResourceEntry *)(child + MEMBER_OFFSET(FldResource, entries)))->effect);
         child = (u8 *)MT_Scene_GetRes(resourceId);
         ((SceneFieldModelResource *)child)->parentAddress = (u32)parentUnit;
       }
       SceneDraw_SetResVisible((u16)resourceId,1);
     }
-    clonedModel->count2 = 0;
-    if (((k_fldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->pointDataAddress != 0) {
+    clonedModel->entryCount = 0;
+    if (((FldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->hbnData != 0) {
       /* Keep the identity stores in the matrix word lanes and their original order. */
       RwMatrixTag *matrix;
       s32 cornerIndex;
@@ -1745,7 +1713,7 @@ void FldCellCreateResources(u16 parentId, u32 column, u32 row)
       u32 format;
       u32 versionBase;
       matrix = func_003e0f80();
-      data = (u8 *)((k_fldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->pointDataAddress;
+      data = (u8 *)((FldResource *)((FieldSceneState *)(((u32)templateOffset) + ((u32)iGpffff9db0)))->templates[0].signedAddress)->hbnData;
       format = ((FldPointTableHeader *)data)->version;
       versionBase = 0x10000;
       if (format == versionBase) {

@@ -174,8 +174,8 @@ void TnSetTableBase(void *table) {
 
 // Returns the table base pointer set by TnSetTableBase.
 // FUN_00481450
-s32 TnGetTableBase(void) {
-    return (s32)tnTableBase;
+void *TnGetTableBase(void) {
+    return tnTableBase;
 }
 
 // Returns the offset1C word of the table entry for slot slotIndex; asserts below 7.

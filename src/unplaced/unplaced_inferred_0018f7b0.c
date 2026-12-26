@@ -1,3 +1,4 @@
+#include "field_render_task_api.h"
 #include "kwln_task_destroy_internal.h"
 
 #include "field_transition_internal.h"
@@ -46,11 +47,6 @@ static inline s32 fldMapCellColumnOffset(s32 value)
 extern u8 D_007966D0[];
 extern void FldSmapTileQueueByType(u8 *queue, u8 *context, s32 tileType, s32 variant,
                            f32 x, f32 y, f32 depth, s32 flags);
-extern void FldRc_QueueScreenQuad(u8 *queue, u8 *quad,
-                          f32 left, f32 top, f32 depthOffset, f32 width,
-                          f32 height, u8 *color, s32 texture,
-                          f32 uMin, f32 vMin, f32 uMax, s32 orientation,
-                          f32 vMax);
 extern void FldSmapTileQueueQuad(u8 *queue, u8 *context, s32 tileType, s32 variant, s32 width,
                           s32 height, s32 flags, f32 x, f32 y, f32 depth);
 /* One 0x4A-byte pad record; the pads start at 0x8C0240 (sdkPadInit). */

@@ -75,8 +75,6 @@ extern void datSetPendingTimeSlot();
 extern void datSetPendingFlag();
 extern s32 calHasDayEntry();
 extern void cldSchedulerStart(void);
-extern s16 clndGetPeriod(void);
-extern s16 clndGetDaysSinceApr5(void);
 extern void calendarSyncFromDate(void);
 extern s32 cldDungeonInStart(s32 parentTask);
 extern void fclBankTableInit(void);
