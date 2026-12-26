@@ -1,3 +1,4 @@
+#include "btl_unit_slot_value_api.h"
 #include "btl_packet_create_effect_counter_internal.h"
 #include "btl_unit_group_bounds_internal.h"
 #include "btl_unit_side_find_internal.h"
@@ -165,7 +166,6 @@ extern BtlPacket *btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame);
 extern BtlPacket *btlSoundCreateChannelCuePacket(u16 channel, u16 cue, u16 variant);
 extern BtlPacket *btlUnitCreateRotatePacket(BtlUnit *unit, const RwV3d *rot, u32 flags);
 extern BtlPacket *btlUnitCreateMovePacket(BtlUnit *unit, const RwV3d *targetPos, f32 speed, u32 flags);
-extern s32 btlUnitSlotValueOrOne(s32 unitId);
 extern u8 D_006354C0[], D_006354D0[], D_00635500[];
 extern BtlPacket *btlFormationCreateSlotPacket(u16 groupMask, u16 flags);
 extern f32 fGpffff80e4;

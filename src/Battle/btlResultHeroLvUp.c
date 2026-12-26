@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 #include "btl_voice_play_id_cue_internal.h"
 #include "btl_sound_play_indexed_internal.h"
 #include "radar_draw_edge_api.h"
@@ -45,7 +46,6 @@ extern u16 D_008C024E[];
 extern char iGpffffa5C8;
 void sflDataResetPersonaState(void* state);
 void sflDataLoadPersonaState(void* work, s16 pcId);
-s32 datScreenWipeTaskCreate(u8* parentAddress, s32 textureId);
 
 void datScreenWipeSetColor(s32 task, s32 color);
 s32 btlShuffleOverlayIdle(void);
@@ -209,7 +209,7 @@ s32 btlResultHeroLvUpRun(u8* task)
     case 0:
         sflDataResetPersonaState(&work->personaState);
         sflDataLoadPersonaState(&work->personaState, 1);
-        work->wipeHandle = datScreenWipeTaskCreate(task, 1);
+        work->wipeHandle = (s32)datScreenWipeTaskCreate((s32)task, 1);
         radarDrawEdge((u8 *)work->wipeHandle, 2, 1, 0);
         datScreenWipeSetColor(work->wipeHandle, 0);
         work->flags |= 2;

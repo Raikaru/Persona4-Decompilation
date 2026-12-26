@@ -1,3 +1,4 @@
+#include "runtime_debug_site_internal.h"
 #include "tn_texture_internal.h"
 #include "mdl_render_pass_api.h"
 #include "eff_model_create_init_api.h"
@@ -74,7 +75,6 @@ extern void TnInvokeCallback(void);
 extern void EffModelResetCallback(void);
 extern s32 TnGetOffset1C(u16 slotIndex);
 extern void *mdlFindOrCreateModelObject(u32 type, u16 id, u32 flags);
-extern void kAssertFail(const char *file, s32 line);
 
 
 extern void mdlSetResetCallback(void *model, void (*callback)(void), void *context);

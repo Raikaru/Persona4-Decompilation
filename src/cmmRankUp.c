@@ -1,3 +1,4 @@
+#include "cmm_name_record_internal.h"
 #include "scene_resource_enabled_api.h"
 #include "cmm_persona_name_record.h"
 #include "dat_portrait_task_internal.h"
@@ -779,7 +780,7 @@ s32 shdSpriteDrawNowEx(f32 x, f32 y, f32 depth, s32 color, u8 alpha, s32 entryId
 u8 *resourceFindByName(char *name);
 
 void sdkSpriteDrawNowUnscaled(f32 x, f32 y, f32 depth, s32 rgb, u8 alpha, s32 recordIndex, void *pack, s32 setStates);
-u8 *cmmNameRecord(u32 nameId);
+
 
 /* measured: keep the banner constants explicit and the label distance local, because automatic
  * constant extraction joins the two distance evaluations. Draws the moving-point wipe for the rank-
@@ -1113,7 +1114,7 @@ s32 shdSpriteDrawNowEx(f32, f32, f32, s32, u8, s32, s32, u8 *, s32, s16, s16, f3
 u8 *resourceFindByName(char *);
 
 void sdkSpriteDrawNowUnscaled(f32, f32, f32, s32, u8, s32, void *, s32);
-u8 *cmmNameRecord(u32);
+
 
 /* measured: keep the unit scales local to their shrinking-sprite calls; otherwise one constant
  * stays live across both animation branches. Draws the exit wipe: copies the clip and reset
@@ -3141,7 +3142,7 @@ extern s32 nmMesWindowShowSlotRecord(s8 slotIndex, s32 recordIndex);
 extern s32 cmmRankUpSelectDisplayIndex();
 extern s64 cmmCommunityArcana(s32 communityId);
 extern u8 *func_002438b0();
-extern u8 *cmmNameRecord(u32);
+
 extern u8 *cmmTextRecord();
 extern char *strcpy(char *destination, const char *source);
 extern void frFontExCopyString(char *src, char *dst, s32 maxlen);

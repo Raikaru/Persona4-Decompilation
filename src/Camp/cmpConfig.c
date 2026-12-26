@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "camp_bar_target_internal.h"
 #include "sdk_sprite_footer_api.h"
 #include "fr_font_ex_text_api.h"
@@ -30,7 +31,7 @@ s32 nLineIsIdle(void);
 void memset(void* dest, s32 value, s32 size);
 
 void nLineSetActive(s32);
-void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
+
 void sdkRenderStateSetDefault(void);
 
 void sdkSpriteDrawAt(void *, f32, f32, u8, u8, u8, u8);

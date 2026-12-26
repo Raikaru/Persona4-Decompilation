@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "field_filter_index_api.h"
 #include "evt_script_load_api.h"
 #include "field_scene_task_api.h"
@@ -119,7 +120,7 @@ extern u8 DAT_00764B44;
 extern f32 D_00764B5C;
 s32 fadeStatus(void);
 extern u32 DAT_00713890;
-extern void datEntryDrawGatedByFlag39(s16 port, s16 sequence, s16 duration, s16 flags);
+
 void datStopPadRumble(void);
 extern void MT_Scene_SetResActiveById(u16, int);
 extern f32 fGpffff815c;

@@ -33,7 +33,7 @@ extern s32 D_00743B58;
 extern s32 func_004e20a0(void *handle);
 extern s32 func_004e2750(void *handle);
 extern void func_004f9a70(void);
-extern void func_004f26e8(s32 arg0, s32 arg1, s32 arg2);
+extern s32 func_004f26e8(s32 arg0, s32 arg1, s32 arg2);
 extern s32 func_004e2170(void *handle, s32 sectors, void *buffer);
 extern s32 func_004e2240(void *handle);
 extern s32 func_004e2108(void *handle, s32 position, s32 type);
@@ -197,9 +197,10 @@ INCLUDE_ASM("asm/nonmatchings/code1_004f", func_004f1708);
 // FUN_004F1750
 INCLUDE_ASM("asm/nonmatchings/code1_004f", func_004f1750);
 // FUN_004F1820
-void func_004f1820(s32 arg0) {
+/* Return the forwarded result; retail caller 0x004F86C8 tests v0 for zero. */
+s32 func_004f1820(s32 arg0) {
     func_004f54a0();
-    func_004f26e8(arg0, 0, 0);
+    return func_004f26e8(arg0, 0, 0);
 }
 // FUN_004F1850
 void RFHN_CloseG(u8 *arg0) {

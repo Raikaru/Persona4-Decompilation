@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 #include "radar_menu_update_api.h"
 #include "dat_entry_draw_api.h"
 #include "camp_menu_task_api.h"
@@ -1282,7 +1283,6 @@ s32 radarPersonaMenuUpdate(u32 *state, s32 *active, u8 *work) {
     extern s32 cmpPersonaRowsSettled(u8 *work);
     extern void cmpPersonaMenuRelease(u8 *work);
     extern s32 cmpPersonaSetMode(u8 *work, s32 mode);
-    extern void datScreenWipeSetTextureId(u8 *task, s32 textureId);
     extern void shdPersonaSetDisplayState(u8 *state, s32 active, u32 work, s8);
     extern void cmpPersonaSetPartyCursor(u8 *work);
     extern void cmpPersonaResetRosterCursor(u8 *work);

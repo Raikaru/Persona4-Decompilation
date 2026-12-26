@@ -1,3 +1,5 @@
+#include "cmm_name_record_internal.h"
+#include "dat_pad_sequence_api.h"
 #include "cmm_profile_records.h"
 #include "dat_persona_base_record.h"
 #include "evt_task_ensure_api.h"
@@ -83,7 +85,7 @@ extern void sequenceRequest(s32 sequenceId, void* parameters, s32 parameterSize,
 extern s32 kwlnGetCurrentWorkValue(void);
 extern u32 datPersonaDisplayName(s16 unitId);
 extern s8 cmmCommunityEventValue(s32 value, s8 option);
-extern u8* cmmNameRecord(u32 nameId);
+
 extern s64 cmmCommunityArcana(s32 communityId);
 extern s32 func_002438b0(s32 input);
 extern u8* cmmLabelRecord(u32 labelId);
@@ -114,7 +116,7 @@ extern s32 cmmScriptTaskGetWorkValue(s32 task);
 extern u8* cmmFishingEntryRecord(s32 entryId);
 extern s32 cmmDateTableRollValue(s32 index);
 extern void cmmDateTableRunEffect(s32 entryId);
-extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
+
 extern f32 sinf(f32 input);
 extern void mdlEffectGetPackedColor(void* object, s32* color);
 extern void mdlEffectGetPosition(u8* effect, f32* position);

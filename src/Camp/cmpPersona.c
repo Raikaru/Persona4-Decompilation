@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 #include "shd_colour_quad_api.h"
 #include "camp_grid_entry_internal.h"
 #include "sdk_sprite_footer_api.h"
@@ -126,7 +127,6 @@ void cmpPersonaMenuInit(u8* work) {
 
  extern u8* sdkSpriteNewNode(u32 work, u32);
  extern u8 nmMesWindowOpenCurrent(u8* message);
- extern u8* datScreenWipeTaskCreate(s32 work, u16);
  extern u8* shdPersonaTaskCreate(s32 work, s32, s32, s32, s32);
  extern void shdPersonaSetPersonaId(u8* work, s32);
  extern s32 cmpPersonaSetMode(u8* work, s32);

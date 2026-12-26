@@ -1,3 +1,4 @@
+#include "btl_skill_color_internal.h"
 #include "btl_target_create_target_packet_internal.h"
 #include "btl_sound_create_skill_sepacket_internal.h"
 #include "btl_shuffle_create_internal.h"
@@ -100,10 +101,6 @@ extern BtlPacket *btlUnitCreateAnimPacket(BtlUnit *unit, s16 id, u16 blendFrameC
 extern BtlPacket *btlTargetCreateDataPacket(s32 source, s32 action, const void *result, u16 effect, u16 targetFlags);
 extern u8 *btlPacketCreateUnitCounter(s32 unit, s8 mode, s16 value);
 extern u8 *btlPacketCreateHitDisplay(s32 source, s32 target, s32 id, u16 effect, u16 targetFlags, u16 hitIndex, u16 hitCount, const void *result, u16 flags);
-extern void btlMainSkillColorPairDefaults(u32, s32 *, s32 *);
-extern s32 btlMainSkillColorDefault(s32);
-extern s32 btlMainSkillTintDefault(s32);
-extern void btlMainSkillColorPairDefaultsAlt(u32, s32 *, s32 *);
 extern s32 hsndGetCurrentCue(void);
 extern void btlEncounterSetFinish(s32 task);
 extern u8 *btlUnitRecordFindByActionUID(u64, u64);

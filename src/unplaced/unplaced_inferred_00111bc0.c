@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "shd_skill_draw_api.h"
 #include "dat_entry_draw_api.h"
 #include "sdk_sprite_lookup_internal.h"
@@ -78,7 +79,7 @@ typedef FclVec2 Vec2f;
 void datEntryDrawIdName(Vec2f , f32 , u8 , void *, s32 );
 void datSetFlag(s32, s32);
 void datInitDefaultGameState(void);
-void sdkPadStartSequence(s32 , s32 , s32 , s32 );
+
 extern s32 iGpffffb19c;
 
 extern void H_Pad_StopRumble(void);
@@ -723,10 +724,10 @@ void datEntryDrawFlagIcon(Vec2f position, f32 depth, s32 packedColor, s16 itemId
 
 // Start the pad sequence only while flag 0x39 is set.
 // FUN_00113480
-void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags)
+void datEntryDrawGatedByFlag39(s16 duration, s16 buttons, s16 onFrames, s16 offFrames)
 {
     if (datGetFlag(0x39) != 0) {
-        sdkPadStartSequence(port, sequence, duration, flags);
+        sdkPadStartSequence(duration, buttons, onFrames, offFrames);
     }
 }
 

@@ -19,7 +19,7 @@ struct BtlPacket *btlSoundCreateCueQueuePacket(u16 state);
 struct BtlPacket *btlSoundCreateUnitFlagClearPacket(struct BtlUnit *unit);
 struct BtlPacket *btlSoundCreateUnitFlagSetPacket(struct BtlUnit *unit);
 /* The selector arrives as a full word and is stored in a halfword work field. */
-struct BtlPacket *btlMainCreateUnitTintPacket(struct BtlAction *action, u32 selector, u32 duration);
+struct BtlPacket *btlMainCreateUnitTintPacket(struct BtlAction *action, u16 selector, u32 duration);
 // Intent: allocate the end-sequence packet (type 0x50E). [inferred]
 u8 *btlPacketCreateEndSequence(void);
 /* Optional payloads contain three position floats, four quaternion floats,

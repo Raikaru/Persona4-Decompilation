@@ -1,3 +1,4 @@
+#include "cmm_name_record_internal.h"
 #include "fr_font_mode_internal.h"
 #include "fcl_bank_internal.h"
 #include "include_asm.h"

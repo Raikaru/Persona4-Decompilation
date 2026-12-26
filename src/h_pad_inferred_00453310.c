@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 
 #include "include_asm.h"
 #include "type.h"

@@ -1,3 +1,4 @@
+#include "btl_skill_color_internal.h"
 #include "btl_main_get_scene_rgba_block_internal.h"
 #include "btl_main_get_scene_list4_saved_block_internal.h"
 #include "btl_main_get_scene_list4_block_internal.h"
@@ -55,10 +56,6 @@ extern u8 *iGpffffb3e0;
 extern void *SceneDraw_GetList4FirstColor(void);
 extern void *SceneDraw_GetList4SecondColor(void);
 extern void btlMainLoadBattleFieldScene();
-extern void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint);
-extern s32 btlMainSkillColorDefault(s32 skill);
-extern s32 btlMainSkillTintDefault(s32 skill);
-extern void btlMainSkillColorPairDefaultsAlt(u32 skill, s32 *color, s32 *tint);
 extern s32 fieldSceneLoadStep(void);
 extern void GeometryBlockDestroy(void *block);
 extern f32 D_00922CA0[];
@@ -636,19 +633,19 @@ s32 btlMainGetSceneRgbaBlock(void)
 }
 
 // FUN_001B7060
-void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint) {
+void btlMainSkillColorPairDefaults(u16 skill, s32 *color, s32 *tint) {
     *color = 0xFF808080;
     *tint = -1;
 }
 
 // FUN_001B7080
-s32 btlMainSkillColorDefault(s32 skill)
+s32 btlMainSkillColorDefault(u16 skill)
 {
     return 0xFF808080;
 }
 
 // FUN_001B7090
-s32 btlMainSkillTintDefault(s32 skill)
+s32 btlMainSkillTintDefault(u16 skill)
 {
     return 0;
 }
@@ -656,7 +653,7 @@ s32 btlMainSkillTintDefault(s32 skill)
 /* Identical body to btlMainSkillColorPairDefaults; a separate retail
  * function at its own address. */
 // FUN_001B70A0
-void btlMainSkillColorPairDefaultsAlt(u32 skill, s32 *color, s32 *tint) {
+void btlMainSkillColorPairDefaultsAlt(u16 skill, s32 *color, s32 *tint) {
     *color = 0xFF808080;
     *tint = -1;
 }

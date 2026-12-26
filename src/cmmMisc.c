@@ -1,3 +1,5 @@
+#include "cmm_name_record_internal.h"
+#include "dat_pad_sequence_api.h"
 #include "cmm_eligible_community_api.h"
 #include "cmm_persona_name_record.h"
 #include "cmm_profile_records.h"
@@ -73,7 +75,7 @@ extern s32 calHasDayEntry(s32 day);
 extern s32 cmmDateTableFindIndex();
 extern u16 cmmCommunityCategory(s32 communityId);
 extern s32 cmmReversedAtRank(s32 communityId);
-extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
+
 
 
 extern char D_006359D0[];
@@ -144,7 +146,7 @@ u8 *cmmKindRecord(s32 kindId) {
 
 // Name record: returns the 64-byte name record for id value (table D_00881484), asserting the id is in range. Callers read it as a display string or record.
 // FUN_00246830
-u8 *cmmNameRecord(u32 nameId) {
+u8 *cmmNameRecord(u16 nameId) {
     u32 index;
     u8 *table;
 

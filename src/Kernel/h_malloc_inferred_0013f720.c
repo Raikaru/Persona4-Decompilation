@@ -1,3 +1,4 @@
+#include "dat_wipe_texture_api.h"
 #include "sdk_sprite_lookup_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "byte_address_internal.h"
@@ -50,7 +51,6 @@ extern s32 FldStepNotAtBoundaryQuery(void);
 extern void cmpSkillRandomizeCellMotions(u8 *work);
 extern void *memset(void *work, s32, u32);
 extern s16 datBuildMemberIdList(s16 *ids);
-extern u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId);
 
 extern u8 *sdkSpriteNewNode(u32 packAddress, u32 recordIndex);
 

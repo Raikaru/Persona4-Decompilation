@@ -4,6 +4,7 @@
 #include "type.h"
 
 /* The wipe task stores the texture ID as a halfword. */
-void datScreenWipeSetTextureId(u8 *task, u16 textureId);
+u8 *datScreenWipeTaskCreate(s32 parentAddress, s32 textureId);
+void datScreenWipeSetTextureId(u8 *task, s32 textureId);
 
 #endif

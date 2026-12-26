@@ -1,3 +1,4 @@
+#include "kwln_task_membership_internal.h"
 #include "rw_matrix_optimize_internal.h"
 #include "kwln_task_internal.h"
 #include "model_access_internal.h"
@@ -116,7 +117,6 @@ extern void FldSmapTileQueueQuad(u8 *queue, u8 *context, s32 tileType, s32 varia
                           s32 height, s32 flags, f32 x, f32 y, f32 depth);
 extern u16 D_008C024E[];
 extern s32 scrStartProcedureChecked(s32 priority, s32 source, s32 size, s32 procedureIndex);
-extern s32 kwlnTaskIsLinked(s32 target);
 
 void K_Test_Create(s32 parentTask);
 
@@ -1113,7 +1113,7 @@ s32 FldSupporterUpdate(u8 *task)
         }
         break;
     case 2:
-        if (kwlnTaskIsLinked(((FldSupporterWork *)work)->scriptTask) == 1)
+        if (kwlnTaskIsLinked((void *)((FldSupporterWork *)work)->scriptTask) == 1)
             return 0;
         support->scriptTask = 0;
         ((FldSupporterWork *)work)->frame = D_0076428C;

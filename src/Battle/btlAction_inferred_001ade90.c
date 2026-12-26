@@ -1,3 +1,5 @@
+#include "btl_unit_slot_value_api.h"
+#include "btl_skill_color_internal.h"
 #include "btl_unit_color_packet_internal.h"
 #include "dat_calc_set_hp_internal.h"
 #include "btl_camera_set_state_packet_internal.h"
@@ -620,12 +622,7 @@ void btlActionRoundupUpdate(u8 *action)
     extern u32 btlFormationGetFlags(s32 record);
     extern u8 *btlFormationDispatchPacketNew(u32 action, u32, u32);
     extern u8 *btlTargetCreateRecordPacket(u8 *action);
-    extern s32 btlUnitSlotValueOrOne(s32 unitId);
     extern void btlBossResetPendingCue(u8 *action);
-    extern void btlMainSkillColorPairDefaults(u32 action, s32 *, s32 *);
-    extern s32 btlMainSkillColorDefault(s32 skill);
-    extern s32 btlMainSkillTintDefault(s32 skill);
-    extern void btlMainSkillColorPairDefaultsAlt(u32 action, s32 *, s32 *);
     extern BtlPacket *btlMainCreateColorLerpPacket(u32 action, u32, u32);
     extern BtlPacket *btlMainCreateColorWorkPacket(s32 lightColor, s32 ambientColor, s32 fogColor, u32 duration, u16 flags);
     extern BtlPacket *btlMainCreateTintPacket(u32 action, u32);
@@ -659,7 +656,8 @@ void btlActionRoundupUpdate(u8 *action)
     u8 *target;
     s64 uid;
     s32 aux;
-    u32 selector;
+    u16 selector;
+    u16 resourceSelector;
     s64 setupUID;
     u16 frameInterval;
     s32 colorKind;
@@ -742,8 +740,8 @@ void btlActionRoundupUpdate(u8 *action)
     }
     {
         u8 *packet;
-        aux = (u16)aux;
-        packet = (u8 *)btlMainCreateTintPacket(btlMainSkillTintDefault(aux), 0x10);
+        resourceSelector = (u16)aux;
+        packet = (u8 *)btlMainCreateTintPacket(btlMainSkillTintDefault(resourceSelector), 0x10);
         *packet = 5;
         *(s64 *)&((BtlPacket *)packet)->dependencyUID = setupUID;
         *(s16 *)&((BtlPacket *)packet)->delay = 0x3C;
@@ -752,14 +750,14 @@ void btlActionRoundupUpdate(u8 *action)
     }
     {
         u8 *packet;
-        packet = (u8 *)btlMainCreateUnitTintPacket((BtlAction *)action, aux, 0x10);
+        packet = (u8 *)btlMainCreateUnitTintPacket((BtlAction *)action, resourceSelector, 0x10);
         *packet = 5;
         *(s64 *)&((BtlPacket *)packet)->dependencyUID = setupUID;
         *(s16 *)&((BtlPacket *)packet)->delay = 0x3C;
         *(s64 *)&((BtlPacket *)packet)->actionUID = uid;
         btlPacketEnqueue(packet, 1);
     }
-    btlFormationFormatName(aux, workBuf);
+    btlFormationFormatName(resourceSelector, workBuf);
     namedFormationPacket = (u8 *)btlFormationCreateNamedPacket(handle, workBuf, 0);
     *namedFormationPacket = 5;
     *(s64 *)&((BtlPacket *)namedFormationPacket)->dependencyUID = setupUID;

@@ -73,7 +73,7 @@
     "H011": 1
   },
   "src/Battle/btlResultHeroLvUp.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Battle/btlResultSimple.c": {
     "H011": 1
@@ -150,7 +150,7 @@
     "H011": 1
   },
   "src/Event/evtMain.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/Event/evtMessage.c": {
     "H011": 1
@@ -476,8 +476,7 @@
     "H011": 2
   },
   "src/nmCmdList_inferred_00353b50.c": {
-    "H003": 4,
-    "H011": 1
+    "H003": 4
   },
   "src/promoted/code1_0010.c": {
     "H003": 3,
@@ -491,10 +490,10 @@
   },
   "src/promoted/code1_0014.c": {
     "H003": 15,
-    "H011": 26
+    "H011": 25
   },
   "src/promoted/code1_0018.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/promoted/code1_001a.c": {
     "H003": 13,
@@ -628,7 +627,7 @@
   },
   "src/unplaced/unplaced_inferred_00111bc0.c": {
     "H003": 1,
-    "H011": 3
+    "H011": 2
   },
   "src/unplaced/unplaced_inferred_00115830.c": {
     "H003": 1
@@ -640,7 +639,7 @@
     "H003": 1
   },
   "src/unplaced/unplaced_inferred_0013ad40.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/unplaced/unplaced_inferred_001537c0.c": {
     "H003": 1

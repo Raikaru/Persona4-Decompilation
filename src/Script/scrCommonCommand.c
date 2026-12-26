@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "scr_context_proc_internal.h"
 #include "runtime_debug_site_internal.h"
 #include "type.h"
@@ -29,7 +30,7 @@ extern s32 fadeStatus(void);
 extern s32 kwlnGetCurrentWorkValue(void);
 extern u32 scrGetLabelAddr(s32 lblIdx);
 extern void scrSetCurrentLabel(s32 labelAddress);
-extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
+
 extern void datStopPadRumble(void);
 extern u32 datGetScriptValue(s32 index);
 extern s32 scrStartProcedureWork(s32 priority, u8 *header, u8 *entries, u8 *procedures, u8 *labels, u8 *instructions, u8 *messages, u8 *strings, s32 procedureIndex);

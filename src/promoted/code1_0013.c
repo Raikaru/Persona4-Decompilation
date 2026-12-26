@@ -97,7 +97,6 @@ extern void *memset(void *, s32, u32);
 extern s16 datBuildMemberIdList(s16 *ids);
 extern s16 datBuildPartyIdList(s16 *ids);
 extern s32 FldUnit_SpawnPartyTask(u8 *requests);
-extern u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId);
 extern u8 *resourceFindByName(char *name);
 extern s32 radarSetMode(u8 *work, s32 value);
 extern u8 D_005E57F0[];

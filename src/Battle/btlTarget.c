@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "btl_target_simple_work_internal.h"
 #include "btl_sound_request_api.h"
 #include "btl_ai_table_action_api.h"
@@ -153,7 +154,7 @@ void btlTargetPacketReleasePending(void* arg);
 s32 btlTargetApplyHpSpChange(u8* work);
 extern u8* iGpffffb3ac;
 extern s32 datAddMoney(s32 delta);
-extern void datEntryDrawGatedByFlag39(s32, s32, s32, s32);
+
 extern void datCalcSetBadStatus(void* unit, s32 badStatus);
 extern void datCalcClearBadStatus(void* unit, s32 badStatus);
 extern void btlUnitUpdateHpGauge(void* source, u8* packet, s32* hpDelta);

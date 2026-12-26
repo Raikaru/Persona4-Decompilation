@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "rw_matrix_normalize_internal.h"
 #include "rw_frame_owner_api.h"
 #include "mdl_file_internal.h"
@@ -130,8 +131,6 @@ static inline u8 *mdlEffectCameraMatrix(u8 *base)
     return base + 0x20;
 }
 
-
-extern void datEntryDrawGatedByFlag39(s32 port, s32 sequence, s32 duration, s32 flags);
 extern void (*jtbl_008873EC[])(void *ptr);
 extern void mdlEffectDestroyModel(u8 *object);
 extern void func_00182b40(void);

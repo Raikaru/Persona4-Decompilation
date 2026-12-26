@@ -1,0 +1,309 @@
+owner	reference declaration	owner definition location	disagreeing file	line	disagreeing declaration	scope	preprocessed translation units
+FldEvent_HasLineOfSight	unsigned int (const struct RwMatrix*, const struct RwV3d*, float, float)	src/Kosaka/Field/k_event.c:102	src/promoted/code1_0018.c	286	unsigned int (void*, void*, float, float)	file/header	src/promoted/code1_0018.c
+FldFbnReadTable	int (unsigned char*, unsigned char**, int, int, int)	src/Kosaka/Field/k_fldFBN.c:217	src/Kosaka/Field/k_fldResource.c	403	int (unsigned char*, unsigned char**, int, int, short)	block	src/Kosaka/Field/k_fldResource.c
+FldLoadTaskCreate	int (unsigned char*, int, int, short, short, int, int, int)	src/Graphics/Model/mdlManager_inferred_001560a0.c:529	src/Kosaka/Field/k_field.c	105	int (unsigned char*, unsigned short, unsigned short, short, short, int, int, int)	file/header	src/Kosaka/Field/k_field.c
+FldResource_OpenPrimaryFile	void (int, int)	src/Kosaka/Field/k_fldResource.c:215	src/Kosaka/Field/k_field.c	100	void (unsigned short, unsigned short)	file/header	src/Kosaka/Field/k_field.c
+FldResource_OpenPrimaryFile	void (int, int)	src/Kosaka/Field/k_fldResource.c:215	src/Kosaka/Field/k_field.c	454	void (unsigned short, unsigned short)	file/header	src/Kosaka/Field/k_field.c
+FldRootCreate	int (unsigned char*, unsigned short, unsigned short, unsigned short, short, short, int, unsigned char, long long, long long, long long, long long, long long, long long)	src/Kosaka/Field/k_field.c:472	src/Graphics/Model/mdlManager_inferred_001560a0.c	2015	int (unsigned char*, unsigned short, unsigned short, int, short, short, int, unsigned char, long long, long long, long long, long long, long long, long long)	block	src/Graphics/Model/mdlManager_inferred_001560a0.c
+KDraw_MatrixPitchDeg	float (const struct RwMatrix*)	src/Kosaka/k_draw.c:108	src/promoted/code1_0018.c	282	float (void*)	file/header	src/promoted/code1_0018.c
+KDraw_MatrixRollDeg	float (const struct RwMatrix*)	src/Kosaka/k_draw.c:121	src/promoted/code1_0018.c	283	float (void*)	file/header	src/promoted/code1_0018.c
+KDraw_MatrixYawDeg	float (const struct RwMatrix*)	src/Kosaka/k_draw.c:97	src/promoted/code1_0018.c	281	float (void*)	file/header	src/promoted/code1_0018.c
+KMisc_CreateScrShutdown	int (struct KwlnTask*)	src/Kosaka/k_misc.c:92	src/Battle/battle_inferred_001927c0.c	92	void (int)	file/header	src/Battle/battle_inferred_001927c0.c
+K_FldEvent_IsPosWithinFov	unsigned int (const struct RwMatrix*, const struct RwV3d*, float)	src/Kosaka/Field/k_event.c:34	src/promoted/code1_0018.c	271	unsigned int (const struct RwMatrixTag*, const struct RwV3d*, float)	file/header	src/promoted/code1_0018.c
+K_View_GetFov	float (struct RwCamera*)	src/Kosaka/k_view.c:51	src/Event/Fcl/y_fclModel.c	135	float (void*)	block	src/Event/Fcl/y_fclModel.c
+K_View_GetFov	float (struct RwCamera*)	src/Kosaka/k_view.c:51	src/unplaced/unplaced_inferred_00285cc0.c	46	float (unsigned char*)	file/header	src/unplaced/unplaced_inferred_00285cc0.c
+LineNovaUpdateCameraQuads	void (unsigned char*, unsigned char*)	src/Graphics/Effect/effLineNova.c:358	src/Graphics/Model/mdlEffect_inferred_004b3250.c	32	void ()	file/header	src/Graphics/Model/mdlEffect_inferred_004b3250.c
+MT_Scene_DestroyRes	void (unsigned short)	src/Scene/mt_scene_inferred_001459b0.c:688	src/Event/mt_evtCustomEvent.c	9	void (unsigned int)	file/header	src/Event/mt_evtCustomEvent.c
+MT_Scene_DestroyRes	void (unsigned short)	src/Scene/mt_scene_inferred_001459b0.c:688	src/Event/mt_misc.c	12	int (unspecified)	file/header	src/Event/mt_misc.c
+MT_Scene_DestroyRes	void (unsigned short)	src/Scene/mt_scene_inferred_001459b0.c:688	src/evtScript.c	43	void (unsigned int)	file/header	src/evtScript.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Event/evtMain.c	55	unsigned char* (int)	file/header	src/Event/evtMain.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Event/evtMain.c	1169	unsigned char* (int)	block	src/Event/evtMain.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Event/evtModel.c	101	void* (unsigned int)	file/header	src/Event/evtModel.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Event/mt_evtCustomEvent.c	8	unsigned int (unsigned int)	file/header	src/Event/mt_evtCustomEvent.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Event/mt_misc_inferred_002919e0.c	28	unsigned char* (int)	file/header	src/Event/mt_misc_inferred_002919e0.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Kosaka/Field/k_fldFrame.c	41	int (int)	file/header	src/Kosaka/Field/k_fldFrame.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Kosaka/Field/k_fldResource.c	420	unsigned char* (int)	block	src/Kosaka/Field/k_fldResource.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/Scene/mt_sceneFunc.c	33	void* (unspecified)	file/header	src/Scene/mt_sceneFunc.c
+MT_Scene_GetRes	unsigned char* (unsigned short)	src/Scene/mt_scene.c:67	src/evtScript.c	46	unsigned short* (int)	file/header	src/evtScript.c
+MT_Scene_SetResActiveById	int (unsigned int, int)	src/Scene/mt_sceneFunc.c:746	src/Event/evtMain.c	125	void (unsigned short, int)	file/header	src/Event/evtMain.c
+MT_Scene_SetResActiveById	int (unsigned int, int)	src/Scene/mt_sceneFunc.c:746	src/Event/mt_misc.c	14	void (unsigned short, int)	file/header	src/Event/mt_misc.c
+MT_Scene_SetResActiveById	int (unsigned int, int)	src/Scene/mt_sceneFunc.c:746	src/evtScript.c	44	void (int, int)	file/header	src/evtScript.c
+MT_Scene_SetResPlacement	void (unsigned short, unsigned char*, unsigned char*)	src/Scene/mt_scene.c:172	src/Kosaka/Field/k_fldResource.c	416	void (int, unsigned char*, unsigned char*)	block	src/Kosaka/Field/k_fldResource.c
+ObjectParticleDraw	void (unsigned char*)	src/Graphics/Effect/effObjectParticle.c:373	src/Graphics/Effect/tnEffect.c	70	void (void*)	file/header	src/Graphics/Effect/tnEffect.c
+ParticleCopyModeFromSource	void (unsigned char*, unsigned char*)	src/Graphics/Effect/effParticle.c:278	src/Graphics/Effect/effPolygonTrack.c	46	void (void*, void*)	file/header	src/Graphics/Effect/effPolygonTrack.c
+ParticleFree	void (unsigned char*)	src/Graphics/Effect/effParticle.c:187	src/Graphics/Effect/effPolygonTrack.c	28	void (void*)	file/header	src/Graphics/Effect/effPolygonTrack.c
+ParticleProjectVertices	void (unsigned char*, float)	src/Graphics/Effect/effParticle.c:891	src/Graphics/Effect/effPolygonTrack.c	59	void (void*, float)	file/header	src/Graphics/Effect/effPolygonTrack.c
+ParticleUpdateScaled	void (unsigned char*, float)	src/Graphics/Effect/effParticle.c:595	src/Graphics/Effect/effPolygonTrack.c	460	void (void*, float)	block	src/Graphics/Effect/effPolygonTrack.c
+PrimDrawFlatTriangle	void (volatile unsigned char*, void*, int, float)	src/Graphics/primitive_inferred_0045ed60.c:249	src/Kernel/mc.c	94	void (void*, void*, int, float)	file/header	src/Kernel/mc.c
+RemoveIntcHandler	void ()	src/promoted/code1_0042.c:262	src/Kosaka/Field/k_shadow.c	39	int (int, int)	file/header	src/Kosaka/Field/k_shadow.c
+RpMatFXMaterialGetEffects	int (int)	src/promoted/code1_0039.c:1014	src/Graphics/Model/mdlManager.c	140	unsigned int (unspecified)	file/header	src/Graphics/Model/mdlManager.c
+RwV2dLength	float (float*)	src/promoted/code1_003e.c:533	include/rw_v2d_length_api.h	8	float (const struct RwV2d*)	file/header	src/Battle/btlCamera_inferred_001be900.c, src/Battle/btlCamera_inferred_001c79e0.c, src/Battle/btlCamera_inferred_001ca590.c, src/Battle/btlFormation.c, src/Battle/btlShuffleSeqShuffle4.c, src/Battle/btlTarget.c, src/Battle/btlTarget_inferred_001ed3a0.c, src/Battle/btlTarget_inferred_001eec60.c, src/Battle/btlUnit.c, src/unplaced/unplaced_inferred_0037ed90.c, src/unplaced/unplaced_inferred_00383c00.c
+RwV3dLength	float (float*)	src/promoted/code1_003e.c:518	include/rw_v3d_length_api.h	8	float (const struct RwV3d*)	file/header	src/Battle/btlAction_inferred_001a1450.c, src/Battle/btlCamera.c, src/Battle/btlCamera_inferred_001bc980.c, src/Battle/btlCamera_inferred_001be900.c, src/Battle/btlCamera_inferred_001c0e40.c, src/Battle/btlCamera_inferred_001ce470.c, src/Battle/btlFormation.c, src/Battle/btlShuffleCalc.c, src/Battle/btlTarget.c, src/Battle/btlTarget_inferred_001eec60.c, src/Battle/btlUnit.c, src/Graphics/Effect/eff_after.c, src/Kosaka/Field/k_event.c, src/Kosaka/Field/k_event_inferred.c, src/Kosaka/Field/k_fldAI.c, src/Kosaka/Field/k_fldEvent.c, src/Kosaka/Field/k_fldFrame.c, src/Kosaka/Field/k_fldUnit.c, src/Kosaka/k_vpad.c, src/Scene/mt_sceneFunc.c, src/Scene/mt_sceneFunc_inferred_0026cef0.c, src/Scene/mt_sceneFunc_inferred_0026db60.c, src/Scene/resrcManager_inferred.c
+RwV3dLength	float (float*)	src/promoted/code1_003e.c:518	src/promoted/code1_0018.c	298	float (const struct RwV3d*)	file/header	src/promoted/code1_0018.c
+ShdSkill_RemovePoolEntry	void (unsigned char*, int, int, int)	src/shdSkill.c:788	src/shdSkill.c	703	void (unsigned char*, short, int, int)	block	src/shdSkill.c
+TlpSelectFrame	void (struct TLP*, unsigned int, struct TlpSel*)	src/Graphics/Effect/effTLP.c:139	src/Graphics/Model/mdlEffect_inferred_004a5fc0.c	103	void (void*, unsigned int, float*)	block	src/Graphics/Model/mdlEffect_inferred_004a5fc0.c
+TlpSelectFrame	void (struct TLP*, unsigned int, struct TlpSel*)	src/Graphics/Effect/effTLP.c:139	src/Graphics/Model/mdlEffect_inferred_004b1ad0.c	86	void (void*, unsigned int, float*)	block	src/Graphics/Model/mdlEffect_inferred_004b1ad0.c
+TnGetOffset1C	int (unsigned short)	src/Graphics/Effect/tnEffect.c:183	src/Graphics/Model/mdlEffect_inferred_00484010.c	42	int (int)	file/header	src/Graphics/Model/mdlEffect_inferred_00484010.c
+TnSetTableBase	void (void*)	src/Graphics/Effect/tnEffect.c:171	src/promoted/code1_0010.c	159	void (int)	file/header	src/promoted/code1_0010.c
+Vpad_Activate	void (struct RuntimeWork*)	src/Kosaka/k_vpad.c:421	src/Graphics/Model/mdlFile.c	15	unsigned long long (unspecified)	file/header	src/Graphics/Model/mdlFile.c
+Vpad_DrawEntries	void (struct RuntimeVpadWork*)	src/Kosaka/k_vpad.c:350	src/Graphics/Effect/eff_afpack.c	579	void (void*)	block	src/Graphics/Effect/eff_afpack.c
+Vpad_RefreshSelection	void (struct RuntimeWork*)	src/Kosaka/k_vpad.c:166	src/Graphics/Model/mdlFile.c	57	void (unsigned char*)	file/header	src/Graphics/Model/mdlFile.c
+Vpad_UpdateRenderEntries	void (unsigned char*)	src/Kosaka/k_vpad.c:205	src/Graphics/Effect/eff_afpack.c	578	void (void*)	block	src/Graphics/Effect/eff_afpack.c
+WakeupThread	void ()	src/promoted/code1_0042.c:612	src/sdkWrap.c	95	void (int)	file/header	src/sdkWrap.c
+btlConditionMessageId	int (int)	src/Battle/btlSound.c:873	src/Battle/btlTarget_inferred_001f1030.c	303	int (unsigned short)	block	src/Battle/btlTarget_inferred_001f1030.c
+btlEffectCollectTargetUnits	void (unsigned char*, unsigned char*, unsigned int, unsigned int, unsigned int)	src/Battle/btlEffect_inferred_001d7c60.c:64	src/Battle/btlAction_inferred_001a1450.c	553	void (unsigned char*, unsigned char*, unsigned char, unsigned char, unsigned int)	block	src/Battle/btlAction_inferred_001a1450.c
+btlEffectCollectTargetUnits	void (unsigned char*, unsigned char*, unsigned int, unsigned int, unsigned int)	src/Battle/btlEffect_inferred_001d7c60.c:64	src/Battle/btlSound.c	745	void (unsigned char*, unsigned char*, unsigned char, unsigned char, unsigned int)	block	src/Battle/btlSound.c
+btlEffectFindUnitByIdAndStatus	struct BtlAction* (int, int, int)	src/Battle/btlEffect_inferred_001d8e50.c:263	src/Battle/btlTarget_inferred_001eaa80.c	234	struct BtlAction* (long long, int, int)	block	src/Battle/btlTarget_inferred_001eaa80.c
+btlFormationCreatePacket	struct BtlPacket* (unsigned int, unsigned int, unsigned int, unsigned short, unsigned int)	src/Battle/btlFormation.c:1504	src/Battle/btlAction_inferred_001a1450.c	2494	unsigned char* (unspecified)	block	src/Battle/btlAction_inferred_001a1450.c
+btlMainCreateFadePacket	struct BtlPacket* (int, short)	src/Battle/btlMain.c:787	src/Battle/btlAction_inferred_001a1450.c	3383	struct BtlPacket* (int, unsigned short)	block	src/Battle/btlAction_inferred_001a1450.c
+btlPacketSetValue	void (unsigned char*, short)	src/Battle/btlEffect.c:210	src/Battle/btlUnit_inferred_0019c0d0.c	158	void (unsigned char*, int)	block	src/Battle/btlUnit_inferred_0019c0d0.c
+btlShuffleCalcSetFrameFlags	void (unsigned char*, short, signed char, unsigned char)	src/Battle/btlShuffleCalc.c:942	src/Battle/btlShuffleDraw.c	55	void (unsigned char*, int, int, int)	file/header	src/Battle/btlShuffleDraw.c
+btlShuffleCalcSetFrameRange	void (unsigned char*, short, signed char, signed char)	src/Battle/btlShuffleCalc.c:903	src/Battle/btlShuffleDraw.c	54	void (unsigned char*, int, int, int)	file/header	src/Battle/btlShuffleDraw.c
+btlShuffleDrawTaskInit	void (unsigned char*, int)	src/Battle/btlShuffleDraw.c:290	src/Battle/btlShuffle.c	156	void (unsigned char*, unsigned char*)	file/header	src/Battle/btlShuffle.c
+btlShuffleDrawViewRequestStep	void (unsigned char*, unsigned char, unsigned char, unsigned char)	src/unplaced/unplaced_inferred_00383c00.c:1602	src/Battle/btlShuffleSeq.c	71	void (int, int, int, int)	file/header	src/Battle/btlShuffleSeq.c
+btlShuffleDrawViewSetFade	void (unsigned char*, signed char, signed char, signed char)	src/unplaced/unplaced_inferred_00383c00.c:1626	src/Battle/btlShuffleSeq.c	70	void (int, int, int, int)	file/header	src/Battle/btlShuffleSeq.c
+btlShuffleResultSpawn	int (unsigned char*, int, unsigned short, int)	src/Battle/btlShuffleResult.c:1217	src/Battle/btlShuffleSeq.c	57	int (int, int, int, int)	file/header	src/Battle/btlShuffleSeq.c
+btlSkillClassifyTargets	unsigned short (unsigned char*, unsigned char*, unsigned short, unsigned int)	src/Battle/btlEffect_inferred_001d7c60.c:161	src/Battle/btlEffect_inferred_001e8d80.c	505	unsigned short (unsigned char*, unsigned char*, int, unsigned int)	block	src/Battle/btlEffect_inferred_001e8d80.c
+btlTargetCreateSimplePacket	struct BtlPacket* (unsigned short, unsigned int)	src/btlTarget/btlTarget.c:42	src/Battle/btlTarget.c	60	unsigned char* (int, long long)	file/header	src/Battle/btlTarget.c
+btlTargetGetUnitIndex	unsigned short (struct BtlTarget*)	src/Battle/btlTarget.c:168	src/Battle/btlCamera_inferred_001c0e40.c	78	int (unsigned char*)	file/header	src/Battle/btlCamera_inferred_001c0e40.c
+btlTargetSetRadiusArea	void (void*, int, int, float)	src/Battle/btlTarget.c:404	src/Battle/btlTarget_inferred_001ed3a0.c	476	void (unsigned char*, short, short, float)	block	src/Battle/btlTarget_inferred_001ed3a0.c
+btlTargetSetRadiusArea	void (void*, int, int, float)	src/Battle/btlTarget.c:404	src/Battle/btlTarget_inferred_001ed3a0.c	555	void (unsigned char*, short, short, float)	block	src/Battle/btlTarget_inferred_001ed3a0.c
+btlTargetSmoothStep	float (float, volatile float*)	src/Battle/btlTarget.c:340	src/Battle/btlMain_inferred_001bbf40.c	62	float (float, float*)	file/header	src/Battle/btlMain_inferred_001bbf40.c
+btlUnitInitChild	void (unsigned char*, unsigned short)	src/Battle/btlUnit_inferred_0019e9f0.c:296	src/Battle/btlEffect.c	427	void (unsigned char*, unsigned long long)	file/header	src/Battle/btlEffect.c
+btlUnitInitFromRecord	void (unsigned char*, int)	src/Battle/btlUnit_inferred_0019e9f0.c:166	src/Battle/btlUnit_inferred_0019e9f0.c	300	void (unsigned char*, unsigned short)	block	src/Battle/btlUnit_inferred_0019e9f0.c
+calGetDayEntryByPhase	long long (int, unsigned int)	src/unplaced/unplaced_inferred_00110850.c:126	src/Kosaka/k_command_inferred_0025c450.c	21	signed char (short, int)	file/header	src/Kosaka/k_command_inferred_0025c450.c
+calGetDayTableValue	long long (int, unsigned int)	src/unplaced/unplaced_inferred_00110850.c:75	src/datCalendar_inferred_001228c0.c	37	int (short, short)	file/header	src/datCalendar_inferred_001228c0.c
+chkmemAllocSiteTag	void (const void*, int)	src/Kernel/sdkChkmem.c:150	src/promoted/code1_0010.c	56	void (void*, int)	file/header	src/promoted/code1_0010.c
+chkmemInitRenderWareMemoryFunctions	int (unsigned int)** ()	src/unplaced/unplaced_inferred_0044f510.c:37	src/Kernel/Kwln/kwln_inferred_00100218.c	303	typedef ChkmemAllocHook* ()	block	src/Kernel/Kwln/kwln_inferred_00100218.c
+cmbCardEffSpawnChild	unsigned char* (unsigned char*, unsigned char*, signed char)	src/Event/y_CmbCardEff.c:476	src/Event/Fcl/y_fclCombine.c	7904	int (unsigned char*, unsigned short*, int)	block	src/Event/Fcl/y_fclCombine.c
+cmbCardEffWork	void* (unsigned char*)	src/Event/y_CmbCardEff.c:543	src/Event/Fcl/y_fclCombine.c	7905	signed char* (int)	block	src/Event/Fcl/y_fclCombine.c
+cmmCommunityCounterpart	short (int)	src/cmmCommunity.c:236	src/cmmMisc.c	67	int (long long)	file/header	src/cmmMisc.c
+cmmCommunityForArcana	unsigned short (long long)	src/cmmMisc.c:693	src/Battle/btlEffect_inferred_00202c60.c	56	int (long long)	file/header	src/Battle/btlEffect_inferred_00202c60.c
+cmmCommunityHasRecord	int (int)	src/cmmCommunity.c:421	src/cmmMisc.c	71	int (unsigned short)	file/header	src/cmmMisc.c
+cmmCommunityHasRecord	int (int)	src/cmmCommunity.c:421	src/frFont_inferred_00270100.c	607	int (unsigned short)	block	src/frFont_inferred_00270100.c
+cmmCommunityRecordValue	unsigned short (int)	src/cmmCommunity.c:538	src/unplaced/unplaced_inferred_00311900.c	14	unsigned short (unsigned short)	file/header	src/unplaced/unplaced_inferred_00311900.c
+cmmResolveCounterpart	long long (long long)	src/cmmMisc.c:1325	src/cmmRankUp.c	308	long long (short)	file/header	src/cmmRankUp.c
+cmpEquipSetSelection	int (unsigned char*, int, short)	src/Camp/cmpEquip.c:835	src/unplaced/unplaced_inferred_0013ad40.c	53	void (unsigned char*, int, int)	file/header	src/unplaced/unplaced_inferred_0013ad40.c
+datCalcClearBadStatus	unsigned int (struct DatUnit*, unsigned int)	src/Main/Battle/Data/datCalc.c:497	src/Battle/btlTarget.c	159	void (void*, int)	file/header	src/Battle/btlTarget.c
+datCalcEnemyMoney	unsigned short (unsigned char*)	src/Main/Battle/Data/datCalc.c:5090	src/Battle/btlTarget_inferred_001f1030.c	53	int (int)	file/header	src/Battle/btlTarget_inferred_001f1030.c
+datCalcGetBattleStat	unsigned char (struct DatUnit*, int)	src/Main/Battle/Data/datCalc.c:663	src/Main/Battle/Data/datCalc.c	2173	unsigned int (struct DatUnit*, int)	block	src/Main/Battle/Data/datCalc.c
+datCalcGetBattleStat	unsigned char (struct DatUnit*, int)	src/Main/Battle/Data/datCalc.c:663	src/Main/Battle/Data/datScript.c	35	int (unsigned short*, unsigned int)	file/header	src/Main/Battle/Data/datScript.c
+datCalcGetWeaponProperty	unsigned short (unsigned short*, int)	src/Main/Battle/Data/datCalc.c:3652	src/Main/Battle/Data/datScript.c	38	int (unsigned short*, int)	file/header	src/Main/Battle/Data/datScript.c
+datCalcMaxHp	unsigned short (struct DatUnit*)	src/Main/Battle/Data/datCalc.c:279	src/Battle/btlEffect_inferred_00202620.c	41	int (int)	file/header	src/Battle/btlEffect_inferred_00202620.c
+datCalcMaxHp	unsigned short (struct DatUnit*)	src/Main/Battle/Data/datCalc.c:279	src/Main/Battle/Data/datCalc_inferred_0021a7b0.c	116	int (int)	file/header	src/Main/Battle/Data/datCalc_inferred_0021a7b0.c
+datCalcMaxHp	unsigned short (struct DatUnit*)	src/Main/Battle/Data/datCalc.c:279	src/Main/Battle/Data/datCalc_inferred_0021a7b0.c	408	int (struct DatUnit*)	block	src/Main/Battle/Data/datCalc_inferred_0021a7b0.c
+datCalcMaxHp	unsigned short (struct DatUnit*)	src/Main/Battle/Data/datCalc.c:279	src/Main/Battle/Data/datScript.c	34	int (unsigned short*)	file/header	src/Main/Battle/Data/datScript.c
+datCalcRandomBelow	unsigned int (unsigned int)	src/Main/Battle/Data/datCalc.c:181	src/Battle/btlSound_inferred_001f6100.c	337	unsigned int (int)	block	src/Battle/btlSound_inferred_001f6100.c
+datCalcSetBadStatus	unsigned int (struct DatUnit*, unsigned int)	src/Main/Battle/Data/datCalc.c:473	src/Battle/btlTarget.c	158	void (void*, int)	file/header	src/Battle/btlTarget.c
+datCalcSkillElement	int (struct DatUnit*, unsigned short)	src/Main/Battle/Data/datCalc.c:3224	src/Battle/btlEffect_inferred_001e8d80.c	30	int (unsigned char*, unsigned short)	file/header	src/Battle/btlEffect_inferred_001e8d80.c
+datCalcSkillElement	int (struct DatUnit*, unsigned short)	src/Main/Battle/Data/datCalc.c:3224	src/Battle/btlEffect_inferred_001e8d80.c	504	int (unsigned char*, int)	block	src/Battle/btlEffect_inferred_001e8d80.c
+datCalcSkillElement	int (struct DatUnit*, unsigned short)	src/Main/Battle/Data/datCalc.c:3224	src/Battle/btlTarget_inferred_001f1030.c	309	int (unsigned char*, int)	block	src/Battle/btlTarget_inferred_001f1030.c
+datCalcSkillOutcomeById	void (short, short, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int)	src/g_data/g_data.c:2631	src/Camp/cmpSkill.c	50	void (int, int, unsigned short, int, int*, int, int)	file/header	src/Camp/cmpSkill.c
+datCalcStatusElement	int (int, int)	src/Main/Battle/Data/datCalc.c:3219	src/Main/Battle/Data/datScript.c	37	int (short, int)	file/header	src/Main/Battle/Data/datScript.c
+datCalcUnderlyingSkillId	unsigned short (long long)	src/Main/Battle/Data/datCalc.c:5065	src/Battle/btlAICommand.c	80	unsigned int (long long)	file/header	src/Battle/btlAICommand.c
+datClampUnitHpSp	void (short)	src/g_data/g_data.c:722	src/Event/Fcl/y_fclShopDraw.c	152	void (int)	file/header	src/Event/Fcl/y_fclShopDraw.c
+datCommunityPushValue	int (int, int, short)	src/nmCmdList_inferred_00353b50.c:2484	src/unplaced/unplaced_inferred_0035e820.c	114	int (int, int, int)	block	src/unplaced/unplaced_inferred_0035e820.c
+datEntryAt	struct GDataEntry* (short)	src/g_data/g_data.c:1302	src/Main/Battle/Data/datCalc.c	118	unsigned char* (short)	file/header	src/Main/Battle/Data/datCalc.c
+datEntryGetLastBandValue	unsigned short (short)	src/g_data/g_data.c:1345	src/Main/Battle/Data/datCalc.c	171	int (short)	file/header	src/Main/Battle/Data/datCalc.c
+datEntryGetMiddleBandValue	unsigned short (short)	src/g_data/g_data.c:1339	src/Main/Battle/Data/datCalc.c	170	int (short)	file/header	src/Main/Battle/Data/datCalc.c
+datGetCollectionEntryBits	unsigned int (unsigned short)	src/g_data/g_data.c:2459	src/Battle/btlAICommand.c	64	unsigned long long (unspecified)	file/header	src/Battle/btlAICommand.c
+datGetDateIndex	short ()	src/g_data/g_data.c:1030	src/Battle/btlBoss_inferred_002305c0.c	24	long long ()	file/header	src/Battle/btlBoss_inferred_002305c0.c
+datGetDateIndex	short ()	src/g_data/g_data.c:1030	src/Battle/btlResultSimple.c	46	long long ()	file/header	src/Battle/btlResultSimple.c
+datGetDateIndex	short ()	src/g_data/g_data.c:1030	src/Battle/btlShuffleDraw.c	138	long long ()	file/header	src/Battle/btlShuffleDraw.c
+datGetDateIndex	short ()	src/g_data/g_data.c:1030	src/Main/Battle/Data/datCalc_inferred_00231380.c	29	long long ()	file/header	src/Main/Battle/Data/datCalc_inferred_00231380.c
+datGetLevelTableFirstValue	unsigned short (short)	src/g_data/g_data.c:601	src/Main/Battle/Data/datCalc.c	104	unsigned int (short)	file/header	src/Main/Battle/Data/datCalc.c
+datGetMoney	unsigned int ()	src/g_data/g_data.c:952	src/Battle/btlTarget_inferred_001eb4a0.c	85	int (unspecified)	block	src/Battle/btlTarget_inferred_001eb4a0.c
+datGridEffectCreate	int (short, int, short, short, long long, int, int, int)	src/nmCmdList_inferred_00353b50.c:1236	src/Camp/cmpMain.c	23	void (int, unsigned char*, int, int, long long, int, int, int)	file/header	src/Camp/cmpMain.c
+datPersonaAddStat	int (unsigned char*, int, int)	src/Main/Battle/Data/datPersona.c:561	src/Battle/btlShuffle.c	146	int (unsigned char*, unsigned short, signed char)	file/header	src/Battle/btlShuffle.c
+datPersonaGetBuffedStat	unsigned char (struct DatPersonaRecord*, int)	src/Main/Battle/Data/datPersona.c:359	src/Battle/btlShuffle.c	144	unsigned char (unsigned char*, unsigned short)	file/header	src/Battle/btlShuffle.c
+datPersonaGetRosterSlot	unsigned char* (int)	src/g_data/g_data.c:2485	src/Battle/btlUnit_inferred_0019e9f0.c	123	int (int)	file/header	src/Battle/btlUnit_inferred_0019e9f0.c
+datPersonaGetSkillsByPcId	unsigned short* (unsigned short)	src/g_data/g_data.c:1604	src/Main/Battle/Data/datCalc.c	129	unsigned char* (unsigned short)	file/header	src/Main/Battle/Data/datCalc.c
+datPersonaGetStat	unsigned char (struct DatPersonaRecord*, int)	src/Main/Battle/Data/datPersona.c:334	src/Battle/btlShuffle.c	142	unsigned char (unsigned char*, unsigned short)	file/header	src/Battle/btlShuffle.c
+datPersonaRemoveRosterMemberById	int (int)	src/Main/Battle/Data/datPersona.c:744	src/Battle/btlShuffle.c	99	void (unspecified)	file/header	src/Battle/btlShuffle.c
+datPersonaSetLeadSlot	int (int)	src/Main/Battle/Data/datPersona.c:913	src/Camp/cmpSkill.c	48	void (short)	file/header	src/Camp/cmpSkill.c
+datPersonaSetLeadSlot	int (int)	src/Main/Battle/Data/datPersona.c:913	src/unplaced/unplaced_inferred_0013ad40.c	46	void (short)	file/header	src/unplaced/unplaced_inferred_0013ad40.c
+datScreenWipeSetColor	void (unsigned char*, int)	src/nmCmdList_inferred_00353b50.c:1104	src/Battle/btlResultHeroLvUp.c	50	void (int, int)	file/header	src/Battle/btlResultHeroLvUp.c
+datScriptCalcFloat	float (unsigned int, int)	src/Main/Battle/Data/datScript.c:61	src/Main/Battle/Data/datCalc_inferred_00244110.c	6	float (int, int)	file/header	src/Main/Battle/Data/datCalc_inferred_00244110.c
+datScriptCalcFloat	float (unsigned int, int)	src/Main/Battle/Data/datScript.c:61	src/Main/Battle/Data/datCalc_inferred_00244870.c	5	float (int, int)	file/header	src/Main/Battle/Data/datCalc_inferred_00244870.c
+datScriptCalcFloat	float (unsigned int, int)	src/Main/Battle/Data/datScript.c:61	src/Main/Battle/Data/datCalc_inferred_00244cf0.c	5	float (int, int)	file/header	src/Main/Battle/Data/datCalc_inferred_00244cf0.c
+datSetBitmapBit	void (unsigned int, unsigned int)	src/g_data/g_data.c:2433	src/Battle/btlTarget_inferred_001f1030.c	312	void (unsigned short, unsigned short)	block	src/Battle/btlTarget_inferred_001f1030.c
+datTestBitmapBit	unsigned int (unsigned int, unsigned int)	src/g_data/g_data.c:2442	src/Battle/btlEffect_inferred_001d8e50.c	369	int (unsigned short, unsigned short)	block	src/Battle/btlEffect_inferred_001d8e50.c
+datTestBitmapBit	unsigned int (unsigned int, unsigned int)	src/g_data/g_data.c:2442	src/Battle/btlTarget_inferred_001f0620.c	30	int (int, int)	file/header	src/Battle/btlTarget_inferred_001f0620.c
+datUnitCreateEncounterGroup	struct DatUnitEc* (unsigned short)	src/Main/Battle/Data/datUnit.c:63	src/Kosaka/Field/k_fldEvent.c	82	int (int)	file/header	src/Kosaka/Field/k_fldEvent.c
+effMiscAxisAngleVU	void (const struct RwV3d*, float)	src/Graphics/Effect/effMisc.c:456	src/Graphics/Effect/effPolygonThunder.c	197	void (float, float*)	block	src/Graphics/Effect/effPolygonThunder.c
+effMiscAxisAngleVU	void (const struct RwV3d*, float)	src/Graphics/Effect/effMisc.c:456	src/Graphics/Effect/effPolygonThunder.c	807	void (float, float*)	block	src/Graphics/Effect/effPolygonThunder.c
+effMiscAxisAngleVU	void (const struct RwV3d*, float)	src/Graphics/Effect/effMisc.c:456	src/Graphics/Effect/effPolygonThunder.c	1498	void (float*, float)	block	src/Graphics/Effect/effPolygonThunder.c
+effMiscProgressResetWork	void (unsigned char*, unsigned char*, unsigned char*, int)	src/Graphics/Effect/effMisc_inferred_004bc4d0.c:199	src/Graphics/Effect/eff_afpack.c	115	void (void*, void*)	file/header	src/Graphics/Effect/eff_afpack.c
+evtLerpFloatIfEnabled	float (float, float, float, long)	src/Event/mt_evtLoadSave.c:7	src/unplaced/unplaced_inferred_0028bfb0.c	12	float (int, float, float, float)	file/header	src/unplaced/unplaced_inferred_0028bfb0.c
+evtNodeSetRes	void (int, int, int)	src/Event/evtMain.c:490	src/Event/evtLoadSave.c	45	void (unsigned char*, unsigned short, unsigned short*)	file/header	src/Event/evtLoadSave.c
+evtScriptLoadRequest	int (int, int, int, int)	src/evtMisc.c:1150	src/Event/evtMain.c	113	void (unspecified)	file/header	src/Event/evtMain.c
+fadeCreateController	int (int)	src/fade.c:32	src/promoted/code1_0010.c	90	void (int)	file/header	src/promoted/code1_0010.c
+fclBustupObjStartPosition	void (unsigned char*, struct FclVec2, struct FclVec2, unsigned int, unsigned int, short)	src/unplaced/unplaced_inferred_0033d310.c:100	src/Event/Fcl/y_fclItemShopDraw.c	97	void (void*, struct FclVec2, struct FclVec2, unsigned int, unsigned int, long long)	file/header	src/Event/Fcl/y_fclItemShopDraw.c
+fclCalendarMonth	unsigned char ()	src/unplaced/unplaced_inferred_002e78a0.c:32	src/Event/Fcl/fclMisc_inferred_002bdff0.c	35	int ()	file/header	src/Event/Fcl/fclMisc_inferred_002bdff0.c
+fclCalendarMonthOrder	int (int)	src/Event/Fcl/fclMisc_inferred_002bdff0.c:107	src/Event/Fcl/y_fclTalk.c	25	int (unsigned char)	file/header	src/Event/Fcl/y_fclTalk.c
+fclCalendarMonthOrder	int (int)	src/Event/Fcl/fclMisc_inferred_002bdff0.c:107	src/unplaced/unplaced_inferred_00331980.c	37	int (unsigned char)	file/header	src/unplaced/unplaced_inferred_00331980.c
+fclCombineMoveChoiceCursor	void (unsigned char*, long long, int)	src/Event/Fcl/y_fclCombineDraw.c:5862	src/Event/Fcl/y_fclCombine.c	332	void (unsigned char*, long long, unsigned char*)	file/header	src/Event/Fcl/y_fclCombine.c
+fclCombineSlotRecord	unsigned char* (unsigned char*, signed char)	src/Event/y_fclCmbBall.c:62	src/Event/Fcl/y_fclCombineDraw.c	1324	unsigned char* (unsigned char*, int)	block	src/Event/Fcl/y_fclCombineDraw.c
+fclSpriteStartEntrance	void (unsigned char*, struct FclVec2, struct FclDrawColor, struct FclDrawColor, unsigned char, unsigned char, float, float, int, int, signed char, signed char)	src/Yajima/y_draw.c:1352	src/nmCmdList_inferred_002ba080.c	107	void (unsigned char*, struct FclVec2, unsigned int, unsigned int, unsigned char, unsigned char, float, float, int, int, signed char, signed char)	block	src/nmCmdList_inferred_002ba080.c
+fieldSceneRequestSecondaryRoom	void (long long)	src/Kernel/h_malloc_inferred_001441e0.c:623	src/unplaced/unplaced_inferred_00285cc0.c	25	void (short)	file/header	src/unplaced/unplaced_inferred_00285cc0.c
+fldFilterBeginTransition	void (int, unsigned int, int)	src/Kosaka/Field/k_fldFilter.c:16	src/Kosaka/Field/k_fldEnvironment.c	36	void (int, int, int)	file/header	src/Kosaka/Field/k_fldEnvironment.c
+frFontExDrawTextWithCharWidth	int (float, float, float, int, signed char, int, const char*, int, int)	src/frFontEx.c:197	src/nmCmdList_inferred_00353b50.c	2796	int (float, float, float, int, int, int, unsigned char*, int, int)	block	src/nmCmdList_inferred_00353b50.c
+frFontExSetScale	void (int, float)	src/frFontEx.c:50	src/Main/OpEd/ed_scroll.c	15	void (unsigned int, float)	file/header	src/Main/OpEd/ed_scroll.c
+frFontMoveListTo	void (int, int, int)	src/frFont.c:1164	src/Main/OpEd/ed_scroll.c	14	void (unsigned int, int, int)	file/header	src/Main/OpEd/ed_scroll.c
+frFontSetListSlot	void (int, unsigned char)	src/frFont.c:1147	src/itfMsgProcedure_Window.c	64	void (void*, int)	file/header	src/itfMsgProcedure_Window.c
+func_0039a260	int (int, int)	src/promoted/code1_0039.c:1333	src/Graphics/Model/mdlManager.c	66	void (void*, void*)	file/header	src/Graphics/Model/mdlManager.c
+func_0039a700	int (int, int, int)	src/promoted/code1_0039.c:1775	src/Graphics/Model/mdlManager.c	3059	void (unspecified)	file/header	src/Graphics/Model/mdlManager.c
+func_003b6cb0	unsigned char** (void*, unsigned char*, int, int, int)	src/promoted/code1_003b.c:395	src/promoted/code1_003a.c	76	void ()	file/header	src/promoted/code1_003a.c
+func_003b8d30	int ()	src/promoted/code1_003b.c:797	src/promoted/code1_003b.c	699	void ()	block	src/promoted/code1_003b.c
+func_003bbb60	int (unsigned char*)	src/promoted/code1_003b.c:920	src/Kosaka/Field/k_fldResource.c	79	void (void*)	file/header	src/Kosaka/Field/k_fldResource.c
+func_003bd090	float (unsigned char*, int)	src/promoted/code1_003b.c:1365	src/Kosaka/k_clump/k_clump.c	44	float (struct RpUserDataArray*, int)	file/header	src/Kosaka/k_clump/k_clump.c
+func_003bd470	int (int, int)	src/promoted/code1_003b.c:1426	src/promoted/code1_003c.c	1835	void ()	block	src/promoted/code1_003c.c
+func_003bd560	int (unsigned char*)	src/promoted/code1_003b.c:1455	src/promoted/code1_003c.c	1837	void ()	block	src/promoted/code1_003c.c
+func_003bd590	int (int, int)	src/promoted/code1_003b.c:1490	src/promoted/code1_003c.c	1838	void ()	block	src/promoted/code1_003c.c
+func_003bd680	int (unsigned char*)	src/promoted/code1_003b.c:1521	src/promoted/code1_003c.c	1840	void ()	block	src/promoted/code1_003c.c
+func_003be7c0	int (int)	src/promoted/code1_003b.c:1546	src/promoted/code1_003c.c	1424	void ()	block	src/promoted/code1_003c.c
+func_003be7e0	int (int)	src/promoted/code1_003b.c:1560	src/promoted/code1_003c.c	1423	void ()	block	src/promoted/code1_003c.c
+func_003be820	int (int, int)	src/promoted/code1_003b.c:1606	src/promoted/code1_003c.c	1832	void ()	block	src/promoted/code1_003c.c
+func_003be910	int (unsigned char*)	src/promoted/code1_003b.c:1637	src/promoted/code1_003c.c	1834	void ()	block	src/promoted/code1_003c.c
+func_003bfc40	int (int)	src/promoted/code1_003b.c:1807	src/promoted/code1_003c.c	1416	void ()	block	src/promoted/code1_003c.c
+func_003c1ab0	int (int, int, int, int, int)	src/promoted/code1_003c.c:270	src/promoted/code1_0039.c	101	int (int, int, int (?)*, int (?)*, int (?)*)	file/header	src/promoted/code1_0039.c
+func_003c1ab0	int (int, int, int, int, int)	src/promoted/code1_003c.c:270	src/promoted/code1_003a.c	30	int (int, int, void*, void*, int)	file/header	src/promoted/code1_003a.c
+func_003c1bd0	int (unsigned char*)	src/promoted/code1_003c.c:370	src/Battle/battle_inferred_00191e20.c	93	void (int)	file/header	src/Battle/battle_inferred_00191e20.c
+func_003c1d20	int (int)	src/promoted/code1_003c.c:422	src/promoted/code1_003c.c	1414	void ()	block	src/promoted/code1_003c.c
+func_003c2b70	int (int, int, int, int, int)	src/promoted/code1_003c.c:509	src/promoted/code1_0039.c	107	int (int, int, int (?)*, int (?)*, int (?)*)	file/header	src/promoted/code1_0039.c
+func_003c2ba0	int (int, int, int, int)	src/promoted/code1_003c.c:518	src/promoted/code1_0039.c	108	int (int, int (?)*, int (?)*, int (?)*)	file/header	src/promoted/code1_0039.c
+func_003c3920	int (int, int, int, int, int)	src/promoted/code1_003c.c:558	src/promoted/code1_003b.c	57	int (int, int, void*, void*, int)	file/header	src/promoted/code1_003b.c
+func_003c3e10	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:643	src/promoted/code1_003c.c	1418	void ()	block	src/promoted/code1_003c.c
+func_003c3e90	int (int, int)	src/promoted/code1_003c.c:669	src/promoted/code1_003c.c	1417	void ()	block	src/promoted/code1_003c.c
+func_003c4040	int (int, int)	src/promoted/code1_003c.c:735	src/promoted/code1_003c.c	1410	void ()	block	src/promoted/code1_003c.c
+func_003c40d0	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:766	src/promoted/code1_003c.c	1411	void ()	block	src/promoted/code1_003c.c
+func_003c8ca0	int (int)	src/promoted/code1_003c.c:1105	src/promoted/code1_003c.c	1419	void ()	block	src/promoted/code1_003c.c
+func_003c8cc0	int (int)	src/promoted/code1_003c.c:1121	src/promoted/code1_003c.c	1420	void ()	block	src/promoted/code1_003c.c
+func_003c9530	int (int)	src/promoted/code1_003c.c:1182	src/promoted/code1_003c.c	1422	void ()	block	src/promoted/code1_003c.c
+func_003ca8e0	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:1499	src/promoted/code1_003c.c	1814	void ()	block	src/promoted/code1_003c.c
+func_003cad40	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:1592	src/promoted/code1_003c.c	1816	void ()	block	src/promoted/code1_003c.c
+func_003cb250	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:1629	src/promoted/code1_003c.c	1821	void ()	block	src/promoted/code1_003c.c
+func_003cb780	int (int, int, unsigned char*)	src/promoted/code1_003c.c:1736	src/promoted/code1_003c.c	1827	void ()	block	src/promoted/code1_003c.c
+func_003cb7c0	void (unsigned char*)	src/promoted/code1_003c.c:1747	src/promoted/code1_003c.c	1828	void ()	block	src/promoted/code1_003c.c
+func_003cb7d0	int (int, int, unsigned char*)	src/promoted/code1_003c.c:1757	src/promoted/code1_003c.c	1830	void ()	block	src/promoted/code1_003c.c
+func_003cb810	int (unsigned char*)	src/promoted/code1_003c.c:1767	src/promoted/code1_003c.c	1831	void ()	block	src/promoted/code1_003c.c
+func_003cc070	unsigned char* (unsigned char*)	src/promoted/code1_003c.c:2052	src/promoted/code1_003d.c	631	void (int)	block	src/promoted/code1_003d.c
+func_003cf9b0	unsigned char* (unsigned char*, int, int)	src/promoted/code1_003c.c:2510	src/promoted/code1_003a.c	45	unsigned char* (unsigned char*, int, void*)	file/header	src/promoted/code1_003a.c
+func_003cfa30	unsigned char* (unsigned char*, unsigned char*)	src/promoted/code1_003c.c:2548	src/promoted/code1_0039.c	117	unsigned char* (unsigned char*, int)	file/header	src/promoted/code1_0039.c
+func_003d7cd0	unsigned char** (unsigned char**)	src/promoted/code1_003d.c:976	src/Graphics/Model/mdlManager.c	3057	void (struct RtAnimAnimation*)	file/header	src/Graphics/Model/mdlManager.c
+func_003d81a0	int (unsigned int)	src/promoted/code1_003d.c:1045	src/promoted/code1_003d.c	1091	int (int)	block	src/promoted/code1_003d.c
+func_003df590	int (long long, ...)	src/promoted/code1_003d.c:2069	src/promoted/code1_0038.c	58	int (int, ...)	file/header	src/promoted/code1_0038.c
+func_003df590	int (long long, ...)	src/promoted/code1_003d.c:2069	src/promoted/code1_003c.c	2270	int (int, ...)	block	src/promoted/code1_003c.c
+func_003df590	int (long long, ...)	src/promoted/code1_003d.c:2069	src/promoted/code1_003d.c	632	int (int, void*)	block	src/promoted/code1_003d.c
+func_003df590	int (long long, ...)	src/promoted/code1_003d.c:2069	src/promoted/code1_003d.c	1986	int (int)	block	src/promoted/code1_003d.c
+func_003df590	int (long long, ...)	src/promoted/code1_003d.c:2069	src/promoted/code1_003d.c	2011	int (int)	block	src/promoted/code1_003d.c
+func_003e5520	int (int, int, int, int)	src/promoted/code1_003e.c:768	src/promoted/code1_0039.c	93	int (int, int (?)*, int (?)*, int (?)*)	file/header	src/promoted/code1_0039.c
+func_003e8410	int (int, int, int, int, int)	src/promoted/code1_003e.c:970	src/promoted/code1_003b.c	56	int (int, int, void*, void*, int)	file/header	src/promoted/code1_003b.c
+func_003e8410	int (int, int, int, int, int)	src/promoted/code1_003e.c:970	src/promoted/code1_003c.c	1809	int (int, int, void*, void*, void*)	block	src/promoted/code1_003c.c
+func_004214c0	void ()	src/promoted/code1_0042.c:242	src/Kernel/Kwln/kwln_inferred_00100218.c	208	void (int, int (int)*, int)	block	src/Kernel/Kwln/kwln_inferred_00100218.c
+func_004214c0	void ()	src/promoted/code1_0042.c:242	src/Kosaka/Field/k_shadow.c	37	int (int, int (int)*, int)	file/header	src/Kosaka/Field/k_shadow.c
+func_004215e0	void ()	src/promoted/code1_0042.c:422	src/h_sfdply.c	61	int (void*)	file/header	src/h_sfdply.c
+func_00421670	void ()	src/promoted/code1_0042.c:512	src/promoted/code1_0043.c	4	void (int, int)	block	src/promoted/code1_0043.c
+func_004216d0	void ()	src/promoted/code1_0042.c:572	src/Kernel/Kwln/kwln_inferred_00100218.c	213	int ()	block	src/Kernel/Kwln/kwln_inferred_00100218.c
+func_004216e0	void ()	src/promoted/code1_0042.c:582	src/Kernel/h_memcard_inferred_00466600.c	86	void (int, int*)	file/header	src/Kernel/h_memcard_inferred_00466600.c
+func_004216e0	void ()	src/promoted/code1_0042.c:582	src/h_sfdply.c	12	void (int, struct EeThreadStatus*)	file/header	src/h_sfdply.c
+func_00421750	void ()	src/promoted/code1_0042.c:652	src/h_sfdply.c	13	void (int)	file/header	src/h_sfdply.c
+func_00421770	void ()	src/promoted/code1_0042.c:672	src/Kernel/h_memcard_inferred_00466600.c	87	void (int)	file/header	src/Kernel/h_memcard_inferred_00466600.c
+func_004217e0	void ()	src/promoted/code1_0042.c:742	src/promoted/code1_003d.c	34	int (unsigned char*)	file/header	src/promoted/code1_003d.c
+func_00421820	void ()	src/promoted/code1_0042.c:782	src/promoted/code1_003d.c	93	void (int)	file/header	src/promoted/code1_003d.c
+func_00421820	void ()	src/promoted/code1_0042.c:782	src/promoted/code1_003d.c	1639	void (int)	file/header	src/promoted/code1_003d.c
+func_00421a60	void ()	src/promoted/code1_0042.c:1142	src/Kernel/sdkUttmx.c	481	void (int)	block	src/Kernel/sdkUttmx.c
+func_00421b80	void ()	src/promoted/code1_0042.c:1322	src/sdkSndcom.c	121	int (unspecified)	file/header	src/sdkSndcom.c
+func_0042b3e0	void ()	src/promoted/code1_0042.c:2365	src/promoted/code1_0042.c	2379	int (unspecified)	block	src/promoted/code1_0042.c
+iChangeThreadPriority	void ()	src/promoted/code1_0042.c:522	src/promoted/code1_0043.c	4	void (int, int)	block	src/promoted/code1_0043.c
+kwlnSetColorBytes	void (signed char, signed char, signed char, signed char)	src/Kernel/Kwln/kwln.c:82	src/Kosaka/Field/k_fldEnvironment.c	271	void (unsigned char, unsigned char, unsigned char, unsigned char)	block	src/Kosaka/Field/k_fldEnvironment.c
+kwlnTaskDestroyWithHierarchy	unsigned char (struct KwlnTask*)	src/Kernel/sdkTask.c:767	src/promoted/code1_0018.c	101	int (struct KwlnTask*)	file/header	src/promoted/code1_0018.c
+kwlnTaskGetTaskByName	struct KwlnTask* (const char*)	src/Kernel/sdkTask.c:875	src/promoted/code1_0010.c	51	int (void*)	file/header	src/promoted/code1_0010.c
+kwlnTaskRegisterCallback	void (void*)	src/Kernel/sdkTask_inferred_004526a0.c:261	src/Graphics/primitive_inferred_004601c0.c	64	void (int)	file/header	src/Graphics/primitive_inferred_004601c0.c
+mapSymbolPointCreate	int (int, int, struct Vec3*)	src/Yajima/y_symbol.c:275	src/Yajima/y_smap.c	1056	int (int, int, struct RwV3d*)	block	src/Yajima/y_smap.c
+mapSymbolTargetCreate	int (int, struct Vec2, int)	src/Yajima/y_symbol.c:570	src/Yajima/y_smap.c	1057	int (int, struct FclVec2, int)	block	src/Yajima/y_smap.c
+mcDrawDispatch	int (int)	src/Kernel/mc.c:1629	src/Kernel/Kwln/kwln.c	10	void (void*)	file/header	src/Kernel/Kwln/kwln.c
+mdlClearAlphaBlend	void (void*)	src/Graphics/Model/mdlManager.c:5913	src/promoted/code1_0018.c	306	void (unsigned char*)	file/header	src/promoted/code1_0018.c
+mdlEffectCreateFromResource	unsigned char* (int)	src/Graphics/Model/mdlEffect_inferred_004b1130.c:56	src/Kosaka/Field/k_fldResource.c	98	int (int)	file/header	src/Kosaka/Field/k_fldResource.c
+mdlEffectCreateFromResource	unsigned char* (int)	src/Graphics/Model/mdlEffect_inferred_004b1130.c:56	src/Kosaka/Field/k_fldrc_inferred.c	168	int (int)	file/header	src/Kosaka/Field/k_fldrc_inferred.c
+mdlEffectCreateFromResource	unsigned char* (int)	src/Graphics/Model/mdlEffect_inferred_004b1130.c:56	src/Scene/mt_scene_inferred_001459b0.c	172	int (int)	file/header	src/Scene/mt_scene_inferred_001459b0.c
+mdlGetLookStateWord	unsigned short (void*)	src/Graphics/Model/mdlManager.c:6007	src/promoted/code1_0018.c	310	unsigned short (unsigned char*)	file/header	src/promoted/code1_0018.c
+mdlScale	void (struct Model*, const struct RwV3d*, int)	src/Graphics/Model/mdlManager.c:5625	src/promoted/code1_0018.c	316	void (void*, const void*, int)	file/header	src/promoted/code1_0018.c
+mdlSeFillEntryState	int (unsigned char*, int, int, unsigned short)	src/Graphics/Model/mdlSE.c:155	src/Graphics/Model/mdlFile_inferred_0047ea40.c	26	int (unsigned char*, short, short, unsigned short)	file/header	src/Graphics/Model/mdlFile_inferred_0047ea40.c
+mdlSetAlphaBlend	void (void*)	src/Graphics/Model/mdlManager.c:5905	src/promoted/code1_0018.c	305	void (unsigned char*)	file/header	src/promoted/code1_0018.c
+mdlSetDrawCallback	void (void*, int, int)	src/Graphics/Model/mdlManager.c:5001	src/Graphics/Model/effModel.c	88	void (unsigned char*, void (unsigned char*)*, void*)	file/header	src/Graphics/Model/effModel.c
+mdlSetLayerTime	void (void*, int, float)	src/Graphics/Model/mdlManager.c:5467	src/Scene/mt_sceneFunc.c	105	void (unsigned int, unsigned short, float)	file/header	src/Scene/mt_sceneFunc.c
+mdlSetLookAtRequested	void (void*)	src/Graphics/Model/mdlManager.c:5978	src/promoted/code1_0018.c	308	void (unsigned char*)	file/header	src/promoted/code1_0018.c
+mdlSetLookAtTargetPoint	void (void*, struct RwV3d*)	src/Graphics/Model/mdlManager.c:5938	src/promoted/code1_0018.c	307	void (void*, void*)	file/header	src/promoted/code1_0018.c
+mdlSetLookStateWord	void (void*, unsigned short)	src/Graphics/Model/mdlManager.c:6000	src/promoted/code1_0018.c	309	void (unsigned char*, unsigned short)	file/header	src/promoted/code1_0018.c
+mdlSetResetCallback	void (void*, int, int)	src/Graphics/Model/mdlManager.c:5009	src/Graphics/Model/effModel.c	80	void (void*, void (void)*, void*)	file/header	src/Graphics/Model/effModel.c
+mdlSetResetCallback	void (void*, int, int)	src/Graphics/Model/mdlManager.c:5009	src/Graphics/Model/mdlEffect_inferred_004abbb0.c	70	void (void*, void (void)*, void*)	file/header	src/Graphics/Model/mdlEffect_inferred_004abbb0.c
+mtMiscPlayCue	unsigned long long (short)	src/Event/mt_misc.c:154	src/unplaced/unplaced_inferred_00285cc0.c	56	void (int)	file/header	src/unplaced/unplaced_inferred_00285cc0.c
+mwPlayerCreate	int (int, short, int)	src/Kosaka/Field/k_fldrc_inferred_00468d10.c:890	src/Kosaka/Field/sequenceList.c	23	int (int, short, void*)	file/header	src/Kosaka/Field/sequenceList.c
+mwPlayerCreate	int (int, short, int)	src/Kosaka/Field/k_fldrc_inferred_00468d10.c:890	src/datCalendar_inferred_001228c0.c	797	int (void*, int, void*)	block	src/datCalendar_inferred_001228c0.c
+mwPlayerCreateReset	int (int, short, int)	src/Kosaka/Field/k_fldrc_inferred_00468d10.c:917	src/Main/OpEd/ed_sr.c	49	int (int, short, void*)	file/header	src/Main/OpEd/ed_sr.c
+mwPlayerGetTaskName	int ()	src/Kosaka/Field/k_fldrc_inferred_00468d10.c:910	src/Kosaka/Field/sequenceList.c	24	void* ()	file/header	src/Kosaka/Field/sequenceList.c
+nLineDrawSet	void (struct FclVec2, int, int, float)	src/nLine.c:442	src/shdPersona.c	185	void (struct FclVec2, float, unsigned char, int)	file/header	src/shdPersona.c
+nLineInit	int ()	src/nLine.c:124	src/promoted/code1_0010.c	106	void ()	file/header	src/promoted/code1_0010.c
+nmMesWindowSetSlotFlag	void (long long, signed char)	src/nmCmdList.c:131	src/Event/Fcl/y_fclShopDraw.c	180	void (int, int)	file/header	src/Event/Fcl/y_fclShopDraw.c
+nmMesWindowSetSlotParam	int (long long, int)	src/nmCmdList_inferred_002bab80.c:225	src/Event/Fcl/y_fclShopDraw.c	179	void (int, int)	file/header	src/Event/Fcl/y_fclShopDraw.c
+pscBuildModelMatrix	void (struct PanelMatrix*, const struct PanelTransform*)	src/Main/Social/gc_model.c:73	src/Main/Social/pscModel.c	20	void (void*, void*)	file/header	src/Main/Social/pscModel.c
+pscLightInitQuad	void (struct PscLight*)	src/Main/Social/pscModel.c:387	src/Main/Battle/Panel/sfl_data.c	8	void (unsigned char*)	file/header	src/Main/Battle/Panel/sfl_data.c
+pscLightInitQuad	void (struct PscLight*)	src/Main/Social/pscModel.c:387	src/Main/Social/gc_model_inferred_00368d30.c	37	void (unsigned char*)	file/header	src/Main/Social/gc_model_inferred_00368d30.c
+pscModelCopyVector	void (unsigned char*, struct RwV3d*)	src/Main/Social/gc_model_inferred_0036b630.c:81	src/Battle/btlShuffleCard.c	35	void (unsigned char*, int)	file/header	src/Battle/btlShuffleCard.c
+pscModelDraw	void (struct PscModel*)	src/Main/Social/pscModel.c:41	src/Battle/btlShuffleCard.c	37	void (unsigned char*)	file/header	src/Battle/btlShuffleCard.c
+pscModelDraw	void (struct PscModel*)	src/Main/Social/pscModel.c:41	src/Kernel/Kwln/kwln.c	12	void (void*)	file/header	src/Kernel/Kwln/kwln.c
+pscModelScreenPos	void (int, const float*, float, void*)	src/Main/Social/pscModel.c:328	src/Battle/btlShuffleCard.c	32	void (void*, const float*, float, void*)	file/header	src/Battle/btlShuffleCard.c
+pscModelSetArcanaCard	void (unsigned char*, int, int)	src/Main/Social/pscModel.c:368	src/Battle/btlShuffleCard.c	24	void (unsigned char*, unsigned short, int)	file/header	src/Battle/btlShuffleCard.c
+pscModelSetParentFrame	void (void*, unsigned int)	src/Main/Social/pscModel.c:379	src/Battle/btlShuffleCard.c	34	void (unsigned char*, int)	file/header	src/Battle/btlShuffleCard.c
+pscModelSetPersonaCard	void (unsigned char*, short)	src/Main/Social/pscModel.c:358	src/Battle/btlShuffleCard.c	21	void (unsigned char*, int)	file/header	src/Battle/btlShuffleCard.c
+pscPanelDrawGrid	void (unsigned int*, const float*)	src/Main/Social/gc_model.c:201	src/Main/Social/pscModel.c	35	void (void*, void*)	file/header	src/Main/Social/pscModel.c
+pscPanelSetColor	void (void*, const unsigned char*)	src/Main/Social/gc_model.c:154	src/Battle/btlShuffleCard.c	31	void (unsigned char*, void*)	file/header	src/Battle/btlShuffleCard.c
+pscResInit	void (void*)	src/Main/Social/pscRes.c:113	src/unplaced/unplaced_inferred_0036d860.c	12	void (unsigned char*)	file/header	src/unplaced/unplaced_inferred_0036d860.c
+pscResTeardown	void (void*)	src/unplaced/unplaced_inferred_0036d860.c:67	src/Battle/btlShuffle.c	127	void (unsigned char*)	file/header	src/Battle/btlShuffle.c
+radarAnimateValue	void (unsigned char*, int, int)	src/Kernel/h_malloc_inferred_001400f0.c:1323	src/Battle/btlResultSimple.c	25	void (void*, int, int)	file/header	src/Battle/btlResultSimple.c
+radarDrawPolygon	void (struct FclVec2, float, int, unsigned char*)	src/Kernel/h_malloc_inferred_001400f0.c:952	src/Kernel/h_malloc_inferred_001400f0.c	267	void (struct FclVec2, float, unsigned char, unsigned char*)	block	src/Kernel/h_malloc_inferred_001400f0.c
+radarDrawSegment	void (long long, long long, int, float, int)	src/Kernel/h_malloc_inferred_001400f0.c:1036	src/Kernel/h_malloc_inferred_001400f0.c	268	void (long long, long long, int, float, unsigned char)	block	src/Kernel/h_malloc_inferred_001400f0.c
+resrcMngGetColorTarget	unsigned char* ()	src/Scene/resrcManager_inferred.c:1278	src/Battle/btlMain.c	111	struct RwV4d* ()	file/header	src/Battle/btlMain.c
+resrcMngGetColorValue	unsigned char* ()	src/Scene/resrcManager_inferred.c:1266	src/Battle/btlMain.c	110	struct RwV4d* ()	file/header	src/Battle/btlMain.c
+scrCreateScriptChildTask	void (unsigned char*)	src/Script/scrScriptProcess.c:1027	src/Kosaka/Field/sequenceList.c	17	void (void*)	file/header	src/Kosaka/Field/sequenceList.c
+scrFindPrcdIdxByName	int (struct ScrHeader*, const char*)	src/Script/scrScriptProcess.c:629	src/Battle/btlAICommand.c	124	int (unsigned int, unsigned char*)	file/header	src/Battle/btlAICommand.c
+scrFindPrcdIdxByName	int (struct ScrHeader*, const char*)	src/Script/scrScriptProcess.c:629	src/Battle/btlTarget_inferred_001ebb00.c	62	int (int, int)	file/header	src/Battle/btlTarget_inferred_001ebb00.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/battle_inferred_001927c0.c	58	long long (int)	file/header	src/Battle/battle_inferred_001927c0.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/battle_inferred_00193630.c	40	long long (int)	file/header	src/Battle/battle_inferred_00193630.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/btlEffect.c	419	long long (unspecified)	file/header	src/Battle/btlEffect.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/btlEffect_inferred_001e8d80.c	28	long long (unspecified)	file/header	src/Battle/btlEffect_inferred_001e8d80.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/btlTarget.c	61	long long (unspecified)	file/header	src/Battle/btlTarget.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/btlTarget_inferred_001eaa80.c	23	long long (unspecified)	file/header	src/Battle/btlTarget_inferred_001eaa80.c
+scrGetParamInt	int (int)	src/Script/scrTraceCode.c:1083	src/Battle/btlTarget_inferred_001eaa80.c	269	long long (unspecified)	block	src/Battle/btlTarget_inferred_001eaa80.c
+scrStartProcedureIndex	int (int, unsigned char*, int)	src/Script/scrScriptProcess.c:522	src/Battle/btlAICommand.c	125	int (unsigned char*, unsigned int, int)	file/header	src/Battle/btlAICommand.c
+scrStartProcedureIndex	int (int, unsigned char*, int)	src/Script/scrScriptProcess.c:522	src/Battle/btlBoss_inferred_0022b0b0.c	196	unsigned char* (int, unsigned char*, int)	file/header	src/Battle/btlBoss_inferred_0022b0b0.c
+sdkDbprtQueueColoredText	void (long long, int, int, ...)	src/sdkDbprt.c:478	src/Kosaka/Field/k_sceneDraw_inferred_0046d6b0.c	840	void (long long, int, const void*, ...)	block	src/Kosaka/Field/k_sceneDraw_inferred_0046d6b0.c
+sdkLboxAddEntry	int (unsigned char*, unsigned char*)	src/Kernel/sdkLbox.c:229	src/Kosaka/Field/k_sceneDraw.c	50	unsigned int (struct KwlnTask*, const char*)	file/header	src/Kosaka/Field/k_sceneDraw.c
+sdkLboxSetFloatRange	void (unsigned char*, int, int, int, int)	src/Graphics/Model/mdlManager_inferred.c:52	src/Kosaka/Field/k_sceneDraw.c	55	void (struct KwlnTask*, unsigned int, int, int, int)	file/header	src/Kosaka/Field/k_sceneDraw.c
+sdkLboxSetRefValue	void (unsigned char*, int, int)	src/Graphics/Model/mdlManager_inferred.c:36	src/Kosaka/Field/k_sceneDraw.c	52	void (struct KwlnTask*, unsigned int, int)	file/header	src/Kosaka/Field/k_sceneDraw.c
+sdkSndSetSlotTrack	int (int, short)	src/sdkSnd.c:857	src/promoted/code1_0010.c	152	void (int, short)	file/header	src/promoted/code1_0010.c
+sflDataResetPersonaState	void (short*)	src/Main/Battle/Panel/sfl_data_inferred.c:529	src/Battle/btlResultHeroLvUp.c	47	void (void*)	file/header	src/Battle/btlResultHeroLvUp.c
+sflDataResetPersonaState	void (short*)	src/Main/Battle/Panel/sfl_data_inferred.c:529	src/Kernel/h_malloc_inferred_001400f0.c	193	void (void*)	file/header	src/Kernel/h_malloc_inferred_001400f0.c
+sflResGetSecondaryVector	void (void*, float*)	src/sfl_res/sfl_res.c:44	src/Battle/btlShuffleCard.c	18	void (unsigned char*, float*)	file/header	src/Battle/btlShuffleCard.c
+sflResSetPrimaryVector	void (void*, const float*)	src/sfl_res/sfl_res.c:36	src/Battle/btlShuffleCard.c	29	void (unsigned char*, void*)	file/header	src/Battle/btlShuffleCard.c
+sflResSetSecondaryVector	void (void*, const float*)	src/sfl_res/sfl_res.c:28	src/Battle/btlShuffleCard.c	28	void (unsigned char*, void*)	file/header	src/Battle/btlShuffleCard.c
+sflResSetVector	void (void*, const float*)	src/sfl_res/sfl_res.c:50	src/Battle/btlShuffleCard.c	30	void (unsigned char*, void*)	file/header	src/Battle/btlShuffleCard.c
+shdPersonaSetDisplayState	void (unsigned char*, int, unsigned int, signed char)	src/shdPersona.c:2483	src/Battle/btlResultFriendPsLvUp.c	31	void (unsigned char*, unsigned short, unsigned int, signed char)	file/header	src/Battle/btlResultFriendPsLvUp.c
+smapPlayerOffsetX	float (unsigned char*, float)	src/Yajima/y_smap.c:2013	src/Yajima/y_misc_inferred.c	63	float (int, float)	file/header	src/Yajima/y_misc_inferred.c
+smapPlayerOffsetZ	float (unsigned char*, float)	src/Yajima/y_smap.c:2031	src/Yajima/y_misc_inferred.c	64	float (int, float)	file/header	src/Yajima/y_misc_inferred.c
+smapPositionOffsetX	float (float, struct RwV3d*)	src/Yajima/y_smap.c:2047	src/Yajima/y_symbol.c	79	float (float, struct YVec3f*)	file/header	src/Yajima/y_symbol.c
+smapPositionOffsetZ	float (float, struct RwV3d*)	src/Yajima/y_smap.c:2061	src/Yajima/y_symbol.c	80	float (float, struct YVec3f*)	file/header	src/Yajima/y_symbol.c
+smapRevealTablePtr	unsigned int ()	src/Yajima/y_symbol_inferred_002ac360.c:33	src/Graphics/Model/mdlManager_inferred_001560a0.c	252	unsigned char* ()	file/header	src/Graphics/Model/mdlManager_inferred_001560a0.c
+smapSetPhase	void (unsigned char*, signed char)	src/Yajima/y_smap.c:1389	src/unplaced/unplaced_inferred_00170960.c	49	void (int, int)	file/header	src/unplaced/unplaced_inferred_00170960.c
+timeLimitTaskCreate	int (unsigned char*)	src/nEntry.c:110	src/Event/Fcl/fclBankManager_inferred_00103510.c	66	void (int)	file/header	src/Event/Fcl/fclBankManager_inferred_00103510.c
+timeLimitTaskCreate	int (unsigned char*)	src/nEntry.c:110	src/promoted/code1_0010.c	52	void (int)	file/header	src/promoted/code1_0010.c
+yListAuxValueAtFor	short (unsigned char*, int)	src/Yajima/y_list.c:233	src/Event/Fcl/y_fclShopDraw.c	291	int (void*, int)	block	src/Event/Fcl/y_fclShopDraw.c
+yListCount	short ()	src/Yajima/y_list.c:129	src/Event/Fcl/y_fclItemShopDraw.c	146	int ()	file/header	src/Event/Fcl/y_fclItemShopDraw.c
+yListCount	short ()	src/Yajima/y_list.c:129	src/Event/Fcl/y_fclShopDraw.c	215	int ()	file/header	src/Event/Fcl/y_fclShopDraw.c
+yListCountFor	short (void*)	src/Yajima/y_list.c:150	src/Event/Fcl/y_fclShopDraw.c	192	int (void*)	file/header	src/Event/Fcl/y_fclShopDraw.c
+yTimeTrackAdvance	unsigned int (int)	src/Yajima/y_timeLimit.c:132	src/unplaced/unplaced_inferred_0029e9b0.c	38	void (unsigned char*)	file/header	src/unplaced/unplaced_inferred_0029e9b0.c
+yTimeTrackCurrentKey	unsigned int (int, float*)	src/Yajima/y_timeLimit.c:206	src/unplaced/unplaced_inferred_0029e9b0.c	52	int (unsigned char*, float*)	file/header	src/unplaced/unplaced_inferred_0029e9b0.c
+yTimeTrackIsIdle	int (int)	src/Yajima/y_timeLimit.c:244	src/unplaced/unplaced_inferred_0029e9b0.c	39	int (unsigned char*)	file/header	src/unplaced/unplaced_inferred_0029e9b0.c
+yTimeTrackIsNotDone	int (int)	src/Yajima/y_timeLimit.c:227	src/unplaced/unplaced_inferred_0029e9b0.c	40	int (unsigned char*)	file/header	src/unplaced/unplaced_inferred_0029e9b0.c
+yTimeTrackProgress	float (int)	src/Yajima/y_timeLimit.c:262	src/unplaced/unplaced_inferred_0029e9b0.c	41	float (unsigned char*)	file/header	src/unplaced/unplaced_inferred_0029e9b0.c

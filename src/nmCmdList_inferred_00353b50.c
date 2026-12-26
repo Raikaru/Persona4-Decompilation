@@ -1,3 +1,4 @@
+#include "cmm_name_record_internal.h"
 #include "sdk_wrap_stream_close_internal.h"
 #include "shd_colour_quad_api.h"
 #include "sdk_sprite_footer_api.h"
@@ -848,7 +849,7 @@ void datTextSlotRelease(u8 *slot)
 // Create the screen wipe task with its update and destroy callbacks, set its positions and attach
 // the target range.
 // FUN_00354A50
-u8 *datScreenWipeTaskCreate(s32 parentAddress, u16 textureId) {
+u8 *datScreenWipeTaskCreate(s32 parentAddress, s32 textureId) {
     Float2 initialPosition;
     u8 *task;
     u8 *work;
@@ -1046,7 +1047,7 @@ void datScreenWipeInit(u8 *task, Float2 *start, Float2 *target)
 // Sets the screen wipe's texture from the member id and the day suffix, and releases the old text
 // slot when the id changes.
 // FUN_00355190
-void datScreenWipeSetTextureId(u8 *task, u16 textureId)
+void datScreenWipeSetTextureId(u8 *task, s32 textureId)
 {
     DatScreenWipe *typedWork;
     SdkTask *typedTask = (SdkTask *)task;
@@ -1914,7 +1915,7 @@ void datCommunityListDraw(u8 *work) {
 
     extern f32 cmpGridCellFade(u8 *, f32, f32, f32);
     extern s32 frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s8, s32, const char *, s32, s32);
-    extern u8 *cmmNameRecord(u32);
+
     extern u8 *cmmRankNameRecord(s16);
     extern u8 *cmmDetailRecord(s16);
     extern void fclMesWindowDrawItem(f32, f32, f32, u32, u32, u32, s32, s32);
@@ -2791,9 +2792,7 @@ void datPartyHudDraw(s32 rowIndex, u8 *menuWork)
 {
     extern void sdkSpriteDrawSized(u8 *, f32, f32, f32, u8, u8, u8, u8, u16, u16, s16, f32, s16);
 
-    /* Declared here with a u16 parameter because the callee masks its argument with 0xFFFF, though
-     * cmmMisc.c defines it as taking u32. */
-    extern u8 *cmmNameRecord(u16);
+
     extern s32 frFontExDrawTextWithCharWidth(f32, f32, f32, s32, s32, s32, u8 *, s32, s32);
     extern s32 (*D_00887300[])(s32, s32);
     extern u8 D_0064B2E0[];

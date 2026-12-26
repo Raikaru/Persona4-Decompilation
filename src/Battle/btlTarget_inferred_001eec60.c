@@ -1,3 +1,4 @@
+#include "btl_unit_slot_value_api.h"
 #include "dat_calc_guarding_internal.h"
 #include "dat_calc_battle_stat_internal.h"
 #include "rw_v2d_length_api.h"
@@ -422,7 +423,7 @@ s32 btlRouteBuildArc(u8 *route, const f32 *startXZ,
 
 /* Read the low byte of an ID-indexed four-byte record, returning one when it is zero. */
 // FUN_001EF4A0
-s32 btlUnitSlotValueOrOne(s32 unitId)
+s32 btlUnitSlotValueOrOne(u16 unitId)
 {
     s32 value;
 

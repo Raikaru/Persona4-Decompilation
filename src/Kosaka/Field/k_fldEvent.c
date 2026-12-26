@@ -1,3 +1,4 @@
+#include "dat_pad_sequence_api.h"
 #include "rw_matrix_normalize_internal.h"
 #include "field_panel_api.h"
 #include "field_event_query_api.h"
@@ -967,7 +968,7 @@ s32 FldEvent_FieldToBattle(u8 *task)
     void kwlnSetColorRgba(u8, u8, u8, u8);
     s32 kwlnGetCamera(void);
     void *memset(void *, s32, size_t);
-    void datEntryDrawGatedByFlag39(s32, s32, s32, s32);
+
     void hFadeTaskStart(s16);
     s32 mdlEffectReturnSuccess(void);
     s32 FldSupporterTaskCreate(s32);

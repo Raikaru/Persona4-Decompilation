@@ -1,3 +1,5 @@
+#include "btl_unit_slot_value_api.h"
+#include "btl_skill_color_internal.h"
 #include "dat_calc_hp_internal.h"
 #include "btl_unit_create_show_packet_internal.h"
 #include "btl_unit_create_hide_packet_internal.h"
@@ -3374,10 +3376,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern BtlPacket *btlUnitCreateMotionSpeedPacket(BtlUnit *unit, u16 value, f32 speed, u16 mode);
     extern u8 *btlUnitCreateModelLoadPacket(u8 *unit, u16 modelId, s16 motion);
     extern BtlPacket *btlUnitCreateLookAtPacket(BtlUnit *unit, const RwV3d *targetPos, u16 flags);
-    extern void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint);
-    extern s32 btlMainSkillColorDefault(u16 skill); /* lint: allow H011 -- retail passes the lhu skill unconverted */
-    extern s32 btlMainSkillTintDefault(s32 skill);
-    extern void btlMainSkillColorPairDefaultsAlt(u16 skill, s32 *color, s32 *tint); /* lint: allow H011 -- retail passes the lhu skill unconverted */
     extern BtlPacket* btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 duration);
     extern BtlPacket* btlCreateTimingPacket(u32 value);
     extern BtlPacket *btlMainCreateColorWorkPacket(s32 lightColor, s32 ambientColor, s32 fogColor, u32 duration, u16 flags);
@@ -3393,11 +3391,6 @@ void btlActionSkillUpdate(u8 *actionBytes) {
     extern u32 btlFormationGetFlags(s32 record);
     extern BtlPacket *btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUnit, u16 side, u32 flags);
     extern u16 btlTargetGetUnitIndex(BtlTarget *target);
-    extern s32 btlUnitSlotValueOrOne(u16 unitId); /* lint: allow H011 -- retail passes the lhu unit id unconverted */
-    /* lint: allow H011 -- retail passes these u16 arguments unconverted, though the definitions
-     * take u32/s32. */
-    extern void btlFormationFormatName(u16 value, char *destination); /* lint: allow H011 -- retail passes the u16 unconverted */
-    extern BtlPacket *btlMainCreateUnitTintPacket(BtlAction *action, u16 selector, u32 duration); /* lint: allow H011 -- retail passes the u16 unconverted */
     extern void btlTargetClearResultBuffer(u8 *result);
     extern s32 btlActionAnyTargetHitRowStatus(u8 *action);
     extern s32 btlActionAnyTargetSpecialHit(u8 *action);
@@ -5394,10 +5387,6 @@ void btlActionSummonUpdate(s64 *actionBytes)
     extern s32 btlFormationAllocWork(u32 mode);
     extern BtlPacket *btlEffectCreateSpriteFramePacket(u32 sprite, u16 frame);
     extern u8 *btlTargetCreateHitPacket(u8 *action);
-    extern void btlMainSkillColorPairDefaults(u32 skill, s32 *color, s32 *tint);
-    extern s32 btlMainSkillColorDefault(s32 skill);
-    extern s32 btlMainSkillTintDefault(s32 skill);
-    extern void btlMainSkillColorPairDefaultsAlt(u32 skill, s32 *color, s32 *tint);
     extern BtlPacket *btlMainCreateColorLerpPacket(u32 startColor, u32 targetColor, u32 duration);
     extern BtlPacket *btlMainCreateColorWorkPacket(s32 lightColor, s32 ambientColor, s32 fogColor, u32 duration, u16 flags);
     extern BtlPacket *btlMainCreateTintPacket(u32 targetColor, u32 duration);
@@ -5438,7 +5427,7 @@ void btlActionSummonUpdate(s64 *actionBytes)
     u8 *formationNamePacket;
     s64 castingUid;
     u16 skillKey;
-    u32 skillValue;
+    u16 skillValue;
     s32 formationHandle;
     u8 *castingPacket;
     BtlUnit *unit;

@@ -9,6 +9,6 @@ struct BtlPacket;
 struct BtlPacket *btlFormationCreateMovePacket(u32 source, u32 target, f32 distance, u16 mode);
 
 /* Format the low halfword of the value into the caller's resource-path buffer. */
-void btlFormationFormatName(u32 value, char *destination);
+void btlFormationFormatName(u16 value, char *destination);
 
 #endif

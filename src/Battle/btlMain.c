@@ -1068,7 +1068,7 @@ u32 btlMainUpdateUnitTint(void *work)
 }
 /* Create an action-associated unit-tint packet with selector, duration and zero elapsed frames. */
 // FUN_001B9DE0
-BtlPacket* btlMainCreateUnitTintPacket(struct BtlAction *action, u32 selector, u32 duration)
+BtlPacket* btlMainCreateUnitTintPacket(struct BtlAction *action, u16 selector, u32 duration)
 {
     BtlPacket* packet;
     u8* work;

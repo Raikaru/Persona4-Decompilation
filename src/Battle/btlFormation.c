@@ -1525,7 +1525,7 @@ BtlPacket* btlFormationCreatePacket(u32 formation, u32 sourceUnit, u32 targetUni
 
 /* Format the resource path selected by the battle resource-mode flag. */
 // FUN_001D69F0
-void btlFormationFormatName(u32 value, char *destination)
+void btlFormationFormatName(u16 value, char *destination)
 {
     if ((((BtlBattleState *)DAT_0076449c)->resourceFlags & 1) != 0)
     {
