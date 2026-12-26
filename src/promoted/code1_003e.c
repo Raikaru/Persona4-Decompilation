@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "rw_freelist_create_internal.h"
 #include "rw_matrix_multiply_api.h"
 #include "runtime_allocator_internal.h"
@@ -70,7 +71,7 @@ void func_003e3dc0();
 void func_003e3d00();
 u8 *func_003e3f00(u8 *, u8 *, u8 *);
 void func_003e3e60();
-extern u8 *func_003df9f0(u8 *arg0, u8 *arg1);
+
 
 extern s32 func_003e3830(u8 *arg0, s32 arg1);
 extern u8 D_0070B760[];
@@ -241,8 +242,8 @@ struct RwMatrixTag *RwMatrixMultiply(struct RwMatrixTag *arg0, const struct RwMa
 /* measured: probe typed tailcall for retail's direct matrix wrapper. */
 #pragma schedule on
 #pragma tailcall on
-u8 *func_003e0670(u8 *arg0, u8 *arg1) {
-    return func_003df9f0(arg0, arg1);
+struct RwMatrixTag *func_003e0670(struct RwMatrixTag *destination, const struct RwMatrixTag *source) {
+    return func_003df9f0(destination, source);
 }
 /* measured: close typed tailcall probe. */
 #pragma tailcall off

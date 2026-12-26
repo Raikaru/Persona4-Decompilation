@@ -1,3 +1,4 @@
+#include "scene_camera_resource_api.h"
 #include "k_clump_lighting_api.h"
 #include "field_resource_support_api.h"
 #include "field_resource_scene_api.h"
@@ -413,9 +414,6 @@ s32 FldResource_StepPartLoad(s32 majorId, s32 minorId) {
     /* lint: allow H011 -- retail passes an already-u16-masked ID as a word;
      * the provider consumes that same u16 ID. */
     extern void MT_Scene_SetResPlacement(s32 resourceId, u8 *position, u8 *angles);
-    /* lint: allow H011 -- the final arguments are array addresses; the provider memcpys 0x20 and
-     * 0x180 bytes from them. */
-    extern s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8 *firstMatrixInput, u8 *secondMatrixInput, u8 *position, f32 nearValue, f32 farValue, s8 *parameters, Vec3 *data);
     extern u8 *MT_Scene_GetResListHead(s32 resourceType);
     // lint: allow H011 -- measured: a u16 prototype makes FldResource_StepPartLoad mask the wide id
     // arguments, which retail does not do.

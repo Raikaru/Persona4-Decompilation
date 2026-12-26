@@ -1,3 +1,4 @@
+#include "btl_collect_targets_api.h"
 #include "btl_ai_table_action_api.h"
 #include "dat_calc_clear_field18_internal.h"
 #include "btl_aicommand_pick_ai_target_internal.h"
@@ -108,7 +109,6 @@ extern void *D_00609D78[];
 extern void *D_00609D80[];
 extern void *D_00609DF0[];
 extern void *D_00609E18[];
-extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u16 sideFlags, s32 filterFlags, u8 *statusMask);
 extern s32 btlAICommandCollectSkillCandidates(u8 *action, u8 *target, s32 costPreference, s32 effectFilter);
 extern char D_006095E0[];
 

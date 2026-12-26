@@ -12,7 +12,14 @@ def fixture_from_source(source):
     start=s.index('                s32 quotient =');end=s.index('                ((FldEventWork *)h)->rotationTask',start)
     rounding=raw[start:end]
     assert 'datCalcGetBadStatusNoDownById(s16)' in s and 'u32 datCalcGetBadStatusNoDownById' in s
-    assert s.count('func_003e0670(&')==2 and 'func_003e0670(&cameraMatrix, &cameraMatrix)' in s
+    # The canonical RenderWare pointer contract uses explicit casts from the
+    # local layout view. Require both exact in-place matrix calls, in order.
+    calls = re.findall(r'func_003e0670\([^;]+\);', s)
+    expected = [
+        f'func_003e0670((struct RwMatrixTag *)(&{name}), (const struct RwMatrixTag *)(&{name}));'
+        for name in ('cameraMatrix', 'modelMatrix')
+    ]
+    assert calls == expected
     assert 'func_0044b950(cameraMatrix.right.z, cameraMatrix.right.x)' in s
     assert 'func_0044b950(modelMatrix.right.z, modelMatrix.right.x)' in s
     assert 's32 mat[15]' not in s and 'f32 sp120' not in s

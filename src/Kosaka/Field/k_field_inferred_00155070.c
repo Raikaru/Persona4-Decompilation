@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "k_view_fov_api.h"
 #include "member_access.h"
 #include "resrc_manager_internal.h"
@@ -27,7 +28,6 @@ extern s32 FldMap_IsCurrentInEitherBand(void);
 extern u8 *MT_Scene_GetResListHead(s32 );
 #include "field_frame_state_internal.h"
 
-extern void func_003e0670(void *, s32 );
 extern void func_003e9cb0(s32 , void *, s32 );
 #include "field_camera_api_internal.h"
 extern s32 kwlnGetCamera(void);
@@ -48,7 +48,7 @@ void MT_Scene_ApplyCameraParams(void)
     cameraResource = MT_Scene_GetResListHead(0x14);
     if (cameraResource != NULL) {
         K_View_SetFov((struct RwCamera *)kwlnGetCamera(), ((ResrcRecord *)(cameraResource))->cameraFov);
-        func_003e0670(slotMatrix, ((ResrcRecord *)(cameraResource))->cameraMatrix);
+        func_003e0670((struct RwMatrixTag *)(slotMatrix), (const struct RwMatrixTag *)(((ResrcRecord *)(cameraResource))->cameraMatrix));
         func_003e9cb0((s32)((RwCamera *)(kwlnGetCamera()))->object.object.parent, slotMatrix, 0);
         FldCameraAdvanceCurve((u8 *)MT_Scene_GetFrameState()[1], ((ResrcRecord *)(cameraResource))->cameraCurve);
         FldFrame_SetViewOffset((u8 *)MT_Scene_GetFrameState()[1], cameraResource + 0x150);
@@ -71,7 +71,7 @@ loop_test:
         if (slotIndex < 0x20) {
             goto loop_body;
         }
-        func_003e0670(slotMatrix, ((ResrcRecord *)(cameraResource))->cameraSlotMatrix);
+        func_003e0670((struct RwMatrixTag *)(slotMatrix), (const struct RwMatrixTag *)(((ResrcRecord *)(cameraResource))->cameraSlotMatrix));
         slotDestination = (u8 *)FldFrame_GetSlotBuffer((u8 *)MT_Scene_GetFrameState()[1]);
         matrixSource = slotMatrix;
         pairsRemaining = 8;

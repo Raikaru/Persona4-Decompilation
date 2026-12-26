@@ -1,3 +1,4 @@
+#include "field_filter_index_api.h"
 #include "evt_script_load_api.h"
 #include "field_scene_task_api.h"
 #include "mdl_effect_scale_api.h"
@@ -101,7 +102,6 @@ extern void (*DAT_008873EC[])(void *);
 u32 MT_Scene_GetResManager(void);
 u8 *MT_Scene_GetResListHead(s32 resourceType);
 #include "scene_resource_enabled_api.h"
-void FldFilterSetIndex(u8);
 
 extern char D_00748340[];
 extern void *(*D_008873F4[])(size_t, size_t, u32);
@@ -2105,7 +2105,7 @@ s32 evtCmdScreenColor(int action, int frame, int eventAddress, int ownerAddress,
             goto ret;
         }
         fldFilterBeginTransition(((EvtChildNode *)commandWords)->payload.screenColor.red, ((EvtChildNode *)commandWords)->payload.screenColor.green, ((EvtChildNode *)commandWords)->payload.screenColor.blue);
-        FldFilterSetIndex(((EvtChildNode *)commandWords)->payload.screenColor.filter);
+        FldFilterSetIndex(((EvtChildNode *)commandWords)->payload.screenColor.filter & 0xFF);
         return 1;
     default:
     ret:

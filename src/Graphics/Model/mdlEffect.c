@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "rw_frame_owner_api.h"
 #include "mdl_file_internal.h"
 #include "mdl_effect_scale_api.h"
@@ -80,7 +81,6 @@ extern void *(*jtbl_008873E8[])(u32 size, u32 align);
 extern void *memcpy(void *dst, const void *src, u32 size);
 extern void memset(void *dest, s32 value, s32 size);
 
-extern void func_003e0670(void *matrixOut, void *matrixIn);
 extern void RtQuatConvertFromMatrix(void *input, void *data);
 
 typedef struct { u8 c0; u8 c1; u8 c2; u8 c3; } MdlCol;
@@ -398,7 +398,7 @@ void mdlEffectListBuildTransforms(MdlEffectListHead *list, u8 *model)
                 out[0].flag |= 0x20003;
                 *(struct Vec3 *)&out[3] = *(struct Vec3 *)&in[12];
             } else {
-                func_003e0670(in, in);
+                func_003e0670((struct RwMatrixTag *)(in), (const struct RwMatrixTag *)(in));
                 RtQuatConvertFromMatrix(quat, in);
                 length = sqrtf(quat[0] * quat[0] + quat[1] * quat[1] +
                                 quat[2] * quat[2] + quat[3] * quat[3]);

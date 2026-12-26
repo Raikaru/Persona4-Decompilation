@@ -1,3 +1,4 @@
+#include "rw_error_owner_internal.h"
 #include "rw_freelist_create_internal.h"
 #include "rw_skin_internal.h"
 #include "include_asm.h"
@@ -24,8 +25,8 @@ extern s32 D_00764758;
 extern s32 iGpffffb668;
 extern s32 func_003df360(s32 arg0, void *arg1, s32 arg2);
 extern s32 func_003df240(s32 arg0, s32 arg1, s32 arg2);
-extern s32 func_003df590(s64 arg0, ...);
-extern void func_003df4d0(s32 *arg0);
+
+
 extern void func_003bbea0(u8 *arg0);
 extern void func_003c2a80(s32 arg0);
 extern s32 D_00764794;
@@ -271,8 +272,8 @@ callback_block:
 #pragma schedule on
 #pragma opt_propagation off
 u8 *func_003bb4a0(u8 *arg0, s32 arg1, f32 *arg2) {
-    s32 err[2];
-    s32 pair[2];
+    struct RwError err;
+    struct RwError pair;
     s32 temp_3;
     s32 count;
     u8 *temp_2;
@@ -280,8 +281,8 @@ u8 *func_003bb4a0(u8 *arg0, s32 arg1, f32 *arg2) {
     f32 f1;
     f32 f0;
     extern s32 func_003b9a40(u8 *arg0, u8 *arg1);
-    extern s32 func_003df590(s32 arg0, ...);
-    extern void func_003df4d0(s32 *arg0);
+
+
     extern u8 D_0070AF50[];
 
     if (arg1 < 0) {
@@ -296,9 +297,9 @@ u8 *func_003bb4a0(u8 *arg0, s32 arg1, f32 *arg2) {
         count = *(s32 *)(arg0 + 8) - 3;
         break;
     default:
-        pair[0] = 0x102;
-        pair[1] = func_003df590(1);
-        func_003df4d0(pair);
+        pair.pluginID = 0x102;
+        pair.errorCode = func_003df590(1);
+        func_003df4d0(&pair);
         count = 0;
         break;
     }
@@ -313,9 +314,9 @@ u8 *func_003bb4a0(u8 *arg0, s32 arg1, f32 *arg2) {
         return func_003b9a40(arg0, *(u8 **)(arg0 + 0x14)) ? arg0 : NULL;
     }
 block_9:
-    err[0] = 0x102;
-    err[1] = func_003df590(0x80000003, D_0070AF50);
-    func_003df4d0(err);
+    err.pluginID = 0x102;
+    err.errorCode = func_003df590((s64)(s32)0x80000003, D_0070AF50);
+    func_003df4d0(&err);
     return NULL;
 }
 #pragma opt_propagation on

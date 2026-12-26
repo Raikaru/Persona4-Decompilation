@@ -1,3 +1,4 @@
+#include "btl_collect_targets_api.h"
 #include "btl_target_angle_between_internal.h"
 #include "btl_formation_current_entry_internal.h"
 #include "btl_effect_genus_mask_internal.h"
@@ -22,7 +23,6 @@ extern u8 *iGpffffb414;
 extern u8 *D_0076449C;
 extern void (*jtbl_008873EC[])(void *);
 extern u32 iGpffffb3b8;
-extern void btlEffectCollectTargetUnits(u8 *action, u8 *selection, u32 sideFlags, u32 filterFlags, u32 statusMask);
 
 extern u8 D_005DC7D0[];
 extern u8 D_00794150[];

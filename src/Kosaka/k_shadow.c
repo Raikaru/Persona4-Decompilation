@@ -1,3 +1,5 @@
+#include "rw_object_cleanup_internal.h"
+#include "rw_matrix_normalize_internal.h"
 #include "rw_frame_owner_api.h"
 #include "sdk_ot_flush_api.h"
 #include "field_scene_task_api.h"
@@ -653,7 +655,7 @@ void FldShadow_UpdateSceneShadow(u8 *unused, u8 *state)
         func_003e9c10(frame, (const f32 *)&translation, 2);
         {
             u8 *matrix = func_003e9700(frame);
-            func_003e0670(matrix, matrix);
+            func_003e0670((struct RwMatrixTag *)(matrix), (const struct RwMatrixTag *)(matrix));
         }
         RwCameraClear(camera, &iGpffffb308, 3);
         if (func_003e8120((u32)camera)) {
@@ -789,7 +791,7 @@ void FldShadow_UpdateModelShadow(u8 *unused, u8 *state)
         func_003e9c10(frame, (const f32 *)&translation, 2);
         {
             u8 *matrix = func_003e9700(frame);
-            func_003e0670(matrix, matrix);
+            func_003e0670((struct RwMatrixTag *)(matrix), (const struct RwMatrixTag *)(matrix));
         }
         RwCameraClear(camera, &iGpffffb30c, 3);
         if (func_003e8120((u32)camera)) {

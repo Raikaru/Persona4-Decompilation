@@ -1,3 +1,4 @@
+#include "field_filter_index_api.h"
 #include "h_cdvd_path_internal.h"
 #include "h_cdvd.h"
 #include "h_cdvd_directory_internal.h"

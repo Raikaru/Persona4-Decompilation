@@ -1,3 +1,4 @@
+#include "sdk_lbox_entry_api.h"
 #include "field_environment_debug_api.h"
 #include "sdk_list_state_api.h"
 #include "runtime_debug_site_internal.h"
@@ -988,7 +989,6 @@ s32 sdkLboxUpdate(u8 *task)
     extern void sdkWindowSetRect(u8 *task, u8 *rectangle);
     extern void sdkLboxDrawEntries(u8 *task);
     extern void sdkLboxSetOrigin(u8 *task, s32 x, s32 y);
-    extern u8 *sdkLboxFindEntry(u8 *task, s32 key);
     extern s32 sdkLboxGetSelectedId(u8 *task);
     extern u16 D_008C024C[];
     extern u16 D_008C024E[];

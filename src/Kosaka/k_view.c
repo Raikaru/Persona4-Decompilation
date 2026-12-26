@@ -29,27 +29,9 @@ extern RwCamera* RwCameraSetViewWindow(RwCamera* camera, const RwV2d* viewWindow
 extern f32 gRadToDegFactor;
 extern f32 atanf(f32 x);
 
-/* Matches P3FES func_001a4050. */
-typedef struct KWindowEntry
-{
-    s32 id;                         /* 0x000 */
-    s32 type;                       /* 0x004 */
-    char name[0x100];               /* 0x008 */
-    char text[0x100];               /* 0x108 */
-    s32 intValue;                   /* 0x208 */
-    f32 floatValue;                 /* 0x20c */
-    s32 minValue;                   /* 0x210 */
-    s32 maxValue;                   /* 0x214 */
-    s32 flags;                      /* 0x218 */
-    KWindowEntryCallback callback;  /* 0x21c */
-    void* callbackValue;            /* 0x220 */
-    struct KWindowEntry* previous;  /* 0x224 */
-    struct KWindowEntry* next;      /* 0x228 */
-} KWindowEntry;
-
-extern KWindowEntry* sdkLboxFindEntry(KwlnTask* task, s32 key);
+#include "sdk_lbox_work_internal.h"
+#include "sdk_lbox_entry_api.h"
 extern void strcpy(void* destination, const char* source);
-extern void sdkLboxRecalcLayout(KwlnTask* task);
 
 
 /* Convert vertical FOV degrees to the camera view window using the global aspect ratio. */
@@ -85,9 +67,9 @@ f32 K_View_GetFov(RwCamera* camera)
 // FUN_00470A90
 void sdkLboxSetCallback(KwlnTask* task, u32 id, KWindowEntryCallback callback)
 {
-    KWindowEntry* entry;
+    SdkLboxEntry* entry;
 
-    entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
+    entry = (SdkLboxEntry*)sdkLboxFindEntry((u8 *)task, (s32)id);
     if (entry != NULL)
     {
         entry->callback = callback;
@@ -99,9 +81,9 @@ void sdkLboxSetCallback(KwlnTask* task, u32 id, KWindowEntryCallback callback)
 // FUN_00470AD0
 void sdkLboxSetText(KwlnTask* task, u32 id, const char* text)
 {
-    KWindowEntry* entry;
+    SdkLboxEntry* entry;
 
-    entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
+    entry = (SdkLboxEntry*)sdkLboxFindEntry((u8 *)task, (s32)id);
     if (entry != NULL)
     {
         entry->type = 1;
@@ -109,7 +91,7 @@ void sdkLboxSetText(KwlnTask* task, u32 id, const char* text)
         {
             strcpy(entry->text, text);
         }
-        sdkLboxRecalcLayout(task);
+        sdkLboxRecalcLayout((u8 *)task);
     }
 }
 /* Configure an existing integer entry's value, bounds, and flags, then recalculate its layout. */
@@ -117,31 +99,31 @@ void sdkLboxSetText(KwlnTask* task, u32 id, const char* text)
 void sdkLboxSetIntRange(KwlnTask* task, u32 id, s32 value, s32 minValue,
                    s32 maxValue, s32 flags)
 {
-    KWindowEntry* entry;
+    SdkLboxEntry* entry;
 
-    entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
+    entry = (SdkLboxEntry*)sdkLboxFindEntry((u8 *)task, (s32)id);
     if (entry != NULL)
     {
         entry->type = 3;
-        entry->intValue = value;
-        entry->minValue = minValue;
-        entry->maxValue = maxValue;
-        entry->flags = flags;
-        sdkLboxRecalcLayout(task);
+        entry->integerValue = value;
+        entry->minimum = minValue;
+        entry->maximum = maxValue;
+        entry->valueFormat = flags;
+        sdkLboxRecalcLayout((u8 *)task);
     }
 }
 /* Return the existing entry's integer storage address, or NULL when the ID is absent. */
 // FUN_00470BD0
 s32* sdkLboxGetValuePtr(KwlnTask* task, u32 id)
 {
-    KWindowEntry* entry;
+    SdkLboxEntry* entry;
 
-    entry = (KWindowEntry*)sdkLboxFindEntry(task, id);
+    entry = (SdkLboxEntry*)sdkLboxFindEntry((u8 *)task, (s32)id);
     if (entry != NULL)
     {
         goto found;
     }
     return NULL;
 found:
-    return &entry->intValue;
+    return &entry->integerValue;
 }

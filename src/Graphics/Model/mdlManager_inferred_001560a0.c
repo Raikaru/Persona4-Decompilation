@@ -1,3 +1,4 @@
+#include "scene_work_present_api.h"
 #include "Kosaka/k_fldResource_internal.h"
 #include "field_scene_task_api.h"
 #include "field_event_query_api.h"
@@ -215,7 +216,6 @@ extern u8 D_005EFFE0[];
 extern s32 FldLoadTaskUpdate(u8 *task);
 extern void fldLoadTaskOnDestroy(u8 *unusedTask);
 
-extern void MT_Scene_SetWorkPresentFlag(s32 task, s32 presentWork);
 extern u8 D_007E31E4[];
 extern u8 D_005F0650[];
 extern u32 datGetFlag(s32 bit);
@@ -225,7 +225,6 @@ extern void FldStepTaskDestroy(u8 *task);
 extern void FldCellCreateResources(u16 parentId, u32 column, u32 row);
 extern s32 FldMap_IsCurrentInEitherBand(void);
 extern void FldFrame_SetStateFlags(s32 task, s32 value);
-extern void MT_Scene_ReleaseWork(s32 task);
 
 /* measured: retail adds the offset first at two board scans and the preload-task lookup, so
  * byteAddressAdd is used there. */
@@ -2127,7 +2126,7 @@ void FldStepTaskDestroy(u8 *task)
     }
     panelTask = ((FldStepWork *)workBlock)->panelTask;
     if (panelTask != 0) {
-        MT_Scene_ReleaseWork(panelTask);
+        MT_Scene_ReleaseWork((u8 *)panelTask);
     }
     scriptData = ((FldStepWork *)workBlock)->scriptData;
     if (scriptData != NULL) {
@@ -2407,7 +2406,7 @@ void FldStepSetPresentFlag(s32 present)
     if (work != NULL) {
         value = ((FldStepWork *)((SdkTask *)work)->work)->panelTask;
         if (value != 0) {
-            MT_Scene_SetWorkPresentFlag(value, present);
+            MT_Scene_SetWorkPresentFlag((u8 *)value, present);
         }
     }
 }

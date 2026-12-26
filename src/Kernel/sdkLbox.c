@@ -9,7 +9,7 @@
 
 extern void sdkListStateSetVisible(u8 *state, s32 value);
 extern s32 sdkListStateGetVisible(u8 *state);
-extern void sdkLboxRecalcLayout(u8 *task);
+#include "sdk_lbox_entry_api.h"
 extern void sdkWindowSetCommand();
 extern void sdkWindowSetRect();
 extern void chkmemAllocSiteTag(const void *file, s32 line);

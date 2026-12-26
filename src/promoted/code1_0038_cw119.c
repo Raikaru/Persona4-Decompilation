@@ -1,3 +1,5 @@
+#include "rw_error_owner_internal.h"
+#include "rw_stream_rw_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -5,14 +7,9 @@
    config/compiler_units.txt and docs/matching.md). Fallbacks stay under
    asm/nonmatchings/code1_0038. */
 
-extern s32 func_003df050(u8 *arg0, s32 arg1, s32 arg2, u8 *arg3);
-extern s32 func_003e2910(u8 *arg0, void *arg1, s32 arg2);
-extern u8 *func_003df2a0(u8 *arg0, void *arg1, u32 arg2);
 extern u8 *rpCollTreeCreate(u16, u16, f32 *, s32);
 extern void (*jtbl_008873EC[])(void *);
 extern s32 func_003deff0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-extern void *func_003e2ab0(void *arg0, void *arg1, s32 arg2);
-extern void *func_003df270(void *arg0, void *arg1, u32 arg2);
 
 typedef struct {
     f32 x, y, z;
@@ -92,7 +89,7 @@ u8 *func_0038fb50(CollTree * __restrict tree, void *stream)
     header.sup.y = tree->sup.y;
     header.sup.z = tree->sup.z;
 
-    if (func_003e2ab0(stream, &header, 0x24) == 0) {
+    if (func_003e2ab0((struct RwStream *)stream, &header, 0x24) == 0) {
         return NULL;
     }
 
@@ -102,7 +99,7 @@ u8 *func_0038fb50(CollTree * __restrict tree, void *stream)
             offset = 0;
             do {
                 split = *(CollSplit *)((u8 *)tree->splits + offset);
-                if (func_003e2ab0(stream, &split, 0x10) == 0) {
+                if (func_003e2ab0((struct RwStream *)stream, &split, 0x10) == 0) {
                     return NULL;
                 }
                 count++;
@@ -111,7 +108,7 @@ u8 *func_0038fb50(CollTree * __restrict tree, void *stream)
         }
     }
 
-    if (!(tree->flags & 1) || func_003df270(stream, tree->map, (s32)tree->numEntries * 2) != 0) {
+    if (!(tree->flags & 1) || func_003df270((struct RwStream *)stream, (const s16 *)tree->map, (s32)tree->numEntries * 2) != 0) {
         return (u8 *)tree;
     }
 
@@ -128,18 +125,18 @@ u8 *func_0038fd30(u8 *arg0)
 {
     struct Input input;
     struct Output output;
-    u8 status[4];
+    u32 version;
     s32 temp_18;
     u16 temp_2_2;
     u8 *temp_2;
 
-    if (func_003df050(arg0, 1, 0, status) != 0) {
+    if (func_003df050((struct RwStream *)arg0, 1, NULL, &version) != 0) {
         goto read_header;
     }
     return NULL;
 
 read_header:
-    if (func_003e2910(arg0, &input, 0x24) == 0x24) {
+    if (func_003e2910((struct RwStream *)arg0, &input, 0x24) == 0x24) {
         goto make_output;
     }
     return NULL;
@@ -170,14 +167,14 @@ result_null:
 
 read_data:
     temp_18 = (s32)temp_2_2 * 0x10;
-    if (func_003e2910(arg0, *(void **)(temp_2 + 0x20), temp_18) == temp_18) {
+    if (func_003e2910((struct RwStream *)arg0, *(void **)(temp_2 + 0x20), temp_18) == temp_18) {
         goto check_flags;
     }
     jtbl_008873EC[0](temp_2);
     return NULL;
 
 read_flags:
-    if (func_003df2a0(arg0, *(void **)(temp_2 + 0x24),
+    if (func_003df2a0((struct RwStream *)arg0, *(f32 **)(temp_2 + 0x24),
                       (s32)*(u16 *)(temp_2 + 0x1C) * 2) != 0) {
         goto return_result;
     }
@@ -195,12 +192,12 @@ read_flags:
 #pragma opt_rotateloops off
 u8 *func_0038fe90(u8 *arg0, u32 arg1, s32 arg2, f32 *arg3, s32 *arg4)
 {
-    u32 input0;
-    u32 input1;
-    u32 input2;
-    u32 input3;
+    /* File input arrives as two native halfwords; the format combines
+     * them into a packed word for the collision-tree decoder. */
+    union PackedHalfwords { u32 word; s16 halfwords[2]; };
+    union PackedHalfwords input0, input1, input2, input3;
     u8 dummy[8];
-    s32 failure[2];
+    struct RwError failure;
     u8 *records[36];
     CollTree *tree;
     u8 *data;
@@ -250,12 +247,12 @@ check_flags:
         if (i < tree->numEntries) {
             j = 0;
             do {
-                if (func_003df360(arg0, &input3, 4) == 0) {
+                if (func_003df360((struct RwStream *)arg0, input3.halfwords, 4) == 0) {
                     jtbl_008873EC[0](tree);
                     return NULL;
                 }
                 i++;
-                *(u16 *)((u8 *)tree->map + j) = input3;
+                *(u16 *)((u8 *)tree->map + j) = input3.word;
                 j += 2;
             } while (i < tree->numEntries);
         }
@@ -264,22 +261,22 @@ check_flags:
 
 read_splits:
     do {
-        if (func_003df360(arg0, &input0, 4) == 0 ||
-            func_003df360(arg0, &input1, 4) == 0 ||
-            func_003df300(arg0, data + 4, 4) == 0 ||
-            func_003df300(arg0, data + 0xC, 4) == 0) {
+        if (func_003df360((struct RwStream *)arg0, input0.halfwords, 4) == 0 ||
+            func_003df360((struct RwStream *)arg0, input1.halfwords, 4) == 0 ||
+            func_003df300((struct RwStream *)arg0, (s32 *)(data + 4), 4) == 0 ||
+            func_003df300((struct RwStream *)arg0, (s32 *)(data + 0xC), 4) == 0) {
             goto error_splits;
         }
-        data[8] = input0 >> 16;
+        data[8] = input0.word >> 16;
         data[0] = data[8] | 1;
-        *(s16 *)(data + 0xA) = input1;
-        *(s16 *)(data + 2) = input1 >> 16;
-        if (((input0 >> 8) & 0xFF) == 2) {
+        *(s16 *)(data + 0xA) = input1.word;
+        *(s16 *)(data + 2) = input1.word >> 16;
+        if (((input0.word >> 8) & 0xFF) == 2) {
             data[1] = 0xFF;
         } else {
             data[1] = 0;
         }
-        if ((u8)input0 == 2) {
+        if ((u8)input0.word == 2) {
             data[9] = 0xFF;
         } else {
             data[9] = 0;
@@ -294,16 +291,16 @@ error_splits:
     return NULL;
 
 walk_tree_pop:
-    if (func_003df360(arg0, &input2, 4) == 0) {
+    if (func_003df360((struct RwStream *)arg0, input2.halfwords, 4) == 0) {
         goto error_tree;
     }
-    value = (input2 >> 16) & 0xFFFF;
+    value = (input2.word >> 16) & 0xFFFF;
     if (value >= 0xF0) {
         goto error_failure;
     }
     record[1] = value;
     depth--;
-    *(u16 *)(record + 2) = input2;
+    *(u16 *)(record + 2) = input2.word;
     record = records[depth];
     goto walk_tree_test;
 
@@ -314,13 +311,13 @@ error_tree:
 error_failure:
     *arg4 = 1;
     jtbl_008873EC[0](tree);
-    failure[0] = 0x11D;
-    failure[1] = func_003df590(1);
-    func_003df4d0(failure);
+    failure.pluginID = 0x11D;
+    failure.errorCode = func_003df590(1);
+    func_003df4d0(&failure);
     return NULL;
 
 check_stream:
-    if (func_003e2ce0(arg0, 4) != 0) {
+    if (func_003e2ce0((struct RwStream *)arg0, 4) != 0) {
         goto check_flags;
     }
     jtbl_008873EC[0](tree);

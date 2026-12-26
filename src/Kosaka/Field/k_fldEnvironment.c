@@ -1,3 +1,4 @@
+#include "field_filter_index_api.h"
 #include "field_clump_vector_api.h"
 #include "field_environment_debug_api.h"
 #include "field_resource_scene_api.h"
@@ -33,7 +34,6 @@ typedef struct FldFilterWork {
 
 
 extern void fldFilterBeginTransition(s32 , s32 , s32 );
-extern void FldFilterSetIndex(s32 );
 
 extern s16 datGetDateIndex(void);
 extern u8 datGetTimeSlot(void);

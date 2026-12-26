@@ -1,3 +1,4 @@
+#include "scene_camera_resource_api.h"
 #include "resrc_create_internal.h"
 #include "field_scene_creation_api.h"
 #include "mdl_effect_scale_api.h"
@@ -608,7 +609,7 @@ s32 MT_Scene_CreatePointRes19(u16 resourceId, f32 *position, f32 radius) {
 /* Initialize the selected resource kind and return its packed type/id, or zero on allocation
  * failure. */
 // FUN_00146440
-s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8 *firstMatrixInput, u8 *secondMatrixInput, u8 *position, f32 nearValue, f32 farValue, s32 parameters, s32 data) {
+s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8 *firstMatrixInput, u8 *secondMatrixInput, u8 *position, f32 nearValue, f32 farValue, s8 *parameters, RwV3d *data) {
     s32 resourceTypeId;
     s32 secondWord;
     s32 secondMatrixWord;
@@ -673,10 +674,10 @@ s32 MT_Scene_CreateCameraRes(u16 resourceId, s32 cameraKind, f32 cameraValue, u8
     *(f32 *)&((SceneCaptureCameraResource *)resource)->nearValue = nearValue;
     *(f32 *)&((SceneCaptureCameraResource *)resource)->farValue = farValue;
     if (parameters != 0) {
-        memcpy(resource + 0x164, (const void *)parameters, 0x20);
+        memcpy(resource + MEMBER_OFFSET(SceneCaptureCameraResource, parameters), parameters, sizeof(((SceneCaptureCameraResource *)resource)->parameters));
     }
     if (data != 0) {
-        memcpy(resource + 0x184, (const void *)data, 0x180);
+        memcpy(resource + MEMBER_OFFSET(SceneCaptureCameraResource, data), data, sizeof(((SceneCaptureCameraResource *)resource)->data));
     }
     *(s32 *)&((ResrcHeader *)resource)->flags = *(s32 *)&((ResrcHeader *)resource)->flags | 8;
     return resourceTypeId;

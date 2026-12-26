@@ -12,11 +12,12 @@ typedef struct SdkLboxEntry {
     s32 id, type;
     u8 name[0x100];
     u8 text[0x100];
-    union { s32 referenceValue; u8 *valuePointerBits; };
+    union { s32 integerValue; u8 *valuePointerBits; };
     f32 floatValue;
     s32 minimum, maximum;
     s32 valueFormat;
-    u8 pad21C[8];
+    void (*callback)(void *);
+    u8 pad220[4];
     s32 previousAddress;
     u8 *next;
 } SdkLboxEntry;
@@ -40,9 +41,10 @@ typedef struct SdkLboxWork {
 
 typedef char SdkLboxEntrySizeCheck[sizeof(SdkLboxEntry) == 0x22C ? 1 : -1];
 typedef char SdkLboxWorkSizeCheck[sizeof(SdkLboxWork) == 0x190 ? 1 : -1];
-typedef char SdkLboxEntryRefOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, referenceValue) == 0x208 ? 1 : -1];
+typedef char SdkLboxEntryIntegerOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, integerValue) == 0x208 ? 1 : -1];
 typedef char SdkLboxEntryMinOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, minimum) == 0x210 ? 1 : -1];
 typedef char SdkLboxEntryMaxOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, maximum) == 0x214 ? 1 : -1];
+typedef char SdkLboxEntryCallbackOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, callback) == 0x21C ? 1 : -1];
 typedef char SdkLboxEntryNextOffsetCheck[MEMBER_OFFSET(SdkLboxEntry, next) == 0x228 ? 1 : -1];
 typedef char SdkLboxWorkCursorOffsetCheck[MEMBER_OFFSET(SdkLboxWork, cursor) == 0x134 ? 1 : -1];
 typedef char SdkLboxWorkScrollOffsetCheck[MEMBER_OFFSET(SdkLboxWork, scroll) == 0x138 ? 1 : -1];

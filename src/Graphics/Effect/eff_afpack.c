@@ -1,3 +1,4 @@
+#include "rw_object_cleanup_internal.h"
 #include "rw_frame_owner_api.h"
 #include "rw_atomic_internal.h"
 #include "af_pack_owner_internal.h"
@@ -98,7 +99,7 @@ extern void AfPackRunList(void);
 extern s32 AfPackTaskUpdate(u8 *unusedTask);
 extern void kAssertFail(const void* file, s32 line);
 extern void func_003e9390(void* frame);
-extern void func_003c02e0(void* arg);
+
 extern void func_003c4220(void* arg);
 extern void effAfterFreeVectorBuffers(void* work);
 extern void (*jtbl_008873EC[])(void* ptr);

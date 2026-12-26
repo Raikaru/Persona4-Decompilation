@@ -1,3 +1,4 @@
+#include "rw_stream_rw_internal.h"
 #include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -66,8 +67,8 @@ extern s32 func_003e8930(s32 arg0, s32 arg1, void *arg2, void *arg3);
 
 extern s32 func_003d4f20(s32 arg0);
 extern void (*jtbl_008873EC[])();
-extern RwStream *func_003e2ab0(RwStream *stream, const void *buffer, u32 length);
-extern u32 func_003e2910(RwStream *stream, void *buffer, u32 length);
+
+
 extern s32 func_003de8c0(u8 *arg0, s32 arg1);
 extern s32 func_003d59d0(u8 *arg0, f32 amount);
 extern s32 func_003d5bc0(u8 *arg0, f32 amount);

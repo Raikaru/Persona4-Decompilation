@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "prim_world_sphere_api.h"
 #include "prim_world_axis_api.h"
 #include "k_draw_roll_api.h"
@@ -42,7 +43,6 @@ typedef struct RwMatrix
     u32 pad3;       // 0x3c
 } RwMatrix;
 
-extern RwMatrix* func_003e0670(RwMatrix* matrixOut, RwMatrix* matrixIn);
 extern f32 func_0044b950(f32 left, f32 right);
 extern f32 gPI;
 
@@ -99,7 +99,7 @@ f32 KDraw_MatrixYawDeg(const RwMatrix* matrix)
     RwMatrix normalized;
 
     normalized = *matrix;
-    func_003e0670(&normalized, &normalized);
+    func_003e0670((struct RwMatrixTag *)(&normalized), (const struct RwMatrixTag *)(&normalized));
     return (-func_0044b950(normalized.right.z, normalized.right.x) * 180.0f) / gPI;
 }
 
@@ -111,7 +111,7 @@ f32 KDraw_MatrixPitchDeg(const RwMatrix* matrix)
     RwV3d* up;
 
     normalized = *matrix;
-    func_003e0670(&normalized, &normalized);
+    func_003e0670((struct RwMatrixTag *)(&normalized), (const struct RwMatrixTag *)(&normalized));
     up = &normalized.up;
     return (-func_0044b950(up->z, up->y) * 180.0f) / gPI;
 }
@@ -124,7 +124,7 @@ f32 KDraw_MatrixRollDeg(const RwMatrix* matrix)
     RwV3d* up;
 
     normalized = *matrix;
-    func_003e0670(&normalized, &normalized);
+    func_003e0670((struct RwMatrixTag *)(&normalized), (const struct RwMatrixTag *)(&normalized));
     up = &normalized.up;
     return (func_0044b950(up->x, up->y) * 180.0f) / gPI;
 }

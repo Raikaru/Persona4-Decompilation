@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "field_panel_api.h"
 #include "field_event_query_api.h"
 #include "field_actor_task_api.h"
@@ -1836,7 +1837,7 @@ s32 FldEvent_StepMoveToward(u8 *task)
     u8 *FldFrameRotateTaskCreate(u8 *, s32, s32);
     u8 *FldFrame_RotateTaskCreate(u8 *, s32, s32);
     f32 FldEvent_GetStickHeading(s32, s32);
-    MovementMatrix *func_003e0670(MovementMatrix *, const MovementMatrix *);
+
     f32 func_0044b950(f32, f32);
     void *mdlGetClumpFrame(void *);
 
@@ -2005,13 +2006,13 @@ bigmove:
     {
         f22 = 0.0f;
         cameraMatrix = *(MovementMatrix *)&((RwFrame *)((u8 *)((RwObject *)(kwlnGetCamera()))->parent))->modelling;
-        func_003e0670(&cameraMatrix, &cameraMatrix);
+        func_003e0670((struct RwMatrixTag *)(&cameraMatrix), (const struct RwMatrixTag *)(&cameraMatrix));
         {
             f32 ang = -func_0044b950(cameraMatrix.right.z, cameraMatrix.right.x);
             f21 = (180.0f * ang) / gPI;
         }
         modelMatrix = *(MovementMatrix *)&((RwFrame *)((u8 *)mdlGetClumpFrame(((ResrcRecord *)(MEMBER(s32, h, FldEventWork, resource)))->modelHandle164)))->modelling;
-        func_003e0670(&modelMatrix, &modelMatrix);
+        func_003e0670((struct RwMatrixTag *)(&modelMatrix), (const struct RwMatrixTag *)(&modelMatrix));
         {
             f32 ang = -func_0044b950(modelMatrix.right.z, modelMatrix.right.x);
             f20 = (180.0f * ang) / gPI;

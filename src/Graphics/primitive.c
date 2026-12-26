@@ -1,3 +1,4 @@
+#include "rw_stream_rw_internal.h"
 #include "prim_world_quad_api.h"
 #include "prim_world_axis_api.h"
 #include "prim_world_line_api.h"
@@ -239,7 +240,6 @@ extern f32 sinf(f32 angle);   // P3 FUN_0052e878 (sinf)
 extern void PrimInterpSlerp(void* destination, void* startFrame, void* endFrame, f32 weight);
 
 extern void* func_003df1a0(void* stream, const void* buf, u32 size); // P3 FUN_004c1750
-extern void* func_003df240(void* stream, const void* ints, u32 numBytes); // P3 FUN_004c17f0
 
 /* RtAnimInterpolatorInfo callback slots, in the retail 0x30-byte order. */
 typedef void (*PrimApplyCallback)(void*, void*);
@@ -268,8 +268,6 @@ typedef struct
 } PrimDesc;
 
 extern void PrimInterpToMatrix(void* result, void* frame);
-extern void* func_003df300(void* stream, void* ints, u32 numBytes);
-extern void* func_003df360(void* stream, void* buf, u32 size);
 extern void PrimInterpByTime(void* destination, void* startFrame, void* endFrame, f32 time, void* customData);
 extern void PrimInterpCompose(void* destination, void* first, void* second);
 extern void PrimInterpDelta(void* destination, void* source);
@@ -634,7 +632,7 @@ s32 PrimSerializeEntries(const void* animation, void* stream)
         frame = (s32*)((u8*)frameBase + frameIndex * 0x34);
         previousOffset = ((PrimInterpData *)frame)->previousFrame - frameBase;
         writeResult = func_003df1a0(stream, &((PrimInterpData *)frame)->time, 0x30);
-        if ((writeResult == 0) || ((writeResult = func_003df240(stream, &previousOffset, 4), writeResult == 0)))
+        if ((writeResult == 0) || ((writeResult = func_003df240((struct RwStream *)stream, &previousOffset, 4), writeResult == 0)))
         {
             return 0;
         }
@@ -648,7 +646,7 @@ s32 PrimSerializeEntries(const void* animation, void* stream)
 // FUN_00480E20
 void *PrimDeserializeEntries(void *stream, void *animation)
 {
-    s32 previousOffset;
+    union { s32 word; s16 halfwords[2]; } previousOffset;
     s32 *frame;
     s32 frameBase;
     s32 frameIndex;
@@ -658,12 +656,12 @@ void *PrimDeserializeEntries(void *stream, void *animation)
     while (frameIndex < ((RtAnimAnimation *)animation)->numFrames)
     {
         frame = (s32 *)(frameBase + frameIndex * 0x34);
-        if ((func_003df300(stream, &((PrimInterpData *)frame)->time, 0x30) == 0) ||
-            (func_003df360(stream, &previousOffset, 4) == 0))
+        if ((func_003df300((struct RwStream *)stream, (s32 *)&((PrimInterpData *)frame)->time, 0x30) == 0) ||
+            (func_003df360((struct RwStream *)stream, previousOffset.halfwords, 4) == 0))
         {
             return NULL;
         }
-        ((PrimInterpData *)frame)->previousFrame = frameBase + previousOffset;
+        ((PrimInterpData *)frame)->previousFrame = frameBase + previousOffset.word;
         frameIndex++;
     }
     return animation;

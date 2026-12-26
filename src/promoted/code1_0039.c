@@ -1,3 +1,4 @@
+#include "rw_stream_rw_internal.h"
 #include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -22,7 +23,6 @@
  * 1731-1754 no_branch_likely on: 0039B5A0, 0039B680.
  */
 
-extern s32 func_003df360(s32 arg0, s32 *arg1, s32 arg2);
 /* gp - 0x4A20 = 0x007690f0 - 0x4a20 = 0x007646d0 */
 extern s32 iGpffffb5e0;
 extern void func_0038fb10(s32 arg0);
@@ -107,7 +107,6 @@ extern s32 func_003c8d80(s32 arg0, s32 arg1);
 extern s32 func_003c2b70(s32 arg0, s32 arg1, s32 (*arg2)(), s32 (*arg3)(), s32 (*arg4)());
 extern s32 func_003c2ba0(s32 arg0, s32 (*arg1)(), s32 (*arg2)(), s32 (*arg3)());
 extern s32 rpCollTreeStreamGetSize(u8 *arg0);
-extern s32 func_003df240(s32 arg0, s32 *arg1, s32 arg2);
 extern f32 DefaultGeomAnimCB(s32 arg0, f32 arg1);
 extern u8 *func_004115d0(void);
 extern s32 *func_00412ca0(s32 *arg0);
@@ -220,7 +219,7 @@ done:
     return arg0;
 retry:
     sp3C = func_003e8920();
-    if (func_003df240(arg0, &sp3C, 4) != 0) {
+    if (func_003df240((struct RwStream *)arg0, &sp3C, 4) != 0) {
         goto check;
     }
     return 0;
@@ -751,7 +750,7 @@ void func_00399280(s32 arg0, s32 unused, s32 arg2)
     s32 sp1c;
 
     sp1c = *(s32 *)(arg2 + iGpffffb5e4);
-    func_003df240(arg0, &sp1c, 4);
+    func_003df240((struct RwStream *)arg0, &sp1c, 4);
 }
 /* measured: closes schedule for func_00399280. */
 #pragma schedule off
@@ -760,12 +759,12 @@ void func_00399280(s32 arg0, s32 unused, s32 arg2)
 /* measured: no_branch_likely on preserves the plain branch dispatch for func_003992b0. */
 #pragma no_branch_likely on
 s32 func_003992b0(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp3C;
+    union { s32 word; s16 halfwords[2]; } sp3C;
 
-    if (func_003df360(arg0, &sp3C, 4) == 0) {
+    if (func_003df360((struct RwStream *)arg0, sp3C.halfwords, 4) == 0) {
         goto ret0;
     }
-    if (sp3C != 0) {
+    if (sp3C.word != 0) {
         goto docall;
     }
 retarg:
@@ -837,7 +836,7 @@ void func_003993b0(s32 arg0, s32 unused, s32 arg2)
     s32 sp1c;
 
     sp1c = *(s32 *)(arg2 + iGpffffb5e8);
-    func_003df240(arg0, &sp1c, 4);
+    func_003df240((struct RwStream *)arg0, &sp1c, 4);
 }
 /* measured: closes schedule for func_003993b0. */
 #pragma schedule off
@@ -846,12 +845,12 @@ void func_003993b0(s32 arg0, s32 unused, s32 arg2)
 /* measured: no_branch_likely on preserves the plain branch dispatch for func_003993e0. */
 #pragma no_branch_likely on
 s32 func_003993e0(s32 arg0, s32 arg1, s32 arg2) {
-    s32 sp3C;
+    union { s32 word; s16 halfwords[2]; } sp3C;
 
-    if (func_003df360(arg0, &sp3C, 4) == 0) {
+    if (func_003df360((struct RwStream *)arg0, sp3C.halfwords, 4) == 0) {
         goto ret0;
     }
-    if (sp3C != 0) {
+    if (sp3C.word != 0) {
         goto docall;
     }
 retarg:

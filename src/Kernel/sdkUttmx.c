@@ -1,3 +1,4 @@
+#include "rw_stream_rw_internal.h"
 #include "runtime_debug_site_internal.h"
 /* Original translation unit sdkUttmx.c (from __FILE__ assert strings). */
 #include "include_asm.h"
@@ -55,7 +56,7 @@ typedef enum RwStreamAccessType {
 
 
 extern RwStream *func_003e2f60(RwStreamType type, RwStreamAccessType access, const void *data);
-extern u32 func_003e2910(RwStream *stream, void *destination, u32 length);
+
 extern s32 func_003e2e40(RwStream *stream, void *data);
 
 extern void memcpy(u8 *dst, void *src, s32 size);

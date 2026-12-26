@@ -41,3 +41,16 @@ The combined 67 marked-unit scope has 1,945 exact first-party functions and 11,3
 The rejected cases remain evidence, not production source: the wider MaxHP and narrower Collector variants require further proof of true legacy views; the largest scene GetRes broad conversion, packet value width, calendar phase/CMM normalization, and remaining glyph style variants are not forced.
 
 [Second-wave residual inventory](source-contract-residuals-abi2.tsv).
+
+## Third verified-source wave
+
+- The actual scene work release consumes a task pointer, the presence flag and filter index consume full-word values (including the existing 0xFF use), and the camera resource captures a real byte parameter array and vector data array. Explicit owner sizes and shared pointer signatures preserve the original copy lengths and caller transport.
+- The enemy and AI Collector variants now use the existing measured full-word owner signature; the caller's input flags and status remain explicit. The alternative narrower owner and the wider MaxHP proposal were withheld because they create new unresolved caller disagreements.
+- The vendor stream families use the actual b119 and b210 contracts: chunk version output is a word pointer; reads return a byte count and writes return the stream pointer. The CollTree narrow leaf transport uses two halfwords in a packed word union; ReadInt16/Int32, Skip and WriteInt32 use the correct buffer/result types. The two-word RenderWare error owner and its pointer-return alias are shared; the variadic error carrier stays the measured 64-bit transport, with its actual sign extending caller. Natural but target-drifting alternatives remain excluded.
+- The matrix normalization tail-forwarder exposes a destination matrix pointer and const source matrix pointer, copying the actual matrix rows and flags. Existing alternate layout views use explicit casts. The object cleanup owner explicitly returns its actual signed-word success value; no speculative symbolic name replaces the unresolved owner.
+- The list-box entry owner uses the actual allocated 0x22C shared record, including the observed callback at 0x21C, existing integer-value field and format; unknown bytes remain unknown. Lookup and layout consumers use the shared API, not duplicate incompatible entry layouts.
+- The field-movement test fixture now asserts both canonical in-place matrix calls with the exact source/destination and order. A wrong-source mutation is explicitly rejected; the original extracted semantic and rounding tests are retained.
+
+The 35 complete affected units preserve 1,145 exact C functions (814 first-party and 331 vendor) and 349 pre-existing assembly windows. All 1,494 report rows are identical apart from source line location; 5,827 direct relocations resolve correctly with zero unknown or wrong targets. Both actual compiler variants are used for the corresponding units. On the same 707 clean comparable units, the inventory falls to 320 sites / 259 owner names without adding or increasing any disagreement family. The H011 advisory count falls from 666 to 650; no advisory budget is increased. These are verified cleanup changes, not evidence that the remaining unproved ABI views can be changed safely.
+
+[Third-wave residual inventory](source-contract-residuals-abi3.tsv).

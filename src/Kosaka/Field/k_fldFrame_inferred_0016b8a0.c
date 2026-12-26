@@ -1,3 +1,4 @@
+#include "rw_matrix_normalize_internal.h"
 #include "rw_frame_owner_api.h"
 #include "mdl_alpha_clear_api.h"
 #include "k_clump_look_at_api.h"
@@ -468,7 +469,7 @@ extern u8 D_007F1710[];
 extern u8 D_007F1720[];
 extern void func_003bb5b0(u8 *path, s32 mode, f32 time, void *out, void *rot);
 extern u8 *func_003e9c10(u8 *frame, const f32 *translation, s32 combineOp);
-extern u8 *func_003e0670(u8 *dst, u8 *src);
+
 extern f32 D_00756510[]; /* 0x756510 */
 extern f32 D_00756514[]; /* 0x756514 */
 extern f32 D_00756518[]; /* 0x756518 */
@@ -703,7 +704,7 @@ s32 FldCameraTaskUpdate(u8 *task)
     else {
       ((FldCameraData *)cameraData)->refreshCount = 0;
       frameMatrix = (u8 *)((RwObject *)(kwlnGetCamera()))->parent;
-      func_003e0670((u8 *)((FldCameraData *)cameraData)->cachedMatrix,frameMatrix + 0x10);
+      func_003e0670((struct RwMatrixTag *)((u8 *)((FldCameraData *)cameraData)->cachedMatrix), (const struct RwMatrixTag *)(frameMatrix + 0x10));
       frameMatrix = (u8 *)((RwObject *)(kwlnGetCamera()))->parent;
       *(FldCameraMatrix *)&((RwFrame *)frameMatrix)->modelling = *((FldCameraData *)cameraData)->cachedMatrixData;
     }

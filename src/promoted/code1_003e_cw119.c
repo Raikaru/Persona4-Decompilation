@@ -1,3 +1,4 @@
+#include "rw_error_owner_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -53,7 +54,7 @@ extern s32 (*D_00887350[])(s32, s32, s32);
 extern s32 (*D_0088737C)(void);
 extern u8 D_008872F0[];
 extern s32 func_003e87f0();
-extern s32 func_003df590(s32 arg0, ...);
+
 extern u8 D_0070B730[];
 extern s32 func_003ec480();
 extern u8 *func_003df9f0(u8 *arg0, u8 *arg1);
@@ -137,7 +138,7 @@ typedef struct {
 extern void *D_00887408[];
 extern void *D_00764864;
 extern void *D_00764868;
-extern void func_003df4d0(void *arg0);
+
 extern void func_003e3870(u8 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 extern void func_003ef3a0(void);
 extern void func_003df8c0(u8 *, u8 *, u8 *);
@@ -202,10 +203,6 @@ f32 func_003e4030(f32 *arg0, const f32 *arg1) {
 /* measured: closes schedule bracket around func_003e4030; unit default is off. */
 #pragma schedule off
 
-struct RwError003e {
-    s32 pluginID;
-    s32 errorCode;
-};
 
 /* measured: schedule on is required for COP1 FMA accumulator pipelining in func_003e40b0. */
 #pragma schedule on
@@ -224,7 +221,7 @@ f32 RwV3dNormalize(f32 *arg0, const f32 *arg1) {
     arg0[1] = arg1[1] * recip;
     arg0[2] = arg1[2] * recip;
     if (length <= 0.0f) {
-        struct RwError003e err;
+        struct RwError err;
         err.pluginID = 1;
         err.errorCode = func_003df590(0x19);
         func_003df4d0(&err);
@@ -249,7 +246,7 @@ f32 func_003e41e0(f32 *arg0, const f32 *arg1) {
     arg0[0] = x * recip;
     arg0[1] = arg1[1] * recip;
     if (length <= 0.0f) {
-        struct RwError003e err;
+        struct RwError err;
         err.pluginID = 1;
         err.errorCode = func_003df590(0x19);
         func_003df4d0(&err);

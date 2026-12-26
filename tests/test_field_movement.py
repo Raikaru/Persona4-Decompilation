@@ -120,6 +120,14 @@ class FieldMovementTests(unittest.TestCase):
         with self.assertRaises(AttributeError):
             generator('idle_threshold')(OWNER.read_text().replace('c148 > 360', 'c148 >= 360'))
 
+    def test_wrong_matrix_normalization_rejected(self):
+        source = OWNER.read_text()
+        correct = '(const struct RwMatrixTag *)(&cameraMatrix)'
+        wrong = '(const struct RwMatrixTag *)(&modelMatrix)'
+        self.assertIn(correct, source)
+        with self.assertRaises(AssertionError):
+            generator('semantic_repairs')(source.replace(correct, wrong, 1))
+
     def test_bad_matrix_copy_rejected(self):
         with self.assertRaises(AssertionError):
             generator('semantic_repairs')(OWNER.read_text().replace(

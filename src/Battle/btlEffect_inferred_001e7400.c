@@ -1,3 +1,4 @@
+#include "btl_collect_targets_api.h"
 #include "dat_calc_hp_internal.h"
 #include "btl_action_queue_second_internal.h"
 #include "dat_calc_max_sp_internal.h"
@@ -194,7 +195,6 @@ loop_test:
 s32 btlEffectScriptPickRandomHighestOpposingUnit(void)
 {
     BtlAction *candidateFields;
-    extern s32 btlEffectCollectTargetUnits(u32, void *, s32, s32, s32);
     extern u32 datCalcRandomBelow(u32);
     extern s32 datCalcGetLevel(u8 *);
     extern void scrSetReturnInt(s32);
@@ -215,7 +215,7 @@ s32 btlEffectScriptPickRandomHighestOpposingUnit(void)
 
     unit = scrGetAiState();
     desired = btlEffectGetOpposingGenus((u32)unit);
-    btlEffectCollectTargetUnits((u32)unit, &candidates, 2, 0, 0);
+    btlEffectCollectTargetUnits((u8 *)((u32)unit), (u8 *)&candidates, 2, 0, 0);
     highest = 0;
     selectedCount = 0;
     index = 0;

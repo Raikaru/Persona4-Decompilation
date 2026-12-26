@@ -1,3 +1,4 @@
+#include "rw_object_cleanup_internal.h"
 #include "include_asm.h"
 #include "type.h"
 
@@ -34,7 +35,6 @@ extern s32 func_003a2d90(s32 arg0);
 extern s32 func_003a15e0(s32 arg0);
 extern u8 *PTankAtomicDestruct(u8 *arg0);
 
-extern void func_003c02e0(u8 *arg0);
 extern void func_003c42b0(void *arg0, s32 arg1);
 extern void (*jtbl_008873EC[])(u8 *arg0);
 extern s32 func_004115d0(void);

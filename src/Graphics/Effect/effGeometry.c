@@ -1,3 +1,4 @@
+#include "rw_object_cleanup_internal.h"
 #include "rw_frame_owner_api.h"
 #include "eff_geometry_multipart_internal.h"
 #include "tn_texture_internal.h"
@@ -21,7 +22,7 @@ extern s32 TnGetOffset1C();
 extern u8 *func_003c42b0(void *object, s32 value);
 extern void func_003ef3a0();
 extern void func_003a2760(u8 *object);
-extern void func_003c02e0(u8 *arg0);
+
 extern void func_003e9390();
 extern void func_003c4220();
 extern void (*jtbl_008873EC[])(void *ptr);

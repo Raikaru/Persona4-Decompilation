@@ -1,3 +1,5 @@
+#include "rw_error_owner_internal.h"
+#include "rw_stream_rw_internal.h"
 #include "rw_freelist_create_internal.h"
 #include "include_asm.h"
 #include "type.h"
@@ -19,7 +21,6 @@ extern u32 func_003ca7a0(u32 object);
 
 extern u8 D_008872E0[];
 extern void *(*D_008873F8[])(s32 arg0, s32 arg1);
-extern s32 func_003df240(s32 arg0, s32 arg1, s32 arg2);
 extern s32 func_003c5d10(s32 arg0, u8 *arg1, u8 *arg2);
 extern u8 *func_003c9c20(u8 *arg0);
 extern u8 *_rpWorldSectorNativeRead(u8 *arg0, u8 *arg1);
@@ -60,7 +61,6 @@ void func_003c9940(s32 arg0, s32 arg1) {
 extern void (*jtbl_008873EC[])();
 extern void func_003e3b70(u8 *arg0, u8 *arg1);
 extern void func_003bf320();
-extern s32 func_003df360(s32 arg0, void *arg1, s32 arg2);
 extern s32 func_003c5760(u8 *arg0);
 extern s32 func_003c2bd0(u8 *arg0);
 extern s32 func_003c4c00(u8 *arg0);
@@ -339,16 +339,10 @@ s32 func_003cc370(void) {
 /* measured: closes the schedule bracket. */
 #pragma schedule off
 
-typedef struct RwErrorLocal {
-    s32 pluginID;
-    s32 errorCode;
-} RwErrorLocal;
 
 extern s32 iGpffffb728;
-extern s32 func_003df050(u8 *arg0, s32 arg1, void *arg2, void *arg3);
-extern s32 func_003df590(s32 arg0);
-extern void *func_003df4d0(void *arg0);
-extern s32 func_003e2910(u8 *arg0, void *arg1, s32 arg2);
+
+
 extern u32 **_rpObjectGetMeshCacheResize(u32 **arg0, u32 arg1);
 extern void reDestroyCallBack(u8 *arg0);
 extern void memset(void *arg0, s32 arg1, s32 arg2);
@@ -379,19 +373,19 @@ u8 *_rpWorldSectorNativeRead(u8 *arg0, u8 *arg1) {
     s32 temp_23;
 
     func_003c9c20(arg1);
-    if (!func_003df050(arg0, 1, NULL, &spBC)) {
+    if (!func_003df050((struct RwStream *)arg0, 1, NULL, &spBC)) {
         return NULL;
     }
     if ((spBC < 0x35000U) || (spBC > 0x37002U)) {
         do {
-            RwErrorLocal _rwErrorCode;
+            struct RwError _rwErrorCode;
             _rwErrorCode.pluginID = 2;
-            _rwErrorCode.errorCode = func_003df590(0x80000004);
+            _rwErrorCode.errorCode = func_003df590((s64)(s32)0x80000004);
             func_003df4d0(&_rwErrorCode);
         } while (0);
         return NULL;
     }
-    if (func_003e2910(arg0, &spB8, 4) != 4) {
+    if (func_003e2910((struct RwStream *)arg0, &spB8, 4) != 4) {
         return NULL;
     }
     if (spB8 != 4) {
@@ -410,7 +404,7 @@ u8 *_rpWorldSectorNativeRead(u8 *arg0, u8 *arg1) {
     if (0 < temp_23) {
         alloc = (void *(**)(u32, u32))jtbl_008873E8;
         do {
-            if (func_003e2910(arg0, &spB4, 4) != 4) {
+            if (func_003e2910((struct RwStream *)arg0, &spB4, 4) != 4) {
                 return NULL;
             }
             mesh = (RpMeshHeaderLocal **)&var_18[1];
@@ -425,7 +419,7 @@ u8 *_rpWorldSectorNativeRead(u8 *arg0, u8 *arg1) {
             (*mesh)->parent = mesh;
             (*mesh)->destroyNotify = reDestroyCallBack;
             temp_19 = (u32 *)((u8 *)*mesh + 0x18);
-            if (func_003e2910(arg0, &spB0, 4) != 4) {
+            if (func_003e2910((struct RwStream *)arg0, &spB0, 4) != 4) {
                 return NULL;
             }
             temp_19[0] = 0;
@@ -435,7 +429,7 @@ u8 *_rpWorldSectorNativeRead(u8 *arg0, u8 *arg1) {
             if (spB0 != 0) {
                 temp_19[2] = (temp_19[2] + 0x7F) & ~0x7F;
             }
-            if (func_003e2910(arg0, (void *)temp_19[2], spB4) != spB4) {
+            if (func_003e2910((struct RwStream *)arg0, (void *)temp_19[2], spB4) != spB4) {
                 return NULL;
             }
             func_003ce230((u8 *)temp_19);

@@ -22,8 +22,7 @@ struct RuntimeWork;
 extern u8 D_00922C50[];
 extern u8 DAT_00922c30_abs[];
 
-extern u8 *sdkLboxFindEntry(u8 *task, s32 key);
-extern void sdkLboxRecalcLayout(u8 *task);
+#include "sdk_lbox_entry_api.h"
 
 
 extern void sdkListStateSetCount(u8 *state, s32 value);
@@ -41,7 +40,7 @@ void sdkLboxSetRefValue(u8 *task, s32 entryId, s32 value)
     node = sdkLboxFindEntry(task, entryId);
     if (node != NULL) {
         ((SdkLboxEntry *)node)->type = 2;
-        ((SdkLboxEntry *)node)->referenceValue = value;
+        ((SdkLboxEntry *)node)->integerValue = value;
         ((SdkLboxEntry *)node)->minimum = 0;
         ((SdkLboxEntry *)node)->maximum = 1;
         sdkLboxRecalcLayout(task);

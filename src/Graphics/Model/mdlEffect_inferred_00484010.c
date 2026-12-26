@@ -1,3 +1,4 @@
+#include "rw_object_cleanup_internal.h"
 #include "member_access.h"
 #include "mdl_effect_geometry_api.h"
 #include "sdk_ot_append_api.h"
@@ -35,7 +36,6 @@ typedef struct RpTriangle {
     s16 matIndex;
 } RpTriangle;
 
-extern void func_003c02e0(u8 *source);
 extern void func_003c4220(s32 source);
 extern void func_003e9390(s32 source);
 extern void *(*jtbl_008873E8[])(u32 size, u32 align);

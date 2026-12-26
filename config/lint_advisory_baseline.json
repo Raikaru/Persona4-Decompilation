@@ -22,7 +22,7 @@
   },
   "src/Battle/btlAICommand.c": {
     "H003": 2,
-    "H011": 6
+    "H011": 5
   },
   "src/Battle/btlAction_inferred_001a1450.c": {
     "H011": 2
@@ -46,7 +46,7 @@
     "H011": 2
   },
   "src/Battle/btlEffect_inferred_001e7400.c": {
-    "H011": 10
+    "H011": 9
   },
   "src/Battle/btlEffect_inferred_001e8c60.c": {
     "H011": 1
@@ -150,7 +150,7 @@
     "H011": 1
   },
   "src/Event/evtMain.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Event/evtMessage.c": {
     "H011": 1
@@ -166,9 +166,6 @@
   },
   "src/Graphics/Effect/effDistortParticle.c": {
     "H011": 2
-  },
-  "src/Graphics/Effect/effGeometry.c": {
-    "H011": 1
   },
   "src/Graphics/Effect/effParticle.c": {
     "H011": 4
@@ -190,11 +187,11 @@
     "H003": 1
   },
   "src/Graphics/Effect/eff_afpack.c": {
-    "H011": 4
+    "H011": 3
   },
   "src/Graphics/Model/mdlEffect.c": {
     "H003": 8,
-    "H011": 9
+    "H011": 8
   },
   "src/Graphics/Model/mdlEffect_inferred_001fb480.c": {
     "H011": 1
@@ -203,7 +200,7 @@
     "H011": 2
   },
   "src/Graphics/Model/mdlEffect_inferred_00484010.c": {
-    "H011": 2
+    "H011": 1
   },
   "src/Graphics/Model/mdlEffect_inferred_004a7e30.c": {
     "H011": 1
@@ -226,7 +223,7 @@
   },
   "src/Graphics/Model/mdlManager_inferred_001560a0.c": {
     "H003": 2,
-    "H011": 7
+    "H011": 5
   },
   "src/Graphics/Model/mdlManager_inferred_00230c00.c": {
     "H003": 1
@@ -270,9 +267,6 @@
   },
   "src/Kosaka/Field/k_field.c": {
     "H011": 2
-  },
-  "src/Kosaka/Field/k_field_inferred_00155070.c": {
-    "H011": 1
   },
   "src/Kosaka/Field/k_fldEnvironment.c": {
     "H011": 2
@@ -523,14 +517,14 @@
   },
   "src/promoted/code1_0039.c": {
     "H003": 1,
-    "H011": 4
+    "H011": 3
   },
   "src/promoted/code1_0039_cw119.c": {
     "H011": 4
   },
   "src/promoted/code1_003a.c": {
     "H003": 2,
-    "H011": 4
+    "H011": 3
   },
   "src/promoted/code1_003b.c": {
     "H003": 5,
@@ -538,7 +532,7 @@
   },
   "src/promoted/code1_003b_cw119.c": {
     "H003": 1,
-    "H011": 4
+    "H011": 3
   },
   "src/promoted/code1_003c.c": {
     "H003": 13,
@@ -546,7 +540,7 @@
   },
   "src/promoted/code1_003c_cw119.c": {
     "H003": 1,
-    "H011": 4
+    "H011": 2
   },
   "src/promoted/code1_003d.c": {
     "H003": 1,
@@ -561,7 +555,7 @@
     "H011": 1
   },
   "src/promoted/code1_003e_cw119.c": {
-    "H011": 3
+    "H011": 2
   },
   "src/promoted/code1_0041.c": {
     "H003": 1
